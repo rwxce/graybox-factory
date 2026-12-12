@@ -23,7 +23,7 @@ The pilot now walks and runs more slowly, especially on stairs. Allow a moment t
 
 ## Find a route to the bridge
 
-The amber arrow guides you to one active objective. Open the map to see the same route as a dashed line. Dark areas brighten as you explore them. Locker and unread record symbols appear in discovered rooms. Open the journal from the map or the mission card. The initial briefing is also available from Pause.
+A subtle amber chevron indicates the direction of your current objective. Open the map to see the same route as a dashed line. Dark areas brighten as you explore them. Locker and unread record symbols appear in discovered rooms. Open the journal from the map or the mission card. The initial briefing is also available from Pause.
 
 1. **Reactor, deck C.** Collect the crew quarters part on B and the workshop part on C. Route power across nine tiles in the engine room.
 2. **Hydroponics, deck B.** Cross cargo and climb the medical stairs. Pass the infirmary and balance the water supply.
@@ -74,3 +74,5 @@ Use Node.js 22.18+ and install Chromium with `npx playwright install chromium`. 
 | `node tools/alignment.mjs` | Measure cable and plot endpoints across four viewport sizes |
 | `node tools/atlas.mjs` | Briefing, interactive records, exploration, persistence and map |
 | `node tools/locker.mjs` | First-person concealment, search and exit |
+| `node tools/navigation.mjs` | Workshop turns, turbine corridor, reactor approach and handoff |
+| `node --experimental-strip-types tools/routes.mjs` | Check route continuity from every walkable cell |

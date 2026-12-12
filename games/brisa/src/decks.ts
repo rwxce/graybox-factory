@@ -156,3 +156,46 @@ export function directionsTo(start:Cell,goal:number[]){
  }
  return [start,...walk(start,4).next]
 }
+
+// Start at the actual boots, not the nearest grid centre. Only cut across a
+// corner if the entire segment has enough shoulder clearance for the pilot.
+function trail(x:number,z:number,path:Cell[]){
+ const points=[{x,z}]
+ if(path.length<2)return points
+ const c=path[0],n=path[1]
+ const clear=(u:number,v:number,fromX=x,fromZ=z)=>{
+  const count=Math.ceil(Math.hypot(u-fromX,v-fromZ)/.055)
+  for(let i=1;i<count;i++)if(!valid(fromX+(u-fromX)*i/count,fromZ+(v-fromZ)*i/count))return false
+  return true
+ }
+ const goal=path.at(-1)!
+ const distance=Math.hypot(goal.x-x,goal.z-z)
+ if(distance<6){
+  const u=goal.x+(x-goal.x)*1.5/distance,v=goal.z+(z-goal.z)*1.5/distance
+  if(valid(u,v)&&clear(u,v))return [...points,{x:u,z:v},goal]
+ }
+ const lateral=n.x===c.x?Math.abs(x-c.x):Math.abs(z-c.z)
+ if(lateral>.32||!clear(n.x,n.z)){
+  const u=n.x===c.x?c.x:x,v=n.z===c.z?c.z:z
+  const corner=valid(u,v)&&clear(u,v)?{x:u,z:v}:c
+  const amount=lateral>.32?1-.32/lateral:1
+  const bend={x:x+(corner.x-x)*amount,z:z+(corner.z-z)*amount}
+  points.push(clear(n.x,n.z,bend.x,bend.z)?bend:corner)
+ }
+ points.push(...path.slice(1,6))
+ return points
+}
+
+export function lookAhead(x:number,z:number,path:Cell[]){
+ const nodes=trail(x,z,path)
+ let remaining=1.55
+ for(let i=1;i<nodes.length;i++){
+  const a=nodes[i-1],b=nodes[i],span=Math.hypot(b.x-a.x,b.z-a.z)
+  if(span>=remaining){
+   const t=remaining/span
+   return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t}
+  }
+  remaining-=span
+ }
+ return nodes.at(-1)!
+}

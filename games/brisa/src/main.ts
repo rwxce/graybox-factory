@@ -1,3 +1,4 @@
+import {guidance} from './guidance'
 import {createFright} from './fright'
 import {night} from './night'
 import {copy,setupHUD} from './language'
@@ -323,7 +324,7 @@ const target=new T.Vector3(),anchor=new T.Vector3()
 let path:ReturnType<typeof directionsTo>=[]
 let tilt=0
 let last=performance.now(),time=0
-el('guide').innerHTML='<svg viewBox="0 0 36 36"><path d="M18 3 33 31 18 24 3 31Z"/></svg>'
+const bearing=guidance(el('guide'),camera)
 function checkpoint(){
  const [cx,cz]=finale?[0,-38]:[[0,10],[4,30],[-10,-2],[6,-12]][stage]
  pos.set(cx,height(cx,cz),cz)
@@ -408,7 +409,7 @@ function frame(now:number){
  if(note>=0&&locker>=0&&Math.hypot(x-records[note].x,z-records[note].z)<range(lockers[locker]))locker=-1
  const goal=objective()
  const arrow=el('guide')
- arrow.hidden=true
+ let guiding=false
  if(goal){
   near=track<0&&range(goal)<3.05
   if(c!==previousCell||previousStage!==stage){
@@ -418,25 +419,11 @@ function frame(now:number){
    el('route').setAttribute('points',path.map(n=>n.x+','+n.z).join(' '))
   }
   if(!hidden&&!near&&cache<0&&path.length>1){
-   // Stop at the first corner. Stay on the corridor centreline until aligned.
-   let next=path[1]
-   if(next.x!==c.x?Math.abs(z-c.z)>.52:Math.abs(x-c.x)>.52)next=c
-   else for(const n of path.slice(2,4)){
-    if(n.x!==c.x&&n.z!==c.z)break
-    next=n
-   }
-   target.set(next.x,next.y+.1,next.z).project(camera)
-   const a=target.x*innerWidth/2,b=-target.y*innerHeight/2
-   const origin=anchor.set(x,pos.y+.1,z).project(camera)
-   const ox=origin.x*innerWidth/2,oy=-origin.y*innerHeight/2
-   const angle=Math.atan2(a-ox,oy-b)
-   const radius=Math.min(innerHeight*.21,innerWidth*.32,130)
-   arrow.style.left=innerWidth/2+Math.sin(angle)*radius+'px'
-   arrow.style.top=innerHeight/2-Math.cos(angle)*radius+'px'
-   arrow.firstElementChild!.setAttribute('style','transform:rotate('+angle+'rad)')
-   arrow.hidden=false
+   bearing(x,z,path,dt)
+   guiding=true
   }
  }
+ if(arrow.hidden===guiding)arrow.hidden=!guiding
  const object=near?stations[stage]:cache>=0?caches[cache]:locker>=0?lockers[locker]:note>=0?[records[note].x,records[note].z]:undefined
  const focus=el('focus')
  focus.hidden=hidden||!object||finale&&!armed
