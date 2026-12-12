@@ -62,6 +62,18 @@ try {
   },steps)
   await p.waitForSelector('.bz-console',{state:'detached'})
   console.log('Mission',index+1,'passed')
+  if(index===1||index===4){
+    if(index===1)await move(0,24)
+    else await move(-4,-12)
+    await p.keyboard.press('e')
+    await p.waitForSelector('#slats')
+    for(const text of ['Passes a prop','Silenci']){
+     await p.waitForFunction(t=>document.querySelector('#danger').textContent===t,text,{timeout:160000})
+    }
+    await p.keyboard.press('e')
+    await p.waitForSelector('#slats',{state:'hidden'})
+    if(index===1)await move(0,26)
+  }
   if(!index){
     await p.reload();await p.waitForSelector('#task small')
     await p.setViewportSize({width:640,height:400})

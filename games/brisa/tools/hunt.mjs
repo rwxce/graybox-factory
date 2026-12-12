@@ -1,0 +1,65 @@
+import {createServer} from 'vite'
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const server=await createServer({server:{host:'127.0.0.1',port:5188}})
+await server.listen()
+const browser=await chromium.launch()
+try{
+ const page=await browser.newPage()
+ await page.route('**/hunt.html',r=>r.fulfill({contentType:'text/html',body:'<div id="danger"></div>'}))
+ await page.goto(server.resolvedUrls.local[0]+'hunt.html')
+ const runs=await page.evaluate(async()=>{
+  const {createHunter}=await import('/src/hunter.ts')
+  const {height,approach,valid,cell,isStair}=await import('/src/decks.ts')
+  const hunter=createHunter({add(){}})
+  const p=hunter.root.position.clone()
+  p.set(0,0,10)
+  hunter.reset(0,p)
+  for(let i=1;i<=300;i++){
+   p.x=Math.sin(i/10)*1.5
+   hunter.step(1/30,i/30,0,p,true,0)
+   if(i<150&&hunter.active)throw Error('Opening grace lost')
+  }
+  if(!hunter.active)throw Error('Exploration did not wake the hunter')
+  const runs=[]
+  const routes=[
+   [[6,-4],[8,-4],[8,20],[2,20],[2,26],[0,26],[2,26],[2,20],[8,20],[8,30],[4,30]],
+   [[4,30],[-6,30],[-6,20],[-10,20],[-10,-2]],
+   [[-10,-2],[-10,0],[2,0],[2,-12],[-8,-12],[6,-12]],
+   [[6,-12],[2,-12],[2,-38],[0,-38]]
+  ]
+  for(const speed of [1.52,2.48])for(const [stage,points] of routes.entries()){
+   const [[x,z],...steps]=points
+   p.set(x,height(x,z),z)
+   hunter.reset(stage,p,false,false,true)
+   const result={stage,speed,seen:false,caught:false,ducts:0}
+   runs.push(result)
+   let t=0
+   outer:for(const [u,v] of steps){
+    while(Math.hypot(u-p.x,v-p.z)>.001){
+     const dt=1/30
+     const angle=Math.atan2(u-p.x,v-p.z)
+     const step=Math.min(Math.hypot(u-p.x,v-p.z),dt*speed*(isStair(cell(p.x,p.z).id)?.64:1))
+     p.x+=step*Math.sin(angle);p.z+=step*Math.cos(angle);p.y=height(p.x,p.z)
+     const before=hunter.root.position.clone()
+     approach(dt,[p,hunter.root.position])
+     result.caught=hunter.step(dt,t+=dt,stage,p,true,angle)
+     const h=hunter.root.position
+     if(!valid(h.x,h.z))throw Error('Hunter left deck')
+     if(before.distanceTo(h)>1){
+      result.ducts++
+      if(p.distanceTo(h)<8||hunter.root.visible)throw Error('Unsafe entrance')
+     }
+     result.seen ||= hunter.root.visible
+     if(result.caught){result.where=[Math.round(p.x),Math.round(p.z)];break outer}
+    }
+   }
+  }
+  return runs
+ })
+ console.table(runs)
+ assert(runs.filter(r=>r.speed===1.52&&r.seen).length>=3)
+ assert(runs.some(r=>r.ducts>0))
+ assert(runs.some(r=>r.speed===2.48&&!r.caught))
+ assert(runs.every(r=>!r.caught||r.seen))
+}finally{await browser.close();await server.close()}

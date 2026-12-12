@@ -145,7 +145,7 @@ function extra(i:number){
  puzzle(i,()=>{
   close()
   if(i===7){armed=true;hunter.reset(stage,pos,false,true);message(copy.armed)}
-  else{parts.add(i-4);message(copy.collected+' · '+parts.size+'/3')}
+  else{parts.add(i-4);if(!stage&&!hunter.active)hunter.reset(stage,pos,false,false,true);message(copy.collected+' · '+parts.size+'/3')}
   updateMap();save();tone(583,.48)
  },close)
 }
@@ -206,7 +206,7 @@ el('stick').onlostpointercapture=release
 addEventListener('blur',release)
 function refresh(){
  stage=done.size
- hunter.reset(stage,pos,dead||(finale&&!armed),finale)
+ hunter.reset(stage,pos,dead||(finale&&!armed),finale,parts.size>0)
  document.body.style.setProperty('--accent','#ffc365')
  updateMap()
 }
@@ -339,7 +339,7 @@ function checkpoint(){
  resetHint()
  const [cx,cz]=finale?[0,-38]:[[0,10],[4,30],[-10,-2],[6,-12]][stage]
  pos.set(cx,height(cx,cz),cz)
- hunter.reset(stage,pos,dead,finale);save();near=false;note=-1
+ hunter.reset(stage,pos,dead,finale,parts.size>0);save();near=false;note=-1
  ping(187,.81,.12,28)
  show(copy.caught,'<p>'+copy.caughtHelp+'</p>',copy.retry)
 }

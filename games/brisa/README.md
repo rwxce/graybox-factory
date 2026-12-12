@@ -32,6 +32,8 @@ Tap the mission for seven seconds of directional help. The same cue appears afte
 
 Restoring power wakes the pursuer. It follows corridors, opens shutters and searches the last place it saw you. Break sight around a corner or take a service passage. The old stun pulse is gone.
 
+The creature wakes when you recover your first part or explore 28 metres. Sprinting carries farther. If it loses sight of you, it investigates footfalls and can use service ducts to cut ahead. Listen for two metallic knocks.
+
 **Green bars mark lockers.** Approach one and interact to hide. You can see through the slats while the creature keeps moving. Wait for it to pass, then interact again to leave. Opening a puzzle or the log pauses the chase. Getting caught returns you to a checkpoint with your records and parts intact.
 
 ## NOVA puzzles
@@ -67,6 +69,7 @@ Use Node.js 22.18+ and install Chromium with `npx playwright install chromium`. 
 | `node --experimental-strip-types tools/geometry.mjs` | Route connectivity, floor heights and shutter clearance in both directions |
 | `npm test` | Joystick, keyboard, reload, four main puzzles and exterior finale |
 | `node tools/touch.mjs` | Touch interaction and record persistence |
+| `node tools/hunt.mjs` | Walking and sprinting encounters on all four routes, safe duct entrances |
 | `node tools/pursuit.mjs` | Chase without a stun pulse, capture and checkpoint recovery |
 | `node tools/survival.mjs` | Locker entry, movement lock, reload, exit, four NOVA puzzles and persistent defeat |
 | `node tools/darkness.mjs` | Visor encounter and reduced-motion behavior |
