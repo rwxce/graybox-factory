@@ -2,7 +2,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
-const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+const p=await b.newPage({locale:'ca-ES',viewport:{width:390,height:844},isMobile:true,hasTouch:true})
 p.on('pageerror',console.error)
 p.setDefaultTimeout(16000)
 await p.goto(process.env.GAME_URL||'http://localhost:5173/')

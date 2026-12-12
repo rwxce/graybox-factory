@@ -1,8 +1,9 @@
+import {copy,setupHUD} from './language'
 import {isStair} from './decks'
 import {createHunter} from './hunter'
 import {approach,fitsDoors} from './decks'
-import {cell,chart,colors as stationColors,height,names,records,route,stations,valid} from './decks'
-import {echo,mute,ping,signals,wake} from './echo'
+import {cell,chart,colors as stationColors,height,records as locations,route,stations,valid} from './decks'
+import {echo,mute,ping,wake} from './echo'
 import {jump} from './finale'
 let flight:ReturnType<typeof jump>|undefined
 import './style.css'
@@ -11,6 +12,9 @@ import {buildShip} from './ship'
 import {createPilot} from './pilot'
 import {puzzle} from './puzzles'
 
+setupHUD()
+const names=copy.rooms,signals=copy.signals
+const records=locations.map((point,i)=>({...point,title:copy.notes[2*i],text:copy.notes[2*i+1]}))
 const el=(id:string)=>document.getElementById(id)!
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,520)
 const renderer=new T.WebGLRenderer({canvas:el('world'),antialias:true})
@@ -55,7 +59,7 @@ const resize=()=>{
 }
 resize()
 addEventListener('resize',resize)
-const labels=['Reactiva el reactor','Restaura el reg','Recupera el senyal','Traça el rumb','Rumb a casa']
+const labels=copy.tasks
 const colors=[...stationColors,'#65ffda']
 const panel=el('panel') as HTMLDialogElement
 const done=new Set<number>()
@@ -92,34 +96,34 @@ function refresh(){
  stage=done.size
  hunter.reset(stage,pos)
  document.body.style.setProperty('--accent',colors[stage])
- el('task').innerHTML='<small>'+(stage===4?'4 / 4 · Tot operatiu':'Missió 0'+(stage+1)+' / 04 · '+names[stage])+'</small>'+labels[stage]+'<span>'+stations.map((_,i)=>'<i style="background:'+(i<stage?'#65ffda':i===stage?colors[i]:'#334359')+'"></i>').join('')+'</span>'
+ el('task').innerHTML='<small>'+(stage===4?'4 / 4 · '+copy.idle:copy.mission+' 0'+(stage+1)+' / 04 · '+names[stage])+'</small>'+labels[stage]+'<span>'+stations.map((_,i)=>'<i style="background:'+(i<stage?'#65ffda':i===stage?colors[i]:'#334359')+'"></i>').join('')+'</span>'
  el('dots').innerHTML=stations.map(([x,z],i)=>'<circle cx="'+x+'" cy="'+z+'" r="'+(i===stage?2.3:1.55)+'" fill="'+(done.has(i)?'#65ffda':colors[i])+'" opacity="'+(i>stage?.45:1)+'"/>').join('')
 }
 function show(title:string,body:string,action:string,extra=false){
  release()
- panel.innerHTML='<small>BRISA / EL SETÈ POLS</small><h1>'+title+'</h1>'+body+'<button id="resume">'+action+'</button>'+(extra?'<button id="restart">Reinicia la partida</button>':'')
+ panel.innerHTML='<small>BRISA / '+copy.title.toUpperCase()+'</small><h1>'+title+'</h1>'+body+'<button id="resume">'+action+'</button>'+(extra?'<button id="restart">'+copy.restart+'</button>':'')
  el('resume').onclick=()=>panel.close()
  if(extra)el('restart').onclick=()=>{
-  show('Tornar a començar?','<p>Es perdrà el progrés d’aquesta partida.</p>','Cancel·la')
-  const b=document.createElement('button');b.textContent='Comença de zero';panel.append(b)
+  show(copy.again,'<p>'+copy.warning+'</p>',copy.cancel)
+  const b=document.createElement('button');b.textContent=copy.reset;panel.append(b)
   b.onclick=()=>{done.clear();found.clear();pos.set(0,0,10);refresh();save();message();panel.close()}
  }
  panel.showModal()
 }
 function log(){
  const map=el('map').innerHTML.replace(/id="[^"]+"/g,'')
- const ending=found.size===4?'03.17 h. El sensor marca sis polsos. Et treus el guant per buscar el teu. A l’altra banda del vidre de la càpsula 07, una mà nua fa el mateix.':'Òrbita terrestre. Sis càpsules obertes. Algú continua picant des de dins de la setena.'
- const intro=stage===4?ending:'Els trams ambre són escales. Segueix la ruta discontínua fins a la consola. Les llums daurades indiquen registres. Prem Espai o Pols quan la criatura sigui a menys de 7 m. Tens quatre segons per passar pel seu costat i perdre-la als revolts.'
- show(stage===4?'El setè pols':'Diari de bord',map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+'<p>Registres recuperats · '+found.size+'/4</p>'+[...found].map(i=>'<details><summary>'+records[i].title+'</summary><p>'+records[i].text+'</p></details>').join(''),'Continua',true)
+ const ending=found.size===4?copy.secret:copy.ending
+ const intro=stage===4?ending:copy.guide
+ show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+'<p>'+copy.logs+' · '+found.size+'/4</p>'+[...found].map(i=>'<details><summary>'+records[i].title+'</summary><p>'+records[i].text+'</p></details>').join(''),copy.next,true)
 }
 el('map').onclick=el('task').onclick=log
-function pause(){show('En pausa','<p>Amb el teclat, mou-te amb WASD o les fletxes. Prem Maj per córrer i E per activar la consola. Al mòbil, arrossega el joystick i toca Interactua.</p>','Reprèn el joc',true)}
+function pause(){show(copy.paused,'<p>'+copy.help+'</p>',copy.resume,true)}
 el('pause').onclick=pause
 function interact(){
  if(busy||panel.open||flight)return
  if(note>=0&&!near){
   found.add(note);save();ping(690,.4,.06,230)
-  show(records[note].title,'<p>'+records[note].text+'</p>','Desa al diari');return
+  show(records[note].title,'<p>'+records[note].text+'</p>',copy.save);return
  }
  if(!near||stage>=4)return
  busy=true;release();tone(330);el('hud').hidden=true
@@ -191,7 +195,7 @@ function frame(now:number){
    pos.set(cx,height(cx,cz),cz)
    hunter.reset(stage,pos);save();near=false;note=-1
    ping(187,.81,.17,28)
-   show('T’ha atrapat','<p>Has tornat a l’última consola. Conserves les missions i els registres. Prem Espai o Pols a menys de 7 m i passa pel seu costat mentre estigui atordit.</p>','Torna-hi')
+   show(copy.caught,'<p>'+copy.caughtHelp+'</p>',copy.retry)
    return
  }
  atmosphere(time,stage)
@@ -232,7 +236,7 @@ function frame(now:number){
  }else el('route').setAttribute('points','')
  el('guide').hidden=stage===4||near||(!el('danger').hidden&&hunter.root.position.distanceTo(pos)<4.5)
  el('act').hidden=!near&&note<0
- const action=near?'Interactua':found.has(note)?'Torna a llegir':'Llegeix'
+ const action=near?copy.interact:found.has(note)?copy.reread:copy.read
  if(el('act').textContent!==action)el('act').textContent=action
  el('keys').style.visibility=near||note>=0?'hidden':''
  renderer.render(scene,camera)

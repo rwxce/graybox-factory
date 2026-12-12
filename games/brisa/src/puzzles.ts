@@ -1,10 +1,11 @@
+import {copy} from './language'
 import './puzzles.css'
 
 const missions = [
-  ['Reactor', 'Restableix el corrent', 'Gira els trams fins que el corrent travessi les nou peces, des de l’entrada fins a la sortida.'],
-  ['Hidroponia', 'Reparteix l’aigua', 'Treu aigua amb − i afegeix-ne amb +. Porta cada dipòsit fins a la marca taronja.'],
-  ['Comunicacions', 'Recupera el senyal', 'Ajusta els dos controls fins que les ones verda i taronja coincideixin.'],
-  ['Pont de comandament', 'Traça la ruta', 'Toca punts veïns per arribar a l’estrella passant per les dues balises. Evita els asteroides.']
+  ['Reactor', copy.power, copy.wire],
+  [copy.rooms[1], copy.water, copy.levels],
+  [copy.comms, copy.signal, copy.tuning],
+  [copy.bridge, copy.plot, copy.route]
 ]
 
 export function puzzle(index: number, success: () => void, cancel: () => void): void {
@@ -20,7 +21,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
       <div class="bz-id">0${index + 1} &nbsp; / &nbsp; ${area}</div>
       <h2>${title}</h2><p>${hint}</p>
     </div>
-    <button class="bz-close" aria-label="Tanca">×</button>
+    <button class="bz-close" aria-label="${copy.close}">×</button>
     <div class="bz-work"></div>
     <div class="bz-state" role="status"></div>
   </div>`
@@ -55,7 +56,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
     close.disabled = true
     work.inert = true
     panel.classList.add('bz-done')
-    state.textContent = ['Corrent restablert', 'Reg estabilitzat', 'Senyal sincronitzat', 'Ruta confirmada'][index]
+    state.textContent = copy.solved[index]
     window.setTimeout(leave, 850)
   }
   close.onclick = leave
@@ -72,7 +73,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
     const grid = work.firstElementChild!
     const cells = routes.map(([a,b], i) => {
       const cell = document.createElement('button')
-      cell.setAttribute('aria-label', 'Gira el tram ' + (i+1))
+      cell.setAttribute('aria-label', copy.turn+' ' + (i+1))
       cell.innerHTML = `<svg viewBox="0 0 48 48"><path d="M${coords[a]} L24 24 L${coords[b]}"/><circle cx="24" cy="24" r="5"/></svg>`
       cell.onclick = () => { turns[i]++; update() }
       grid.append(cell)
@@ -93,7 +94,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
         cell.classList.toggle('bz-live', live.has(i))
         cell.querySelector('svg')!.style.transform = 'rotate(' + turns[i]*90 + 'deg)'
       })
-      status(live.size + ' / 9 trams actius', live.size === 9 && ends[8].includes(1))
+      status(live.size + ' / 9 '+copy.live, live.size === 9 && ends[8].includes(1))
     }
     update()
   }
@@ -101,9 +102,9 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
   if (index === 1) {
     const levels = [7,1,4], targets = [4,5,3]
     work.innerHTML = '<div class="bz-tanks">' + targets.map((goal,i) =>
-      `<div><button aria-label="Afegeix aigua al dipòsit ${i+1}">+</button>
+      `<div><button aria-label="${copy.add} ${i+1}">+</button>
        <div class="bz-tank"><i></i><b style="bottom:${goal*12.5}%"></b></div>
-       <span></span><button aria-label="Treu aigua del dipòsit ${i+1}">−</button></div>`
+       <span></span><button aria-label="${copy.remove} ${i+1}">−</button></div>`
     ).join('') + '</div>'
     const tanks = Array.from(work.querySelectorAll<HTMLElement>('.bz-tanks > div'))
     function balance() {
@@ -118,7 +119,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
         add.onclick = () => { levels[i]++; balance() }
         remove.onclick = () => { levels[i]--; balance() }
       })
-      status('Reserva disponible · '+left+' L', levels.every((v,i) => v === targets[i]))
+      status(copy.reserve+' · '+left+' L', levels.every((v,i) => v === targets[i]))
     }
     balance()
   }
@@ -126,8 +127,8 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
   if (index === 2) {
     work.innerHTML = `<div class="bz-scope">
       <svg viewBox="0 0 320 100"><path/><path/></svg>
-      <label>Freqüència <output></output><input type="range" min="1" max="9" value="2"></label>
-      <label>Amplitud <output></output><input type="range" min="1" max="9" value="8"></label>
+      <label>${copy.frequency} <output></output><input type="range" min="1" max="9" value="2"></label>
+      <label>${copy.amplitude} <output></output><input type="range" min="1" max="9" value="8"></label>
     </div>`
     const [freq,amp] = work.querySelectorAll('input')
     const [wave,target] = work.querySelectorAll('path')
@@ -140,7 +141,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
       wave.setAttribute('d',trace(f,a))
       work.querySelectorAll('output').forEach((tag,i) => { tag.value = String(i?a:f) })
       const score = 100 - 10 * (Math.abs(f-5)+Math.abs(a-4))
-      status('Sincronia · '+score+' %',score === 100)
+      status(copy.sync+' · '+score+' %',score === 100)
     }
     freq.oninput = amp.oninput = tune
     tune()
@@ -148,7 +149,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
 
   if (index === 3) {
     const route = [12], beacons = [4,10], rocks = [1,6,13,15]
-    work.innerHTML = '<div class="bz-chart"><svg viewBox="0 0 100 100"><polyline/></svg></div><button class="bz-back">↶ &nbsp; Desfés el pas</button>'
+    work.innerHTML = '<div class="bz-chart"><svg viewBox="0 0 100 100"><polyline/></svg></div><button class="bz-back">↶ &nbsp; '+copy.undo+'</button>'
     const grid = work.firstElementChild!
     const back = work.querySelector<HTMLButtonElement>('.bz-back')!
     const cells = Array.from({length:16},(_,i) => {
@@ -156,7 +157,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
       cell.textContent = rocks.includes(i) ? '✹' : i===3 ? '★' : beacons.includes(i) ? '◈' : '·'
       if (rocks.includes(i)) cell.className = 'bz-rock'
       else if (i===3 || beacons.includes(i)) cell.className = 'bz-goal'
-      cell.setAttribute('aria-label', (i===3 ? 'Destí' : beacons.includes(i) ? 'Balisa' : 'Punt')+' '+(i+1))
+      cell.setAttribute('aria-label', (i===3 ? copy.dest : beacons.includes(i) ? copy.beacon : copy.point)+' '+(i+1))
       cell.onclick = () => { route.push(i); plot() }
       grid.append(cell)
       return cell
@@ -172,7 +173,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
         cell.classList.toggle('bz-here',here===i)
       })
       back.disabled = route.length === 1
-      status(count+' / 2 balises · '+(count===2?'Ves a ★':'Passa per ◈'),here===3)
+      status(count+' / 2 '+copy.beacons+' · '+(count===2?copy.go:copy.via),here===3)
     }
     back.onclick = () => { route.pop(); plot() }
     plot()

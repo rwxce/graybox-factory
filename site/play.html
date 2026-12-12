@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script data-locale-redirect>
+  // The catalog owns language selection. Direct game bookmarks reuse its preference.
+  (function () {
+    var preferred = "";
+    try { preferred = localStorage.getItem("make-games-ai:lang"); } catch {}
+    var choices = [preferred].concat(navigator.languages || [navigator.language]);
+    for (var choice of choices) {
+      var code = (choice || "").toLowerCase().split("-")[0];
+      if (code === "en") break;
+      if (code === "es" || code === "ca") {
+        location.replace(code + "/play.html" + location.search + location.hash);
+        break;
+      }
+    }
+  })();
+</script>
 <title>Brick Rally · make-games-ai</title>
 <meta name="description" data-i18n-attr="content:play.description" content="Race a brick car three laps round an island. A demo built with the make-games-ai starter.">
 <meta name="theme-color" content="#170d26">
@@ -30,7 +46,7 @@
     <nav>
       <a href="./#install" data-i18n="nav.install">Install</a>
       <a href="https://github.com/rwxce/make-games-ai">GitHub</a>
-      <span class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.language"><a href="./play.html" data-lang="en" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="./ca/play.html" data-lang="ca" hreflang="ca" lang="ca" title="Català">CA</a><a href="./es/play.html" data-lang="es" hreflang="es" lang="es" title="Español">ES</a></span>
+      <a href="./#games" data-i18n="games.0">Choose a game</a>
     </nav>
   </div>
 </header>
@@ -43,7 +59,7 @@
 </footer>
 <script type="module">
   import "./scroll.js";
-  import "./lang.js";
+
   import { mountGame } from "../demo/src/mount.js";
   import { game as strings } from "./i18n/en.json";
   mountGame(document.getElementById("demo"), { strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });

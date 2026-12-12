@@ -1,3 +1,4 @@
+import {copy} from './language'
 import {isStair} from './decks'
 import {cell,cells,doors,colors,directions,records,stations} from './decks'
 import * as T from 'three'
@@ -283,8 +284,8 @@ export function buildShip(scene: T.Scene) {
     }
   }
   flush()
-  for(const [x,z,label] of [[0,12,'CRYO  /  07'],[6,4,'↓  ENG'],[-8,10,'↓  CARGO'],[2,0,'↑  RADIO'],[-8,-6,'BIO  /  02'],[0,-36,'BRIDGE'],[6,16,'TURBINE'],[4,30,'REACTOR'],[0,-20,'OBS  /  A']] as const){
-    mark(label,x,cell(x,z)!.y+.044,z,3.3,'#c8d1c9')
+  for(const [i,[x,z]] of [[0,12],[6,4],[-8,10],[2,0],[-8,-6],[0,-36],[6,16],[4,30],[0,-20]].entries()){
+    mark(copy.signs[i],x,cell(x,z)!.y+.044,z,3.3,'#c8d1c9')
   }
   for(const note of records)halo(note.x,cell(note.x,note.z)!.y+1.6,note.z,'#fff2ad',1.4)
   // Distinct silhouettes: ion coil, terrarium, dish and navigation globe.

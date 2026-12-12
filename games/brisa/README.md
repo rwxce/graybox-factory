@@ -1,6 +1,6 @@
 # BRISA · The Seventh Pulse
 
-A single-player, original sci-fi mystery in Catalan. Six sleepers aboard an orbital vessel. Seven heartbeats.
+A single-player, original sci-fi mystery in Catalan, Spanish and English. Choose a language on the Make Games AI home page. Both games read the same preference. Six sleepers aboard an orbital vessel. Seven heartbeats.
 
 ## Play
 

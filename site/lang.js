@@ -2,6 +2,14 @@
 // visit to the root page) and land on the same section in the other language.
 const KEY = "make-games-ai:lang";
 
+// Explicit locale URLs, including shared links to /ca/#games, establish the
+// same preference as the picker. Never write it from a game.
+function rememberPage() {
+  try { localStorage.setItem(KEY, document.documentElement.lang); } catch {}
+}
+rememberPage();
+window.addEventListener("pageshow", event => { if (event.persisted) rememberPage(); });
+
 function currentSection() {
   if (location.hash.length > 1) return location.hash;
   let id = "";

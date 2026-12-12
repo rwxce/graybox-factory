@@ -24,12 +24,6 @@ export function ping(hz:number,d=.2,v=.08,end=hz,delay=0){
  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(v,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+d)
  osc.connect(gain).connect(volume);osc.start(t);osc.stop(t+d)
 }
-export const signals=[
- 'Càpsula 07 oberta. Sis persones en hibernació. Set signes vitals.',
- 'Et segueix. Prem Espai o Pols a menys de 7 m per atordir-lo. Tens 4 segons per fugir.',
- 'El micròfon de ràdio s’ha activat. S’hi sent la teva respiració.',
- '«Soc jo. Obre’m. Avui és demà.»'
-]
 export function echo(scene:T.Scene,pilot:T.Group){
  const light=new T.SpotLight(0xfff0d7,38,10,.58,.68,1.3)
  const safety=new T.PointLight(0xa6eaff,7,5,1.55)

@@ -1,12 +1,11 @@
 export const isStair=(id:number)=>id===9||id===10||id===11
 export const stations=[[4,32],[-10,-4],[8,-12],[0,-40]]
-export const names=['Sala de màquines','Hidroponia','Ràdio','Pont','Criogènia','Menjador','Infermeria','Càrrega','Passadís','Escala de popa','Escala mèdica','Escala de proa','Turbines','Observatori','Galeria auxiliar']
 export const colors=['#ff944e','#78e0ad','#ef8291','#93e5ff']
 export const records=[
- {x:-4,z:10,title:'Càpsula 07',text:'El vidre és calent. A dins hi ha la teva polsera, encara cordada. Al registre de sortida només hi consta una hora. Demà a les 03.17.'},
- {x:-12,z:20,title:'Caixa negra',text:'03.12 h. Vam tallar el corrent. Els cops a la comporta van continuar. Dos de curts i un de llarg. És el senyal que fèiem servir de petits.'},
- {x:-12,z:8,title:'Informe mèdic',text:'Sis tripulants. Set polsos. El setè imita el meu amb un retard de tres segons. He deixat el sensor al passadís.'},
- {x:6,z:0,title:'Nota sota la tassa',text:'Si sents la meva veu per ràdio, pregunta’m quin dia és. Si et dic que és demà, no em deixis entrar.'}
+ {x:-4,z:10},
+ {x:-12,z:20},
+ {x:-12,z:8},
+ {x:6,z:0}
 ]
 export type Cell={x:number,z:number,y:number,id:number,blocked:boolean}
 export const cells=new Map<number,Cell>()

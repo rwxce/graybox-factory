@@ -1,6 +1,6 @@
 import {chromium} from 'playwright'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
-const p=await b.newPage({viewport:{width:1200,height:760}})
+const p=await b.newPage({locale:'ca-ES',viewport:{width:1200,height:760}})
 p.on('pageerror',console.error)
 p.on('console',m=>{if(m.type()==='error')console.log(m.text())})
 try {

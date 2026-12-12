@@ -1,3 +1,4 @@
+import {copy} from './language'
 import * as T from 'three'
 import {cell,route,valid,height,fitsDoors} from './decks'
 import {ping} from './echo'
@@ -131,7 +132,7 @@ export function createHunter(scene:T.Scene){
   const distance=p.distanceTo(player)
   wave.visible=cool>9.37
   if(wave.visible){wave.scale.setScalar((10-cool)*12);wave.material.opacity=(cool-9.37)*1.3}
-  const msg=cool>0?'Pols · '+Math.ceil(cool)+' s':'Pols ✦'
+  const msg=cool>0?copy.pulse+' · '+Math.ceil(cool)+' s':copy.pulse+' ✦'
   if(button.textContent!==msg)button.textContent=msg
   button.classList.toggle('charging',cool>0)
   let sees=distance<11
@@ -175,7 +176,7 @@ export function createHunter(scene:T.Scene){
   dot.setAttribute('visibility',close?'visible':'hidden')
   dot.setAttribute('cx',String(p.x));dot.setAttribute('cy',String(p.z))
   warning.hidden=!close&&stun<=0
-  warning.textContent=stun>0?'Atordit · '+Math.ceil(stun)+' s':chasing?'Et segueix · '+Math.ceil(distance)+' m':'Et busca'
+  warning.textContent=stun>0?copy.stunned+' · '+Math.ceil(stun)+' s':chasing?copy.chase+' · '+Math.ceil(distance)+' m':copy.search
   if(close&&stun<=0&&t>beat){
     ping(82,.23,.13,31);ping(69,.19,.08,34,.19);beat=t+.4+distance*.09
   }
