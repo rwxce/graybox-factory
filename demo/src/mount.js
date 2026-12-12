@@ -48,6 +48,7 @@ const html = (t) => `
     <svg viewBox="0 0 120 84"><path class="speedo-track" d="M14 74 A50 50 0 1 1 106 74" pathLength="100"/><path class="speedo-fill" d="M14 74 A50 50 0 1 1 106 74" pathLength="100" stroke-dasharray="0 100"/></svg>
     <span data-kmh>0</span><small>km/h</small>
   </div>
+  <div class="drift-meter" hidden><span>Turbo</span><i></i></div>
   <div class="countdown" aria-live="assertive" hidden></div>
   <div class="mode" role="group" aria-label="${attr(t.look)}">
     <button type="button" data-mode="greybox">${t.greybox}</button>
@@ -225,7 +226,14 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
     $(".over-score").textContent = fill(t.score, { laps: s.laps, time: fmt(s.elapsed), best: fmt(s.bestLap), bricks: s.bricksDown });
   }
 
+  const turbo = $(".drift-meter");
   game.onUpdate((s) => {
+    const boosted = s.elapsed - s.boostedAt < 0.9;
+    turbo.hidden = s.autopilot || s.finished || (!boosted && !s.driftCharge);
+    if (!turbo.hidden) {
+      turbo.style.setProperty("--charge", boosted ? 1 : s.driftCharge);
+      turbo.classList.toggle("ready", boosted || s.driftCharge === 1);
+    }
     lap.textContent = `${s.lap}/${s.laps}`;
     time.textContent = tenths.format(s.lapTime);
     best.textContent = fmt(s.bestLap);

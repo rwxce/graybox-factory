@@ -19,12 +19,16 @@
     "language": "Language"
   },
   "hero": {
-    "label": "Brick Rally demo",
+    "label": "Game previews",
     "eyebrow": "Skill for any coding agent · free and open source",
     "title": "Your game starts as <em>grey boxes.</em> That's the point.",
     "lede": "Describe a game and your coding agent builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then art that fits.",
     "drive": "Take the wheel",
-    "hint": "WASD or arrows · Space to drift · R to reset · on a phone or tablet, steer with your left thumb and drive with your right"
+    "hint": "WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate",
+    "shipTitle": "Six sleepers. <em>Seven heartbeats.</em>",
+    "shipText": "Explore three decks in the dark. Restore the ship, hide in lockers and listen for footsteps outside.",
+    "board": "Board Brisa",
+    "shipHint": "WASD or arrows · E to interact · Tap the mission for a hint"
   },
   "notes": {
     "eyebrow": "Inside the demo",
@@ -162,12 +166,12 @@
     "keyAccelerate": "Accelerate",
     "keyBrake": "Brake, then reverse",
     "keySteer": "Steer",
-    "keyDrift": "Drift (handbrake): hold it into a bend, steer, let go",
+    "keyDrift": "Drift through a bend under power. Release when the turbo bar fills.",
     "keyReset": "Back to the last line you crossed",
     "keyHelp": "Show or hide this help",
-    "touchHelp": "On a phone or tablet: put your left thumb down anywhere on the left side and slide it to steer. On the right, hold ▲ to accelerate, ▼ to brake and reverse, and Drift to slide; your thumb can slide from ▲ to ▼ without lifting.",
+    "touchHelp": "Push the stick up to accelerate, down to brake and sideways to steer. You can also use the pedals. Hold Drift through a turn, then release when the meter fills for a boost.",
     "swapHands": "Left-handed: swap the sides",
-    "stick": "Steering: touch and slide",
+    "stick": "Steer, accelerate and brake",
     "fullscreen": "Play full screen",
     "enterFullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",

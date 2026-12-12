@@ -10,6 +10,9 @@ try{
    await page.evaluate(place=>sessionStorage.place=JSON.stringify(place),[x,z])
    await page.reload()
   }
+  await page.waitForSelector('#kit')
+  assert.equal(await page.isVisible('#guide'),false)
+  await page.tap('#task')
   await page.waitForSelector(sign?'#guide':'#act')
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/route'+i+'.jpg',quality:90})
   if(!sign){assert.equal(await page.isVisible('#guide'),false);break}

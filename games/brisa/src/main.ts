@@ -106,7 +106,12 @@ function objective(){
  if(stage>=4||finale)return
  return track<0?stations[stage]:caches[track]
 }
+let bestDistance=Infinity, wandering=0, hint=0
+function resetHint(){
+ bestDistance=Infinity;wandering=hint=0
+}
 function updateMap(){
+ resetHint()
  const order=stage===0?[0,1]:stage===2?[2]:stage===3?[0,1,2]:[]
  track=order.find(i=>!parts.has(i))??-1
  const goal=objective()
@@ -252,7 +257,12 @@ function mapView(){
  el('journal').onclick=()=>{panel.close();log()}
 }
 el('map').onclick=()=>{if(!launch)mapView()}
-el('task').onclick=()=>{if(!launch)log()}
+el('task').onclick=()=>{
+ if(launch||hidden)return
+ if(stage===4){log();return}
+ if(finale){message(armed?copy.armed:copy.build);return}
+ hint=7;wandering=0
+}
 function pause(){
  show(copy.paused,'<p>'+copy.help+'</p><label class="gentle"><input type="checkbox" id="gentle"> '+copy.gentle+'</label>',copy.resume,true)
  const option=el('gentle') as HTMLInputElement
@@ -326,6 +336,7 @@ let tilt=0
 let last=performance.now(),time=0
 const bearing=guidance(el('guide'),camera)
 function checkpoint(){
+ resetHint()
  const [cx,cz]=finale?[0,-38]:[[0,10],[4,30],[-10,-2],[6,-12]][stage]
  pos.set(cx,height(cx,cz),cz)
  hunter.reset(stage,pos,dead,finale);save();near=false;note=-1
@@ -418,7 +429,15 @@ function frame(now:number){
    path=path[1]===c&&path.at(-1)===cell(goal[0],goal[1])?path.slice(1):directionsTo(c,goal)
    el('route').setAttribute('points',path.map(n=>n.x+','+n.z).join(' '))
   }
-  if(!hidden&&!near&&cache<0&&path.length>1){
+  if(near||cache>=0)resetHint()
+  else if(!hidden&&path.length>1&&!document.hidden){
+   const distance=(path.length-2)*2+Math.hypot(path[1].x-x,path[1].z-z)
+   if(distance<bestDistance-.7){bestDistance=distance;wandering=0}
+   else if(mag>.05&&hint<=0)wandering+=dt
+   if(wandering>=18){hint=7;wandering=0;bestDistance=distance}
+   hint=Math.max(0,hint-dt)
+  }
+  if(hint>0&&!hidden&&!near&&cache<0&&path.length>1){
    bearing(x,z,path,dt)
    guiding=true
   }

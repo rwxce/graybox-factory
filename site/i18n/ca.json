@@ -19,12 +19,16 @@
     "language": "Idioma"
   },
   "hero": {
-    "label": "Demo de Brick Rally",
+    "label": "Mostres dels jocs",
     "eyebrow": "Skill per a qualsevol agent de programació · gratuïta i de codi obert",
     "title": "El teu joc comença sent <em>caixes grises.</em> D'això es tracta.",
     "lede": "Descriu un joc i el teu agent de programació te'l construeix al navegador com ho fan els estudis: primer les regles, que sigui divertit abans que bonic, una IA que juga cada versió i, al final, art que hi encaixi.",
     "drive": "Agafa el volant",
-    "hint": "WASD o fletxes · Espai per derrapar · R per reiniciar · al mòbil o la tauleta, gira amb el polze esquerre i condueix amb el dret"
+    "hint": "WASD o fletxes · Espai per derrapar · R per tornar a pista · Mou el joystick amunt per accelerar",
+    "shipTitle": "Sis tripulants. <em>Set batecs.</em>",
+    "shipText": "Explora tres cobertes a les fosques. Reactiva la nau, amaga’t als armaris i escolta les passes a l’altra banda.",
+    "board": "Entra a BRISA",
+    "shipHint": "WASD o fletxes · E per interactuar · Toca la missió per obtenir una pista"
   },
   "notes": {
     "eyebrow": "Dins la demo",
@@ -162,12 +166,12 @@
     "keyAccelerate": "Accelerar",
     "keyBrake": "Frenar i, després, marxa enrere",
     "keySteer": "Girar",
-    "keyDrift": "Derrapar (fre de mà): mantén-lo en entrar al revolt, gira i deixa'l anar",
+    "keyDrift": "Accelera i derrapa al revolt. Deixa anar la tecla quan la barra del turbo sigui plena.",
     "keyReset": "Tornar a l'última línia que has creuat",
     "keyHelp": "Mostrar o amagar aquesta ajuda",
-    "touchHelp": "Al mòbil o la tauleta: posa el polze esquerre a qualsevol punt del costat esquerre i llisca'l per girar. A la dreta, mantén ▲ per accelerar, ▼ per frenar i fer marxa enrere, i Derrapa per derrapar; pots lliscar el polze de ▲ a ▼ sense aixecar-lo.",
+    "touchHelp": "Mou el joystick amunt per accelerar, avall per frenar i de costat per girar. També pots fer servir els pedals. Mantén premut Derrapa en un revolt i deixa’l anar quan la barra sigui plena per activar el turbo.",
     "swapHands": "Esquerrà: canvia els costats",
-    "stick": "Direcció: toca i llisca",
+    "stick": "Gira, accelera i frena",
     "fullscreen": "Juga a pantalla completa",
     "enterFullscreen": "Pantalla completa",
     "exitFullscreen": "Surt de la pantalla completa",

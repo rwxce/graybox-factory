@@ -163,7 +163,7 @@ test.describe("on a tablet", () => {
     const errors = await ready(page, LOGIC);
     const gas = page.getByRole("button", { name: "Accelerate" });
     const drift = page.getByRole("button", { name: "Drift" });
-    const zone = page.getByRole("application", { name: "Steering: touch and slide" });
+    const zone = page.getByRole("application", { name: "Steer, accelerate and brake" });
     await expect(gas).toBeVisible();
     await expect(zone).toBeVisible();
     const g = await gas.boundingBox();
@@ -560,4 +560,44 @@ test("the cars already stand on the grid when the countdown starts, also after a
   await page.evaluate(() => window.__game.restart());
   expect(await sway(), "after restart: the car moved up or down during the countdown").toBeLessThan(0.03);
   expect(errors).toEqual([]);
+});
+
+test.describe("mobile game showcase", () => {
+  test.use({ viewport: { width: 393, height: 692 }, hasTouch: true, isMobile: true });
+  test("the home page cycles to Brisa and returns to a playable race", async ({ page }) => {
+    const errors = await ready(page, "/ca/?mode=greybox");
+    await expect(page.locator(".stage.show-ship")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("link", { name: "Entra a BRISA" })).toHaveAttribute("href", "../brisa/");
+    await page.tap("[data-preview=race]");
+    await page.tap("[data-drive]");
+    await expect(page.locator(".showcase")).toBeHidden();
+    expect((await state(page)).autopilot).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test("pushing up accelerates without moving the base and a drift earns a turbo", async ({ page, context }) => {
+    const errors = await ready(page, LOGIC);
+    await page.tap("[data-fs-enter]");
+    await page.tap("[data-fs-rotate-ok]");
+    await page.evaluate(() => window.__game.skipCountdown());
+    const base = page.locator(".stick-base");
+    const box = await base.boundingBox();
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const origin = { ...centre(box), id: 1 };
+    await touch("touchStart", origin);
+    await touch("touchMove", { ...origin, y: origin.y - 145 });
+    await page.waitForFunction(() => window.__game.state.kmh > 32);
+    expect(await base.boundingBox()).toEqual(box);
+    const turn = { ...origin, x: origin.x + box.width * 0.32, y: origin.y - 55 };
+    const drift = { ...centre(await page.locator("[data-drift]").boundingBox()), id: 2 };
+    await touch("touchMove", turn);
+    await touch("touchStart", turn, drift);
+    await page.waitForFunction(() => window.__game.state.driftCharge === 1);
+    await touch("touchEnd", drift);
+    await page.waitForFunction(() => window.__game.state.boostedAt >= 0);
+    await touch("touchEnd");
+    await page.waitForFunction(() => window.__game.state.throttle === 0);
+    expect(errors).toEqual([]);
+  });
 });

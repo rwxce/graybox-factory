@@ -1,4 +1,4 @@
-// Phone and tablet controls: a floating joystick under the left thumb, pedals and Drift under the right,
+// Phone and tablet controls: a fixed joystick under the left thumb, pedals and Drift under the right,
 // and a full screen mode that turns the phone sideways where the browser allows it.
 // Every control tracks its own pointerId, so steering, throttle and drift work at the same time.
 
@@ -55,63 +55,47 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
   const arm = () => root.classList.add("is-armed");
   const stickLive = () => root.classList.contains("is-fs") || root.classList.contains("is-armed") || !portrait.matches;
 
-  // ---- Left thumb: floating joystick -------------------------------------------------------------
+  // The base stays anchored. A swipe elsewhere on the left still works as
+  // a relative input so the player can keep looking at the track.
   const zone = $("[data-stick]");
   const base = $(".stick-base");
   const knob = $(".stick-knob");
-  let stick = null; // { id, ox, oy, r }
-  // A long throw for fine steering, sized on the game's short side so it is the same held upright or sideways
-  // (on the height alone it filled half an upright phone).
-  const radius = () => Math.max(48, Math.min(90, Math.min(root.clientWidth, root.clientHeight) * 0.17));
-  const local = (e) => {
-    const r = zone.getBoundingClientRect();
-    return [e.clientX - r.left, e.clientY - r.top];
+  let stick = null;
+  let stickDrive = 0;
+  const moveStick = (e) => {
+    if (!stick || e.pointerId !== stick.id) return;
+    const dx = (e.clientX - stick.x) / stick.r;
+    const dy = (e.clientY - stick.y) / stick.r;
+    const scale = stick.r * 0.62 / Math.max(1, Math.hypot(dx, dy));
+    knob.style.translate = `${dx * scale}px ${dy * scale}px`;
+    stickDrive = -Math.sign(dy) * Math.min(1, Math.max(0, (Math.abs(dy) - 0.22) / 0.58));
+    syncPedals();
+    setInput({ steer: stickToSteer(dx) });
   };
   zone.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch" && !stickLive()) return;
+    if (stick || (e.pointerType === "touch" && !stickLive() && !base.contains(e.target))) return;
     e.preventDefault();
     onTouchStart();
-    if (stick) return;
-    const [x, y] = local(e);
-    stick = { id: e.pointerId, ox: x, oy: y, r: radius() };
-    try {
-      zone.setPointerCapture(e.pointerId);
-    } catch {}
+    arm();
+    const rect = base.getBoundingClientRect();
+    const r = rect.width / 2;
+    const x = rect.left + r, y = rect.top + r;
+    const onBase = Math.hypot(e.clientX - x, e.clientY - y) <= r;
+    stick = { id: e.pointerId, x: onBase ? x : e.clientX, y: onBase ? y : e.clientY, r };
+    try { zone.setPointerCapture(e.pointerId); } catch {}
     root.classList.add("is-steering");
-    base.style.setProperty("--r", `${stick.r}px`);
-    base.style.left = `${x}px`;
-    base.style.top = `${y}px`;
-    knob.style.translate = "0 0";
+    moveStick(e);
     buzz(6);
   });
-  zone.addEventListener("pointermove", (e) => {
-    if (!stick || e.pointerId !== stick.id) return;
-    let [x, y] = local(e);
-    let dx = x - stick.ox;
-    let dy = y - stick.oy;
-    // Past the rim the base follows the thumb, so coming back to centre never needs a long slide.
-    const far = Math.hypot(dx, dy);
-    const max = stick.r * 1.25;
-    if (far > max) {
-      stick.ox += (dx / far) * (far - max);
-      stick.oy += (dy / far) * (far - max);
-      base.style.left = `${stick.ox}px`;
-      base.style.top = `${stick.oy}px`;
-      dx = x - stick.ox;
-      dy = y - stick.oy;
-    }
-    const d = Math.hypot(dx, dy);
-    const k = d > stick.r ? stick.r / d : 1;
-    knob.style.translate = `${dx * k}px ${dy * k}px`;
-    setInput({ steer: stickToSteer(dx / stick.r) });
-  });
+  zone.addEventListener("pointermove", moveStick);
   const releaseStick = (e) => {
     if (!stick || e.pointerId !== stick.id) return;
     stick = null;
+    stickDrive = 0;
     root.classList.remove("is-steering");
-    base.style.left = base.style.top = "";
     knob.style.translate = "";
     setInput({ steer: 0 });
+    syncPedals();
   };
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) zone.addEventListener(ev, releaseStick);
 
@@ -126,7 +110,7 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
     const on = new Set(pressed.values());
     for (const p of pedals) p.toggleAttribute("data-on", on.has(p));
     // Brake wins when both pedals are held.
-    setInput({ forward: on.has(pedals.find((p) => p.dataset.pedal === "-1")) ? -1 : on.has(pedals.find((p) => p.dataset.pedal === "1")) ? 1 : 0 });
+    setInput({ forward: on.has(pedals.find((p) => p.dataset.pedal === "-1")) ? -1 : on.has(pedals.find((p) => p.dataset.pedal === "1")) ? 1 : stickDrive });
   };
   for (const p of pedals) {
     p.addEventListener("pointerdown", (e) => {
@@ -179,6 +163,16 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) drift.addEventListener(ev, driftUp);
   for (const b of [drift, ...pedals]) b.addEventListener("contextmenu", (e) => e.preventDefault());
 
+  const clearControls = () => {
+    pressed.clear();
+    if (stick) releaseStick({ pointerId: stick.id });
+    if (driftId !== null) driftUp({ pointerId: driftId });
+    syncPedals();
+  };
+  window.addEventListener("blur", clearControls);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clearControls(); });
+  portrait.addEventListener("change", clearControls);
+
   // ---- Swipes scroll the page unless they start on a control or the game is full screen ----------
   // A touch that began on the pedals, Drift or a live stick never scrolls; anywhere else on the game
   // (the canvas, the "Play full screen" overlay) the page scrolls as usual. No pinch or double-tap zoom.
@@ -200,6 +194,7 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
   };
   syncLefty();
   swap?.addEventListener("click", () => {
+    clearControls();
     lefty = !lefty;
     try {
       localStorage.setItem(LEFTY_KEY, lefty ? "1" : "0");

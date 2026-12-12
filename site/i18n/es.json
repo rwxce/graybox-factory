@@ -19,12 +19,16 @@
     "language": "Idioma"
   },
   "hero": {
-    "label": "Demo de Brick Rally",
+    "label": "Vistas previas de los juegos",
     "eyebrow": "Skill para cualquier agente de programación · gratis y de código abierto",
     "title": "Tu juego empieza siendo <em>cajas grises.</em> De eso se trata.",
     "lede": "Describe un juego y tu agente de programación lo construye en tu navegador como lo hacen los estudios: primero las reglas, que sea divertido antes que bonito, una IA que juega cada versión y, al final, arte que encaje.",
     "drive": "Ponte al volante",
-    "hint": "WASD o flechas · Espacio para derrapar · R para reiniciar · en el móvil o la tableta, gira con el pulgar izquierdo y conduce con el derecho"
+    "hint": "WASD o flechas · Espacio para derrapar · R para volver a pista · Mueve el joystick hacia arriba para acelerar",
+    "shipTitle": "Seis tripulantes. <em>Siete latidos.</em>",
+    "shipText": "Explora tres cubiertas a oscuras. Reactiva la nave, escóndete en los armarios y escucha los pasos al otro lado.",
+    "board": "Entra en BRISA",
+    "shipHint": "WASD o flechas · E para interactuar · Toca la misión para obtener una pista"
   },
   "notes": {
     "eyebrow": "Dentro de la demo",
@@ -162,12 +166,12 @@
     "keyAccelerate": "Acelerar",
     "keyBrake": "Frenar y, después, marcha atrás",
     "keySteer": "Girar",
-    "keyDrift": "Derrapar (freno de mano): mantenlo al entrar en la curva, gira y suéltalo",
+    "keyDrift": "Acelera y derrapa en la curva. Suelta la tecla al llenarse la barra del turbo.",
     "keyReset": "Volver a la última línea que has cruzado",
     "keyHelp": "Mostrar u ocultar esta ayuda",
-    "touchHelp": "En el móvil o la tableta: pon el pulgar izquierdo en cualquier punto del lado izquierdo y deslízalo para girar. A la derecha, mantén ▲ para acelerar, ▼ para frenar y dar marcha atrás, y Derrapa para derrapar; puedes deslizar el pulgar de ▲ a ▼ sin levantarlo.",
+    "touchHelp": "Mueve el joystick hacia arriba para acelerar, hacia abajo para frenar y a los lados para girar. También puedes usar los pedales. Mantén pulsado Derrapa en una curva y suéltalo al llenarse la barra para activar el turbo.",
     "swapHands": "Zurdos: cambia los lados",
-    "stick": "Dirección: toca y desliza",
+    "stick": "Gira, acelera y frena",
     "fullscreen": "Jugar a pantalla completa",
     "enterFullscreen": "Pantalla completa",
     "exitFullscreen": "Salir de pantalla completa",

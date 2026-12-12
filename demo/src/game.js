@@ -603,7 +603,7 @@ export async function createGame(canvas, options = {}) {
   const state = {
     ready: true, mode: mode.current, artCar: false, autopilot: !!options.attract,
     lap: 1, laps: LAPS, gate: 1, gates: GATES, checkpoint: 0, elapsed: 0, lapTime: 0, lastLap: 0, bestLap: best,
-    finished: false, speed: 0, kmh: 0, throttle: 0, reversing: false, drifting: false, slip: 0, grounded: 4, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
+    finished: false, speed: 0, kmh: 0, throttle: 0, reversing: false, drifting: false, slip: 0, grounded: 4, driftCharge: 0, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
     countdown, position: rivalCount + 1, racers: rivalCount + 1, split: null, podium: null, player: { x: 0, y: 0, z: 0, heading: 0 },
     rivals: rivals.list.map((r) => ({ name: r.name, color: r.color, x: 0, z: 0, speed: 0, lap: 1, finished: false, respawns: 0, detours: 0 })),
     nav: { ready: false, buildMs: 0, obstacles: 0, error: null }, fx: { ready: false, error: null, played: 0 }, textures: false, finishes: 0, lastRace: null,
@@ -647,6 +647,7 @@ export async function createGame(canvas, options = {}) {
   }
 
   function respawn() {
+    state.driftCharge = 0;
     car.place(respawnPose());
     state.respawns += 1;
     teleported = true;
@@ -654,6 +655,8 @@ export async function createGame(canvas, options = {}) {
   }
 
   function restart() {
+    state.boostedAt = -10;
+    state.driftCharge = 0;
     resetRace();
     rebuildWall(physics.bricks, physics.wallQuat);
     for (const b of physics.bricks) b.burst = false;
@@ -741,7 +744,19 @@ export async function createGame(canvas, options = {}) {
     rivals.beforeStep(nav, fixed, !racing);
     let boosted = false;
     if (racing) {
-      if (applyBoosts(playerBoosts, car, fixed)) {
+      // Earn a short exit boost by holding a powered slide through a bend.
+      const canBoost = !state.autopilot && !race.finished && along > 7 && drive.forward >= 0 && car.grounded() >= 2;
+      const release = canBoost && !drive.drift && state.driftCharge === 1;
+      if (!canBoost || !drive.drift) state.driftCharge = 0;
+      else if (Math.abs(drive.steer) > 0.22 && drive.forward > 0) {
+        state.driftCharge = Math.min(1, state.driftCharge + fixed / 0.65);
+      } else if (state.driftCharge < 1) state.driftCharge = Math.max(0, state.driftCharge - fixed);
+      const pad = applyBoosts(playerBoosts, car, fixed);
+      if (release && !pad) {
+        const push = car.body.mass() * 4.5;
+        car.body.applyImpulse({ x: car.forward.x * push, y: 0, z: car.forward.z * push }, true);
+      }
+      if (pad || release) {
         state.boostedAt = race.elapsed;
         fx.boost(carGroup);
         boosted = true;
@@ -1001,19 +1016,23 @@ export async function createGame(canvas, options = {}) {
     });
   }
 
-  const setRunning = (next) => {
+  let previewPaused = false;
+  let visible = true;
+  const setRunning = () => {
+    const next = visible && !document.hidden && !previewPaused;
     if (next !== running) emit(next ? "resume" : "pause");
     running = next;
     last = performance.now();
   };
-  const io = new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting && !document.hidden));
+  const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; setRunning(); });
   io.observe(canvas);
-  const onVisibility = () => setRunning(!document.hidden);
+  const onVisibility = setRunning;
   document.addEventListener("visibilitychange", onVisibility);
 
   return {
     state,
     course,
+    setPreviewPaused(paused) { previewPaused = paused; setRunning(); },
     setInput(next) {
       if (Object.values(next).some(Boolean)) takeOver();
       Object.assign(input, next);

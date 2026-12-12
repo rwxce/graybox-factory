@@ -11,6 +11,9 @@ try{
  await page.waitForSelector('.brief')
  await shot('manual')
  await page.tap('#resume')
+ await page.waitForSelector('#route[points]:not([points=""])',{state:'attached'})
+ assert.equal(await page.isVisible('#guide'),false)
+ await page.tap('#task')
  await page.waitForSelector('#guide')
  await shot('guide')
  await page.addInitScript(()=>{
