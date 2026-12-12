@@ -1,6 +1,8 @@
 export const isStair=(id:number)=>id===9||id===10||id===11
 export const stations=[[4,32],[-10,-4],[8,-12],[0,-40]]
 export const lockers=[[10,-6],[-2,24],[-4,-14],[10,18],[-12,18],[-2,-20],[-6,-6],[8,36],[-4,-38]]
+// The door normal is shared by the model, eye position and search path.
+export const fronts=[[-1,0],[1,0],[0,1],[-1,0],[1,0],[0,1],[0,1],[0,-1],[1,0]]
 export const caches=[[6,-6],[-2,26],[-8,-14]]
 export const colors=['#ff944e','#78e0ad','#ef8291','#93e5ff']
 export const records=[
@@ -113,6 +115,44 @@ export function route(start:Cell,goal:number[]){
  }
  return []
 }
-export function chart(){
- return [...cells.values()].map(({x,y,z,id,blocked})=>'<rect x="'+(x-1)+'" y="'+(z-1)+'" width="2.04" height="2.04" fill="'+(isStair(id)?'#ffd18d':blocked?'#293240':y>0?'#668596':y<0?'#82504c':'#495967')+'"/>').join('')
+export function chart(seen:Set<Cell>){
+ return [...cells.values()].map(c=>{
+  const {x,y,z,id,blocked}=c
+  const color=!seen.has(c)?'#353d44':isStair(id)?'#d8b381':blocked?'#52616a':y>0?'#99afbe':y<0?'#ac8584':'#7c96a0'
+  return `<rect x="${x-1}" y="${z-1}" width="2.04" height="2.04" fill="${color}"/>`
+ }).join('')
+}
+
+// Resolve ties between equally short routes by counting turns. The hunter
+// keeps its cheaper breadth-first search, which runs every animation frame.
+export function directionsTo(start:Cell,goal:number[]){
+ const end=cell(goal[0],goal[1])!
+ const distance=new Map<Cell,number>([[end,0]])
+ const queue=[end]
+ for(const c of queue){
+  if(c===start)break
+  for(const [a,b] of directions){
+   const n=cell(c.x+a,c.z+b)
+   if(!n||n.blocked||distance.has(n)||Math.abs(c.y-n.y)>1.01)continue
+   distance.set(n,distance.get(c)!+1)
+   queue.push(n)
+  }
+ }
+ const memo=new Map<Cell,{turns:number,next:Cell[] }[]>()
+ function walk(c:Cell,heading:number):{turns:number,next:Cell[]}{
+  if(c===end)return {turns:0,next:[]}
+  const cache=memo.get(c)??[]
+  if(cache[heading])return cache[heading]
+  let best={turns:Infinity,next:[] as Cell[]}
+  directions.forEach(([a,b],i)=>{
+    const n=cell(c.x+a,c.z+b)
+    if(!n||distance.get(n)!==distance.get(c)!-1||Math.abs(c.y-n.y)>1.01)return
+    const branch=walk(n,i)
+    const turns=branch.turns+Number(heading!==4&&heading!==i)
+    if(turns<best.turns)best={turns,next:[n,...branch.next]}
+  })
+  cache[heading]=best;memo.set(c,cache)
+  return best
+ }
+ return [start,...walk(start,4).next]
 }

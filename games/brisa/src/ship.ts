@@ -1,6 +1,6 @@
 import {copy} from './language'
 import {isStair} from './decks'
-import {cell,cells,doors,lockers,caches,colors,directions,records,stations} from './decks'
+import {cell,cells,doors,lockers,fronts,caches,colors,directions,records,stations} from './decks'
 import * as T from 'three'
 
 // All fittings are authored in metres. Batch repeated geometry by compartment
@@ -140,12 +140,37 @@ export function buildShip(scene: T.Scene) {
     }
     box('+'+cold,-.16,2.26,0,.15,.035,.87)
   }
-  for(const [x,z,y] of [[-12,8,0],[-4,10,0],[6,0,0],[-12,20,-3]]){
-    pose(x,z,0,y)
-    box(ink,.55,1.52,0,.55,.69,.077,0,-.28)
-    box('+#f3cb7e',.55,1.52,.05,.43,.57,.04,0,-.28)
-    for(let i=0;i<5;i++)box(ink,.53,1.4+i*.076,.11-i*.021,.28,.026,.025)
-  }
+  // A low-power reader with a scanning reflection and spill onto the berth.
+  const readers=records.map(({x,z},i)=>{
+    const y=cell(x,z)!.y+(z===20?2.45:z===0?1.24:1.62)
+    const group=new T.Group()
+    group.position.set(x+.55,y,z+.12);group.rotation.set(-.65,.08,-.13)
+    scene.add(group)
+    const body=new T.Mesh(cube,shell.clone())
+    body.material.color.set('#322819');body.scale.set(.64,.83,.09);group.add(body)
+    const display=document.createElement('canvas');display.width=128;display.height=168
+    const pen=display.getContext('2d')!
+    pen.fillStyle='#ffdc96';pen.fillRect(0,0,128,168)
+    pen.fillStyle='#431f13';pen.fillRect(0,0,128,38)
+    pen.font='bold 22px monospace';pen.fillStyle='#ffe0b4';pen.fillText('LOG / 0'+(i+1),9,27)
+    pen.fillStyle='#724323'
+    for(let n=0;n<7;n++)pen.fillRect(12,53+n*11,n===3?52:104-(7*n%19),4)
+    pen.fillRect(12,142,36,9);pen.fillRect(95,142,20,9)
+    const map=new T.CanvasTexture(display);map.colorSpace=T.SRGBColorSpace
+    const screen=new T.Mesh(new T.PlaneGeometry(.56,.74),new T.MeshBasicMaterial({map}))
+    screen.position.z=.051;group.add(screen)
+    const shine=new T.Sprite(new T.SpriteMaterial({map:sprite,color:'#ffd698',blending:T.AdditiveBlending,depthWrite:false}))
+    shine.position.set(0,.1,.18);shine.scale.set(2.2,1.8,1);group.add(shine)
+    const glint=shine.clone();glint.material=shine.material.clone();glint.material.color.set('#fff9dc')
+    glint.scale.set(1.47,.085,1);group.add(glint)
+    const spill=new T.Mesh(new T.PlaneGeometry(3,2.4),new T.MeshBasicMaterial({map:sprite,color:'#ff9946',transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
+    spill.rotation.x=-Math.PI/2;spill.position.set(x+.68,cell(x,z)!.y+.048,z+.65);scene.add(spill)
+    return {screen,shine,glint,spill}
+  })
+  const beacon=new T.Sprite(new T.SpriteMaterial({map:sprite,color:'#fff5da',depthWrite:false,blending:T.AdditiveBlending}))
+  scene.add(beacon)
+  const reflection=beacon.clone();reflection.material=beacon.material.clone();scene.add(reflection)
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   // Damp prints lead away from the closed medical berth.
   for(let i=0;i<18;i++){
     pose(-10+.29*Math.sin(i*.65)+.16*(i%2?1:-1),10.4-i*.43,.21*Math.cos(i*.65))
@@ -192,7 +217,10 @@ export function buildShip(scene: T.Scene) {
       for(let i=0;i<12;i++)box('#14212b',0,.02,i*.13-.72,1.07,.01,.067)
       for(const s of signs)box(alloy,.28*s,.028,0,.055,.014,1.6)
     }
-    if(lockers.some(([u,v])=>x===u&&z===v)){
+    const cabinet=lockers.findIndex(([u,v])=>x===u&&z===v)
+    if(cabinet>=0){
+      const [a,b]=fronts[cabinet]
+      pose(x,z,Math.atan2(a,b),y)
       box(ink,0,1.08,0,1.43,2.16,1.04)
       for(const s of signs){
         box(alloy,.336*s,1.06,.53,.648,2,.07)
@@ -202,6 +230,7 @@ export function buildShip(scene: T.Scene) {
         box('+#8ad7b2',.335*s,1.38,.615,.39,.044,.03)
         box('+#8ad7b2',.51*s,2.18,0,.043,.04,.69)
       }
+      pose(x,z,0,y)
       mark('III',x,y+2.19,z,1.94,'#79ffd8')
     }else if(caches.some(([u,v])=>x===u&&z===v)){
       box(ink,0,.46,0,1.43,.92,1.22)
@@ -306,7 +335,7 @@ export function buildShip(scene: T.Scene) {
   for(const [i,[x,z]] of [[0,12],[6,4],[-8,10],[2,0],[-8,-6],[0,-36],[6,16],[4,30],[0,-20]].entries()){
     mark(copy.signs[i],x,cell(x,z)!.y+.044,z,3.3,'#c8d1c9')
   }
-  for(const note of records)halo(note.x,cell(note.x,note.z)!.y+1.6,note.z,'#fff2ad',1.4)
+
   // Distinct silhouettes: ion coil, terrarium, dish and navigation globe.
   const movers:T.Group[]=[]
   const status:T.MeshBasicMaterial[]=[]
@@ -420,7 +449,26 @@ export function buildShip(scene: T.Scene) {
     }
     flush()
   })
-  return (t:number,done:Set<number>)=>{
+  return (t:number,done:Set<number>,found:Set<number>,goal?:number[],hiding=false)=>{
+    const phase=reduced?.42:(t*.38)%1
+    readers.forEach(({screen,shine,glint,spill},i)=>{
+      const read=found.has(i)
+      const glow=read?.09:.52+.21*Math.sin(phase*Math.PI*2+i)
+      screen.material.color.setScalar(read?.29:1)
+      shine.material.opacity=glow*.62;spill.material.opacity=glow*.62
+      glint.material.opacity=read?0:Math.pow(Math.sin(phase*Math.PI),6)
+      glint.position.set(.13,.41-phase*.76,.095)
+    })
+    beacon.visible=reflection.visible=!!goal&&!hiding
+    if(goal){
+      const [x,z]=goal
+      const part=caches.includes(goal)
+      const level=part?1.4:[2.5,2.23,2.4,2.3][stations.indexOf(goal)]
+      beacon.position.set(x,cell(x,z)!.y+level,z+.33)
+      beacon.scale.set(1.85,1.4,1);beacon.material.opacity=.39+.18*Math.sin(phase*Math.PI*2)
+      reflection.position.copy(beacon.position);reflection.scale.set(1.9,.073,1)
+      reflection.material.opacity=.15+.82*Math.pow(Math.sin(phase*Math.PI),6)
+    }
     for(const {g,gate,side} of gates){
       const {x,z,open}=gate
       g.visible=open<.999

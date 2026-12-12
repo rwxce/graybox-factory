@@ -6,6 +6,7 @@ p.on('console',m=>{if(m.type()==='error')console.log(m.text())})
 try {
  p.setDefaultTimeout(45000)
  await p.goto(process.env.GAME_URL||'http://localhost:5173')
+ await p.click('#resume')
  await p.locator('#task small').waitFor()
  await p.setViewportSize({width:390,height:700})
  await p.mouse.move(88,612);await p.mouse.down();await p.mouse.move(88,539)
@@ -18,7 +19,7 @@ try {
    const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}))
    key('keydown','ShiftLeft')
    function frame(){
-    if(performance.now()-start>100000||document.querySelector('#panel[open]'))return reject(new Error('Stopped at '+document.querySelector('#me').outerHTML))
+    if(performance.now()-start>160000||document.querySelector('#panel[open]'))return reject(new Error('Stopped at '+document.querySelector('#me').outerHTML))
     const me=document.querySelector('#me')
     const dx=x-Number(me.getAttribute('cx')),dz=z-Number(me.getAttribute('cy'))
     const next=Math.abs(dx)>.22?(dx>0?'KeyD':'KeyA'):Math.abs(dz)>.22?(dz>0?'KeyS':'KeyW'):''
@@ -34,17 +35,22 @@ try {
   }),[x,z])
  }
  const paths=[
-  [[0,4],[8,4],[8,30],[4,30]],
+  [[0,4],[8,4],[8,-4],[6,-4]],
+  [[8,-4],[8,20],[2,20],[2,26],[0,26]],
+  [[2,26],[2,20],[8,20],[8,30],[4,30]],
   [[-6,30],[-6,20],[-10,20],[-10,-2]],
-  [[-10,0],[2,0],[2,-12],[6,-12]],
-  [[2,-12],[2,-38],[0,-38]]
+  [[-10,0],[2,0],[2,-12],[-8,-12]],
+  [[6,-12]],
+  [[2,-12],[2,-38],[0,-38]], []
  ]
- for(const [index,steps] of [[0,2,3,3,3,4,6,7],[1,1,1,5,2,2,2,2],[],[8,4,5,9,10,11,7,3]].entries()){
+ const solutions=[[0,4,1,5,2,3],[0,0,1,1,1,1,1,2,2,2],[0,2,3,3,3,4,6,7],[1,1,1,5,2,2,2,2],[2,0,3,1,0,2],[],[8,4,5,9,10,11,7,3],[2]]
+ for(const [index,steps] of solutions.entries()){
   for(const [x,z] of paths[index]){
    await move(x,z)
    console.log('Reached',x,z)
   }
-  if(!index)await p.click('#act')
+  if(index===7)await p.click('#kit')
+  else if(!index)await p.click('#act')
   else await p.keyboard.press('e')
   await p.waitForSelector('.bz-console')
   await p.evaluate(steps=>{
@@ -61,6 +67,8 @@ try {
     await p.setViewportSize({width:640,height:400})
   }
  }
+ await p.waitForSelector('#kit.ready')
+ await p.keyboard.press('f')
  await p.waitForSelector('#outro')
  await p.click('#continue')
  await p.waitForSelector('#panel[open]')

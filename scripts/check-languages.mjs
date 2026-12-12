@@ -29,6 +29,7 @@ try {
     assert.equal(await page.innerText('.bz-info h2'),copy[lang].water)
     await page.tap('.bz-close')
     await page.tap('#map')
+    await page.tap('#journal')
     assert.ok((await page.innerText('#panel')).includes(copy[lang].notes[0]))
     console.log(lang, game.lap, await page.title(), 'saved mission and log verified')
     await page.goto(origin+'#games',{waitUntil:'domcontentloaded'})

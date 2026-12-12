@@ -111,26 +111,31 @@ export function createHunter(scene:T.Scene){
    shards.position.copy(p);shards.visible=true;burst=1
    ping(92,.84,.16,39);ping(1560,.9,.071,68);return true
  }
- function hide(value:boolean){
+ let passing:number[]|undefined
+ function hide(value:boolean,front?:number[],exit?:number[]){
   concealed=value;tracking=0
+  passing=exit
   if(!value)grace=2
-  else {last.copy(p);searchTime=1.6}
+  else if(active&&front){
+   last.set(front[0],height(front[0],front[1]),front[1])
+   searchTime=0;grace=Math.min(.35,grace)
+  }
  }
- let alarmReady=true
+ let alarmReady=true,showdown=false
  let searchTime=0,patrolIndex=0
  const patrols=[[],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
  let current=-1,tracking=0,grace=0,beat=0
  const last=new T.Vector3()
  const starts=[[0,0],[8,22],[-10,6],[8,-18]]
- function reset(stage:number,player:T.Vector3,dead=false){
-  current=stage;alarmReady=true;searchTime=0;patrolIndex=0;grace=2;tracking=0
+ function reset(stage:number,player:T.Vector3,dead=false,finale=false){
+  showdown=finale;passing=undefined;current=stage;alarmReady=true;searchTime=0;patrolIndex=0;grace=2;tracking=0
   root.visible=canStrike=concealed=false
   active=!dead&&stage>0&&stage<4
   warning.hidden=true;shards.visible=false;burst=0
   if(!active)return
-  const [x,z]=starts[stage]
+  const [x,z]=finale?[2,-32]:starts[stage]
   p.set(x,height(x,z),z)
-  if(p.distanceTo(player)<4){
+  if(p.distanceTo(player)<4&&!finale){
    const [u,v]=patrols[stage].find(([a,b])=>Math.hypot(a-player.x,b-player.z)>5)!
    p.set(u,height(u,v),v)
   }
@@ -161,7 +166,11 @@ export function createHunter(scene:T.Scene){
   else tracking=Math.max(0,tracking-dt)
   if(!sees&&p.distanceTo(last)<.42){
    searchTime+=dt
-   if(searchTime>1.8){
+   if(passing&&searchTime>.52){
+    last.set(passing[0],height(passing[0],passing[1]),passing[1])
+    passing=undefined;searchTime=0
+    ping(77,.48,.075,36)
+   }else if(searchTime>1.8){
     const patrol=patrols[stage]
     const [x,z]=patrol[patrolIndex++%patrol.length]
     last.set(x,height(x,z),z);searchTime=0
@@ -180,7 +189,7 @@ export function createHunter(scene:T.Scene){
   const a=tx-p.x,b=tz-p.z,d=Math.hypot(a,b)
   const moving=grace<=0&&d>.03
   if(moving){
-   const amount=Math.min(1,dt*(chasing?2.16:1.38)/d)
+   const amount=Math.min(1,dt*(concealed&&distance<3?1.06:chasing?2.16:1.38)/d)
    const x=p.x+a*amount,z=p.z+b*amount
    if(valid(x,z)&&fitsDoors(x,z))p.set(x,height(x,z),z)
   }
@@ -188,7 +197,7 @@ export function createHunter(scene:T.Scene){
   const diff=facing-root.rotation.y
   root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*11)
   const front=((p.x-player.x)*Math.sin(facingAngle)+(p.z-player.z)*Math.cos(facingAngle))/Math.max(.01,distance)
-  root.visible=(sees&&(distance<2.8||front>.68&&distance<5))||(concealed&&distance<3.6)
+  root.visible=(sees&&(distance<(showdown?4.2:2.8)||front>.68&&distance<5))||(concealed&&distance<7)
   canStrike=sees&&root.visible&&distance<=4.2
   if(root.visible)animate(t,moving,false)
   const close=distance<7&&path.length<=7

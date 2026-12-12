@@ -1,10 +1,15 @@
 import {strict as assert} from 'node:assert'
-import {cells,doors,route,stations,valid,approach,fitsDoors,isStair,height} from '../src/decks.ts'
+import {cells,doors,route,stations,lockers,caches,fronts,directionsTo,valid,approach,fitsDoors,isStair,height} from '../src/decks.ts'
 const start=[...cells.values()].filter(c=>!c.blocked)
 for(const c of start){
- for(const target of stations)assert.ok(route(c,target).length,'Isolated '+JSON.stringify(c))
+ for(const target of [...stations,...caches,...lockers]){
+  const path=directionsTo(c,target)
+  assert.deepEqual([path.at(-1).x,path.at(-1).z],target)
+  assert.equal(path.length,route(c,target).length)
+ }
  if(!isStair(c.id))assert.equal(height(c.x,c.z+.5),c.y)
 }
+lockers.forEach(([x,z],i)=>assert(valid(x+2*fronts[i][0],z+2*fronts[i][1])))
 for(const gate of doors){
  const {x,z,rot}=gate
  for(const sign of [-1,1]){

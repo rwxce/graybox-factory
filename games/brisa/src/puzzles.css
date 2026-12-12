@@ -35,7 +35,7 @@
 .bz-wire:before { top:16.67%; right:102% }
 .bz-wire:after { top:83.33%; left:102%; color:var(--amber) }
 .bz-wire button { color:#839db7; background:#1b2c44; overflow:hidden }
-.bz-wire svg { width:100%; height:100%; transition:transform .19s ease-out; position:absolute }
+.bz-wire svg { inset:0; width:100%; height:100%; transition:transform .19s ease-out; position:absolute }
 .bz-wire path { fill:none; stroke:currentColor; stroke-width:5; stroke-linejoin:round }
 .bz-wire circle { fill:var(--ink); stroke:currentColor; stroke-width:2 }
 .bz-console .bz-live { color:var(--mint); border-color:#65ffda77 }
@@ -55,8 +55,8 @@
 .bz-scope label { display:block; margin-top:10px; font-size:14px }
 .bz-scope output { float:right; color:var(--mint) }
 .bz-scope input { display:block; width:100%; accent-color:var(--mint); height:36px; margin:0; touch-action:none; cursor:pointer }
-.bz-chart { width:min(100%,260px,35dvh); grid-template-columns:repeat(4,1fr); gap:0 }
-.bz-chart svg { position:absolute; width:100%; height:100%; pointer-events:none; stroke:var(--mint); stroke-width:1; fill:none }
+.bz-chart { width:min(100%,260px,35dvh); grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,1fr); gap:0 }
+.bz-chart svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; stroke:var(--mint); stroke-width:3; fill:none }
 .bz-chart button { background:transparent; color:#acc4db; border-color:transparent; font-size:26px }
 .bz-chart button:enabled { background:#65ffda1a; border-color:#65ffda77; box-shadow:inset 0 0 0 3px var(--ink) }
 .bz-chart .bz-rock { color:#e38477 }
@@ -85,10 +85,10 @@
 .bz-console .bz-work{background:repeating-linear-gradient(#9bffe509 0 1px,transparent 1px 4px),#0b1212;box-shadow:inset 0 3px 14px #000,0 1px #848d80;border:2px solid #060a0a;padding:10px 6px;border-radius:4px}
 .bz-state{background:#091311;border-radius:2px;color:var(--mint);box-shadow:inset 0 2px 6px #000}
 .bz-work button:not(.bz-chart button){border-radius:4px;background:linear-gradient(#3e4948,#202724);border:1px solid #828678;box-shadow:0 3px #040908}
-.bz-work .sockets{display:grid;grid-template-columns:52px 1fr 52px;width:92%;height:180px}
+.bz-work .sockets{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;grid-template-rows:180px;width:92%;height:180px}
 .sockets>div{display:grid;grid-template-rows:repeat(3,60px);align-items:center}
 .sockets button{height:46px;color:#ffca76}
-.sockets svg{width:100%;height:100%;stroke:#77edbc;stroke-width:6;fill:none;overflow:visible}
+.sockets svg{display:block;min-width:0;min-height:0;pointer-events:none;width:100%;height:100%;stroke:#77edbc;stroke-width:4;fill:none;overflow:visible}
 .bz-work .picked,.sockets button:disabled,.tape .lit{color:var(--mint);text-shadow:0 0 12px var(--mint);outline:1px solid var(--mint)}
 .dials,.codes,.crystals,.tape{width:100%;display:flex;justify-content:space-evenly;gap:4px;padding-block:12px}
 .bz-work .dials button[data-slot]{width:30%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#93a097 0 2deg,#111 2deg 60deg);border:3px ridge #748478}
@@ -100,3 +100,7 @@
 .bz-work .crystals button{font-size:40px;height:95px}
 .tape span{padding:4px;font-size:23px;color:#d09044}
 @media(max-height:540px){.bz-console .bz-work{padding:4px}.bz-shell p{font-size:12px}}
+
+.bz-work button:enabled:not(.bz-back):not(.picked){outline:1px solid #fff9;outline-offset:-2px;box-shadow:inset 0 0 9px #fff2,0 0 5px #fff2}
+.bz-work button:enabled:focus-visible,.bz-work button:enabled:hover{outline:2px solid white;outline-offset:1px}
+.bz-work .bz-chart button:disabled{box-shadow:none}

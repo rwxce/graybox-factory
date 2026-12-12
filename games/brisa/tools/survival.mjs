@@ -7,7 +7,7 @@ page.on('pageerror',console.error)
 page.setDefaultTimeout(45000)
 try{
  await page.goto(url)
- await page.waitForSelector('#kit')
+ await page.tap('#resume')
  async function start(data){
   await page.evaluate(d=>sessionStorage.setItem('testSave',JSON.stringify(d)),data)
   await page.reload()
@@ -25,8 +25,8 @@ try{
  await page.reload();await page.waitForSelector('#slats')
  await page.tap('#act');await page.waitForSelector('#slats',{state:'hidden'})
  console.log('Locker entry, movement lock, save and exit passed')
- for(const [i,[x,z,steps]] of [[6,-4,[0,4,1,5,2,3]],[0,26,[0,0,1,1,1,1,1,2,2,2]],[-8,-12,[2,0,3,1,0,2]],[0,4,[2]]].entries()){
-  await start([0,x,z,[],[0,1,2].slice(0,i)])
+ for(const [i,[x,z,steps]] of [[6,-4,[0,4,1,5,2,3]],[0,26,[0,0,1,1,1,1,1,2,2,2]],[-8,-12,[2,0,3,1,0,2]],[0,-38,[2]]].entries()){
+  await start([i===3?3:i===2?2:0,x,z,[],[0,1,2].slice(0,i),false,false,-1,false,i===3])
   await page.tap(i===3?'#kit':'#act')
   await page.waitForSelector('.bz-console')
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/console'+i+'.jpg'})
@@ -37,12 +37,12 @@ try{
   assert.equal(result[5],i===3)
   console.log('Panel',i+1,'passed')
  }
- await start([1,8,18,[],[0,1,2],true])
+ await start([3,0,-38,[],[0,1,2],true,false,-1,false,true])
  const control=await page.waitForSelector('#kit.ready')
  const box=await control.boundingBox()
  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
- await page.waitForFunction(()=>document.querySelector('#kit').textContent.includes('✓'))
+ await page.waitForSelector('#outro')
  await page.reload()
- await page.waitForFunction(()=>document.querySelector('#kit').textContent.includes('✓'))
+ assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('brisa-pulse-v2')).slice(5,7)),[true,true])
  console.log('NOVA and permanent defeat passed')
 }finally{await b.close()}

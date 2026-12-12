@@ -111,10 +111,56 @@ body.visor #world{filter:contrast(1.33) saturate(.8)}
 #hud #kit{font:500 13px "IBM Plex Mono",monospace;letter-spacing:.5px}
 #hud #kit.ready{border-color:#bfffe8;color:#bcffde;background:#134b3d;box-shadow:0 0 18px #65ffda55}
 #panel button:disabled{opacity:.55}
-#slats{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,#0000 12%,#000b 62%,#020302 83%),repeating-linear-gradient(180deg,#0b0d0e 0 4%,#323736 4.1%,#000a 4.4%,transparent 5%,transparent 10%,#000 10.1%,#070708 11%);box-shadow:inset 0 0 35px black}
+#slats{position:fixed;inset:0;pointer-events:none}
 .covered #hud #stick,.covered #hud #map,.covered #task,.covered #keys{display:none}
 .covered #hud #act{bottom:var(--bottom);right:50%;transform:translateX(50%)}
 .covered #hud #danger{color:#f3cda9;background:#080e0f}
 
 #outro{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:5%;z-index:5}
 #continue{padding:12px 24px;color:#c5f8ee;border:1px solid #769eaa;background:#08121dd9;font:500 14px "IBM Plex Mono",monospace;letter-spacing:1px;cursor:pointer}
+#hud #guide{opacity:1;color:#ffc365}
+#guide svg{display:block;width:100%;height:100%;transform-origin:center}
+#hud #focus{transform:translate(-50%,-50%);background:transparent;box-shadow:none;border:none;min-width:44px;min-height:44px;cursor:pointer;padding:0}
+#hud #focus:focus-visible{outline:1px dotted #ffd498}
+#hud #act,#hud #kit,#hud #map,#hud #task,#hud #stick,#hud nav{z-index:2}
+.covered #hud #danger{top:12%;left:50%;transform:translateX(-50%)}
+#slats{background:radial-gradient(ellipse,#0000 26%,#0007 60%,#020303 89%),repeating-linear-gradient(180deg,#040405 0 2%,#111415 3.8%,#373330 4%,#020203bc 4.4%,transparent 5%,transparent 13.2%,#0009 13.7%,#050506 14.5%);box-shadow:inset 0 0 48px 14px #000}
+@media(prefers-reduced-motion:no-preference){
+ #hud #kit.ready{animation:breathe 1.65s ease-in-out infinite alternate}
+ @keyframes breathe{from{opacity:.68}to{opacity:1;filter:drop-shadow(0 0 5px #fff8)}}
+}
+#hud #act,#hud #kit.ready{border:1px solid white;box-shadow:0 0 14px #fff4}
+#hud #task{max-width:calc(100vw - 120px)}
+#panel .brief p{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:12px 0;margin:0;border-top:1px solid #ffffff20;color:#dddeda}
+#panel .brief b{color:#ffc365;text-align:center;font:700 20px monospace}
+#panel .brief p:nth-child(2) b{color:white;white-space:nowrap;font-size:16px}
+#panel .brief p:nth-child(3) b{color:#79ffb8}
+@media(max-height:500px) and (min-width:560px){
+ #panel:has(.brief){width:min(92vw,700px);padding:14px 20px}
+ .brief{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+ #panel .brief p{font-size:12px;padding:7px 0}
+}
+#hud #map:after{content:"⤢";position:absolute;bottom:2px;right:4px;font:16px monospace;color:#e1f4ef}
+#hud #map{opacity:.94;max-height:27dvh}
+#hud #map svg{width:100%;max-height:24dvh}
+#panel:has(.atlas){width:min(560px,96vw);padding:18px;max-height:96dvh;background:linear-gradient(125deg,#151e21,#090d0e)}
+.atlas{display:grid;grid-template-columns:52% 1fr;align-items:center;gap:14px}
+.blueprint{background:linear-gradient(#6fbbce0c 1px,transparent 1px),linear-gradient(90deg,#6fbbce0c 1px,transparent 1px),#070b0e;background-size:16px 16px;border:1px solid #576266}
+#panel .atlas svg{float:none;display:block;margin:auto;width:100%;height:min(55dvh,520px)}
+.legend{font:500 13px/1.45 'IBM Plex Mono',monospace;color:#c6d0cc;padding-right:10px}
+.legend strong{display:block;color:#ffca6c;font-size:16px;margin:6px 0 16px}
+.legend div{margin:8px 0}
+.legend b{display:inline-block;width:24px;color:white}
+.legend div:nth-of-type(2) b{color:#81ffc4}
+.legend div:nth-of-type(3) b{color:#ffe4ad}
+.legend div:nth-of-type(4) b{color:#576266}
+#panel .legend p{font-size:12px;border-top:1px solid #51575a;padding-top:10px}
+#panel #journal{background:#202d31;color:#f2eade;border:1px solid #687779;padding:10px 6px;font-size:12px;border-radius:3px}
+@media(max-height:520px){
+ #panel:has(.atlas){width:min(740px,96vw);padding:8px 16px}
+ #panel:has(.atlas)>:is(h1,small){display:none}
+ .atlas{grid-template-columns:45% 1fr}
+ #panel .atlas svg{height:71dvh}
+ .legend div{display:inline-block;margin:4px 10px 0 0}
+ .legend strong,.legend p,#panel #journal{margin:3px 0}
+}

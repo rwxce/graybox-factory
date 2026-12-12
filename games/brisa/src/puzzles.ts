@@ -20,7 +20,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
   panel.setAttribute('aria-label', title)
   panel.innerHTML = `<div class="bz-shell">
     <div class="bz-info">
-      <div class="bz-id">0${index + 1} &nbsp; / &nbsp; ${area}</div>
+      <div class="bz-id">${index<4?'0'+(index+1):index===7?'04':'NOVA'} &nbsp; / &nbsp; ${area}</div>
       <h2>${title}</h2><p>${hint}</p>
     </div>
     <button class="bz-close" aria-label="${copy.close}">×</button>
@@ -31,9 +31,19 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
   const work = panel.querySelector<HTMLElement>('.bz-work')!
   const state = panel.querySelector<HTMLElement>('.bz-state')!
   const close = panel.querySelector<HTMLButtonElement>('.bz-close')!
+  const resize=new ResizeObserver(()=>redraw())
+  let redraw=()=>{}
+  function overlay(svg:SVGSVGElement, pads:HTMLButtonElement[]){
+    const rect=svg.getBoundingClientRect()
+    return (i:number,edge=0)=>{
+      const b=pads[i].getBoundingClientRect()
+      return [b.left-rect.left+b.width*(1+edge)/2,b.top-rect.top+b.height/2]
+    }
+  }
   let completed = false
   function leave() {
     window.removeEventListener('keydown', onKey, true)
+    resize.disconnect()
     panel.remove()
     if (completed) success()
     else cancel()
@@ -72,8 +82,18 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
     const report=(n:number,total=3)=>{ping(240+90*n,.12,.038);status(n+' / '+total,n===total)}
     if(index===4){
       const right=[2,0,1]
-      work.innerHTML='<div class="sockets"><div>'+buttons(symbols.slice(0,3))+'</div><svg viewBox="0 0 100 180" preserveAspectRatio="none"></svg><div>'+buttons(right.map(i=>symbols[i]))+'</div></div>'
+      work.innerHTML='<div class="sockets"><div>'+buttons(symbols.slice(0,3))+'</div><svg ></svg><div>'+buttons(right.map(i=>symbols[i]))+'</div></div>'
       const socket=pads()
+      const svg=work.querySelector('svg')!
+      const links:number[][]=[]
+      redraw=()=>{
+        const point=overlay(svg,socket)
+        svg.innerHTML=links.map(([l,r])=>{
+          const [x,y]=point(l,1),[u,v]=point(r,-1),mid=(x+u)/2
+          return `<path d="M${x} ${y} C${mid} ${y} ${mid} ${v} ${u} ${v}"/>`
+        }).join('')
+      }
+      resize.observe(svg)
       let first=-1,count=0
       socket.forEach((b,i)=>b.onclick=()=>{
         if(first===-1||Math.floor(first/3)===Math.floor(i/3)){
@@ -83,7 +103,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
         socket[first].classList.remove('picked');first=-1
         if(right[r]!==l){ping(74);return}
         socket[l].disabled=b.disabled=socket[r+3].disabled=true
-        work.querySelector('svg')!.insertAdjacentHTML('beforeend','<path d="M0 '+(30+l*60)+' C52 '+(30+l*60)+' 48 '+(30+r*60)+' 100 '+(30+r*60)+'"/>')
+        links.push([l,r+3]);redraw()
         report(++count)
       })
       report(0)
@@ -206,7 +226,7 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
 
   if (index === 3) {
     const route = [12], beacons = [4,10], rocks = [1,6,13,15]
-    work.innerHTML = '<div class="bz-chart"><svg viewBox="0 0 100 100"><polyline/></svg></div><button class="bz-back">↶ &nbsp; '+copy.undo+'</button>'
+    work.innerHTML = '<div class="bz-chart"><svg><polyline/></svg></div><button class="bz-back">↶ &nbsp; '+copy.undo+'</button>'
     const grid = work.firstElementChild!
     const back = work.querySelector<HTMLButtonElement>('.bz-back')!
     const cells = Array.from({length:16},(_,i) => {
@@ -219,10 +239,16 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
       grid.append(cell)
       return cell
     })
+    const svg=grid.querySelector('svg')!
+    redraw=()=>{
+      const point=overlay(svg,cells)
+      svg.querySelector('polyline')!.setAttribute('points',route.map(i=>point(i).join(',')).join(' '))
+    }
+    resize.observe(svg)
     function plot() {
       const here = route[route.length-1]
       const count = beacons.filter(b => route.includes(b)).length
-      grid.querySelector('polyline')!.setAttribute('points',route.map(i => [i%4*25+12.5,Math.floor(i/4)*25+12.5].join(',')).join(' '))
+      redraw()
       cells.forEach((cell,i) => {
         const distance = Math.abs(i%4-here%4)+Math.abs(Math.floor(i/4)-Math.floor(here/4))
         cell.disabled = distance!==1 || rocks.includes(i) || route.includes(i) || (i===3 && count<2)
