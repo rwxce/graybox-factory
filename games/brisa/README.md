@@ -34,3 +34,7 @@ node --experimental-strip-types tools/geometry.mjs
 node tools/pursuit.mjs
 node tools/touch.mjs
 ```
+
+## Night lighting and comfort
+
+The game uses a depth-based visibility pass, a directional lamp and a limited field of view. Pause and enable **Reduce jump scares** to disable the visor close-ups, corridor apparition and chase impact sound. The system reduced-motion preference also enables this mode. With the development server running, use `node tools/darkness.mjs` to check the encounter and reduced-motion path.

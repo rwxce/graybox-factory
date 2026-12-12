@@ -26,13 +26,13 @@ def paint(name, color, rough=.42, metal=.05, light=0):
     return m
 
 
-orange = paint('Tangerine', 'ff6a21', .3, .09, .12)
+orange = paint('Tangerine', 'ce4928', .3, .09, .12)
 gold = paint('Safety stripe', 'ffb53b', .32)
-pearl = paint('Porcelain', 'fffbeb', .28, .12, .08)
+pearl = paint('Porcelain', 'c9c6bb', .28, .12, .08)
 rubber = paint('Graphite', '202637', .6)
 steel = paint('Titanium', '596986', .27, .45)
-glass = paint('Obsidian', '092038', .18, .24, .12)
-aqua = paint('Electroluminescence', '50ffff', .25, 0, 2)
+glass = paint('Obsidian', '081219', .18, .24, .12)
+aqua = paint('Electroluminescence', '91fff1', .25, 0, 2)
 shine = paint('Sky', '719fc5', .27, 0, .35)
 
 
@@ -71,58 +71,78 @@ def piece(mat, x, y, z, w, h, d, radius=None, tilt=0):
     obj.rotation_euler.x = radians(tilt)
 
 
-pivot = group('Suit', .48)
-piece(orange, 0,.664,0, .536,.57,.45,.17)
-piece(rubber, 0,.47,0, .54,.11,.44,.052)
-piece(steel, 0,.47,.222, .166,.088,.035,.017)
-piece(gold, 0,.47,.243, .09,.038,.015,.006)
-piece(rubber, 0,.892,0, .59,.15,.525)
-piece(pearl, 0,.706,.217, .328,.21,.062,.03)
-piece(rubber, 0,.712,.25, .261,.139,.028,.012)
-piece(aqua, -.043,.725,.27, .12,.047,.015,.007)
-piece(orange, .074,.725,.27, .048,.048,.015,.007)
-# Life support pack and power cell
-piece(rubber, 0,.676,-.278, .562,.536,.27,.078)
-piece(pearl, 0,.689,-.312, .486,.466,.26,.074)
-piece(steel, 0,.687,-.435, .35,.292,.061,.03)
+# EVA pressure garment, articulated at the hips, knees, elbows and shoulders.
+pivot = group('Suit', .88)
+piece(rubber, 0,1.10,0,.345,.57,.25,.115)
+piece(orange, 0,1.33,0,.432,.33,.29,.118)
+piece(rubber, 0,.914,0,.375,.235,.268,.096)
+piece(steel, 0,.996,0,.363,.075,.287,.024)
+piece(gold, 0,.996,.154,.104,.047,.02,.005)
 for i in range(3):
-    piece(aqua if i < 2 else rubber, 0,.766-i*.08,-.468, .227,.034,.023,.011)
+    piece(steel,0,1.071+.05*i,.114,.213,.036,.053,.012)
+piece(rubber,0,1.495,0,.325,.125,.303,.054)
+piece(pearl,0,1.521,0,.306,.054,.286,.026)
+piece(rubber,0,1.322,.15,.265,.182,.042,.016)
+piece(steel,0,1.326,.173,.224,.141,.02,.009)
+piece(aqua,-.024,1.346,.187,.134,.019,.012,.004)
+piece(gold,.071,1.346,.187,.031,.019,.012,.004)
 for s in (-1,1):
-    piece(gold, .248*s,.674,-.328, .08,.278,.171,.039)
+    piece(pearl,.172*s,1.36,.108,.053,.182,.059,.022)
+    piece(steel,.187*s,.98,-.027,.073,.14,.18,.018)
+    piece(rubber,.155*s,1.289,-.157,.068,.37,.09,.024)
+piece(rubber,0,1.264,-.175,.345,.477,.152,.036)
+piece(steel,0,1.28,-.238,.28,.356,.092,.032)
+piece(rubber,0,1.293,-.286,.202,.263,.02,.008)
+for i in range(5):
+    piece(aqua if i<4 else gold,0,1.382-i*.046,-.301,.116,.018,.012,.003)
 
-pivot = group('Helmet', 1.235)
-piece(pearl, 0,1.235,0, .886,.827,.842)
-piece(orange, 0,1.24,-.043, .295,.837,.781,.145)
-piece(rubber, 0,1.263,.139, .874,.692,.682)
-piece(gold, 0,1.283,.163, .848,.656,.65)
-piece(glass, 0,1.292,.185, .814,.621,.656)
+pivot = group('Helmet',1.694)
+piece(pearl,0,1.69,0,.364,.396,.384)
+piece(orange,0,1.744,-.036,.084,.307,.33,.039)
+piece(rubber,0,1.702,.042,.373,.296,.351)
+piece(glass,0,1.719,.105,.347,.216,.281)
+piece(shine,0,1.777,.221,.147,.009,.012,.003,tilt=-30)
+piece(aqua,0,1.722,.244,.118,.008,.006,.003)
+piece(steel,0,1.578,.137,.164,.073,.085,.025)
 for s in (-1,1):
-    piece(aqua, s*.104,1.342,.501, .051,.121,.023)
-    piece(rubber, s*.426,1.219,-.024, .128,.322,.32)
-    piece(orange, s*.456,1.219,-.024, .139,.28,.28)
-    piece(pearl, s*.516,1.219,-.024, .044,.169,.169)
-    piece(aqua, s*.538,1.219,-.024, .02,.105,.105)
-piece(shine, -.186,1.478,.396, .128,.034,.022,tilt=-40)
-piece(shine, -.276,1.432,.377, .041,.029,.021,tilt=-30)
-piece(steel, .448,1.45,-.04, .033,.278,.033,.016)
-piece(aqua, .448,1.591,-.04, .083,.083,.083)
+    piece(rubber,s*.177,1.69,0,.052,.175,.157,.025)
+    piece(orange,s*.197,1.69,0,.039,.127,.116,.018)
+    piece(aqua,s*.218,1.715,.01,.011,.036,.036)
+    piece(steel,s*.108,1.603,.138,.049,.072,.054,.023)
+piece(steel,-.18,1.786,-.045,.021,.063,.078,.01)
+piece(aqua,-.18,1.787,-.003,.018,.032,.01,.005)
 
 for s, side in ((-1,'Left'),(1,'Right')):
-    pivot = group('Arm'+side, .803)
-    pivot.location.x = s*.34
-    piece(orange, s*.362,.683,0, .203,.384,.214,.099)
-    piece(pearl, s*.364,.749,0, .21,.093,.22,.044)
-    piece(rubber, s*.368,.544,.01, .211,.086,.221,.042)
-    piece(gold, s*.368,.554,.011, .218,.036,.225,.017)
-    piece(pearl, s*.367,.454,.037, .199,.192,.224,.088)
-    piece(rubber, s*.329,.437,.125, .105,.117,.102)
-    pivot = group('Leg'+side, .431)
-    pivot.location.x = s*.146
-    piece(orange, s*.146,.317,0, .232,.32,.256,.1)
-    piece(pearl, s*.146,.247,.001, .243,.083,.266,.041)
-    piece(rubber, s*.146,.141,.04, .256,.207,.335,.078)
-    piece(orange, s*.146,.136,.126, .26,.133,.206,.061)
-    piece(steel, s*.146,.044,.044, .274,.088,.363,.042)
+    x = s*.263
+    pivot = group('Arm'+side,1.416)
+    pivot.location.x=x
+    piece(rubber,x,1.267,0,.128,.362,.151,.062)
+    piece(pearl,x,1.403,0,.169,.174,.198,.071)
+    piece(orange,x,1.329,0,.155,.066,.171,.025)
+    piece(gold,x,1.28,0,.133,.019,.156,.008)
+    pivot = group('Elbow'+side,1.105)
+    pivot.location.x=x
+    piece(rubber,x,1.105,0,.132,.131,.15)
+    piece(orange,x,.95,0,.132,.256,.154,.051)
+    piece(steel,x,.844,0,.133,.054,.158,.016)
+    piece(rubber,x,.749,.018,.115,.173,.147,.046)
+    piece(pearl,x+.047*s,.77,.007,.039,.092,.102,.018)
+    piece(rubber,x-.039*s,.76,.091,.063,.11,.057)
+    x = s*.103
+    pivot = group('Leg'+side,.882)
+    pivot.location.x=x
+    piece(rubber,x,.708,0,.167,.46,.217,.078)
+    piece(orange,x+s*.065,.721,.006,.065,.247,.185,.032)
+    piece(steel,x,.601,0,.178,.047,.218,.019)
+    pivot = group('Knee'+side,.467)
+    pivot.location.x=x
+    piece(rubber,x,.458,0,.158,.181,.186)
+    piece(steel,x,.461,.086,.144,.143,.078,.03)
+    piece(orange,x,.294,0,.148,.299,.178,.065)
+    piece(pearl,x,.212,.004,.161,.05,.191,.021)
+    piece(rubber,x,.11,.038,.171,.178,.281,.054)
+    piece(steel,x,.034,.045,.18,.068,.296,.021)
+    piece(gold,x,.098,.173,.116,.023,.012,.005)
 
 # Merge each rigid assembly, keeping the joints independently addressable.
 for joint in [o for o in bpy.context.scene.objects if o.type == 'EMPTY']:

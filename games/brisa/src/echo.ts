@@ -25,15 +25,15 @@ export function ping(hz:number,d=.2,v=.08,end=hz,delay=0){
  osc.connect(gain).connect(volume);osc.start(t);osc.stop(t+d)
 }
 export function echo(scene:T.Scene,pilot:T.Group){
- const light=new T.SpotLight(0xfff0d7,38,10,.58,.68,1.3)
- const safety=new T.PointLight(0xa6eaff,7,5,1.55)
+ const light=new T.SpotLight(0xffedc4,63,9,.53,.73,1.32)
+ const safety=new T.PointLight(0x96c6cb,4,3.8,1.62)
  const alarm=new T.PointLight(0xff281a,15,7,1.5)
  scene.add(light,light.target,safety,alarm)
  const dust=new T.BufferGeometry()
  dust.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1452},(_,i)=>i%3===1?Math.random()*9-4:Math.random()*42-21),3))
  const flecks=new T.Points(dust,new T.PointsMaterial({color:0xcedeef,size:.021,transparent:true,opacity:.6}))
  scene.add(flecks)
- let step=0,last=new T.Vector3(),scare=-10,seen=-1
+ let nextNoise=3,step=0,last=new T.Vector3(),scare=-10,seen=-1
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  return (t:number,stage:number)=>{
   const {x,y,z}=pilot.position,a=pilot.rotation.y
@@ -41,7 +41,13 @@ export function echo(scene:T.Scene,pilot:T.Group){
   const c=cell(x,z)!
   const dist=last.distanceTo(pilot.position)
   step+=Math.min(.4,dist);last.copy(pilot.position)
+  if(t>nextNoise&&audio){
+   nextNoise=t+6+Math.random()*9
+   scrape(1.6+Math.random()*2,Math.random()>.5?.77:-.77,270+Math.random()*350,1530,.08)
+   ping(182,1.9,.023,61,.19)
+  }
   if(step>.95){
+   scrape(.21,.08,1340,145,.08)
    step=0;ping(isStair(c.id)?320:164,.115,.072,48);ping(750,.07,.012,110,.03)
   }
   if(stage===0)seen=-1
@@ -54,11 +60,38 @@ export function echo(scene:T.Scene,pilot:T.Group){
   const dim=!reduced&&elapsed<1.7?.35+.65*Math.abs(Math.cos(elapsed*3)):1
   light.position.set(x+.37*dx,y+1.43,z+.37*dz)
   light.target.position.set(x+dx*3.1,y-.2,z+dz*3.1)
-  light.intensity=dim*37
+  light.intensity=dim*64
   safety.position.set(x,y+2,z+.5)
-  safety.intensity=dim*(stage?10:7)
-  alarm.position.set(c.x+1,c.y+2,c.z-2)
-  alarm.intensity=pulse*(stage?5:12)
+  safety.intensity=dim*(stage?3.4:3.1)
+  alarm.position.set(Math.round(x/6)*6,c.y+1.6,Math.round(z/6)*6-1)
+  alarm.intensity=pulse*(stage?3.8:6.5)
   flecks.position.y=Math.sin(t*.25)*.5
+  return 1-dim
  }
+}
+
+// Short filtered textures rather than a repeating soundtrack.
+function scrape(duration:number,pan:number,high:number,low:number,level:number){
+ if(!audio||muted)return
+ const n=Math.ceil(duration*audio.sampleRate)
+ const buf=audio.createBuffer(1,n,audio.sampleRate),data=buf.getChannelData(0)
+ for(let i=0;i<n;i++)data[i]=Math.random()*2-1
+ const source=audio.createBufferSource(),filter=audio.createBiquadFilter()
+ const g=audio.createGain(),stereo=audio.createStereoPanner()
+ const t=audio.currentTime
+ stereo.pan.value=pan;source.buffer=buf
+ filter.type='bandpass';filter.Q.value=2
+ filter.frequency.setValueAtTime(high,t)
+ filter.frequency.exponentialRampToValueAtTime(low,t+duration)
+ g.gain.setValueAtTime(.0001,t)
+ g.gain.exponentialRampToValueAtTime(level,t+Math.min(.11,duration*.08))
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration)
+ source.connect(filter).connect(g).connect(stereo).connect(volume)
+ source.start()
+}
+export function impact(side=0){
+ scrape(.78,side,2700,155,.34)
+ ping(124,.76,.14,27)
+ ping(623,.43,.042,102,.03)
+ ping(284,.67,.034,139,.11)
 }

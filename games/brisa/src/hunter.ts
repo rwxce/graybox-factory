@@ -1,7 +1,7 @@
 import {copy} from './language'
 import * as T from 'three'
 import {cell,route,valid,height,fitsDoors} from './decks'
-import {ping} from './echo'
+import {impact,ping} from './echo'
 
 // A seeded tissue grain and hairline fractures wrap the deformed surfaces.
 function patina(pale:boolean){
@@ -24,7 +24,7 @@ function patina(pale:boolean){
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
  return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:pale?.016:.06,roughness:pale?.51:.76})
 }
-function effigy(){
+export function effigy(){
  const root=new T.Group(),body=new T.Group(),skull=new T.Group()
  root.add(body);body.add(skull)
  const shell=patina(true),skin=patina(false)
@@ -94,7 +94,7 @@ function effigy(){
   tendrils.forEach((v,i)=>v.rotation.x=.11*Math.sin(t*3+i))
   glow.color.set(dazed?0x62eeff:0xff351f)
  }
- return {root,animate}
+ return {root,animate,glow}
 }
 export function createHunter(scene:T.Scene){
  const {root,animate}=effigy()
@@ -103,13 +103,14 @@ export function createHunter(scene:T.Scene){
  const button=document.getElementById('pulse')!,warning=document.getElementById('danger')!,dot=document.getElementById('hunter')!
  const wave=new T.Mesh(new T.RingGeometry(.92,1,64),new T.MeshBasicMaterial({color:'#95faff',side:T.DoubleSide,transparent:true,depthWrite:false}))
  scene.add(wave);wave.visible=false;wave.rotation.x=-Math.PI/2
+ let alarmReady=true
  let searchTime=0,patrolIndex=0
  const patrols=[[],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
  let current=-1,stun=0,cool=0,tracking=0,grace=0,beat=0
  const last=new T.Vector3()
  const starts=[[0,0],[-6,30],[0,0],[2,-20]]
  function reset(stage:number,player:T.Vector3){
-  current=stage;searchTime=0;patrolIndex=0;grace=2;cool=stun=0;tracking=10
+  current=stage;alarmReady=true;searchTime=0;patrolIndex=0;grace=2;cool=stun=0;tracking=10
   root.visible=stage>0&&stage<4
   button.hidden=!root.visible;wave.visible=false;warning.hidden=true
   dot.setAttribute('visibility','hidden')
@@ -125,7 +126,7 @@ export function createHunter(scene:T.Scene){
   ping(1260,.6,.1,95)
   if(p.distanceTo(player)<7.5){stun=4;tracking=0}
  }
- function step(dt:number,t:number,stage:number,player:T.Vector3){
+ function step(dt:number,t:number,stage:number,player:T.Vector3,gentle:boolean){
   if(stage!==current)reset(stage,player)
   if(!root.visible)return false
   cool=Math.max(0,cool-dt);stun=Math.max(0,stun-dt);grace=Math.max(0,grace-dt)
@@ -172,10 +173,15 @@ export function createHunter(scene:T.Scene){
   const diff=facing-root.rotation.y
   root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*11)
   animate(t,moving,stun>0)
-  const close=distance<8&&path.length<=7
-  dot.setAttribute('visibility',close?'visible':'hidden')
+  const close=distance<7&&path.length<=7
+  if(distance>6)alarmReady=true
+  if(!gentle&&sees&&stun<=0&&distance<3.6&&alarmReady){
+   alarmReady=false
+   impact(Math.max(-.8,Math.min(.8,(p.x-player.x)*.35)))
+  }
+  dot.setAttribute('visibility',(stun>0||sees&&distance<3.5)?'visible':'hidden')
   dot.setAttribute('cx',String(p.x));dot.setAttribute('cy',String(p.z))
-  warning.hidden=!close&&stun<=0
+  warning.hidden=(!close||!sees||distance>5.5)&&stun<=0
   warning.textContent=stun>0?copy.stunned+' · '+Math.ceil(stun)+' s':chasing?copy.chase+' · '+Math.ceil(distance)+' m':copy.search
   if(close&&stun<=0&&t>beat){
     ping(82,.23,.13,31);ping(69,.19,.08,34,.19);beat=t+.4+distance*.09

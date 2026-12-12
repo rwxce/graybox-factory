@@ -1,3 +1,5 @@
+import {createFright} from './fright'
+import {night} from './night'
 import {copy,setupHUD} from './language'
 import {isStair} from './decks'
 import {createHunter} from './hunter'
@@ -21,13 +23,13 @@ const renderer=new T.WebGLRenderer({canvas:el('world'),antialias:true})
 renderer.shadowMap.enabled=!matchMedia('(pointer:coarse)').matches
 renderer.shadowMap.type=T.PCFShadowMap
 scene.background=new T.Color('#080e29')
-const sun=new T.DirectionalLight(0xb6d6ef,.78)
+const sun=new T.DirectionalLight(0xabc6bd,.19)
 sun.position.set(8,33,12)
 sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,near:.1,far:80})
 sun.shadow.mapSize.set(1024,1024)
 sun.shadow.normalBias=.025
-scene.add(sun,new T.HemisphereLight(0x88aed9,0x725965,.79))
+scene.add(sun,new T.HemisphereLight(0x89b3ac,0x615654,.22))
 const stars=new T.BufferGeometry()
 const points=Array.from({length:12000},(_,i)=>i%3===1?-6-Math.random()*25:Math.random()*110-55)
 stars.setAttribute('position',new T.Float32BufferAttribute(points,3))
@@ -36,7 +38,9 @@ const tick=buildShip(scene), pilot=createPilot(),pos=pilot.root.position
 scene.add(pilot.root)
 pos.set(0,0,10)
 const hunter=createHunter(scene)
-function flash(){if(!busy&&!panel.open&&!flight)hunter.flash(pos)}
+const fright=createFright(scene,renderer)
+const renderNight=night(renderer,camera,scene,pilot.root)
+function flash(){if(!fright.active&&!busy&&!panel.open&&!flight)hunter.flash(pos)}
 el('pulse').onclick=flash
 const atmosphere=echo(scene,pilot.root)
 el('plan').innerHTML=chart()
@@ -106,7 +110,7 @@ function show(title:string,body:string,action:string,extra=false){
  if(extra)el('restart').onclick=()=>{
   show(copy.again,'<p>'+copy.warning+'</p>',copy.cancel)
   const b=document.createElement('button');b.textContent=copy.reset;panel.append(b)
-  b.onclick=()=>{done.clear();found.clear();pos.set(0,0,10);refresh();save();message();panel.close()}
+  b.onclick=()=>{fright.reset();done.clear();found.clear();pos.set(0,0,10);refresh();save();message();panel.close()}
  }
  panel.showModal()
 }
@@ -117,10 +121,15 @@ function log(){
  show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+'<p>'+copy.logs+' · '+found.size+'/4</p>'+[...found].map(i=>'<details><summary>'+records[i].title+'</summary><p>'+records[i].text+'</p></details>').join(''),copy.next,true)
 }
 el('map').onclick=el('task').onclick=log
-function pause(){show(copy.paused,'<p>'+copy.help+'</p>',copy.resume,true)}
+function pause(){
+ show(copy.paused,'<p>'+copy.help+'</p><label class="gentle"><input type="checkbox" id="gentle"> '+copy.gentle+'</label>',copy.resume,true)
+ const option=el('gentle') as HTMLInputElement
+ option.checked=fright.gentle;option.disabled=fright.forced
+ option.onchange=fright.toggle
+}
 el('pause').onclick=pause
 function interact(){
- if(busy||panel.open||flight)return
+ if(fright.active||busy||panel.open||flight)return
  if(note>=0&&!near){
   found.add(note);save();ping(690,.4,.06,230)
   show(records[note].title,'<p>'+records[note].text+'</p>',copy.save);return
@@ -139,7 +148,7 @@ function interact(){
 }
 el('act').onclick=interact
 addEventListener('keydown',e=>{
- if(flight||busy||panel.open||e.repeat)return
+ if(flight||busy||panel.open||e.repeat||fright.active)return
  keys.add(e.code)
  if(e.code==='Space'){e.preventDefault();flash()}
  if(e.code==='KeyE')interact()
@@ -163,11 +172,24 @@ const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
 const target=new T.Vector3()
 let previousCell:ReturnType<typeof cell>,previousStage=-1
 let path:ReturnType<typeof route>=[]
+let tilt=0
 let last=performance.now(),time=0
 el('guide').innerHTML='<svg viewBox="0 0 36 36"><path d="M18 3 33 31 18 24 3 31Z"/></svg>'
+function checkpoint(){
+ const [cx,cz]=[[0,10],[4,30],[-10,-2],[6,-12]][stage]
+ pos.set(cx,height(cx,cz),cz)
+ hunter.reset(stage,pos);save();near=false;note=-1
+ ping(187,.81,.12,28)
+ show(copy.caught,'<p>'+copy.caughtHelp+'</p>',copy.retry)
+}
 function frame(now:number){
  requestAnimationFrame(frame)
  const dt=Math.min(.06,(now-last)/1000);last=now
+ if(fright.active){
+   const result=fright.play(now)
+   if(result==='playing')return
+   if(result==='caught'){checkpoint();return}
+ }
  if(busy||panel.open)return
  time+=dt
  if(flight){
@@ -190,20 +212,19 @@ function frame(now:number){
   pilot.root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-18*dt))
  }
  pos.y=height(pos.x,pos.z)
- if(hunter.step(dt,time,stage,pos)){
-   const [cx,cz]=[[0,10],[4,30],[-10,-2],[6,-12]][stage]
-   pos.set(cx,height(cx,cz),cz)
-   hunter.reset(stage,pos);save();near=false;note=-1
-   ping(187,.81,.17,28)
-   show(copy.caught,'<p>'+copy.caughtHelp+'</p>',copy.retry)
+ if(hunter.step(dt,time,stage,pos,fright.gentle)){
+   if(!fright.begin(now,true))checkpoint()
    return
  }
- atmosphere(time,stage)
+ const dip=Math.max(fright.corridor(time,pos,stage),atmosphere(time,stage))
+ if(fright.ambush(now,stage,pos))return
  pilot.update(time,Math.min(mag,1)*speed/5.4);tick(time,done)
  const {x,z}=pos
- const zoom=T.MathUtils.clamp(.89/camera.aspect,1.12,1.45)
- camera.position.set(x,pos.y+8.9*zoom,z+6.6*zoom)
- camera.lookAt(x,pos.y+.53,z)
+ const zoom=T.MathUtils.clamp(.89/camera.aspect,1.02,1.33)
+ const overhead=stations.some(([u,v])=>v>z&&Math.abs(x-u)<1.55&&v-z<3.8)?1:0
+ tilt=T.MathUtils.damp(tilt,overhead,6,dt)
+ camera.position.set(x,pos.y+(7.65+tilt*1.6)*zoom,z+(7.5-tilt*2.3)*zoom)
+ camera.lookAt(x,pos.y+.74,z)
  const c=cell(x,z)!
  const name=(isStair(c.id)?'':c.y>0?'A / ':c.y<0?'C / ':'B / ')+names[c.id]
  if(el('room').textContent!==name)el('room').textContent=name
@@ -239,6 +260,6 @@ function frame(now:number){
  const action=near?copy.interact:found.has(note)?copy.reread:copy.read
  if(el('act').textContent!==action)el('act').textContent=action
  el('keys').style.visibility=near||note>=0?'hidden':''
- renderer.render(scene,camera)
+ renderNight(time,hunter.root.visible?1-T.MathUtils.smoothstep(hunter.root.position.distanceTo(pos),1,5):0,dip)
 }
 requestAnimationFrame(frame)

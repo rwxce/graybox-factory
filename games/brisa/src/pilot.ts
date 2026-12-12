@@ -18,14 +18,16 @@ function placeholder() {
     mesh.position.set(0,y,z)
     parent.add(mesh)
   }
-  const helmet = part('Helmet',0,1.235)
-  shape(helmet,0xfffbee,0,0,.446,.413,.421)
-  shape(helmet,0x0e2943,.05,.18,.407,.311,.33)
-  shape(part('Suit',0,.48),0xff621c,.17,0,.29,.32,.25)
+  const helmet = part('Helmet',0,1.694)
+  shape(helmet,0xfffbee,0,0,.182,.198,.192)
+  shape(helmet,0x0e2943,.05,.18,.16,.107,.099)
+  shape(part('Suit',0,.88),0xb84625,.28,0,.195,.34,.15)
   for(const s of [-1,1]) {
     const suffix = s === -1 ? 'Left' : 'Right'
-    shape(part('Arm'+suffix,s*.34,.803),0xff7926,-.19,0,.105,.23,.112)
-    shape(part('Leg'+suffix,s*.146,.431),0x293144,-.203,.02,.13,.228,.15)
+    shape(part('Arm'+suffix,s*.263,1.416),0xcac9bb,-.15,0,.07,.2,.08)
+    shape(part('Elbow'+suffix,s*.263,1.105),0xb84625,-.17,0,.06,.2,.08)
+    shape(part('Leg'+suffix,s*.103,.882),0x293144,-.203,.02,.08,.23,.1)
+    shape(part('Knee'+suffix,s*.103,.467),0xb84625,-.225,.02,.08,.23,.1)
   }
   return model
 }
@@ -38,7 +40,13 @@ export function createPilot() {
   rig.add(preview)
   function joints(model: THREE.Group) {
     const get = (name: string) => model.getObjectByName(name)!
+    for(const side of ['Left','Right']){
+      get('Arm'+side).attach(get('Elbow'+side))
+      get('Leg'+side).attach(get('Knee'+side))
+    }
     return {
+      knees:[get('KneeLeft'),get('KneeRight')],
+      elbows:[get('ElbowLeft'),get('ElbowRight')],
       helmet: get('Helmet'), suit: get('Suit'),
       arms: [get('ArmLeft'), get('ArmRight')],
       legs: [get('LegLeft'), get('LegRight')],
@@ -63,7 +71,7 @@ export function createPilot() {
   // Contact shadow remains visible on devices without shadow maps.
   for(let i=0;i<3;i++) {
     const disk = new THREE.Mesh(
-      new THREE.CircleGeometry(.33+i*.09, 24),
+      new THREE.CircleGeometry(.19+i*.069, 24),
       new THREE.MeshBasicMaterial({color:0x061126, transparent:true, opacity:.21-i*.054, depthWrite:false})
     )
     disk.rotation.x = -Math.PI/2
@@ -78,19 +86,23 @@ export function createPilot() {
     motion = THREE.MathUtils.damp(motion,THREE.MathUtils.clamp(speed,0,1),19,dt)
     stride += dt * (6 + motion*7)
     const swing = Math.sin(stride)*motion
-    const bounce = .074 * motion * Math.sin(stride)**2
+    const bounce = .042 * motion * Math.sin(stride)**2
     const breath = Math.sin(t*2.7)*(1-motion)
     rig.position.y = bounce
     pose.helmet.rotation.set(-.29 + .09*motion + .022*breath,.13*Math.sin(t*1.65)*(1-motion),swing*.045)
-    pose.helmet.position.y = 1.235 + .013*breath
-    pose.helmet.position.z = .09*motion
-    pose.suit.rotation.set(.13*motion,-.105*swing,0)
-    pose.suit.position.y = .48 + .008*breath
+    pose.helmet.position.y = 1.694 + .013*breath
+    pose.helmet.position.z = .076*motion
+    pose.suit.rotation.set(.095*motion,-.145*swing+.09*(1-motion),0)
+    pose.suit.position.y = .88 + .008*breath
     for(let i=0;i<2;i++) {
       const side = i===0 ? -1 : 1
-      pose.arms[i].rotation.set(-.09+side*swing*.74,0,side*(.04+motion*.17+.03*breath))
-      pose.legs[i].rotation.x = -side*swing*.76
-      pose.legs[i].position.y = .431 + motion*.092*Math.max(0,side*Math.cos(stride))
+      pose.arms[i].rotation.set((i?-.22:.07)+side*swing*.56,0,side*(.054+motion*.06+.02*breath))
+      const bend=motion*Math.max(0,side*Math.cos(stride))
+      pose.elbows[i].rotation.x=(i?-.87:-.32)-.28*motion-.23*side*swing
+      pose.legs[i].rotation.x=-side*swing*.55-.38*bend-.056
+      pose.knees[i].rotation.x=.12+.92*bend
+      pose.legs[i].rotation.z=side*.056
+      pose.legs[i].position.y=.882
     }
   }
   return { root, update }

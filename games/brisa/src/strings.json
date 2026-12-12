@@ -117,7 +117,8 @@
       "TURBINA",
       "REACTOR",
       "OBS  /  A"
-    ]
+    ],
+    "gentle": "Redueix els ensurts"
   },
   "en": {
     "title": "The Seventh Pulse",
@@ -237,7 +238,8 @@
       "TURBINE",
       "REACTOR",
       "OBS  /  A"
-    ]
+    ],
+    "gentle": "Reduce jump scares"
   },
   "es": {
     "title": "El séptimo pulso",
@@ -357,6 +359,7 @@
       "TURBINA",
       "REACTOR",
       "OBS  /  A"
-    ]
+    ],
+    "gentle": "Reducir los sustos"
   }
 }

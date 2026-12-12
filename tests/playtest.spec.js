@@ -499,7 +499,8 @@ test("the Catalan play page translates the HUD and still loads the car", async (
   await help.click();
   await expect(page.getByText("Derrapar (fre de mà)")).toBeVisible();
   await page.screenshot({ path: info.outputPath("ca-help.png") });
-  await expect(page.getByRole("link", { name: "CA", exact: true })).toHaveAttribute("aria-current", "true");
+  await expect(page.locator("[data-lang]")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Tria un joc" })).toHaveAttribute("href", "./#games");
   expect(errors).toEqual([]);
 });
 

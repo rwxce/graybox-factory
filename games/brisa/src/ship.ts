@@ -9,7 +9,7 @@ export function buildShip(scene: T.Scene) {
   const ink = '#17243a', shadow = '#0c182b', alloy = '#425776', rim = '#7993b4'
   const pearl = '#cadae9', ice = '#e0ffff', glass = '#184459'
   const shell = new T.MeshStandardMaterial({roughness:.72, metalness:.15})
-  const lit = new T.MeshBasicMaterial()
+  const lit = new T.MeshBasicMaterial({color:0xaaaaaa})
   const cube = new T.BoxGeometry()
   const drum = new T.CylinderGeometry(1,1,1,24)
   const orb = new T.SphereGeometry(1,14,9)
