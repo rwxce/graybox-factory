@@ -66,17 +66,17 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;background:none
  #hud #radio{bottom:12px;width:42vw;font-size:11px}
  #hud #map{width:55px}
 }
-#hud #pulse{right:var(--gap);bottom:calc(var(--bottom) + 122px);padding:11px 16px;color:#99f2ff;border:1px solid #73d7db;border-radius:20px;background:#06202bf5}
-#hud #pulse.charging{color:#a5b2bf;border-color:#516072}
+#hud #kit{right:var(--gap);bottom:calc(var(--bottom) + 122px);padding:11px 16px;color:#99f2ff;border:1px solid #73d7db;border-radius:20px;background:#06202bf5}
+
 #hud #danger{left:50%;top:var(--top);transform:translateX(-50%);background:#300709e8;border:1px solid #f36152;padding:8px 14px;color:#ffb5a8;font:500 13px 'IBM Plex Mono',monospace}
 #hud #guide{pointer-events:none}
 @media(max-width:700px) and (orientation:portrait){
  #hud #danger{top:calc(var(--top) + 145px);white-space:nowrap}
- #hud #pulse{bottom:calc(var(--bottom) + 102px)}
+ #hud #kit{bottom:calc(var(--bottom) + 102px)}
  #hud #radio{bottom:calc(var(--bottom) + 159px)}
 }
 @media(max-height:500px){
- #hud #pulse{bottom:calc(var(--bottom) + 100px);padding:9px 14px}
+ #hud #kit{bottom:calc(var(--bottom) + 100px);padding:9px 14px}
  #hud #act{padding:10px 15px;bottom:calc(var(--bottom) + 36px)}
  #hud #danger{font-size:11px}
 }
@@ -94,7 +94,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;background:none
 #hud #map{opacity:.76}
 #hud header,#hud #task,#hud nav button,#keys{background:#050706cf;border-color:#938d8140}
 #hud header{border-left:2px solid #be402e}
-#hud #pulse{color:#e8c9a0;background:#190e0cce;border:1px solid #9a604b;border-radius:4px}
+#hud #kit{color:#e8c9a0;background:#190e0cce;border:1px solid #9a604b;border-radius:4px}
 #panel .gentle{display:flex;align-items:center;gap:10px;font-size:15px}
 #gentle{width:21px;height:21px;accent-color:#65ffda}
 body.visor #hud{opacity:0}body.visor #hud button{pointer-events:none}
@@ -108,3 +108,13 @@ body.visor #world{filter:contrast(1.33) saturate(.8)}
 @media(max-height:500px){
  #hud #radio{bottom:10px;max-width:41vw}
 }
+#hud #kit{font:500 13px "IBM Plex Mono",monospace;letter-spacing:.5px}
+#hud #kit.ready{border-color:#bfffe8;color:#bcffde;background:#134b3d;box-shadow:0 0 18px #65ffda55}
+#panel button:disabled{opacity:.55}
+#slats{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,#0000 12%,#000b 62%,#020302 83%),repeating-linear-gradient(180deg,#0b0d0e 0 4%,#323736 4.1%,#000a 4.4%,transparent 5%,transparent 10%,#000 10.1%,#070708 11%);box-shadow:inset 0 0 35px black}
+.covered #hud #stick,.covered #hud #map,.covered #task,.covered #keys{display:none}
+.covered #hud #act{bottom:var(--bottom);right:50%;transform:translateX(50%)}
+.covered #hud #danger{color:#f3cda9;background:#080e0f}
+
+#outro{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:5%;z-index:5}
+#continue{padding:12px 24px;color:#c5f8ee;border:1px solid #769eaa;background:#08121dd9;font:500 14px "IBM Plex Mono",monospace;letter-spacing:1px;cursor:pointer}

@@ -44,7 +44,7 @@ export function night(renderer:T.WebGLRenderer,camera:T.PerspectiveCamera,scene:
  const uniforms={
   frame:{value:buffer.texture},depthMap:{value:buffer.depthTexture},ranges:{value:mask.map},
   inverseVP:{value:new T.Matrix4()},origin:{value:pilot.position},direction:{value:new T.Vector2()},
-  clock:{value:0},fear:{value:0},dip:{value:0}
+  reveal:{value:0},clock:{value:0},fear:{value:0},dip:{value:0}
  }
  const mat=new T.ShaderMaterial({
   uniforms,depthTest:false,depthWrite:false,
@@ -55,7 +55,7 @@ export function night(renderer:T.WebGLRenderer,camera:T.PerspectiveCamera,scene:
   uniform mat4 inverseVP;
   uniform vec3 origin;
   uniform vec2 direction;
-  uniform float clock,fear,dip;
+  uniform float clock,fear,dip,reveal;
   float noise(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
   void main(){
     float depth=texture2D(depthMap,v).r;
@@ -81,7 +81,7 @@ export function night(renderer:T.WebGLRenderer,camera:T.PerspectiveCamera,scene:
     float grain=noise(gl_FragCoord.xy+floor(clock*12.)*7.);
     col+=vec3((grain-.5)*(.019+.048*min(1.,luma*3.)+.036*fear));
     col*=.97+.03*sin(gl_FragCoord.y*3.14159);
-    gl_FragColor=vec4(col,1.);
+    gl_FragColor=mix(vec4(col,1.),linearToOutputTexel(texture2D(frame,v)),reveal);
   }`
  })
  screen.add(new T.Mesh(new T.PlaneGeometry(2,2),mat))
@@ -91,7 +91,8 @@ export function night(renderer:T.WebGLRenderer,camera:T.PerspectiveCamera,scene:
   buffer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale))
  }
  resize();addEventListener('resize',resize)
- return (time:number,threat:number,dip:number)=>{
+ return (time:number,threat:number,dip:number,reveal=0)=>{
+  uniforms.reveal.value=reveal
   mask.update(pilot.position)
   uniforms.direction.value.set(Math.sin(pilot.rotation.y),Math.cos(pilot.rotation.y))
   uniforms.clock.value=lowMotion?0:time

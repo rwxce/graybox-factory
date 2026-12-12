@@ -35,20 +35,20 @@ export function echo(scene:T.Scene,pilot:T.Group){
  scene.add(flecks)
  let nextNoise=3,step=0,last=new T.Vector3(),scare=-10,seen=-1
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- return (t:number,stage:number)=>{
+ return (t:number,stage:number,hidden:boolean)=>{
   const {x,y,z}=pilot.position,a=pilot.rotation.y
   const dx=Math.sin(a),dz=Math.cos(a)
   const c=cell(x,z)!
   const dist=last.distanceTo(pilot.position)
-  step+=Math.min(.4,dist);last.copy(pilot.position)
+  step+=dist>.45?0:dist;last.copy(pilot.position)
   if(t>nextNoise&&audio){
    nextNoise=t+6+Math.random()*9
    scrape(1.6+Math.random()*2,Math.random()>.5?.77:-.77,270+Math.random()*350,1530,.08)
    ping(182,1.9,.023,61,.19)
   }
   if(step>.95){
-   scrape(.21,.08,1340,145,.08)
-   step=0;ping(isStair(c.id)?320:164,.115,.072,48);ping(750,.07,.012,110,.03)
+   scrape(.14,.06,670,110,.012)
+   step=0;ping(isStair(c.id)?185:116,.10,.011,51)
   }
   if(stage===0)seen=-1
   if(stage!==seen&&((stage===1&&c.id===7)||(stage===2&&c.id===5)||(stage===3&&z< -14))){
@@ -60,9 +60,9 @@ export function echo(scene:T.Scene,pilot:T.Group){
   const dim=!reduced&&elapsed<1.7?.35+.65*Math.abs(Math.cos(elapsed*3)):1
   light.position.set(x+.37*dx,y+1.43,z+.37*dz)
   light.target.position.set(x+dx*3.1,y-.2,z+dz*3.1)
-  light.intensity=dim*64
+  light.intensity=hidden?0:dim*64
   safety.position.set(x,y+2,z+.5)
-  safety.intensity=dim*(stage?3.4:3.1)
+  safety.intensity=hidden?.5:dim*(stage?3.4:3.1)
   alarm.position.set(Math.round(x/6)*6,c.y+1.6,Math.round(z/6)*6-1)
   alarm.intensity=pulse*(stage?3.8:6.5)
   flecks.position.y=Math.sin(t*.25)*.5

@@ -1,5 +1,7 @@
 export const isStair=(id:number)=>id===9||id===10||id===11
 export const stations=[[4,32],[-10,-4],[8,-12],[0,-40]]
+export const lockers=[[10,-6],[-2,24],[-4,-14],[10,18],[-12,18],[-2,-20],[-6,-6],[8,36],[-4,-38]]
+export const caches=[[6,-6],[-2,26],[-8,-14]]
 export const colors=['#ff944e','#78e0ad','#ef8291','#93e5ff']
 export const records=[
  {x:-4,z:10},
@@ -13,13 +15,19 @@ const key=(x:number,z:number)=>Math.round(x/2)+64*Math.round(z/2)
 export const cell=(x:number,z:number)=>cells.get(key(x,z))
 function room(id:number,l:number,r:number,a:number,b:number,y=0){
  for(let x=l;x<=r;x+=2)for(let z=a;z<=b;z+=2){
-  const blocked=stations.some(([u,v])=>x===u&&z===v)||records.some(p=>p.x===x&&p.z===z)
+  const blocked=[...stations,...lockers,...caches].some(([u,v])=>x===u&&z===v)||records.some(p=>p.x===x&&p.z===z)
     ||(id===12&&x===4&&(z===16||z===22))||(id===13&&x===0&&z===-22)
     ||(id===4&&x===-4)||(id===7&&x===-6&&z===18)||(id===3&&z===-42)
     ||(id===6&&x===-12)||(id===5&&x===4&&z===2)||(id===1&&x===-12&&z<0)
   cells.set(key(x,z),{x,z,id,y,blocked})
  }
 }
+// Crew quarters, maintenance and the survey lab.
+room(15,6,10,-6,-4)
+room(8,8,8,-2,-2)
+room(16,-2,2,24,26,-3)
+room(17,-8,-4,-14,-10,3)
+room(8,-2,0,-12,-12,3)
 room(4,-4,2,8,12)
 room(8,0,0,6,6)
 room(5,0,8,0,4)
@@ -55,6 +63,7 @@ export function height(x:number,z:number){
  return isStair(c.id)?c.y+(c.z-z)*.5:c.y
 }
 export const doors=[
+ [8,-3,0],[2,23,0],[-3,-12,1],
  [0,7,0],[8,5,0],[-10,5,0],[-10,1,0],[1,20,1],[-5,20,1],[-5,0,1],
  [2,-17,0],[5,-12,1],[8,29,0],[-1,30,1],[2,-35,0],[-4,-35,0]
 ].map(([x,z,rot])=>({x,z,rot,open:0}))

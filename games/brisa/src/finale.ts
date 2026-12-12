@@ -1,42 +1,160 @@
 import * as T from 'three'
+import {ping} from './echo'
 
-// Follow the entire deck as the ship slips into the return corridor.
+// A continuous cutaway-to-hull transition in the same scene and coordinates.
 export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3){
- const start=camera.position.clone()
- const aim=from.clone()
- aim.y+=.45
- const dust=new T.BufferGeometry()
- const lines=new Float32Array(420*6)
- const streaks=new T.LineSegments(dust,new T.LineBasicMaterial({color:0x9eefff,transparent:true}))
- const coords=new T.BufferAttribute(lines,3)
- dust.setAttribute('position',coords)
- streaks.frustumCulled=false
- scene.add(streaks)
- const light=new T.PointLight(0x56eeff,0,45)
- light.position.set(0,5,0)
- scene.add(light)
- const end=new T.Vector3(0,135/Math.min(1,camera.aspect),60)
- const focus=new T.Vector3()
- const particles=Array.from({length:420},()=>[Math.random()*90-45,-2-Math.random()*12,Math.random()*100])
- let elapsed=0
- return (dt:number)=>{
-  elapsed+=dt
-  const p=T.MathUtils.smoothstep(elapsed,0,3)
-  camera.position.lerpVectors(start,end,p)
-  camera.position.x+=Math.sin(Math.PI*p)*9
-  camera.lookAt(focus.copy(aim).multiplyScalar(1-p))
-  const thrust=T.MathUtils.smoothstep(elapsed,1.8,4)
-  particles.forEach(([x,y,d],i)=>{
-    const z=(d+elapsed*4+thrust*85)%100-50
-    coords.setXYZ(i*2,x,y,z)
-    coords.setXYZ(i*2+1,x,y,z+thrust*10+.08)
-  })
-  coords.needsUpdate=true
-  light.intensity=thrust*450
-  streaks.material.opacity=.8*p
-  if(elapsed<4.2)return false
-  scene.remove(streaks,light)
-  dust.dispose();streaks.material.dispose()
-  return true
+ const orientation=camera.quaternion.clone(),start=camera.position.clone(),aim=from.clone()
+ aim.y+=.74
+ const interior=scene.children.filter(n=>n.visible)
+ const exterior=new T.Group()
+ const panels=new T.Group()
+ const sky=new T.Group()
+ exterior.add(panels,sky)
+ scene.add(exterior)
+ const paint=(color:string)=>new T.MeshStandardMaterial({color,roughness:.5,metalness:.27,side:T.DoubleSide})
+ const ivory=paint('#cbd1c7'),grey=paint('#667589'),dark=paint('#1c2839'),scarlet=paint('#de4929')
+ const lit=new T.MeshBasicMaterial({color:'#96f8ff'}),amber=new T.MeshBasicMaterial({color:'#ff9c52'})
+ const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(1,1,1,16).rotateX(Math.PI/2)
+ function mesh(parent:T.Group,geometry:T.BufferGeometry,m:T.Material,x:number,y:number,z:number,w=1,h=1,d=1){
+  const piece=new T.Mesh(geometry,m)
+  piece.position.set(x,y,z);piece.scale.set(w,h,d);parent.add(piece);return piece
  }
+ const halves:T.Group[]=[],jets:T.Sprite[]=[]
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=128
+ const ctx=canvas.getContext('2d')!,gradient=ctx.createRadialGradient(64,64,0,64,64,64)
+ gradient.addColorStop(0,'white');gradient.addColorStop(.15,'#71e6ffcb');gradient.addColorStop(.46,'#239eff59');gradient.addColorStop(1,'#276dff00')
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
+ const glow=new T.SpriteMaterial({map:new T.CanvasTexture(canvas),blending:T.AdditiveBlending,transparent:true,depthWrite:false})
+ // Each section describes longitudinal position, beam and roof height.
+ const sections=[[-54,.42,1],[-49,5,4],[-44,8,7],[-34,10,7],[-24,11,7],[-16,13,7],[-8,14,7],[0,15,5],[14,15,4],[25,14,4],[40,12,3],[46,9,2]]
+ for(const side of [-1,1]){
+  const half=new T.Group();panels.add(half);halves.push(half)
+  const box=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>mesh(half,cube,m,side*x,y,z,w,h,d)
+  const tube=(m:T.Material,x:number,y:number,z:number,r:number,d:number)=>mesh(half,cylinder,m,side*x,y,z,r,r,d)
+  function ring([z,w,h]:number[]){
+    return [[0,h+.5,z],[side*w*.67,h,z],[side*w,h-2.8,z],[side*w,-4,z],[side*w*.64,-6.8,z],[0,-7,z]]
+  }
+  for(let i=1;i<sections.length;i++){
+    const a=ring(sections[i-1]),b=ring(sections[i])
+    for(let j=0;j<5;j++){
+      const vertices=[a[j],a[j+1],b[j],b[j],a[j+1],b[j+1]].flat()
+      const geo=new T.BufferGeometry()
+      geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.computeVertexNormals()
+      const m=j>=2?dark:i===4||i===9?scarlet:j===0?ivory:grey
+      mesh(half,geo,m,0,0,0)
+    }
+  }
+  box(dark,4.6,-2,46,9.3,8.5,.4)
+  box(grey,2.1,7.44,-30,3.8,.56,22)
+  box(dark,2.05,7.86,-37,3.7,.45,6)
+  for(let i=0;i<5;i++)box(lit,.42+i*.73,8.1,-38,.52,.06,2.4)
+  for(let i=0;i<7;i++){
+    box(dark,5.1,7.16,-29+i*2,2.1,.43,1.35)
+    box(grey,5.1,7.46,-29+i*2,1.7,.23,.55)
+  }
+  for(let i=0;i<9;i++){
+    box(dark,8.5,4.35,i*3.9+1,2.3,.77,3.55)
+    box(i===1?scarlet:grey,8.5,4.8,i*3.9+1,1.99,.23,3.18)
+    box(amber,8.4,4.96,i*3.9+.3,1,.04,.22)
+  }
+  box(dark,12,0,25,11,3,16)
+  box(grey,15,1.6,25,7,1.3,12)
+  box(scarlet,16.9,2.3,27,2,.14,8)
+  tube(dark,17,1,32,3.35,27)
+  tube(ivory,17,1,28,3.53,14)
+  tube(scarlet,17,1,34,3.6,2.1)
+  tube(grey,17,1,18,2.3,7)
+  tube(dark,17,1,12,1.15,12)
+  tube(amber,17,1,6,.45,.32)
+  for(const [x,y,z,r] of [[17,1,46,3.1],[5,-.4,49,4.2]]){
+    tube(dark,x,y,z-4,r,9)
+    for(let j=0;j<5;j++)tube(j===3?scarlet:grey,x,y,z-6+j*1.35,r*1.045,.57)
+    tube(grey,x,y,z+.38,r*.91,.7)
+    tube(dark,x,y,z+.79,r*.78,.21)
+    tube(lit,x,y,z+.95,r*.57,.21)
+    const jet=new T.Sprite(glow);jet.position.set(side*x,y,z+1.4);half.add(jet);jets.push(jet)
+  }
+  box(grey,5.3,4.64,28,3,1.4,21)
+  for(let i=0;i<9;i++)box(dark,5.3,5.4,20+i*2,2.65,.31,1.35)
+  box(ivory,2,5.1,18,3.87,1.4,28)
+  box(scarlet,1.98,5.9,25,3.85,.22,2.3)
+  for(let i=0;i<10;i++)box(i%4?lit:amber,15.04,.45,1.33*i,.15,.38,.77)
+ }
+ const decal=document.createElement('canvas')
+ decal.width=1024;decal.height=256
+ const g=decal.getContext('2d')!
+ g.fillStyle='#192031';g.font='bold 143px monospace';g.textAlign='center';g.fillText('BRISA   07',512,174)
+ const label=mesh(panels,new T.PlaneGeometry(17,4.25),new T.MeshBasicMaterial({map:new T.CanvasTexture(decal),transparent:true}),0,5.84,14)
+ label.rotation.set(-Math.PI/2,0,-Math.PI/2)
+ const key=new T.DirectionalLight(0xffe6c6,3.3),fill=new T.DirectionalLight(0x84baff,2.6)
+ key.position.set(44,40,-43);fill.position.set(-42,14,32)
+ const rim=new T.HemisphereLight(0xc9d6ff,0x29304c,.65)
+ panels.add(key,fill,rim)
+ const stars=new T.BufferGeometry()
+ const samples=[]
+ for(let i=0;i<4900;i++){
+   const v=new T.Vector3().randomDirection().multiplyScalar(480)
+   samples.push(v.x,v.y,v.z)
+ }
+ stars.setAttribute('position',new T.Float32BufferAttribute(samples,3))
+ sky.add(new T.Points(stars,new T.PointsMaterial({color:0xc2d7ff,size:1.04})))
+ const planetMaterial=new T.ShaderMaterial({
+  vertexShader:`varying vec3 n; varying vec3 local;
+  void main(){local=normal;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 n;varying vec3 local;
+  void main(){
+   vec3 norm=normalize(n);
+   float rim=pow(1.-max(0.,norm.z),3.);
+   float sun=max(0.,dot(norm,normalize(vec3(.8,.25,.3))));
+   float bands=sin(local.y*90.+sin(local.x*13.)*1.4)+.48*sin(local.y*238.+local.z*7.);
+   vec3 c=vec3(.012,.029,.063)+sun*vec3(.08,.27,.54)*(1.+bands*.23);
+   c+=vec3(.24,.74,1.)*rim*(.4+sun);
+   gl_FragColor=vec4(c,1.);
+   #include <colorspace_fragment>
+  }`
+ })
+ const planet=mesh(sky,new T.SphereGeometry(76,80,54),planetMaterial,0,0,0)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let time=reduced?10:0
+ const smooth=T.MathUtils.smoothstep
+ let fired=false
+ function frame(dt:number){
+  time+=dt
+  const pull=smooth(time,0,5),seal=smooth(time,2,4.8),turn=smooth(time,3.8,9.3)
+  const narrow=T.MathUtils.clamp((1.1-camera.aspect)/.65,0,1.25)
+  const radius=Math.max(128+narrow*71,92/camera.aspect)
+  const angle=turn*(1.02-.97*narrow)
+  const elevation=1.16-turn*(.61-.37*narrow)
+  const eye=new T.Vector3(-Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation))
+  camera.position.lerpVectors(start,eye.multiplyScalar(radius),pull)
+  camera.lookAt(aim.clone().multiplyScalar(1-pull))
+  camera.updateMatrixWorld()
+  const power=smooth(time,2,4.7)
+  key.intensity=3.3*power;fill.intensity=2.6*power;rim.intensity=.65*power
+  panels.visible=time>2
+  halves[0].position.x=-30*(1-seal);halves[1].position.x=30*(1-seal)
+  label.visible=seal===1
+  if(seal>=.99)for(const obj of interior)obj.visible=false
+  sky.position.copy(camera.position)
+  sky.visible=time>1.6
+  planet.scale.setScalar(1.54)
+  planet.position.set(-187+narrow*42,124,-330).applyQuaternion(camera.quaternion)
+  planet.rotation.z=.35
+  if(!fired&&time>4.8){ping(72,2.6,.096,149);fired=true}
+  jets.forEach((s,i)=>s.scale.setScalar((8+10*smooth(time,4.5,6))*(reduced?1:1+.05*Math.sin(time*8+i))))
+  return time>9.3
+ }
+ function dispose(){
+  camera.position.copy(start);camera.quaternion.copy(orientation);camera.updateMatrixWorld()
+  scene.remove(exterior)
+  for(const obj of interior)obj.visible=true
+  exterior.traverse(n=>{
+    if(n instanceof T.Mesh||n instanceof T.Sprite||n instanceof T.Points){
+      if(!(n instanceof T.Sprite))n.geometry.dispose()
+      n.material.map?.dispose();n.material.dispose()
+    }
+  })
+ }
+ return {frame,dispose,get reveal(){return smooth(time,0,2)}}
 }

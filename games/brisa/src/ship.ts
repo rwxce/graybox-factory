@@ -1,6 +1,6 @@
 import {copy} from './language'
 import {isStair} from './decks'
-import {cell,cells,doors,colors,directions,records,stations} from './decks'
+import {cell,cells,doors,lockers,caches,colors,directions,records,stations} from './decks'
 import * as T from 'three'
 
 // All fittings are authored in metres. Batch repeated geometry by compartment
@@ -192,7 +192,26 @@ export function buildShip(scene: T.Scene) {
       for(let i=0;i<12;i++)box('#14212b',0,.02,i*.13-.72,1.07,.01,.067)
       for(const s of signs)box(alloy,.28*s,.028,0,.055,.014,1.6)
     }
-    if(id===12&&blocked){
+    if(lockers.some(([u,v])=>x===u&&z===v)){
+      box(ink,0,1.08,0,1.43,2.16,1.04)
+      for(const s of signs){
+        box(alloy,.336*s,1.06,.53,.648,2,.07)
+        box('#627669',.335*s,1.12,.58,.551,1.76,.04)
+        box(ink,.117*s,.99,.63,.079,.32,.073)
+        for(let i=0;i<5;i++)box(shadow,.33*s,1.53+i*.073,.612,.405,.044,.036)
+        box('+#8ad7b2',.335*s,1.38,.615,.39,.044,.03)
+        box('+#8ad7b2',.51*s,2.18,0,.043,.04,.69)
+      }
+      mark('III',x,y+2.19,z,1.94,'#79ffd8')
+    }else if(caches.some(([u,v])=>x===u&&z===v)){
+      box(ink,0,.46,0,1.43,.92,1.22)
+      box(alloy,0,.94,0,1.52,.11,1.25)
+      box(glass,0,1.22,-.24,1.31,.61,.12,0,-.42)
+      for(let j=0;j<7;j++)box('+#ffae49',j*.138-.42,1.15+.04*(j%3),-.135,.08,.08+.08*(j%3),.065,0,-.42)
+      for(let j=0;j<4;j++)box(j===0?'+#ffb156':rim,j*.25-.38,1.04,.35,.19,.076,.19)
+      box('+#ffc762',0,.66,.63,1.17,.048,.045)
+      halo(x,y+1.4,z,'#ffb94e',1.8)
+    }else if(id===12&&blocked){
       disk(ink,0,.62,0,.92,1.24)
       disk(alloy,0,1.27,0,.88,.12)
       disk(shadow,0,1.34,0,.75,.05)

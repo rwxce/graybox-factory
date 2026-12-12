@@ -18,11 +18,7 @@ try {
    const key=(type,code)=>window.dispatchEvent(new KeyboardEvent(type,{code}))
    key('keydown','ShiftLeft')
    function frame(){
-    if(performance.now()-start>55000||document.querySelector('#panel[open]'))return reject(new Error('Stopped at '+document.querySelector('#me').outerHTML))
-    const alert=document.querySelector('#danger')
-    if(!alert.hidden&&/segueix · [1-6] m/.test(alert.textContent)){
-     key('keydown','Space');key('keyup','Space')
-    }
+    if(performance.now()-start>100000||document.querySelector('#panel[open]'))return reject(new Error('Stopped at '+document.querySelector('#me').outerHTML))
     const me=document.querySelector('#me')
     const dx=x-Number(me.getAttribute('cx')),dz=z-Number(me.getAttribute('cy'))
     const next=Math.abs(dx)>.22?(dx>0?'KeyD':'KeyA'):Math.abs(dz)>.22?(dz>0?'KeyS':'KeyW'):''
@@ -65,5 +61,7 @@ try {
     await p.setViewportSize({width:640,height:400})
   }
  }
+ await p.waitForSelector('#outro')
+ await p.click('#continue')
  await p.waitForSelector('#panel[open]')
 } finally {await b.close()}

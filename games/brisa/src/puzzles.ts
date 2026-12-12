@@ -1,3 +1,4 @@
+import {ping} from './echo'
 import {copy} from './language'
 import './puzzles.css'
 
@@ -5,7 +6,8 @@ const missions = [
   ['Reactor', copy.power, copy.wire],
   [copy.rooms[1], copy.water, copy.levels],
   [copy.comms, copy.signal, copy.tuning],
-  [copy.bridge, copy.plot, copy.route]
+  [copy.bridge, copy.plot, copy.route],
+  ...copy.jobs.map((name,i)=>[copy.rooms[15+i]??"NOVA",name,copy.hints[i]])
 ]
 
 export function puzzle(index: number, success: () => void, cancel: () => void): void {
@@ -63,6 +65,61 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
   window.addEventListener('keydown', onKey, true)
   close.focus({preventScroll:true})
 
+  if(index>=4){
+    const symbols=['◈','✚','▲','≋']
+    const buttons=(labels:string[])=>labels.map((v,i)=>'<button data-slot="'+i+'">'+v+'</button>').join('')
+    const pads=()=>Array.from(work.querySelectorAll('button'))
+    const report=(n:number,total=3)=>{ping(240+90*n,.12,.038);status(n+' / '+total,n===total)}
+    if(index===4){
+      const right=[2,0,1]
+      work.innerHTML='<div class="sockets"><div>'+buttons(symbols.slice(0,3))+'</div><svg viewBox="0 0 100 180" preserveAspectRatio="none"></svg><div>'+buttons(right.map(i=>symbols[i]))+'</div></div>'
+      const socket=pads()
+      let first=-1,count=0
+      socket.forEach((b,i)=>b.onclick=()=>{
+        if(first===-1||Math.floor(first/3)===Math.floor(i/3)){
+          socket[first]?.classList.remove('picked');first=i;b.classList.add('picked');ping(390);return
+        }
+        const l=Math.min(first,i),r=Math.max(first,i)-3
+        socket[first].classList.remove('picked');first=-1
+        if(right[r]!==l){ping(74);return}
+        socket[l].disabled=b.disabled=socket[r+3].disabled=true
+        work.querySelector('svg')!.insertAdjacentHTML('beforeend','<path d="M0 '+(30+l*60)+' C52 '+(30+l*60)+' 48 '+(30+r*60)+' 100 '+(30+r*60)+'"/>')
+        report(++count)
+      })
+      report(0)
+    }else if(index===5){
+      work.innerHTML='<div class="dials">'+buttons(['','',''])+'</div>'
+      const target=[2,5,3],values=[0,0,0]
+      pads().forEach((b,i)=>{
+        b.setAttribute('aria-label',copy.turn+' '+(i+1))
+        b.innerHTML='<i style="transform:rotate('+target[i]*60+'deg)">▼</i><b></b>'
+        b.onclick=()=>{
+          values[i]=(values[i]+1)%6
+          b.querySelector('b')!.style.transform='rotate('+values[i]*60+'deg)'
+          b.classList.toggle('picked',values[i]===target[i])
+          report(values.filter((v,j)=>v===target[j]).length)
+        }
+      })
+      report(0)
+    }else if(index===6){
+      const seq=[2,0,3,1,0,2]
+      work.innerHTML='<div class="tape"></div><div class="codes">'+buttons(symbols)+'</div>'
+      let n=0
+      const draw=()=>{work.querySelector('.tape')!.innerHTML=seq.map((v,i)=>'<span class="'+(i<n?'lit':'')+'">'+symbols[v]+'</span>').join('');report(n,seq.length)}
+      pads().forEach((b,i)=>b.onclick=()=>{n=seq[n]===i?n+1:0;draw()})
+      draw()
+    }else{
+      const glow=[false,true,false]
+      work.innerHTML='<div class="crystals">'+buttons(['◇','◇','◇'])+'</div>'
+      const draw=()=>{
+        pads().forEach((b,i)=>{b.classList.toggle('picked',glow[i]);b.textContent=glow[i]?'◈':'◇'})
+        report(glow.filter(Boolean).length)
+      }
+      pads().forEach((b,i)=>b.onclick=()=>{for(const k of [i,(i+1)%3])glow[k]=!glow[k];draw()})
+      draw()
+    }
+    return
+  }
   if (index === 0) {
     // Ports in clockwise order. Power propagates only across matching pairs.
     const turns = [1, 0, 3, 1, 1, 0, 3, 1, 0]

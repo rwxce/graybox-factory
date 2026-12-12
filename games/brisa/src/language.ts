@@ -23,5 +23,4 @@ export function setupHUD(){
   get('keys').innerHTML = `<kbd>WASD</kbd> ${copy.move} <kbd>${copy.shift}</kbd> ${copy.run} <kbd>E</kbd> ${copy.interact} <kbd>M</kbd> ${copy.map}`
   get('room').textContent = copy.rooms[4]
   get('act').textContent = copy.interact
-  get('pulse').textContent = copy.pulse+' ✦'
 }

@@ -100,49 +100,64 @@ export function createHunter(scene:T.Scene){
  const {root,animate}=effigy()
  scene.add(root);root.visible=false
  const p=root.position
- const button=document.getElementById('pulse')!,warning=document.getElementById('danger')!,dot=document.getElementById('hunter')!
- const wave=new T.Mesh(new T.RingGeometry(.92,1,64),new T.MeshBasicMaterial({color:'#95faff',side:T.DoubleSide,transparent:true,depthWrite:false}))
- scene.add(wave);wave.visible=false;wave.rotation.x=-Math.PI/2
+ const warning=document.getElementById('danger')!
+ let active=false,canStrike=false,concealed=false,burst=0
+ const shards=new T.InstancedMesh(new T.OctahedronGeometry(.087),new T.MeshBasicMaterial({color:0xb1ffed}),64)
+ scene.add(shards);shards.visible=false
+ function defeat(){
+   if(!canStrike||!active||concealed)return false
+   root.visible=active=canStrike=false
+   warning.hidden=true
+   shards.position.copy(p);shards.visible=true;burst=1
+   ping(92,.84,.16,39);ping(1560,.9,.071,68);return true
+ }
+ function hide(value:boolean){
+  concealed=value;tracking=0
+  if(!value)grace=2
+  else {last.copy(p);searchTime=1.6}
+ }
  let alarmReady=true
  let searchTime=0,patrolIndex=0
  const patrols=[[],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
- let current=-1,stun=0,cool=0,tracking=0,grace=0,beat=0
+ let current=-1,tracking=0,grace=0,beat=0
  const last=new T.Vector3()
- const starts=[[0,0],[-6,30],[0,0],[2,-20]]
- function reset(stage:number,player:T.Vector3){
-  current=stage;alarmReady=true;searchTime=0;patrolIndex=0;grace=2;cool=stun=0;tracking=10
-  root.visible=stage>0&&stage<4
-  button.hidden=!root.visible;wave.visible=false;warning.hidden=true
-  dot.setAttribute('visibility','hidden')
-  if(!root.visible)return
+ const starts=[[0,0],[8,22],[-10,6],[8,-18]]
+ function reset(stage:number,player:T.Vector3,dead=false){
+  current=stage;alarmReady=true;searchTime=0;patrolIndex=0;grace=2;tracking=0
+  root.visible=canStrike=concealed=false
+  active=!dead&&stage>0&&stage<4
+  warning.hidden=true;shards.visible=false;burst=0
+  if(!active)return
   const [x,z]=starts[stage]
   p.set(x,height(x,z),z)
-  if(p.distanceTo(player)<4)p.set(8,stage===1?-3:3,stage===1?22:-14)
+  if(p.distanceTo(player)<4){
+   const [u,v]=patrols[stage].find(([a,b])=>Math.hypot(a-player.x,b-player.z)>5)!
+   p.set(u,height(u,v),v)
+  }
   last.copy(player)
  }
- function flash(player:T.Vector3){
-  if(!root.visible||cool>0)return
-  cool=10;wave.position.copy(player);wave.position.y+=.11
-  ping(1260,.6,.1,95)
-  if(p.distanceTo(player)<7.5){stun=4;tracking=0}
- }
- function step(dt:number,t:number,stage:number,player:T.Vector3,gentle:boolean){
+ function step(dt:number,t:number,stage:number,player:T.Vector3,gentle:boolean,facingAngle:number){
   if(stage!==current)reset(stage,player)
-  if(!root.visible)return false
-  cool=Math.max(0,cool-dt);stun=Math.max(0,stun-dt);grace=Math.max(0,grace-dt)
+  if(burst>0){
+    burst=Math.max(0,burst-dt)
+    const m=new T.Object3D()
+    for(let i=0;i<64;i++){
+      const r=(1-burst)*(1+i%6)*.46
+      m.position.set(Math.sin(i*4.2)*r,.4+i%11*.17+(1-burst)*1.6,Math.cos(i*4.2)*r)
+      m.scale.setScalar(burst);m.updateMatrix();shards.setMatrixAt(i,m.matrix)
+    }
+    shards.instanceMatrix.needsUpdate=true;shards.visible=burst>0
+  }
+  if(!active)return false
+  grace=Math.max(0,grace-dt)
   const distance=p.distanceTo(player)
-  wave.visible=cool>9.37
-  if(wave.visible){wave.scale.setScalar((10-cool)*12);wave.material.opacity=(cool-9.37)*1.3}
-  const msg=cool>0?copy.pulse+' · '+Math.ceil(cool)+' s':copy.pulse+' ✦'
-  if(button.textContent!==msg)button.textContent=msg
-  button.classList.toggle('charging',cool>0)
-  let sees=distance<11
+  let sees=!concealed&&distance<8
   for(let k=.22;k<distance&&sees;k+=.22){
    const f=k/distance
    const x=p.x+(player.x-p.x)*f,z=p.z+(player.z-p.z)*f
    sees=valid(x,z)&&fitsDoors(x,z)
   }
-  if(sees&&stun<=0){tracking=4;last.copy(player)}
+  if(sees){tracking=2.2;last.copy(player)}
   else tracking=Math.max(0,tracking-dt)
   if(!sees&&p.distanceTo(last)<.42){
    searchTime+=dt
@@ -163,30 +178,31 @@ export function createHunter(scene:T.Scene){
   else if(next.x!==here.x&&Math.abs(p.z-here.z)>.08)tx=here.x
   else if(next.z!==here.z&&Math.abs(p.x-here.x)>.08)tz=here.z
   const a=tx-p.x,b=tz-p.z,d=Math.hypot(a,b)
-  const moving=stun<=0&&grace<=0&&d>.03
+  const moving=grace<=0&&d>.03
   if(moving){
-   const amount=Math.min(1,dt*(chasing?2.45:1.16)/d)
+   const amount=Math.min(1,dt*(chasing?2.16:1.38)/d)
    const x=p.x+a*amount,z=p.z+b*amount
    if(valid(x,z)&&fitsDoors(x,z))p.set(x,height(x,z),z)
   }
   const facing=sees?Math.atan2(player.x-p.x,player.z-p.z):Math.atan2(a,b)
   const diff=facing-root.rotation.y
   root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*11)
-  animate(t,moving,stun>0)
+  const front=((p.x-player.x)*Math.sin(facingAngle)+(p.z-player.z)*Math.cos(facingAngle))/Math.max(.01,distance)
+  root.visible=(sees&&(distance<2.8||front>.68&&distance<5))||(concealed&&distance<3.6)
+  canStrike=sees&&root.visible&&distance<=4.2
+  if(root.visible)animate(t,moving,false)
   const close=distance<7&&path.length<=7
   if(distance>6)alarmReady=true
-  if(!gentle&&sees&&stun<=0&&distance<3.6&&alarmReady){
+  if(!gentle&&sees&&distance<2.8&&alarmReady){
    alarmReady=false
    impact(Math.max(-.8,Math.min(.8,(p.x-player.x)*.35)))
   }
-  dot.setAttribute('visibility',(stun>0||sees&&distance<3.5)?'visible':'hidden')
-  dot.setAttribute('cx',String(p.x));dot.setAttribute('cy',String(p.z))
-  warning.hidden=(!close||!sees||distance>5.5)&&stun<=0
-  warning.textContent=stun>0?copy.stunned+' · '+Math.ceil(stun)+' s':chasing?copy.chase+' · '+Math.ceil(distance)+' m':copy.search
-  if(close&&stun<=0&&t>beat){
+  warning.hidden=!concealed&&(!close||!sees||distance>4.5)
+  warning.textContent=concealed?(close?copy.nearby:copy.clear):copy.chase
+  if(close&&t>beat){
     ping(82,.23,.13,31);ping(69,.19,.08,34,.19);beat=t+.4+distance*.09
   }
-  return sees&&distance<.89&&grace<=0&&stun<=0
+  return sees&&distance<.89&&grace<=0
  }
- return {step,flash,reset,root}
+ return {step,reset,root,hide,defeat,get active(){return active},get target(){return canStrike}}
 }
