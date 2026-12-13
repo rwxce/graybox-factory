@@ -2,14 +2,14 @@
   "ca": {
     "board": "Aborda la Vèspera",
     "returnShip": "Torna a BRISA",
-    "title": "II · La guàrdia muda",
+    "title": "II · El cens",
     "saved": "Nota recollida",
     "bodySaved": "Cos inspeccionat",
-    "guide": "Segueix les pistes de la guàrdia. Les proves desades es poden consultar al diari.",
+    "guide": "Una nau sense registre. Segueix les proves i ordena les dades a la infermeria.",
     "search": "Busca la prova",
-    "seal": "Aïlla l’anell",
-    "send": "Envia l’informe a Lumen",
-    "report": "Última transmissió",
+    "seal": "Aïlla l’arxiu i torna",
+    "send": "Envia el mapa i torna",
+    "report": "Cens de mons ocupats",
     "rooms": [
       "Resclosa",
       "Infermeria",
@@ -18,69 +18,70 @@
       "Nucli"
     ],
     "tasks": [
-      "Dona corrent a l’anell",
-      "Reconstrueix la guàrdia",
-      "Sintonitza la balisa",
-      "Obre la caixa negra",
-      "Decideix què arriba a Lumen"
+      "Llegeix el manifest",
+      "Ordena el registre mèdic",
+      "Recupera el senyal",
+      "Troba el cens",
+      "Copia les dades i torna"
     ],
     "signals": [
-      "He passat a la Vèspera. La resclosa s’ha tancat tota sola. Algú ha deixat un quadern al costat de la porta.",
-      "L’última guàrdia va acabar a infermeria. Alguna cosa s’arrossega per l’anell.",
-      "Vint-i-tres morts. La balisa emet cada onze segons des de l’antena.",
-      "La veu de l’Ona està muntada amb fragments. Qui els ha guardat?",
-      "L’arxiu s’ha copiat al nucli. Lumen demana les gravacions."
+      "La resclosa ha acceptat el meu vestit. El lector em diu «mostra 24».",
+      "Hi ha una polsera encesa a la infermeria.",
+      "La seqüència es repeteix. Necessito l’origen del senyal.",
+      "L’antena apunta a l’arxiu.",
+      "El nucli ja pot llegir el cens."
     ],
     "notes": [
-      "Guàrdia 01 · Mae",
-      "Hem trobat una boia de Nacre. A dins, una gravació de nens jugant al moll. En Roig l’ha connectada a l’intercomunicador perquè tots la sentíssim.",
-      "Antena · Roig",
-      "La boia talla les veus a trossos. Ha necessitat tres trucades per aprendre a dir «soc jo». Avui ha dit el meu nom amb la veu de la meva filla.",
-      "Llit 12 · Iris",
-      "Hem apagat la ràdio. La cosa que ha sortit de la boia continua cantant pels tubs. Els sedants s’han acabat. Ningú vol dormir.",
-      "Carta sense enviar · Mae",
-      "Fill meu, si arribo tard, fes el pastís igualment. He deixat les espelmes a la capsa del te. No deixis que l’avi se les mengi.",
-      "Iris · Metgessa",
-      "La metgessa té una cinta al canell. 02.10, recepció de la boia. 02.14, obertura dels llits. 02.19, alarma de buit. Els noms dels morts continuen pujant per la pantalla.",
-      "Roig · Operador",
-      "Mans damunt dels auriculars. Ha tret el cable. Sota la llengüeta del connector hi ha un paper doblegat. «Ella encara no havia après a parlar.»",
-      "Mae · Cap de guàrdia",
-      "L’última a morir. La seva mà tapa el comandament d’enviament. Al vidre, una ordre. «La cosa va anar obrint les portes amb la meva veu. No envieu mai l’àudio.»"
+      "Manifest · 23 places",
+      "Missió de camp. Observació de mons habitats després del primer contacte. S’han esborrat els noms per evitar que les mostres els aprenguin.",
+      "Antena · Banda 9",
+      "Mateix senyal a cada món. Primer, milers de veus diferents. Després, totes pronuncien la mateixa paraula alhora. Finalment, una sola veu demana auxili.",
+      "Llit 12 · Quadern",
+      "La forma alta repeteix el que diem. La de sis potes recull el que deixem. He vist com classificava les dents del meu company per mida.",
+      "Carta · Sense adreça",
+      "Quan torni, pregunta’m què vam enterrar sota la pomera. Si contesto de seguida, tanca la porta. Sempre trigo una estona a recordar-ho.",
+      "Pacient 08 · Polsera",
+      "02.10, aterratge de la sonda. 02.14, primer eco de veu. 02.19, pèrdua de contacte. La mateixa successió consta a 312 fitxes planetàries.",
+      "Tècnic · Receptor",
+      "El casc té els auriculars arrencats. En un guant ha escrit «La veu ve de dins del vestit».",
+      "Arxivista · Cens",
+      "Sota els dits hi ha un mapa plegat en quatre. Al revers, una llegenda. Blanc, habitat. Ambre, contacte. Negre, ocupat. Milers de punts negres."
     ],
     "thoughts": [
-      "Jo també corria per aquell moll amb l’Ona.\nPerò aquesta boia es va perdre abans que nasquéssim.",
-      "Tres trucades. Quants cops he dit el seu nom des que he pujat aquí?\nOna, perdona’m. Durant un moment m’he alegrat de sentir-te.",
-      "L’Iris ha preparat vint-i-tres gots d’aigua. Només n’ha tocat un.",
-      "Em sé de memòria les últimes paraules de la meva germana. Ja no recordo quines eren les seves postres preferides.",
-      "Tenia dinou minuts per salvar-los. I encara va trobar temps per apuntar-ho tot.\nJo hauria corregut.",
-      "No era un record. Li va fer sentir una cosa que mai havia passat.",
-      "La Mae no estava intentant demanar ajuda. Intentava impedir que contestéssim.\nMentre jo sentia la veu de l’Ona, què sentia ella?"
+      "Ni un sol nom. Em fa vergonya que això em tranquil·litzi.\nA la infermeria hi deu haver les fitxes.",
+      "És el mateix SOS que vam seguir fins a Nacre.\nQuantes naus de rescat hi han anat abans que nosaltres?",
+      "Sis potes. Per això les passes aquí sonen tan diferents.",
+      "Quina pregunta m’hauria fet l’Ona a mi?\nEm quedaria a l’altra banda de la porta tota la nit.",
+      "Encara li marca el pols. La mà és freda.\nHe de posar aquests tres fets en ordre al terminal.",
+      "Jo també vaig sentir la mare amb la ràdio apagada.",
+      "He buscat Lumen fins que m’han tremolat les mans.\nFalta un tros del mapa. Potser el nucli en té una còpia."
     ],
-    "chronology": "Guàrdia 03",
+    "chronology": "Seqüència de contacte",
     "order": "Ordena els fets de més antic a més recent.",
     "events": [
-      "Recepció de la boia",
-      "Obertura dels llits",
-      "Alarma de buit"
+      "Aterratge de la sonda",
+      "Primer eco",
+      "Pèrdua de contacte"
     ],
     "match": "Veus prestades",
     "pairs": "Uneix cada veu amb la seva còpia exacta.",
     "ending": [
-      "He tallat l’enllaç. A Lumen mai sabran què va fer la Mae.\nEl comptador s’ha aturat a vint-i-tres. Per primera vegada, la meva respiració va tota sola.",
-      "He enviat els noms i la cinta. Les famílies mereixien una resposta.\nOnze segons després, totes les balises de Lumen han contestat amb la meva veu."
-    ]
+      "M’enduc la còpia xifrada. Tallo l’enllaç.",
+      "He enviat a Lumen només les coordenades. Ara torno."
+    ],
+    "home": "BRISA. Escaneig net. Només un batec. El meu.\nL’ordinador ha superposat els mapes. La forma que imita veus i la que recull restes són de la mateixa espècie.\nÉs una plaga. Hi ha rastres seus a totes les galàxies. Van de planeta en planeta, els ocupen i fan servir les veus dels morts per atreure més naus.\nEl fitxer de Lumen s’acaba just després del primer eco. De quan és aquesta gravació?"
   },
   "es": {
     "board": "Aborda la Véspera",
     "returnShip": "Vuelve a BRISA",
-    "title": "II · La guardia muda",
+    "title": "II · El censo",
     "saved": "Nota recogida",
     "bodySaved": "Cuerpo inspeccionado",
-    "guide": "Sigue las pistas de la guardia. Consulta las pruebas guardadas en el diario.",
+    "guide": "Una nave sin registro. Sigue las pistas y ordena los datos en la enfermería.",
     "search": "Busca la prueba",
-    "seal": "Aísla el anillo",
-    "send": "Envía el informe a Lumen",
-    "report": "Última transmisión",
+    "seal": "Aísla el archivo y vuelve",
+    "send": "Envía el mapa y vuelve",
+    "report": "Censo de mundos ocupados",
     "rooms": [
       "Esclusa",
       "Enfermería",
@@ -89,69 +90,70 @@
       "Núcleo"
     ],
     "tasks": [
-      "Alimenta el anillo",
-      "Reconstruye la guardia",
-      "Sintoniza la baliza",
-      "Abre la caja negra",
-      "Decide qué llega a Lumen"
+      "Lee el manifiesto",
+      "Ordena el registro médico",
+      "Recupera la señal",
+      "Encuentra el censo",
+      "Copia los datos y vuelve"
     ],
     "signals": [
-      "Estoy en la Véspera. La esclusa se ha cerrado sola. Hay un cuaderno al lado de la puerta.",
-      "La última guardia acabó en enfermería. Algo se arrastra por el anillo.",
-      "Veintitrés muertos. La baliza emite cada once segundos desde la antena.",
-      "La voz de Ona está hecha de fragmentos. ¿Quién los guardó?",
-      "El archivo se ha copiado al núcleo. Lumen solicita las grabaciones."
+      "La esclusa ha aceptado mi traje. El lector me llama «muestra 24».",
+      "Hay una pulsera encendida en la enfermería.",
+      "La secuencia se repite. Necesito el origen de la señal.",
+      "La antena apunta al archivo.",
+      "El núcleo ya puede leer el censo."
     ],
     "notes": [
-      "Guardia 01 · Mae",
-      "Encontramos una boya de Nácar. Dentro, una grabación de niños jugando en el muelle. Roig la conectó al intercomunicador para que la oyéramos todos.",
-      "Antena · Roig",
-      "La boya corta las voces en pedazos. Necesitó tres llamadas para aprender a decir «soy yo». Hoy ha dicho mi nombre con la voz de mi hija.",
-      "Cama 12 · Iris",
-      "Apagamos la radio. La cosa que salió de la boya sigue cantando por las tuberías. Se acabaron los sedantes. Nadie quiere dormir.",
-      "Carta sin enviar · Mae",
-      "Hijo, si llego tarde, haz el pastel igualmente. Dejé las velas en la caja del té. No dejes que el abuelo se las coma.",
-      "Iris · Médica",
-      "Tiene una cinta en la muñeca. 02.10, recepción de la boya. 02.14, apertura de las camas. 02.19, alarma de vacío. Los nombres de los muertos siguen subiendo por la pantalla.",
-      "Roig · Operador",
-      "Manos sobre los auriculares. Ha sacado el cable. Bajo el conector hay un papel doblado. «Ella aún no había aprendido a hablar.»",
-      "Mae · Jefa de guardia",
-      "La última en morir. Su mano cubre el botón de envío. En el cristal, una orden. «La cosa fue abriendo puertas con mi voz. Nunca enviéis el audio.»"
+      "Manifiesto · 23 plazas",
+      "Estudio de mundos habitados tras el primer contacto. Se han borrado los nombres para evitar que las muestras los aprendan.",
+      "Antena · Banda 9",
+      "La misma señal en cada mundo. Miles de voces distintas. Luego todas pronuncian la misma palabra a la vez. Al final una sola voz pide auxilio.",
+      "Cama 12 · Cuaderno",
+      "La forma alta repite lo que decimos. La de seis patas recoge lo que dejamos. La vi ordenar los dientes de mi compañero por tamaño.",
+      "Carta · Sin dirección",
+      "Cuando vuelva, pregúntame qué enterramos bajo el manzano. Si contesto enseguida, cierra la puerta. Siempre tardo un poco en recordarlo.",
+      "Paciente 08 · Pulsera",
+      "02.10, aterrizaje de la sonda. 02.14, primer eco de voz. 02.19, pérdida de contacto. La misma secuencia aparece en 312 fichas planetarias.",
+      "Técnico · Receptor",
+      "Le han arrancado los auriculares al casco. En un guante pone «La voz viene de dentro del traje».",
+      "Archivista · Censo",
+      "Bajo sus dedos hay un mapa doblado en cuatro. La leyenda del reverso dice blanco, habitado. Ámbar, contacto. Negro, ocupado. Miles de puntos negros."
     ],
     "thoughts": [
-      "Yo también corría por aquel muelle con Ona.\nPero esta boya se perdió antes de que naciéramos.",
-      "Tres llamadas. ¿Cuántas veces he dicho su nombre desde que llegué?\nPerdóname, Ona. Por un momento me he alegrado de oírte.",
-      "Iris preparó veintitrés vasos de agua. Solo tocó uno.",
-      "Me sé de memoria las últimas palabras de mi hermana. Ya no recuerdo su postre favorito.",
-      "Tuvo diecinueve minutos para salvarlos. Y aun así lo apuntó todo.\nYo habría corrido.",
-      "No era un recuerdo. Le hizo oír algo que nunca había pasado.",
-      "Mae no pedía ayuda. Intentaba impedir que contestáramos.\nMientras yo escuchaba a Ona, ¿qué oía ella?"
+      "Ni un solo nombre. Me avergüenza el alivio que siento.\nEn la enfermería estarán las fichas.",
+      "Es el mismo SOS que seguimos hasta Nácar.\n¿Cuántas naves de rescate llegaron antes que nosotros?",
+      "Seis patas. Por eso las pisadas aquí suenan tan distintas.",
+      "¿Qué me habría preguntado Ona a mí?\nMe quedaría al otro lado de la puerta toda la noche.",
+      "La pulsera aún marca el pulso. La mano está fría.\nTengo que ordenar estos tres hechos en el terminal.",
+      "Yo también oí a mamá con la radio apagada.",
+      "He buscado Lumen hasta que me han temblado las manos.\nFalta un trozo del mapa. Quizá el núcleo tenga una copia."
     ],
-    "chronology": "Guardia 03",
+    "chronology": "Secuencia de contacto",
     "order": "Ordena los hechos del más antiguo al más reciente.",
     "events": [
-      "Recepción de la boya",
-      "Apertura de las camas",
-      "Alarma de vacío"
+      "Aterrizaje de la sonda",
+      "Primer eco",
+      "Pérdida de contacto"
     ],
     "match": "Voces prestadas",
     "pairs": "Une cada voz con su copia exacta.",
     "ending": [
-      "He cortado el enlace. En Lumen nunca sabrán qué hizo Mae.\nEl contador se ha parado en veintitrés. Por primera vez oigo solo mi respiración.",
-      "He enviado los nombres y la cinta. Las familias merecían una respuesta.\nOnce segundos después, todas las balizas de Lumen han contestado con mi voz."
-    ]
+      "Me llevo la copia cifrada. Corto el enlace.",
+      "Solo he enviado las coordenadas a Lumen. Vuelvo."
+    ],
+    "home": "BRISA. Escaneo limpio. Un solo latido. El mío.\nEl ordenador ha superpuesto los mapas. La forma que imita voces y la que recoge restos son de la misma especie.\nEs una plaga. Hay rastros en todas las galaxias. Ocupan un planeta tras otro y usan las voces de los muertos para atraer más naves.\nEl archivo de Lumen termina justo después del primer eco. ¿De cuándo es esta grabación?"
   },
   "en": {
     "board": "Board the Vesper",
     "returnShip": "Return to BRISA",
-    "title": "II · The Silent Watch",
+    "title": "II · The Census",
     "saved": "Note collected",
     "bodySaved": "Body inspected",
-    "guide": "Follow the watch crew’s trail. Saved evidence is available in your journal.",
+    "guide": "An unregistered ship. Follow the evidence and sort the data in the infirmary.",
     "search": "Find the evidence",
-    "seal": "Isolate the ring",
-    "send": "Send the report to Lumen",
-    "report": "Last transmission",
+    "seal": "Isolate archive and return",
+    "send": "Send map and return",
+    "report": "Census of occupied worlds",
     "rooms": [
       "Airlock",
       "Infirmary",
@@ -160,56 +162,57 @@
       "Core"
     ],
     "tasks": [
-      "Power the ring",
-      "Reconstruct the watch",
-      "Tune the beacon",
-      "Unlock the flight recorder",
-      "Choose what reaches Lumen"
+      "Read the manifest",
+      "Sort the medical log",
+      "Recover the signal",
+      "Find the census",
+      "Copy the data and return"
     ],
     "signals": [
-      "Aboard the Vesper. The airlock sealed itself. Someone left a notebook beside the door.",
-      "The watch ended in the infirmary. Something is crawling around the ring.",
-      "Twenty-three dead. The beacon transmits every eleven seconds from the antenna.",
-      "Ona’s voice is stitched together from fragments. Who kept them?",
-      "Archive copied to the core. Lumen is requesting the recordings."
+      "The airlock accepted my suit. The scanner calls me “specimen 24”.",
+      "A wristband is still lit in the infirmary.",
+      "The sequence repeats. I need the source of the signal.",
+      "The antenna points to the archive.",
+      "The core can read the census now."
     ],
     "notes": [
-      "Watch 01 · Mae",
-      "We recovered a buoy from Nacre. Inside, a recording of children playing on the pier. Roig plugged it into the intercom so we could all listen.",
-      "Antenna · Roig",
-      "The buoy cuts voices into pieces. It took three calls to learn to say “it’s me”. Today it said my name in my daughter’s voice.",
-      "Bed 12 · Iris",
-      "We shut down the radio. The thing that crawled out of the buoy is still singing through the pipes. No sedatives left. Nobody wants to sleep.",
-      "Unsent letter · Mae",
-      "Sweetheart, if I’m late, bake the cake anyway. I left the candles in the tea tin. Don’t let Grandpa eat them.",
-      "Iris · Medic",
-      "A strip of tape around her wrist. 02.10, buoy recovered. 02.14, beds released. 02.19, vacuum alarm. Names of the dead still scroll up the screen.",
-      "Roig · Operator",
-      "Hands over his headphones. He pulled the cable out. A folded slip beneath the plug reads “She hadn’t learned to speak yet.”",
-      "Mae · Watch officer",
-      "Last to die. Her hand covers the transmit switch. An order on the glass. “It opened every door with my voice. Never send the audio.”"
+      "Manifest · 23 berths",
+      "Field survey of populated worlds after first contact. Names erased to keep the specimens from learning them.",
+      "Antenna · Band 9",
+      "The same signal on every world. Thousands of distinct voices. Then every voice speaks the same word at once. Finally a single voice calls for help.",
+      "Bed 12 · Notebook",
+      "The tall one repeats our words. The six-legged one collects what we leave behind. I watched it sort my partner’s teeth by size.",
+      "Letter · No address",
+      "When I get back, ask me what we buried under the apple tree. If I answer straight away, lock the door. It always takes me a moment to remember.",
+      "Patient 08 · Wristband",
+      "02.10 probe landing. 02.14 first voice echo. 02.19 contact lost. The same sequence appears in 312 planetary files.",
+      "Technician · Receiver",
+      "The earphones have been torn out of the helmet. Written on a glove, “The voice is coming from inside the suit.”",
+      "Archivist · Census",
+      "A map folded in quarters under their fingers. The key on the back reads white, inhabited. Amber, contact. Black, occupied. Thousands of black dots."
     ],
     "thoughts": [
-      "Ona and I used to run down that pier.\nBut this buoy went missing before we were born.",
-      "Three calls. How often have I said her name since I boarded?\nForgive me, Ona. For a moment I was glad to hear you.",
-      "Iris set out twenty-three glasses of water. Only one was touched.",
-      "I know my sister’s last words by heart. I can’t remember her favourite dessert.",
-      "Nineteen minutes to save them. She still wrote it all down.\nI would have run.",
-      "It wasn’t a memory. It let him hear something that never happened.",
-      "Mae wasn’t asking for help. She was trying to stop us answering.\nWhile I heard Ona, who did she hear?"
+      "Not a single name. I’m ashamed of how relieved I feel.\nThe infirmary should have their records.",
+      "That’s the call we followed to Nacre.\nHow many rescue ships got there before us?",
+      "Six legs. That explains the different footfalls.",
+      "What would Ona have asked me?\nI’d be standing outside that door all night.",
+      "The band still shows a pulse. The hand is cold.\nI need to put those three events in order at the terminal.",
+      "I heard Mum too, with the radio off.",
+      "I looked for Lumen until my hands shook.\nPart of the map is missing. The core might have a copy."
     ],
-    "chronology": "Watch 03",
+    "chronology": "Contact sequence",
     "order": "Put the events in order, earliest first.",
     "events": [
-      "Buoy recovered",
-      "Beds released",
-      "Vacuum alarm"
+      "Probe landing",
+      "First echo",
+      "Contact lost"
     ],
     "match": "Borrowed voices",
     "pairs": "Match each voice with its exact copy.",
     "ending": [
-      "I cut the link. Lumen will never know what Mae did.\nThe counter stopped at twenty-three. For once, the only breathing I can hear is mine.",
-      "I sent the names and the tape. Their families deserved an answer.\nEleven seconds later, every beacon on Lumen answered in my voice."
-    ]
+      "I’ll take the encrypted copy. Cutting the link.",
+      "I sent only the coordinates to Lumen. Heading back."
+    ],
+    "home": "BRISA. Scan clear. One heartbeat. Mine.\nThe computer overlaid the maps. The mimic and the collector belong to the same species.\nA plague. Traces in every galaxy. They take one planet after another and use the voices of the dead to lure more ships.\nThe Lumen file cuts off just after the first echo. How old is this recording?"
   }
 }

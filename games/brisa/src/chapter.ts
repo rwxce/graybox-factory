@@ -12,8 +12,11 @@ export const vesper=(()=>{
  }
  try{return localStorage.getItem(chapterKey)==='vesper'}catch{return false}
 })()
-export function transfer(){
+export const debrief=!vesper&&typeof location!=='undefined'&&new URL(location.href).searchParams.has('debrief')
+export function transfer(report=false){
  const url=new URL(typeof location==='undefined'?'https://localhost/':location.href)
+ url.searchParams.delete('debrief')
+ if(report)url.searchParams.set('debrief','1')
  url.searchParams.set('chapter',vesper?'1':'2')
  location.replace(url)
 }

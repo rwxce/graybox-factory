@@ -1,3 +1,4 @@
+import {vesper} from './chapter'
 import {isStair} from './decks'
 import * as T from 'three'
 import {cell} from './decks'
@@ -112,32 +113,20 @@ export function impact(side=0){
  ping(284,.67,.034,139,.11)
 }
 
-// One inhale/exhale cycle per creature. Footfalls follow actual travel, including locker searches.
+// Dry impacts tied to travelled distance. The creature makes no sound at rest.
 export function hunterSounds(){
- let stride=0,breath=0,inhale=true,left=false
- function reset(){stride=breath=0;inhale=true;left=false}
- function update(dt:number,distance:number,offset:number,travel:number){
-  if(!audio||muted||document.hidden||distance>=12){reset();return}
-  const near=1-distance/12
-  const level=near*(.4+.6*near)
-  const pan=Math.max(-.8,Math.min(.8,offset/Math.max(1,distance)))
-  breath-=dt
-  if(breath<=0){
-   const duration=(inhale?.86:1.13)*(1-.32*near)
-   const pitch=.92+Math.random()*.16
-   scrape(duration,pan,(inhale?410:990)*pitch,(inhale?1560:270)*pitch,level*(inhale?.48:.6),duration*.38)
-   scrape(duration,pan,320*pitch,136,level*.41,duration*.46)
-   breath=duration*(inhale?.92:1.18)
-   inhale=!inhale
-  }
+ let stride=0,left=false
+ function reset(){stride=0;left=false}
+ function update(_dt:number,distance:number,offset:number,travel:number){
+  if(!audio||muted||document.hidden||distance>=16){reset();return}
   stride+=travel
-  if(stride>=.98){
-   stride%=.98
-   left=!left
-   scrape(.29,pan,left?1240:980,138,level*.39,.018)
-   scrape(.38,pan,360,87,level*.33,.045)
-   ping(left?164:146,.32,level*.13,48)
-  }
+  if(stride<(vesper?.7:.98))return
+  stride%=vesper?.7:.98
+  left=!left
+  const near=1-distance/16,level=near*(.4+.6*near)
+  const pan=Math.max(-.8,Math.min(.8,offset/Math.max(1,distance)))
+  scrape(.085,pan,vesper?2200:980,230,level*.48,.006)
+  ping(vesper?(left?293:251):(left?164:146),.145,level*.15,55)
  }
  return {reset,update}
 }

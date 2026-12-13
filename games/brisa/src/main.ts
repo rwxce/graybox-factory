@@ -1,4 +1,4 @@
-import {vesper,transfer} from './chapter'
+import {vesper,transfer,debrief} from './chapter'
 import {dialogue} from './dialogue'
 import {nova} from './nova'
 import {crew,remains} from './remains'
@@ -51,6 +51,10 @@ const renderNight=night(renderer,camera,scene,pilot.root)
 const parts=new Set<number>()
 const explored=new Set<NonNullable<ReturnType<typeof cell>>>()
 const floor=[...cells.values()]
+// Old Vesper saves indexed seven square tiles per outer passage. Keep those
+// indices readable after replacing each passage with four diagonal nodes.
+const savedFloor=vesper?floor.flatMap(c=>c.id===14&&Math.abs(c.x)!==12?[c,c]:[c]):floor
+
 function discover(){
  const here=cell(pos.x,pos.z)!
  const before=explored.size
@@ -231,6 +235,12 @@ el('stick').onpointermove=drag
 el('stick').onlostpointercapture=release
 addEventListener('blur',release)
 function refresh(){
+ // Evidence may have been collected out of order. Only the medical timeline needs a console.
+ if(vesper){
+  if(found.has(0))done.add(0)
+  if(done.has(1)&&found.has(1))done.add(2)
+  if(done.has(2)&&found.has(6))done.add(3)
+ }
  stage=done.size
  hunter.reset(stage,pos,dead||(finale&&!armed),finale)
  document.body.style.setProperty('--accent','#ffc365')
@@ -240,7 +250,10 @@ function show(title:string,body:string,action:string,extra=false){
  release()
  panel.innerHTML='<small>'+(vesper?'VESPER':'BRISA')+' / '+copy.title.toUpperCase()+'</small><h1>'+title+'</h1>'+body+'<button id="resume">'+action+'</button>'+(extra?'<button id="restart">'+copy.restart+'</button>':'')
  el('resume').onclick=()=>panel.close()
- if(extra)el('restart').onclick=()=>{
+ if(extra&&debrief){
+  el('restart').textContent=copy.resume+' · BRISA'
+  el('restart').onclick=()=>{const url=new URL(location.href);url.searchParams.delete('debrief');location.replace(url)}
+ }else if(extra)el('restart').onclick=()=>{
   show(copy.again,'<p>'+copy.warning+'</p>',copy.cancel)
   const b=document.createElement('button');b.textContent=copy.reset;panel.append(b)
   b.onclick=()=>{fright.reset();cover(false);parts.clear();explored.clear();armed=dead=finale=false;launch=0;done.clear();found.clear();pos.set(0,0,10);refresh();save();message();panel.close();manual()}
@@ -257,19 +270,19 @@ function tally(){
 }
 function log(){
  const map=el('map').innerHTML.replace(/id="[^"]+"/g,'')
- const ending=vesper?story.ending[port]:found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
+ const ending=debrief?story.home:vesper?story.ending[port]:found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
  const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,signals.length)+'/'+signals.length+'</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
  const intro=stage===5?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>'+(vesper?'':'NOVA · '+parts.size+'/3 — ')+copy.helpKit
  show(stage===5?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':(vesper?'0'+(i+1)+' · ':['C · ','B · ','A · ','A · ','A · '][i]))+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
  if(vesper||stage===5)chapterButton()
- if(stage===5&&!vesper){
+ if(stage===5&&!vesper&&!debrief){
   const replay=document.createElement('button');replay.id='replay'
   replay.textContent=copy.againFilm;replay.onclick=startFlight
   panel.insertBefore(replay,el('resume'))
  }
 }
 function switchShip(){
- save();transfer()
+ save();transfer(vesper&&stage===5)
 }
 function chapterButton(){
  const b=document.createElement('button')
@@ -330,7 +343,7 @@ const reflect=dialogue(()=>{
  release();busy=false
  if(flight){el('outro').hidden=false;return}
  el('hud').hidden=false
- if(closing){closing=false;log()}
+ if(closing){closing=false;switchShip()}
 })
 function say(text:string){
  busy=true;release();el('radio').hidden=true;el('hud').hidden=true
@@ -342,7 +355,10 @@ function readRecord(i:number){
  ping(i>=4?119:690,.4,.06,i>=4?47:230)
  show(records[i].title,recordPage(i),copy.save)
  el('resume').onclick=()=>{
-  found.add(i);note=-1;updateMap();save()
+  found.add(i);note=-1
+  if(vesper&&[0,1,6].includes(i))refresh()
+  else updateMap()
+  save()
   panel.close();say(records[i].thought)
  }
 }
@@ -420,24 +436,34 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code))
 let previousCell:ReturnType<typeof cell>,previousStage=-1
 const slot=vesper?'vesper-watch-v1':'brisa-pulse-v2'
-function save(){try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>floor.indexOf(c)),port]))}catch{}}
+function save(){if(debrief)return;try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>savedFloor.indexOf(c)),port]))}catch{}}
 try{
- const [n,x,z,notes,items,built,killed,,inside,pending,seen,landing]=JSON.parse(localStorage.getItem(slot)??'[]')
+ const [n,oldX,oldZ,notes,items,built,killed,,inside,pending,seen,landing]=JSON.parse(localStorage.getItem(slot)??'[]')
+ let x=oldX,z=oldZ
+ if(vesper&&Math.min(Math.abs(x),Math.abs(z))>=5&&!valid(x,z)){
+  const u=Math.max(6,Math.min(12,(18+Math.abs(x)-Math.abs(z))/2))
+  x=Math.sign(x)*u;z=Math.sign(z)*(18-u)
+ }
  if(Number.isInteger(n)&&n>=0&&n<=5&&valid(x,z)){
   for(let i=0;i<n;i++)done.add(i)
   for(const i of items??[])if(Number.isInteger(i)&&caches[i])parts.add(i)
   armed=parts.size===3&&built===true;dead=armed&&killed===true
-  if(Array.isArray(seen))for(const i of seen)if(Number.isInteger(i)&&floor[i])explored.add(floor[i])
+  if(Array.isArray(seen))for(const i of seen)if(Number.isInteger(i)&&savedFloor[i])explored.add(savedFloor[i])
   port=landing===1?1:0
   restored=true;finale=n===3&&pending===true&&!dead&&parts.size===3
   hidden=inside===true&&lockers.some(([u,v])=>Math.hypot(u-x,v-z)<2.5)
   pos.set(x,height(x,z),z);for(const i of notes??[])if(records[i])found.add(i)
  }
 }catch{}
+if(debrief){
+ for(let i=0;i<5;i++)done.add(i)
+ dead=true;hidden=finale=false;restored=true
+ pos.set(2,3,-48)
+}
 approach(1,[pos],done.size>=4);refresh();message(finale?(armed?copy.armed:copy.build):undefined);if(hidden)cover(true)
 if(!restored){
  if(!vesper)manual()
-}else if(stage===5)log()
+}else if(stage===5&&!debrief)log()
 addEventListener('pagehide',save)
 document.addEventListener('visibilitychange',()=>{release();save()})
 const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
@@ -499,8 +525,16 @@ function frame(now:number){
  approach(dt,hunter.active?[pos,hunter.root.position]:[pos],stage>=4)
  const canWalk=(x:number,z:number)=>valid(x,z)&&fitsDoors(x,z)
  const step=dt*speed*(isStair(cell(pos.x,pos.z)!.id)?.64:1)/Math.max(1,mag)
- if(canWalk(pos.x+dx*step,pos.z))pos.x+=dx*step
- if(canWalk(pos.x,pos.z+dz*step))pos.z+=dz*step
+ if(canWalk(pos.x+dx*step,pos.z+dz*step)){
+  pos.x+=dx*step;pos.z+=dz*step
+ }else if(vesper&&cell(pos.x,pos.z)?.id===14&&Math.min(Math.abs(pos.x),Math.abs(pos.z))>6){
+  const slope=-Math.sign(pos.x*pos.z)
+  const slide=(dx+dz*slope)*.5*step
+  if(canWalk(pos.x+slide,pos.z+slide*slope)){pos.x+=slide;pos.z+=slide*slope}
+ }else{
+  if(canWalk(pos.x+dx*step,pos.z))pos.x+=dx*step
+  if(canWalk(pos.x,pos.z+dz*step))pos.z+=dz*step
+ }
  if(mag>.05){
   const diff=Math.atan2(dx,dz)-pilot.root.rotation.y
   pilot.root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-18*dt))
@@ -622,4 +656,5 @@ function frame(now:number){
  else renderNight(time,hunter.root.visible?1-T.MathUtils.smoothstep(hunter.root.position.distanceTo(pos),1,5):0,dip)
 }
 requestAnimationFrame(frame)
+if(debrief)requestAnimationFrame(()=>say(story.home))
 if(vesper&&!restored)requestAnimationFrame(()=>say(signals[0]))

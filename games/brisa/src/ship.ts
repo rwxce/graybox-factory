@@ -225,6 +225,7 @@ export function buildShip(scene: T.Scene) {
   const doorMat=new T.MeshStandardMaterial({color:'#53606b'})
   let count=0
   for(const {x,z,y,id,blocked} of cells.values()){
+    if(vesper&&id===14)continue
     const color=vesper?['#ea8039','#49bab1','#6986c9','#ad3239'][id]??'#b66739':id===4?cold:isStair(id)?'#ffb251':colors[id]??red
     pose(x,z,0,y)
     if(isStair(id)){
@@ -350,6 +351,22 @@ export function buildShip(scene: T.Scene) {
   }
   flush()
   if(vesper){
+    // Continuous catwalks, with short sleeves at the pressure doors.
+    for(const sx of signs)for(const sz of signs){
+     pose(9*sx,9*sz,Math.atan2(sx,-sz),0)
+     box('#433932',0,-.17,0,2.58,.34,8.52)
+     for(let i=-20;i<=20;i++)box('#26232a',0,.012,i*.2,1.52,.022,.09)
+     for(const side of signs){
+      box(ink,side*1.25,.12,0,.13,.52,8.5)
+      box('+#df8c4a',side*1.24,.395,0,.05,.024,8.5)
+      for(let j=-3;j<=3;j++)box(alloy,side*1.25,.28,j*1.15,.16,.68,.1)
+     }
+     for(const [x,z] of [[6,12],[12,6]]){
+      pose(sx*x,sz*z,0,0)
+      box('#4d433b',0,-.22,0,2,.42,2)
+     }
+    }
+    flush()
     for(const [x,z,id] of [[0,10,0],[10,0,1],[0,-10,2],[-10,0,3],[0,2,4]]){
      mark(['V / 23','02','03','04','V / 00'][id],x,.052,z,2.2,'#ead2a0')
     }

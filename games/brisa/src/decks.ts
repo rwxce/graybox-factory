@@ -15,7 +15,15 @@ export const records=vesper?[{x:4,z:14},{x:-4,z:-14},{x:14,z:-4},{x:-14,z:4}]:[
 export type Cell={x:number,z:number,y:number,id:number,blocked:boolean}
 export const cells=new Map<number,Cell>()
 const key=(x:number,z:number)=>Math.round(x/2)+64*Math.round(z/2)
-export const cell=(x:number,z:number)=>cells.get(key(x,z))
+export function cell(x:number,z:number){
+ const a=Math.abs(x),b=Math.abs(z)
+ if(vesper&&a>=5&&b>=5){
+  if(Math.abs(a+b-18)>1.8&&!(Math.min(a,b)<7&&Math.abs(Math.max(a,b)-12)<=1))return
+  const u=Math.min(12,Math.max(6,2*Math.round((18+a-b)/4)))
+  return cells.get(key(Math.sign(x)*u,Math.sign(z)*(18-u)))
+ }
+ return cells.get(key(x,z))
+}
 function room(id:number,l:number,r:number,a:number,b:number,y=0){
  for(let x=l;x<=r;x+=2)for(let z=a;z<=b;z+=2){
   const blocked=[...stations,...lockers,...caches].some(([u,v])=>x===u&&z===v)||records.some(p=>p.x===x&&p.z===z)
@@ -36,7 +44,7 @@ if(vesper){
   for(let i=4;i<=8;i+=2)room(8,0,0,i*s,i*s)
   for(let i=6;i<=8;i+=2)room(8,i*s,i*s,0,0)
   for(const t of [-1,1]){
-   for(const [a,b] of [[6,12],[8,12],[8,10],[10,10],[10,8],[12,8],[12,6]])room(14,s*a,s*a,t*b,t*b)
+   for(const [a,b] of [[6,12],[8,10],[10,8],[12,6]])room(14,s*a,s*a,t*b,t*b)
   }
  }
 }else{
@@ -115,6 +123,11 @@ export function valid(x:number,z:number){
  return true
 }
 export const directions=[[2,0],[-2,0],[0,2],[0,-2]]
+const links=vesper?[...directions,[2,2],[2,-2],[-2,2],[-2,-2]]:directions
+function neighbor(c:Cell,a:number,b:number){
+ const n=cells.get(key(c.x+a,c.z+b))
+ return a&&b&&(c.id!==14||n?.id!==14)?undefined:n
+}
 // The same floor plan drives navigation, collision, geometry and the chart.
 export function route(start:Cell,goal:number[]){
  const queue=[start],prev=new Map<Cell,Cell>()
@@ -125,8 +138,8 @@ export function route(start:Cell,goal:number[]){
    while(path[0]!==start)path.unshift(prev.get(path[0])!)
    return path
   }
-  for(const [a,b] of directions){
-   const n=cell(c.x+a,c.z+b)
+  for(const [a,b] of links){
+   const n=neighbor(c,a,b)
    if(!n||prev.has(n)||Math.abs(c.y-n.y)>1.01)continue
    if(n.blocked&&(n.x!==goal[0]||n.z!==goal[1]))continue
    queue.push(n);prev.set(n,c)
@@ -138,6 +151,7 @@ export function chart(seen:Set<Cell>){
  return [...cells.values()].map(c=>{
   const {x,y,z,id,blocked}=c
   const color=!seen.has(c)?'#353d44':isStair(id)?'#d8b381':blocked?'#52616a':y>0?'#99afbe':y<0?'#ac8584':'#7c96a0'
+  if(vesper&&id===14)return `<rect transform="translate(${x} ${z}) rotate(${x*z>0?-45:45})" x="-1.44" y="-1.1" width="2.88" height="2.2" fill="${color}"/>`
   return `<rect x="${x-1}" y="${z-1}" width="2.04" height="2.04" fill="${color}"/>`
  }).join('')
 }
@@ -150,8 +164,8 @@ export function directionsTo(start:Cell,goal:number[]){
  const queue=[end]
  for(const c of queue){
   if(c===start)break
-  for(const [a,b] of directions){
-   const n=cell(c.x+a,c.z+b)
+  for(const [a,b] of links){
+   const n=neighbor(c,a,b)
    if(!n||n.blocked||distance.has(n)||Math.abs(c.y-n.y)>1.01)continue
    distance.set(n,distance.get(c)!+1)
    queue.push(n)
@@ -163,17 +177,17 @@ export function directionsTo(start:Cell,goal:number[]){
   const cache=memo.get(c)??[]
   if(cache[heading])return cache[heading]
   let best={turns:Infinity,next:[] as Cell[]}
-  directions.forEach(([a,b],i)=>{
-    const n=cell(c.x+a,c.z+b)
+  links.forEach(([a,b],i)=>{
+    const n=neighbor(c,a,b)
     if(!n||distance.get(n)!==distance.get(c)!-1||Math.abs(c.y-n.y)>1.01)return
     const branch=walk(n,i)
-    const turns=branch.turns+Number(heading!==4&&heading!==i)
+    const turns=branch.turns+Number(heading!==-1&&heading!==i)
     if(turns<best.turns)best={turns,next:[n,...branch.next]}
   })
   cache[heading]=best;memo.set(c,cache)
   return best
  }
- return [start,...walk(start,4).next]
+ return [start,...walk(start,-1).next]
 }
 
 // Start at the actual boots, not the nearest grid centre. Only cut across a
@@ -186,6 +200,10 @@ function trail(x:number,z:number,path:Cell[]){
   const count=Math.ceil(Math.hypot(u-fromX,v-fromZ)/.055)
   for(let i=1;i<count;i++)if(!valid(fromX+(u-fromX)*i/count,fromZ+(v-fromZ)*i/count))return false
   return true
+ }
+ if(vesper&&(c.id===14||n.id===14)){
+  if(!clear(n.x,n.z))return [points[0],c]
+  return [points[0],n]
  }
  const goal=path.at(-1)!
  const distance=Math.hypot(goal.x-x,goal.z-z)

@@ -142,7 +142,7 @@
     "ready": "NOVA a punt",
     "fire": "Dispara",
     "dead": "Criatura eliminada",
-    "victory": "He aturat els motors davant de la Vèspera. Vint-i-tres morts. Algú acaba de demanar permís per pujar a bord.",
+    "victory": "La Vèspera emet un SOS. No conec aquesta tripulació.",
     "helpKit": "Recull tres peces i munta la NOVA al pont. Apuntarà tota sola. Toca Dispara o prem F per avançar el tret.",
     "alert": "S’ha despertat. Fuig o amaga’t als armaris verds.",
     "armed": "Mantén la criatura a la vista. La NOVA dispara sola quan és a prop. Toca Dispara o prem F per disparar abans.",
@@ -195,7 +195,7 @@
     ],
     "course": "Rumb",
     "after": "S’ha acabat. Puc sentir la nau una altra vegada.\nAnava a dir-li a l’Ona que ja podíem tornar. Quin costum més estúpid.\nLa cabina de pilotatge s’ha desbloquejat. Va, Evan. Tornem a casa. A Lumen.",
-    "distress": "La Vèspera… Fa sis mesos que la donen per perduda. Per què té tots els bots de salvament a bord?\nEl registre diu que la criatura va matar tots vint-i-tres tripulants. L’última veu és de fa onze segons.\n«Evan, soc l’Ona. Aquest cop sí que soc jo.»\nSi me’n vaig i és ella? I si la porto a casa?\nQuè faig?",
+    "distress": "La Vèspera. Cap matrícula. No reconec la insígnia.\nTots els bots són al seu lloc. Si van enviar un SOS, per què no van fugir?",
     "final": "Continuarà",
     "distressAlert": "VÈSPERA   /   SOS · 0 SUPERVIVENTS"
   },
@@ -342,7 +342,7 @@
     "ready": "NOVA ready",
     "fire": "Fire",
     "dead": "Creature eliminated",
-    "victory": "I’ve cut the engines beside the Vesper. Twenty-three dead. Someone just requested permission to board.",
+    "victory": "Vesper is transmitting a distress call. I don’t know this crew.",
     "helpKit": "Collect three parts and assemble NOVA on the bridge. It aims automatically. Tap Fire or press F to shoot early.",
     "alert": "It’s awake. Run or hide in a green locker.",
     "armed": "Keep it in sight. NOVA fires automatically at close range. Tap Fire or press F to shoot early.",
@@ -395,7 +395,7 @@
     ],
     "course": "Course",
     "after": "It’s over. I can hear the ship again.\nI was about to tell Ona we could go home now. Stupid habit.\nThe cockpit is unlocked. Come on, Evan. Let’s go home. To Lumen.",
-    "distress": "The Vesper… Missing for six months. Why are all the escape pods still docked?\nThe log says the creature killed all twenty-three crew. The last voice is eleven seconds old.\n“Evan, it’s Ona. It really is me this time.”\nWhat if I leave and it’s her? What if I take it home?\nWhat do I do?",
+    "distress": "Vesper. No registry. I don’t recognise the insignia.\nEvery lifeboat is still docked. If they sent a distress call, why didn’t they leave?",
     "final": "To be continued",
     "distressAlert": "VESPER   /   SOS · 0 SURVIVORS"
   },
@@ -542,7 +542,7 @@
     "ready": "NOVA lista",
     "fire": "Dispara",
     "dead": "Criatura eliminada",
-    "victory": "He parado los motores frente a la Véspera. Veintitrés muertos. Alguien acaba de pedir permiso para subir a bordo.",
+    "victory": "La Véspera emite una señal de socorro. No conozco a esta tripulación.",
     "helpKit": "Reúne tres piezas y monta NOVA en el puente. Apunta sola. Toca Dispara o pulsa F para adelantar el disparo.",
     "alert": "Ha despertado. Huye o escóndete en los armarios verdes.",
     "armed": "Mantén a la criatura a la vista. NOVA dispara sola de cerca. Toca Dispara o pulsa F para disparar antes.",
@@ -595,7 +595,7 @@
     ],
     "course": "Rumbo",
     "after": "Se acabó. Vuelvo a oír la nave.\nIba a decirle a Ona que ya podíamos volver. Qué costumbre más estúpida.\nLa cabina de pilotaje se ha desbloqueado. Vamos, Evan. Volvamos a casa. A Lumen.",
-    "distress": "La Véspera… Lleva seis meses desaparecida. ¿Por qué siguen a bordo todas las cápsulas de escape?\nEl registro dice que la criatura mató a los veintitrés tripulantes. La última voz es de hace once segundos.\n«Evan, soy Ona. Esta vez sí soy yo.»\n¿Y si me voy y es ella? ¿Y si me la llevo a casa?\n¿Qué hago?",
+    "distress": "La Véspera. Sin matrícula. No reconozco la insignia.\nTodos los botes siguen a bordo. Si pidieron ayuda, ¿por qué no huyeron?",
     "final": "Continuará",
     "distressAlert": "VÉSPERA   /   SOS · 0 SUPERVIVIENTES"
   }

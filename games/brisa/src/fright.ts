@@ -1,3 +1,4 @@
+import {vesper} from './chapter'
 import * as T from 'three'
 import {impact,ping} from './echo'
 import {effigy} from './hunter'
@@ -49,8 +50,8 @@ export function createFright(scene:T.Scene,renderer:T.WebGLRenderer){
    monster.root.rotation.y=.23*(1-rush)-.07
    monster.root.rotation.z=.07*Math.sin(f*13)
    const z=3.9-rush*1.94+Math.max(0,1/lens.aspect-1)*.52
-   lens.position.set(.16-.19*rush,2.92+.19*rush,z)
-   lens.lookAt(0,2.06,.77)
+   lens.position.set(.16-.19*rush,(vesper?1.6:2.92)+.19*rush,z)
+   lens.lookAt(0,vesper?.9:2.06,.77)
    lens.rotateZ(.18-.27*rush+.02*Math.sin(f*38))
    const fade=1-T.MathUtils.smoothstep(f,.62,1)
    key.intensity=fade*(.2+2.6*rush)

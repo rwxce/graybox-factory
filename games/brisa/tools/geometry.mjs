@@ -10,6 +10,15 @@ for(const c of start){
  if(!isStair(c.id))assert.equal(height(c.x,c.z+.5),c.y)
 }
 lockers.forEach(([x,z],i)=>assert(valid(x+2*fronts[i][0],z+2*fronts[i][1])))
+if(stations[0][1]===14){
+ for(const a of [-1,1])for(const b of [-1,1]){
+  for(let i=0;i<=120;i++){
+   const x=6+i*.05,z=18-x
+   assert(valid(a*x,b*z)&&fitsDoors(a*x,b*z))
+  }
+  assert(!valid(10*a,10*b))
+ }
+}
 if(doors.some(d=>d.z===-43)){
 approach(1,[{x:2,z:-42}],false)
 assert(!fitsDoors(2,-43))

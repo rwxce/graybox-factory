@@ -1,8 +1,9 @@
+import {skitter} from './skitter'
 import {vesper} from './chapter'
 import {copy} from './language'
 import * as T from 'three'
 import {cell,route,valid,height,fitsDoors,cells,isStair} from './decks'
-import {impact,ping,hunterSounds} from './echo'
+import {ping,hunterSounds} from './echo'
 
 // A seeded tissue grain and hairline fractures wrap the deformed surfaces.
 function patina(pale:boolean){
@@ -26,6 +27,7 @@ function patina(pale:boolean){
  return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:pale?.016:.06,roughness:pale?.51:.76})
 }
 export function effigy(){
+ if(vesper)return skitter()
  const root=new T.Group(),body=new T.Group(),skull=new T.Group()
  root.add(body);body.add(skull)
  const shell=patina(true),skin=patina(false)
@@ -138,12 +140,12 @@ export function createHunter(scene:T.Scene){
    searchTime=0;grace=Math.min(.35,grace)
   }
  }
- let hesitates=true,alarmReady=true,showdown=false
+ let showdown=false
  let searchTime=0,patrolIndex=0
  const patrols=vesper?[[[0,12],[12,0],[-12,0]],[[12,2],[0,12],[-12,0]],[[0,-12],[12,0],[0,0]],[[-12,0],[0,-12],[0,0]]]:[[[8,4],[8,20],[0,4]],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
- let current=-1,tracking=0,grace=0,beat=0
+ let current=-1,tracking=0,grace=0
  const last=new T.Vector3()
- const starts=vesper?[[4,10],[8,0],[0,0],[-4,10]]:[[-2,12],[2,22],[-10,10],[6,-20]]
+ const starts=vesper?[[],[2,-12],[0,0],[-4,10]]:[[],[0,26],[-10,10],[8,-20]]
  const previous=new T.Vector3()
  let quiet=0,noise=0,cooldown=0
  const exits=[...cells.values()].filter(c=>!c.blocked&&!isStair(c.id)&&c.id!==8&&c.id!==14&&c.id!==18)
@@ -162,26 +164,39 @@ export function createHunter(scene:T.Scene){
    const blocked=Array.from({length:24},(_,i)=>(i+1)/25).some(f=>
     !valid(player.x+(c.x-player.x)*f,player.z+(c.z-player.z)*f))
    if(!blocked)continue
-   p.set(c.x,c.y,c.z);last.copy(player);grace=1.35
-   ping(137,.38,.06,42);ping(92,.52,.06,37,.32)
+   p.set(c.x,c.y,c.z);last.copy(player);grace=0
    return true
   }
   return false
  }
  function reset(stage:number,player:T.Vector3,dead=false,finale=false){
-  withdrawn=passed=false;showdown=finale;passing=undefined;current=stage;hesitates=alarmReady=true;searchTime=0;patrolIndex=0;grace=2;tracking=0
+  withdrawn=passed=false;showdown=finale;passing=undefined;current=stage;searchTime=0;patrolIndex=0;grace=0;tracking=0
   root.visible=canStrike=concealed=false
   previous.copy(player);quiet=noise=0;cooldown=stage===0?24:8
   sounds.reset()
   active=!dead&&stage<4
   warning.hidden=true;shards.visible=false;burst=0
   if(!active)return
-  if(stage===1&&player.z>=29)grace=4
+  if(stage===0){
+   // Choose the room first so large compartments do not dominate the draw.
+   const rooms=new Map<number,typeof exits>()
+   for(const c of exits){
+    if(c.id===cell(player.x,player.z)!.id||c.id===(vesper?0:4))continue
+    const d=Math.hypot(c.x-player.x,c.z-player.z)
+    if(d<9||d>26||!valid(c.x,c.z))continue
+    if(!rooms.has(c.id))rooms.set(c.id,[])
+    rooms.get(c.id)!.push(c)
+   }
+   const pick=<U>(items:U[])=>items[Math.floor(Math.random()*items.length)]
+   const c=rooms.size?pick(pick([...rooms.values()])):exits.find(c=>Math.hypot(c.x-player.x,c.z-player.z)>9)!
+   p.set(c.x,c.y,c.z)
+   const [u,v]=pick(patrols[0].filter(([a,b])=>Math.hypot(a-c.x,b-c.z)>4))
+   last.set(u,height(u,v),v)
+   return
+  }
   const [x,z]=finale?[2,-32]:!vesper&&stage===1&&player.x>6?[8,30]:starts[stage]
   p.set(x,height(x,z),z)
-  const opening=stage===0&&player.x===0&&player.z===10
-  if(opening)grace=3.5
-  if(!opening&&p.distanceTo(player)<4&&!finale){
+  if(p.distanceTo(player)<4&&!finale){
    const [u,v]=patrols[stage].find(([a,b])=>Math.hypot(a-player.x,b-player.z)>5)!
    p.set(u,height(u,v),v)
   }
@@ -223,7 +238,6 @@ export function createHunter(scene:T.Scene){
    const x=p.x+(player.x-p.x)*f,z=p.z+(player.z-p.z)*f
    sees=valid(x,z)&&fitsDoors(x,z)
   }
-  if(sees&&tracking<=0&&!showdown)grace=Math.max(grace,1.25)
   if(sees){tracking=3;last.copy(player)}
   else tracking=Math.max(0,tracking-dt)
   // Sample footsteps in bursts. Staying still or hiding leaves a stale trail.
@@ -250,7 +264,6 @@ export function createHunter(scene:T.Scene){
    if(passing&&searchTime>.52){
     last.set(passing[0],height(passing[0],passing[1]),passing[1])
     passing=undefined;passed=true;searchTime=0
-    ping(77,.48,.075,36)
    }else if(searchTime>1.8){
     const patrol=patrols[stage]
     const [x,z]=patrol[patrolIndex++%patrol.length]
@@ -265,13 +278,14 @@ export function createHunter(scene:T.Scene){
   // Center on a corridor before turning. A direct diagonal can clip door jambs.
   let tx=next.x,tz=next.z
   if(here===dest){tx=last.x;tz=last.z}
+  else if(vesper&&here.id===14&&next.id===14){tx=next.x;tz=next.z}
   else if(next.x!==here.x&&Math.abs(p.z-here.z)>.08)tx=here.x
   else if(next.z!==here.z&&Math.abs(p.x-here.x)>.08)tz=here.z
   const a=tx-p.x,b=tz-p.z,d=Math.hypot(a,b)
-  const moving=grace<=0&&d>.03
+  const moving=d>.03
   let travel=0
   if(moving){
-   const amount=Math.min(1,dt*(concealed&&distance<3?1.06:stage===0?(chasing?1.86:1.48):chasing?2.23:1.62)/d)
+   const amount=Math.min(1,dt*(concealed&&distance<3?1.06:vesper?(chasing?2.04:1.48):stage===0?(chasing?1.86:1.48):chasing?2.15:1.62)/d)
    const x=p.x+a*amount,z=p.z+b*amount
    if(valid(x,z)&&fitsDoors(x,z)){travel=d*amount;p.set(x,height(x,z),z)}
   }
@@ -284,21 +298,9 @@ export function createHunter(scene:T.Scene){
   canStrike=sees&&root.visible&&distance<=4.2
   if(root.visible)animate(t,moving,false)
   const close=distance<7&&path.length<=7
-  if(distance>8)hesitates=true
-  if(!showdown&&hesitates&&sees&&root.visible){
-   hesitates=false
-   grace=Math.max(grace,2)
-  }
-  if(distance>6)alarmReady=true
-  if(!gentle&&sees&&distance<2.8&&alarmReady){
-   alarmReady=false
-   impact(Math.max(-.8,Math.min(.8,(p.x-player.x)*.35)))
-  }
   warning.hidden=!concealed&&(!close||!sees||distance>4.5)
   warning.textContent=concealed?(close?copy.nearby:copy.clear):copy.chase
-  if(close&&t>beat){
-    ping(82,.23,.13,31);ping(69,.19,.08,34,.19);beat=t+.4+distance*.09
-  }
+
   return sees&&distance<.89&&grace<=0
  }
  return {step,reset,root,hide,defeat,get active(){return active},get target(){return canStrike}}

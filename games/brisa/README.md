@@ -33,7 +33,7 @@ Tap the mission for seven seconds of directional help. The same cue appears afte
 
 Restoring power wakes the pursuer. It follows corridors, opens shutters and searches the last place it saw you. Break sight around a corner or take a service passage. The old stun pulse is gone.
 
-The creature is active from the first playable frame on either ship. Its breathing and heavy steps grow louder as it approaches. Listen for breathing even when it stops moving. Sprinting carries farther. If it loses sight of you, it investigates footfalls and can use service ducts to cut ahead. Listen for two metallic knocks.
+Each creature starts patrolling a random compartment away from the player. Footsteps get louder as it approaches and stop when it stands still. Both creatures pursue immediately on sight. Sprinting carries farther. If the creature loses sight of you, it investigates footfalls and can use service ducts to cut ahead.
 
 **Green bars mark lockers.** Approach one and interact to hide. You can see through the slats while the creature keeps moving. Wait for it to pass, then interact again to leave. Opening a puzzle or the log pauses the chase. Getting caught returns you to a checkpoint with your records and parts intact.
 
@@ -56,7 +56,7 @@ After confirming a port, the camera pulls back from the decks as the hull seals.
 
 ## Chapter II · Vesper
 
-Explore the derelict ring, investigate the last watch and restore its systems. Each of the first four terminals requires a clue from the surrounding sector. Return to the central relay for the final decision. The journal and pause menu let you return to BRISA. Each ship has its own save and journal in the current browser. Append `?chapter=2` or `?chapter=1` to select a ship directly.
+Investigate an unknown crew and their planetary survey. Four clues and one medical timeline lead to the central relay. Follow the outer diagonals or use the radial tunnels to avoid the six-legged collector. Both decisions return you to the cleared BRISA cockpit for a debrief without overwriting the first campaign. Each ship has its own save and journal in the current browser. Append `?chapter=2` or `?chapter=1` to select a ship directly.
 
 On both ships, saving an entry removes the interaction prompt and marks the discovery on the map. Reread it in the journal.
 
@@ -84,7 +84,7 @@ Use Node.js 22.18+ and install Chromium with `npx playwright install chromium`. 
 | `node tools/survival.mjs` | Locker entry, movement lock, reload, exit, four NOVA puzzles and persistent defeat |
 | `node tools/darkness.mjs` | Visor encounter and reduced-motion behavior |
 | `node tools/filed.mjs` | Saved notes and bodies stay inactive after reload |
-| `node tools/vesper.mjs` | Boarding, sector clues, puzzles, both decisions and return to BRISA |
+| `node tools/vesper.mjs` | Boarding, sector clues, medical timeline, both decisions and return to BRISA |
 | `node tools/ending.mjs` | Exterior sequence, orientation changes, replay and return to the log |
 | `node tools/alignment.mjs` | Measure cable and plot endpoints across four viewport sizes |
 | `node tools/atlas.mjs` | Briefing, interactive records, exploration, persistence and map |
