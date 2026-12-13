@@ -137,12 +137,12 @@ export function createHunter(scene:T.Scene){
    searchTime=0;grace=Math.min(.35,grace)
   }
  }
- let alarmReady=true,showdown=false
+ let hesitates=true,alarmReady=true,showdown=false
  let searchTime=0,patrolIndex=0
  const patrols=vesper?[[],[[12,2],[0,12],[-12,0]],[[0,-12],[12,0],[0,0]],[[-12,0],[0,-12],[0,0]]]:[[[8,4],[8,20],[0,4]],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
  let current=-1,tracking=0,grace=0,beat=0
  const last=new T.Vector3()
- const starts=vesper?[[0,10],[-12,0],[0,12],[12,0]]:[[0,10],[8,30],[-10,10],[-4,-24]]
+ const starts=vesper?[[0,10],[8,0],[0,0],[-4,10]]:[[0,10],[2,22],[-10,10],[6,-20]]
  const previous=new T.Vector3()
  let quiet=0,noise=0,cooldown=0
  const exits=[...cells.values()].filter(c=>!c.blocked&&!isStair(c.id)&&c.id!==8&&c.id!==14&&c.id!==18)
@@ -168,14 +168,14 @@ export function createHunter(scene:T.Scene){
   return false
  }
  function reset(stage:number,player:T.Vector3,dead=false,finale=false){
-  withdrawn=passed=false;showdown=finale;passing=undefined;current=stage;alarmReady=true;searchTime=0;patrolIndex=0;grace=2;tracking=0
+  withdrawn=passed=false;showdown=finale;passing=undefined;current=stage;hesitates=alarmReady=true;searchTime=0;patrolIndex=0;grace=2;tracking=0
   root.visible=canStrike=concealed=false
-  previous.copy(player);quiet=noise=0;cooldown=18.5
+  previous.copy(player);quiet=noise=0;cooldown=8
   active=!dead&&stage>0&&stage<4
   warning.hidden=true;shards.visible=false;burst=0
   if(!active)return
   if(stage===1&&player.z>=29)grace=4
-  const [x,z]=finale?[2,-32]:starts[stage]
+  const [x,z]=finale?[2,-32]:!vesper&&stage===1&&player.x>6?[8,30]:starts[stage]
   p.set(x,height(x,z),z)
   if(p.distanceTo(player)<4&&!finale){
    const [u,v]=patrols[stage].find(([a,b])=>Math.hypot(a-player.x,b-player.z)>5)!
@@ -228,14 +228,14 @@ export function createHunter(scene:T.Scene){
   else if(stride>.001){
    quiet+=dt
    noise+=stride*(stride>dt*1.85?1.9:1)
-   if(noise>=5){
+   if(noise>=3.5){
     noise=0
     const trail=route(cell(p.x,p.z)!,[cell(player.x,player.z)!.x,cell(player.x,player.z)!.z])
-    if(quiet>=20&&!cooldown&&distance>12&&trail.length>9&&!root.visible&&intercept(player,dx,dz)){
-     cooldown=45;quiet=0;tracking=0
+    if(quiet>=8&&!cooldown&&distance>12&&trail.length>9&&!root.visible&&intercept(player,dx,dz)){
+     cooldown=26;quiet=0;tracking=0
      return false
     }
-    if(trail.length<=(stride>dt*1.85?6:4)||quiet>=14){
+    if(trail.length<=(stride>dt*1.85?8:5)||quiet>=6){
      last.copy(player);searchTime=0
      tracking=Math.max(tracking,1.8)
     }
@@ -274,10 +274,15 @@ export function createHunter(scene:T.Scene){
   const diff=facing-root.rotation.y
   root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*11)
   const front=((p.x-player.x)*Math.sin(facingAngle)+(p.z-player.z)*Math.cos(facingAngle))/Math.max(.01,distance)
-  root.visible=(sees&&(distance<(showdown?4.2:3.65)||front>.68&&distance<5))||(concealed&&distance<7)
+  root.visible=(sees&&(distance<(showdown?4.2:4.7)||front>.48&&distance<6.4))||(concealed&&distance<7)
   canStrike=sees&&root.visible&&distance<=4.2
   if(root.visible)animate(t,moving,false)
   const close=distance<7&&path.length<=7
+  if(distance>8)hesitates=true
+  if(!showdown&&hesitates&&sees&&root.visible){
+   hesitates=false
+   grace=Math.max(grace,2)
+  }
   if(distance>6)alarmReady=true
   if(!gentle&&sees&&distance<2.8&&alarmReady){
    alarmReady=false

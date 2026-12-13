@@ -5,63 +5,78 @@ const server=await createServer({server:{host:'127.0.0.1',port:5188}})
 await server.listen()
 const browser=await chromium.launch()
 try{
- const page=await browser.newPage()
- await page.route('**/hunt.html',r=>r.fulfill({contentType:'text/html',body:'<div id="danger"></div>'}))
- await page.goto(server.resolvedUrls.local[0]+'hunt.html')
- const runs=await page.evaluate(async()=>{
-  const {createHunter}=await import('/src/hunter.ts')
-  const {height,approach,valid,cell,isStair}=await import('/src/decks.ts')
-  const hunter=createHunter({add(){}})
-  const p=hunter.root.position.clone()
-  p.set(0,0,10)
-  hunter.reset(0,p)
-  for(let i=1;i<=300;i++){
-   p.x=Math.sin(i/10)*1.5
-   hunter.step(1/30,i/30,0,p,true,0)
-   if(i<150&&hunter.active)throw Error('Opening grace lost')
-  }
-  if(hunter.active)throw Error('Premature pursuit')
-  const runs=[]
-  const routes=[
-   [[6,-4],[8,-4],[8,20],[2,20],[2,26],[0,26],[2,26],[2,20],[8,20],[8,30],[4,30]],
-   [[4,30],[-6,30],[-6,20],[-10,20],[-10,-2]],
-   [[-10,-2],[-10,0],[2,0],[2,-12],[-8,-12],[6,-12]],
-   [[6,-12],[2,-12],[2,-38],[0,-38]]
-  ]
-  for(const speed of [1.72,2.65])for(const [stage,points] of routes.entries()){
-   const [[x,z],...steps]=points
-   p.set(x,height(x,z),z)
-   hunter.reset(stage,p)
-   if(hunter.active!==(stage>0))throw Error("Wrong stage")
-   const result={stage,speed,seen:false,caught:false,ducts:0}
-   runs.push(result)
-   let t=0
-   outer:for(const [u,v] of steps){
-    while(Math.hypot(u-p.x,v-p.z)>.001){
-     const dt=1/30
-     const angle=Math.atan2(u-p.x,v-p.z)
-     const step=Math.min(Math.hypot(u-p.x,v-p.z),dt*speed*(isStair(cell(p.x,p.z).id)?.64:1))
-     p.x+=step*Math.sin(angle);p.z+=step*Math.cos(angle);p.y=height(p.x,p.z)
-     const before=hunter.root.position.clone()
-     approach(dt,[p,hunter.root.position])
-     result.caught=hunter.step(dt,t+=dt,stage,p,true,angle)
-     const h=hunter.root.position
-     if(!valid(h.x,h.z))throw Error('Hunter left deck')
-     if(before.distanceTo(h)>1){
-      result.ducts++
-      if(p.distanceTo(h)<8||hunter.root.visible)throw Error('Unsafe entrance')
+ let ducts=0
+ for(const chapter of [1,2]){
+  const page=await browser.newPage()
+  await page.route('**/hunt.html',r=>r.fulfill({contentType:'text/html',body:'<div id="danger"></div>'}))
+  await page.goto(server.resolvedUrls.local[0]+'hunt.html?chapter='+chapter)
+  const runs=await page.evaluate(async chapter=>{
+   const {createHunter}=await import('/src/hunter.ts')
+   const {height,approach,valid,cell,isStair,route}=await import('/src/decks.ts')
+   const hunter=createHunter({add(){}})
+   const p=hunter.root.position.clone()
+   p.set(0,0,10)
+   hunter.reset(0,p)
+   for(let i=1;i<=300;i++){
+    p.x=Math.sin(i/10)*1.5
+    hunter.step(1/30,i/30,0,p,true,0)
+    if(i<150&&hunter.active)throw Error('Opening grace lost')
+   }
+   if(hunter.active)throw Error('Premature pursuit')
+   const runs=[]
+   const routes=chapter===2?[
+    [[0,10],[0,12]],[[0,12],[12,-2],[12,0]],[[12,0],[-2,-14],[0,-12]],[[0,-12],[-12,2],[-12,0]]
+   ].map(([start,...waypoints])=>{
+    const points=[start]
+    for(const goal of waypoints)points.push(...route(cell(...points.at(-1)),goal).slice(1).map(c=>[c.x,c.z]))
+    return points
+   }):[
+    [[6,-4],[8,-4],[8,20],[2,20],[2,26],[0,26],[2,26],[2,20],[8,20],[8,30],[4,30]],
+    [[4,30],[-6,30],[-6,20],[-10,20],[-10,-2]],
+    [[-10,-2],[-10,0],[2,0],[2,-12],[-8,-12],[6,-12]],
+    [[6,-12],[2,-12],[2,-38],[0,-38]]
+   ]
+   for(const speed of [1.72,2.65])for(const [stage,points] of routes.entries()){
+    const [[x,z],...steps]=points
+    p.set(x,height(x,z),z)
+    hunter.reset(stage,p)
+    if(hunter.active!==(stage>0))throw Error("Wrong stage")
+    const result={stage,speed,seen:false,caught:false,ducts:0}
+    runs.push(result)
+    let t=0
+    outer:for(const [u,v] of steps){
+     while(Math.hypot(u-p.x,v-p.z)>.001){
+      const dt=1/30
+      const angle=Math.atan2(u-p.x,v-p.z)
+      const step=Math.min(Math.hypot(u-p.x,v-p.z),dt*speed*(isStair(cell(p.x,p.z).id)?.64:1))
+      p.x+=step*Math.sin(angle);p.z+=step*Math.cos(angle);p.y=height(p.x,p.z)
+      const before=hunter.root.position.clone()
+      approach(dt,[p,hunter.root.position])
+      result.caught=hunter.step(dt,t+=dt,stage,p,true,angle)
+      const h=hunter.root.position
+      if(!valid(h.x,h.z))throw Error('Hunter left deck')
+      if(before.distanceTo(h)>1){
+       result.ducts++
+       if(p.distanceTo(h)<8||hunter.root.visible)throw Error('Unsafe entrance')
+      }
+      result.seen ||= hunter.root.visible
+      if(result.caught){result.where=[Math.round(p.x),Math.round(p.z)];break outer}
      }
-     result.seen ||= hunter.root.visible
-     if(result.caught){result.where=[Math.round(p.x),Math.round(p.z)];break outer}
     }
    }
-  }
-  return runs
- })
- console.table(runs)
- assert(runs.filter(r=>r.speed===1.72&&r.seen).length>=2)
- assert(runs.some(r=>r.ducts>0))
- assert(runs.filter(r=>r.speed===2.65&&!r.caught).length>=3)
- assert(runs.every(r=>r.stage!==0||!r.seen))
- assert(runs.every(r=>!r.caught||r.seen))
+   return runs
+  },chapter)
+  console.table(runs)
+  ducts+=runs.reduce((sum,r)=>sum+r.ducts,0)
+  const walks=runs.filter(r=>r.speed===1.72&&r.stage>0)
+  const sprints=runs.filter(r=>r.speed===2.65&&r.stage>0)
+  assert(walks.every(r=>r.seen))
+  assert(walks.some(r=>!r.caught))
+  assert(sprints.filter(r=>r.seen).length>=2)
+  assert(sprints.every(r=>!r.caught))
+  assert(runs.every(r=>r.stage!==0||!r.seen))
+  assert(runs.every(r=>!r.caught||r.seen))
+  await page.close()
+ }
+ assert(ducts>0)
 }finally{await browser.close();await server.close()}
