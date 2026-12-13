@@ -123,7 +123,7 @@ export function hunterSounds(){
   if(stride<(vesper?.7:.98))return
   stride%=vesper?.7:.98
   left=!left
-  const near=1-distance/16,level=near*(.4+.6*near)
+  const near=1-distance/16,level=.45*near*(.4+.6*near)
   const pan=Math.max(-.8,Math.min(.8,offset/Math.max(1,distance)))
   scrape(.085,pan,vesper?2200:980,230,level*.48,.006)
   ping(vesper?(left?293:251):(left?164:146),.145,level*.15,55)
