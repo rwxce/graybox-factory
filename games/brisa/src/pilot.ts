@@ -1,43 +1,15 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-// Use the same joints during loading and in the full model.
-function placeholder() {
-  const model = new THREE.Group()
-  const ball = new THREE.SphereGeometry(1, 16, 10)
-  const part = (name: string, x: number, y: number) => {
-    const node = new THREE.Group()
-    node.name = name
-    node.position.set(x, y, 0)
-    model.add(node)
-    return node
-  }
-  function shape(parent: THREE.Group, color: number, y: number, z: number, w: number, h: number, d: number) {
-    const mesh = new THREE.Mesh(ball, new THREE.MeshStandardMaterial({ color }))
-    mesh.scale.set(w,h,d)
-    mesh.position.set(0,y,z)
-    parent.add(mesh)
-  }
-  const helmet = part('Helmet',0,1.694)
-  shape(helmet,0xfffbee,0,0,.182,.198,.192)
-  shape(helmet,0x0e2943,.05,.18,.16,.107,.099)
-  shape(part('Suit',0,.88),0xb84625,.28,0,.195,.34,.15)
-  for(const s of [-1,1]) {
-    const suffix = s === -1 ? 'Left' : 'Right'
-    shape(part('Arm'+suffix,s*.263,1.416),0xcac9bb,-.15,0,.07,.2,.08)
-    shape(part('Elbow'+suffix,s*.263,1.105),0xb84625,-.17,0,.06,.2,.08)
-    shape(part('Leg'+suffix,s*.103,.882),0x293144,-.203,.02,.08,.23,.1)
-    shape(part('Knee'+suffix,s*.103,.467),0xb84625,-.225,.02,.08,.23,.1)
-  }
-  return model
-}
-
-export function createPilot(onLoad:(model:THREE.Group)=>void) {
+export async function createPilot() {
+  const {scene:model} = await new GLTFLoader().loadAsync('./pilot.glb')
   const root = new THREE.Group()
   const rig = new THREE.Group()
   root.add(rig)
-  const preview = placeholder()
-  rig.add(preview)
+  model.traverse(obj => {
+    if(obj instanceof THREE.Mesh) obj.castShadow = true
+  })
+  rig.add(model)
   function joints(model: THREE.Group) {
     const get = (name: string) => model.getObjectByName(name)!
     for(const side of ['Left','Right']){
@@ -52,21 +24,7 @@ export function createPilot(onLoad:(model:THREE.Group)=>void) {
       legs: [get('LegLeft'), get('LegRight')],
     }
   }
-  let pose = joints(preview)
-  new GLTFLoader().load('./pilot.glb', ({scene}) => {
-    scene.traverse(obj => {
-      if(obj instanceof THREE.Mesh) obj.castShadow = true
-    })
-    pose = joints(scene)
-    rig.remove(preview)
-    preview.traverse(obj => {
-      if(obj instanceof THREE.Mesh) {
-        obj.geometry.dispose()
-        obj.material.dispose()
-      }
-    })
-    rig.add(scene);onLoad(scene)
-  }, undefined, error => console.warn('Using lightweight pilot',error))
+  const pose = joints(model)
 
   // Contact shadow remains visible on devices without shadow maps.
   for(let i=0;i<3;i++) {
@@ -109,5 +67,5 @@ export function createPilot(onLoad:(model:THREE.Group)=>void) {
       pose.legs[i].position.y=.882
     }
   }
-  return { root, update }
+  return { root, model, update }
 }

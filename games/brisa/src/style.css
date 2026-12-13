@@ -223,3 +223,6 @@ body:has(#dialogue:not([hidden])){cursor:pointer}
 .vesper .bz-console :is(.voices,.chronicle) button:disabled{color:#91d6bc;background:#172b25;border-color:#629a89}
 .vesper .bz-console .voices button.picked{color:white;border-color:white}
 @media(max-height:500px){#hud #filed{top:var(--top);left:42%}}
+
+#boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#06090e;color:#b1c9de;font:500 14px "IBM Plex Mono",monospace;letter-spacing:2px;z-index:20}
+#boot button{font:inherit;padding:14px 22px;color:#071224;background:#65ffda;border:0;border-radius:4px;cursor:pointer}

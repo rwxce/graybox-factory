@@ -1,6 +1,7 @@
 {
   "ca": {
     "title": "El setè pols",
+    "suitError": "No s’ha pogut carregar l’astronauta.",
     "mission": "Missió",
     "idle": "Tot operatiu",
     "pause": "Pausa",
@@ -201,6 +202,7 @@
   },
   "en": {
     "title": "The Seventh Pulse",
+    "suitError": "Could not load the astronaut.",
     "mission": "Mission",
     "idle": "All systems online",
     "pause": "Pause",
@@ -401,6 +403,7 @@
   },
   "es": {
     "title": "El séptimo pulso",
+    "suitError": "No se ha podido cargar el astronauta.",
     "mission": "Misión",
     "idle": "Todo operativo",
     "pause": "Pausa",

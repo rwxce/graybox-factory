@@ -40,8 +40,27 @@ const stars=new T.BufferGeometry()
 const points=Array.from({length:12000},(_,i)=>i%3===1?-6-Math.random()*25:Math.random()*110-55)
 stars.setAttribute('position',new T.Float32BufferAttribute(points,3))
 scene.add(new T.Points(stars,new T.PointsMaterial({color:0xb6daff,size:.068})))
-let evidence:ReturnType<typeof crew>|undefined
-const tick=buildShip(scene), pilot=createPilot(model=>{evidence=crew(scene,model)}),pos=pilot.root.position
+// A dialogue pauses rendering, so even the first frame needs the finished suit.
+async function loadPilot(){
+ const boot=el('boot')
+ for(;;){
+  boot.textContent=(vesper?'VESPER':'BRISA')+' …'
+  try{return await createPilot()}
+  catch(error){
+   console.warn('Pilot unavailable',error)
+   boot.textContent=copy.suitError
+   const retry=document.createElement('button')
+   retry.textContent=copy.retry;boot.append(retry)
+   await new Promise<void>(resolve=>{retry.onclick=()=>resolve()})
+  }
+ }
+}
+const loading=loadPilot()
+const tick=buildShip(scene)
+const pilot=await loading,pos=pilot.root.position
+const evidence=crew(scene,pilot.model)
+el('boot').remove()
+el('hud').hidden=false
 scene.add(pilot.root)
 pos.set(0,0,10)
 const hunter=createHunter(scene)
@@ -546,7 +565,7 @@ function frame(now:number){
  }
  const dip=Math.max(vesper?0:fright.corridor(time,pos,stage),atmosphere(time,stage,hidden))
  if(!vesper&&fright.ambush(now,stage,pos))return
- evidence?.(time,found)
+ evidence(time,found)
  const equipped=armed&&finale&&!hidden
  novaRig.update(dt,equipped,hunter.target?hunter.root.position:undefined)
  pilot.update(time,Math.min(mag,1)*speed/2.95,equipped);tick(time,done,found,objective(),hidden)
