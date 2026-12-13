@@ -1,8 +1,19 @@
-import {dialogueTick} from './echo'
+import {dialogueTick,radioOpen} from './echo'
 import {copy} from './language'
 
 export function dialogue(done:()=>void){
  const bar=document.querySelector<HTMLButtonElement>('#dialogue')!
+ const speaker=bar.querySelector('b')!
+ const wave=document.createElement('div')
+ wave.className='wave'
+ wave.setAttribute('aria-hidden','true')
+ for(let i=0;i<21;i++){
+  const band=document.createElement('div')
+  band.style.height=(9+Math.abs(Math.sin(i*2.7))*54*Math.sin(i*Math.PI/21))+'%'
+  band.style.animationDelay=-i*.066+'s'
+  wave.append(band)
+ }
+ bar.prepend(wave)
  const line=bar.querySelector('span')!
  const cue=bar.querySelector('i')!
  let words:string[]=[],first=0,next=0
@@ -45,7 +56,7 @@ export function dialogue(done:()=>void){
    next++
   }
   page=words.slice(first,next).join(' ')
-  bar.setAttribute('aria-label','Evan Ward. '+page)
+  bar.setAttribute('aria-label',speaker.textContent+'. '+page)
   shown=Math.min(shown,page.length)
   paint()
   if(shown<page.length)timer=window.setTimeout(type,36)
@@ -72,7 +83,10 @@ export function dialogue(done:()=>void){
    if(!e.repeat)advance()
   }
  },true)
- return (text:string)=>{
+ return (text:string,remote=false)=>{
+  speaker.textContent=remote?'Kestrel 09':'Evan Ward'
+  bar.classList.toggle('incoming',remote)
+  if(remote)radioOpen()
   words=text.split(/\s+/);first=0;shown=0
   bar.hidden=false
   layout()

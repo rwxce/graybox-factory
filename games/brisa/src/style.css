@@ -226,3 +226,17 @@ body:has(#dialogue:not([hidden])){cursor:pointer}
 
 #boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#06090e;color:#b1c9de;font:500 14px "IBM Plex Mono",monospace;letter-spacing:2px;z-index:20}
 #boot button{font:inherit;padding:14px 22px;color:#071224;background:#65ffda;border:0;border-radius:4px;cursor:pointer}
+
+#dialogue .wave,#dialogue.incoming img{display:none}
+#dialogue.incoming{border-color:#518b95;background:linear-gradient(112deg,#112c32,#080f14 77%)}
+#dialogue.incoming b,#dialogue.incoming i{color:#8ce4dd}
+#dialogue.incoming .wave{
+ grid-row:1/3;display:flex;align-items:center;justify-content:center;gap:2px;
+ width:var(--face);height:var(--face);border-right:2px solid #518b95;
+ background:repeating-linear-gradient(#35667433 0 1px,transparent 1px 5px),radial-gradient(#13363e,#060e14)
+}
+.wave div{width:2px;background:#a0f7ef;box-shadow:0 0 5px #55ebcd80;transform:scaleY(.18)}
+@media(prefers-reduced-motion:no-preference){
+ #dialogue[data-typing=true] .wave div{animation:carrier .39s ease-in-out infinite alternate}
+}
+@keyframes carrier{to{transform:scaleY(1)}}

@@ -1,4 +1,4 @@
-import {vesper,transfer,debrief} from './chapter'
+import {vesper,transfer,debrief,preview} from './chapter'
 import {dialogue} from './dialogue'
 import {nova} from './nova'
 import {crew,remains} from './remains'
@@ -324,7 +324,7 @@ function chapterButton(){
 function startFlight(){
  panel.close();release()
  el('hud').hidden=true
- el('continue').textContent=debrief?copy.restart:story.board
+ el('continue').textContent=preview?copy.againFilm:debrief?copy.restart:story.board
  interrupted=false;flight=jump(scene,camera,pos,port,debrief)
  el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN · '+copy.ports[port]
 }
@@ -336,13 +336,14 @@ function endFlight(){
  el('outro').hidden=true;el('hud').hidden=false;log()
 }
 function continueFlight(){
+ if(preview){location.reload();return}
  if(!debrief){switchShip();return}
  restartStory()
 }
 el('continue').onclick=continueFlight
 const archive=document.createElement('button')
 archive.textContent=copy.log;archive.id='archive';archive.onclick=endFlight
-el('outro').prepend(archive)
+if(!preview)el('outro').prepend(archive)
 function mapView(){
  const area=el('map').querySelector('svg')!.cloneNode(true) as SVGSVGElement
  area.setAttribute('viewBox',vesper?'-17 -17 34 34':'-19 -54 36 94')
@@ -374,9 +375,9 @@ function pause(){
  if(vesper||stage===5)chapterButton()
 }
 el('pause').onclick=()=>{if(!launch&&!novaRig.firing)pause()}
-let lines:string[]=[]
+let lines:{text:string,remote:boolean}[]=[]
 const reflect=dialogue(()=>{
- if(lines.length){reflect(lines.shift()!);return}
+ if(lines.length){nextLine();return}
  release();busy=false
  if(departing){departing=false;startFlight();return}
  if(flight){
@@ -396,10 +397,14 @@ const reflect=dialogue(()=>{
   }
  }
 })
-function say(text:string){
+function nextLine(){
+ const line=lines.shift()!
+ reflect(line.text,line.remote)
+}
+function say(text:string,contact:typeof story.contact=[]){
  busy=true;release();el('radio').hidden=true;el('hud').hidden=true
- lines=text.split('\n')
- reflect(lines.shift()!)
+ lines=text.split('\n').map(text=>({text,remote:false})).concat(contact)
+ nextLine()
 }
 function readRecord(i:number){
  if(found.has(i))return
@@ -488,7 +493,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code))
 let previousCell:ReturnType<typeof cell>,previousStage=-1
 const slot=vesper?'vesper-watch-v1':'brisa-pulse-v2'
-function save(){if(debrief)return;try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>savedFloor.indexOf(c)),port]))}catch{}}
+function save(){if(preview||debrief)return;try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>savedFloor.indexOf(c)),port]))}catch{}}
 try{
  const [n,oldX,oldZ,notes,items,built,killed,,inside,pending,seen,landing]=JSON.parse(localStorage.getItem(slot)??'[]')
  let x=oldX,z=oldZ
@@ -512,7 +517,7 @@ try{
   pos.set(x,height(x,z),z);for(const i of notes??[])if(records[i])found.add(i)
  }
 }catch{}
-if(debrief){
+if(preview||debrief){
  for(let i=0;i<5;i++)done.add(i)
  dead=true;hidden=finale=false;restored=true
  pos.set(2,3,-48)
@@ -520,7 +525,7 @@ if(debrief){
 approach(1,[pos],done.size>=4);refresh();message(finale?(armed?copy.armed:copy.build):undefined);if(hidden)cover(true)
 if(!restored){
  if(!vesper)manual()
-}else if(stage===5&&!debrief)log()
+}else if(stage===5&&!debrief&&!preview)log()
 addEventListener('pagehide',save)
 document.addEventListener('visibilitychange',()=>{release();save()})
 const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
@@ -561,7 +566,7 @@ function frame(now:number){
     fade.onfinish=switchShip
     return
    }
-   if(debrief){say(story.final);return}
+   if(debrief){say(story.final,story.contact);return}
    el('transit').textContent=copy.distressAlert
    ping(139,.88,.13,38);say(copy.distress)
   }
@@ -723,6 +728,7 @@ function frame(now:number){
  else renderNight(time,hunter.root.visible?1-T.MathUtils.smoothstep(hunter.root.position.distanceTo(pos),1,5):0,dip)
 }
 requestAnimationFrame(frame)
+if(preview)requestAnimationFrame(startFlight)
 if(debrief)requestAnimationFrame(()=>{
  document.body.animate([{opacity:0},{opacity:1}],750)
  say(story.home)

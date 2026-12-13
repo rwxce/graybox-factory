@@ -75,9 +75,47 @@
       "Lumen · Òrbita alta",
       "Lumen · Evacuació"
     ],
-    "final": "Des d’aquí sempre es veien els llums de la costa. L’Ona deia que semblaven un fil d’or.\nAra només hi veig foc. Totes aquestes naus… estan fugint de casa.\nBRISA a les naus civils. Us rebo. Em quedo en òrbita. Seguiu el meu senyal.",
+    "final": "Des d’aquí sempre es veien els llums de la costa. L’Ona deia que semblaven un fil d’or.\nAra només hi veig foc. Totes aquestes naus… estan fugint de casa.",
     "end": "FI",
-    "close": "Tanca el diari"
+    "close": "Tanca el diari",
+    "contact": [
+      {
+        "remote": false,
+        "text": "BRISA a Kestrel Nou. Us veig sortir de l’atmosfera. Què ha passat a baix?"
+      },
+      {
+        "remote": true,
+        "text": "No baixeu! Si us plau… Digueu-me que no heu obert les comportes."
+      },
+      {
+        "remote": false,
+        "text": "Les tinc tancades. Us sento molt fluix. Podeu acostar-vos?"
+      },
+      {
+        "remote": true,
+        "text": "No puc… No puc deixar anar el botó. Si el deixo anar, la sentiré un altre cop."
+      },
+      {
+        "remote": false,
+        "text": "A qui?"
+      },
+      {
+        "remote": true,
+        "text": "La meva filla. L’he deixada al moll. He vist com cremava tot el moll."
+      },
+      {
+        "remote": true,
+        "text": "Ara em demana que li obri. Està picant al vidre… per fora."
+      },
+      {
+        "remote": false,
+        "text": "Mireu-me. Veieu els quatre llums blaus? Seguiu-los. Em quedo amb vosaltres."
+      },
+      {
+        "remote": true,
+        "text": "Evan… Com és que sap el teu nom?"
+      }
+    ]
   },
   "es": {
     "board": "Aborda la Véspera",
@@ -155,9 +193,47 @@
       "Lumen · Órbita alta",
       "Lumen · Evacuación"
     ],
-    "final": "Desde aquí siempre se veían las luces de la costa. Ona decía que parecían un hilo de oro.\nAhora solo veo fuego. Todas esas naves… están huyendo de casa.\nBRISA a las naves civiles. Os recibo. Me quedo en órbita. Seguid mi señal.",
+    "final": "Desde aquí siempre se veían las luces de la costa. Ona decía que parecían un hilo de oro.\nAhora solo veo fuego. Todas esas naves… están huyendo de casa.",
     "end": "FIN",
-    "close": "Cerrar el diario"
+    "close": "Cerrar el diario",
+    "contact": [
+      {
+        "remote": false,
+        "text": "BRISA a Kestrel Nueve. Os veo salir de la atmósfera. ¿Qué ha pasado ahí abajo?"
+      },
+      {
+        "remote": true,
+        "text": "¡No bajéis! Por favor… Decidme que no habéis abierto las compuertas."
+      },
+      {
+        "remote": false,
+        "text": "Están cerradas. Apenas os oigo. ¿Podéis acercaros?"
+      },
+      {
+        "remote": true,
+        "text": "No puedo… No puedo soltar el botón. Si lo suelto, volveré a oírla."
+      },
+      {
+        "remote": false,
+        "text": "¿A quién?"
+      },
+      {
+        "remote": true,
+        "text": "A mi hija. La dejé en el muelle. Vi cómo ardía todo el muelle."
+      },
+      {
+        "remote": true,
+        "text": "Ahora me pide que le abra. Está golpeando el cristal… por fuera."
+      },
+      {
+        "remote": false,
+        "text": "Miradme. ¿Veis las cuatro luces azules? Seguidlas. Me quedo con vosotros."
+      },
+      {
+        "remote": true,
+        "text": "Evan… ¿Cómo es que sabe tu nombre?"
+      }
+    ]
   },
   "en": {
     "board": "Board the Vesper",
@@ -235,8 +311,46 @@
       "Lumen · High orbit",
       "Lumen · Evacuation"
     ],
-    "final": "You could always see the lights along the coast from here. Ona said they looked like a thread of gold.\nAll I see is fire now. Those ships… they’re fleeing home.\nBRISA to civilian ships. I hear you. I’m staying in orbit. Follow my signal.",
+    "final": "You could always see the lights along the coast from here. Ona said they looked like a thread of gold.\nAll I see is fire now. Those ships… they’re fleeing home.",
     "end": "THE END",
-    "close": "Close journal"
+    "close": "Close journal",
+    "contact": [
+      {
+        "remote": false,
+        "text": "BRISA to Kestrel Nine. I see you clearing the atmosphere. What happened down there?"
+      },
+      {
+        "remote": true,
+        "text": "Don’t go down! Please… Tell me you haven’t opened the hatches."
+      },
+      {
+        "remote": false,
+        "text": "They’re sealed. I can barely hear you. Can you come closer?"
+      },
+      {
+        "remote": true,
+        "text": "I can’t… I can’t let go of the button. If I do, I’ll hear her again."
+      },
+      {
+        "remote": false,
+        "text": "Hear who?"
+      },
+      {
+        "remote": true,
+        "text": "My daughter. I left her on the dock. I watched the whole dock burn."
+      },
+      {
+        "remote": true,
+        "text": "Now she wants me to let her in. She’s tapping on the glass… from outside."
+      },
+      {
+        "remote": false,
+        "text": "Look at me. See those four blue lights? Follow them. I’m staying with you."
+      },
+      {
+        "remote": true,
+        "text": "Evan… How does she know your name?"
+      }
+    ]
   }
 }
