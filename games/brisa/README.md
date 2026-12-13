@@ -2,7 +2,7 @@
 
 Six sleepers aboard an orbital vessel. Seven heartbeats.
 
-BRISA is a single-player 3D mystery for desktop and mobile browsers. Restore four ship systems to reach orbit. Solve four more puzzles along the way to build NOVA. Four optional crew notes and three bodies tell the story of the Nacre incident. Inspect them to save personal reflections in chronological order and unlock an extra ending passage.
+BRISA is a single-player 3D mystery for desktop and mobile browsers. Restore four ship systems to reach orbit. Solve four more puzzles along the way to build NOVA. Four optional crew notes and three bodies tell the story of the Nacre incident. Save each entry to hear from Dídac Valls in the lower dialogue bar. Tap the portrait or text, or press E, Enter or Space to advance. The journal orders evidence by time. Collect all seven entries to unlock an extra ending passage.
 
 ## Play
 
@@ -69,6 +69,7 @@ Use Node.js 22.18+ and install Chromium with `npx playwright install chromium`. 
 | `node --experimental-strip-types tools/geometry.mjs` | Route connectivity, floor heights and shutter clearance in both directions |
 | `npm test` | Joystick, keyboard, reload, four main puzzles and exterior finale |
 | `node tools/touch.mjs` | Touch interaction and record persistence |
+| `node tools/dialogue.mjs` | Save flow, portrait, text pagination and objective room highlights across three languages |
 | `node tools/story.mjs` | Body investigation, reflections, journal, automatic shot and complete archive ending |
 | `node tools/hunt.mjs` | Walking and sprinting encounters on all four routes, safe duct entrances |
 | `node tools/pursuit.mjs` | Chase without a stun pulse, capture and checkpoint recovery |

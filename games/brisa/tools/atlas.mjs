@@ -28,6 +28,8 @@ try{
  await page.tap('#focus')
  assert.match(await page.innerText('#panel'),/Càpsula/)
  await page.tap('#resume')
+ await page.waitForSelector('#dialogue')
+ while(await page.isVisible('#dialogue'))await page.tap('#dialogue')
  assert.equal(await page.locator('#extras rect').count(),0)
  await page.keyboard.down('d')
  await page.waitForFunction(()=>Number(document.querySelector('#me').getAttribute('cx'))>-.25)

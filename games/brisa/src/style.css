@@ -166,7 +166,26 @@ body.visor #world{filter:contrast(1.33) saturate(.8)}
 #panel .evidence{clear:both;margin:18px 0;font:500 14px/1.6 'IBM Plex Mono',monospace}
 #panel .evidence b{color:#edb185;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
 #panel .evidence p{font:inherit;color:#efe6d4}
-#panel .evidence aside{padding:10px 14px 14px;background:#a73c331c;border-left:2px solid #e35343;color:#ffdfd7;font:500 17px/1.42 'Space Grotesk',sans-serif}
-#panel .evidence aside small{display:block;color:#ff8974;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
 #panel details{clear:both;border-top:1px solid #ffffff24;padding:11px 0;cursor:pointer}
 #hud #inspect{width:64px;height:64px;transform:translate(-50%,-50%);background:transparent;box-shadow:none;border:0;cursor:pointer}
+#dialogue{
+ --face:clamp(110px,29vw,146px);
+ position:fixed;z-index:5;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(720px,calc(100vw - 24px));padding:0;cursor:pointer;touch-action:manipulation;
+ border:1px solid #75605a;border-radius:3px;box-shadow:0 6px 26px #000b;
+ background:linear-gradient(112deg,#302123,#100f12 77%);color:#f5ebe0;text-align:left;
+ -webkit-tap-highlight-color:transparent;overflow:hidden
+}
+#dialogue:not([hidden]){display:grid;grid-template-columns:var(--face) minmax(0,1fr);grid-template-rows:auto 1fr}
+#dialogue img{grid-row:1/3;width:var(--face);height:var(--face);border-right:2px solid #db5846}
+#dialogue b{color:#ff977c;text-transform:uppercase;font:700 13px/18px 'Space Grotesk',sans-serif;letter-spacing:1.9px;margin:10px 28px 5px 13px}
+#dialogue span{margin:0 12px 0 13px;font:500 14px/19px 'IBM Plex Mono',monospace;height:76px;overflow-wrap:anywhere;overflow:hidden}
+#dialogue i{position:absolute;right:11px;top:10px;font:14px/18px monospace;color:#f7b990}
+@media(min-width:480px) and (min-height:450px){
+ #dialogue b{margin:16px 30px 8px 18px;font-size:15px}
+ #dialogue span{margin:0 18px;font-size:16px;line-height:22px;height:88px}
+}
+@media(max-height:449px){
+ #dialogue{--face:94px;bottom:max(7px,env(safe-area-inset-bottom))}
+ #dialogue span{height:57px}
+}

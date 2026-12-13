@@ -1,3 +1,4 @@
+import {dialogue} from './dialogue'
 import {nova} from './nova'
 import {crew,remains} from './remains'
 import {guidance} from './guidance'
@@ -114,6 +115,20 @@ let bestDistance=Infinity, wandering=0, hint=0
 function resetHint(){
  bestDistance=Infinity;wandering=hint=0
 }
+function destination(goal?:number[]){
+ if(!goal)return ''
+ const room=cell(goal[0],goal[1])!.id
+ let fill='',edge=''
+ for(const {x,z,id} of floor){
+  if(id!==room)continue
+  fill+='M'+(x-1)+' '+(z-1)+'h2v2h-2Z'
+  for(const s of [-1,1]){
+   if(cell(x+2*s,z)?.id!==room)edge+='M'+(x+s)+' '+(z-1)+'v2'
+   if(cell(x,z+2*s)?.id!==room)edge+='M'+(x-1)+' '+(z+s)+'h2'
+  }
+ }
+ return `<path fill="#f3a342" fill-opacity=".72" d="${fill}"/><path fill="none" stroke="#ffd28a" stroke-width=".34" stroke-linecap="square" d="${edge}"/>`
+}
 function updateMap(){
  resetHint()
  const order=stage===0?[0,1]:stage===2?[2]:stage===3?[0,1,2]:[]
@@ -124,7 +139,7 @@ function updateMap(){
  const header=stage===4?copy.idle:copy.mission+' 0'+(stage+1)+' / 04 · '+room
  el('task').innerHTML='<small>'+header+'</small>'+title+'<span>'+stations.map((_,i)=>'<i style="background:'+(i<stage?'#65ffda':i===stage?'#ffc365':'#334359')+'"></i>').join('')+'</span>'
  drawPlan()
- el('dots').innerHTML=goal?'<circle cx="'+goal[0]+'" cy="'+goal[1]+'" r="2.1" fill="#ffc365"/>':''
+ el('destination').innerHTML=destination(goal)
  el('route').setAttribute('points','')
  previousStage=-1
 }
@@ -226,7 +241,7 @@ function show(title:string,body:string,action:string,extra=false){
 }
 function recordPage(i:number){
  const r=records[i]
- return `<article class="evidence"><b>${r.stamp} UTC &nbsp; / &nbsp; ${i>=4?copy.inspect:copy.record}</b><p>${r.text}</p><aside><small>${copy.thought}</small>${r.thought}</aside></article>`
+ return `<article class="evidence"><b>${r.stamp} UTC &nbsp; / &nbsp; ${i>=4?copy.inspect:copy.record}</b><p>${r.text}</p></article>`
 }
 function tally(){
  const n=[...found].filter(i=>i<4).length
@@ -237,7 +252,7 @@ function log(){
  const ending=found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
  const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,4)+'/4</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
  const intro=stage===4?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>NOVA · '+parts.size+'/3 — '+copy.helpKit
- show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'</details>').join(''),copy.next,true)
+ show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Dídac Valls · '+records[i].thought+'</p></details>').join(''),copy.next,true)
  if(stage===4){
   const replay=document.createElement('button')
   replay.textContent=copy.againFilm;replay.onclick=startFlight
@@ -286,10 +301,18 @@ function pause(){
  panel.insertBefore(help,el('restart'))
 }
 el('pause').onclick=()=>{if(!launch&&!novaRig.firing)pause()}
+const reflect=dialogue(()=>{
+ release();busy=false;el('hud').hidden=false
+})
 function readRecord(i:number){
- found.add(i);drawPlan();save()
  ping(i>=4?119:690,.4,.06,i>=4?47:230)
  show(records[i].title,recordPage(i),copy.save)
+ el('resume').onclick=()=>{
+  found.add(i);drawPlan();save()
+  busy=true;release();panel.close()
+  el('hud').hidden=true
+  reflect(records[i].thought)
+ }
 }
 const inspect=el('inspect')
 inspect.setAttribute('aria-label',copy.inspect)
