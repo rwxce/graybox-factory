@@ -3,6 +3,8 @@ import {ping} from './echo'
 
 // A continuous cutaway-to-hull transition in the same scene and coordinates.
 export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,port:number,home=false,returning=false){
+ const far=camera.far
+ camera.far=5200;camera.updateProjectionMatrix()
  const orientation=camera.quaternion.clone(),start=camera.position.clone(),aim=from.clone()
  aim.y+=.74
  const interior=scene.children.filter(n=>n.visible)
@@ -94,11 +96,11 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
  const stars=new T.BufferGeometry()
  const samples=[]
  for(let i=0;i<4900;i++){
-   const v=new T.Vector3().randomDirection().multiplyScalar(480)
+   const v=new T.Vector3().randomDirection().multiplyScalar(4800)
    samples.push(v.x,v.y,v.z)
  }
  stars.setAttribute('position',new T.Float32BufferAttribute(samples,3))
- sky.add(new T.Points(stars,new T.PointsMaterial({color:0xc2d7ff,size:1.04})))
+ sky.add(new T.Points(stars,new T.PointsMaterial({color:0xc2d7ff,size:9})))
  const planetMaterial=new T.ShaderMaterial({
   uniforms:{ruin:{value:0}},
   vertexShader:`varying vec3 n; varying vec3 local;
@@ -190,6 +192,15 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
   mesh(shuttle,plume,blue,0,0,5.5)
   const flare=new T.Sprite(glow);flare.position.z=3;flare.scale.setScalar(6);shuttle.add(flare)
  }
+ // Nearby ice gives the tracking shot parallax against the fixed star field.
+ const ice=new T.BufferGeometry(),grains=[]
+ for(let i=0;i<1650;i++){
+  const a=i*2.4,r=32+Math.random()*240
+  grains.push(Math.cos(a)*r,Math.sin(a)*r,120-Math.random()*2450)
+ }
+ ice.setAttribute('position',new T.Float32BufferAttribute(grains,3))
+ const dust=new T.Points(ice,new T.PointsMaterial({color:0xb1cbef,size:.42,transparent:true,opacity:.46,depthWrite:false}))
+ exterior.add(dust)
  let time=reduced?(home?20:18):0
  let alarmed=false
  const smooth=T.MathUtils.smoothstep
@@ -197,18 +208,23 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
  function frame(dt:number){
   time+=dt
   const t=returning?16:time
-  const pull=smooth(t,0,5),seal=smooth(t,2,4.8),turn=smooth(t,4.9,11)
+  const pull=smooth(t,0,4.2),seal=smooth(t,1.9,4.6)
+  const width=Math.min(1,camera.aspect)
   const narrow=T.MathUtils.clamp((1.1-camera.aspect)/.65,0,1)
-  const travel=smooth(t,6,16),brake=home?smooth(t,7,14):smooth(t,8,16)
-  // Back away during the broadside so the engines stay in frame on phones.
-  const radius=Math.max(149+narrow*59,94/camera.aspect)+
-   Math.max(0,186/camera.aspect-163)*smooth(t,5,9)*(1-smooth(t,10,16))
-  const angle=turn*(1.12-.46*travel)
-  const elevation=1.16-turn*(.79+.15*travel)
-  const eye=new T.Vector3(Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation))
-  camera.position.lerpVectors(start,eye.multiplyScalar(radius),pull)
-  camera.lookAt(aim.clone().multiplyScalar(1-pull))
+  const travel=smooth(t,4.6,home?19:16),brake=smooth(t,12,16)
+  const drift=returning?smooth(time,0,6):0
+  // Track the real stern along -Z. Maintain clearance above the roof while
+  // pulling out from the bridge, then let the ship outrun the camera.
+  const follow=50+Math.max(78,70/width)
+  const distance=follow*(1+.29*travel-.12*drift)
+  const eye=new T.Vector3((.018*travel+.15*drift)*distance,distance*.225,distance)
+  camera.position.lerpVectors(start,eye,pull)
+  camera.position.y+=Math.sin(Math.PI*pull)*19
+  camera.lookAt(aim.clone().lerp(new T.Vector3(0,.122*distance,-4),pull))
   camera.updateMatrixWorld()
+  dust.visible=t>4.6
+  dust.position.z=travel*(home?1950:1320)
+  dust.material.opacity=.46*smooth(t,4.6,6.6)*(1-smooth(travel,.85,1))
   const power=smooth(t,2,4.7)
   key.intensity=3.3*power;fill.intensity=2.6*power;rim.intensity=.65*power
   panels.visible=t>2
@@ -217,34 +233,21 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
   if(seal>=.99)for(const obj of interior)obj.visible=false
   sky.position.copy(camera.position)
   sky.visible=t>1.6
-  planet.scale.setScalar(.32+.8*travel)
-  planet.position.set((port?1:-1)*(104-52*narrow),94,-380).applyQuaternion(camera.quaternion)
-  planet.quaternion.copy(camera.quaternion)
-  planet.rotateY(.24+.27*travel);planet.rotateZ(.18)
-  const width=Math.min(1,camera.aspect)
-  const drift=returning?smooth(time,0,6):0
-  panels.position.set(-radius*(.21-.168*narrow)*brake,-radius*(.103+.04*drift)*brake,0).applyQuaternion(camera.quaternion)
-  panels.scale.setScalar(1-(.45+.12*narrow)*brake+.08*drift)
+  if(sky.visible)for(const obj of interior)if(obj instanceof T.Points)obj.visible=false
+  // Lumen stays at a fixed physical scale, well beyond the rendezvous.
+  const range=Math.max(805,455/width)+1950*(1-travel)
+  planet.position.set(home?0:(port?1:-1)*Math.max(370,230*camera.aspect),0,home?-range:-1900+720*travel)
+  planet.rotation.set(.05,.24+.27*travel+(reduced?0:.027*Math.sin(time*.12)),.18)
   if(home){
-   const approach=smooth(time,5,16)
-   rim.intensity+=approach*.86
-   const size=Math.min(.83,camera.aspect*1.26)
-   const r=(23+63*approach)*size
-   const y=55-(49-14*narrow)*approach
-   planetMaterial.uniforms.ruin.value=smooth(time,6,12)
-   planet.position.set(0,y,-335).applyQuaternion(camera.quaternion)
-   planet.scale.setScalar(r/76)
-   planet.quaternion.copy(camera.quaternion)
-   planet.rotateY(.24+.27*approach+(reduced?0:.027*Math.sin(time*.12)))
-   planet.rotateZ(.18)
-   panels.position.set(-radius*(.24-.19*narrow)*brake,-radius*(.176-.04*narrow)*brake,0).applyQuaternion(camera.quaternion)
-   panels.scale.setScalar(1-.62*brake)
+   rim.intensity+=travel*.86
+   const r=76
+   planetMaterial.uniforms.ruin.value=smooth(time,7,13)
    if(!fired&&time>4.8){ping(72,3,.09,149);fired=true}
    if(!alarmed&&time>14){alarmed=true;ping(236,.56,.05,129);ping(180,.88,.04,66,.66)}
-   jets.forEach((s,i)=>s.scale.setScalar((9+12*approach)*(1-.66*brake)*(reduced?1:1+.045*Math.sin(time*8+i))))
+   jets.forEach((s,i)=>s.scale.setScalar((10+11*smooth(t,4.6,7))*(1-.45*brake)*(reduced?1:1+.045*Math.sin(time*8+i))))
    // Two lanes emerge from behind the limb. The sphere occludes each
    // departure until it clears the horizon, with no fade or scale trick.
-   outbound.quaternion.copy(camera.quaternion)
+   outbound.position.copy(planet.position)
    outbound.children.forEach((v,i)=>{
     const lane=i%2,side=lane?1:-1
     const age=(reduced?21:time)-8-i*1.38
@@ -253,43 +256,39 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
     const h=Math.sqrt(1-x*x)-.09
     v.visible=age>0
     const dx=side*(1.12-.64*narrow),dy=.56+.56*narrow
-    v.position.set(r*(side*x+dx*u),y+r*(h+dy*u),-335+r*(.08+.48*u))
+    v.position.set(r*(side*x+dx*u),r*(h+dy*u),r*(.08+.48*u))
     v.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),new T.Vector3(dx,dy,.48).normalize())
-    v.scale.setScalar(r*.0046)
+    v.scale.setScalar(r*.007*(1-smooth(u,.8,1)))
    })
    wreck.visible=false
    return time>=21
   }
   // Approach at constant physical size, coasting to a stop off the bow.
-  const approach=smooth(t,5,16)
-  const depth=310-174*approach+48*drift
-  const entry=Math.max(.72,camera.aspect*.39+.21)
-  const dock=new T.Vector3(depth*width*(T.MathUtils.lerp(entry,.11,approach)+.024*drift),depth*(.21-.125*approach+.05*drift),-depth)
-  wreck.position.copy(dock).applyQuaternion(camera.quaternion)
-  wreck.quaternion.copy(camera.quaternion)
-  wreck.rotateZ(-.35+.32*brake+.08*drift);wreck.rotateY(.58);wreck.rotateX(.21)
-  wreck.scale.setScalar(.76*width)
+  const depth=Math.max(330,226/width)+1320*(1-travel)+50*drift
+  const dock=new T.Vector3(14+38*(1-travel),22,-depth)
+  wreck.position.copy(dock)
+  wreck.rotation.set(.16,.51,-.24+.21*travel+.08*drift)
   if(returning){
    const u=smooth(time,.4,5.6)
-   const destination=panels.position.clone().sub(camera.position).applyQuaternion(camera.quaternion.clone().invert())
+   const destination=panels.position.clone().sub(camera.position)
    const boat=outbound.children[0]
-   outbound.quaternion.copy(camera.quaternion)
    boat.position.lerpVectors(dock,destination,u)
-   boat.position.z+=Math.sin(Math.PI*u)*20
+   boat.position.x+=Math.sin(Math.PI*u)*22
    const tangent=destination.sub(dock)
-   tangent.z+=Math.PI*20*Math.cos(Math.PI*u)
+   tangent.x+=Math.PI*20*Math.cos(Math.PI*u)
    boat.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),tangent.normalize())
-   boat.scale.setScalar(.46+.22*width)
+   boat.scale.setScalar(1.35)
    jets.forEach(s=>s.scale.setScalar(4))
    return time>=6
   }
   alarm.color.setScalar(.1);alarm.color.r=reduced?.7:.45+.4*Math.sin(time*4)
   if(!alarmed&&time>11){alarmed=true;ping(320,.7,.07,170);ping(320,.7,.07,170,.94)}
   if(!fired&&time>4.8){ping(72,2.6,.096,149);fired=true}
-  jets.forEach((s,i)=>s.scale.setScalar((8+10*smooth(time,4.5,6))*(1-.94*brake)*(reduced?1:1+.05*Math.sin(time*8+i))))
+  jets.forEach((s,i)=>s.scale.setScalar((8+10*smooth(time,4.5,6))*(1-.58*brake)*(reduced?1:1+.05*Math.sin(time*8+i))))
   return time>16
  }
  function dispose(){
+  camera.far=far;camera.updateProjectionMatrix()
   camera.position.copy(start);camera.quaternion.copy(orientation);camera.updateMatrixWorld()
   scene.remove(exterior)
   for(const obj of interior)obj.visible=true

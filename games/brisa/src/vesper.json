@@ -72,7 +72,7 @@
     "home": "BRISA. Escaneig net. Només un batec. El meu.\nL’ordinador ha superposat els mapes. La forma que imita veus i la que recull restes són de la mateixa espècie.\nÉs una plaga. Hi ha rastres seus a totes les galàxies. Van de planeta en planeta, els ocupen i fan servir les veus dels morts per atreure més naus.\nEl fitxer de Lumen s’acaba just després del primer eco. De quan és aquesta gravació?",
     "flight": [
       "Rumb a casa",
-      "Lumen · Òrbita baixa",
+      "Lumen · Òrbita alta",
       "Lumen · Evacuació"
     ],
     "final": "Des d’aquí sempre es veien els llums de la costa. L’Ona deia que semblaven un fil d’or.\nAra només hi veig foc. Totes aquestes naus… estan fugint de casa.\nBRISA a les naus civils. Us rebo. Em quedo en òrbita. Seguiu el meu senyal.",
@@ -152,7 +152,7 @@
     "home": "BRISA. Escaneo limpio. Un solo latido. El mío.\nEl ordenador ha superpuesto los mapas. La forma que imita voces y la que recoge restos son de la misma especie.\nEs una plaga. Hay rastros en todas las galaxias. Ocupan un planeta tras otro y usan las voces de los muertos para atraer más naves.\nEl archivo de Lumen termina justo después del primer eco. ¿De cuándo es esta grabación?",
     "flight": [
       "Rumbo a casa",
-      "Lumen · Órbita baja",
+      "Lumen · Órbita alta",
       "Lumen · Evacuación"
     ],
     "final": "Desde aquí siempre se veían las luces de la costa. Ona decía que parecían un hilo de oro.\nAhora solo veo fuego. Todas esas naves… están huyendo de casa.\nBRISA a las naves civiles. Os recibo. Me quedo en órbita. Seguid mi señal.",
@@ -232,7 +232,7 @@
     "home": "BRISA. Scan clear. One heartbeat. Mine.\nThe computer overlaid the maps. The mimic and the collector belong to the same species.\nA plague. Traces in every galaxy. They take one planet after another and use the voices of the dead to lure more ships.\nThe Lumen file cuts off just after the first echo. How old is this recording?",
     "flight": [
       "Homeward",
-      "Lumen · Low orbit",
+      "Lumen · High orbit",
       "Lumen · Evacuation"
     ],
     "final": "You could always see the lights along the coast from here. Ona said they looked like a thread of gold.\nAll I see is fire now. Those ships… they’re fleeing home.\nBRISA to civilian ships. I hear you. I’m staying in orbit. Follow my signal.",
