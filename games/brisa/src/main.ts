@@ -252,7 +252,7 @@ function log(){
  const ending=found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
  const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,4)+'/4</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
  const intro=stage===4?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>NOVA · '+parts.size+'/3 — '+copy.helpKit
- show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Dídac Valls · '+records[i].thought+'</p></details>').join(''),copy.next,true)
+ show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
  if(stage===4){
   const replay=document.createElement('button')
   replay.textContent=copy.againFilm;replay.onclick=startFlight

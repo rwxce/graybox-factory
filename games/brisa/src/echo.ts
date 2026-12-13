@@ -2,14 +2,24 @@ import {isStair} from './decks'
 import * as T from 'three'
 import {cell} from './decks'
 let audio:AudioContext|undefined, volume:GainNode,muted=false
+// Keep the mute envelope independent of the master level.
+const masterLevel=3.2
 export function wake(){
  if(!window.AudioContext||muted)return
  if(audio){if(audio.state==='suspended')void audio.resume();return}
  audio=new AudioContext()
- volume=audio.createGain();volume.connect(audio.destination)
- for(const hz of [48,49.25,96,144.5]){
+ volume=audio.createGain()
+ const master=audio.createGain(),limit=audio.createWaveShaper()
+ master.gain.value=masterLevel
+ // Linear below half scale, soft knee for overlapping effects and impacts.
+ limit.curve=Float32Array.from({length:4097},(_,i)=>{
+  const x=i/2048-1
+  return Math.abs(x)<=.5?x:Math.sign(x)*(.5+.43*Math.tanh((Math.abs(x)-.5)/.43))
+ })
+ volume.connect(master).connect(limit).connect(audio.destination)
+ for(const hz of [48,49.25,96,144.5,240,289]){
    const hum=audio.createOscillator(),gain=audio.createGain()
-   hum.frequency.value=hz;gain.gain.value=.017
+   hum.frequency.value=hz;gain.gain.value=hz>200?.005:.017
    hum.connect(gain).connect(volume);hum.start()
  }
 }

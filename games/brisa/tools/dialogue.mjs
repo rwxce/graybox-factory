@@ -27,6 +27,7 @@ try{
   await shot('map'+width)
   await page.tap('#focus')
   assert.equal(await page.isVisible('#dialogue'),false)
+  assert.equal(await page.textContent('#dialogue b'),'Evan Ward')
   assert(!(await page.innerText('#panel')).includes(strings[lang].thoughts[index]))
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage['brisa-pulse-v2'])[3]),[])
   await page.tap('#resume')
