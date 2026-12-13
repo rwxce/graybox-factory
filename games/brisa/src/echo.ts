@@ -99,6 +99,12 @@ function scrape(duration:number,pan:number,high:number,low:number,level:number){
  source.connect(filter).connect(g).connect(stereo).connect(volume)
  source.start()
 }
+// Short, dry relay tick on the same muted bus as the ship.
+export function dialogueTick(){
+ if(!audio||muted||document.hidden)return
+ scrape(.036,0,1470+Math.random()*490,540,.018)
+ ping(355+Math.random()*80,.042,.005,121)
+}
 export function impact(side=0){
  scrape(.78,side,2700,155,.34)
  ping(124,.76,.14,27)

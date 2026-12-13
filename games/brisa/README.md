@@ -2,7 +2,7 @@
 
 Six sleepers aboard an orbital vessel. Seven heartbeats.
 
-BRISA is a single-player 3D mystery for desktop and mobile browsers. Restore four ship systems to reach orbit. Solve four more puzzles along the way to build NOVA. Four optional crew notes and three bodies tell the story of the Nacre incident. Save each entry to hear from Evan Ward in the lower dialogue bar. Tap the portrait or text, or press E, Enter or Space to advance. The journal orders evidence by time. Collect all seven entries to unlock an extra ending passage.
+BRISA is a single-player 3D mystery for desktop and mobile browsers. Restore four ship systems to reach orbit. Solve four more puzzles along the way to build NOVA. Four optional crew notes and three bodies tell the story of the Nacre incident. Save each entry to hear from Evan Ward in the lower dialogue bar. Tap anywhere or press E, Enter or Space to reveal the rest of the line, then advance. The soft typing ticks follow the sound toggle. The journal orders evidence by time. Collect all seven entries to unlock an extra ending passage.
 
 ## Play
 

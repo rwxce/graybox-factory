@@ -17,7 +17,7 @@ try{
  assert.doesNotMatch(await page.innerText('#panel'),/Penso|Va morir/)
  await shot('panel')
  await page.tap('#resume')
- assert.match(await page.innerText('#dialogue'),/Va morir/)
+ await page.waitForFunction(()=>document.querySelector('#dialogue span').textContent.includes('Va morir'))
  await shot('dialogue')
  while(await page.isVisible('#dialogue'))await page.tap('#dialogue')
  await page.tap('#map')

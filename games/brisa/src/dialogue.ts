@@ -1,3 +1,4 @@
+import {dialogueTick} from './echo'
 import {copy} from './language'
 
 export function dialogue(done:()=>void){
@@ -5,8 +6,32 @@ export function dialogue(done:()=>void){
  const line=bar.querySelector('span')!
  const cue=bar.querySelector('i')!
  let words:string[]=[],first=0,next=0
+ let page='',shown=0,timer=0,lastTick=0
+ function paint(){
+  line.textContent=page.slice(0,shown)
+  // Reserve the remaining words so a half-typed word never jumps a line.
+  line.dataset.rest=page.slice(shown)
+  const typing=shown<page.length
+  bar.dataset.typing=String(typing)
+  cue.textContent=typing?'':next<words.length?'▸':'◆'
+  bar.title=typing||next<words.length?copy.next:copy.close
+ }
+ function type(){
+  const letter=page[shown++]
+  paint()
+  const now=performance.now()
+  if(/[\p{L}\p{N}]/u.test(letter)&&now-lastTick>76){
+   dialogueTick();lastTick=now
+  }
+  if(shown<page.length){
+   const delay=/[.!?…]/.test(letter)?255:/[,—]/.test(letter)?130:29+Math.random()*14
+   timer=window.setTimeout(type,delay)
+  }
+ }
  function layout(){
   if(bar.hidden)return
+  clearTimeout(timer)
+  line.dataset.rest=''
   // Measure the actual typeface and prefer a sentence break to a split clause.
   let stop=first
   next=first
@@ -19,16 +44,25 @@ export function dialogue(done:()=>void){
    if(/[.?!…]$/.test(words[next]))stop=next+1
    next++
   }
-  line.textContent=words.slice(first,next).join(' ')
-  cue.textContent=next<words.length?'▸':'◆'
-  bar.title=next<words.length?copy.next:copy.close
+  page=words.slice(first,next).join(' ')
+  bar.setAttribute('aria-label','Evan Ward. '+page)
+  shown=Math.min(shown,page.length)
+  paint()
+  if(shown<page.length)timer=window.setTimeout(type,36)
  }
  function advance(){
-  if(next<words.length){first=next;layout();return}
+  clearTimeout(timer)
+  if(shown<page.length){shown=page.length;paint();return}
+  if(next<words.length){first=next;shown=0;layout();return}
   bar.hidden=true
   done()
  }
- bar.onclick=advance
+ // Capture before the HUD returns so dismissing never triggers a game action.
+ addEventListener('click',e=>{
+  if(bar.hidden)return
+  e.preventDefault();e.stopImmediatePropagation()
+  advance()
+ },true)
  new ResizeObserver(layout).observe(line)
  document.fonts.ready.then(layout)
  addEventListener('keydown',e=>{
@@ -39,7 +73,7 @@ export function dialogue(done:()=>void){
   }
  },true)
  return (text:string)=>{
-  words=text.split(/\s+/);first=0
+  words=text.split(/\s+/);first=0;shown=0
   bar.hidden=false
   layout()
   bar.focus({preventScroll:true})

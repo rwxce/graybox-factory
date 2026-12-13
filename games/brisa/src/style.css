@@ -189,3 +189,6 @@ body.visor #world{filter:contrast(1.33) saturate(.8)}
  #dialogue{--face:94px;bottom:max(7px,env(safe-area-inset-bottom))}
  #dialogue span{height:57px}
 }
+
+#dialogue span::after{content:attr(data-rest);visibility:hidden}
+body:has(#dialogue:not([hidden])){cursor:pointer}

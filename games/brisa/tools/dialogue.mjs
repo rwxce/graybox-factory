@@ -34,14 +34,21 @@ try{
   await page.waitForSelector('#dialogue')
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage['brisa-pulse-v2'])[3]),[index])
   assert(await page.locator('#dialogue img').evaluate(img=>img.naturalWidth>0))
-  await shot('bar'+width)
+  await page.waitForFunction(()=>document.querySelector('#dialogue span').textContent.length>=2)
+  assert.equal(await page.getAttribute('#dialogue','data-typing'),'true')
   const pages=[]
   while(await page.isVisible('#dialogue')){
    assert(pages.length<8)
+   if(lang==='ca')await page.waitForSelector('#dialogue[data-typing=false]')
+   else if(lang==='en')await page.keyboard.press('Enter')
+   else await page.touchscreen.tap(22,55)
+   assert.equal(await page.getAttribute('#dialogue','data-typing'),'false')
+   await shot('bar'+width)
    pages.push(await page.textContent('#dialogue span'))
    assert(await page.locator('#dialogue span').evaluate(e=>e.scrollHeight<=e.clientHeight+1))
    if(lang==='en')await page.keyboard.press('Enter')
-   else await page.tap('#dialogue')
+   else if(lang==='ca')await page.mouse.click(24,40)
+   else await page.touchscreen.tap(width-30,44)
   }
   assert.equal(pages.join(' '),strings[lang].thoughts[index])
   if(width===320)assert(pages.length>1)
