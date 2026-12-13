@@ -162,3 +162,11 @@ body.visor #world{filter:contrast(1.33) saturate(.8)}
 #guide svg{display:block;width:100%;height:100%;fill:#f4c283;opacity:.82;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 3px #f99a3433)}
 #hud #radio{z-index:2}
 #map #route{display:none}
+#panel:has(.evidence):not(:has(details)){background:linear-gradient(150deg,#241e1d,#0c1012 66%);border-top:3px solid #c74a39}
+#panel .evidence{clear:both;margin:18px 0;font:500 14px/1.6 'IBM Plex Mono',monospace}
+#panel .evidence b{color:#edb185;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+#panel .evidence p{font:inherit;color:#efe6d4}
+#panel .evidence aside{padding:10px 14px 14px;background:#a73c331c;border-left:2px solid #e35343;color:#ffdfd7;font:500 17px/1.42 'Space Grotesk',sans-serif}
+#panel .evidence aside small{display:block;color:#ff8974;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+#panel details{clear:both;border-top:1px solid #ffffff24;padding:11px 0;cursor:pointer}
+#hud #inspect{width:64px;height:64px;transform:translate(-50%,-50%);background:transparent;box-shadow:none;border:0;cursor:pointer}

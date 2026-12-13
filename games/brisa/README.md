@@ -2,7 +2,7 @@
 
 Six sleepers aboard an orbital vessel. Seven heartbeats.
 
-BRISA is a single-player 3D mystery for desktop and mobile browsers. Restore four ship systems to reach orbit. Solve four more puzzles along the way to build NOVA. Four optional crew records glow until read.
+BRISA is a single-player 3D mystery for desktop and mobile browsers. Restore four ship systems to reach orbit. Solve four more puzzles along the way to build NOVA. Four optional crew notes and three bodies tell the story of the Nacre incident. Inspect them to save personal reflections in chronological order and unlock an extra ending passage.
 
 ## Play
 
@@ -47,7 +47,7 @@ The mission route automatically includes the three parts. Older saves can recove
 | Laboratory, A | Decode the log by repeating the displayed sequence from left to right. |
 | NOVA control, after plotting the course | Synchronize the crystals. Each tap changes both the selected crystal and its neighbor. Light all three. |
 
-When the prompt changes to **Use NOVA**, press F or tap it to defeat the pursuer for the rest of the run.
+Once assembled, NOVA tracks the visible creature and fires automatically at close range. Tap **Fire** or press F to shoot during the brief lock-on window. The exterior sequence starts after impact.
 
 ## Finale and accessibility
 
@@ -69,6 +69,7 @@ Use Node.js 22.18+ and install Chromium with `npx playwright install chromium`. 
 | `node --experimental-strip-types tools/geometry.mjs` | Route connectivity, floor heights and shutter clearance in both directions |
 | `npm test` | Joystick, keyboard, reload, four main puzzles and exterior finale |
 | `node tools/touch.mjs` | Touch interaction and record persistence |
+| `node tools/story.mjs` | Body investigation, reflections, journal, automatic shot and complete archive ending |
 | `node tools/hunt.mjs` | Walking and sprinting encounters on all four routes, safe duct entrances |
 | `node tools/pursuit.mjs` | Chase without a stun pulse, capture and checkpoint recovery |
 | `node tools/survival.mjs` | Locker entry, movement lock, reload, exit, four NOVA puzzles and persistent defeat |

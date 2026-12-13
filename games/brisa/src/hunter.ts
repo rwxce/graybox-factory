@@ -9,7 +9,7 @@ function patina(pale:boolean){
  const g=c.getContext('2d')!
  let seed=8147
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- g.fillStyle=pale?'#d7ccb2':'#4c2631';g.fillRect(0,0,256,256)
+ g.fillStyle=pale?'#b3a793':'#291d23';g.fillRect(0,0,256,256)
  for(let i=0;i<12000;i++){
   const light=rand()>.51
   g.fillStyle=light?'#fedba726':'#12070e38'
@@ -28,9 +28,9 @@ export function effigy(){
  const root=new T.Group(),body=new T.Group(),skull=new T.Group()
  root.add(body);body.add(skull)
  const shell=patina(true),skin=patina(false)
- const pit=new T.MeshStandardMaterial({color:0x100913}),wire=new T.MeshStandardMaterial({color:0x442833,metalness:.45})
- const ember=new T.MeshBasicMaterial({color:'#ff3c18'}),white=new T.MeshBasicMaterial({color:'#ffedbe'})
- const sphere=new T.SphereGeometry(1,16,12),tooth=new T.ConeGeometry(1,1,7)
+ const pit=new T.MeshStandardMaterial({color:0x060507}),wire=new T.MeshStandardMaterial({color:0x442833,metalness:.45})
+ const ember=new T.MeshBasicMaterial({color:'#9c2a22'})
+ const sphere=new T.SphereGeometry(1,16,12)
  function piece(parent:T.Group,m:T.Material,x:number,y:number,z:number,a:number,b:number,c:number,geo:T.BufferGeometry=sphere){
   const n=new T.Mesh(geo,m);n.scale.set(a,b,c);n.position.set(x,y,z);parent.add(n);return n
  }
@@ -39,7 +39,7 @@ export function effigy(){
   const n=new T.Mesh(new T.TubeGeometry(curve,12,r,6,false),m);parent.add(n);return n
  }
  piece(body,skin,0,1.35,0,.32,.6,.26).rotation.x=.33
- piece(body,skin,0,1.81,.15,.54,.35,.32)
+ piece(body,skin,0,1.81,.15,.432,.32,.28)
  piece(body,pit,0,1.57,.32,.19,.38,.1)
  piece(body,ember,0,1.61,.417,.027,.19,.019)
  piece(body,skin,0,2,.22,.21,.42,.23)
@@ -53,7 +53,7 @@ export function effigy(){
   tendon(leg,skin,.109,[0,0,0],[s*.19,-.45,.23],[s*.09,-.81,-.14],[s*.11,-.99,.16])
   piece(leg,shell,s*.19,-.45,.23,.102,.127,.1)
   piece(leg,pit,s*.11,-1,.18,.11,.075,.22)
-  const arm=new T.Group();arm.position.set(.49*s,1.87,.08);body.add(arm);limbs.push(arm)
+  const arm=new T.Group();arm.position.set(.417*s,1.82+s*.09,.08);arm.scale.set(.84,s===1?1.17:1.04,.92);body.add(arm);limbs.push(arm)
   piece(arm,shell,0,0,0,.155,.17,.19)
   tendon(arm,skin,.107,[0,0,0],[.26*s,-.69,-.16],[.24*s,-.94,.04],[.18*s,-1.23,.38])
   tendon(arm,shell,.041,[s*.09,-.06,.08],[s*.33,-.68,-.08],[s*.23,-1.19,.4])
@@ -62,34 +62,48 @@ export function effigy(){
    const x=s*(.18+j*.058)
    tendon(arm,shell,.019,[x,-1.33,.4],[x+j*.035,-1.52,.46],[x+j*.043,-1.63+.04*Math.abs(j),.64])
   }
-  for(let j=0;j<4;j++){
+  for(let j=0;j<3;j++){
    const a=s*(.37+j*.09)
-   tendrils.push(tendon(body,j===1?skin:wire,.024+j*.004,[s*.1,1.8,-.08],[a,2.1,-.28],[a*1.17,2.41-j*.18,-.38],[a*1.42,2.18-j*.29,-.6],[a*1.23,1.75-j*.31,-.77]))
+   tendrils.push(tendon(body,j===1?skin:wire,.024+j*.004,[s*.1,1.8,-.08],[a,2.1,-.28],[a*1.17,1.81-j*.18,-.38],[a*1.03,1.24-j*.29,-.6],[a*.83,.9-j*.31,-.77]))
   }
  }
- skull.position.set(0,2.21,.44)
- piece(skull,skin,0,.015,-.045,.355,.412,.336)
- piece(skull,pit,0,-.116,.245,.238,.337,.138)
+ // A single stretched membrane, torn vertically. The black folds hang
+ // from the crown and lag behind the neck when the creature changes gait.
+ skull.position.set(.06,2.24,.47)
+ const veil=piece(skull,shell,0,0,0,.285,.48,.28,sphere.clone())
+ const v=veil.geometry.attributes.position
+ for(let i=0;i<v.count;i++){
+  const x=v.getX(i),y=v.getY(i),z=v.getZ(i)
+  v.setXYZ(i,x*(.83+y*.22)+.09*Math.sin(4*y),y,z+.09*Math.sin(x*11+y*3))
+ }
+ veil.geometry.computeVertexNormals()
+ const split=piece(skull,pit,.012,-.115,.234,.065,.336,.079)
+ split.rotation.z=-.16
  for(const s of [-1,1]){
-  const mask=piece(skull,shell,s*.158,.075,.17,.195,.345,.202)
-  mask.rotation.z=-s*.18
-  piece(skull,pit,s*.144,.098,.346,.113,.087,.047).rotation.z=s*.31
-  piece(skull,ember,s*.141,.098,.388,.043,.039,.022)
-  piece(skull,white,s*.141,.098,.41,.014,.026,.008)
-  tendon(skull,shell,.043,[s*.255,-.01,.26],[s*.237,-.27,.28],[s*.088,-.435,.32])
-  for(let j=0;j<5;j++){
-   const f=j*.041
-   piece(skull,shell,s*(.025+f),-.125+f*.23,.392-f*.19,.021,.118+j*.011,.024,tooth).rotation.z=Math.PI+s*.21
-   piece(skull,shell,s*(.025+f),-.365+f*.36,.364,.02,.128,.021,tooth)
+  const lid=piece(skull,skin,.105*s,.086,.245,.079,.014,.028)
+  lid.rotation.z=s*.35
+  tendon(skull,skin,.012,[s*.18,.12,.17],[s*.08,.05,.255],[s*.053,-.16,.288],[s*.006,-.4,.15])
+  tendon(skull,shell,.017,[s*.16,.18,.16],[s*.075,.06,.265],[s*.077,-.13,.276],[s*.04,-.36,.2])
+  for(let i=0;i<6;i++){
+   const w=s*(.112+i*.027)
+   const strand=tendon(skull,i%2?pit:skin,.013+i*.002,[w*.3,.44,.03],[w,.28,.14-i*.044],[w*1.2,-.08,.12-i*.066],[w*1.47,-.54-i*.056,.17-i*.1],[w*1.9,-.85-i*.097,.16-i*.13])
+   tendrils.push(strand)
   }
  }
- const glow=new T.PointLight(0xff351f,3.8,3.7)
+ for(let i=0;i<7;i++){
+  const y=.035-i*.048
+  tendon(skull,i===3?ember:wire,.005,[-.068,y,.29],[.01,y-.027,.314],[.068,y-.015,.294])
+ }
+ const glow=new T.PointLight(0xff351f,2.2,3.7)
  glow.position.set(0,2.4,1.52);body.add(glow)
  function animate(t:number,running:boolean,dazed:boolean){
-  const walk=running?Math.sin(t*8):0
+  const walk=running?Math.sin(t*7+.52*Math.sin(t*7)):0
   body.position.y=.045*Math.abs(walk)
-  body.rotation.x=dazed?-.33:.13
-  skull.rotation.set(-.65+Math.sin(t*3)*.07,Math.sin(t*1.3)*.19,.23+.17*Math.sin(t*2.7))
+  body.rotation.x=dazed?-.33:.21+.055*walk
+  body.rotation.z=.065*walk-.04
+  const snap=Math.tanh(12*Math.sin(t*1.82))
+  skull.rotation.set(-.63+.06*Math.sin(t*3),-.14*snap,.26+.29*snap)
+  split.scale.x=.061+.022*Math.sin(t*5)
   limbs.forEach((v,i)=>{v.rotation.x=-.26+(i?1:-1)*walk*.56;legs[i].rotation.x=(i?-1:1)*walk*.67})
   tendrils.forEach((v,i)=>v.rotation.x=.11*Math.sin(t*3+i))
   glow.color.set(dazed?0x62eeff:0xff351f)
@@ -173,9 +187,10 @@ export function createHunter(scene:T.Scene){
     burst=Math.max(0,burst-dt)
     const m=new T.Object3D()
     for(let i=0;i<64;i++){
-      const r=(1-burst)*(1+i%6)*.46
-      m.position.set(Math.sin(i*4.2)*r,.4+i%11*.17+(1-burst)*1.6,Math.cos(i*4.2)*r)
-      m.scale.setScalar(burst);m.updateMatrix();shards.setMatrixAt(i,m.matrix)
+      const r=(.18+Math.sqrt(1-burst))*(1+i%8)*.21
+      m.position.set(Math.sin(i*2.4)*r,.67+i%11*.13+(1-burst)*(i%7-2)*.49,Math.cos(i*2.4)*r)
+      m.rotation.set(i,burst*i,2*i)
+      m.scale.set(.5*burst,burst*(1+i%3),.45*burst);m.updateMatrix();shards.setMatrixAt(i,m.matrix)
     }
     shards.instanceMatrix.needsUpdate=true;shards.visible=burst>0
   }

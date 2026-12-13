@@ -1,3 +1,5 @@
+import {nova} from './nova'
+import {crew,remains} from './remains'
 import {guidance} from './guidance'
 import {createFright} from './fright'
 import {night} from './night'
@@ -17,7 +19,7 @@ import {puzzle} from './puzzles'
 
 setupHUD()
 const names=copy.rooms,signals=copy.signals
-const records=locations.map((point,i)=>({...point,title:copy.notes[2*i],text:copy.notes[2*i+1]}))
+const records=[...locations,...remains].map((point,i)=>({...point,title:copy.notes[2*i],text:copy.notes[2*i+1],thought:copy.thoughts[i],stamp:['00.41','01.26','03.15','02.54','03.12','03.31','03.47'][i]}))
 const el=(id:string)=>document.getElementById(id)!
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,520)
 const renderer=new T.WebGLRenderer({canvas:el('world'),antialias:true})
@@ -35,10 +37,12 @@ const stars=new T.BufferGeometry()
 const points=Array.from({length:12000},(_,i)=>i%3===1?-6-Math.random()*25:Math.random()*110-55)
 stars.setAttribute('position',new T.Float32BufferAttribute(points,3))
 scene.add(new T.Points(stars,new T.PointsMaterial({color:0xb6daff,size:.068})))
-const tick=buildShip(scene), pilot=createPilot(),pos=pilot.root.position
+let evidence:ReturnType<typeof crew>|undefined
+const tick=buildShip(scene), pilot=createPilot(model=>{evidence=crew(scene,model)}),pos=pilot.root.position
 scene.add(pilot.root)
 pos.set(0,0,10)
 const hunter=createHunter(scene)
+const novaRig=nova(scene,pilot.root)
 const fright=createFright(scene,renderer)
 const renderNight=night(renderer,camera,scene,pilot.root)
 const parts=new Set<number>()
@@ -58,7 +62,7 @@ function drawPlan(){
  el('plan').innerHTML=chart(explored)
  const known=(x:number,z:number)=>explored.has(cell(x,z)!)
  el('extras').innerHTML=lockers.map(([x,z])=>!known(x,z)?'':'<path stroke="#81ffc4" stroke-width=".58" d="M'+(x-.77)+' '+(z-1)+'v2m.77 -2v2m.77 -2v2"/>').join('')+
- records.map(({x,z},i)=>!known(x,z)||found.has(i)?'':`<rect x="${x-.86}" y="${z-1.1}" width="1.72" height="2.2" fill="#ffe4ad" stroke="#382313" stroke-width=".26"/>`).join('')
+ records.map(({x,z},i)=>!known(x,z)||found.has(i)?'':i>=4?`<circle cx="${x}" cy="${z}" r="1.1" fill="#ff8869"/>`:`<rect x="${x-.86}" y="${z-1.1}" width="1.72" height="2.2" fill="#ffe4ad" stroke="#382313" stroke-width=".26"/>`).join('')
 }
 let armed=false,dead=false,hidden=false,locker=-1,cache=-1,track=-1
 let pace=0,finale=false,launch=0,restored=false
@@ -132,12 +136,11 @@ function finish(){
  launch=1.15;release()
 }
 function kit(){
- if(launch||busy||panel.open||flight||hidden||fright.active)return
+ if(novaRig.firing||launch||busy||panel.open||flight||hidden||fright.active)return
  if(!finale){mapView();return}
  if(!armed){extra(7);return}
- if(hunter.defeat()){
-  dead=true;message(copy.dead);finish()
- }else message(copy.armed)
+ if(hunter.target)novaRig.fire(hunter.root.position)
+ else message(copy.armed)
 }
 function extra(i:number){
  busy=true;release();el('hud').hidden=true
@@ -221,11 +224,20 @@ function show(title:string,body:string,action:string,extra=false){
  }
  panel.showModal()
 }
+function recordPage(i:number){
+ const r=records[i]
+ return `<article class="evidence"><b>${r.stamp} UTC &nbsp; / &nbsp; ${i>=4?copy.inspect:copy.record}</b><p>${r.text}</p><aside><small>${copy.thought}</small>${r.thought}</aside></article>`
+}
+function tally(){
+ const n=[...found].filter(i=>i<4).length
+ return n+'/4 · '+copy.bodies+' '+(found.size-n)+'/3'
+}
 function log(){
  const map=el('map').innerHTML.replace(/id="[^"]+"/g,'')
- const ending=dead?copy.victory:found.size===4?copy.secret:copy.ending
+ const ending=found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
+ const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,4)+'/4</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
  const intro=stage===4?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>NOVA · '+parts.size+'/3 — '+copy.helpKit
- show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+'<p>'+copy.logs+' · '+found.size+'/4</p>'+[...found].map(i=>'<details><summary>'+records[i].title+'</summary><p>'+records[i].text+'</p></details>').join(''),copy.next,true)
+ show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'</details>').join(''),copy.next,true)
  if(stage===4){
   const replay=document.createElement('button')
   replay.textContent=copy.againFilm;replay.onclick=startFlight
@@ -250,15 +262,15 @@ function mapView(){
  area.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'))
  const title=el('task').childNodes[1].textContent
  const summary=el('task').querySelector('small')!.textContent
- const legend=[['●',copy.here],['Ⅲ',copy.locker],['▤',copy.record],['▪',copy.unknown]]
+ const legend=[['●',copy.here],['Ⅲ',copy.locker],['▤',copy.record],['●',copy.bodies],['▪',copy.unknown]]
  const key=legend.map(([symbol,name])=>`<div><b>${symbol}</b>${name}</div>`).join('')
  const percent=Math.round(explored.size/floor.length*100)
- show(copy.map,`<div class="atlas"><div class="blueprint">${area.outerHTML}</div><div class="legend"><small>${summary}</small><strong>${title}</strong>${key}<p>${copy.explored} · ${percent}%</p><button id="journal">${copy.log} · ${found.size}/4</button></div></div>`,copy.back)
+ show(copy.map,`<div class="atlas"><div class="blueprint">${area.outerHTML}</div><div class="legend"><small>${summary}</small><strong>${title}</strong>${key}<p>${copy.explored} · ${percent}%</p><button id="journal">${copy.log} · ${tally()}</button></div></div>`,copy.back)
  el('journal').onclick=()=>{panel.close();log()}
 }
-el('map').onclick=()=>{if(!launch)mapView()}
+el('map').onclick=()=>{if(!launch&&!novaRig.firing)mapView()}
 el('task').onclick=()=>{
- if(launch||hidden)return
+ if(novaRig.firing||launch||hidden)return
  if(stage===4){log();return}
  if(finale){message(armed?copy.armed:copy.build);return}
  hint=7;wandering=0
@@ -273,16 +285,25 @@ function pause(){
  help.onclick=()=>{panel.close();manual(true)}
  panel.insertBefore(help,el('restart'))
 }
-el('pause').onclick=()=>{if(!launch)pause()}
+el('pause').onclick=()=>{if(!launch&&!novaRig.firing)pause()}
+function readRecord(i:number){
+ found.add(i);drawPlan();save()
+ ping(i>=4?119:690,.4,.06,i>=4?47:230)
+ show(records[i].title,recordPage(i),copy.save)
+}
+const inspect=el('inspect')
+inspect.setAttribute('aria-label',copy.inspect)
+inspect.onclick=()=>{
+ if(!novaRig.firing&&!launch&&!busy&&!panel.open&&!flight&&!hidden&&!fright.active&&note>=4)readRecord(note)
+}
 function interact(){
- if(launch||fright.active||busy||panel.open||flight)return
+ if(novaRig.firing||launch||fright.active||busy||panel.open||flight)return
  if(hidden){cover(false);save();return}
  if(finale&&!armed){kit();return}
  if(!near&&cache>=0){extra(4+cache);return}
  if(!near&&locker>=0){cover(true);save();return}
  if(note>=0&&!near){
-  found.add(note);drawPlan();save();ping(690,.4,.06,230)
-  show(records[note].title,'<p>'+records[note].text+'</p>',copy.save);return
+  readRecord(note);return
  }
  if(!near||stage>=4)return
  busy=true;release();tone(330);el('hud').hidden=true
@@ -302,7 +323,7 @@ el('act').onclick=el('focus').onclick=interact
 addEventListener('keydown',e=>{
  if(panel.open&&el('journal')&&e.code==='KeyM'&&!e.repeat){panel.close();return}
  if(flight&&!e.repeat&&['Enter','KeyE','Space'].includes(e.code)){e.preventDefault();endFlight();return}
- if(launch||flight||busy||panel.open||e.repeat||fright.active)return
+ if(novaRig.firing||launch||flight||busy||panel.open||e.repeat||fright.active)return
  keys.add(e.code)
  if(e.code==='KeyF')kit()
  if(e.code==='KeyE')interact()
@@ -367,6 +388,15 @@ function frame(now:number){
   if(!launch){refresh();startFlight()}
   return
  }
+ if(novaRig.firing){
+  el('radio').hidden=el('act').hidden=inspect.hidden=el('focus').hidden=true
+  el('kit').textContent=copy.shot
+  if(novaRig.update(dt,true)&&hunter.defeat()){
+   dead=true;el('kit').hidden=true;finish()
+  }
+  renderNight(time,0,0)
+  return
+ }
  const dx=vx+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')
  const dz=vz+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
  const mag=hidden?0:Math.hypot(dx,dz)
@@ -389,7 +419,10 @@ function frame(now:number){
  }
  const dip=Math.max(fright.corridor(time,pos,stage),atmosphere(time,stage,hidden))
  if(fright.ambush(now,stage,pos))return
- pilot.update(time,Math.min(mag,1)*speed/2.95);tick(time,done,found,objective(),hidden)
+ evidence?.(time,found)
+ const equipped=armed&&finale&&!hidden
+ novaRig.update(dt,equipped,hunter.target?hunter.root.position:undefined)
+ pilot.update(time,Math.min(mag,1)*speed/2.95,equipped);tick(time,done,found,objective(),hidden)
  const {x,z}=pos
  const zoom=T.MathUtils.clamp(.89/camera.aspect,1.02,1.33)
  const overhead=stations.some(([u,v])=>v>z&&Math.abs(x-u)<1.55&&v-z<3.8)?1:0
@@ -412,7 +445,12 @@ function frame(now:number){
  if(el('room').textContent!==name)el('room').textContent=name
  el('me').setAttribute('cx',String(x));el('me').setAttribute('cy',String(z))
  near=false
- note=records.findIndex(r=>Math.hypot(r.x-x,r.z-z)<2.7)
+ note=-1
+ let closest=2.7
+ records.forEach((r,i)=>{
+  const d=Math.hypot(r.x-x,r.z-z)
+  if(d<closest&&Math.abs(height(r.x,r.z)-pos.y)<.6){note=i;closest=d}
+ })
  const range=(pair:number[])=>Math.hypot(pair[0]-x,pair[1]-z)
  const reachable=(pair:number[])=>range(pair)<2.45&&Math.abs(cell(pair[0],pair[1])!.y-pos.y)<.2&&cell(x+(pair[0]-x)/2,z+(pair[1]-z)/2)
  locker=lockers.findIndex(pair=>reachable(pair))
@@ -443,6 +481,14 @@ function frame(now:number){
   }
  }
  if(arrow.hidden===guiding)arrow.hidden=!guiding
+ // Keep bodies independently selectable beside a console or locker.
+ inspect.hidden=hidden||note<4||!(near||locker>=0||cache>=0||finale&&!armed)
+ if(!inspect.hidden){
+  const r=records[note]
+  target.set(r.x,height(r.x,r.z)+.4,r.z).project(camera)
+  inspect.style.left=(target.x+1)*innerWidth/2+'px'
+  inspect.style.top=(1-target.y)*innerHeight/2+'px'
+ }
  const object=near?stations[stage]:cache>=0?caches[cache]:locker>=0?lockers[locker]:note>=0?[records[note].x,records[note].z]:undefined
  const focus=el('focus')
  focus.hidden=hidden||!object||finale&&!armed
@@ -450,12 +496,13 @@ function frame(now:number){
   const [u,v]=object
   const h=near?1.34:locker>=0||cache>=0?1.04:.75
   const tablet=!near&&cache<0&&locker<0
-  const offset=tablet?.55:0
-  const top=tablet?(v===20?2.45:v===0?1.24:1.62):h
+  const body=tablet&&note>=4
+  const offset=tablet&&!body?.55:0
+  const top=body?.4:tablet?(v===20?2.45:v===0?1.24:1.62):h
   target.set(u+offset,height(u,v)+top,v).project(camera)
   anchor.set(u+offset+1,height(u,v)+top,v).project(camera)
   const size=(anchor.x-target.x)*innerWidth*(near?1.32:cache>=0||locker>=0?.96:.63)
-  focus.setAttribute("aria-label",near?copy.interact:cache>=0?copy.get:locker>=0?copy.hide:copy.read)
+  focus.setAttribute("aria-label",near?copy.interact:cache>=0?copy.get:locker>=0?copy.hide:body?copy.inspect:copy.read)
   focus.style.width=size+'px';focus.style.height=size+'px'
   focus.style.left=(target.x+1)*innerWidth/2+'px'
   focus.style.top=(1-target.y)*innerHeight/2+'px'
@@ -465,7 +512,7 @@ function frame(now:number){
  el('kit').classList.toggle('ready',finale&&(!armed||hunter.target))
  el('kit').hidden=hidden||stage===4
  el('act').hidden=finale&&!armed||!hidden&&!near&&note<0&&locker<0&&cache<0
- const action=hidden?copy.leave:near?copy.interact:cache>=0?copy.get:locker>=0?copy.hide:found.has(note)?copy.reread:copy.read
+ const action=hidden?copy.leave:near?copy.interact:cache>=0?copy.get:locker>=0?copy.hide:note>=4?copy.inspect:found.has(note)?copy.reread:copy.read
  if(el('act').textContent!==action)el('act').textContent=action
  el('keys').style.visibility=!el('act').hidden?'hidden':''
  if(hidden)renderer.render(scene,camera)

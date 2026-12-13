@@ -49,7 +49,21 @@ try {
    await move(x,z)
    console.log('Reached',x,z)
   }
-  if(index===7)await p.click('#kit')
+  if(index===7){
+   await p.click('#kit')
+   await p.evaluate(()=>{
+    const button=document.querySelector('#kit')
+    const watch=new MutationObserver(()=>{
+     if(button.textContent==='Dispara'){
+      watch.disconnect()
+      window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF'}))
+      window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyF'}))
+      window.manualFire=true
+     }
+    })
+    watch.observe(button,{childList:true})
+   })
+  }
   else if(!index)await p.click('#act')
   else await p.keyboard.press('e')
   await p.waitForSelector('.bz-console')
@@ -79,8 +93,7 @@ try {
     await p.setViewportSize({width:640,height:400})
   }
  }
- await p.waitForSelector('#kit.ready')
- await p.keyboard.press('f')
+ await p.waitForFunction(()=>window.manualFire)
  await p.waitForSelector('#outro')
  await p.click('#continue')
  await p.waitForSelector('#panel[open]')

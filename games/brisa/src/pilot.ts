@@ -32,7 +32,7 @@ function placeholder() {
   return model
 }
 
-export function createPilot() {
+export function createPilot(onLoad:(model:THREE.Group)=>void) {
   const root = new THREE.Group()
   const rig = new THREE.Group()
   root.add(rig)
@@ -65,7 +65,7 @@ export function createPilot() {
         obj.material.dispose()
       }
     })
-    rig.add(scene)
+    rig.add(scene);onLoad(scene)
   }, undefined, error => console.warn('Using lightweight pilot',error))
 
   // Contact shadow remains visible on devices without shadow maps.
@@ -80,7 +80,7 @@ export function createPilot() {
   }
 
   let previous = 0, stride = 0, motion = 0
-  function update(t:number, speed:number) {
+  function update(t:number, speed:number,armed=false) {
     const dt = THREE.MathUtils.clamp(t-previous,0,.08)
     previous = t
     motion = THREE.MathUtils.damp(motion,THREE.MathUtils.clamp(speed,0,1),19,dt)
@@ -99,6 +99,10 @@ export function createPilot() {
       pose.arms[i].rotation.set((i?-.22:.07)+side*swing*.56,0,side*(.054+motion*.06+.02*breath))
       const bend=motion*Math.max(0,side*Math.cos(stride))
       pose.elbows[i].rotation.x=(i?-.87:-.32)-.28*motion-.23*side*swing
+      if(armed){
+        pose.arms[i].rotation.set(i?-.79:-.95,i?0:.74,0)
+        pose.elbows[i].rotation.x=i?-.79:-.66
+      }
       pose.legs[i].rotation.x=-side*swing*.55-.38*bend-.056
       pose.knees[i].rotation.x=.12+.92*bend
       pose.legs[i].rotation.z=side*.056
