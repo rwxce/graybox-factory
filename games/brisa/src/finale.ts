@@ -2,7 +2,8 @@ import * as T from 'three'
 import {ping} from './echo'
 
 // A continuous cutaway-to-hull transition in the same scene and coordinates.
-export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,home=false,returning=false){
+export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mode:'encounter'|'home'|'board'|'return'='encounter'){
+ const home=mode==='home',crossingShips=mode==='board'||mode==='return'
  const far=camera.far
  camera.far=5200;camera.updateProjectionMatrix()
  const orientation=camera.quaternion.clone(),start=camera.position.clone(),aim=from.clone()
@@ -32,8 +33,9 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,hom
  const sections=[[-63,.42,2],[-59,6,6],[-54,9,7],[-44,9,7],[-34,10,7],[-24,11,7],[-16,13,7],[-8,14,7],[0,15,5],[14,15,4],[25,14,4],[40,12,3],[46,9,2]]
  for(const side of [-1,1]){
   const half=new T.Group();panels.add(half);halves.push(half)
-  const box=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>mesh(half,cube,m,side*x,y,z,w,h,d)
-  const tube=(m:T.Material,x:number,y:number,z:number,r:number,d:number)=>mesh(half,cylinder,m,side*x,y,z,r,r,d)
+  let mount=half
+  const box=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>mesh(mount,cube,m,side*x,y,z,w,h,d)
+  const tube=(m:T.Material,x:number,y:number,z:number,r:number,d:number)=>mesh(mount,cylinder,m,side*x,y,z,r,r,d)
   function ring([z,w,h]:number[]){
     return [[0,h+.5,z],[side*w*.67,h,z],[side*w,h-2.8,z],[side*w,-4,z],[side*w*.64,-6.8,z],[0,-7,z]]
   }
@@ -60,6 +62,10 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,hom
     box(i===1?scarlet:grey,8.5,4.8,i*3.9+1,1.99,.23,3.18)
     box(amber,8.4,4.96,i*3.9+.3,1,.04,.22)
   }
+  // Engines stay on the keel as the two roof panels slide into place.
+  mount=panels
+  box(dark,5,-3.6,39,10,2.1,14)
+  box(grey,7,-2.5,35,5,1.8,13)
   box(dark,12,0,25,11,3,16)
   box(grey,15,1.6,25,7,1.3,12)
   box(scarlet,16.9,2.3,27,2,.14,8)
@@ -75,7 +81,13 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,hom
     tube(grey,x,y,z+.38,r*.91,.7)
     tube(dark,x,y,z+.79,r*.78,.21)
     tube(lit,x,y,z+.95,r*.57,.21)
-    const jet=new T.Sprite(glow);jet.position.set(side*x,y,z+1.4);half.add(jet);jets.push(jet)
+    const jet=new T.Sprite(glow);jet.position.set(side*x,y,z+1.4);mount.add(jet);jets.push(jet)
+  }
+  mount=half
+  if(side<0){
+   box(grey,15,0,0,1,5,7)
+   box(dark,15.55,0,0,.2,4,6)
+   for(const border of [-1,1])box(amber,15.68,0,border*2.7,.1,3.8,.2)
   }
   box(grey,5.3,4.64,28,3,1.4,21)
   for(let i=0;i<9;i++)box(dark,5.3,5.4,20+i*2,2.65,.31,1.35)
@@ -178,9 +190,9 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,hom
  sky.add(outbound)
  // A single transport crosses between the two docking ports. Distant
  // evacuation traffic uses the same silhouette at a much smaller scale.
- const plume=new T.ConeGeometry(.38,6,8).rotateX(-Math.PI/2)
+ const plume=new T.ConeGeometry(.38,6,8).rotateX(Math.PI/2)
  const blue=new T.MeshBasicMaterial({color:0x9fe5ff,transparent:true,opacity:.8,depthWrite:false})
- for(let i=0;i<(returning?1:home?15:0);i++){
+ for(let i=0;i<(crossingShips?1:home?15:0);i++){
   const shuttle=new T.Group()
   outbound.add(shuttle)
   mesh(shuttle,cube,ivory,0,0,0,1.4,1,5)
@@ -188,6 +200,20 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,hom
   for(const side of [-1,1]){
    mesh(shuttle,cube,grey,side*1.14,0,.45,1.9,.26,1.35).rotation.y=-side*.46
    mesh(shuttle,cylinder,lit,side*.54,0,2.52,.32,.32,.2)
+  }
+  if(crossingShips){
+   mesh(shuttle,cube,grey,0,-.45,.06,1.58,.36,4.6)
+   mesh(shuttle,cube,scarlet,0,0,.24,1.46,1.04,.42)
+   mesh(shuttle,cube,dark,0,.23,-2.36,1.45,.46,.54).rotation.x=.32
+   mesh(shuttle,cube,lit,0,.31,-2.65,1.08,.08,.04)
+   for(const side of [-1,1]){
+    mesh(shuttle,cylinder,grey,side*.89,0,1.45,.39,.39,2.1)
+    mesh(shuttle,cylinder,scarlet,side*.89,0,1.98,.41,.41,.3)
+    mesh(shuttle,cylinder,dark,side*.89,0,2.49,.37,.37,.39)
+    mesh(shuttle,cylinder,lit,side*.89,0,2.7,.26,.26,.05)
+    mesh(shuttle,cube,amber,side*1.93,.02,.86,.12,.29,.28)
+    mesh(shuttle,cube,grey,side*.86,.52,1.8,.14,.98,.78).rotation.z=-side*.33
+   }
   }
   mesh(shuttle,plume,blue,0,0,5.5)
   const flare=new T.Sprite(glow);flare.position.z=3;flare.scale.setScalar(6);shuttle.add(flare)
@@ -207,17 +233,16 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,hom
  let fired=false
  function frame(dt:number){
   time+=dt
-  const t=returning?16:time
+  const t=crossingShips?16:home?4.6+time*.76:time
   const pull=smooth(t,0,4.2),seal=smooth(t,1.9,4.6)
   const width=Math.min(1,camera.aspect)
   const narrow=T.MathUtils.clamp((1.1-camera.aspect)/.65,0,1)
   const travel=smooth(t,4.6,home?19:16),brake=smooth(t,12,16)
-  const drift=returning?smooth(time,0,6):0
   // Track the real stern along -Z. Maintain clearance above the roof while
   // pulling out from the bridge, then let the ship outrun the camera.
   const follow=50+Math.max(78,70/width)
-  const distance=follow*(1+.29*travel-.12*drift)
-  const eye=new T.Vector3((.018*travel+.15*drift)*distance,distance*.225,distance)
+  const distance=follow*(1+.29*travel)
+  const eye=new T.Vector3((.018*travel)*distance,distance*.225,distance)
   camera.position.lerpVectors(start,eye,pull)
   camera.position.y+=Math.sin(Math.PI*pull)*19
   camera.lookAt(aim.clone().lerp(new T.Vector3(0,.122*distance,-4),pull))
@@ -264,24 +289,40 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,hom
   }
   // Vesper crosses from starboard and settles off the port bow for transfer.
   const crossing=smooth(t,5,15.8)
-  const depth=Math.max(330,226/width)+1320*(1-travel)+50*drift
+  const depth=Math.max(330,226/width)+1320*(1-travel)
   const halfView=depth*camera.aspect*Math.tan(T.MathUtils.degToRad(camera.fov/2))
   const lateral=T.MathUtils.lerp(halfView+74,-Math.min(halfView*.24,64),crossing)
   const dock=new T.Vector3(lateral,22+26*(1-crossing),-depth)
   wreck.position.copy(dock)
-  wreck.rotation.set(.16,.51,-.24+.21*travel+.08*drift)
-  if(returning){
-   const u=smooth(time,.4,5.6)
-   const destination=panels.position.clone().sub(camera.position)
+  wreck.rotation.set(.16,.51,-.24+.21*travel)
+  if(crossingShips){
+   // Track a single flight path in world coordinates, in either direction.
+   sky.position.set(0,0,0)
+   wreck.position.set(-195,12,-110)
+   wreck.rotation.set(.05,1.05,-.16)
+   const berth=new T.Vector3(0,0,31).applyQuaternion(wreck.quaternion).add(wreck.position)
+   const u=smooth(time,.35,6.65),sign=mode==='board'?1:-1
+   const progress=sign>0?u:1-u
    const boat=outbound.children[0]
-   boat.position.lerpVectors(dock,destination,u)
-   boat.position.x+=Math.sin(Math.PI*u)*22
-   const tangent=destination.sub(dock)
-   tangent.x+=Math.PI*20*Math.cos(Math.PI*u)
-   boat.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),tangent.normalize())
+   const port=new T.Vector3(-18,1,0)
+   const axis=berth.clone().sub(port).normalize()
+   const side=new T.Vector3(axis.z,0,-axis.x)
+   boat.position.lerpVectors(port,berth,progress)
+   boat.position.y+=Math.sin(Math.PI*progress)*7
+   const tangent=axis.clone()
+   tangent.y+=.125*Math.cos(Math.PI*progress)
+   boat.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),tangent.normalize().multiplyScalar(sign))
+   boat.rotateZ(.12*Math.sin(2*Math.PI*progress))
    boat.scale.setScalar(1.35)
-   jets.forEach(s=>s.scale.setScalar(4))
-   return time>=6
+   const arc=Math.sin(Math.PI*u)
+   const reach=(1+.85*arc)/Math.max(.5,width)
+   camera.position.copy(boat.position).addScaledVector(side,(34-28*arc)*reach)
+   camera.position.addScaledVector(axis,-sign*reach*32*arc)
+   camera.position.y+=12+9*u+9*arc
+   camera.lookAt(boat.position.clone().addScaledVector(axis,sign*(4+17*arc)))
+   camera.updateMatrixWorld()
+   jets.forEach(s=>s.scale.setScalar(5))
+   return time>=7
   }
   alarm.color.setScalar(.1);alarm.color.r=reduced?.7:.45+.4*Math.sin(time*4)
   if(!alarmed&&time>11){alarmed=true;ping(320,.7,.07,170);ping(320,.7,.07,170,.94)}
@@ -303,5 +344,5 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,hom
  }
  return {frame,dispose,
   get phase(){return time<7?0:time<14?1:2},
-  get reveal(){return returning?1:smooth(time,0,2)}}
+  get reveal(){return mode!=='encounter'?1:smooth(time,0,2)}}
 }

@@ -15,6 +15,9 @@ try{
  const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:'/tmp/ves-'+n+'.jpg'})}
  await page.goto(process.env.GAME_URL||'http://localhost:5173/')
  await page.tap('#transfer')
+ await page.waitForSelector('#transit')
+ assert.equal(await page.innerText('#transit'),'BRISA → VESPER')
+ if(process.env.SHOTS){await page.waitForTimeout(900);await shot('boarding')}
  await page.waitForSelector('body.vesper',{state:'attached'})
  await dismiss(page)
  await page.waitForSelector('#task')
@@ -80,6 +83,8 @@ try{
   await page.waitForSelector("#dialogue")
   for(let n=0;n<10&&await page.isVisible("body.vesper #dialogue");n++)await page.keyboard.press("Enter")
   await page.waitForSelector('body.vesper #dialogue',{state:'hidden'})
+  await page.waitForSelector('#transit')
+  assert.equal(await page.innerText('#transit'),'VESPER → BRISA')
   if(process.env.SHOTS){await page.waitForTimeout(1100);await shot('crossing')}
   await page.waitForURL(/debrief=1/,{timeout:90000})
   await page.waitForSelector('body:not(.vesper) #dialogue')

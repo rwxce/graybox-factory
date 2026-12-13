@@ -86,7 +86,7 @@ export function buildShip(scene: T.Scene) {
     }
     flush()
   }else{
-  // Hull plates, bow, outriggers and paired engine bells.
+  // Deck plating only. The flight scene owns the four fixed engines.
   for(let i=-25;i<=22;i++){
     const width=Math.min(14,1.3+(i+25)*.85,10+(22-i)*.54)
     pose(0,i*2)
@@ -96,17 +96,6 @@ export function buildShip(scene: T.Scene) {
       box(ink,s*(width-.5),-3.89,0,.7,.08,1.44)
       if(i%3===0)box('+'+red,s*width,-3.78,0,.13,.06,.64)
     }
-  }
-  for(const s of signs){
-    pose(9*s,37)
-    box(ink,0,-3.5,0,4,2,15)
-    for(let i=0;i<8;i++)box(alloy,0,-2.5,i*1.6-6,3.8,.4,1.43)
-    put(drum,alloy,0,-3.55,7.8,1.9,3,1.9,0,Math.PI/2)
-    for(let i=0;i<5;i++)put(drum,i%2?'+#b34c37':ink,0,-3.55,7+i*.52,2,.19,2,0,Math.PI/2)
-    halo(9*s,-3.55,47,red,6)
-    pose(11*s,28)
-    box(ink,0,-4.8,0,3,.72,13,.24*s)
-    for(let i=0;i<6;i++)box(alloy,0,-4.4,i*1.3-3,3,.25,.24,.24*s)
   }
   flush()
   // Radiator fins, keel and a recessed array between the two bow passages.
@@ -119,10 +108,6 @@ export function buildShip(scene: T.Scene) {
       box(ink,0,-3.94,0,4,.46,1.3,.12*s)
       for(let j=0;j<5;j++)box(alloy,0,-3.65,j*.21-.45,3.8,.13,.09,.12*s)
     }
-    pose(s*3,40)
-    put(drum,alloy,0,-3.44,0,2.25,10,2.25,0,Math.PI/2)
-    for(let k=0;k<6;k++)put(drum,k%2?ink:'+#60d7ff',0,-3.44,3+k*.8,2.32,.42,2.32,0,Math.PI/2)
-    halo(s*3,-3.5,48,cold,8)
   }
   for(const z of [-32,-24]){
     pose(-1,z)

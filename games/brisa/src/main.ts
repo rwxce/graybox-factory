@@ -320,7 +320,27 @@ function log(){
  }
 }
 function switchShip(){
- save();transfer(vesper&&stage===5)
+ if(closing)return
+ save();crossShips()
+}
+function crossShips(){
+ closing=true
+ panel.close();release();busy=true
+ el('outro').hidden=el('hud').hidden=true
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){transfer(vesper&&stage===5);return}
+ const fade=document.body.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'})
+ fade.onfinish=()=>{
+  flight?.dispose()
+  interrupted=false
+  flight=jump(scene,camera,pos,vesper?'return':'board')
+  flight.frame(0)
+  renderer.render(scene,camera)
+  el('transit').hidden=false
+  el('transit').textContent=vesper?'VESPER  →  BRISA':'BRISA  →  VESPER'
+  fade.cancel()
+  document.body.animate([{opacity:0},{opacity:1}],550)
+  ping(96,3,.06,58)
+ }
 }
 function chapterButton(){
  const b=document.createElement('button')
@@ -333,7 +353,8 @@ function startFlight(){
  el('outro').hidden=true
  el('hud').hidden=true
  el('continue').textContent=preview?copy.againFilm:debrief?copy.restart:story.board
- interrupted=false;flight=jump(scene,camera,pos,debrief)
+ interrupted=false;flight=jump(scene,camera,pos,debrief?'home':'encounter')
+ if(debrief)document.body.animate([{opacity:0},{opacity:1}],750)
  el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN'
 }
 function endFlight(){
@@ -397,17 +418,7 @@ const reflect=dialogue(()=>{
   el('outro').hidden=false;return
  }
  el('hud').hidden=false
- if(closing){
-  el('hud').hidden=true
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){switchShip();return}
-  busy=true
-  const fade=document.body.animate([{opacity:1},{opacity:0}],450)
-  fade.onfinish=()=>{
-   flight=jump(scene,camera,pos,false,true)
-   document.body.animate([{opacity:0},{opacity:1}],650)
-   ping(96,3,.06,58)
-  }
- }
+ if(closing)crossShips()
 })
 function nextLine(){
  const line=lines.shift()!
@@ -582,7 +593,7 @@ function frame(now:number){
    interrupted=true
    if(closing){
     const fade=document.body.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'})
-    fade.onfinish=switchShip
+    fade.onfinish=()=>transfer(vesper&&stage===5)
     return
    }
    if(debrief){say(story.final,story.contact);return}
