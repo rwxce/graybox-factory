@@ -4,9 +4,16 @@ function completed(){
  try{return JSON.parse(localStorage.getItem('vesper-watch-v1')??'[]')[0]===5}catch{return false}
 }
 export const preview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('film')==='vesper'
+// Show the first deck for shared guide links without touching either save.
+export const guidePreview=(()=>{
+ try{
+  return new URL(location.href).searchParams.has('guide')&&
+   !!(localStorage.getItem('brisa-pulse-v2')||localStorage.getItem('vesper-watch-v1'))
+ }catch{return false}
+})()
 const finished=completed()
 export const vesper=(()=>{
- if(preview||finished)return false
+ if(guidePreview||preview||finished)return false
  const url=new URL(typeof location==='undefined'?'https://localhost/':location.href)
  const requested=url.searchParams.get('chapter')
  if(requested==='1'||requested==='2'){
@@ -19,7 +26,7 @@ export const vesper=(()=>{
  }
  try{return localStorage.getItem(chapterKey)==='vesper'}catch{return false}
 })()
-export const debrief=!preview&&(finished||!vesper&&typeof location!=='undefined'&&new URL(location.href).searchParams.has('debrief'))
+export const debrief=!guidePreview&&!preview&&(finished||!vesper&&typeof location!=='undefined'&&new URL(location.href).searchParams.has('debrief'))
 export function transfer(report=false){
  const url=new URL(typeof location==='undefined'?'https://localhost/':location.href)
  url.searchParams.delete('debrief')

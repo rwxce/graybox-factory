@@ -125,15 +125,6 @@ body.visor #world{filter:contrast(1.33) saturate(.8)}
 }
 #hud #act,#hud #kit.ready{border:1px solid white;box-shadow:0 0 14px #fff4}
 #hud #task{max-width:calc(100vw - 120px)}
-#panel .brief p{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:12px 0;margin:0;border-top:1px solid #ffffff20;color:#dddeda}
-#panel .brief b{color:#ffc365;text-align:center;font:700 20px monospace}
-#panel .brief p:nth-child(2) b{color:white;white-space:nowrap;font-size:16px}
-#panel .brief p:nth-child(3) b{color:#79ffb8}
-@media(max-height:500px) and (min-width:560px){
- #panel:has(.brief){width:min(92vw,700px);padding:14px 20px}
- .brief{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
- #panel .brief p{font-size:12px;padding:7px 0}
-}
 #hud #map:after{content:"⤢";position:absolute;bottom:2px;right:4px;font:16px monospace;color:#e1f4ef}
 #hud #map{opacity:.94;max-height:27dvh}
 #hud #map svg{width:100%;max-height:24dvh}

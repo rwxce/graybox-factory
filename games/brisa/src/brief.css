@@ -1,0 +1,60 @@
+#panel:has(.brief){width:min(94vw,440px);padding:0;max-height:96dvh;background:linear-gradient(135deg,#1c2429,#090b10);border-top:3px solid #d05642}
+.brief .demo{position:relative;overflow:hidden;aspect-ratio:4/3;width:min(100%,48dvh);margin:auto;align-self:center;container-type:inline-size}
+.demo video{display:block;width:100%;height:100%;object-fit:contain}
+.demo:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px);pointer-events:none}
+.brief .training{display:flex;flex-direction:column;padding:clamp(14px,3dvh,26px);border-top:1px solid #485052}
+#panel .training small,.training .progress{font:500 11px/1.4 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:1.5px;color:#a6bbc5}
+#panel .training h1{font-size:clamp(22px,3.8dvh,31px);margin:7px 0}
+#panel .training p{margin:0 0 13px;color:#e3e3da;font:500 clamp(13px,1.95dvh,15px)/1.44 'IBM Plex Mono',monospace;min-height:6em}
+.training .progress{display:flex;align-items:center;gap:5px;margin-top:auto}
+.progress i{height:3px;background:#39434a;flex:1}
+.progress i.lit{background:#ffbf79}
+.progress b{margin-left:8px;font-weight:500}
+.training .actions{display:flex;gap:9px}
+#panel .training button{margin-top:12px;min-height:44px;border-radius:4px}
+#panel #prevStep{width:50px;color:#eef8fc;background:#233039;font:26px/1 monospace;padding:0}
+#panel #nextStep{background:#71f1d2;color:#041715}
+#panel .training #resume{background:transparent;color:#becad0;font-size:14px;margin:3px 0 -8px}
+#panel .training #resume[hidden]{display:block;visibility:hidden}
+.demo .cue{position:absolute;left:5%;bottom:6%;padding:2cqw 3cqw;border:1px solid #b9c9cd85;border-radius:4px;font:500 3.6cqw 'IBM Plex Mono',monospace;letter-spacing:.1em;background:#070a0dda;color:white}
+.demo[data-step=move] .cue{border-radius:50%;width:19%;aspect-ratio:1;color:transparent;font-size:0;background:#08172782;border:2px solid #ffffff75}
+.demo[data-step=move] .cue:before{content:'';position:absolute;inset:27%;border-radius:50%;background:#e3f6f5;animation:dragStick 4s infinite}
+.demo[data-step=guide] .cue{bottom:auto;top:6%;color:#ffc365;text-transform:uppercase;border-bottom:3px solid}
+.demo[data-step=part] .cue{color:#ffcb86}
+.demo:is([data-step=hide],[data-step=note]) .cue{left:auto;right:5%}
+.demo:not([data-step=move]) .cue:after{content:'';position:absolute;width:9cqw;aspect-ratio:1;left:50%;top:50%;border:2px solid #fff;border-radius:50%;background:#fff3;box-shadow:0 0 8px #000;animation:tapCue 4s both infinite}
+.demo[data-step=guide] .cue:after{animation-delay:-.95s}
+.demo[data-step=part] .cue:after,.demo[data-step=note] .cue:after{position:absolute;left:-9cqw;top:-34cqw;animation-delay:.9s}
+.demo[data-step=note] .cue:after{left:auto;right:60cqw;top:-36cqw;animation-delay:.4s}
+.demo[data-step=hide] .cue{animation:lockerCue 4s infinite}
+.demo .demoMap{position:absolute;right:4%;top:5%;height:90%;width:92%;transform-origin:top right;animation:expandMap 4s infinite;display:grid;place-items:center;background:linear-gradient(#6fbbce0d 1px,transparent 1px),linear-gradient(90deg,#6fbbce0d 1px,transparent 1px),#080e13f7;background-size:14px 14px;border:1px solid #647779}
+#panel .brief .demoMap svg{margin:0;float:none;width:100%;height:100%;position:absolute;inset:0;padding:2cqw}
+.demoMap .targetRoom{filter:drop-shadow(0 0 2px orange);animation:beacon 1.2s ease-in-out infinite alternate}
+.demo[data-step=map] .cue{left:auto;right:5%;top:6%;bottom:auto;border:0;background:none;color:white;animation:lockerCue 4s infinite}
+.demo[data-step=map] .cue:after{animation-delay:-1s}
+@keyframes dragStick{0%,100%,80%{transform:none}10%,69%{transform:translateY(-65%)}}
+@keyframes tapCue{0%,39%,56%,100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}45%{opacity:1;transform:translate(-50%,-50%) scale(.8)}55%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+@keyframes lockerCue{0%,52%{opacity:1}55%,100%{opacity:0}}
+@keyframes expandMap{0%,21%,100%{width:17%;height:43%}34%,91%{width:92%;height:90%}}
+@keyframes beacon{from{opacity:.55}to{opacity:1}}
+@media(min-aspect-ratio:6/5),(min-width:860px){
+ #panel:has(.brief){width:min(94vw,900px)}
+ .brief{display:grid;grid-template-columns:54% 46%;align-items:center}
+ .brief .demo{width:min(100%,122dvh)}
+ .brief .training{border:0;align-self:stretch;justify-content:center}
+}
+@media(max-height:500px){
+ .brief .training{padding:10px 14px}
+ #panel .training p{min-height:0;font-size:12px;margin-bottom:8px}
+ #panel .training h1{margin:4px 0;font-size:20px}
+ #panel .training button{margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .brief *,.brief *:before,.brief *:after{animation:none!important}
+ .brief .cue:after{display:none}
+}
+.demoMap strong{position:absolute;font:500 3.2cqw 'IBM Plex Mono',monospace;animation:legendIn 4s infinite}
+.demoMap strong:first-child{bottom:22%;left:5%;color:white}
+.demoMap strong:nth-child(2){right:5%;top:32%;color:#ffbf79}
+@keyframes legendIn{0%,34%,99%,100%{opacity:0}42%,88%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.demoMap strong{animation:none}}

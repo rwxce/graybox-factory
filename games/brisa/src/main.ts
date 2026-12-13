@@ -1,4 +1,4 @@
-import {vesper,transfer,debrief,preview} from './chapter'
+import {vesper,transfer,debrief,preview,guidePreview} from './chapter'
 import {dialogue} from './dialogue'
 import {nova} from './nova'
 import {crew,remains} from './remains'
@@ -12,6 +12,7 @@ import {approach,fitsDoors} from './decks'
 import {cell,cells,chart,colors as stationColors,height,records as locations,directionsTo,stations,valid} from './decks'
 import {echo,mute,ping,wake} from './echo'
 import {worlds,globe} from './planets'
+import {briefing} from './brief'
 import {jump} from './finale'
 let departing=debrief
 let port=0,interrupted=false,closing=false
@@ -177,7 +178,7 @@ function updateMap(){
  previousStage=-1
 }
 function manual(reopen=false){
- show(copy.manual,'<div class="brief">'+[copy.guide,copy.act,copy.safety,copy.helpKit,copy.mapHint].map((t,i)=>'<p><b>'+['➤','✦','Ⅲ','◇','⊞'][i]+'</b>'+t+'</p>').join('')+'</div>',reopen?copy.back:copy.start)
+ release();briefing(panel,reopen,pos.x,pos.z)
 }
 function finish(){
  finale=false;done.add(3);stage=4;updateMap();save()
@@ -505,9 +506,9 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code))
 let previousCell:ReturnType<typeof cell>,previousStage=-1
 const slot=vesper?'vesper-watch-v1':'brisa-pulse-v2'
-function save(){if(preview||debrief)return;try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>savedFloor.indexOf(c)),port]))}catch{}}
+function save(){if(guidePreview||preview||debrief)return;try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>savedFloor.indexOf(c)),port]))}catch{}}
 try{
- const [n,oldX,oldZ,notes,items,built,killed,,inside,pending,seen,landing]=JSON.parse(localStorage.getItem(slot)??'[]')
+ const [n,oldX,oldZ,notes,items,built,killed,,inside,pending,seen,landing]=guidePreview?[]:JSON.parse(localStorage.getItem(slot)??'[]')
  let x=oldX,z=oldZ
  // Move saves inside a newly installed locker to its clear front tile.
  const [lx,lz]=lockers.at(-1)!,[ax,az]=fronts.at(-1)!
@@ -535,8 +536,14 @@ if(preview||debrief){
  pos.set(2,3,-48)
 }
 approach(1,[pos],done.size>=4);refresh();message(finale?(armed?copy.armed:copy.build):undefined);if(hidden)cover(true)
+const entry=new URL(location.href)
+if(entry.searchParams.has('guide')){
+ entry.searchParams.delete('guide')
+ if(guidePreview)panel.addEventListener('close',()=>location.replace(entry),{once:true})
+ else history.replaceState(null,'',entry)
+}
 if(!restored){
- if(!vesper)manual()
+ if(!vesper)manual(guidePreview)
 }else if(stage===5&&!debrief&&!preview)log()
 addEventListener('pagehide',save)
 document.addEventListener('visibilitychange',()=>{release();save()})
