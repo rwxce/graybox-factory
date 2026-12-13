@@ -325,7 +325,7 @@ function startFlight(){
  panel.close();release()
  el('hud').hidden=true
  el('continue').textContent=preview?copy.againFilm:debrief?copy.restart:story.board
- interrupted=false;flight=jump(scene,camera,pos,port,debrief)
+ interrupted=false;flight=jump(scene,camera,pos,debrief)
  el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN · '+copy.ports[port]
 }
 function endFlight(){
@@ -391,7 +391,7 @@ const reflect=dialogue(()=>{
   busy=true
   const fade=document.body.animate([{opacity:1},{opacity:0}],450)
   fade.onfinish=()=>{
-   flight=jump(scene,camera,pos,port,false,true)
+   flight=jump(scene,camera,pos,false,true)
    document.body.animate([{opacity:0},{opacity:1}],650)
    ping(96,3,.06,58)
   }

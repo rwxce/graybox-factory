@@ -15,30 +15,11 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#170d26">
-<link rel="alternate" hreflang="en" href="https://rwxce.github.io/make-games-ai/">
+<link rel="alternate" hreflang="en" href="https://rwxce.github.io/make-games-ai/en/">
 <link rel="alternate" hreflang="ca" href="https://rwxce.github.io/make-games-ai/ca/">
 <link rel="alternate" hreflang="es" href="https://rwxce.github.io/make-games-ai/es/">
 <link rel="alternate" hreflang="x-default" href="https://rwxce.github.io/make-games-ai/">
-<script data-locale-redirect>
-  // Root page only (stripped from /ca/ and /es/ by scripts/build-locales.mjs).
-  // A language picked in the menu wins; otherwise the browser's first supported language.
-  (function () {
-    var langs = ["en", "ca", "es"];
-    var pick = null;
-    try { pick = localStorage.getItem("make-games-ai:lang"); } catch (e) {}
-    if (langs.indexOf(pick) < 0) {
-      var here = location.origin + location.pathname.replace(/[^/]*$/, "");
-      if (document.referrer.indexOf(here) === 0) return; // moved around the site: respect where they went
-      var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
-      pick = "en";
-      for (var i = 0; i < list.length; i++) {
-        var l = String(list[i]).toLowerCase().split("-")[0];
-        if (langs.indexOf(l) >= 0) { pick = l; break; }
-      }
-    }
-    if (pick !== "en") location.replace(pick + "/" + location.search + location.hash);
-  })();
-</script>
+<script data-locale-redirect data-page="" src="./locale.js"></script>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">

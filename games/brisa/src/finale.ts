@@ -2,7 +2,7 @@ import * as T from 'three'
 import {ping} from './echo'
 
 // A continuous cutaway-to-hull transition in the same scene and coordinates.
-export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,port:number,home=false,returning=false){
+export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,home=false,returning=false){
  const far=camera.far
  camera.far=5200;camera.updateProjectionMatrix()
  const orientation=camera.quaternion.clone(),start=camera.position.clone(),aim=from.clone()
@@ -143,7 +143,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
    #include <colorspace_fragment>
   }`
  })
- const planet=mesh(sky,new T.SphereGeometry(76,80,54),planetMaterial,0,0,0)
+ const planet=home?mesh(sky,new T.SphereGeometry(76,80,54),planetMaterial,0,0,0):null
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  // Vesper is a broken rotating habitat with a missing section and cold pods.
  const wreck=new T.Group()
@@ -234,11 +234,10 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
   sky.position.copy(camera.position)
   sky.visible=t>1.6
   if(sky.visible)for(const obj of interior)if(obj instanceof T.Points)obj.visible=false
-  // Lumen stays at a fixed physical scale, well beyond the rendezvous.
-  const range=Math.max(805,455/width)+1950*(1-travel)
-  planet.position.set(home?0:(port?1:-1)*Math.max(370,230*camera.aspect),0,home?-range:-1900+720*travel)
-  planet.rotation.set(.05,.24+.27*travel+(reduced?0:.027*Math.sin(time*.12)),.18)
-  if(home){
+  if(planet){
+   const range=Math.max(805,455/width)+1950*(1-travel)
+   planet.position.set(0,0,-range)
+   planet.rotation.set(.05,.24+.27*travel+(reduced?0:.027*Math.sin(time*.12)),.18)
    rim.intensity+=travel*.86
    const r=76
    planetMaterial.uniforms.ruin.value=smooth(time,7,13)
@@ -263,9 +262,12 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
    wreck.visible=false
    return time>=21
   }
-  // Approach at constant physical size, coasting to a stop off the bow.
+  // Vesper crosses from starboard and settles off the port bow for transfer.
+  const crossing=smooth(t,5,15.8)
   const depth=Math.max(330,226/width)+1320*(1-travel)+50*drift
-  const dock=new T.Vector3(14+38*(1-travel),22,-depth)
+  const halfView=depth*camera.aspect*Math.tan(T.MathUtils.degToRad(camera.fov/2))
+  const lateral=T.MathUtils.lerp(halfView+74,-Math.min(halfView*.24,64),crossing)
+  const dock=new T.Vector3(lateral,22+26*(1-crossing),-depth)
   wreck.position.copy(dock)
   wreck.rotation.set(.16,.51,-.24+.21*travel+.08*drift)
   if(returning){

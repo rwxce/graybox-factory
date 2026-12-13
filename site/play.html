@@ -3,26 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script data-locale-redirect>
-  // The catalog owns language selection. Direct game bookmarks reuse its preference.
-  (function () {
-    var preferred = "";
-    try { preferred = localStorage.getItem("make-games-ai:lang"); } catch {}
-    var choices = [preferred].concat(navigator.languages || [navigator.language]);
-    for (var choice of choices) {
-      var code = (choice || "").toLowerCase().split("-")[0];
-      if (code === "en") break;
-      if (code === "es" || code === "ca") {
-        location.replace(code + "/play.html" + location.search + location.hash);
-        break;
-      }
-    }
-  })();
-</script>
+<script data-locale-redirect data-page="play.html" src="./locale.js"></script>
 <title>Brick Rally · make-games-ai</title>
 <meta name="description" data-i18n-attr="content:play.description" content="Race a brick car three laps round an island. A demo built with the make-games-ai starter.">
 <meta name="theme-color" content="#170d26">
-<link rel="alternate" hreflang="en" href="https://rwxce.github.io/make-games-ai/play.html">
+<link rel="alternate" hreflang="en" href="https://rwxce.github.io/make-games-ai/en/play.html">
 <link rel="alternate" hreflang="ca" href="https://rwxce.github.io/make-games-ai/ca/play.html">
 <link rel="alternate" hreflang="es" href="https://rwxce.github.io/make-games-ai/es/play.html">
 <link rel="alternate" hreflang="x-default" href="https://rwxce.github.io/make-games-ai/play.html">

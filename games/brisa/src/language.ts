@@ -4,6 +4,8 @@ import strings from './strings.json'
 
 type Language = keyof typeof strings
 function language():Language {
+  const route = location.pathname.match(/\/(en|es|ca)\/brisa\/(?:index\.html)?$/)?.[1]
+  if(route==='en'||route==='es'||route==='ca')return route
   let saved = ''
   try { saved = localStorage.getItem('make-games-ai:lang') ?? '' } catch {}
   for(const candidate of [saved, ...(navigator.languages ?? []), navigator.language]){

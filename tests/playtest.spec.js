@@ -517,8 +517,8 @@ test.describe("language redirect on the root page", () => {
   test("a Spanish browser goes to /es/: the first supported language wins", async ({ page }) => {
     expect(await landOn(page, ["fr-FR", "es-419", "ca"])).toBe("/es/");
   });
-  test("an English or unsupported browser stays on the root page", async ({ page }) => {
-    expect(await landOn(page, ["de-DE", "en-GB", "es"])).toBe("/");
+  test("an English or unsupported browser goes to /en/", async ({ page }) => {
+    expect(await landOn(page, ["de-DE", "en-GB", "es"])).toBe("/en/");
   });
 
   test("the picker keeps the section and its choice beats the browser", async ({ page }) => {
@@ -527,10 +527,10 @@ test.describe("language redirect on the root page", () => {
     await page.waitForURL("**/ca/");
     await page.goto("/ca/#stack");
     await page.getByRole("link", { name: "EN", exact: true }).click();
-    await page.waitForURL((url) => url.pathname === "/" && url.hash === "#stack");
+    await page.waitForURL((url) => url.pathname === "/en/" && url.hash === "#stack");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.goto("/");
-    expect(new URL(page.url()).pathname, "English was picked, so a Catalan browser stays").toBe("/");
+    expect(new URL(page.url()).pathname, "English was picked, so a Catalan browser stays").toBe("/en/");
     await page.getByRole("link", { name: "ES", exact: true }).click();
     await page.waitForURL("**/es/");
     await page.goto("/");
@@ -567,7 +567,7 @@ test.describe("mobile game showcase", () => {
   test("the home page cycles to Brisa and returns to a playable race", async ({ page }) => {
     const errors = await ready(page, "/ca/?mode=greybox");
     await expect(page.locator(".stage.show-ship")).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole("link", { name: "Entra a BRISA" })).toHaveAttribute("href", "../brisa/");
+    await expect(page.getByRole("link", { name: "Entra a BRISA" })).toHaveAttribute("href", "./brisa/");
     await page.tap("[data-preview=race]");
     await page.tap("[data-drive]");
     await expect(page.locator(".showcase")).toBeHidden();

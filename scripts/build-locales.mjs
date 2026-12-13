@@ -1,4 +1,4 @@
-// Builds site/ca/ and site/es/ from site/index.html and site/play.html.
+// Builds site/en/, site/ca/ and site/es/ from site/index.html and site/play.html.
 // The English pages are the source: every translatable element carries
 // data-i18n="section.key" (its inner HTML) or data-i18n-attr="attr:section.key; …".
 // The script fails if a key is missing, if a locale has keys English lacks, or if
@@ -73,13 +73,13 @@ const LOCAL_PAGE = /^\.\/(?:(?:index|play)\.html)?(?:[?#][^"']*)?$/;
 function relocate(html, lang, page) {
   html = html.replace(/(["'])(\.\.?\/[^"']*)\1/g, (all, q, url) => {
     if (url === "./i18n/en.json") return `${q}../i18n/${lang}.json${q}`;
-    if (LOCAL_PAGE.test(url)) return all;
+    if (url === "./brisa/" || LOCAL_PAGE.test(url)) return all;
     return `${q}../${url.replace(/^\.\//, "")}${q}`;
   });
   // Language picker: point each link at the same page in its language.
   return html.replace(/<a\b[^>]*\sdata-lang="([a-z]+)"[^>]*>/g, (tag, to) => {
     const file = page === "index.html" ? "" : page;
-    const href = to === lang ? `./${file}` : to === "en" ? `../${file}` : `../${to}/${file}`;
+    const href = to === lang ? `./${file}` : `../${to}/${file}`;
     tag = tag.replace(/\shref="[^"]*"/, ` href="${href}"`).replace(/\saria-current="[^"]*"/, "");
     return to === lang ? tag.replace(/>$/, ' aria-current="true">') : tag;
   });
@@ -89,14 +89,14 @@ const used = new Set();
 const sources = Object.fromEntries(PAGES.map((p) => [p, readFileSync(join(site, p), "utf8")]));
 for (const page of PAGES) for (const k of translate(sources[page], dicts.en, page, true).used) used.add(k);
 
-for (const lang of LOCALES) {
+for (const lang of ALL) {
   const dict = dicts[lang];
   rmSync(join(site, lang), { recursive: true, force: true });
   mkdirSync(join(site, lang));
   for (const page of PAGES) {
     let { html } = translate(sources[page], dict, page, false);
     html = html
-      .replace(/<script data-locale-redirect>[\s\S]*?<\/script>\n?/, "")
+      .replace(/<script data-locale-redirect[^>]*>[\s\S]*?<\/script>\n?/, "")
       .replace(/<html lang="en">/, `<html lang="${dict.lang}">`)
       .replace(/(<meta property="og:locale" content=")[^"]*(">)/, `$1${dict.ogLocale}$2`)
       .replace(/<meta property="og:locale:alternate"[^>]*>\n?/g, "")
@@ -112,4 +112,4 @@ if (errors.length) {
   console.error(errors.map((e) => `build-locales: ${e}`).join("\n"));
   process.exit(1);
 }
-console.log(`build-locales: wrote ${LOCALES.map((l) => `site/${l}/`).join(", ")} (${PAGES.join(", ")})`);
+console.log(`build-locales: wrote ${ALL.map((l) => `site/${l}/`).join(", ")} (${PAGES.join(", ")})`);
