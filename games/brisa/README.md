@@ -52,7 +52,13 @@ Once assembled, NOVA tracks the visible creature and fires automatically at clos
 
 ## Finale and accessibility
 
-After confirming a port, the camera pulls back from the decks as the hull seals. Brisa approaches Lumen and cuts its engines when a derelict appears. Advance the final dialogue and select **To be continued** to return to the log. The exterior sequence can be replayed there.
+After confirming a port, the camera pulls back from the decks as the hull seals. Brisa approaches Lumen and cuts its engines when a derelict appears. Advance the final dialogue to board Vesper or open the journal. You can also board from the completed BRISA journal.
+
+## Chapter II · Vesper
+
+Explore the derelict ring, investigate the last watch and restore its systems. Each of the first four terminals requires a clue from the surrounding sector. Return to the central relay for the final decision. The journal and pause menu let you return to BRISA. Each ship has its own save and journal in the current browser. Append `?chapter=2` or `?chapter=1` to select a ship directly.
+
+On both ships, saving an entry removes the interaction prompt and marks the discovery on the map. Reread it in the journal.
 
 Enable **Reduce jump scares** in the pause menu to suppress visor close-ups, the corridor apparition and the chase impact sound. The system reduced-motion preference also enables this mode and takes the exterior sequence directly to its final view.
 
@@ -77,6 +83,8 @@ Use Node.js 22.18+ and install Chromium with `npx playwright install chromium`. 
 | `node tools/pursuit.mjs` | Chase without a stun pulse, capture and checkpoint recovery |
 | `node tools/survival.mjs` | Locker entry, movement lock, reload, exit, four NOVA puzzles and persistent defeat |
 | `node tools/darkness.mjs` | Visor encounter and reduced-motion behavior |
+| `node tools/filed.mjs` | Saved notes and bodies stay inactive after reload |
+| `node tools/vesper.mjs` | Boarding, sector clues, puzzles, both decisions and return to BRISA |
 | `node tools/ending.mjs` | Exterior sequence, orientation changes, replay and return to the log |
 | `node tools/alignment.mjs` | Measure cable and plot endpoints across four viewport sizes |
 | `node tools/atlas.mjs` | Briefing, interactive records, exploration, persistence and map |

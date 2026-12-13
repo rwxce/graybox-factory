@@ -10,10 +10,12 @@ for(const c of start){
  if(!isStair(c.id))assert.equal(height(c.x,c.z+.5),c.y)
 }
 lockers.forEach(([x,z],i)=>assert(valid(x+2*fronts[i][0],z+2*fronts[i][1])))
+if(doors.some(d=>d.z===-43)){
 approach(1,[{x:2,z:-42}],false)
 assert(!fitsDoors(2,-43))
 approach(1,[{x:2,z:-42}],true)
 assert(fitsDoors(2,-43))
+}
 for(const gate of doors){
  const {x,z,rot}=gate
  for(const sign of [-1,1]){

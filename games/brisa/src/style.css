@@ -208,3 +208,18 @@ body:has(#dialogue:not([hidden])){cursor:pointer}
 
 @media(max-width:820px) and (min-height:501px){#hud:has(.combat) #radio{bottom:calc(var(--bottom) + 188px)}}
 #panel .memory{white-space:pre-line;color:#efc0ac}
+#hud #filed{top:calc(var(--top) + 171px);left:var(--gap);padding:7px 10px;color:#a6cbbb;background:#0b1417da;border-left:2px solid #6f9c84;font:500 12px 'IBM Plex Mono',monospace}
+#panel #transfer,#outro #continue{background:#ffbf79;color:#221c18}
+#outro:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;justify-content:center;left:5%}
+#outro button{padding:14px 18px;font:700 15px 'Space Grotesk',sans-serif;border:1px solid #917661;border-radius:4px;background:#111720;color:white}
+.vesper #hud header{border-color:#f5a956}
+.vesper #hud #map{width:clamp(78px,17vw,124px)}
+.vesper #panel .atlas svg{height:auto;max-height:58dvh}
+.vesper #panel:has(.atlas){width:min(96vw,760px)}
+.vesper .bz-console .chronicle,.vesper .voices{display:grid;gap:10px;padding:12px}
+.vesper .voices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vesper .bz-console :is(.voices,.chronicle) button{font:500 14px 'IBM Plex Mono',monospace;padding:14px 6px;background:#262123;color:#ffe1bb;border:1px solid #896447}
+.vesper .voices svg{width:100%;stroke:currentColor;stroke-width:2}
+.vesper .bz-console :is(.voices,.chronicle) button:disabled{color:#91d6bc;background:#172b25;border-color:#629a89}
+.vesper .bz-console .voices button.picked{color:white;border-color:white}
+@media(max-height:500px){#hud #filed{top:var(--top);left:42%}}

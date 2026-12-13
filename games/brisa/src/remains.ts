@@ -1,8 +1,9 @@
+import {vesper} from './chapter'
 import * as T from 'three'
 import {height} from './decks'
 
 // The bodies lie along the edges of walkable tiles, below the pilot's knees.
-export const remains=[{x:10,z:20},{x:-8,z:-2},{x:0,z:-36}]
+export const remains=vesper?[{x:12,z:-2},{x:2,z:-10},{x:-12,z:2}]:[{x:10,z:20},{x:-8,z:-2},{x:0,z:-36}]
 export function crew(scene:T.Scene,model:T.Group){
  const lights=remains.map(({x,z},i)=>{
   const group=model.clone()
@@ -27,7 +28,7 @@ export function crew(scene:T.Scene,model:T.Group){
   joint('ElbowRight').rotation.z=i===1?.79:-1.56
   joint('LegLeft').rotation.z=-.32
   joint('KneeLeft').rotation.z=.51
-  if(i===2){
+  if(!vesper&&i===2){
    const thread=new T.Mesh(new T.TorusGeometry(.081,.012,6,16),new T.MeshBasicMaterial({color:0xb12c22}))
    thread.rotation.x=Math.PI/2;thread.position.y=-.244
    joint('ElbowLeft').add(thread)
@@ -49,7 +50,7 @@ export function crew(scene:T.Scene,model:T.Group){
   return glow
  })
  return (t:number,found:Set<number>)=>lights.forEach((g,i)=>{
-  g.scale.setScalar(found.has(i+4)?.28:1.04+.31*Math.sin(t*3+i))
+  g.scale.setScalar(found.has(i+4)?0:1.04+.31*Math.sin(t*3+i))
  })
 }
 function halo(){

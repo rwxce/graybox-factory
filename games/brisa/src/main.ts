@@ -1,17 +1,18 @@
+import {vesper,transfer} from './chapter'
 import {dialogue} from './dialogue'
 import {nova} from './nova'
 import {crew,remains} from './remains'
 import {guidance} from './guidance'
 import {createFright} from './fright'
 import {night} from './night'
-import {copy,setupHUD} from './language'
+import {copy,story,setupHUD} from './language'
 import {lockers,fronts,caches,isStair} from './decks'
 import {createHunter} from './hunter'
 import {approach,fitsDoors} from './decks'
 import {cell,cells,chart,colors as stationColors,height,records as locations,directionsTo,stations,valid} from './decks'
 import {echo,mute,ping,wake} from './echo'
 import {jump} from './finale'
-let port=0,interrupted=false
+let port=0,interrupted=false,closing=false
 let flight:ReturnType<typeof jump>|undefined
 import './style.css'
 import * as T from 'three'
@@ -21,7 +22,7 @@ import {puzzle} from './puzzles'
 
 setupHUD()
 const names=copy.rooms,signals=copy.signals
-const records=[...locations,...remains].map((point,i)=>({...point,title:copy.notes[2*i],text:copy.notes[2*i+1],thought:copy.thoughts[i],stamp:['00.41','01.26','03.15','02.54','03.12','03.31','03.47'][i]}))
+const records=[...locations,...remains].map((point,i)=>({...point,title:copy.notes[2*i],text:copy.notes[2*i+1],thought:copy.thoughts[i],stamp:vesper?['02.10','02.18','02.21','01.53','02.24','02.26','02.29'][i]:['00.41','01.26','03.15','02.54','03.12','03.31','03.47'][i]}))
 const el=(id:string)=>document.getElementById(id)!
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,520)
 const renderer=new T.WebGLRenderer({canvas:el('world'),antialias:true})
@@ -64,7 +65,7 @@ function drawPlan(){
  el('plan').innerHTML=chart(explored)
  const known=(x:number,z:number)=>explored.has(cell(x,z)!)
  el('extras').innerHTML=lockers.map(([x,z])=>!known(x,z)?'':'<path stroke="#81ffc4" stroke-width=".58" d="M'+(x-.77)+' '+(z-1)+'v2m.77 -2v2m.77 -2v2"/>').join('')+
- records.map(({x,z},i)=>!known(x,z)||found.has(i)?'':i>=4?`<circle cx="${x}" cy="${z}" r="1.1" fill="#ff8869"/>`:`<rect x="${x-.86}" y="${z-1.1}" width="1.72" height="2.2" fill="#ffe4ad" stroke="#382313" stroke-width=".26"/>`).join('')
+ records.map(({x,z},i)=>!known(x,z)?'':found.has(i)?`<path d="M${x-.9} ${z}l.65 .68 1.22 -1.42" fill="none" stroke="#90c2af" stroke-width=".44"/>`:i>=4?`<circle cx="${x}" cy="${z}" r="1.1" fill="#ff8869"/>`:`<rect x="${x-.86}" y="${z-1.1}" width="1.72" height="2.2" fill="#ffe4ad" stroke="#382313" stroke-width=".26"/>`).join('')
 }
 let armed=false,dead=false,hidden=false,locker=-1,cache=-1,track=-1
 let pace=0,finale=false,launch=0,restored=false
@@ -108,8 +109,14 @@ function cover(value:boolean){
  ping(value?167:90,.3,.055,value?54:188)
 }
 // Keep the mission card, map, action prompt and world pointer on one objective.
+const clues=[0,4,1,6].map(i=>[records[i].x,records[i].z])
+function needed(){
+ const id=[0,4,1,6][stage]
+ return vesper&&id!==undefined&&!found.has(id)?id:-1
+}
 function objective(){
  if(stage>=5||finale)return
+ if(needed()>=0)return clues[stage]
  return track<0?stations[stage]:caches[track]
 }
 let bestDistance=Infinity, wandering=0, hint=0
@@ -132,11 +139,11 @@ function destination(goal?:number[]){
 }
 function updateMap(){
  resetHint()
- const order=stage===0?[0,1]:stage===2?[2]:stage===3?[0,1,2]:[]
+ const order=vesper?[]:stage===0?[0,1]:stage===2?[2]:stage===3?[0,1,2]:[]
  track=order.find(i=>!parts.has(i))??-1
  const goal=objective()
  const room=track>=0?names[15+track]:names[stage===4?18:Math.min(3,stage)]
- const title=finale?(armed?copy.kill:copy.build):track>=0?copy.part+' '+(parts.size+1)+'/3':labels[stage]
+ const title=stage===5?copy.log:needed()>=0?(needed()<4?copy.read:copy.inspect)+' · '+records[needed()].title.split(' · ')[needed()<4?1:0]:finale?(armed?copy.kill:copy.build):track>=0?copy.part+' '+(parts.size+1)+'/3':labels[stage]
  const header=stage===5?copy.idle:copy.mission+' 0'+(stage+1)+' / 05 · '+room
  el('task').innerHTML='<small>'+header+'</small>'+title+'<span>'+stations.map((_,i)=>'<i style="background:'+(i<stage?'#65ffda':i===stage?'#ffc365':'#334359')+'"></i>').join('')+'</span>'
  drawPlan()
@@ -177,7 +184,7 @@ const found=new Set<number>()
 let note=-1,timer=0
 function message(text?:string){
  if(stage>=5){el('radio').hidden=true;return}
- el('radio').textContent=text??(stage===4?copy.tasks[4]:dead?copy.dead:signals[stage])
+ el('radio').textContent=text??(vesper?signals[stage]:stage===4?copy.tasks[4]:dead?copy.dead:signals[stage])
  el('radio').hidden=false
  clearTimeout(timer)
  timer=window.setTimeout(()=>el('radio').hidden=true,6200)
@@ -231,7 +238,7 @@ function refresh(){
 }
 function show(title:string,body:string,action:string,extra=false){
  release()
- panel.innerHTML='<small>BRISA / '+copy.title.toUpperCase()+'</small><h1>'+title+'</h1>'+body+'<button id="resume">'+action+'</button>'+(extra?'<button id="restart">'+copy.restart+'</button>':'')
+ panel.innerHTML='<small>'+(vesper?'VESPER':'BRISA')+' / '+copy.title.toUpperCase()+'</small><h1>'+title+'</h1>'+body+'<button id="resume">'+action+'</button>'+(extra?'<button id="restart">'+copy.restart+'</button>':'')
  el('resume').onclick=()=>panel.close()
  if(extra)el('restart').onclick=()=>{
   show(copy.again,'<p>'+copy.warning+'</p>',copy.cancel)
@@ -250,20 +257,29 @@ function tally(){
 }
 function log(){
  const map=el('map').innerHTML.replace(/id="[^"]+"/g,'')
- const ending=found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
- const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,4)+'/4</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
- const intro=stage===5?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>NOVA · '+parts.size+'/3 — '+copy.helpKit
- show(stage===5?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · ','A · '][i])+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
- if(stage===5){
-  const replay=document.createElement('button')
+ const ending=vesper?story.ending[port]:found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
+ const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,signals.length)+'/'+signals.length+'</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
+ const intro=stage===5?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>'+(vesper?'':'NOVA · '+parts.size+'/3 — ')+copy.helpKit
+ show(stage===5?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':(vesper?'0'+(i+1)+' · ':['C · ','B · ','A · ','A · ','A · '][i]))+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
+ if(vesper||stage===5)chapterButton()
+ if(stage===5&&!vesper){
+  const replay=document.createElement('button');replay.id='replay'
   replay.textContent=copy.againFilm;replay.onclick=startFlight
   panel.insertBefore(replay,el('resume'))
  }
 }
+function switchShip(){
+ save();transfer()
+}
+function chapterButton(){
+ const b=document.createElement('button')
+ b.id='transfer';b.textContent=vesper?story.returnShip:story.board;b.onclick=switchShip
+ panel.insertBefore(b,el('resume'))
+}
 function startFlight(){
  panel.close();release()
  el('hud').hidden=true
- el('continue').textContent=copy.final
+ el('continue').textContent=story.board
  interrupted=false;flight=jump(scene,camera,pos,port)
  el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN · '+copy.ports[port]
 }
@@ -273,10 +289,13 @@ function endFlight(){
  flight.dispose();flight=undefined
  el('outro').hidden=true;el('hud').hidden=false;log()
 }
-el('continue').onclick=endFlight
+el('continue').onclick=switchShip
+const archive=document.createElement('button')
+archive.textContent=copy.log;archive.id='archive';archive.onclick=endFlight
+el('outro').prepend(archive)
 function mapView(){
  const area=el('map').querySelector('svg')!.cloneNode(true) as SVGSVGElement
- area.setAttribute('viewBox','-19 -54 36 94')
+ area.setAttribute('viewBox',vesper?'-17 -17 34 34':'-19 -54 36 94')
  area.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'))
  const title=el('task').childNodes[1].textContent
  const summary=el('task').querySelector('small')!.textContent
@@ -302,6 +321,7 @@ function pause(){
  help.textContent=copy.manual
  help.onclick=()=>{panel.close();manual(true)}
  panel.insertBefore(help,el('restart'))
+ if(vesper||stage===5)chapterButton()
 }
 el('pause').onclick=()=>{if(!launch&&!novaRig.firing)pause()}
 let lines:string[]=[]
@@ -310,17 +330,19 @@ const reflect=dialogue(()=>{
  release();busy=false
  if(flight){el('outro').hidden=false;return}
  el('hud').hidden=false
+ if(closing){closing=false;log()}
 })
 function say(text:string){
- busy=true;release();el('hud').hidden=true
+ busy=true;release();el('radio').hidden=true;el('hud').hidden=true
  lines=text.split('\n')
  reflect(lines.shift()!)
 }
 function readRecord(i:number){
+ if(found.has(i))return
  ping(i>=4?119:690,.4,.06,i>=4?47:230)
  show(records[i].title,recordPage(i),copy.save)
  el('resume').onclick=()=>{
-  found.add(i);drawPlan();save()
+  found.add(i);note=-1;updateMap();save()
   panel.close();say(records[i].thought)
  }
 }
@@ -351,6 +373,14 @@ function selectPort(){
   done.add(4);refresh();save();startFlight()
  }
 }
+function finalReport(){
+ show(story.report,'<p>'+signals[4]+'</p><p>'+records[6].text+'</p>'+story.ending.map((_,i)=>`<button data-decision="${i}">${i?story.send:story.seal}</button>`).join(''),copy.back)
+ panel.querySelectorAll<HTMLButtonElement>('[data-decision]').forEach((b,i)=>b.onclick=()=>{
+  panel.close();port=i;done.add(4);refresh();save();closing=true
+  ping(i?340:133,1,.08,i?1100:35)
+  say(story.ending[i])
+ })
+}
 function interact(){
  if(novaRig.firing||launch||fright.active||busy||panel.open||flight)return
  if(hidden){cover(false);save();return}
@@ -361,15 +391,16 @@ function interact(){
   readRecord(note);return
  }
  if(!near||stage>=5)return
- if(stage===4){selectPort();return}
+ if(stage===4){if(vesper)finalReport();else selectPort();return}
  busy=true;release();tone(330);el('hud').hidden=true
  function close(){busy=false;el('hud').hidden=false}
  puzzle(stage,()=>{
   close()
-  if(stage===3&&!dead){
+  if(!vesper&&stage===3&&!dead){
    finale=true;refresh();save();message(armed?copy.armed:copy.build)
   }else{
-   done.add(stage);refresh();save();message()
+   done.add(stage);refresh();save()
+   if(vesper)say(signals[stage]);else message()
   }
   ;[392,494,587,784].forEach((n,i)=>setTimeout(()=>tone(n,.45),120*i))
 
@@ -378,7 +409,7 @@ function interact(){
 el('act').onclick=el('focus').onclick=interact
 addEventListener('keydown',e=>{
  if(panel.open&&el('journal')&&e.code==='KeyM'&&!e.repeat){panel.close();return}
- if(flight&&!e.repeat&&['Enter','KeyE','Space'].includes(e.code)){e.preventDefault();endFlight();return}
+ if(flight&&!e.repeat&&['Enter','KeyE','Space'].includes(e.code)){e.preventDefault();if(!el('outro').hidden)switchShip();return}
  if(novaRig.firing||launch||flight||busy||panel.open||e.repeat||fright.active)return
  keys.add(e.code)
  if(e.code==='KeyF')kit()
@@ -388,7 +419,7 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>keys.delete(e.code))
 let previousCell:ReturnType<typeof cell>,previousStage=-1
-const slot='brisa-pulse-v2'
+const slot=vesper?'vesper-watch-v1':'brisa-pulse-v2'
 function save(){try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>floor.indexOf(c)),port]))}catch{}}
 try{
  const [n,x,z,notes,items,built,killed,,inside,pending,seen,landing]=JSON.parse(localStorage.getItem(slot)??'[]')
@@ -404,7 +435,9 @@ try{
  }
 }catch{}
 approach(1,[pos],done.size>=4);refresh();message(finale?(armed?copy.armed:copy.build):undefined);if(hidden)cover(true)
-if(!restored)manual()
+if(!restored){
+ if(!vesper)manual()
+}else if(stage===5)log()
 addEventListener('pagehide',save)
 document.addEventListener('visibilitychange',()=>{release();save()})
 const held=(a:string,b:string)=>Number(keys.has(a)||keys.has(b))
@@ -415,7 +448,7 @@ let last=performance.now(),time=0
 const bearing=guidance(el('guide'),camera)
 function checkpoint(){
  resetHint()
- const [cx,cz]=finale?[0,-38]:[[0,10],[4,30],[-10,-2],[6,-12]][stage]
+ const [cx,cz]=vesper?[[0,10],[0,12],[12,0],[0,-12],[-12,0]][stage]:finale?[0,-38]:[[0,10],[4,30],[-10,-2],[6,-12]][stage]
  pos.set(cx,height(cx,cz),cz)
  hunter.reset(stage,pos,dead,finale);save();near=false;note=-1
  ping(187,.81,.12,28)
@@ -477,8 +510,8 @@ function frame(now:number){
    if(!fright.begin(now,true))checkpoint()
    return
  }
- const dip=Math.max(fright.corridor(time,pos,stage),atmosphere(time,stage,hidden))
- if(fright.ambush(now,stage,pos))return
+ const dip=Math.max(vesper?0:fright.corridor(time,pos,stage),atmosphere(time,stage,hidden))
+ if(!vesper&&fright.ambush(now,stage,pos))return
  evidence?.(time,found)
  const equipped=armed&&finale&&!hidden
  novaRig.update(dt,equipped,hunter.target?hunter.root.position:undefined)
@@ -501,33 +534,36 @@ function frame(now:number){
   discover()
   if(!objective())previousCell=c
  }
- const name=hidden?copy.inside:(isStair(c.id)?'':c.y>0?'A / ':c.y<0?'C / ':'B / ')+names[c.id]
+ const name=hidden?copy.inside:vesper?names[c.id]:(isStair(c.id)?'':c.y>0?'A / ':c.y<0?'C / ':'B / ')+names[c.id]
  if(el('room').textContent!==name)el('room').textContent=name
  el('me').setAttribute('cx',String(x));el('me').setAttribute('cy',String(z))
  near=false
  note=-1
- let closest=2.7
+ let closest=2.7,filed=-1
  records.forEach((r,i)=>{
   const d=Math.hypot(r.x-x,r.z-z)
-  if(d<closest&&Math.abs(height(r.x,r.z)-pos.y)<.6){note=i;closest=d}
+  if(d>=2.7||Math.abs(height(r.x,r.z)-pos.y)>=.6)return
+  if(found.has(i)){filed=i;return}
+  if(i===needed()||(d<closest&&(note<0||note!==needed()))){note=i;closest=d}
  })
  const range=(pair:number[])=>Math.hypot(pair[0]-x,pair[1]-z)
  const reachable=(pair:number[])=>range(pair)<2.45&&Math.abs(cell(pair[0],pair[1])!.y-pos.y)<.2&&cell(x+(pair[0]-x)/2,z+(pair[1]-z)/2)
  locker=lockers.findIndex(pair=>reachable(pair))
  cache=track>=0&&reachable(caches[track])?track:-1
+ if(note>=0&&note===needed())locker=-1
  if(note>=0&&locker>=0&&Math.hypot(x-records[note].x,z-records[note].z)<range(lockers[locker]))locker=-1
  const goal=objective()
  const arrow=el('guide')
  let guiding=false
  if(goal){
-  near=track<0&&range(goal)<3.05
+  near=needed()<0&&track<0&&range(goal)<3.05
   if(c!==previousCell||previousStage!==stage){
    previousCell=c;previousStage=stage
    // Keep the remaining line stable while traversing a straight run.
    path=path[1]===c&&path.at(-1)===cell(goal[0],goal[1])?path.slice(1):directionsTo(c,goal)
    el('route').setAttribute('points',path.map(n=>n.x+','+n.z).join(' '))
   }
-  if(near||cache>=0)resetHint()
+  if(near||cache>=0||note>=0&&note===needed())resetHint()
   else if(!hidden&&path.length>1&&!document.hidden){
    const distance=(path.length-2)*2+Math.hypot(path[1].x-x,path[1].z-z)
    if(distance<bestDistance-.7){bestDistance=distance;wandering=0}
@@ -557,7 +593,7 @@ function frame(now:number){
   const h=near?1.34:locker>=0||cache>=0?1.04:.75
   const tablet=!near&&cache<0&&locker<0
   const body=tablet&&note>=4
-  const offset=tablet&&!body?.55:0
+  const offset=tablet&&!body?(vesper?-.39*Math.sign(u):.55):0
   const top=body?.4:tablet?(v===20?2.45:v===0?1.24:1.62):h
   target.set(u+offset,height(u,v)+top,v).project(camera)
   anchor.set(u+offset+1,height(u,v)+top,v).project(camera)
@@ -567,16 +603,23 @@ function frame(now:number){
   focus.style.left=(target.x+1)*innerWidth/2+'px'
   focus.style.top=(1-target.y)*innerHeight/2+'px'
  }
+ const badge=el('filed')
+ badge.hidden=hidden||filed<0||note>=0
+ if(!badge.hidden){
+  const label='✓ '+(filed<4?story.saved:story.bodySaved)
+  if(badge.textContent!==label)badge.textContent=label
+ }
  const state=stage===5?'':finale?(armed?(hunter.target?copy.fire:copy.wait):copy.build):'◇ NOVA  '+parts.size+'/3'
  if(el('kit').textContent!==state)el('kit').textContent=state
  el('kit').classList.toggle('ready',finale&&(!armed||hunter.target))
- el('kit').hidden=hidden||stage>=4
+ el('kit').hidden=vesper||hidden||stage>=4
  el('kit').classList.toggle('combat',finale&&armed)
  el('act').hidden=finale&&!armed||!hidden&&!near&&note<0&&locker<0&&cache<0
- const action=hidden?copy.leave:near?copy.interact:cache>=0?copy.get:locker>=0?copy.hide:note>=4?copy.inspect:found.has(note)?copy.reread:copy.read
+ const action=hidden?copy.leave:near?copy.interact:cache>=0?copy.get:locker>=0?copy.hide:note>=4?copy.inspect:copy.read
  if(el('act').textContent!==action)el('act').textContent=action
  el('keys').style.visibility=!el('act').hidden?'hidden':''
  if(hidden)renderer.render(scene,camera)
  else renderNight(time,hunter.root.visible?1-T.MathUtils.smoothstep(hunter.root.position.distanceTo(pos),1,5):0,dip)
 }
 requestAnimationFrame(frame)
+if(vesper&&!restored)requestAnimationFrame(()=>say(signals[0]))

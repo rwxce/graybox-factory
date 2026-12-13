@@ -1,3 +1,5 @@
+import {vesper} from './chapter'
+import chapters from './vesper.json'
 import strings from './strings.json'
 
 type Language = keyof typeof strings
@@ -11,10 +13,21 @@ function language():Language {
   return 'en'
 }
 const selected = language()
-export const copy = strings[selected]
+export const story=chapters[selected]
+export const copy = {...strings[selected]}
+if(vesper){
+ copy.rooms=[...copy.rooms]
+ story.rooms.forEach((name,i)=>copy.rooms[i===4?18:i]=name)
+ Object.assign(copy,{title:story.title,notes:story.notes,thoughts:story.thoughts,tasks:story.tasks,signals:story.signals,helpKit:story.guide,solved:story.tasks.map(()=> '✓')})
+}
 
 export function setupHUD(){
   document.documentElement.lang = selected
+  if(vesper){
+    document.body.classList.add('vesper')
+    document.querySelector('#brand')!.textContent='VESPER'
+    document.querySelector('#map svg')!.setAttribute('viewBox','-17 -17 34 34')
+  }
   document.title = 'BRISA · ' + copy.title
   const get = (id:string) => document.getElementById(id)!
   get('pause').setAttribute('aria-label',copy.pause)

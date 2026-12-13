@@ -1,0 +1,215 @@
+{
+  "ca": {
+    "board": "Aborda la Vèspera",
+    "returnShip": "Torna a BRISA",
+    "title": "II · La guàrdia muda",
+    "saved": "Nota recollida",
+    "bodySaved": "Cos inspeccionat",
+    "guide": "Segueix les pistes de la guàrdia. Les proves desades es poden consultar al diari.",
+    "search": "Busca la prova",
+    "seal": "Aïlla l’anell",
+    "send": "Envia l’informe a Lumen",
+    "report": "Última transmissió",
+    "rooms": [
+      "Resclosa",
+      "Infermeria",
+      "Antena",
+      "Arxiu",
+      "Nucli"
+    ],
+    "tasks": [
+      "Dona corrent a l’anell",
+      "Reconstrueix la guàrdia",
+      "Sintonitza la balisa",
+      "Obre la caixa negra",
+      "Decideix què arriba a Lumen"
+    ],
+    "signals": [
+      "He passat a la Vèspera. La resclosa s’ha tancat tota sola. Algú ha deixat un quadern al costat de la porta.",
+      "L’última guàrdia va acabar a infermeria. Alguna cosa s’arrossega per l’anell.",
+      "Vint-i-tres morts. La balisa emet cada onze segons des de l’antena.",
+      "La veu de l’Ona està muntada amb fragments. Qui els ha guardat?",
+      "L’arxiu s’ha copiat al nucli. Lumen demana les gravacions."
+    ],
+    "notes": [
+      "Guàrdia 01 · Mae",
+      "Hem trobat una boia de Nacre. A dins, una gravació de nens jugant al moll. En Roig l’ha connectada a l’intercomunicador perquè tots la sentíssim.",
+      "Antena · Roig",
+      "La boia talla les veus a trossos. Ha necessitat tres trucades per aprendre a dir «soc jo». Avui ha dit el meu nom amb la veu de la meva filla.",
+      "Llit 12 · Iris",
+      "Hem apagat la ràdio. La cosa que ha sortit de la boia continua cantant pels tubs. Els sedants s’han acabat. Ningú vol dormir.",
+      "Carta sense enviar · Mae",
+      "Fill meu, si arribo tard, fes el pastís igualment. He deixat les espelmes a la capsa del te. No deixis que l’avi se les mengi.",
+      "Iris · Metgessa",
+      "La metgessa té una cinta al canell. 02.10, recepció de la boia. 02.14, obertura dels llits. 02.19, alarma de buit. Els noms dels morts continuen pujant per la pantalla.",
+      "Roig · Operador",
+      "Mans damunt dels auriculars. Ha tret el cable. Sota la llengüeta del connector hi ha un paper doblegat. «Ella encara no havia après a parlar.»",
+      "Mae · Cap de guàrdia",
+      "L’última a morir. La seva mà tapa el comandament d’enviament. Al vidre, una ordre. «La cosa va anar obrint les portes amb la meva veu. No envieu mai l’àudio.»"
+    ],
+    "thoughts": [
+      "Jo també corria per aquell moll amb l’Ona.\nPerò aquesta boia es va perdre abans que nasquéssim.",
+      "Tres trucades. Quants cops he dit el seu nom des que he pujat aquí?\nOna, perdona’m. Durant un moment m’he alegrat de sentir-te.",
+      "L’Iris ha preparat vint-i-tres gots d’aigua. Només n’ha tocat un.",
+      "Em sé de memòria les últimes paraules de la meva germana. Ja no recordo quines eren les seves postres preferides.",
+      "Tenia dinou minuts per salvar-los. I encara va trobar temps per apuntar-ho tot.\nJo hauria corregut.",
+      "No era un record. Li va fer sentir una cosa que mai havia passat.",
+      "La Mae no estava intentant demanar ajuda. Intentava impedir que contestéssim.\nMentre jo sentia la veu de l’Ona, què sentia ella?"
+    ],
+    "chronology": "Guàrdia 03",
+    "order": "Ordena els fets de més antic a més recent.",
+    "events": [
+      "Recepció de la boia",
+      "Obertura dels llits",
+      "Alarma de buit"
+    ],
+    "match": "Veus prestades",
+    "pairs": "Uneix cada veu amb la seva còpia exacta.",
+    "ending": [
+      "He tallat l’enllaç. A Lumen mai sabran què va fer la Mae.\nEl comptador s’ha aturat a vint-i-tres. Per primera vegada, la meva respiració va tota sola.",
+      "He enviat els noms i la cinta. Les famílies mereixien una resposta.\nOnze segons després, totes les balises de Lumen han contestat amb la meva veu."
+    ]
+  },
+  "es": {
+    "board": "Aborda la Véspera",
+    "returnShip": "Vuelve a BRISA",
+    "title": "II · La guardia muda",
+    "saved": "Nota recogida",
+    "bodySaved": "Cuerpo inspeccionado",
+    "guide": "Sigue las pistas de la guardia. Consulta las pruebas guardadas en el diario.",
+    "search": "Busca la prueba",
+    "seal": "Aísla el anillo",
+    "send": "Envía el informe a Lumen",
+    "report": "Última transmisión",
+    "rooms": [
+      "Esclusa",
+      "Enfermería",
+      "Antena",
+      "Archivo",
+      "Núcleo"
+    ],
+    "tasks": [
+      "Alimenta el anillo",
+      "Reconstruye la guardia",
+      "Sintoniza la baliza",
+      "Abre la caja negra",
+      "Decide qué llega a Lumen"
+    ],
+    "signals": [
+      "Estoy en la Véspera. La esclusa se ha cerrado sola. Hay un cuaderno al lado de la puerta.",
+      "La última guardia acabó en enfermería. Algo se arrastra por el anillo.",
+      "Veintitrés muertos. La baliza emite cada once segundos desde la antena.",
+      "La voz de Ona está hecha de fragmentos. ¿Quién los guardó?",
+      "El archivo se ha copiado al núcleo. Lumen solicita las grabaciones."
+    ],
+    "notes": [
+      "Guardia 01 · Mae",
+      "Encontramos una boya de Nácar. Dentro, una grabación de niños jugando en el muelle. Roig la conectó al intercomunicador para que la oyéramos todos.",
+      "Antena · Roig",
+      "La boya corta las voces en pedazos. Necesitó tres llamadas para aprender a decir «soy yo». Hoy ha dicho mi nombre con la voz de mi hija.",
+      "Cama 12 · Iris",
+      "Apagamos la radio. La cosa que salió de la boya sigue cantando por las tuberías. Se acabaron los sedantes. Nadie quiere dormir.",
+      "Carta sin enviar · Mae",
+      "Hijo, si llego tarde, haz el pastel igualmente. Dejé las velas en la caja del té. No dejes que el abuelo se las coma.",
+      "Iris · Médica",
+      "Tiene una cinta en la muñeca. 02.10, recepción de la boya. 02.14, apertura de las camas. 02.19, alarma de vacío. Los nombres de los muertos siguen subiendo por la pantalla.",
+      "Roig · Operador",
+      "Manos sobre los auriculares. Ha sacado el cable. Bajo el conector hay un papel doblado. «Ella aún no había aprendido a hablar.»",
+      "Mae · Jefa de guardia",
+      "La última en morir. Su mano cubre el botón de envío. En el cristal, una orden. «La cosa fue abriendo puertas con mi voz. Nunca enviéis el audio.»"
+    ],
+    "thoughts": [
+      "Yo también corría por aquel muelle con Ona.\nPero esta boya se perdió antes de que naciéramos.",
+      "Tres llamadas. ¿Cuántas veces he dicho su nombre desde que llegué?\nPerdóname, Ona. Por un momento me he alegrado de oírte.",
+      "Iris preparó veintitrés vasos de agua. Solo tocó uno.",
+      "Me sé de memoria las últimas palabras de mi hermana. Ya no recuerdo su postre favorito.",
+      "Tuvo diecinueve minutos para salvarlos. Y aun así lo apuntó todo.\nYo habría corrido.",
+      "No era un recuerdo. Le hizo oír algo que nunca había pasado.",
+      "Mae no pedía ayuda. Intentaba impedir que contestáramos.\nMientras yo escuchaba a Ona, ¿qué oía ella?"
+    ],
+    "chronology": "Guardia 03",
+    "order": "Ordena los hechos del más antiguo al más reciente.",
+    "events": [
+      "Recepción de la boya",
+      "Apertura de las camas",
+      "Alarma de vacío"
+    ],
+    "match": "Voces prestadas",
+    "pairs": "Une cada voz con su copia exacta.",
+    "ending": [
+      "He cortado el enlace. En Lumen nunca sabrán qué hizo Mae.\nEl contador se ha parado en veintitrés. Por primera vez oigo solo mi respiración.",
+      "He enviado los nombres y la cinta. Las familias merecían una respuesta.\nOnce segundos después, todas las balizas de Lumen han contestado con mi voz."
+    ]
+  },
+  "en": {
+    "board": "Board the Vesper",
+    "returnShip": "Return to BRISA",
+    "title": "II · The Silent Watch",
+    "saved": "Note collected",
+    "bodySaved": "Body inspected",
+    "guide": "Follow the watch crew’s trail. Saved evidence is available in your journal.",
+    "search": "Find the evidence",
+    "seal": "Isolate the ring",
+    "send": "Send the report to Lumen",
+    "report": "Last transmission",
+    "rooms": [
+      "Airlock",
+      "Infirmary",
+      "Antenna",
+      "Archive",
+      "Core"
+    ],
+    "tasks": [
+      "Power the ring",
+      "Reconstruct the watch",
+      "Tune the beacon",
+      "Unlock the flight recorder",
+      "Choose what reaches Lumen"
+    ],
+    "signals": [
+      "Aboard the Vesper. The airlock sealed itself. Someone left a notebook beside the door.",
+      "The watch ended in the infirmary. Something is crawling around the ring.",
+      "Twenty-three dead. The beacon transmits every eleven seconds from the antenna.",
+      "Ona’s voice is stitched together from fragments. Who kept them?",
+      "Archive copied to the core. Lumen is requesting the recordings."
+    ],
+    "notes": [
+      "Watch 01 · Mae",
+      "We recovered a buoy from Nacre. Inside, a recording of children playing on the pier. Roig plugged it into the intercom so we could all listen.",
+      "Antenna · Roig",
+      "The buoy cuts voices into pieces. It took three calls to learn to say “it’s me”. Today it said my name in my daughter’s voice.",
+      "Bed 12 · Iris",
+      "We shut down the radio. The thing that crawled out of the buoy is still singing through the pipes. No sedatives left. Nobody wants to sleep.",
+      "Unsent letter · Mae",
+      "Sweetheart, if I’m late, bake the cake anyway. I left the candles in the tea tin. Don’t let Grandpa eat them.",
+      "Iris · Medic",
+      "A strip of tape around her wrist. 02.10, buoy recovered. 02.14, beds released. 02.19, vacuum alarm. Names of the dead still scroll up the screen.",
+      "Roig · Operator",
+      "Hands over his headphones. He pulled the cable out. A folded slip beneath the plug reads “She hadn’t learned to speak yet.”",
+      "Mae · Watch officer",
+      "Last to die. Her hand covers the transmit switch. An order on the glass. “It opened every door with my voice. Never send the audio.”"
+    ],
+    "thoughts": [
+      "Ona and I used to run down that pier.\nBut this buoy went missing before we were born.",
+      "Three calls. How often have I said her name since I boarded?\nForgive me, Ona. For a moment I was glad to hear you.",
+      "Iris set out twenty-three glasses of water. Only one was touched.",
+      "I know my sister’s last words by heart. I can’t remember her favourite dessert.",
+      "Nineteen minutes to save them. She still wrote it all down.\nI would have run.",
+      "It wasn’t a memory. It let him hear something that never happened.",
+      "Mae wasn’t asking for help. She was trying to stop us answering.\nWhile I heard Ona, who did she hear?"
+    ],
+    "chronology": "Watch 03",
+    "order": "Put the events in order, earliest first.",
+    "events": [
+      "Buoy recovered",
+      "Beds released",
+      "Vacuum alarm"
+    ],
+    "match": "Borrowed voices",
+    "pairs": "Match each voice with its exact copy.",
+    "ending": [
+      "I cut the link. Lumen will never know what Mae did.\nThe counter stopped at twenty-three. For once, the only breathing I can hear is mine.",
+      "I sent the names and the tape. Their families deserved an answer.\nEleven seconds later, every beacon on Lumen answered in my voice."
+    ]
+  }
+}

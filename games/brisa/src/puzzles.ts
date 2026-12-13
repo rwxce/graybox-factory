@@ -1,5 +1,6 @@
+import {vesper} from './chapter'
 import {ping} from './echo'
-import {copy} from './language'
+import {copy,story} from './language'
 import './puzzles.css'
 
 const missions = [
@@ -9,6 +10,13 @@ const missions = [
   [copy.bridge, copy.plot, copy.route],
   ...copy.jobs.map((name,i)=>[i===3?"NOVA":copy.rooms[15+i],name,copy.hints[i]])
 ]
+
+if(vesper){
+ missions[0][0]=story.rooms[0]
+ missions[1]=[story.rooms[1],story.chronology,story.order]
+ missions[2][0]=story.rooms[2]
+ missions[3]=[story.rooms[3],story.match,story.pairs]
+}
 
 export function puzzle(index: number, success: () => void, cancel: () => void): void {
   if (document.querySelector('.bz-console')) return
@@ -75,6 +83,47 @@ export function puzzle(index: number, success: () => void, cancel: () => void): 
   window.addEventListener('keydown', onKey, true)
   close.focus({preventScroll:true})
 
+  if(vesper&&index===1){
+    const sequence=[2,0,1]
+    work.innerHTML='<div class="chronicle">'+sequence.map(i=>'<button>'+story.events[i]+'</button>').join('')+'</div>'
+    const pads=Array.from(work.querySelectorAll('button'))
+    let count=0
+    pads.forEach((pad,i)=>pad.onclick=()=>{
+      if(sequence[i]===count){
+        pad.disabled=true;pad.textContent='0'+(++count)+'  /  '+story.events[sequence[i]]
+        ping(240+count*90)
+      }else{
+        count=0;ping(77)
+        pads.forEach((p,j)=>{p.disabled=false;p.textContent=story.events[sequence[j]]})
+      }
+      status(count+' / 3',count===3)
+    })
+    status('0 / 3',false)
+    return
+  }
+  if(vesper&&index===3){
+    const voices=[0,1,2,1,2,0]
+    work.innerHTML='<div class="voices">'+voices.map((voice,i)=>{
+      const trace=Array.from({length:26},(_,j)=>{
+        const h=2+Math.abs(Math.sin(j*.55+voice)*Math.cos(j*(voice+1)*.22))*16
+        return `<path d="M${j*4+2} ${20-h}v${2*h}"/>`
+      }).join('')
+      return `<button aria-label="${story.match} ${i+1}"><svg viewBox="0 0 106 40">${trace}</svg>0${i+1}</button>`
+    }).join('')+'</div>'
+    const pads=Array.from(work.querySelectorAll('button'))
+    let first=-1,count=0
+    pads.forEach((pad,i)=>pad.onclick=()=>{
+      const v=voices[i]
+      ping(199+110*v,.36,.046,87);ping(145+50*v,.23,.043,273,.19)
+      if(first===-1){first=i;pad.classList.add('picked');return}
+      pads[first].classList.remove('picked')
+      if(i!==first&&voices[first]===v){pads[first].disabled=pad.disabled=true;count++}
+      else ping(69)
+      first=-1;status(count+' / 3',count===3)
+    })
+    status('0 / 3',false)
+    return
+  }
   if(index>=4){
     const symbols=['◈','✚','▲','≋']
     const buttons=(labels:string[])=>labels.map((v,i)=>'<button data-slot="'+i+'">'+v+'</button>').join('')

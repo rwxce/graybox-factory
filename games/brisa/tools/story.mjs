@@ -49,7 +49,7 @@ try{
  await page.evaluate(()=>sessionStorage.test='[4,2,-48,[0,1,2,3,4,5,6],[0,1,2],true,true]')
  await page.reload()
  await sail(page)
- await page.tap('#continue')
+ await page.tap('#archive')
  assert.match(await page.innerText('#panel'),/setena veu/)
  assert.deepEqual(errors,[])
  console.log('Automatic shot, impact and complete archive ending passed')

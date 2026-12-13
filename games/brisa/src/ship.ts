@@ -1,3 +1,4 @@
+import {vesper} from './chapter'
 import {copy} from './language'
 import {isStair} from './decks'
 import {cell,cells,doors,lockers,fronts,caches,colors,directions,records,stations} from './decks'
@@ -67,6 +68,24 @@ export function buildShip(scene: T.Scene) {
     const h=new T.Sprite(new T.SpriteMaterial({map:sprite,color,blending:T.AdditiveBlending,depthWrite:false,opacity:.58}))
     h.position.set(x,y,z);h.scale.set(size,size*.7,1);scene.add(h);halos.push(h)
   }
+  if(vesper){
+    // Torn structural ribs and the unpressurised void beyond the ring.
+    for(let i=0;i<32;i++){
+      const a=i*Math.PI/16
+      pose(0,0,a,-2.8)
+      box('#392e27',0,0,12,2.4,1.1,4.6)
+      box('#80664b',0,.63,14,2.31,.2,.26)
+      if(i%4===0)box('+#ff8124',0,.81,14,1.3,.05,.18)
+      for(let j=0;j<3;j++)box(ink,0,-1.2+j*.4,16,3.8,.26,.61)
+    }
+    for(const s of signs)for(const t of signs){
+      pose(s*6,t*6)
+      disk(ink,0,-2,0,1.9,3.6)
+      for(let i=0;i<3;i++)ring(i===1?'+#bb633e':alloy,-.32+i*.15,1.7-i*.23)
+      for(let i=0;i<7;i++)box('#634b3d',0,.12,0,.24,.14,3.1,i*.45)
+    }
+    flush()
+  }else{
   // Hull plates, bow, outriggers and paired engine bells.
   for(let i=-25;i<=22;i++){
     const width=Math.min(14,1.3+(i+25)*.85,10+(22-i)*.54)
@@ -140,11 +159,17 @@ export function buildShip(scene: T.Scene) {
     }
     box('+'+cold,-.16,2.26,0,.15,.035,.87)
   }
+  }
   // A low-power reader with a scanning reflection and spill onto the berth.
   const readers=records.map(({x,z},i)=>{
+    if(vesper){
+      pose(x,z);box(ink,0,.64,0,1.55,1.28,1.32)
+      box('#7f6a52',0,1.31,0,1.63,.085,1.42)
+      for(let j=0;j<4;j++)box(alloy,-.52,.23+.24*j,.69,.36,.065,.05)
+    }
     const y=cell(x,z)!.y+(z===20?2.45:z===0?1.24:1.62)
     const group=new T.Group()
-    group.position.set(x+.55,y,z+.12);group.rotation.set(-.65,.08,-.13)
+    group.position.set(x+(vesper?-.39*Math.sign(x):.55),y,z+.12);group.rotation.set(-.65,.08,-.13)
     scene.add(group)
     const body=new T.Mesh(cube,shell.clone())
     body.material.color.set('#322819');body.scale.set(.64,.83,.09);group.add(body)
@@ -165,12 +190,19 @@ export function buildShip(scene: T.Scene) {
     glint.scale.set(1.47,.085,1);group.add(glint)
     const spill=new T.Mesh(new T.PlaneGeometry(3,2.4),new T.MeshBasicMaterial({map:sprite,color:'#ff9946',transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
     spill.rotation.x=-Math.PI/2;spill.position.set(x+.68,cell(x,z)!.y+.048,z+.65);scene.add(spill)
-    return {screen,shine,glint,spill}
+    const stamp=document.createElement('canvas');stamp.width=128;stamp.height=168
+    const saved=stamp.getContext('2d')!
+    saved.fillStyle='#13211f';saved.fillRect(0,0,128,168)
+    saved.strokeStyle='#7bad98';saved.lineWidth=12;saved.beginPath()
+    saved.moveTo(24,84);saved.lineTo(54,116);saved.lineTo(106,45);saved.stroke()
+    const checked=new T.CanvasTexture(stamp);checked.colorSpace=T.SRGBColorSpace
+    return {screen,shine,glint,spill,map,checked}
   })
   const beacon=new T.Sprite(new T.SpriteMaterial({map:sprite,color:'#fff5da',depthWrite:false,blending:T.AdditiveBlending}))
   scene.add(beacon)
   const reflection=beacon.clone();reflection.material=beacon.material.clone();scene.add(reflection)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(!vesper){
   // Damp prints lead away from the closed medical berth.
   for(let i=0;i<18;i++){
     pose(-10+.29*Math.sin(i*.65)+.16*(i%2?1:-1),10.4-i*.43,.21*Math.cos(i*.65))
@@ -188,11 +220,12 @@ export function buildShip(scene: T.Scene) {
     }
   }
   flush()
+  }
   const gateGeo=new T.BoxGeometry(1,1.95,.16)
   const doorMat=new T.MeshStandardMaterial({color:'#53606b'})
   let count=0
   for(const {x,z,y,id,blocked} of cells.values()){
-    const color=id===4?cold:isStair(id)?'#ffb251':colors[id]??red
+    const color=vesper?['#ea8039','#49bab1','#6986c9','#ad3239'][id]??'#b66739':id===4?cold:isStair(id)?'#ffb251':colors[id]??red
     pose(x,z,0,y)
     if(isStair(id)){
       for(let j=0;j<5;j++){
@@ -207,8 +240,8 @@ export function buildShip(scene: T.Scene) {
       continue
     }
     box('#101720',0,-.55,0,2,1.04,2)
-    box('#455363',0,-.04,0,1.964,.08,1.964)
-    box('#374453',0,.007,0,1.78,.015,1.78)
+    box(vesper?'#554438':'#455363',0,-.04,0,1.964,.08,1.964)
+    box(vesper?'#42332e':'#374453',0,.007,0,1.78,.015,1.78)
     for(const s of signs){
       for(const t of signs)box('#151f27',s*.81,.017,t*.81,.075,.016,.075)
       box(ink,.71*s,.018,0,.032,.012,1.28)
@@ -240,6 +273,14 @@ export function buildShip(scene: T.Scene) {
       for(let j=0;j<4;j++)box(j===0?'+#ffb156':rim,j*.25-.38,1.04,.35,.19,.076,.19)
       box('+#ffc762',0,.66,.63,1.17,.048,.045)
       halo(x,y+1.4,z,'#ffb94e',1.8)
+    }else if(vesper){
+      if(id===14||id===8){
+       for(const s of signs)for(let k=0;k<4;k++)box('#967141',s*.81,.025,k*.47-.71,.13,.025,.23,.49)
+      }
+      if(id===1&&x===14&&z!==0&&z!==-4){
+       box(ink,.7,1,0,.36,2,1.7)
+       for(let j=0;j<3;j++)box('#748677',.48,.5+j*.55,0,.18,.4,1.55)
+      }
     }else if(id===12&&blocked){
       disk(ink,0,.62,0,.92,1.24)
       disk(alloy,0,1.27,0,.88,.12)
@@ -308,6 +349,15 @@ export function buildShip(scene: T.Scene) {
     if(++count%20===0)flush()
   }
   flush()
+  if(vesper){
+    for(const [x,z,id] of [[0,10,0],[10,0,1],[0,-10,2],[-10,0,3],[0,2,4]]){
+     mark(['V / 23','02','03','04','V / 00'][id],x,.052,z,2.2,'#ead2a0')
+    }
+    for(let i=0;i<22;i++){
+     pose(-8+i*.49,.3*Math.sin(i*1.52))
+     box('#391818',0,.05,0,.23,.01,.4,.32*i)
+    }
+  }else{
   // The pilot's station is flanked by wraparound flight displays.
   for(const side of signs){
     pose(2+side*2,-50,-side*.28,3)
@@ -322,6 +372,7 @@ export function buildShip(scene: T.Scene) {
   }
   mark('LUMEN',2,3.045,-46,3.1,'#a9ffda')
   flush()
+  }
   for(const gate of doors){
     const {x,z,rot}=gate
     const y=cell(x,z)!.y
@@ -346,7 +397,7 @@ export function buildShip(scene: T.Scene) {
     }
   }
   flush()
-  for(const [i,[x,z]] of [[0,12],[6,4],[-8,10],[2,0],[-8,-6],[0,-36],[6,16],[4,30],[0,-20]].entries()){
+  if(!vesper)for(const [i,[x,z]] of [[0,12],[6,4],[-8,10],[2,0],[-8,-6],[0,-36],[6,16],[4,30],[0,-20]].entries()){
     mark(copy.signs[i],x,cell(x,z)!.y+.044,z,3.3,'#c8d1c9')
   }
 
@@ -454,7 +505,7 @@ export function buildShip(scene: T.Scene) {
       const orbit=new T.Mesh(hoop,emitter)
       orbit.rotation.z=.51
       mover.add(orbit)
-      if(i===3){
+      if(!vesper&&i===3){
         box(ink,-3,.64,-2.36,2.65,1.22,.84)
         box(rim,-3,1.21,-2.36,2.76,.14,.94)
         box(glass,-3,1.6,-2.69,2.27,.85,.09,0,-.25)
@@ -465,16 +516,17 @@ export function buildShip(scene: T.Scene) {
   })
   return (t:number,done:Set<number>,found:Set<number>,goal?:number[],hiding=false)=>{
     const phase=reduced?.42:(t*.38)%1
-    readers.forEach(({screen,shine,glint,spill},i)=>{
+    readers.forEach(({screen,shine,glint,spill,map,checked},i)=>{
       const read=found.has(i)
       const glow=read?.09:.52+.21*Math.sin(phase*Math.PI*2+i)
-      screen.material.color.setScalar(read?.29:1)
+      screen.material.map=read?checked:map
+      shine.visible=spill.visible=glint.visible=!read
       shine.material.opacity=glow*.62;spill.material.opacity=glow*.62
       glint.material.opacity=read?0:Math.pow(Math.sin(phase*Math.PI),6)
       glint.position.set(.13,.41-phase*.76,.095)
     })
-    beacon.visible=reflection.visible=!!goal&&!hiding
-    if(goal){
+    beacon.visible=reflection.visible=!!goal&&!hiding&&(stations.includes(goal)||caches.includes(goal))
+    if(goal&&beacon.visible){
       const [x,z]=goal
       const part=caches.includes(goal)
       const level=part?1.4:[2.5,2.23,2.4,2.3,2.3][stations.indexOf(goal)]

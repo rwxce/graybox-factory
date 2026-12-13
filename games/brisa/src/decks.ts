@@ -1,11 +1,12 @@
+import {vesper} from './chapter.ts'
 export const isStair=(id:number)=>id===9||id===10||id===11
-export const stations=[[4,32],[-10,-4],[8,-12],[0,-40],[2,-50]]
-export const lockers=[[10,-6],[-2,24],[-4,-14],[10,18],[-12,18],[-2,-20],[-6,-6],[8,36],[-4,-38]]
+export const stations=vesper?[[0,14],[14,0],[0,-14],[-14,0],[0,-2]]:[[4,32],[-10,-4],[8,-12],[0,-40],[2,-50]]
+export const lockers=vesper?[[-4,14],[14,4],[4,-14],[-14,-4],[-4,2]]:[[10,-6],[-2,24],[-4,-14],[10,18],[-12,18],[-2,-20],[-6,-6],[8,36],[-4,-38]]
 // The door normal is shared by the model, eye position and search path.
-export const fronts=[[-1,0],[1,0],[0,1],[-1,0],[1,0],[0,1],[0,1],[0,-1],[1,0]]
-export const caches=[[6,-6],[-2,26],[-8,-14]]
+export const fronts=vesper?[[1,0],[0,-1],[-1,0],[0,1],[1,0]]:[[-1,0],[1,0],[0,1],[-1,0],[1,0],[0,1],[0,1],[0,-1],[1,0]]
+export const caches=vesper?[]:[[6,-6],[-2,26],[-8,-14]]
 export const colors=['#ff944e','#78e0ad','#ef8291','#93e5ff','#74ffcb']
-export const records=[
+export const records=vesper?[{x:4,z:14},{x:-4,z:-14},{x:14,z:-4},{x:-14,z:4}]:[
  {x:-4,z:10},
  {x:-12,z:20},
  {x:-12,z:8},
@@ -18,12 +19,27 @@ export const cell=(x:number,z:number)=>cells.get(key(x,z))
 function room(id:number,l:number,r:number,a:number,b:number,y=0){
  for(let x=l;x<=r;x+=2)for(let z=a;z<=b;z+=2){
   const blocked=[...stations,...lockers,...caches].some(([u,v])=>x===u&&z===v)||records.some(p=>p.x===x&&p.z===z)
-    ||(id===12&&x===4&&(z===16||z===22))||(id===13&&x===0&&z===-22)
+    ||(!vesper&&((id===12&&x===4&&(z===16||z===22))||(id===13&&x===0&&z===-22)
     ||(id===4&&x===-4)||(id===7&&x===-6&&z===18)||(id===3&&z===-42&&x!==2)
-    ||(id===6&&x===-12)||(id===5&&x===4&&z===2)||(id===1&&x===-12&&z<0)
+    ||(id===6&&x===-12)||(id===5&&x===4&&z===2)||(id===1&&x===-12&&z<0)))
   cells.set(key(x,z),{x,z,id,y,blocked})
  }
 }
+if(vesper){
+ // Four pressure modules around a breached ring, with radial service tunnels.
+ room(0,-4,4,10,14)
+ room(1,10,14,-4,4)
+ room(2,-4,4,-14,-10)
+ room(3,-14,-10,-4,4)
+ room(18,-4,4,-2,2)
+ for(const s of [-1,1]){
+  for(let i=4;i<=8;i+=2)room(8,0,0,i*s,i*s)
+  for(let i=6;i<=8;i+=2)room(8,i*s,i*s,0,0)
+  for(const t of [-1,1]){
+   for(const [a,b] of [[6,12],[8,12],[8,10],[10,10],[10,8],[12,8],[12,6]])room(14,s*a,s*a,t*b,t*b)
+  }
+ }
+}else{
 // Crew quarters, maintenance and the survey lab.
 room(15,6,10,-6,-4)
 room(8,8,8,-2,-2)
@@ -62,15 +78,16 @@ for(const [id,x,z,h] of [[9,8,10,0],[10,-10,12,0],[11,2,-6,3]]){
 }
 room(8,2,2,-44,-44,3)
 room(18,0,4,-50,-46,3)
+}
 export function height(x:number,z:number){
  const c=cell(x,z)!
  return isStair(c.id)?c.y+(c.z-z)*.5:c.y
 }
-export const doors=[
+export const doors=(vesper?[[0,9,0],[0,-9,0],[9,0,1],[-9,0,1],[12,5,0],[-12,5,0],[12,-5,0],[-12,-5,0]]:[
  [8,-3,0],[2,23,0],[-3,-12,1],
  [0,7,0],[8,5,0],[-10,5,0],[-10,1,0],[1,20,1],[-5,20,1],[-5,0,1],
  [2,-17,0],[5,-12,1],[8,29,0],[-1,30,1],[2,-35,0],[-4,-35,0],[2,-43,0]
-].map(([x,z,rot])=>({x,z,rot,open:0}))
+]).map(([x,z,rot])=>({x,z,rot,open:0}))
 export function approach(dt:number,actors:{x:number,z:number}[],cockpit=true){
  for(const gate of doors){
   const wanted=(gate.z!==-43||cockpit)&&actors.some(p=>{

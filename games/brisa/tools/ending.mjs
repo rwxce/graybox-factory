@@ -16,11 +16,11 @@ try{
   await page.waitForTimeout(600)
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/final-'+width+'.jpg',quality:90})
  }
- await page.tap('#continue')
+ await page.tap('#archive')
  await page.waitForSelector('#panel[open]')
- await page.click('#panel button:first-of-type')
+ await page.click('#replay')
  await encounter(page)
- await page.keyboard.press('Enter')
+ await page.tap('#archive')
  await page.waitForSelector('#panel[open]')
  console.log('Exterior reveal, replay and return passed')
 }finally{await browser.close()}

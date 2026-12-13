@@ -1,3 +1,4 @@
+import {vesper} from './chapter'
 import {copy} from './language'
 import * as T from 'three'
 import {cell,route,valid,height,fitsDoors,cells,isStair} from './decks'
@@ -138,10 +139,10 @@ export function createHunter(scene:T.Scene){
  }
  let alarmReady=true,showdown=false
  let searchTime=0,patrolIndex=0
- const patrols=[[[8,4],[8,20],[0,4]],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
+ const patrols=vesper?[[],[[12,2],[0,12],[-12,0]],[[0,-12],[12,0],[0,0]],[[-12,0],[0,-12],[0,0]]]:[[[8,4],[8,20],[0,4]],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
  let current=-1,tracking=0,grace=0,beat=0
  const last=new T.Vector3()
- const starts=[[0,10],[8,30],[-10,10],[-4,-24]]
+ const starts=vesper?[[0,10],[-12,0],[0,12],[12,0]]:[[0,10],[8,30],[-10,10],[-4,-24]]
  const previous=new T.Vector3()
  let quiet=0,noise=0,cooldown=0
  const exits=[...cells.values()].filter(c=>!c.blocked&&!isStair(c.id)&&c.id!==8&&c.id!==14&&c.id!==18)

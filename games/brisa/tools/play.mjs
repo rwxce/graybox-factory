@@ -97,6 +97,6 @@ try {
  await move(2,-38)
  await move(2,-48)
  await sail(p)
- await p.click('#continue')
+ await p.click('#archive')
  await p.waitForSelector('#panel[open]')
 } finally {await b.close()}
