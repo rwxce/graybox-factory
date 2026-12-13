@@ -52,7 +52,7 @@ export function echo(scene:T.Scene,pilot:T.Group){
   const c=cell(x,z)!
   const dist=last.distanceTo(pilot.position)
   step+=dist>.45?0:dist;last.copy(pilot.position)
-  if(t>nextNoise&&audio){
+  if(!hidden&&t>nextNoise&&audio){
    nextNoise=t+6+Math.random()*9
    scrape(1.6+Math.random()*2,Math.random()>.5?.77:-.77,270+Math.random()*350,1530,.08)
    ping(182,1.9,.023,61,.19)
@@ -115,18 +115,20 @@ export function impact(side=0){
 
 // Dry impacts tied to travelled distance. The creature makes no sound at rest.
 export function hunterSounds(){
- let stride=0,left=false
+ const range=16
+ let stride=0,left=false,quietAt=0
  function reset(){stride=0;left=false}
  function update(_dt:number,distance:number,offset:number,travel:number){
-  if(!audio||muted||document.hidden||distance>=16){reset();return}
+  if(!audio||muted||document.hidden||distance>=range){reset();return}
   stride+=travel
   if(stride<(vesper?.7:.98))return
   stride%=vesper?.7:.98
   left=!left
-  const near=1-distance/16,level=.45*near*(.4+.6*near)
+  quietAt=audio.currentTime+.35
+  const near=1-distance/range,level=.45*near*(.4+.6*near)
   const pan=Math.max(-.8,Math.min(.8,offset/Math.max(1,distance)))
   scrape(.085,pan,vesper?2200:980,230,level*.48,.006)
   ping(vesper?(left?293:251):(left?164:146),.145,level*.15,55)
  }
- return {reset,update}
+ return {reset,update,range,get ringing(){return !!audio&&audio.currentTime<quietAt}}
 }

@@ -12,7 +12,7 @@ try{
   await page.goto(server.resolvedUrls.local[0]+'hunt.html?chapter='+chapter)
   const runs=await page.evaluate(async chapter=>{
    const {createHunter}=await import('/src/hunter.ts')
-   const {height,approach,valid,cell,isStair,route}=await import('/src/decks.ts')
+   const {height,approach,valid,cell,isStair,route,lockers,fronts}=await import('/src/decks.ts')
    const hunter=createHunter({add(){}})
    const p=hunter.root.position.clone()
    p.set(0,0,10)
@@ -74,6 +74,26 @@ try{
       if(result.caught){result.where=[Math.round(p.x),Math.round(p.z)];break outer}
      }
     }
+   }
+   const {copy}=await import('/src/language.ts')
+   const warning=document.querySelector('#danger')
+   for(const [i,[u,v]] of lockers.entries()){
+    const [a,b]=fronts[i],x=u+2*a,z=v+2*b
+    const exit=[[x+2*b,z-2*a],[x-2*b,z+2*a],[x+2*a,z+2*b]].find(([i,j])=>valid(i,j))
+    p.set(x,height(x,z),z)
+    hunter.reset(1,p)
+    hunter.hide(true,[x,z],exit)
+    let approached=false,quiet=0
+    for(let n=0;n<3600&&quiet<90;n++){
+     approach(1/30,[p,hunter.root.position])
+     hunter.step(1/30,n/30,1,p,true,0)
+     if(hunter.root.visible)approached=true
+     if(!warning.hidden&&warning.textContent===copy.clear){
+      if(!approached||hunter.root.visible)throw Error('False silence at locker '+i)
+      quiet++
+     }else if(quiet)throw Error('Search resumed after silence')
+    }
+    if(!quiet)throw Error('Search never finished at locker '+i)
    }
    return runs
   },chapter)

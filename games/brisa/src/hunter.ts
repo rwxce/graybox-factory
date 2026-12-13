@@ -222,14 +222,16 @@ export function createHunter(scene:T.Scene){
   grace=Math.max(0,grace-dt)
   const distance=p.distanceTo(player)
   // Once out of sight after a locker search, leave the exit clear.
-  if(concealed&&passed&&distance>7&&!showdown){
+  if(concealed&&passed&&(withdrawn||distance>7)&&!showdown){
    if(!withdrawn){
     const far=[...patrols[stage]].sort(([a,b],[x,z])=>
      Math.hypot(x-player.x,z-player.z)-Math.hypot(a-player.x,b-player.z))[0]
     p.set(far[0],height(far[0],far[1]),far[1]);last.copy(p)
     root.visible=false;withdrawn=true
-    warning.textContent=copy.clear
    }
+   // Only announce a clear exit after the final footfall has decayed.
+   warning.hidden=false
+   warning.textContent=sounds.ringing?copy.nearby:copy.clear
    return false
   }
   let sees=!concealed&&distance<8
@@ -298,8 +300,8 @@ export function createHunter(scene:T.Scene){
   canStrike=sees&&root.visible&&distance<=4.2
   if(root.visible)animate(t,moving,false)
   const close=distance<7&&path.length<=7
-  warning.hidden=!concealed&&(!close||!sees||distance>4.5)
-  warning.textContent=concealed?(close?copy.nearby:copy.clear):copy.chase
+  warning.hidden=concealed?distance>=sounds.range&&!sounds.ringing:!close||!sees||distance>4.5
+  warning.textContent=concealed?copy.nearby:copy.chase
 
   return sees&&distance<.89&&grace<=0
  }
