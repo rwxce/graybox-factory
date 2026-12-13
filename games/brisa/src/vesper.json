@@ -77,7 +77,7 @@
     ],
     "final": "Des d’aquí sempre es veien els llums de la costa. L’Ona deia que semblaven un fil d’or.\nAra només hi veig foc. Totes aquestes naus… estan fugint de casa.\nBRISA a les naus civils. Us rebo. Em quedo en òrbita. Seguiu el meu senyal.",
     "end": "FI",
-    "replay": "Torna a veure el final"
+    "close": "Tanca el diari"
   },
   "es": {
     "board": "Aborda la Véspera",
@@ -157,7 +157,7 @@
     ],
     "final": "Desde aquí siempre se veían las luces de la costa. Ona decía que parecían un hilo de oro.\nAhora solo veo fuego. Todas esas naves… están huyendo de casa.\nBRISA a las naves civiles. Os recibo. Me quedo en órbita. Seguid mi señal.",
     "end": "FIN",
-    "replay": "Volver a ver el final"
+    "close": "Cerrar el diario"
   },
   "en": {
     "board": "Board the Vesper",
@@ -237,6 +237,6 @@
     ],
     "final": "You could always see the lights along the coast from here. Ona said they looked like a thread of gold.\nAll I see is fire now. Those ships… they’re fleeing home.\nBRISA to civilian ships. I hear you. I’m staying in orbit. Follow my signal.",
     "end": "THE END",
-    "replay": "Replay ending"
+    "close": "Close journal"
   }
 }

@@ -271,14 +271,25 @@ function show(title:string,body:string,action:string,extra=false){
  panel.innerHTML='<small>'+(vesper?'VESPER':'BRISA')+' / '+copy.title.toUpperCase()+'</small><h1>'+title+'</h1>'+body+'<button id="resume">'+action+'</button>'+(extra?'<button id="restart">'+copy.restart+'</button>':'')
  el('resume').onclick=()=>panel.close()
  if(extra&&debrief){
-  el('restart').textContent=copy.resume+' · BRISA'
-  el('restart').onclick=()=>{const url=new URL(location.href);url.searchParams.delete('debrief');location.replace(url)}
+  el('restart').onclick=restartStory
  }else if(extra)el('restart').onclick=()=>{
   show(copy.again,'<p>'+copy.warning+'</p>',copy.cancel)
   const b=document.createElement('button');b.textContent=copy.reset;panel.append(b)
   b.onclick=()=>{fright.reset();cover(false);parts.clear();explored.clear();armed=dead=finale=false;launch=0;done.clear();found.clear();pos.set(0,0,10);refresh();save();message();panel.close();manual()}
  }
  panel.showModal()
+}
+function restartStory(){
+ show(copy.again,'<p>'+copy.warning+'</p>',copy.cancel)
+ const confirm=document.createElement('button')
+ confirm.textContent=copy.reset;confirm.id='resetStory';panel.append(confirm)
+ confirm.onclick=()=>{
+  localStorage.removeItem('brisa-pulse-v2')
+  localStorage.removeItem('vesper-watch-v1')
+  const url=new URL(location.href)
+  url.searchParams.delete('debrief');url.searchParams.set('chapter','1')
+  location.replace(url)
+ }
 }
 function recordPage(i:number){
  const r=records[i]
@@ -294,10 +305,11 @@ function log(){
  const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,signals.length)+'/'+signals.length+'</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
  const intro=stage===5?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>'+(vesper?'':'NOVA · '+parts.size+'/3 — ')+copy.helpKit
  show(stage===5?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':(vesper?'0'+(i+1)+' · ':['C · ','B · ','A · ','A · ','A · '][i]))+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
+ if(debrief){el('resume').textContent=story.close;return}
  if(vesper||stage===5)chapterButton()
  if(stage===5&&!vesper){
   const replay=document.createElement('button');replay.id='replay'
-  replay.textContent=debrief?story.replay:copy.againFilm;replay.onclick=startFlight
+  replay.textContent=copy.againFilm;replay.onclick=startFlight
   panel.insertBefore(replay,el('resume'))
  }
 }
@@ -312,20 +324,20 @@ function chapterButton(){
 function startFlight(){
  panel.close();release()
  el('hud').hidden=true
- el('continue').textContent=debrief?story.replay:story.board
+ el('continue').textContent=debrief?copy.restart:story.board
  interrupted=false;flight=jump(scene,camera,pos,port,debrief)
  el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN · '+copy.ports[port]
 }
 function endFlight(){
  if(!flight||el('outro').hidden)return
+ if(debrief){log();return}
  el('transit').hidden=true
  flight.dispose();flight=undefined
  el('outro').hidden=true;el('hud').hidden=false;log()
 }
 function continueFlight(){
  if(!debrief){switchShip();return}
- flight?.dispose();flight=undefined;el('outro').hidden=true
- startFlight()
+ restartStory()
 }
 el('continue').onclick=continueFlight
 const archive=document.createElement('button')
@@ -372,7 +384,17 @@ const reflect=dialogue(()=>{
   el('outro').hidden=false;return
  }
  el('hud').hidden=false
- if(closing){closing=false;switchShip()}
+ if(closing){
+  el('hud').hidden=true
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){switchShip();return}
+  busy=true
+  const fade=document.body.animate([{opacity:1},{opacity:0}],450)
+  fade.onfinish=()=>{
+   flight=jump(scene,camera,pos,port,false,true)
+   document.body.animate([{opacity:0},{opacity:1}],650)
+   ping(96,3,.06,58)
+  }
+ }
 })
 function say(text:string){
  busy=true;release();el('radio').hidden=true;el('hud').hidden=true
@@ -454,6 +476,7 @@ function interact(){
 el('act').onclick=el('focus').onclick=interact
 addEventListener('keydown',e=>{
  if(panel.open&&el('journal')&&e.code==='KeyM'&&!e.repeat){panel.close();return}
+ if(panel.open)return
  if(flight&&!e.repeat&&['Enter','KeyE','Space'].includes(e.code)){e.preventDefault();if(!el('outro').hidden)continueFlight();return}
  if(novaRig.firing||launch||flight||busy||panel.open||e.repeat||fright.active)return
  keys.add(e.code)
@@ -533,6 +556,11 @@ function frame(now:number){
   else renderer.render(scene,camera)
   if(arrived&&!interrupted){
    interrupted=true
+   if(closing){
+    const fade=document.body.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'})
+    fade.onfinish=switchShip
+    return
+   }
    if(debrief){say(story.final);return}
    el('transit').textContent=copy.distressAlert
    ping(139,.88,.13,38);say(copy.distress)
@@ -695,5 +723,8 @@ function frame(now:number){
  else renderNight(time,hunter.root.visible?1-T.MathUtils.smoothstep(hunter.root.position.distanceTo(pos),1,5):0,dip)
 }
 requestAnimationFrame(frame)
-if(debrief)requestAnimationFrame(()=>say(story.home))
+if(debrief)requestAnimationFrame(()=>{
+ document.body.animate([{opacity:0},{opacity:1}],750)
+ say(story.home)
+})
 if(vesper&&!restored)requestAnimationFrame(()=>say(signals[0]))

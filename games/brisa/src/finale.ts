@@ -2,7 +2,7 @@ import * as T from 'three'
 import {ping} from './echo'
 
 // A continuous cutaway-to-hull transition in the same scene and coordinates.
-export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,port:number,home=false){
+export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,port:number,home=false,returning=false){
  const orientation=camera.quaternion.clone(),start=camera.position.clone(),aim=from.clone()
  aim.y+=.74
  const interior=scene.children.filter(n=>n.visible)
@@ -27,7 +27,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
  ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
  const glow=new T.SpriteMaterial({map:new T.CanvasTexture(canvas),blending:T.AdditiveBlending,transparent:true,depthWrite:false})
  // Each section describes longitudinal position, beam and roof height.
- const sections=[[-54,.42,1],[-49,5,4],[-44,8,7],[-34,10,7],[-24,11,7],[-16,13,7],[-8,14,7],[0,15,5],[14,15,4],[25,14,4],[40,12,3],[46,9,2]]
+ const sections=[[-63,.42,2],[-59,6,6],[-54,9,7],[-44,9,7],[-34,10,7],[-24,11,7],[-16,13,7],[-8,14,7],[0,15,5],[14,15,4],[25,14,4],[40,12,3],[46,9,2]]
  for(const side of [-1,1]){
   const half=new T.Group();panels.add(half);halves.push(half)
   const box=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>mesh(half,cube,m,side*x,y,z,w,h,d)
@@ -41,14 +41,14 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
       const vertices=[a[j],a[j+1],b[j],b[j],a[j+1],b[j+1]].flat()
       const geo=new T.BufferGeometry()
       geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.computeVertexNormals()
-      const m=j>=2?dark:i===4||i===9?scarlet:j===0?ivory:grey
+      const m=j>=2?dark:i===5||i===10?scarlet:j===0?ivory:grey
       mesh(half,geo,m,0,0,0)
     }
   }
   box(dark,4.6,-2,46,9.3,8.5,.4)
-  box(grey,2.1,7.44,-30,3.8,.56,22)
-  box(dark,2.05,7.86,-37,3.7,.45,6)
-  for(let i=0;i<5;i++)box(lit,.42+i*.73,8.1,-38,.52,.06,2.4)
+  box(grey,2.1,7.44,-36,3.8,.56,32)
+  box(dark,2.05,7.86,-49,3.7,.45,6)
+  for(let i=0;i<5;i++)box(lit,.42+i*.73,8.1,-50,.52,.06,2.4)
   for(let i=0;i<7;i++){
     box(dark,5.1,7.16,-29+i*2,2.1,.43,1.35)
     box(grey,5.1,7.46,-29+i*2,1.7,.23,.55)
@@ -174,25 +174,21 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
  }
  const outbound=new T.Group()
  sky.add(outbound)
- if(home){
-  const plume=new T.ConeGeometry(.29,4,8).rotateX(-Math.PI/2)
-  const blue=new T.MeshBasicMaterial({color:0x74cfff,transparent:true,opacity:.72,blending:T.AdditiveBlending,depthWrite:false})
-  for(let i=0;i<16;i++){
-   const shuttle=new T.Group()
-   outbound.add(shuttle)
-   mesh(shuttle,cube,grey,0,0,0,1.3,1,4.4)
-   mesh(shuttle,cube,ivory,0,.26,-.45,1.04,.8,3.8)
-   mesh(shuttle,cube,dark,0,.68,-1.34,.9,.13,1)
-   mesh(shuttle,cube,amber,0,.7,-1.85,.64,.12,.08)
-   for(const side of [-1,1]){
-    mesh(shuttle,cube,grey,side*1.29,0,.43,2.4,.28,1.32).rotation.y=-side*.43
-    mesh(shuttle,cylinder,ivory,side*1.68,0,1,.46,.46,2.78)
-    mesh(shuttle,cylinder,scarlet,side*1.68,0,1.74,.47,.47,.46)
-    mesh(shuttle,cylinder,lit,side*1.68,0,2.43,.34,.34,.15)
-    mesh(shuttle,plume,blue,side*1.68,0,4.5)
-    const flare=new T.Sprite(glow);flare.position.set(side*1.68,0,3.3);flare.scale.setScalar(4);shuttle.add(flare)
-   }
+ // A single transport crosses between the two docking ports. Distant
+ // evacuation traffic uses the same silhouette at a much smaller scale.
+ const plume=new T.ConeGeometry(.38,6,8).rotateX(-Math.PI/2)
+ const blue=new T.MeshBasicMaterial({color:0x9fe5ff,transparent:true,opacity:.8,depthWrite:false})
+ for(let i=0;i<(returning?1:home?15:0);i++){
+  const shuttle=new T.Group()
+  outbound.add(shuttle)
+  mesh(shuttle,cube,ivory,0,0,0,1.4,1,5)
+  mesh(shuttle,cube,dark,0,.49,-1.2,1.25,.25,1.3)
+  for(const side of [-1,1]){
+   mesh(shuttle,cube,grey,side*1.14,0,.45,1.9,.26,1.35).rotation.y=-side*.46
+   mesh(shuttle,cylinder,lit,side*.54,0,2.52,.32,.32,.2)
   }
+  mesh(shuttle,plume,blue,0,0,5.5)
+  const flare=new T.Sprite(glow);flare.position.z=3;flare.scale.setScalar(6);shuttle.add(flare)
  }
  let time=reduced?(home?20:18):0
  let alarmed=false
@@ -200,68 +196,93 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
  let fired=false
  function frame(dt:number){
   time+=dt
-  const pull=smooth(time,0,5),seal=smooth(time,2,4.8),turn=smooth(time,3.8,9.3)
-  const narrow=T.MathUtils.clamp((1.1-camera.aspect)/.65,0,1.25)
-  const radius=Math.max(128+narrow*71,92/camera.aspect)
-  const travel=smooth(time,6,14),brake=home?smooth(time,7,13):smooth(time,11,16)
-  const angle=turn*(1.02-.97*narrow)*(1-travel*.78)
-  const elevation=1.16-turn*(.61-.37*narrow)
-  const eye=new T.Vector3(-Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation))
+  const t=returning?16:time
+  const pull=smooth(t,0,5),seal=smooth(t,2,4.8),turn=smooth(t,4.9,11)
+  const narrow=T.MathUtils.clamp((1.1-camera.aspect)/.65,0,1)
+  const travel=smooth(t,6,16),brake=home?smooth(t,7,14):smooth(t,8,16)
+  // Back away during the broadside so the engines stay in frame on phones.
+  const radius=Math.max(149+narrow*59,94/camera.aspect)+
+   Math.max(0,186/camera.aspect-163)*smooth(t,5,9)*(1-smooth(t,10,16))
+  const angle=turn*(1.12-.46*travel)
+  const elevation=1.16-turn*(.79+.15*travel)
+  const eye=new T.Vector3(Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation))
   camera.position.lerpVectors(start,eye.multiplyScalar(radius),pull)
   camera.lookAt(aim.clone().multiplyScalar(1-pull))
   camera.updateMatrixWorld()
-  const power=smooth(time,2,4.7)
+  const power=smooth(t,2,4.7)
   key.intensity=3.3*power;fill.intensity=2.6*power;rim.intensity=.65*power
-  panels.visible=time>2
+  panels.visible=t>2
   halves[0].position.x=-30*(1-seal);halves[1].position.x=30*(1-seal)
   label.visible=seal===1
   if(seal>=.99)for(const obj of interior)obj.visible=false
   sky.position.copy(camera.position)
-  sky.visible=time>1.6
-  planet.scale.setScalar(.54+.83*travel)
-  planet.position.set((-102+52*narrow)*(port?1:-1),89,-347).applyQuaternion(camera.quaternion)
-  planet.rotation.set(.28,port?1.1:.28,.25+.12*travel)
-  panels.position.set(-radius*(.21-.15*narrow)*brake,-radius*.085*brake,0).applyQuaternion(camera.quaternion)
-  panels.scale.setScalar(1-.48*brake)
+  sky.visible=t>1.6
+  planet.scale.setScalar(.32+.8*travel)
+  planet.position.set((port?1:-1)*(104-52*narrow),94,-380).applyQuaternion(camera.quaternion)
+  planet.quaternion.copy(camera.quaternion)
+  planet.rotateY(.24+.27*travel);planet.rotateZ(.18)
+  const width=Math.min(1,camera.aspect)
+  const drift=returning?smooth(time,0,6):0
+  panels.position.set(-radius*(.21-.168*narrow)*brake,-radius*(.103+.04*drift)*brake,0).applyQuaternion(camera.quaternion)
+  panels.scale.setScalar(1-(.45+.12*narrow)*brake+.08*drift)
   if(home){
    const approach=smooth(time,5,16)
    rim.intensity+=approach*.86
-   const size=Math.min(1,camera.aspect*1.34)
+   const size=Math.min(.83,camera.aspect*1.26)
    const r=(23+63*approach)*size
-   const y=55-35*approach
+   const y=55-(49-14*narrow)*approach
    planetMaterial.uniforms.ruin.value=smooth(time,6,12)
    planet.position.set(0,y,-335).applyQuaternion(camera.quaternion)
    planet.scale.setScalar(r/76)
    planet.quaternion.copy(camera.quaternion)
    planet.rotateY(.24+.27*approach+(reduced?0:.027*Math.sin(time*.12)))
    planet.rotateZ(.18)
-   panels.position.set(-radius*(.28-.22*narrow)*brake,-radius*(.19-.036*narrow)*brake,0).applyQuaternion(camera.quaternion)
+   panels.position.set(-radius*(.24-.19*narrow)*brake,-radius*(.176-.04*narrow)*brake,0).applyQuaternion(camera.quaternion)
    panels.scale.setScalar(1-.62*brake)
    if(!fired&&time>4.8){ping(72,3,.09,149);fired=true}
    if(!alarmed&&time>14){alarmed=true;ping(236,.56,.05,129);ping(180,.88,.04,66,.66)}
    jets.forEach((s,i)=>s.scale.setScalar((9+12*approach)*(1-.66*brake)*(reduced?1:1+.045*Math.sin(time*8+i))))
-   // All shuttles move out from the visible hemisphere, past the camera.
+   // Two lanes emerge from behind the limb. The sphere occludes each
+   // departure until it clears the horizon, with no fade or scale trick.
    outbound.quaternion.copy(camera.quaternion)
    outbound.children.forEach((v,i)=>{
-    const age=((reduced?21:time)-9-i*.53)
+    const lane=i%2,side=lane?1:-1
+    const age=(reduced?21:time)-8-i*1.38
+    const u=Math.max(0,age%20.7)/20.7
+    const x=.36+.14*lane+.035*Math.sin(i*17)+.29*(1-narrow)
+    const h=Math.sqrt(1-x*x)-.09
     v.visible=age>0
-    if(!v.visible)return
-    const u=(age%10)/10
-    const a=i*2.4+.42
-    const side=Math.cos(a),up=Math.sin(a)
-    const spread=r*(.33+.53*u)+u*45
-    v.position.set(side*spread,y+up*spread,-335+r*.95+u*(321-r*.95))
-    v.rotation.set(-up*.52,Math.PI+side*.52,-a+.25)
-    v.scale.setScalar((1.43+i%3*.35)*smooth(u,0,.09)*(1-smooth(u,.88,1)))
+    const dx=side*(1.12-.64*narrow),dy=.56+.56*narrow
+    v.position.set(r*(side*x+dx*u),y+r*(h+dy*u),-335+r*(.08+.48*u))
+    v.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),new T.Vector3(dx,dy,.48).normalize())
+    v.scale.setScalar(r*.0046)
    })
    wreck.visible=false
    return time>=21
   }
-  wreck.visible=time>7
-  wreck.position.set(radius*(.23-.17*narrow),radius*.09,-radius*(1.9-.94*brake)).applyQuaternion(camera.quaternion)
+  // Approach at constant physical size, coasting to a stop off the bow.
+  const approach=smooth(t,5,16)
+  const depth=310-174*approach+48*drift
+  const entry=Math.max(.72,camera.aspect*.39+.21)
+  const dock=new T.Vector3(depth*width*(T.MathUtils.lerp(entry,.11,approach)+.024*drift),depth*(.21-.125*approach+.05*drift),-depth)
+  wreck.position.copy(dock).applyQuaternion(camera.quaternion)
   wreck.quaternion.copy(camera.quaternion)
-  wreck.rotateZ(-.35+.32*brake);wreck.rotateY(.58);wreck.rotateX(.21)
-  wreck.scale.setScalar(.01+(.87-.4*narrow)*smooth(time,7,15))
+  wreck.rotateZ(-.35+.32*brake+.08*drift);wreck.rotateY(.58);wreck.rotateX(.21)
+  wreck.scale.setScalar(.76*width)
+  if(returning){
+   const u=smooth(time,.4,5.6)
+   const destination=panels.position.clone().sub(camera.position).applyQuaternion(camera.quaternion.clone().invert())
+   const boat=outbound.children[0]
+   outbound.quaternion.copy(camera.quaternion)
+   boat.position.lerpVectors(dock,destination,u)
+   boat.position.z+=Math.sin(Math.PI*u)*20
+   const tangent=destination.sub(dock)
+   tangent.z+=Math.PI*20*Math.cos(Math.PI*u)
+   boat.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),tangent.normalize())
+   boat.scale.setScalar(.46+.22*width)
+   jets.forEach(s=>s.scale.setScalar(4))
+   return time>=6
+  }
   alarm.color.setScalar(.1);alarm.color.r=reduced?.7:.45+.4*Math.sin(time*4)
   if(!alarmed&&time>11){alarmed=true;ping(320,.7,.07,170);ping(320,.7,.07,170,.94)}
   if(!fired&&time>4.8){ping(72,2.6,.096,149);fired=true}
@@ -281,5 +302,5 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
  }
  return {frame,dispose,
   get phase(){return time<7?0:time<14?1:2},
-  get reveal(){return smooth(time,0,2)}}
+  get reveal(){return returning?1:smooth(time,0,2)}}
 }

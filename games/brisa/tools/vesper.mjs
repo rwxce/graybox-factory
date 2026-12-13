@@ -69,7 +69,9 @@ try{
  for(const i of [0,1]){
   if(i){
    await page.evaluate(data=>sessionStorage.test=JSON.stringify(data),checkpoint)
-   await page.goto(process.env.GAME_URL||'http://localhost:5173/')
+   const url=new URL(process.env.GAME_URL||'http://localhost:5173/')
+   url.searchParams.set('chapter','1')
+   await page.goto(url.href)
    await page.tap('#transfer')
    await page.waitForSelector('body.vesper',{state:'attached'})
    await page.tap('#act')
@@ -77,7 +79,9 @@ try{
   await page.tap('[data-decision="'+i+'"]')
   await page.waitForSelector("#dialogue")
   for(let n=0;n<10&&await page.isVisible("body.vesper #dialogue");n++)await page.keyboard.press("Enter")
-  await page.waitForURL(/debrief=1/)
+  await page.waitForSelector('body.vesper #dialogue',{state:'hidden'})
+  if(process.env.SHOTS){await page.waitForTimeout(1100);await shot('crossing')}
+  await page.waitForURL(/debrief=1/,{timeout:90000})
   await page.waitForSelector('body:not(.vesper) #dialogue')
   await dismiss(page)
   assert.equal((await state())[11],i)

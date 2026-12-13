@@ -1,5 +1,11 @@
 const chapterKey='brisa-active-ship'
+// A completed campaign always resumes at the orbital epilogue.
+function completed(){
+ try{return JSON.parse(localStorage.getItem('vesper-watch-v1')??'[]')[0]===5}catch{return false}
+}
+const finished=completed()
 export const vesper=(()=>{
+ if(finished)return false
  const url=new URL(typeof location==='undefined'?'https://localhost/':location.href)
  const requested=url.searchParams.get('chapter')
  if(requested==='1'||requested==='2'){
@@ -12,7 +18,7 @@ export const vesper=(()=>{
  }
  try{return localStorage.getItem(chapterKey)==='vesper'}catch{return false}
 })()
-export const debrief=!vesper&&typeof location!=='undefined'&&new URL(location.href).searchParams.has('debrief')
+export const debrief=finished||!vesper&&typeof location!=='undefined'&&new URL(location.href).searchParams.has('debrief')
 export function transfer(report=false){
  const url=new URL(typeof location==='undefined'?'https://localhost/':location.href)
  url.searchParams.delete('debrief')
