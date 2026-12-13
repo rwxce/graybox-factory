@@ -32,4 +32,28 @@ try{
  console.log(result)
  assert(result.ambient>.05&&result.restored>.05&&result.muted<.0002)
  assert(result.peak>.7&&result.peak<.95)
+ // Render the creature alone, excluding the ship's continuous hum.
+ const levels=await page.evaluate(async()=>{
+  const {wake,hunterSounds}=await import('/src/echo.ts?isolated')
+  const ctx=new OfflineAudioContext(2,48000*7,48000)
+  window.AudioContext=function(){return ctx}
+  const oscillator=ctx.createOscillator.bind(ctx)
+  ctx.createOscillator=()=>{
+   const node=oscillator()
+   node.start=()=>{}
+   return node
+  }
+  wake()
+  ctx.createOscillator=oscillator
+  const sounds=hunterSounds()
+  const at=async(t,distance,travel)=>{await ctx.suspend(t);sounds.reset();sounds.update(.03,distance,0,travel);await ctx.resume()}
+  const events=[at(.1,12,1),at(1.1,9,0),at(2.1,5,0),at(3.1,1,0),at(4.1,9,1),at(5.1,5,1),at(6.1,1,1)]
+  const data=(await ctx.startRendering()).getChannelData(0)
+  await Promise.all(events)
+  return events.map((_,i)=>Math.sqrt(data.slice(i*48000,(i+1)*48000).reduce((a,v)=>a+v*v,0)/48000))
+ })
+ console.log('Creature RMS',levels)
+ assert.equal(levels[0],0)
+ for(const i of [1,4])assert(levels[i]>0&&levels[i]<levels[i+1]&&levels[i+1]<levels[i+2])
+ for(let i=1;i<=3;i++)assert(levels[i+3]>levels[i])
 }finally{await browser.close();await server.close()}

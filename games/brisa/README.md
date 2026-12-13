@@ -33,7 +33,7 @@ Tap the mission for seven seconds of directional help. The same cue appears afte
 
 Restoring power wakes the pursuer. It follows corridors, opens shutters and searches the last place it saw you. Break sight around a corner or take a service passage. The old stun pulse is gone.
 
-The first mission has no sightings or pursuit, even when reloading with parts. Sprinting carries farther. If it loses sight of you, it investigates footfalls and can use service ducts to cut ahead. Listen for two metallic knocks.
+The creature is active from the first playable frame on either ship. Its breathing and heavy steps grow louder as it approaches. Listen for breathing even when it stops moving. Sprinting carries farther. If it loses sight of you, it investigates footfalls and can use service ducts to cut ahead. Listen for two metallic knocks.
 
 **Green bars mark lockers.** Approach one and interact to hide. You can see through the slats while the creature keeps moving. Wait for it to pass, then interact again to leave. Opening a puzzle or the log pauses the chase. Getting caught returns you to a checkpoint with your records and parts intact.
 

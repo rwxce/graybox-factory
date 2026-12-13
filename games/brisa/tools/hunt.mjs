@@ -17,12 +17,10 @@ try{
    const p=hunter.root.position.clone()
    p.set(0,0,10)
    hunter.reset(0,p)
-   for(let i=1;i<=300;i++){
-    p.x=Math.sin(i/10)*1.5
-    hunter.step(1/30,i/30,0,p,true,0)
-    if(i<150&&hunter.active)throw Error('Opening grace lost')
-   }
-   if(hunter.active)throw Error('Premature pursuit')
+   approach(1,[p,hunter.root.position])
+   if(hunter.step(1/30,0,0,p,true,0)||!hunter.active||!hunter.root.visible)throw Error('Missing opening encounter')
+   hunter.reset(4,p)
+   if(hunter.active)throw Error('Pursuit after resolution')
    const runs=[]
    const routes=chapter===2?[
     [[0,10],[0,12]],[[0,12],[12,-2],[12,0]],[[12,0],[-2,-14],[0,-12]],[[0,-12],[-12,2],[-12,0]]
@@ -31,7 +29,7 @@ try{
     for(const goal of waypoints)points.push(...route(cell(...points.at(-1)),goal).slice(1).map(c=>[c.x,c.z]))
     return points
    }):[
-    [[6,-4],[8,-4],[8,20],[2,20],[2,26],[0,26],[2,26],[2,20],[8,20],[8,30],[4,30]],
+    [[0,10],[0,4],[8,4],[8,-4],[6,-4],[8,-4],[8,20],[2,20],[2,26],[0,26],[2,26],[2,20],[8,20],[8,30],[4,30]],
     [[4,30],[-6,30],[-6,20],[-10,20],[-10,-2]],
     [[-10,-2],[-10,0],[2,0],[2,-12],[-8,-12],[6,-12]],
     [[6,-12],[2,-12],[2,-38],[0,-38]]
@@ -40,7 +38,7 @@ try{
     const [[x,z],...steps]=points
     p.set(x,height(x,z),z)
     hunter.reset(stage,p)
-    if(hunter.active!==(stage>0))throw Error("Wrong stage")
+    if(!hunter.active)throw Error("Wrong stage")
     const result={stage,speed,seen:false,caught:false,ducts:0}
     runs.push(result)
     let t=0
@@ -69,12 +67,12 @@ try{
   console.table(runs)
   ducts+=runs.reduce((sum,r)=>sum+r.ducts,0)
   const walks=runs.filter(r=>r.speed===1.72&&r.stage>0)
-  const sprints=runs.filter(r=>r.speed===2.65&&r.stage>0)
+  const sprints=runs.filter(r=>r.speed===2.65)
   assert(walks.every(r=>r.seen))
   assert(walks.some(r=>!r.caught))
-  assert(sprints.filter(r=>r.seen).length>=2)
+  assert(sprints.filter(r=>r.stage>0&&r.seen).length>=2)
   assert(sprints.every(r=>!r.caught))
-  assert(runs.every(r=>r.stage!==0||!r.seen))
+  assert(runs.every(r=>r.stage!==0||r.seen))
   assert(runs.every(r=>!r.caught||r.seen))
   await page.close()
  }

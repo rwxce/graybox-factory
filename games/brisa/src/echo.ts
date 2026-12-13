@@ -81,7 +81,7 @@ export function echo(scene:T.Scene,pilot:T.Group){
 }
 
 // Short filtered textures rather than a repeating soundtrack.
-function scrape(duration:number,pan:number,high:number,low:number,level:number){
+function scrape(duration:number,pan:number,high:number,low:number,level:number,attack=Math.min(.11,duration*.08)){
  if(!audio||muted)return
  const n=Math.ceil(duration*audio.sampleRate)
  const buf=audio.createBuffer(1,n,audio.sampleRate),data=buf.getChannelData(0)
@@ -94,7 +94,7 @@ function scrape(duration:number,pan:number,high:number,low:number,level:number){
  filter.frequency.setValueAtTime(high,t)
  filter.frequency.exponentialRampToValueAtTime(low,t+duration)
  g.gain.setValueAtTime(.0001,t)
- g.gain.exponentialRampToValueAtTime(level,t+Math.min(.11,duration*.08))
+ g.gain.exponentialRampToValueAtTime(level,t+attack)
  g.gain.exponentialRampToValueAtTime(.0001,t+duration)
  source.connect(filter).connect(g).connect(stereo).connect(volume)
  source.start()
@@ -110,4 +110,34 @@ export function impact(side=0){
  ping(124,.76,.14,27)
  ping(623,.43,.042,102,.03)
  ping(284,.67,.034,139,.11)
+}
+
+// One inhale/exhale cycle per creature. Footfalls follow actual travel, including locker searches.
+export function hunterSounds(){
+ let stride=0,breath=0,inhale=true,left=false
+ function reset(){stride=breath=0;inhale=true;left=false}
+ function update(dt:number,distance:number,offset:number,travel:number){
+  if(!audio||muted||document.hidden||distance>=12){reset();return}
+  const near=1-distance/12
+  const level=near*(.4+.6*near)
+  const pan=Math.max(-.8,Math.min(.8,offset/Math.max(1,distance)))
+  breath-=dt
+  if(breath<=0){
+   const duration=(inhale?.86:1.13)*(1-.32*near)
+   const pitch=.92+Math.random()*.16
+   scrape(duration,pan,(inhale?410:990)*pitch,(inhale?1560:270)*pitch,level*(inhale?.48:.6),duration*.38)
+   scrape(duration,pan,320*pitch,136,level*.41,duration*.46)
+   breath=duration*(inhale?.92:1.18)
+   inhale=!inhale
+  }
+  stride+=travel
+  if(stride>=.98){
+   stride%=.98
+   left=!left
+   scrape(.29,pan,left?1240:980,138,level*.39,.018)
+   scrape(.38,pan,360,87,level*.33,.045)
+   ping(left?164:146,.32,level*.13,48)
+  }
+ }
+ return {reset,update}
 }

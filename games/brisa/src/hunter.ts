@@ -2,7 +2,7 @@ import {vesper} from './chapter'
 import {copy} from './language'
 import * as T from 'three'
 import {cell,route,valid,height,fitsDoors,cells,isStair} from './decks'
-import {impact,ping} from './echo'
+import {impact,ping,hunterSounds} from './echo'
 
 // A seeded tissue grain and hairline fractures wrap the deformed surfaces.
 function patina(pale:boolean){
@@ -114,6 +114,7 @@ export function effigy(){
 export function createHunter(scene:T.Scene){
  const {root,animate}=effigy()
  scene.add(root);root.visible=false
+ const sounds=hunterSounds()
  const p=root.position
  const warning=document.getElementById('danger')!
  let active=false,canStrike=false,concealed=false,burst=0
@@ -139,10 +140,10 @@ export function createHunter(scene:T.Scene){
  }
  let hesitates=true,alarmReady=true,showdown=false
  let searchTime=0,patrolIndex=0
- const patrols=vesper?[[],[[12,2],[0,12],[-12,0]],[[0,-12],[12,0],[0,0]],[[-12,0],[0,-12],[0,0]]]:[[[8,4],[8,20],[0,4]],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
+ const patrols=vesper?[[[0,12],[12,0],[-12,0]],[[12,2],[0,12],[-12,0]],[[0,-12],[12,0],[0,0]],[[-12,0],[0,-12],[0,0]]]:[[[8,4],[8,20],[0,4]],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
  let current=-1,tracking=0,grace=0,beat=0
  const last=new T.Vector3()
- const starts=vesper?[[0,10],[8,0],[0,0],[-4,10]]:[[0,10],[2,22],[-10,10],[6,-20]]
+ const starts=vesper?[[4,10],[8,0],[0,0],[-4,10]]:[[-2,12],[2,22],[-10,10],[6,-20]]
  const previous=new T.Vector3()
  let quiet=0,noise=0,cooldown=0
  const exits=[...cells.values()].filter(c=>!c.blocked&&!isStair(c.id)&&c.id!==8&&c.id!==14&&c.id!==18)
@@ -170,14 +171,17 @@ export function createHunter(scene:T.Scene){
  function reset(stage:number,player:T.Vector3,dead=false,finale=false){
   withdrawn=passed=false;showdown=finale;passing=undefined;current=stage;hesitates=alarmReady=true;searchTime=0;patrolIndex=0;grace=2;tracking=0
   root.visible=canStrike=concealed=false
-  previous.copy(player);quiet=noise=0;cooldown=8
-  active=!dead&&stage>0&&stage<4
+  previous.copy(player);quiet=noise=0;cooldown=stage===0?24:8
+  sounds.reset()
+  active=!dead&&stage<4
   warning.hidden=true;shards.visible=false;burst=0
   if(!active)return
   if(stage===1&&player.z>=29)grace=4
   const [x,z]=finale?[2,-32]:!vesper&&stage===1&&player.x>6?[8,30]:starts[stage]
   p.set(x,height(x,z),z)
-  if(p.distanceTo(player)<4&&!finale){
+  const opening=stage===0&&player.x===0&&player.z===10
+  if(opening)grace=3.5
+  if(!opening&&p.distanceTo(player)<4&&!finale){
    const [u,v]=patrols[stage].find(([a,b])=>Math.hypot(a-player.x,b-player.z)>5)!
    p.set(u,height(u,v),v)
   }
@@ -235,7 +239,7 @@ export function createHunter(scene:T.Scene){
      cooldown=26;quiet=0;tracking=0
      return false
     }
-    if(trail.length<=(stride>dt*1.85?8:5)||quiet>=6){
+    if(stage===0?trail.length<=5||quiet>=16:trail.length<=(stride>dt*1.85?8:5)||quiet>=6){
      last.copy(player);searchTime=0
      tracking=Math.max(tracking,1.8)
     }
@@ -265,11 +269,13 @@ export function createHunter(scene:T.Scene){
   else if(next.z!==here.z&&Math.abs(p.x-here.x)>.08)tz=here.z
   const a=tx-p.x,b=tz-p.z,d=Math.hypot(a,b)
   const moving=grace<=0&&d>.03
+  let travel=0
   if(moving){
-   const amount=Math.min(1,dt*(concealed&&distance<3?1.06:chasing?2.23:1.62)/d)
+   const amount=Math.min(1,dt*(concealed&&distance<3?1.06:stage===0?(chasing?1.86:1.48):chasing?2.23:1.62)/d)
    const x=p.x+a*amount,z=p.z+b*amount
-   if(valid(x,z)&&fitsDoors(x,z))p.set(x,height(x,z),z)
+   if(valid(x,z)&&fitsDoors(x,z)){travel=d*amount;p.set(x,height(x,z),z)}
   }
+  sounds.update(dt,p.distanceTo(player),p.x-player.x,travel)
   const facing=sees?Math.atan2(player.x-p.x,player.z-p.z):Math.atan2(a,b)
   const diff=facing-root.rotation.y
   root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*11)
