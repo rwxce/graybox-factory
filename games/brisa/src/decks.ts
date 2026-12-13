@@ -1,10 +1,10 @@
 export const isStair=(id:number)=>id===9||id===10||id===11
-export const stations=[[4,32],[-10,-4],[8,-12],[0,-40]]
+export const stations=[[4,32],[-10,-4],[8,-12],[0,-40],[2,-50]]
 export const lockers=[[10,-6],[-2,24],[-4,-14],[10,18],[-12,18],[-2,-20],[-6,-6],[8,36],[-4,-38]]
 // The door normal is shared by the model, eye position and search path.
 export const fronts=[[-1,0],[1,0],[0,1],[-1,0],[1,0],[0,1],[0,1],[0,-1],[1,0]]
 export const caches=[[6,-6],[-2,26],[-8,-14]]
-export const colors=['#ff944e','#78e0ad','#ef8291','#93e5ff']
+export const colors=['#ff944e','#78e0ad','#ef8291','#93e5ff','#74ffcb']
 export const records=[
  {x:-4,z:10},
  {x:-12,z:20},
@@ -19,7 +19,7 @@ function room(id:number,l:number,r:number,a:number,b:number,y=0){
  for(let x=l;x<=r;x+=2)for(let z=a;z<=b;z+=2){
   const blocked=[...stations,...lockers,...caches].some(([u,v])=>x===u&&z===v)||records.some(p=>p.x===x&&p.z===z)
     ||(id===12&&x===4&&(z===16||z===22))||(id===13&&x===0&&z===-22)
-    ||(id===4&&x===-4)||(id===7&&x===-6&&z===18)||(id===3&&z===-42)
+    ||(id===4&&x===-4)||(id===7&&x===-6&&z===18)||(id===3&&z===-42&&x!==2)
     ||(id===6&&x===-12)||(id===5&&x===4&&z===2)||(id===1&&x===-12&&z<0)
   cells.set(key(x,z),{x,z,id,y,blocked})
  }
@@ -60,6 +60,8 @@ room(3,-4,4,-42,-36,3)
 for(const [id,x,z,h] of [[9,8,10,0],[10,-10,12,0],[11,2,-6,3]]){
  for(let i=0;i<3;i++)room(id,x,x,z+i*2,z+i*2,h-i-.5)
 }
+room(8,2,2,-44,-44,3)
+room(18,0,4,-50,-46,3)
 export function height(x:number,z:number){
  const c=cell(x,z)!
  return isStair(c.id)?c.y+(c.z-z)*.5:c.y
@@ -67,11 +69,11 @@ export function height(x:number,z:number){
 export const doors=[
  [8,-3,0],[2,23,0],[-3,-12,1],
  [0,7,0],[8,5,0],[-10,5,0],[-10,1,0],[1,20,1],[-5,20,1],[-5,0,1],
- [2,-17,0],[5,-12,1],[8,29,0],[-1,30,1],[2,-35,0],[-4,-35,0]
+ [2,-17,0],[5,-12,1],[8,29,0],[-1,30,1],[2,-35,0],[-4,-35,0],[2,-43,0]
 ].map(([x,z,rot])=>({x,z,rot,open:0}))
-export function approach(dt:number,actors:{x:number,z:number}[]){
+export function approach(dt:number,actors:{x:number,z:number}[],cockpit=true){
  for(const gate of doors){
-  const wanted=actors.some(p=>{
+  const wanted=(gate.z!==-43||cockpit)&&actors.some(p=>{
    const dx=Math.abs(p.x-gate.x),dz=Math.abs(p.z-gate.z)
    return (gate.rot?dz:dx)<1.32&&(gate.rot?dx:dz)<(gate.open>.8?3.15:2.65)
   })

@@ -2,7 +2,7 @@
 
 Six sleepers aboard an orbital vessel. Seven heartbeats.
 
-BRISA is a single-player 3D mystery for desktop and mobile browsers. Restore four ship systems to reach orbit. Solve four more puzzles along the way to build NOVA. Four optional crew notes and three bodies tell the story of the Nacre incident. Save each entry to hear from Evan Ward in the lower dialogue bar. Tap anywhere or press E, Enter or Space to reveal the rest of the line, then advance. The soft typing ticks follow the sound toggle. The journal orders evidence by time. Collect all seven entries to unlock an extra ending passage.
+BRISA is a single-player 3D mystery for desktop and mobile browsers. Restore four ship systems and fly toward Lumen. Solve four more puzzles along the way to build NOVA. Four optional crew notes and three bodies tell the story of the Nacre incident. Save each entry to hear from Evan Ward in the lower dialogue bar. Tap anywhere or press E, Enter or Space to reveal the rest of the line, then advance. The soft typing ticks follow the sound toggle. The journal orders evidence by time. Collect all seven entries to unlock an extra ending passage.
 
 ## Play
 
@@ -28,30 +28,31 @@ Tap the mission for seven seconds of directional help. The same cue appears afte
 1. **Reactor, deck C.** Collect the crew quarters part on B and the workshop part on C. Route power across nine tiles in the engine room.
 2. **Hydroponics, deck B.** Cross cargo and climb the medical stairs. Pass the infirmary and balance the water supply.
 3. **Radio, deck A.** Take the forward stairs, recover the lab part and tune the signal.
-4. **Bridge, deck A.** Go past the observatory, plot a course, assemble NOVA and face the pursuer.
+4. **Bridge, deck A.** Go past the observatory, calibrate the radar, assemble NOVA and face the pursuer.
+5. **Cockpit, deck A.** After the encounter, take the newly unlocked door on the forward starboard side. Choose Port Vela or Sira Bay and confirm the course. Both routes converge at the Vesper distress signal.
 
 Restoring power wakes the pursuer. It follows corridors, opens shutters and searches the last place it saw you. Break sight around a corner or take a service passage. The old stun pulse is gone.
 
-The creature wakes when you recover your first part or explore 28 metres. Sprinting carries farther. If it loses sight of you, it investigates footfalls and can use service ducts to cut ahead. Listen for two metallic knocks.
+The first mission has no sightings or pursuit, even when reloading with parts. Sprinting carries farther. If it loses sight of you, it investigates footfalls and can use service ducts to cut ahead. Listen for two metallic knocks.
 
 **Green bars mark lockers.** Approach one and interact to hide. You can see through the slats while the creature keeps moving. Wait for it to pass, then interact again to leave. Opening a puzzle or the log pauses the chase. Getting caught returns you to a checkpoint with your records and parts intact.
 
 ## NOVA puzzles
 
-The mission route automatically includes the three parts. Older saves can recover missing parts before plotting a course.
+The mission route automatically includes the three parts. Older saves can recover missing parts before calibrating the radar.
 
 | Location | Puzzle |
 | --- | --- |
 | Crew quarters, B | Restore links by pairing matching symbols across the panel. |
 | Workshop, C | Release the latches by turning each needle toward its amber marker. |
 | Laboratory, A | Decode the log by repeating the displayed sequence from left to right. |
-| NOVA control, after plotting the course | Synchronize the crystals. Each tap changes both the selected crystal and its neighbor. Light all three. |
+| NOVA control, after calibrating the radar | Synchronize the crystals. Each tap changes both the selected crystal and its neighbor. Light all three. |
 
-Once assembled, NOVA tracks the visible creature and fires automatically at close range. Tap **Fire** or press F to shoot during the brief lock-on window. The exterior sequence starts after impact.
+Once assembled, NOVA tracks the visible creature and fires automatically at close range. Tap **Fire** or press F to shoot during the brief lock-on window. After impact, listen to Evan and proceed to the cockpit.
 
 ## Finale and accessibility
 
-After defeating the pursuer, the camera pulls back from the decks as the hull seals and the engines ignite above a planet. Choose **Continue** to return to the log, then **View ship again** to replay the exterior sequence.
+After confirming a port, the camera pulls back from the decks as the hull seals. Brisa approaches Lumen and cuts its engines when a derelict appears. Advance the final dialogue and select **To be continued** to return to the log. The exterior sequence can be replayed there.
 
 Enable **Reduce jump scares** in the pause menu to suppress visor close-ups, the corridor apparition and the chase impact sound. The system reduced-motion preference also enables this mode and takes the exterior sequence directly to its final view.
 

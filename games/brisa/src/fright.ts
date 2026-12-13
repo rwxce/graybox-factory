@@ -60,25 +60,25 @@ export function createFright(scene:T.Scene,renderer:T.WebGLRenderer){
    return 'playing'
  }
  function corridor(t:number,p:T.Vector3,stage:number){
-   if(stage===0&&Math.abs(p.x)<1&&p.z<8.3&&p.z>6&&!first){
+   if(stage===1&&Math.abs(p.x)<1&&p.z<8.3&&p.z>6&&!first){
      first=true;shadowAt=t
      ping(152,.57,.082,42)
    }
    const a=t-shadowAt
-   apparition.root.visible=a>=0&&a<.91&&!gentle&&!reduced.matches&&stage===0
+   apparition.root.visible=a>=0&&a<.91&&!gentle&&!reduced.matches&&stage===1
    if(apparition.root.visible){
     apparition.root.position.set(Math.pow(a,2)*5.7,0,4)
     apparition.root.rotation.y=a<.26?0:1.55
     apparition.animate(t,true,false)
     apparition.glow.intensity=1.2
    }
-   if(!stage&&p.x>7&&p.z>11.8&&p.z<14&&!passed&&pulse<0){
+   if(stage===1&&p.x< -8&&p.z>16&&p.z<19&&!passed&&pulse<0){
     pulse=t;ping(225,.45,.06,58);ping(156,.57,.07,41,.25)
    }
-   return passed||gentle||reduced.matches?0:T.MathUtils.smoothstep(t-pulse,0,.7)*Number(pulse>=0&&p.x>7&&p.z>11.8&&p.z<16)
+   return passed||gentle||reduced.matches?0:T.MathUtils.smoothstep(t-pulse,0,.7)*Number(pulse>=0&&stage===1&&p.x< -8&&p.z>12&&p.z<19)
  }
  function ambush(now:number,stage:number,p:T.Vector3){
-   if(stage||passed||pulse<0||p.z<15||p.z>17||p.x<7)return false
+   if(stage!==1||passed||pulse<0||p.z<12||p.z>15||p.x> -8)return false
    passed=true
    return begin(now,false)
  }

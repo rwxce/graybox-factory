@@ -2,7 +2,7 @@ import * as T from 'three'
 import {ping} from './echo'
 
 // A continuous cutaway-to-hull transition in the same scene and coordinates.
-export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3){
+export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,port:number){
  const orientation=camera.quaternion.clone(),start=camera.position.clone(),aim=from.clone()
  aim.y+=.74
  const interior=scene.children.filter(n=>n.visible)
@@ -103,12 +103,27 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3){
   vertexShader:`varying vec3 n; varying vec3 local;
   void main(){local=normal;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec3 n;varying vec3 local;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(23.41,67.17)))*4129.134);}
+  float noise(vec2 p){
+   vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+  }
+  float terrain(vec2 p){
+   float v=0.,a=.53;
+   for(int i=0;i<6;i++){v+=a*noise(p);p=mat2(1.7,-1.2,1.2,1.7)*p+13.;a*=.5;}
+   return v;
+  }
   void main(){
    vec3 norm=normalize(n);
    float rim=pow(1.-max(0.,norm.z),3.);
    float sun=max(0.,dot(norm,normalize(vec3(.8,.25,.3))));
-   float bands=sin(local.y*90.+sin(local.x*13.)*1.4)+.48*sin(local.y*238.+local.z*7.);
-   vec3 c=vec3(.012,.029,.063)+sun*vec3(.08,.27,.54)*(1.+bands*.23);
+   vec2 p=local.xy+local.z*vec2(.31,.1);
+   float h=terrain(p*4.8+2.7);
+   vec3 ocean=mix(vec3(.008,.045,.18),vec3(.04,.44,.55),smoothstep(.41,.54,h));
+   vec3 land=mix(vec3(.07,.24,.14),vec3(.56,.44,.24),smoothstep(.58,.8,h));
+   vec3 base=mix(ocean,land,smoothstep(.55,.564,h));
+   float clouds=terrain(p*vec2(7.,19.)+1.6*terrain(p*6.));
+   vec3 c=mix(base,vec3(.94,.97,1.),smoothstep(.51,.73,clouds))*(.04+sun);
    c+=vec3(.24,.74,1.)*rim*(.4+sun);
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
@@ -116,7 +131,37 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3){
  })
  const planet=mesh(sky,new T.SphereGeometry(76,80,54),planetMaterial,0,0,0)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- let time=reduced?10:0
+ // Vesper is a broken rotating habitat with a missing section and cold pods.
+ const wreck=new T.Group()
+ sky.add(wreck)
+ const rust=paint('#774035'),ash=paint('#535454'),char=paint('#22212c')
+ const alarm=new T.MeshBasicMaterial({color:0xe32915})
+ for(let i=0;i<26;i++){
+  const a=i*Math.PI/14
+  const segment=new T.Group()
+  wreck.add(segment);segment.rotation.z=a
+  mesh(segment,cube,i%4===0?rust:ash,25,0,0,6,5.25,8)
+  mesh(segment,cube,char,25,0,4,4,4.7,1)
+  mesh(segment,cylinder,i%3?grey:rust,25,0,5,1.4,1.4,3)
+  if(i%4===1)mesh(segment,cube,char,13,0,0,21,1.5,2)
+  if(i%5===1)mesh(segment,cube,alarm,28.2,0,2,.56,2,1)
+ }
+ mesh(wreck,cylinder,char,0,0,0,6,6,55)
+ for(let i=0;i<8;i++)mesh(wreck,cylinder,i%3?ash:rust,0,0,i*6-21,8,8,4)
+ for(const side of [-1,1]){
+  mesh(wreck,cube,char,side*27,0,-18,55,1,1)
+  for(let i=0;i<(side<0?5:3);i++){
+   const panel=mesh(wreck,cube,dark,side*(36+i*5),0,-18,4,18,1)
+   panel.rotation.x=.45+i*.07
+   mesh(wreck,cube,ash,side*(34+i*5),0,-18,.32,19,.78).rotation.x=panel.rotation.x
+  }
+ }
+ for(let i=0;i<37;i++){
+  const shard=mesh(wreck,cube,i%3?ash:rust,24+Math.sin(i*9)*13,-9-i*.68,Math.sin(i*13)*18,.46,1+i%4,.61)
+  shard.rotation.set(i,3*i,.8*i)
+ }
+ let time=reduced?18:0
+ let alarmed=false
  const smooth=T.MathUtils.smoothstep
  let fired=false
  function frame(dt:number){
@@ -124,7 +169,8 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3){
   const pull=smooth(time,0,5),seal=smooth(time,2,4.8),turn=smooth(time,3.8,9.3)
   const narrow=T.MathUtils.clamp((1.1-camera.aspect)/.65,0,1.25)
   const radius=Math.max(128+narrow*71,92/camera.aspect)
-  const angle=turn*(1.02-.97*narrow)
+  const travel=smooth(time,6,14),brake=smooth(time,11,16)
+  const angle=turn*(1.02-.97*narrow)*(1-travel*.78)
   const elevation=1.16-turn*(.61-.37*narrow)
   const eye=new T.Vector3(-Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation))
   camera.position.lerpVectors(start,eye.multiplyScalar(radius),pull)
@@ -138,12 +184,21 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3){
   if(seal>=.99)for(const obj of interior)obj.visible=false
   sky.position.copy(camera.position)
   sky.visible=time>1.6
-  planet.scale.setScalar(1.54)
-  planet.position.set(-187+narrow*42,124,-330).applyQuaternion(camera.quaternion)
-  planet.rotation.z=.35
+  planet.scale.setScalar(.54+.83*travel)
+  planet.position.set((-102+52*narrow)*(port?1:-1),89,-347).applyQuaternion(camera.quaternion)
+  planet.rotation.set(.28,port?1.1:.28,.25+.12*travel)
+  panels.position.set(-radius*(.21-.15*narrow)*brake,-radius*.085*brake,0).applyQuaternion(camera.quaternion)
+  panels.scale.setScalar(1-.48*brake)
+  wreck.visible=time>7
+  wreck.position.set(radius*(.23-.17*narrow),radius*.09,-radius*(1.9-.94*brake)).applyQuaternion(camera.quaternion)
+  wreck.quaternion.copy(camera.quaternion)
+  wreck.rotateZ(-.35+.32*brake);wreck.rotateY(.58);wreck.rotateX(.21)
+  wreck.scale.setScalar(.01+(.87-.4*narrow)*smooth(time,7,15))
+  alarm.color.setScalar(.1);alarm.color.r=reduced?.7:.45+.4*Math.sin(time*4)
+  if(!alarmed&&time>11){alarmed=true;ping(320,.7,.07,170);ping(320,.7,.07,170,.94)}
   if(!fired&&time>4.8){ping(72,2.6,.096,149);fired=true}
-  jets.forEach((s,i)=>s.scale.setScalar((8+10*smooth(time,4.5,6))*(reduced?1:1+.05*Math.sin(time*8+i))))
-  return time>9.3
+  jets.forEach((s,i)=>s.scale.setScalar((8+10*smooth(time,4.5,6))*(1-.94*brake)*(reduced?1:1+.05*Math.sin(time*8+i))))
+  return time>16
  }
  function dispose(){
   camera.position.copy(start);camera.quaternion.copy(orientation);camera.updateMatrixWorld()

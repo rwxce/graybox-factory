@@ -7,7 +7,7 @@ const missions = [
   [copy.rooms[1], copy.water, copy.levels],
   [copy.comms, copy.signal, copy.tuning],
   [copy.bridge, copy.plot, copy.route],
-  ...copy.jobs.map((name,i)=>[copy.rooms[15+i]??"NOVA",name,copy.hints[i]])
+  ...copy.jobs.map((name,i)=>[i===3?"NOVA":copy.rooms[15+i],name,copy.hints[i]])
 ]
 
 export function puzzle(index: number, success: () => void, cancel: () => void): void {

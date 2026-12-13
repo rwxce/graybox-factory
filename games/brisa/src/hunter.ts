@@ -141,10 +141,10 @@ export function createHunter(scene:T.Scene){
  const patrols=[[[8,4],[8,20],[0,4]],[[8,20],[-10,20],[-10,6]],[[0,4],[-8,0],[2,-10]],[[8,-20],[-4,-28],[2,-38]]]
  let current=-1,tracking=0,grace=0,beat=0
  const last=new T.Vector3()
- const starts=[[0,10],[8,22],[-10,10],[-4,-24]]
+ const starts=[[0,10],[8,30],[-10,10],[-4,-24]]
  const previous=new T.Vector3()
- let quiet=0,noise=0,cooldown=0,travel=0
- const exits=[...cells.values()].filter(c=>!c.blocked&&!isStair(c.id)&&c.id!==8&&c.id!==14)
+ let quiet=0,noise=0,cooldown=0
+ const exits=[...cells.values()].filter(c=>!c.blocked&&!isStair(c.id)&&c.id!==8&&c.id!==14&&c.id!==18)
  // Distant pursuit can switch to a side room via the service ducts.
  // Require a blind corner, enough warning distance and a short walking route.
  function intercept(player:T.Vector3,dx:number,dz:number){
@@ -166,13 +166,14 @@ export function createHunter(scene:T.Scene){
   }
   return false
  }
- function reset(stage:number,player:T.Vector3,dead=false,finale=false,awake=false){
+ function reset(stage:number,player:T.Vector3,dead=false,finale=false){
   withdrawn=passed=false;showdown=finale;passing=undefined;current=stage;alarmReady=true;searchTime=0;patrolIndex=0;grace=2;tracking=0
   root.visible=canStrike=concealed=false
-  previous.copy(player);quiet=noise=travel=0;cooldown=18.5
-  active=!dead&&(stage>0||awake)&&stage<4
+  previous.copy(player);quiet=noise=0;cooldown=18.5
+  active=!dead&&stage>0&&stage<4
   warning.hidden=true;shards.visible=false;burst=0
   if(!active)return
+  if(stage===1&&player.z>=29)grace=4
   const [x,z]=finale?[2,-32]:starts[stage]
   p.set(x,height(x,z),z)
   if(p.distanceTo(player)<4&&!finale){
@@ -197,10 +198,6 @@ export function createHunter(scene:T.Scene){
   const dx=player.x-previous.x,dz=player.z-previous.z
   const stride=Math.hypot(dx,dz)
   previous.copy(player)
-  if(!active&&stage===0&&!concealed){
-   travel+=stride
-   if(travel>=28)reset(stage,player,false,false,true)
-  }
   if(!active)return false
   grace=Math.max(0,grace-dt)
   const distance=p.distanceTo(player)

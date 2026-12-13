@@ -11,6 +11,7 @@ import {approach,fitsDoors} from './decks'
 import {cell,cells,chart,colors as stationColors,height,records as locations,directionsTo,stations,valid} from './decks'
 import {echo,mute,ping,wake} from './echo'
 import {jump} from './finale'
+let port=0,interrupted=false
 let flight:ReturnType<typeof jump>|undefined
 import './style.css'
 import * as T from 'three'
@@ -108,7 +109,7 @@ function cover(value:boolean){
 }
 // Keep the mission card, map, action prompt and world pointer on one objective.
 function objective(){
- if(stage>=4||finale)return
+ if(stage>=5||finale)return
  return track<0?stations[stage]:caches[track]
 }
 let bestDistance=Infinity, wandering=0, hint=0
@@ -134,9 +135,9 @@ function updateMap(){
  const order=stage===0?[0,1]:stage===2?[2]:stage===3?[0,1,2]:[]
  track=order.find(i=>!parts.has(i))??-1
  const goal=objective()
- const room=track>=0?names[15+track]:names[Math.min(3,stage)]
+ const room=track>=0?names[15+track]:names[stage===4?18:Math.min(3,stage)]
  const title=finale?(armed?copy.kill:copy.build):track>=0?copy.part+' '+(parts.size+1)+'/3':labels[stage]
- const header=stage===4?copy.idle:copy.mission+' 0'+(stage+1)+' / 04 · '+room
+ const header=stage===5?copy.idle:copy.mission+' 0'+(stage+1)+' / 05 · '+room
  el('task').innerHTML='<small>'+header+'</small>'+title+'<span>'+stations.map((_,i)=>'<i style="background:'+(i<stage?'#65ffda':i===stage?'#ffc365':'#334359')+'"></i>').join('')+'</span>'
  drawPlan()
  el('destination').innerHTML=destination(goal)
@@ -163,7 +164,7 @@ function extra(i:number){
  puzzle(i,()=>{
   close()
   if(i===7){armed=true;hunter.reset(stage,pos,false,true);message(copy.armed)}
-  else{parts.add(i-4);if(!stage&&!hunter.active)hunter.reset(stage,pos,false,false,true);message(copy.collected+' · '+parts.size+'/3')}
+  else{parts.add(i-4);message(copy.collected+' · '+parts.size+'/3')}
   updateMap();save();tone(583,.48)
  },close)
 }
@@ -175,8 +176,8 @@ addEventListener('keydown',wake)
 const found=new Set<number>()
 let note=-1,timer=0
 function message(text?:string){
- if(stage>=4){el('radio').hidden=true;return}
- el('radio').textContent=text??(dead?copy.dead:signals[stage])
+ if(stage>=5){el('radio').hidden=true;return}
+ el('radio').textContent=text??(stage===4?copy.tasks[4]:dead?copy.dead:signals[stage])
  el('radio').hidden=false
  clearTimeout(timer)
  timer=window.setTimeout(()=>el('radio').hidden=true,6200)
@@ -190,7 +191,7 @@ const resize=()=>{
 resize()
 addEventListener('resize',resize)
 const labels=copy.tasks
-const colors=[...stationColors,'#65ffda']
+const colors=stationColors
 const panel=el('panel') as HTMLDialogElement
 const done=new Set<number>()
 let stage=0,busy=false,near=false,muted=false
@@ -224,7 +225,7 @@ el('stick').onlostpointercapture=release
 addEventListener('blur',release)
 function refresh(){
  stage=done.size
- hunter.reset(stage,pos,dead||(finale&&!armed),finale,parts.size>0)
+ hunter.reset(stage,pos,dead||(finale&&!armed),finale)
  document.body.style.setProperty('--accent','#ffc365')
  updateMap()
 }
@@ -251,9 +252,9 @@ function log(){
  const map=el('map').innerHTML.replace(/id="[^"]+"/g,'')
  const ending=found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
  const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,4)+'/4</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
- const intro=stage===4?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>NOVA · '+parts.size+'/3 — '+copy.helpKit
- show(stage===4?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · '][i])+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
- if(stage===4){
+ const intro=stage===5?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>NOVA · '+parts.size+'/3 — '+copy.helpKit
+ show(stage===5?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':['C · ','B · ','A · ','A · ','A · '][i])+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
+ if(stage===5){
   const replay=document.createElement('button')
   replay.textContent=copy.againFilm;replay.onclick=startFlight
   panel.insertBefore(replay,el('resume'))
@@ -262,18 +263,20 @@ function log(){
 function startFlight(){
  panel.close();release()
  el('hud').hidden=true
- el('continue').textContent=copy.next
- flight=jump(scene,camera,pos)
+ el('continue').textContent=copy.final
+ interrupted=false;flight=jump(scene,camera,pos,port)
+ el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN · '+copy.ports[port]
 }
 function endFlight(){
  if(!flight||el('outro').hidden)return
+ el('transit').hidden=true
  flight.dispose();flight=undefined
  el('outro').hidden=true;el('hud').hidden=false;log()
 }
 el('continue').onclick=endFlight
 function mapView(){
  const area=el('map').querySelector('svg')!.cloneNode(true) as SVGSVGElement
- area.setAttribute('viewBox','-19 -46 36 86')
+ area.setAttribute('viewBox','-19 -54 36 94')
  area.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'))
  const title=el('task').childNodes[1].textContent
  const summary=el('task').querySelector('small')!.textContent
@@ -286,7 +289,7 @@ function mapView(){
 el('map').onclick=()=>{if(!launch&&!novaRig.firing)mapView()}
 el('task').onclick=()=>{
  if(novaRig.firing||launch||hidden)return
- if(stage===4){log();return}
+ if(stage===5){log();return}
  if(finale){message(armed?copy.armed:copy.build);return}
  hint=7;wandering=0
 }
@@ -301,23 +304,52 @@ function pause(){
  panel.insertBefore(help,el('restart'))
 }
 el('pause').onclick=()=>{if(!launch&&!novaRig.firing)pause()}
+let lines:string[]=[]
 const reflect=dialogue(()=>{
- release();busy=false;el('hud').hidden=false
+ if(lines.length){reflect(lines.shift()!);return}
+ release();busy=false
+ if(flight){el('outro').hidden=false;return}
+ el('hud').hidden=false
 })
+function say(text:string){
+ busy=true;release();el('hud').hidden=true
+ lines=text.split('\n')
+ reflect(lines.shift()!)
+}
 function readRecord(i:number){
  ping(i>=4?119:690,.4,.06,i>=4?47:230)
  show(records[i].title,recordPage(i),copy.save)
  el('resume').onclick=()=>{
   found.add(i);drawPlan();save()
-  busy=true;release();panel.close()
-  el('hud').hidden=true
-  reflect(records[i].thought)
+  panel.close();say(records[i].thought)
  }
 }
 const inspect=el('inspect')
 inspect.setAttribute('aria-label',copy.inspect)
 inspect.onclick=()=>{
  if(!novaRig.firing&&!launch&&!busy&&!panel.open&&!flight&&!hidden&&!fright.active&&note>=4)readRecord(note)
+}
+function selectPort(){
+ show(copy.select,`<div class="ports"><div class="lumen"><svg viewBox="0 0 200 200" aria-hidden="true">
+ <defs><filter id="coast" x="-25%" y="-25%" width="150%" height="150%">
+ <feTurbulence type="fractalNoise" baseFrequency=".054" numOctaves="5" seed="23" result="relief"/>
+ <feDisplacementMap in="SourceGraphic" in2="relief" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" opacity=".22"/></pattern></defs>
+ <g filter="url(#coast)" fill="#709681" stroke="#91b894" stroke-width="3">
+ <path d="M-5 80L12 12 60 7 70 28 99 37 94 58 76 61 68 90 44 78 21 93Z M75 93L108 102 121 130 102 152 85 194 80 159 56 122Z M135 92L156 61 180 53 198 88 185 144 149 161 118 130Z"/>
+ <path fill="none" stroke="#e4ffff" opacity=".53" stroke-width="7" d="M0 40Q86 1 173 51M29 135Q92 86 208 117M55 170Q158 133 206 148M12 75Q42 47 73 66"/>
+ </g><path fill="url(#grid)" d="M0 0H200V200H0Z"/></svg></div>${copy.ports.map((name,i)=>`<button data-port="${i}" aria-pressed="false"><small>${i?'38° S · 12° E':'16° N · 47° W'}</small>${name}</button>`).join('')}</div><button id="depart" disabled>${copy.confirm}</button>`,copy.back)
+ const depart=el('depart') as HTMLButtonElement
+ const options=panel.querySelectorAll<HTMLButtonElement>('[data-port]')
+ options.forEach((b,i)=>b.onclick=()=>{
+  port=i;depart.disabled=false
+  options.forEach(o=>o.setAttribute('aria-pressed',String(o===b)))
+  panel.querySelector('.lumen')!.setAttribute('data-point',String(i))
+  tone(410+i*90)
+ })
+ depart.onclick=()=>{
+  done.add(4);refresh();save();startFlight()
+ }
 }
 function interact(){
  if(novaRig.firing||launch||fright.active||busy||panel.open||flight)return
@@ -328,7 +360,8 @@ function interact(){
  if(note>=0&&!near){
   readRecord(note);return
  }
- if(!near||stage>=4)return
+ if(!near||stage>=5)return
+ if(stage===4){selectPort();return}
  busy=true;release();tone(330);el('hud').hidden=true
  function close(){busy=false;el('hud').hidden=false}
  puzzle(stage,()=>{
@@ -339,7 +372,7 @@ function interact(){
    done.add(stage);refresh();save();message()
   }
   ;[392,494,587,784].forEach((n,i)=>setTimeout(()=>tone(n,.45),120*i))
-  if(stage===4)startFlight()
+
  },close)
 }
 el('act').onclick=el('focus').onclick=interact
@@ -356,20 +389,21 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code))
 let previousCell:ReturnType<typeof cell>,previousStage=-1
 const slot='brisa-pulse-v2'
-function save(){try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>floor.indexOf(c))]))}catch{}}
+function save(){try{localStorage.setItem(slot,JSON.stringify([stage,pos.x,pos.z,[...found],[...parts],armed,dead,track,hidden,finale,[...explored].map(c=>floor.indexOf(c)),port]))}catch{}}
 try{
- const [n,x,z,notes,items,built,killed,,inside,pending,seen]=JSON.parse(localStorage.getItem(slot)??'[]')
- if(Number.isInteger(n)&&n>=0&&n<=4&&valid(x,z)){
+ const [n,x,z,notes,items,built,killed,,inside,pending,seen,landing]=JSON.parse(localStorage.getItem(slot)??'[]')
+ if(Number.isInteger(n)&&n>=0&&n<=5&&valid(x,z)){
   for(let i=0;i<n;i++)done.add(i)
   for(const i of items??[])if(Number.isInteger(i)&&caches[i])parts.add(i)
   armed=parts.size===3&&built===true;dead=armed&&killed===true
   if(Array.isArray(seen))for(const i of seen)if(Number.isInteger(i)&&floor[i])explored.add(floor[i])
+  port=landing===1?1:0
   restored=true;finale=n===3&&pending===true&&!dead&&parts.size===3
   hidden=inside===true&&lockers.some(([u,v])=>Math.hypot(u-x,v-z)<2.5)
   pos.set(x,height(x,z),z);for(const i of notes??[])if(records[i])found.add(i)
  }
 }catch{}
-approach(1,[pos]);refresh();message(finale?(armed?copy.armed:copy.build):undefined);if(hidden)cover(true)
+approach(1,[pos],done.size>=4);refresh();message(finale?(armed?copy.armed:copy.build):undefined);if(hidden)cover(true)
 if(!restored)manual()
 addEventListener('pagehide',save)
 document.addEventListener('visibilitychange',()=>{release();save()})
@@ -383,7 +417,7 @@ function checkpoint(){
  resetHint()
  const [cx,cz]=finale?[0,-38]:[[0,10],[4,30],[-10,-2],[6,-12]][stage]
  pos.set(cx,height(cx,cz),cz)
- hunter.reset(stage,pos,dead,finale,parts.size>0);save();near=false;note=-1
+ hunter.reset(stage,pos,dead,finale);save();near=false;note=-1
  ping(187,.81,.12,28)
  show(copy.caught,'<p>'+copy.caughtHelp+'</p>',copy.retry)
 }
@@ -395,20 +429,23 @@ function frame(now:number){
    if(result==='playing')return
    if(result==='caught'){checkpoint();return}
  }
- if(busy||panel.open)return
+ if((busy&&!flight)||panel.open)return
  time+=dt
  if(flight){
   const arrived=flight.frame(dt)
   if(flight.reveal<1)renderNight(time,0,0,flight.reveal)
   else renderer.render(scene,camera)
-  if(arrived&&el('outro').hidden){el('outro').hidden=false;tone(880,.85)}
+  if(arrived&&!interrupted){
+   interrupted=true;el('transit').textContent=copy.distressAlert
+   ping(139,.88,.13,38);say(copy.distress)
+  }
   return
  }
  if(launch>0){
   launch=Math.max(0,launch-dt)
   hunter.step(dt,time,3,pos,fright.gentle,pilot.root.rotation.y)
   renderNight(time,0,0)
-  if(!launch){refresh();startFlight()}
+  if(!launch){refresh();say(copy.after)}
   return
  }
  if(novaRig.firing){
@@ -426,7 +463,7 @@ function frame(now:number){
  const fast=pointer!==-1?mag>.84:held('ShiftLeft','ShiftRight')
  pace=T.MathUtils.damp(pace,mag>.05?(fast?2.65:1.72):0,5.5,dt)
  const speed=mag>.05?pace:0
- approach(dt,hunter.active?[pos,hunter.root.position]:[pos])
+ approach(dt,hunter.active?[pos,hunter.root.position]:[pos],stage>=4)
  const canWalk=(x:number,z:number)=>valid(x,z)&&fitsDoors(x,z)
  const step=dt*speed*(isStair(cell(pos.x,pos.z)!.id)?.64:1)/Math.max(1,mag)
  if(canWalk(pos.x+dx*step,pos.z))pos.x+=dx*step
@@ -530,10 +567,11 @@ function frame(now:number){
   focus.style.left=(target.x+1)*innerWidth/2+'px'
   focus.style.top=(1-target.y)*innerHeight/2+'px'
  }
- const state=stage===4?'':finale?(armed?(hunter.target?copy.fire:copy.wait):copy.build):'◇ NOVA  '+parts.size+'/3'
+ const state=stage===5?'':finale?(armed?(hunter.target?copy.fire:copy.wait):copy.build):'◇ NOVA  '+parts.size+'/3'
  if(el('kit').textContent!==state)el('kit').textContent=state
  el('kit').classList.toggle('ready',finale&&(!armed||hunter.target))
- el('kit').hidden=hidden||stage===4
+ el('kit').hidden=hidden||stage>=4
+ el('kit').classList.toggle('combat',finale&&armed)
  el('act').hidden=finale&&!armed||!hidden&&!near&&note<0&&locker<0&&cache<0
  const action=hidden?copy.leave:near?copy.interact:cache>=0?copy.get:locker>=0?copy.hide:note>=4?copy.inspect:found.has(note)?copy.reread:copy.read
  if(el('act').textContent!==action)el('act').textContent=action

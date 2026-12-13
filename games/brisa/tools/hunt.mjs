@@ -20,7 +20,7 @@ try{
    hunter.step(1/30,i/30,0,p,true,0)
    if(i<150&&hunter.active)throw Error('Opening grace lost')
   }
-  if(!hunter.active)throw Error('Exploration did not wake the hunter')
+  if(hunter.active)throw Error('Premature pursuit')
   const runs=[]
   const routes=[
    [[6,-4],[8,-4],[8,20],[2,20],[2,26],[0,26],[2,26],[2,20],[8,20],[8,30],[4,30]],
@@ -31,7 +31,8 @@ try{
   for(const speed of [1.72,2.65])for(const [stage,points] of routes.entries()){
    const [[x,z],...steps]=points
    p.set(x,height(x,z),z)
-   hunter.reset(stage,p,false,false,true)
+   hunter.reset(stage,p)
+   if(hunter.active!==(stage>0))throw Error("Wrong stage")
    const result={stage,speed,seen:false,caught:false,ducts:0}
    runs.push(result)
    let t=0
@@ -58,9 +59,9 @@ try{
   return runs
  })
  console.table(runs)
- assert(runs.filter(r=>r.speed===1.72&&r.seen).length>=3)
+ assert(runs.filter(r=>r.speed===1.72&&r.seen).length>=2)
  assert(runs.some(r=>r.ducts>0))
  assert(runs.filter(r=>r.speed===2.65&&!r.caught).length>=3)
- assert(runs.some(r=>r.speed===2.65&&r.seen))
+ assert(runs.every(r=>r.stage!==0||!r.seen))
  assert(runs.every(r=>!r.caught||r.seen))
 }finally{await browser.close();await server.close()}

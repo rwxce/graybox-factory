@@ -41,7 +41,7 @@ try{
  const control=await page.waitForSelector('#kit.ready')
  const box=await control.boundingBox()
  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
- await page.waitForSelector('#outro')
+ await page.waitForSelector('#dialogue')
  await page.reload()
  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('brisa-pulse-v2')).slice(5,7)),[true,true])
  console.log('NOVA and permanent defeat passed')

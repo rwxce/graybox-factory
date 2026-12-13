@@ -308,6 +308,20 @@ export function buildShip(scene: T.Scene) {
     if(++count%20===0)flush()
   }
   flush()
+  // The pilot's station is flanked by wraparound flight displays.
+  for(const side of signs){
+    pose(2+side*2,-50,-side*.28,3)
+    box(ink,0,.54,0,1.76,1.08,1.24)
+    box(alloy,0,1.14,.24,1.73,.14,.94,0,.16)
+    box(shadow,0,1.6,-.1,1.7,.91,.14,0,-.17)
+    for(let i=0;i<10;i++){
+      const n=.09+.46*Math.abs(Math.sin(i*3.76))
+      box(i%3?'+#4db3b5':'+#bbf5d2',i*.14-.62,1.32+n*.5,.02,.08,n,.04)
+      box(i%4?rim:'+#ffbc65',i*.14-.62,1.22,.47,.1,.036,.14)
+    }
+  }
+  mark('LUMEN',2,3.045,-46,3.1,'#a9ffda')
+  flush()
   for(const gate of doors){
     const {x,z,rot}=gate
     const y=cell(x,z)!.y
@@ -440,11 +454,11 @@ export function buildShip(scene: T.Scene) {
       const orbit=new T.Mesh(hoop,emitter)
       orbit.rotation.z=.51
       mover.add(orbit)
-      for(const s of signs) {
-        box(ink,3*s,.64,-2.36,2.65,1.22,.84)
-        box(rim,3*s,1.21,-2.36,2.76,.14,.94)
-        box(glass,3*s,1.6,-2.69,2.27,.85,.09,0,-.25)
-        for(let j=0;j<6;j++) box('+'+c,3*s+j*.29-.73,1.29,-2.14,.18,.035,.15)
+      if(i===3){
+        box(ink,-3,.64,-2.36,2.65,1.22,.84)
+        box(rim,-3,1.21,-2.36,2.76,.14,.94)
+        box(glass,-3,1.6,-2.69,2.27,.85,.09,0,-.25)
+        for(let j=0;j<6;j++) box('+'+c,-3+j*.29-.73,1.29,-2.14,.18,.035,.15)
       }
     }
     flush()
@@ -463,7 +477,7 @@ export function buildShip(scene: T.Scene) {
     if(goal){
       const [x,z]=goal
       const part=caches.includes(goal)
-      const level=part?1.4:[2.5,2.23,2.4,2.3][stations.indexOf(goal)]
+      const level=part?1.4:[2.5,2.23,2.4,2.3,2.3][stations.indexOf(goal)]
       beacon.position.set(x,cell(x,z)!.y+level,z+.33)
       beacon.scale.set(1.85,1.4,1);beacon.material.opacity=.39+.18*Math.sin(phase*Math.PI*2)
       reflection.position.copy(beacon.position);reflection.scale.set(1.9,.073,1)

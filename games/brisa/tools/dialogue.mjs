@@ -50,7 +50,7 @@ try{
    else if(lang==='ca')await page.mouse.click(24,40)
    else await page.touchscreen.tap(width-30,44)
   }
-  assert.equal(pages.join(' '),strings[lang].thoughts[index])
+  assert.equal(pages.join(' '),strings[lang].thoughts[index].replaceAll('\n',' '))
   if(width===320)assert(pages.length>1)
   console.log(lang,width,pages.length,'pages and',tiles,'highlighted cells')
  }

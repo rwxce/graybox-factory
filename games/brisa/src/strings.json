@@ -42,7 +42,7 @@
     "signal": "Recupera el senyal",
     "tuning": "Ajusta els dos controls fins que les ones verda i taronja coincideixin.",
     "bridge": "Pont de comandament",
-    "plot": "Traça la ruta",
+    "plot": "Calibra el radar",
     "route": "Toca punts veïns per arribar a l’estrella passant per les dues balises. Evita els asteroides.",
     "turn": "Gira el tram",
     "live": "trams actius",
@@ -77,7 +77,8 @@
       "Galeria auxiliar",
       "Camarots",
       "Taller",
-      "Laboratori"
+      "Laboratori",
+      "Cabina de pilotatge"
     ],
     "notes": [
       "Càpsula 07 · Ona",
@@ -105,14 +106,14 @@
       "Reactiva el reactor",
       "Restaura el reg",
       "Recupera el senyal",
-      "Traça el rumb",
-      "Rumb a casa"
+      "Calibra el radar",
+      "Posa rumb a Lumen"
     ],
     "solved": [
       "Corrent restablert",
       "Reg estabilitzat",
       "Senyal sincronitzat",
-      "Ruta confirmada",
+      "Radar sincronitzat",
       "Peça recuperada",
       "Peça recuperada",
       "Peça recuperada",
@@ -141,7 +142,7 @@
     "ready": "NOVA a punt",
     "fire": "Dispara",
     "dead": "Criatura eliminada",
-    "victory": "Sis morts. Torno sol. Fa tres minuts que tinc la ràdio apagada i encara sento l’Ona taral·lejar.",
+    "victory": "He aturat els motors davant de la Vèspera. Vint-i-tres morts. Algú acaba de demanar permís per pujar a bord.",
     "helpKit": "Recull tres peces i munta la NOVA al pont. Apuntarà tota sola. Toca Dispara o prem F per avançar el tret.",
     "alert": "S’ha despertat. Fuig o amaga’t als armaris verds.",
     "armed": "Mantén la criatura a la vista. La NOVA dispara sola quan és a prop. Toca Dispara o prem F per disparar abans.",
@@ -178,14 +179,25 @@
     "bodies": "Cossos",
     "shot": "NOVA · Descàrrega",
     "thoughts": [
-      "L’Ona era la meva germana. La mare feia nou anys que era morta.",
-      "Al vídeo de la descàrrega en Biel somriu. Ara veig què té darrere, penjat del sostre.",
-      "La línia encara és oberta. Sento la meva veu preguntant si tinc por. Encara no he dit res.",
+      "L’Ona era la meva germana. La mare feia nou anys que era morta.\nL’última nit a casa, l’Ona em va demanar si encara recordava com sonava la seva veu. Vaig dir que sí.\nEra mentida. Si l’hagués sentida sota el gel… jo també l’hauria fet pujar.",
+      "Al vídeo en Biel somriu i saluda. Sempre saludava les càmeres, fins i tot les que estaven espatllades.\nDeia que així, si un dia no tornava, almenys tindríem un comiat.\nHe tornat enrere tres cops. A l’últim he vist què penjava del sostre.",
+      "La línia continua oberta. Sento la meva veu preguntant si tinc por.\nEncara no he dit res.",
       "Sis noms ratllats al revers. A sota hi ha espai per a un altre.",
-      "Va morir mirant de tancar-lo. Si la seva veu venia de l’altra banda, què li devia dir perquè l’obrís?",
-      "Quatre morts en onze minuts. L’Ona es va quedar sola amb totes aquelles veus.",
-      "Li agafo la mà. És freda. Darrere meu, l’Ona em demana que no la deixi anar."
-    ]
+      "Va morir mirant de tancar-lo. Té els dits en la mateixa posició que quan m’ensenyava a fer nusos.\n«Si et tremolen les mans, Evan, mira’m a mi.»\nBiel, ara mateix no puc mirar-te.",
+      "L’Ada em va trucar abans de salpar. Vaig deixar que saltés la bústia perquè estava enfadat amb l’Ona.\nI si només em volia dir adeu? Per què em fa més por escoltar aquell missatge que obrir la porta?",
+      "Li agafo la mà. És freda.\nLi vaig cosir aquest guant al port de Vela. Es va riure de mi perquè el fil era vermell. «Així et trobaré de lluny», li vaig dir.\nT’he trobat, Ona.\nDarrere meu, la meva germana em demana que no li deixi anar la mà."
+    ],
+    "select": "Tria un destí a Lumen",
+    "confirm": "Confirma el rumb",
+    "ports": [
+      "Port de Vela",
+      "Badia de Sira"
+    ],
+    "course": "Rumb",
+    "after": "S’ha acabat. Puc sentir la nau una altra vegada.\nAnava a dir-li a l’Ona que ja podíem tornar. Quin costum més estúpid.\nLa cabina de pilotatge s’ha desbloquejat. Va, Evan. Tornem a casa. A Lumen.",
+    "distress": "La Vèspera… Fa sis mesos que la donen per perduda. Per què té tots els bots de salvament a bord?\nEl registre diu que la criatura va matar tots vint-i-tres tripulants. L’última veu és de fa onze segons.\n«Evan, soc l’Ona. Aquest cop sí que soc jo.»\nSi me’n vaig i és ella? I si la porto a casa?\nQuè faig?",
+    "final": "Continuarà",
+    "distressAlert": "VÈSPERA   /   SOS · 0 SUPERVIVENTS"
   },
   "en": {
     "title": "The Seventh Pulse",
@@ -230,7 +242,7 @@
     "signal": "Recover the signal",
     "tuning": "Adjust both controls until the green and orange waves match.",
     "bridge": "Command bridge",
-    "plot": "Plot a route",
+    "plot": "Calibrate the radar",
     "route": "Tap adjacent points to reach the star via both beacons. Avoid the asteroids.",
     "turn": "Rotate segment",
     "live": "active segments",
@@ -265,7 +277,8 @@
       "Service passage",
       "Crew quarters",
       "Workshop",
-      "Laboratory"
+      "Laboratory",
+      "Cockpit"
     ],
     "notes": [
       "Capsule 07 · Ona",
@@ -293,14 +306,14 @@
       "Restart the reactor",
       "Restore irrigation",
       "Recover the signal",
-      "Plot a course",
-      "Homeward bound"
+      "Calibrate the radar",
+      "Set course for Lumen"
     ],
     "solved": [
       "Power restored",
       "Irrigation stable",
       "Signal synchronized",
-      "Route confirmed",
+      "Radar online",
       "Part recovered",
       "Part recovered",
       "Part recovered",
@@ -329,7 +342,7 @@
     "ready": "NOVA ready",
     "fire": "Fire",
     "dead": "Creature eliminated",
-    "victory": "Six dead. I’m going home alone. The radio has been off for three minutes. I can still hear Ona humming.",
+    "victory": "I’ve cut the engines beside the Vesper. Twenty-three dead. Someone just requested permission to board.",
     "helpKit": "Collect three parts and assemble NOVA on the bridge. It aims automatically. Tap Fire or press F to shoot early.",
     "alert": "It’s awake. Run or hide in a green locker.",
     "armed": "Keep it in sight. NOVA fires automatically at close range. Tap Fire or press F to shoot early.",
@@ -366,14 +379,25 @@
     "bodies": "Bodies",
     "shot": "NOVA · Discharge",
     "thoughts": [
-      "Ona was my sister. Mum had been dead for nine years.",
-      "Biel is smiling in the cargo footage. Now I can see what’s hanging from the ceiling behind him.",
-      "The line is still open. I hear my own voice asking if I’m scared. I haven’t said a word.",
+      "Ona was my sister. Mum had been dead for nine years.\nOur last night home, Ona asked if I still remembered Mum’s voice. I said I did.\nI lied. If I’d heard her under the ice… I’d have brought her aboard too.",
+      "Biel smiles and waves in the footage. He always waved at cameras. Even the broken ones.\nHe said if he ever failed to come back, at least we’d have a goodbye.\nI rewound it three times. On the third I saw what was hanging from the ceiling.",
+      "The line is still open. I hear my voice asking if I’m scared.\nI haven’t said a word.",
       "Six names crossed out on the back. Room for one more underneath.",
-      "He died trying to seal it. What did his own voice say from the other side to make him open it?",
-      "Four deaths in eleven minutes. Ona was alone with all those voices.",
-      "I take her hand. It’s cold. Behind me, Ona asks me not to let go."
-    ]
+      "He died trying to seal it. His fingers are just the way I remember them when he taught me to tie knots.\n“If your hands shake, Evan, look at me.”\nBiel, I can’t look at you right now.",
+      "Ada called before they left. I let it go to voicemail because I was angry with Ona.\nWhat if she just wanted to say goodbye? Why am I more afraid of that message than of opening this door?",
+      "I take her hand. It’s cold.\nI stitched this glove in Port Vela. She laughed at the red thread. “I’ll be able to spot you from miles away,” I told her.\nI found you, Ona.\nBehind me, my sister asks me not to let go."
+    ],
+    "select": "Choose a port on Lumen",
+    "confirm": "Confirm course",
+    "ports": [
+      "Port Vela",
+      "Sira Bay"
+    ],
+    "course": "Course",
+    "after": "It’s over. I can hear the ship again.\nI was about to tell Ona we could go home now. Stupid habit.\nThe cockpit is unlocked. Come on, Evan. Let’s go home. To Lumen.",
+    "distress": "The Vesper… Missing for six months. Why are all the escape pods still docked?\nThe log says the creature killed all twenty-three crew. The last voice is eleven seconds old.\n“Evan, it’s Ona. It really is me this time.”\nWhat if I leave and it’s her? What if I take it home?\nWhat do I do?",
+    "final": "To be continued",
+    "distressAlert": "VESPER   /   SOS · 0 SURVIVORS"
   },
   "es": {
     "title": "El séptimo pulso",
@@ -418,7 +442,7 @@
     "signal": "Recupera la señal",
     "tuning": "Ajusta ambos controles hasta que coincidan las ondas verde y naranja.",
     "bridge": "Puente de mando",
-    "plot": "Traza la ruta",
+    "plot": "Calibra el radar",
     "route": "Toca puntos vecinos para llegar a la estrella pasando por ambas balizas. Evita los asteroides.",
     "turn": "Gira el tramo",
     "live": "tramos activos",
@@ -453,7 +477,8 @@
       "Galería auxiliar",
       "Camarotes",
       "Taller",
-      "Laboratorio"
+      "Laboratorio",
+      "Cabina de pilotaje"
     ],
     "notes": [
       "Cápsula 07 · Ona",
@@ -481,14 +506,14 @@
       "Reactiva el reactor",
       "Restablece el riego",
       "Recupera la señal",
-      "Traza el rumbo",
-      "Rumbo a casa"
+      "Calibra el radar",
+      "Pon rumbo a Lumen"
     ],
     "solved": [
       "Corriente restablecida",
       "Riego estabilizado",
       "Señal sincronizada",
-      "Ruta confirmada",
+      "Radar sincronizado",
       "Pieza recuperada",
       "Pieza recuperada",
       "Pieza recuperada",
@@ -517,7 +542,7 @@
     "ready": "NOVA lista",
     "fire": "Dispara",
     "dead": "Criatura eliminada",
-    "victory": "Seis muertos. Vuelvo solo. Llevo tres minutos con la radio apagada y aún oigo a Ona tararear.",
+    "victory": "He parado los motores frente a la Véspera. Veintitrés muertos. Alguien acaba de pedir permiso para subir a bordo.",
     "helpKit": "Reúne tres piezas y monta NOVA en el puente. Apunta sola. Toca Dispara o pulsa F para adelantar el disparo.",
     "alert": "Ha despertado. Huye o escóndete en los armarios verdes.",
     "armed": "Mantén a la criatura a la vista. NOVA dispara sola de cerca. Toca Dispara o pulsa F para disparar antes.",
@@ -554,13 +579,24 @@
     "bodies": "Cuerpos",
     "shot": "NOVA · Descarga",
     "thoughts": [
-      "Ona era mi hermana. Mamá llevaba nueve años muerta.",
-      "Biel sonríe en el vídeo de descarga. Ahora veo lo que cuelga del techo a su espalda.",
-      "La línea sigue abierta. Oigo mi voz preguntando si tengo miedo. Aún no he dicho nada.",
+      "Ona era mi hermana. Mamá llevaba nueve años muerta.\nLa última noche en casa Ona me preguntó si aún recordaba su voz. Le dije que sí.\nMentí. Si la hubiera oído bajo el hielo… yo también la habría subido.",
+      "En el vídeo Biel sonríe y saluda. Siempre saludaba a las cámaras, incluso a las averiadas.\nDecía que así, si un día no volvía, al menos tendríamos una despedida.\nHe rebobinado tres veces. A la última he visto lo que colgaba del techo.",
+      "La línea sigue abierta. Oigo mi voz preguntando si tengo miedo.\nAún no he dicho nada.",
       "Seis nombres tachados al dorso. Debajo queda sitio para otro.",
-      "Murió intentando cerrarlo. Si su voz venía del otro lado, ¿qué le diría para que lo abriera?",
-      "Cuatro muertos en once minutos. Ona se quedó sola con todas aquellas voces.",
-      "Le tomo la mano. Está fría. A mi espalda, Ona me pide que no la suelte."
-    ]
+      "Murió intentando cerrarlo. Tiene los dedos en la misma posición que cuando me enseñaba a hacer nudos.\n«Si te tiemblan las manos, Evan, mírame a mí.»\nBiel, ahora mismo no puedo mirarte.",
+      "Ada me llamó antes de zarpar. Dejé que saltara el buzón porque estaba enfadado con Ona.\n¿Y si solo quería despedirse? ¿Por qué me da más miedo escuchar ese mensaje que abrir la puerta?",
+      "Le tomo la mano. Está fría.\nLe cosí este guante en el puerto de Vela. Se rio de mí porque el hilo era rojo. «Así te encontraré de lejos», le dije.\nTe he encontrado, Ona.\nA mi espalda, mi hermana me pide que no le suelte la mano."
+    ],
+    "select": "Elige un destino en Lumen",
+    "confirm": "Confirma el rumbo",
+    "ports": [
+      "Puerto de Vela",
+      "Bahía de Sira"
+    ],
+    "course": "Rumbo",
+    "after": "Se acabó. Vuelvo a oír la nave.\nIba a decirle a Ona que ya podíamos volver. Qué costumbre más estúpida.\nLa cabina de pilotaje se ha desbloqueado. Vamos, Evan. Volvamos a casa. A Lumen.",
+    "distress": "La Véspera… Lleva seis meses desaparecida. ¿Por qué siguen a bordo todas las cápsulas de escape?\nEl registro dice que la criatura mató a los veintitrés tripulantes. La última voz es de hace once segundos.\n«Evan, soy Ona. Esta vez sí soy yo.»\n¿Y si me voy y es ella? ¿Y si me la llevo a casa?\n¿Qué hago?",
+    "final": "Continuará",
+    "distressAlert": "VÉSPERA   /   SOS · 0 SUPERVIVIENTES"
   }
 }

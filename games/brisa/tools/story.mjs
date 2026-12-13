@@ -1,3 +1,4 @@
+import {dismiss,sail} from './voyage.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
@@ -42,7 +43,12 @@ try{
  await shot('aim')
  await page.waitForFunction(()=>document.querySelector('#kit').textContent.includes('Descàrrega'))
  await shot('bolt')
- await page.waitForSelector('#outro')
+ await dismiss(page)
+ await page.waitForSelector('#task')
+ assert.match(await page.innerText('#task'),/Lumen/)
+ await page.evaluate(()=>sessionStorage.test='[4,2,-48,[0,1,2,3,4,5,6],[0,1,2],true,true]')
+ await page.reload()
+ await sail(page)
  await page.tap('#continue')
  assert.match(await page.innerText('#panel'),/setena veu/)
  assert.deepEqual(errors,[])

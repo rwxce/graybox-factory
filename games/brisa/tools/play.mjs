@@ -1,3 +1,4 @@
+import {dismiss,sail} from './voyage.mjs'
 import {chromium} from 'playwright'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const p=await b.newPage({locale:'ca-ES',viewport:{width:1200,height:760}})
@@ -76,9 +77,8 @@ try {
   },steps)
   await p.waitForSelector('.bz-console',{state:'detached'})
   console.log('Mission',index+1,'passed')
-  if(index===1||index===4){
-    if(index===1)await move(0,24)
-    else await move(-4,-12)
+  if(index===4){
+    await move(-4,-12)
     await p.keyboard.press('e')
     await p.waitForSelector('#slats')
     for(const text of ['Passes a prop','Silenci']){
@@ -86,7 +86,6 @@ try {
     }
     await p.keyboard.press('e')
     await p.waitForSelector('#slats',{state:'hidden'})
-    if(index===1)await move(0,26)
   }
   if(!index){
     await p.reload();await p.waitForSelector('#task small')
@@ -94,7 +93,10 @@ try {
   }
  }
  await p.waitForFunction(()=>window.manualFire)
- await p.waitForSelector('#outro')
+ await dismiss(p)
+ await move(2,-38)
+ await move(2,-48)
+ await sail(p)
  await p.click('#continue')
  await p.waitForSelector('#panel[open]')
 } finally {await b.close()}
