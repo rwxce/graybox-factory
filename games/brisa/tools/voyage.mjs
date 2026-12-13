@@ -4,11 +4,11 @@ export async function dismiss(page){
  for(let i=0;i<60&&await page.isVisible('#dialogue');i++)await page.keyboard.press('Enter')
  assert(!await page.isVisible('#dialogue'))
 }
-export async function sail(page,port=0){
+export async function sail(page){
  await page.waitForSelector('#act')
  await page.click('#act')
  assert(await page.isDisabled('#depart'))
- await page.click('[data-port="'+port+'"]')
+ await page.click('[data-world="Lumen"]')
  if(process.env.SHOTS)await page.screenshot({path:'/tmp/ports.jpg'})
  await page.click('#depart')
  await page.waitForSelector('#transit')

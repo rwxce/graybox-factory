@@ -188,11 +188,20 @@
       "L’Ada em va trucar abans de salpar. Vaig deixar que saltés la bústia perquè estava enfadat amb l’Ona.\nI si només em volia dir adeu? Per què em fa més por escoltar aquell missatge que obrir la porta?",
       "Li agafo la mà. És freda.\nLi vaig cosir aquest guant al port de Vela. Es va riure de mi perquè el fil era vermell. «Així et trobaré de lluny», li vaig dir.\nT’he trobat, Ona.\nDarrere meu, la meva germana em demana que no li deixi anar la mà."
     ],
-    "select": "Tria un destí a Lumen",
+    "select": "Tria un planeta",
     "confirm": "Confirma el rumb",
-    "ports": [
-      "Port de Vela",
-      "Badia de Sira"
+    "homeLabel": "Casa",
+    "chartHint": "Selecciona un planeta per consultar la ruta.",
+    "worlds": [
+      "Cinder és un món mort. Fa cent anys que el far del port dona la benvinguda a naus que ja no hi arriben.",
+      "A Veyra plouen diamants. L’Ona volia recollir-ne un. Mai li vaig dir què li passaria al paraigua.",
+      "Sota el gel de Nix hi ha un oceà. Hi vam deixar un micròfon. Al cap d’un any va començar a cantar.",
+      "Els anells d’Orison eren una lluna. Des de baix encara en veuries els trossos creuant el cel.",
+      "Lumen. Des de l’òrbita puc reconèixer la corba de la badia. Ja gairebé soc a casa.",
+      "A Thalos hi ha rius de lava. De nit canvien de curs i cada matí cal tornar a dibuixar els mapes.",
+      "A Morrow, un dia dura dos anys. L’Ona deia que allà sí que tindríem temps d’esmorzar.",
+      "Iris sempre mostra la mateixa cara al seu sol. La gent viu en una franja estreta on sempre és capvespre.",
+      "Hush viatja sense estrella. Vam apagar els motors per escoltar el silenci. Algú va trucar al buc."
     ],
     "course": "Rumb",
     "after": "S’ha acabat. Puc sentir la nau una altra vegada.\nAnava a dir-li a l’Ona que ja podíem tornar. Quin costum més estúpid.\nLa cabina de pilotatge s’ha desbloquejat. Va, Evan. Tornem a casa. A Lumen.",
@@ -389,11 +398,20 @@
       "Ada called before they left. I let it go to voicemail because I was angry with Ona.\nWhat if she just wanted to say goodbye? Why am I more afraid of that message than of opening this door?",
       "I take her hand. It’s cold.\nI stitched this glove in Port Vela. She laughed at the red thread. “I’ll be able to spot you from miles away,” I told her.\nI found you, Ona.\nBehind me, my sister asks me not to let go."
     ],
-    "select": "Choose a port on Lumen",
+    "select": "Choose a planet",
     "confirm": "Confirm course",
-    "ports": [
-      "Port Vela",
-      "Sira Bay"
+    "homeLabel": "Home",
+    "chartHint": "Select a planet to check the route.",
+    "worlds": [
+      "Cinder is dead. For a hundred years the harbour beacon has welcomed ships that never arrive.",
+      "It rains diamonds on Veyra. Ona wanted to catch one. I never told her what that would do to her umbrella.",
+      "There’s an ocean under the ice on Nix. We left a microphone down there. A year later it started singing.",
+      "Orison’s rings used to be a moon. From the ground you could still see the pieces crossing the sky.",
+      "Lumen. I can pick out the curve of the bay from orbit. Almost home.",
+      "Rivers of lava flow across Thalos. They change course overnight. Every morning they redraw the maps.",
+      "A day on Morrow lasts two years. Ona said we’d finally have time for breakfast.",
+      "Iris always shows the same face to its sun. People live in a narrow strip of permanent twilight.",
+      "Hush drifts without a star. We cut the engines to hear the silence. Someone knocked on the hull."
     ],
     "course": "Course",
     "after": "It’s over. I can hear the ship again.\nI was about to tell Ona we could go home now. Stupid habit.\nThe cockpit is unlocked. Come on, Evan. Let’s go home. To Lumen.",
@@ -590,11 +608,20 @@
       "Ada me llamó antes de zarpar. Dejé que saltara el buzón porque estaba enfadado con Ona.\n¿Y si solo quería despedirse? ¿Por qué me da más miedo escuchar ese mensaje que abrir la puerta?",
       "Le tomo la mano. Está fría.\nLe cosí este guante en el puerto de Vela. Se rio de mí porque el hilo era rojo. «Así te encontraré de lejos», le dije.\nTe he encontrado, Ona.\nA mi espalda, mi hermana me pide que no le suelte la mano."
     ],
-    "select": "Elige un destino en Lumen",
+    "select": "Elige un planeta",
     "confirm": "Confirma el rumbo",
-    "ports": [
-      "Puerto de Vela",
-      "Bahía de Sira"
+    "homeLabel": "Casa",
+    "chartHint": "Selecciona un planeta para consultar la ruta.",
+    "worlds": [
+      "Cinder es un mundo muerto. La baliza del puerto lleva cien años dando la bienvenida a naves que nunca llegan.",
+      "En Veyra llueven diamantes. Ona quería atrapar uno. Nunca le dije lo que le pasaría al paraguas.",
+      "Bajo el hielo de Nix hay un océano. Dejamos un micrófono allí abajo. Al cabo de un año empezó a cantar.",
+      "Los anillos de Orison eran una luna. Desde la superficie aún podrías ver los pedazos cruzando el cielo.",
+      "Lumen. Desde la órbita reconozco la curva de la bahía. Ya casi estoy en casa.",
+      "En Thalos hay ríos de lava. Cambian de curso cada noche. Cada mañana hay que volver a dibujar los mapas.",
+      "Un día en Morrow dura dos años. Ona decía que allí por fin tendríamos tiempo para desayunar.",
+      "Iris siempre muestra la misma cara a su sol. La gente vive en una estrecha franja de crepúsculo eterno.",
+      "Hush viaja sin estrella. Apagamos los motores para escuchar el silencio. Alguien llamó al casco."
     ],
     "course": "Rumbo",
     "after": "Se acabó. Vuelvo a oír la nave.\nIba a decirle a Ona que ya podíamos volver. Qué costumbre más estúpida.\nLa cabina de pilotaje se ha desbloqueado. Vamos, Evan. Volvamos a casa. A Lumen.",

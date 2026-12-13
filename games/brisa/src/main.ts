@@ -11,6 +11,7 @@ import {createHunter} from './hunter'
 import {approach,fitsDoors} from './decks'
 import {cell,cells,chart,colors as stationColors,height,records as locations,directionsTo,stations,valid} from './decks'
 import {echo,mute,ping,wake} from './echo'
+import {worlds,globe} from './planets'
 import {jump} from './finale'
 let departing=debrief
 let port=0,interrupted=false,closing=false
@@ -274,6 +275,7 @@ function show(title:string,body:string,action:string,extra=false){
   el('restart').onclick=restartStory
  }else if(extra)el('restart').onclick=()=>{
   show(copy.again,'<p>'+copy.warning+'</p>',copy.cancel)
+  if(stage===5&&!vesper)el('resume').onclick=log
   const b=document.createElement('button');b.textContent=copy.reset;panel.append(b)
   b.onclick=()=>{fright.reset();cover(false);parts.clear();explored.clear();armed=dead=finale=false;launch=0;done.clear();found.clear();pos.set(0,0,10);refresh();save();message();panel.close();manual()}
  }
@@ -306,11 +308,14 @@ function log(){
  const intro=stage===5?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>'+(vesper?'':'NOVA · '+parts.size+'/3 — ')+copy.helpKit
  show(stage===5?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':(vesper?'0'+(i+1)+' · ':['C · ','B · ','A · ','A · ','A · '][i]))+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
  if(debrief){el('resume').textContent=story.close;return}
- if(vesper||stage===5)chapterButton()
+ if(vesper)chapterButton()
  if(stage===5&&!vesper){
+  const board=el('resume')
+  board.id='transfer';board.textContent=story.board;board.onclick=switchShip
+  if(flight)el('restart').remove()
   const replay=document.createElement('button');replay.id='replay'
   replay.textContent=copy.againFilm;replay.onclick=startFlight
-  panel.insertBefore(replay,el('resume'))
+  board.after(replay)
  }
 }
 function switchShip(){
@@ -323,18 +328,24 @@ function chapterButton(){
 }
 function startFlight(){
  panel.close();release()
+ flight?.dispose()
+ el('outro').hidden=true
  el('hud').hidden=true
  el('continue').textContent=preview?copy.againFilm:debrief?copy.restart:story.board
  interrupted=false;flight=jump(scene,camera,pos,debrief)
- el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN · '+copy.ports[port]
+ el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN'
 }
 function endFlight(){
  if(!flight||el('outro').hidden)return
- if(debrief){log();return}
- el('transit').hidden=true
- flight.dispose();flight=undefined
- el('outro').hidden=true;el('hud').hidden=false;log()
+ // The journal overlays the encounter. Escape returns to the same shot.
+ log()
 }
+panel.addEventListener('cancel',e=>{
+ if(stage===5&&!vesper&&!debrief&&!flight){
+  e.preventDefault()
+  if(!el('transfer'))log()
+ }
+})
 function continueFlight(){
  if(preview){location.reload();return}
  if(!debrief){switchShip();return}
@@ -423,23 +434,24 @@ inspect.setAttribute('aria-label',copy.inspect)
 inspect.onclick=()=>{
  if(!novaRig.firing&&!launch&&!busy&&!panel.open&&!flight&&!hidden&&!fright.active&&note>=4)readRecord(note)
 }
-function selectPort(){
- show(copy.select,`<div class="ports"><div class="lumen"><svg viewBox="0 0 200 200" aria-hidden="true">
- <defs><filter id="coast" x="-25%" y="-25%" width="150%" height="150%">
- <feTurbulence type="fractalNoise" baseFrequency=".054" numOctaves="5" seed="23" result="relief"/>
- <feDisplacementMap in="SourceGraphic" in2="relief" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter>
- <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" opacity=".22"/></pattern></defs>
- <g filter="url(#coast)" fill="#709681" stroke="#91b894" stroke-width="3">
- <path d="M-5 80L12 12 60 7 70 28 99 37 94 58 76 61 68 90 44 78 21 93Z M75 93L108 102 121 130 102 152 85 194 80 159 56 122Z M135 92L156 61 180 53 198 88 185 144 149 161 118 130Z"/>
- <path fill="none" stroke="#e4ffff" opacity=".53" stroke-width="7" d="M0 40Q86 1 173 51M29 135Q92 86 208 117M55 170Q158 133 206 148M12 75Q42 47 73 66"/>
- </g><path fill="url(#grid)" d="M0 0H200V200H0Z"/></svg></div>${copy.ports.map((name,i)=>`<button data-port="${i}" aria-pressed="false"><small>${i?'38° S · 12° E':'16° N · 47° W'}</small>${name}</button>`).join('')}</div><button id="depart" disabled>${copy.confirm}</button>`,copy.back)
+function selectPlanet(){
+ const cards=worlds.map((name,i)=>`<button data-world="${name}" aria-pressed="false">
+  <div class="orb"><canvas aria-hidden="true"></canvas></div>${name}
+  ${name==='Lumen'?'<small>'+copy.homeLabel+'</small>':''}</button>`).join('')
+ show(copy.select,`<div class="worlds">${cards}</div>
+  <div class="pilotComment"><b>Evan Ward</b><div role="status">${copy.chartHint}</div></div>
+  <button id="depart" disabled>${copy.confirm}</button>`,copy.back)
  const depart=el('depart') as HTMLButtonElement
- const options=panel.querySelectorAll<HTMLButtonElement>('[data-port]')
- options.forEach((b,i)=>b.onclick=()=>{
-  port=i;depart.disabled=false
-  options.forEach(o=>o.setAttribute('aria-pressed',String(o===b)))
-  panel.querySelector('.lumen')!.setAttribute('data-point',String(i))
-  tone(410+i*90)
+ const options=panel.querySelectorAll<HTMLButtonElement>('[data-world]')
+ const comment=panel.querySelector<HTMLElement>('.pilotComment [role=status]')!
+ options.forEach((b,i)=>{
+  globe(b.querySelector('canvas')!,i)
+  b.onclick=()=>{
+   depart.disabled=worlds[i]!=='Lumen'
+   options.forEach(o=>o.setAttribute('aria-pressed',String(o===b)))
+   comment.textContent=copy.worlds[i]
+   tone(310+i*38)
+  }
  })
  depart.onclick=()=>{
   done.add(4);refresh();save();startFlight()
@@ -463,7 +475,7 @@ function interact(){
   readRecord(note);return
  }
  if(!near||stage>=5)return
- if(stage===4){if(vesper)finalReport();else selectPort();return}
+ if(stage===4){if(vesper)finalReport();else selectPlanet();return}
  busy=true;release();tone(330);el('hud').hidden=true
  function close(){busy=false;el('hud').hidden=false}
  puzzle(stage,()=>{
