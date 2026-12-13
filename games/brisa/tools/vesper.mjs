@@ -7,6 +7,9 @@ try{
  page.on('pageerror',e=>console.log('Error',e.message.slice(0,200)))
  page.setDefaultTimeout(20000)
  await page.addInitScript(()=>{
+  const raf=window.requestAnimationFrame.bind(window)
+  let t=performance.now()
+  window.requestAnimationFrame=fn=>raf(()=>fn(t+=250))
   if(!localStorage.getItem('brisa-pulse-v2'))localStorage.setItem('brisa-pulse-v2','[5,2,-48,[0],[0,1,2],true,true]')
  })
  const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:'/tmp/ves-'+n+'.jpg'})}
@@ -80,7 +83,10 @@ try{
   assert.equal((await state())[11],i)
   assert.equal((await state())[0],5)
   assert(!await page.isVisible('#danger'))
-  await page.tap('#task')
+  await page.waitForSelector('#transit')
+  await page.waitForSelector('#dialogue',{timeout:150000})
+  await dismiss(page)
+  await page.tap('#archive')
   assert.match(await page.innerText('#panel'),/galàxies/)
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage['brisa-pulse-v2'])[3]),[0])
  }

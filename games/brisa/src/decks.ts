@@ -1,9 +1,9 @@
 import {vesper} from './chapter.ts'
 export const isStair=(id:number)=>id===9||id===10||id===11
 export const stations=vesper?[[0,14],[14,0],[0,-14],[-14,0],[0,-2]]:[[4,32],[-10,-4],[8,-12],[0,-40],[2,-50]]
-export const lockers=vesper?[[-4,14],[14,4],[4,-14],[-14,-4],[-4,2]]:[[10,-6],[-2,24],[-4,-14],[10,18],[-12,18],[-2,-20],[-6,-6],[8,36],[-4,-38]]
+export const lockers=vesper?[[-4,14],[14,4],[4,-14],[-14,-4],[-4,2],[4,10]]:[[10,-6],[-2,24],[-4,-14],[10,18],[-12,18],[-2,-20],[-6,-6],[8,36],[-4,-38],[2,12]]
 // The door normal is shared by the model, eye position and search path.
-export const fronts=vesper?[[1,0],[0,-1],[-1,0],[0,1],[1,0]]:[[-1,0],[1,0],[0,1],[-1,0],[1,0],[0,1],[0,1],[0,-1],[1,0]]
+export const fronts=vesper?[[1,0],[0,-1],[-1,0],[0,1],[1,0],[-1,0]]:[[-1,0],[1,0],[0,1],[-1,0],[1,0],[0,1],[0,1],[0,-1],[1,0],[0,-1]]
 export const caches=vesper?[]:[[6,-6],[-2,26],[-8,-14]]
 export const colors=['#ff944e','#78e0ad','#ef8291','#93e5ff','#74ffcb']
 export const records=vesper?[{x:4,z:14},{x:-4,z:-14},{x:14,z:-4},{x:-14,z:4}]:[

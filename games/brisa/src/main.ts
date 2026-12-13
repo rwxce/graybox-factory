@@ -12,6 +12,7 @@ import {approach,fitsDoors} from './decks'
 import {cell,cells,chart,colors as stationColors,height,records as locations,directionsTo,stations,valid} from './decks'
 import {echo,mute,ping,wake} from './echo'
 import {jump} from './finale'
+let departing=debrief
 let port=0,interrupted=false,closing=false
 let flight:ReturnType<typeof jump>|undefined
 import './style.css'
@@ -294,9 +295,9 @@ function log(){
  const intro=stage===5?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>'+(vesper?'':'NOVA · '+parts.size+'/3 — ')+copy.helpKit
  show(stage===5?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':(vesper?'0'+(i+1)+' · ':['C · ','B · ','A · ','A · ','A · '][i]))+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
  if(vesper||stage===5)chapterButton()
- if(stage===5&&!vesper&&!debrief){
+ if(stage===5&&!vesper){
   const replay=document.createElement('button');replay.id='replay'
-  replay.textContent=copy.againFilm;replay.onclick=startFlight
+  replay.textContent=debrief?story.replay:copy.againFilm;replay.onclick=startFlight
   panel.insertBefore(replay,el('resume'))
  }
 }
@@ -311,8 +312,8 @@ function chapterButton(){
 function startFlight(){
  panel.close();release()
  el('hud').hidden=true
- el('continue').textContent=story.board
- interrupted=false;flight=jump(scene,camera,pos,port)
+ el('continue').textContent=debrief?story.replay:story.board
+ interrupted=false;flight=jump(scene,camera,pos,port,debrief)
  el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN · '+copy.ports[port]
 }
 function endFlight(){
@@ -321,7 +322,12 @@ function endFlight(){
  flight.dispose();flight=undefined
  el('outro').hidden=true;el('hud').hidden=false;log()
 }
-el('continue').onclick=switchShip
+function continueFlight(){
+ if(!debrief){switchShip();return}
+ flight?.dispose();flight=undefined;el('outro').hidden=true
+ startFlight()
+}
+el('continue').onclick=continueFlight
 const archive=document.createElement('button')
 archive.textContent=copy.log;archive.id='archive';archive.onclick=endFlight
 el('outro').prepend(archive)
@@ -360,7 +366,11 @@ let lines:string[]=[]
 const reflect=dialogue(()=>{
  if(lines.length){reflect(lines.shift()!);return}
  release();busy=false
- if(flight){el('outro').hidden=false;return}
+ if(departing){departing=false;startFlight();return}
+ if(flight){
+  if(debrief)el('transit').textContent='BRISA   /   '+story.end
+  el('outro').hidden=false;return
+ }
  el('hud').hidden=false
  if(closing){closing=false;switchShip()}
 })
@@ -444,7 +454,7 @@ function interact(){
 el('act').onclick=el('focus').onclick=interact
 addEventListener('keydown',e=>{
  if(panel.open&&el('journal')&&e.code==='KeyM'&&!e.repeat){panel.close();return}
- if(flight&&!e.repeat&&['Enter','KeyE','Space'].includes(e.code)){e.preventDefault();if(!el('outro').hidden)switchShip();return}
+ if(flight&&!e.repeat&&['Enter','KeyE','Space'].includes(e.code)){e.preventDefault();if(!el('outro').hidden)continueFlight();return}
  if(novaRig.firing||launch||flight||busy||panel.open||e.repeat||fright.active)return
  keys.add(e.code)
  if(e.code==='KeyF')kit()
@@ -459,6 +469,11 @@ function save(){if(debrief)return;try{localStorage.setItem(slot,JSON.stringify([
 try{
  const [n,oldX,oldZ,notes,items,built,killed,,inside,pending,seen,landing]=JSON.parse(localStorage.getItem(slot)??'[]')
  let x=oldX,z=oldZ
+ // Move saves inside a newly installed locker to its clear front tile.
+ const [lx,lz]=lockers.at(-1)!,[ax,az]=fronts.at(-1)!
+ if(Math.abs(x-lx)<1.4&&Math.abs(z-lz)<1.4&&!valid(x,z)){
+  x=lx+2*ax;z=lz+2*az
+ }
  if(vesper&&Math.min(Math.abs(x),Math.abs(z))>=5&&!valid(x,z)){
   const u=Math.max(6,Math.min(12,(18+Math.abs(x)-Math.abs(z))/2))
   x=Math.sign(x)*u;z=Math.sign(z)*(18-u)
@@ -511,10 +526,15 @@ function frame(now:number){
  time+=dt
  if(flight){
   const arrived=flight.frame(dt)
+  if(debrief){
+   if(!interrupted&&el('transit').textContent!==story.flight[flight.phase])el('transit').textContent=story.flight[flight.phase]
+  }
   if(flight.reveal<1)renderNight(time,0,0,flight.reveal)
   else renderer.render(scene,camera)
   if(arrived&&!interrupted){
-   interrupted=true;el('transit').textContent=copy.distressAlert
+   interrupted=true
+   if(debrief){say(story.final);return}
+   el('transit').textContent=copy.distressAlert
    ping(139,.88,.13,38);say(copy.distress)
   }
   return

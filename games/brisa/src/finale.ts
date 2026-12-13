@@ -2,7 +2,7 @@ import * as T from 'three'
 import {ping} from './echo'
 
 // A continuous cutaway-to-hull transition in the same scene and coordinates.
-export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,port:number){
+export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,port:number,home=false){
  const orientation=camera.quaternion.clone(),start=camera.position.clone(),aim=from.clone()
  aim.y+=.74
  const interior=scene.children.filter(n=>n.visible)
@@ -100,9 +100,10 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
  stars.setAttribute('position',new T.Float32BufferAttribute(samples,3))
  sky.add(new T.Points(stars,new T.PointsMaterial({color:0xc2d7ff,size:1.04})))
  const planetMaterial=new T.ShaderMaterial({
+  uniforms:{ruin:{value:0}},
   vertexShader:`varying vec3 n; varying vec3 local;
   void main(){local=normal;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec3 n;varying vec3 local;
+  fragmentShader:`uniform float ruin;varying vec3 n;varying vec3 local;
   float hash(vec2 p){return fract(sin(dot(p,vec2(23.41,67.17)))*4129.134);}
   float noise(vec2 p){
    vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -125,6 +126,17 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
    float clouds=terrain(p*vec2(7.,19.)+1.6*terrain(p*6.));
    vec3 c=mix(base,vec3(.94,.97,1.),smoothstep(.51,.73,clouds))*(.04+sun);
    c+=vec3(.24,.74,1.)*rim*(.4+sun);
+   if(ruin>0.){
+    vec2 broken=p+vec2(h,clouds)*.085;
+    float fault=abs(terrain(broken*2.7+1.4)-.52);
+    float vents=terrain(p*14.+clouds*.32);
+    float scar=exp(-fault*104.)*(.25+smoothstep(.38,.6,vents));
+    float fire=smoothstep(.57,.74,vents)*smoothstep(.4,.55,h);
+    vec3 coal=c*vec3(.39,.29,.32)+vec3(.018,.004,.002);
+    coal+=vec3(.95,.085,.003)*(scar*1.35+fire*2.+exp(-fault*18.)*.19);
+    coal+=vec3(1.,.52,.1)*pow(fire,3.)+vec3(.92,.17,.025)*rim*sun;
+    c=mix(c,coal,ruin);
+   }
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
   }`
@@ -160,7 +172,29 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
   const shard=mesh(wreck,cube,i%3?ash:rust,24+Math.sin(i*9)*13,-9-i*.68,Math.sin(i*13)*18,.46,1+i%4,.61)
   shard.rotation.set(i,3*i,.8*i)
  }
- let time=reduced?18:0
+ const outbound=new T.Group()
+ sky.add(outbound)
+ if(home){
+  const plume=new T.ConeGeometry(.29,4,8).rotateX(-Math.PI/2)
+  const blue=new T.MeshBasicMaterial({color:0x74cfff,transparent:true,opacity:.72,blending:T.AdditiveBlending,depthWrite:false})
+  for(let i=0;i<16;i++){
+   const shuttle=new T.Group()
+   outbound.add(shuttle)
+   mesh(shuttle,cube,grey,0,0,0,1.3,1,4.4)
+   mesh(shuttle,cube,ivory,0,.26,-.45,1.04,.8,3.8)
+   mesh(shuttle,cube,dark,0,.68,-1.34,.9,.13,1)
+   mesh(shuttle,cube,amber,0,.7,-1.85,.64,.12,.08)
+   for(const side of [-1,1]){
+    mesh(shuttle,cube,grey,side*1.29,0,.43,2.4,.28,1.32).rotation.y=-side*.43
+    mesh(shuttle,cylinder,ivory,side*1.68,0,1,.46,.46,2.78)
+    mesh(shuttle,cylinder,scarlet,side*1.68,0,1.74,.47,.47,.46)
+    mesh(shuttle,cylinder,lit,side*1.68,0,2.43,.34,.34,.15)
+    mesh(shuttle,plume,blue,side*1.68,0,4.5)
+    const flare=new T.Sprite(glow);flare.position.set(side*1.68,0,3.3);flare.scale.setScalar(4);shuttle.add(flare)
+   }
+  }
+ }
+ let time=reduced?(home?20:18):0
  let alarmed=false
  const smooth=T.MathUtils.smoothstep
  let fired=false
@@ -169,7 +203,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
   const pull=smooth(time,0,5),seal=smooth(time,2,4.8),turn=smooth(time,3.8,9.3)
   const narrow=T.MathUtils.clamp((1.1-camera.aspect)/.65,0,1.25)
   const radius=Math.max(128+narrow*71,92/camera.aspect)
-  const travel=smooth(time,6,14),brake=smooth(time,11,16)
+  const travel=smooth(time,6,14),brake=home?smooth(time,7,13):smooth(time,11,16)
   const angle=turn*(1.02-.97*narrow)*(1-travel*.78)
   const elevation=1.16-turn*(.61-.37*narrow)
   const eye=new T.Vector3(-Math.sin(angle)*Math.cos(elevation),Math.sin(elevation),Math.cos(angle)*Math.cos(elevation))
@@ -189,6 +223,40 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
   planet.rotation.set(.28,port?1.1:.28,.25+.12*travel)
   panels.position.set(-radius*(.21-.15*narrow)*brake,-radius*.085*brake,0).applyQuaternion(camera.quaternion)
   panels.scale.setScalar(1-.48*brake)
+  if(home){
+   const approach=smooth(time,5,16)
+   rim.intensity+=approach*.86
+   const size=Math.min(1,camera.aspect*1.34)
+   const r=(23+63*approach)*size
+   const y=55-35*approach
+   planetMaterial.uniforms.ruin.value=smooth(time,6,12)
+   planet.position.set(0,y,-335).applyQuaternion(camera.quaternion)
+   planet.scale.setScalar(r/76)
+   planet.quaternion.copy(camera.quaternion)
+   planet.rotateY(.24+.27*approach+(reduced?0:.027*Math.sin(time*.12)))
+   planet.rotateZ(.18)
+   panels.position.set(-radius*(.28-.22*narrow)*brake,-radius*(.19-.036*narrow)*brake,0).applyQuaternion(camera.quaternion)
+   panels.scale.setScalar(1-.62*brake)
+   if(!fired&&time>4.8){ping(72,3,.09,149);fired=true}
+   if(!alarmed&&time>14){alarmed=true;ping(236,.56,.05,129);ping(180,.88,.04,66,.66)}
+   jets.forEach((s,i)=>s.scale.setScalar((9+12*approach)*(1-.66*brake)*(reduced?1:1+.045*Math.sin(time*8+i))))
+   // All shuttles move out from the visible hemisphere, past the camera.
+   outbound.quaternion.copy(camera.quaternion)
+   outbound.children.forEach((v,i)=>{
+    const age=((reduced?21:time)-9-i*.53)
+    v.visible=age>0
+    if(!v.visible)return
+    const u=(age%10)/10
+    const a=i*2.4+.42
+    const side=Math.cos(a),up=Math.sin(a)
+    const spread=r*(.33+.53*u)+u*45
+    v.position.set(side*spread,y+up*spread,-335+r*.95+u*(321-r*.95))
+    v.rotation.set(-up*.52,Math.PI+side*.52,-a+.25)
+    v.scale.setScalar((1.43+i%3*.35)*smooth(u,0,.09)*(1-smooth(u,.88,1)))
+   })
+   wreck.visible=false
+   return time>=21
+  }
   wreck.visible=time>7
   wreck.position.set(radius*(.23-.17*narrow),radius*.09,-radius*(1.9-.94*brake)).applyQuaternion(camera.quaternion)
   wreck.quaternion.copy(camera.quaternion)
@@ -211,5 +279,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,por
     }
   })
  }
- return {frame,dispose,get reveal(){return smooth(time,0,2)}}
+ return {frame,dispose,
+  get phase(){return time<7?0:time<14?1:2},
+  get reveal(){return smooth(time,0,2)}}
 }

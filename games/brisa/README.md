@@ -56,7 +56,7 @@ After confirming a port, the camera pulls back from the decks as the hull seals.
 
 ## Chapter II · Vesper
 
-Investigate an unknown crew and their planetary survey. Four clues and one medical timeline lead to the central relay. Follow the outer diagonals or use the radial tunnels to avoid the six-legged collector. Both decisions return you to the cleared BRISA cockpit for a debrief without overwriting the first campaign. Each ship has its own save and journal in the current browser. Append `?chapter=2` or `?chapter=1` to select a ship directly.
+Investigate an unknown crew and their planetary survey. Four clues and one medical timeline lead to the central relay. Follow the outer diagonals or use the radial tunnels to avoid the six-legged collector. Both decisions return you to the cleared BRISA cockpit without overwriting the first campaign. Finish the debrief to fly to Lumen and watch the evacuation from orbit. The closing shot offers replay and journal controls. Each ship has its own save and journal in the current browser. Append `?chapter=2` or `?chapter=1` to select a ship directly.
 
 On both ships, saving an entry removes the interaction prompt and marks the discovery on the map. Reread it in the journal.
 
@@ -84,6 +84,7 @@ Use Node.js 22.18+ and install Chromium with `npx playwright install chromium`. 
 | `node tools/survival.mjs` | Locker entry, movement lock, reload, exit, four NOVA puzzles and persistent defeat |
 | `node tools/darkness.mjs` | Visor encounter and reduced-motion behavior |
 | `node tools/filed.mjs` | Saved notes and bodies stay inactive after reload |
+| `node tools/home.mjs` | Lumen approach, evacuation, final dialogue, replay and journal |
 | `node tools/vesper.mjs` | Boarding, sector clues, medical timeline, both decisions and return to BRISA |
 | `node tools/ending.mjs` | Exterior sequence, orientation changes, replay and return to the log |
 | `node tools/alignment.mjs` | Measure cable and plot endpoints across four viewport sizes |

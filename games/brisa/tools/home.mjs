@@ -1,0 +1,40 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {dismiss} from './voyage.mjs'
+const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await b.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
+ page.on('pageerror',e=>console.log(e.message.slice(0,200)))
+ page.setDefaultTimeout(60000)
+ await page.addInitScript(()=>{
+  const raf=window.requestAnimationFrame.bind(window)
+  let t=performance.now()
+  window.requestAnimationFrame=fn=>raf(()=>fn(t+=250))
+ })
+ const url=new URL(process.env.GAME_URL||'http://localhost:5173/')
+ url.searchParams.set('chapter','1');url.searchParams.set('debrief','1')
+ await page.goto(url.href)
+ await dismiss(page)
+ const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:'/tmp/home'+n+'.jpg'})}
+ await page.waitForFunction(()=>document.querySelector('#transit').textContent.includes('Òrbita'))
+ await page.waitForTimeout(300)
+ await shot('orbit')
+ await page.waitForFunction(()=>document.querySelector('#transit').textContent.includes('Evacuació'))
+ await shot('evac')
+ await page.waitForSelector('#dialogue')
+ await shot('last')
+ await dismiss(page)
+ await page.waitForSelector('#outro')
+ assert.match(await page.innerText('#transit'),/FI/)
+ await page.setViewportSize({width:980,height:580})
+ await page.waitForTimeout(600)
+ await shot('wide')
+ await page.tap('#continue')
+ await page.waitForFunction(()=>document.querySelector('#transit').textContent.includes('Rumb'))
+ await page.waitForSelector('#dialogue')
+ await dismiss(page)
+ await page.tap('#archive')
+ await page.waitForSelector('#replay')
+ assert.match(await page.innerText('#panel'),/galàxies/)
+ console.log('Lumen arrival, evacuation, ending, replay and journal passed')
+}finally{await b.close()}
