@@ -1,4 +1,4 @@
-import {vesper,transfer,debrief,preview,guidePreview} from './chapter'
+import {decision,endingPreview,vesper,transfer,debrief,preview,guidePreview} from './chapter'
 import {dialogue} from './dialogue'
 import {nova} from './nova'
 import {crew,remains} from './remains'
@@ -14,6 +14,7 @@ import {echo,mute,ping,wake} from './echo'
 import {worlds,globe} from './planets'
 import {briefing} from './brief'
 import {jump} from './finale'
+const outcome=story.outcomes[decision??0]
 let departing=debrief
 let port=0,interrupted=false,closing=false
 let flight:ReturnType<typeof jump>|undefined
@@ -304,7 +305,7 @@ function tally(){
 }
 function log(){
  const map=el('map').innerHTML.replace(/id="[^"]+"/g,'')
- const ending=debrief?story.home:vesper?story.ending[port]:found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
+ const ending=debrief?outcome.title+'</p><p>'+outcome.log+'</p><p>'+story.home:vesper?story.ending[port]:found.size===records.length?copy.victory+'</p><p>'+copy.secret:copy.victory
  const transmissions='<details><summary>'+copy.comms+' · '+Math.min(stage+1,signals.length)+'/'+signals.length+'</summary>'+signals.slice(0,stage+1).map((text,i)=>'<p>0'+(i+1)+' / '+text+'</p>').join('')+'</details>'
  const intro=stage===5?ending:copy.guide+'</p><p>'+copy.act+'</p><p>'+copy.safety+'</p><p>'+(vesper?'':'NOVA · '+parts.size+'/3 — ')+copy.helpKit
  show(stage===5?copy.title:copy.log,map+'<p>'+intro+'</p>'+stations.map((_,i)=>'<section style="color:'+colors[i]+'">'+(done.has(i)?'✓ ':(vesper?'0'+(i+1)+' · ':['C · ','B · ','A · ','A · ','A · '][i]))+labels[i]+'</section>').join('')+transmissions+'<p>'+copy.logs+' · '+tally()+'</p>'+[...found].sort((a,b)=>records[a].stamp.localeCompare(records[b].stamp)).map(i=>'<details><summary>'+records[i].title+'</summary>'+recordPage(i)+'<p class="memory">Evan Ward · '+records[i].thought+'</p></details>').join(''),copy.next,true)
@@ -352,7 +353,7 @@ function startFlight(){
  flight?.dispose()
  el('outro').hidden=true
  el('hud').hidden=true
- el('continue').textContent=preview?copy.againFilm:debrief?copy.restart:story.board
+ el('continue').textContent=endingPreview?outcome.title+' ↻':preview?copy.againFilm:debrief?copy.restart:story.board
  interrupted=false;flight=jump(scene,camera,pos,debrief?'home':'encounter')
  if(debrief)document.body.animate([{opacity:0},{opacity:1}],750)
  el('transit').hidden=false;el('transit').textContent=copy.course+'  /  LUMEN'
@@ -414,7 +415,10 @@ const reflect=dialogue(()=>{
  release();busy=false
  if(departing){departing=false;startFlight();return}
  if(flight){
-  if(debrief)el('transit').textContent='BRISA   /   '+story.end
+  if(debrief){
+   flight.resolve(decision===1)
+   el('transit').textContent=story.end+'  /  '+outcome.title
+  }
   el('outro').hidden=false;return
  }
  el('hud').hidden=false
@@ -422,9 +426,10 @@ const reflect=dialogue(()=>{
 })
 function nextLine(){
  const line=lines.shift()!
+ if(debrief&&decision===1&&lines.length===1)flight?.resolve(true)
  reflect(line.text,line.remote)
 }
-function say(text:string,contact:typeof story.contact=[]){
+function say(text:string,contact:typeof outcome.contact=[]){
  busy=true;release();el('radio').hidden=true;el('hud').hidden=true
  lines=text.split('\n').map(text=>({text,remote:false})).concat(contact)
  nextLine()
@@ -470,7 +475,7 @@ function selectPlanet(){
  }
 }
 function finalReport(){
- show(story.report,'<p>'+signals[4]+'</p><p>'+records[6].text+'</p>'+story.ending.map((_,i)=>`<button data-decision="${i}">${i?story.send:story.seal}</button>`).join(''),copy.back)
+ show(story.report,'<p>'+records[6].text+'</p><p>'+story.dilemma+'</p>'+story.ending.map((_,i)=>`<button data-decision="${i}">${i?story.send:story.seal}</button>`).join(''),copy.back)
  panel.querySelectorAll<HTMLButtonElement>('[data-decision]').forEach((b,i)=>b.onclick=()=>{
   panel.close();port=i;done.add(4);refresh();save();closing=true
   ping(i?340:133,1,.08,i?1100:35)
@@ -596,7 +601,7 @@ function frame(now:number){
     fade.onfinish=()=>transfer(vesper&&stage===5)
     return
    }
-   if(debrief){say(story.final,story.contact);return}
+   if(debrief){say(story.final,outcome.contact);return}
    el('transit').textContent=copy.distressAlert
    ping(139,.88,.13,38);say(copy.distress)
   }
@@ -758,7 +763,7 @@ function frame(now:number){
  else renderNight(time,hunter.root.visible?1-T.MathUtils.smoothstep(hunter.root.position.distanceTo(pos),1,5):0,dip)
 }
 requestAnimationFrame(frame)
-if(preview)requestAnimationFrame(startFlight)
+if(preview&&!endingPreview)requestAnimationFrame(startFlight)
 if(debrief)requestAnimationFrame(()=>{
  document.body.animate([{opacity:0},{opacity:1}],750)
  say(story.home)

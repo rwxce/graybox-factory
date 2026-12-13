@@ -22,6 +22,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
   const piece=new T.Mesh(geometry,m)
   piece.position.set(x,y,z);piece.scale.set(w,h,d);parent.add(piece);return piece
  }
+ const bells:T.MeshBasicMaterial[]=[]
  const halves:T.Group[]=[],jets:T.Sprite[]=[]
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=128
@@ -80,7 +81,8 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
     for(let j=0;j<5;j++)tube(j===3?scarlet:grey,x,y,z-6+j*1.35,r*1.045,.57)
     tube(grey,x,y,z+.38,r*.91,.7)
     tube(dark,x,y,z+.79,r*.78,.21)
-    tube(lit,x,y,z+.95,r*.57,.21)
+    const bell=tube(lit.clone(),x,y,z+.95,r*.57,.21)
+    bells.push(bell.material as T.MeshBasicMaterial)
     const jet=new T.Sprite(glow);jet.position.set(side*x,y,z+1.4);mount.add(jet);jets.push(jet)
   }
   mount=half
@@ -186,6 +188,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
   const shard=mesh(wreck,cube,i%3?ash:rust,24+Math.sin(i*9)*13,-9-i*.68,Math.sin(i*13)*18,.46,1+i%4,.61)
   shard.rotation.set(i,3*i,.8*i)
  }
+ const trafficLight=lit.clone()
  const outbound=new T.Group()
  sky.add(outbound)
  // A single transport crosses between the two docking ports. Distant
@@ -199,7 +202,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
   mesh(shuttle,cube,dark,0,.49,-1.2,1.25,.25,1.3)
   for(const side of [-1,1]){
    mesh(shuttle,cube,grey,side*1.14,0,.45,1.9,.26,1.35).rotation.y=-side*.46
-   mesh(shuttle,cylinder,lit,side*.54,0,2.52,.32,.32,.2)
+   mesh(shuttle,cylinder,trafficLight,side*.54,0,2.52,.32,.32,.2)
   }
   if(crossingShips){
    mesh(shuttle,cube,grey,0,-.45,.06,1.58,.36,4.6)
@@ -227,6 +230,20 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
  ice.setAttribute('position',new T.Float32BufferAttribute(grains,3))
  const dust=new T.Points(ice,new T.PointsMaterial({color:0xb1cbef,size:.42,transparent:true,opacity:.46,depthWrite:false}))
  exterior.add(dust)
+ // Three escorts join BRISA only after the radio exchange.
+ const convoy=new T.Group()
+ if(home){
+  for(let i=0;i<3;i++)convoy.add(outbound.children[i].clone())
+  exterior.add(convoy)
+  convoy.visible=false
+ }
+ let resolution:number|undefined,quarantine=false
+ function resolve(sent:boolean){
+  if(!home||resolution!==undefined)return
+  resolution=time
+  quarantine=sent
+  ping(sent?130:66,3,.07,sent?28:180)
+ }
  let time=reduced?(home?20:18):0
  let alarmed=false
  const smooth=T.MathUtils.smoothstep
@@ -284,6 +301,36 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
     v.quaternion.setFromUnitVectors(new T.Vector3(0,0,-1),new T.Vector3(dx,dy,.48).normalize())
     v.scale.setScalar(r*.007*(1-smooth(u,.8,1)))
    })
+   if(resolution!==undefined){
+    const elapsed=time-resolution
+    const u=reduced?1:smooth(elapsed,0,5)
+    if(quarantine){
+     // The four bells die in sequence. Leave the hull silhouetted in orbit.
+     jets.forEach((jet,i)=>{
+      const power=reduced?0:1-smooth(elapsed,i*.52,i*.52+1)
+      jet.scale.multiplyScalar(power)
+      bells[i].color.set(0x96f8ff).multiplyScalar(power)
+     })
+     lit.color.set(0x96f8ff).multiplyScalar(1-u)
+     amber.color.set(0xff9c52).multiplyScalar(1-u)
+     key.intensity*=1-.94*u
+     fill.intensity*=1-.85*u
+     rim.intensity*=1-.8*u
+    }else{
+     // Recede along a safe heading below the planet, with the three survivors.
+     const run=distance*.64*u
+     panels.position.set(-run*.12,-run*.085,-run)
+     convoy.visible=true
+     convoy.position.copy(panels.position)
+     convoy.children.forEach((escort,i)=>{
+      const side=i===0?-1:1
+      const x=side*(i===0?38:i===2?44:31)*(1+.9*(1-u))
+      escort.position.set(x,-5-i*3,-36+i*12+82*(1-u))
+      escort.scale.setScalar(i===0?1.9:1.2)
+      escort.rotation.y=.12
+     })
+    }
+   }
    wreck.visible=false
    return time>=21
   }
@@ -342,7 +389,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
     }
   })
  }
- return {frame,dispose,
+ return {frame,dispose,resolve,
   get phase(){return time<7?0:time<14?1:2},
   get reveal(){return mode!=='encounter'?1:smooth(time,0,2)}}
 }

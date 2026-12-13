@@ -97,6 +97,7 @@ try{
   await dismiss(page)
   await page.tap('#archive')
   assert.match(await page.innerText('#panel'),/galàxies/)
+  assert.match(await page.innerText('#panel'),i?/quarantena/:/Nadir/)
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage['brisa-pulse-v2'])[3]),[0])
  }
  console.log('Ending and return passed')

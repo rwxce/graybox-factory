@@ -1,9 +1,16 @@
 const chapterKey='brisa-active-ship'
 // A completed campaign always resumes at the orbital epilogue.
-function completed(){
- try{return JSON.parse(localStorage.getItem('vesper-watch-v1')??'[]')[0]===5}catch{return false}
-}
-export const preview=typeof location!=='undefined'&&new URL(location.href).searchParams.get('film')==='vesper'
+const film=typeof location==='undefined'?null:new URL(location.href).searchParams.get('film')
+export const endingPreview=film==='seal'||film==='send'
+export const preview=film==='vesper'||endingPreview
+export const decision=(()=>{
+ if(endingPreview)return film==='send'?1:0
+ try{
+  const save=JSON.parse(localStorage.getItem('vesper-watch-v1')??'[]')
+  if(save[0]===5)return save[11]===1?1:0
+ }catch{}
+ return null
+})()
 // Show the first deck for shared guide links without touching either save.
 export const guidePreview=(()=>{
  try{
@@ -11,7 +18,7 @@ export const guidePreview=(()=>{
    !!(localStorage.getItem('brisa-pulse-v2')||localStorage.getItem('vesper-watch-v1'))
  }catch{return false}
 })()
-const finished=completed()
+const finished=decision!==null
 export const vesper=(()=>{
  if(guidePreview||preview||finished)return false
  const url=new URL(typeof location==='undefined'?'https://localhost/':location.href)
@@ -26,7 +33,7 @@ export const vesper=(()=>{
  }
  try{return localStorage.getItem(chapterKey)==='vesper'}catch{return false}
 })()
-export const debrief=!guidePreview&&!preview&&(finished||!vesper&&typeof location!=='undefined'&&new URL(location.href).searchParams.has('debrief'))
+export const debrief=endingPreview||!guidePreview&&!preview&&(finished||!vesper&&typeof location!=='undefined'&&new URL(location.href).searchParams.has('debrief'))
 export function transfer(report=false){
  const url=new URL(typeof location==='undefined'?'https://localhost/':location.href)
  url.searchParams.delete('debrief')
