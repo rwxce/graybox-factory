@@ -179,7 +179,7 @@ el('kit').onclick=kit
 const atmosphere=echo(scene,pilot.root)
 
 addEventListener('pointerdown',wake)
-addEventListener('keydown',wake)
+addEventListener('keydown',wake,true)
 const found=new Set<number>()
 let note=-1,timer=0
 function message(text?:string){
