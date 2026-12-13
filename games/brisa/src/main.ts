@@ -371,7 +371,7 @@ function frame(now:number){
  const dz=vz+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
  const mag=hidden?0:Math.hypot(dx,dz)
  const fast=pointer!==-1?mag>.84:held('ShiftLeft','ShiftRight')
- pace=T.MathUtils.damp(pace,mag>.05?(fast?2.48:1.52):0,5.5,dt)
+ pace=T.MathUtils.damp(pace,mag>.05?(fast?2.65:1.72):0,5.5,dt)
  const speed=mag>.05?pace:0
  approach(dt,hunter.active?[pos,hunter.root.position]:[pos])
  const canWalk=(x:number,z:number)=>valid(x,z)&&fitsDoors(x,z)

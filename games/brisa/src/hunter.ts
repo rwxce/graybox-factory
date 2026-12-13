@@ -116,7 +116,7 @@ export function createHunter(scene:T.Scene){
  function hide(value:boolean,front?:number[],exit?:number[]){
   concealed=value;tracking=0;withdrawn=passed=false
   passing=exit
-  if(!value){grace=2;quiet=0;noise=0;cooldown=10}
+  if(!value){grace=2;quiet=0;noise=0;cooldown=Math.max(cooldown,20)}
   else if(active&&front){
    last.set(front[0],height(front[0],front[1]),front[1])
    searchTime=0;grace=Math.min(.35,grace)
@@ -206,7 +206,7 @@ export function createHunter(scene:T.Scene){
    const x=p.x+(player.x-p.x)*f,z=p.z+(player.z-p.z)*f
    sees=valid(x,z)&&fitsDoors(x,z)
   }
-  if(sees&&tracking<=0&&!showdown)grace=Math.max(grace,.85)
+  if(sees&&tracking<=0&&!showdown)grace=Math.max(grace,1.25)
   if(sees){tracking=3;last.copy(player)}
   else tracking=Math.max(0,tracking-dt)
   // Sample footsteps in bursts. Staying still or hiding leaves a stale trail.
@@ -218,11 +218,11 @@ export function createHunter(scene:T.Scene){
    if(noise>=5){
     noise=0
     const trail=route(cell(p.x,p.z)!,[cell(player.x,player.z)!.x,cell(player.x,player.z)!.z])
-    if(quiet>=17&&!cooldown&&distance>12&&trail.length>9&&!root.visible&&intercept(player,dx,dz)){
-     cooldown=30;quiet=0;tracking=0
+    if(quiet>=20&&!cooldown&&distance>12&&trail.length>9&&!root.visible&&intercept(player,dx,dz)){
+     cooldown=45;quiet=0;tracking=0
      return false
     }
-    if(trail.length<=(stride>dt*1.85?6:4)||quiet>=10){
+    if(trail.length<=(stride>dt*1.85?6:4)||quiet>=14){
      last.copy(player);searchTime=0
      tracking=Math.max(tracking,1.8)
     }

@@ -28,7 +28,7 @@ try{
    [[-10,-2],[-10,0],[2,0],[2,-12],[-8,-12],[6,-12]],
    [[6,-12],[2,-12],[2,-38],[0,-38]]
   ]
-  for(const speed of [1.52,2.48])for(const [stage,points] of routes.entries()){
+  for(const speed of [1.72,2.65])for(const [stage,points] of routes.entries()){
    const [[x,z],...steps]=points
    p.set(x,height(x,z),z)
    hunter.reset(stage,p,false,false,true)
@@ -58,8 +58,9 @@ try{
   return runs
  })
  console.table(runs)
- assert(runs.filter(r=>r.speed===1.52&&r.seen).length>=3)
+ assert(runs.filter(r=>r.speed===1.72&&r.seen).length>=3)
  assert(runs.some(r=>r.ducts>0))
- assert(runs.some(r=>r.speed===2.48&&!r.caught))
+ assert(runs.filter(r=>r.speed===2.65&&!r.caught).length>=3)
+ assert(runs.some(r=>r.speed===2.65&&r.seen))
  assert(runs.every(r=>!r.caught||r.seen))
 }finally{await browser.close();await server.close()}
