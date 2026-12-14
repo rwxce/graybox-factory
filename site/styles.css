@@ -484,14 +484,28 @@ html:has(body.play-page) { overscroll-behavior: none; }
 .is-attract .fs-cta { background: none; backdrop-filter: none; align-content: end; padding-bottom: 28px; }
 
 #games { scroll-margin-top: 60px; padding-block: clamp(36px,6vw,78px); }
-.arcade { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:24px; margin-top:28px; }
-.arcade a { display:flex; flex-direction:column; text-decoration:none; border-radius:var(--radius); overflow:hidden; background:var(--ink-2); border:1px solid var(--line); transition:border-color .2s; }
-.arcade a:is(:hover,:focus-visible) { border-color:var(--accent-2); }
-.arcade img { width:100%; aspect-ratio:16/9; object-fit:cover; }
-.arcade strong { font-size:clamp(22px,3vw,34px); padding:22px 24px 0; line-height:1.15; }
-.arcade span { color:var(--muted); padding:10px 24px 22px; flex:1; }
-.arcade b { padding:0 24px 24px; color:var(--accent-2); }
-@media (max-width:680px) { .arcade { grid-template-columns:1fr; gap:16px; } }
+.arcade { display:flex; gap:clamp(20px,4vw,48px); margin-top:32px; }
+.arcade button { background:none; border:0; color:inherit; font:inherit; cursor:pointer; padding:0; }
+.arcade > button { display:grid; justify-items:center; gap:12px; font-weight:700; }
+.arcade > button img {
+  width:clamp(88px,24vw,128px); height:auto; border-radius:24%;
+  box-shadow:0 10px 24px #09031566; outline:1px solid #ffffff30; outline-offset:-1px;
+}
+.arcade > button:is(:hover,:focus-visible) img { outline:3px solid var(--accent-2); outline-offset:4px; }
+.arcade dialog {
+  width:min(660px,92vw); margin:auto; padding:0; color:var(--paper);
+  background:var(--ink-2); border:1px solid var(--line); border-radius:var(--radius);
+  overscroll-behavior:contain;
+}
+.arcade dialog::backdrop { background:#090315cc; backdrop-filter:blur(8px); }
+.arcade form button {
+  position:absolute; top:14px; right:14px; width:44px; height:44px;
+  background:var(--ink); border-radius:50%; font-size:28px; line-height:1;
+}
+.arcade dialog img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; }
+.arcade dialog div { padding:clamp(20px,4vw,32px); }
+.arcade dialog h3 { margin:0; font-size:clamp(22px,4vw,32px); line-height:1.15; }
+.arcade dialog p { color:var(--muted); margin:10px 0 22px; }
 
 .stage .is-attract .touch * { pointer-events:none }
 .stick-base::before,.stick-base::after{position:absolute;left:50%;translate:-50% 0;font:700 12px var(--mono);color:#fff4df}

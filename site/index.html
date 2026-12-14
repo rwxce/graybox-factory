@@ -78,9 +78,40 @@
   <section id="games"><div class="wrap">
     <h2 data-i18n="games.0">Choose a game</h2>
     <div class="arcade">
-      <a href="./play.html"><img src="./games/rally.jpg" alt="" loading="lazy"><strong>Brick Rally</strong><span data-i18n="games.1">Drift around a sunset island and race the clock.</span><b data-i18n="games.3">Play now →</b></a>
-      <a href="./brisa/"><img src="./games/brisa.jpg" alt="" loading="lazy"><strong data-i18n="games.brisa">Brisa · The Seventh Pulse</strong><span data-i18n="games.2">Explore three decks and follow a seventh heartbeat.</span><b data-i18n="games.3">Play now →</b></a>
+      <button type="button" aria-haspopup="dialog" aria-controls="brisa-preview">
+        <img src="./games/brisa.png" width="112" height="112" alt="">Brisa
+      </button>
+      <dialog id="brisa-preview" aria-labelledby="brisa-title" data-lenis-prevent>
+        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
+        <img src="./games/brisa.jpg" alt="">
+        <div>
+          <h3 id="brisa-title" data-i18n="games.brisa">Brisa · The Seventh Pulse</h3>
+          <p data-i18n="games.2">Explore three decks and follow a seventh heartbeat.</p>
+          <a class="btn btn-primary" href="./brisa/" data-i18n="games.3">Play now →</a>
+        </div>
+      </dialog>
+      <button type="button" aria-haspopup="dialog" aria-controls="rally-preview">
+        <img src="./logo.svg" width="112" height="112" alt="">Brick Rally
+      </button>
+      <dialog id="rally-preview" aria-labelledby="rally-title" data-lenis-prevent>
+        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
+        <img src="./games/rally.jpg" alt="">
+        <div>
+          <h3 id="rally-title">Brick Rally</h3>
+          <p data-i18n="games.1">Drift around a sunset island and race the clock.</p>
+          <a class="btn btn-primary" href="./play.html" data-i18n="games.3">Play now →</a>
+        </div>
+      </dialog>
     </div>
+    <script>
+      for (const tile of document.querySelectorAll(".arcade > button")) {
+        const preview = document.getElementById(tile.getAttribute("aria-controls"));
+        tile.addEventListener("click", () => preview.showModal());
+        preview.addEventListener("click", event => {
+          if (event.target === preview) preview.close();
+        });
+      }
+    </script>
   </div></section>
 
   <section id="demo-notes">
