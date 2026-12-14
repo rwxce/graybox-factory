@@ -49,8 +49,11 @@
     <div id="demo"></div>
     <video class="orbit" muted playsinline preload="none" poster="./games/orbit.jpg" src="./games/orbit.mp4" aria-hidden="true"></video>
     <div class="showcase" role="group" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
-      <button type="button" data-preview="race" aria-pressed="true">Brick Rally</button>
-      <button type="button" data-preview="ship" aria-pressed="false">BRISA</button>
+      <span class="showcase-name" aria-hidden="true">BRISA</span>
+      <span class="showcase-dots">
+        <button type="button" data-preview="ship" aria-pressed="true" aria-label="BRISA" data-name="BRISA"><i></i></button>
+        <button type="button" data-preview="race" aria-pressed="false" aria-label="Brick Rally" data-name="Brick Rally"><i></i></button>
+      </span>
     </div>
     <div class="stage-copy">
       <span class="eyebrow" data-i18n="hero.eyebrow">Skill for any coding agent · free and open source</span>
@@ -505,17 +508,34 @@
   const movie = stage.querySelector(".orbit");
   const previews = stage.querySelectorAll("[data-preview]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const showcase = stage.querySelector(".showcase");
+  const showName = showcase.querySelector(".showcase-name");
+  const DWELL = 7000;
+  showcase.style.setProperty("--dwell", DWELL + "ms");
   let timer;
   function preview(ship, automatic = true) {
     clearTimeout(timer);
     stage.classList.toggle("show-ship", ship);
-    previews.forEach(b => b.setAttribute("aria-pressed", String(ship === (b.dataset.preview === "ship"))));
+    previews.forEach(b => {
+      const on = ship === (b.dataset.preview === "ship");
+      b.setAttribute("aria-pressed", String(on));
+      if (on && showName.textContent !== b.dataset.name) {
+        showName.textContent = b.dataset.name;
+        showName.classList.remove("swap");
+        void showName.offsetWidth;
+        showName.classList.add("swap");
+      }
+    });
+    // Restart the active dot's fill so it runs for exactly one dwell; a manual pick shows it full.
+    showcase.classList.remove("timing");
+    void showcase.offsetWidth;
+    showcase.classList.toggle("timing", automatic && !reduced.matches);
     game.setPreviewPaused(ship);
     if (ship && !reduced.matches) {
       movie.currentTime = 0;
       movie.play().catch(() => {});
     } else movie.pause();
-    if (automatic && !reduced.matches) timer = setTimeout(rotate, 8500);
+    if (automatic && !reduced.matches) timer = setTimeout(rotate, DWELL);
   }
   function rotate() {
     if (!game.state.autopilot || reduced.matches) return;
@@ -526,7 +546,8 @@
     preview(!stage.classList.contains("show-ship"));
   }
   previews.forEach(b => b.onclick = () => preview(b.dataset.preview === "ship", false));
-  preview(false);
+  // Newest game first: BRISA, then Brick Rally.
+  preview(true);
   const touchScreen = () => document.querySelector(".game").classList.contains("has-touch");
   document.querySelector("[data-drive]").addEventListener("click", () => {
     preview(false, false);
