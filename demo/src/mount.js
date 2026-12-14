@@ -122,7 +122,7 @@ function createMinimap(canvas, course) {
 // Pages spell them out ("./models/" …) so build-locales.mjs can relocate them for /ca/ and /es/.
 // fullscreenCta: false drops the "Play full screen" overlay on phones held upright (the home page's hero has
 // its own Take the wheel button, which calls game.enterFullscreen() on touch screens).
-export async function mountGame(root, { mode = "art", attract = false, strings = {}, assets = {}, carModel, fullscreenCta = true } = {}) {
+export async function mountGame(root, { mode = "art", attract = false, strings = {}, assets = {}, carModel, fullscreenCta = true, clickToDrive = true } = {}) {
   const t = { ...en, ...strings };
   const tenths = new Intl.NumberFormat(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const fmt = (s) => (s ? tenths.format(s) : "–");
@@ -161,8 +161,9 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
   attractBadge.addEventListener("click", takeWheel);
   // Without the overlay (the home page), a finger on the game is usually scrolling past it: only a mouse
   // click takes the wheel there; on touch the hero's button does.
+  // clickToDrive: false (the home page's hero) leaves taking the wheel to the page's own button, as BRISA does.
   canvas.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch" && !fullscreenCta) return;
+    if (!clickToDrive || (e.pointerType === "touch" && !fullscreenCta)) return;
     takeWheel();
   });
 
