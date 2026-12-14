@@ -26,8 +26,6 @@
     "lede": "Descriu un joc i el teu agent de programació te'l construeix al navegador com ho fan els estudis: primer les regles, que sigui divertit abans que bonic, una IA que juga cada versió i, al final, art que hi encaixi.",
     "drive": "Agafa el volant",
     "hint": "WASD o fletxes · Espai per derrapar · R per tornar a pista · Mou el joystick amunt per accelerar",
-    "shipTitle": "Sis tripulants. <em>Set batecs.</em>",
-    "shipText": "Explora tres cobertes a les fosques. Reactiva la nau, amaga’t als armaris i escolta les passes a l’altra banda.",
     "board": "Entra a BRISA",
     "shipHint": "WASD o fletxes · E per interactuar · Toca la missió per obtenir una pista"
   },

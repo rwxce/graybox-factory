@@ -26,8 +26,6 @@
     "lede": "Describe a game and your coding agent builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then art that fits.",
     "drive": "Take the wheel",
     "hint": "WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate",
-    "shipTitle": "Six sleepers. <em>Seven heartbeats.</em>",
-    "shipText": "Explore three decks in the dark. Restore the ship, hide in lockers and listen for footsteps outside.",
     "board": "Board Brisa",
     "shipHint": "WASD or arrows · E to interact · Tap the mission for a hint"
   },
