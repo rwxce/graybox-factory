@@ -45,7 +45,7 @@ Stop when the goal is reached, or when the user says it is fun if they are tunin
 
 Read `assets.md`. In short: find a pack on Kenney (CC0) or Quaternius (Quaternius Asset License: free in games, no reselling the models), download it into `public/models/` of the user's game, load with `GLTFLoader`, and scale every model with `kit/scale-fit.js` relative to the player (`fitToReference`), so nothing arrives the size of a house. Keep the grey-box mesh as the physics collider; the art is only a visual child.
 
-If no pack has the piece, offer Blender MCP (`blender-mcp.md`) or a blocky in-code model.
+If no pack has the piece, offer Blender MCP (`blender-mcp.md`) or a blocky in-code model. For the pieces everyone will look at, or when the user brings pictures, follow `model-from-images.md`: every part listed, built and checked against the pictures.
 
 For characters, from a player avatar to a 100 m giant, read `characters.md`. It picks the cheapest route: a capsule, a rigged pack, a Blender MCP rig, or the full-production `rig-modular-characters` skill. That last one uses paid services, so ask before any paid call. For voiced dialogue and lip-sync, load the sibling skill `talking-characters`.
 
@@ -86,6 +86,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `playtest.md` | writing playtests or filming clips |
 | `assets.md` | swapping boxes for models |
 | `blender-mcp.md` | a model does not exist in any pack |
+| `model-from-images.md` | a piece must be detailed, or the user brings pictures of it |
 | `characters.md` | adding animated characters, especially big ones |
 | `godot.md` | the user chooses Godot |
 | `unreal.md` | the user chooses Unreal |

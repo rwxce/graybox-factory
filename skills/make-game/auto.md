@@ -10,7 +10,7 @@ Each stage starts only when the one before passes its gate.
 |---|---|
 | 1. **Grey boxes**, the riskiest part first, with the control panel | the playtest wins, loses and passes every rule in `GAME.md` |
 | 2. **One goal** (below) | the goal is reached inside its limits |
-| 3. **Models and art**, one piece at a time | each piece matches its reference, and the playtest still passes |
+| 3. **Models and art**, one piece at a time | each piece passes the critic in `model-from-images.md`, and the playtest still passes |
 | 4. **Effects and sound** | the same, and it still runs smoothly |
 | 5. **The critic** (below) | no serious fault left |
 | 6. **Hand over** | a clean build without the panel, played once more from the start |

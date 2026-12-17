@@ -42,7 +42,7 @@ You decide what the game is, and say yes once. Then your agent builds it on its 
 | 2 | **Grey boxes** | A playable level with plain shapes, from a Three.js + Rapier + Vite starter. |
 | 3 | **Make it fun** | Drag sliders in the control panel while you play: speed, timing, camera. Or your agent works towards one measurable goal: one change, play, keep it or undo it. |
 | 4 | **An AI plays it** | Playwright drives the controls through `window.__game`, checks the score and saves screenshots and video. A broken build never reaches you. |
-| 5 | **Art that fits** | Free Kenney or Quaternius models, scaled to the player. Blender MCP for anything no pack has. |
+| 5 | **Art that fits** | Free Kenney or Quaternius models, scaled to the player. Blender for anything no pack has, built part by part [from your pictures](skills/make-game/model-from-images.md). |
 | 6 | **Polish and film** | Bloom and post-processing, smaller models, and vertical clips of the AI playing. |
 
 | Grey boxes | With art |
@@ -126,6 +126,7 @@ skills/make-game/
   playtest.md     AI playtests and clip recording
   assets.md       Kenney / Quaternius licenses, Material Maker textures, scaling models
   blender-mcp.md  missing models with Blender's official MCP server
+  model-from-images.md  detailed models from pictures, part by part, with a critic
   characters.md   animated characters, from a capsule to a 100 m giant
   godot.md        the Godot route: tools by feature, headless playtests
   unreal.md       the Unreal Engine route through Unreal's MCP server

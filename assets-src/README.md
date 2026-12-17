@@ -6,7 +6,7 @@ Everything under `site/public/textures/`, plus `brick-car.glb` and `brick-car-lo
 |---|---|
 | `asphalt.ptex`, `sand.ptex`, `grass.ptex`, `rock.ptex` | Material Maker graphs, written for this project by `gen-ptex.mjs`. They use only built-in nodes with integer noise scales, so every map tiles. |
 | `gen-ptex.mjs` | Writes the four `.ptex` files. Edit it and run `node assets-src/gen-ptex.mjs`, or open a `.ptex` in Material Maker and save over it. |
-| `brick-car.src.glb` | The uncompressed Blender export of the car. gltfpack reads it. |
+| `brick-car.build.py` | Draws the car in Blender (5.2 or newer; set `BLENDER` if it is not found), with every detail or, with `--lod`, the lighter version. |
 | `verify-assets.mjs` | Transcodes every KTX2 with three's Basis transcoder and checks that the car files keep `WheelFL/FR/RL/RR`. |
 
 ```sh
@@ -46,6 +46,6 @@ const asphalt = new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap: o
 ## Car
 
 - `brick-car.glb`: `gltfpack -kn -km`, with no `-c`. It needs only `KHR_mesh_quantization`, which `GLTFLoader` reads without a decoder.
-- `brick-car-lod.glb`: the same, plus `-si 0.25 -sp -se 0.03`, which leaves about 26 % of the triangles for rival cars.
+- `brick-car-lod.glb`: built with `--lod`, plus `-si 0.45 -sp -se 0.01`: 6,634 triangles for rival cars, against 29,114 for the player's.
 
-`-kn` keeps every named node with its transform, wheels included. Each mesh moves onto an unnamed child node that carries the dequantization scale and offset. `getObjectByName("Tyre")` therefore returns a group, not the mesh.
+`-kn` keeps every named node with its transform, wheels included. Each mesh moves onto an unnamed child node that carries the dequantization scale and offset. `getObjectByName("Body")` therefore returns a group, not the mesh.
