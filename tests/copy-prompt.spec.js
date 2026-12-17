@@ -4,8 +4,9 @@ import { expect, test } from "@playwright/test";
 // that sentence on the clipboard, and stay a plain link to INSTALL.md when there is no clipboard.
 const PROMPT = "Install the make-games skill by following https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md";
 const INSTALL_MD = "https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md";
+// "/" redirects to the reader's language, so each locale starts from its own page.
 const LOCALES = [
-  ["/", "en", "Copied. Paste it in your agent"],
+  ["/en/", "en", "Copied. Paste it in your agent"],
   ["/ca/", "ca", "Copiat. Enganxa'l al teu agent"],
   ["/es/", "es", "Copiado. Pégalo en tu agente"],
 ];
