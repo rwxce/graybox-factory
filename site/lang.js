@@ -1,5 +1,6 @@
 // Language picker: remember the choice (it beats the browser language on the next
 // visit to the root page) and land on the same section in the other language.
+// The key keeps the project's old name so saved choices survive the rename.
 const KEY = "make-games-ai:lang";
 
 // Explicit locale URLs, including shared links to /ca/#games, establish the

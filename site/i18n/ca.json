@@ -8,7 +8,7 @@
   "lang": "ca",
   "ogLocale": "ca_ES",
   "meta": {
-    "title": "make-games-ai · jocs per al navegador amb el teu agent de programació",
+    "title": "Graybox Factory · jocs per al navegador amb el teu agent de programació",
     "description": "Una skill gratuïta per a qualsevol agent de programació (Claude Code, Codex, Cursor, OpenCode) que fa jocs per al navegador com els professionals: primer caixes grises, una IA que prova i grava el teu joc, art gratuït que hi encaixa i Blender per a la resta.",
     "ogDescription": "Primer, caixes grises. Una IA que juga al teu joc. Art gratuït que hi encaixa."
   },
@@ -155,7 +155,7 @@
   "install": {
     "eyebrow": "Instal·lació",
     "title": "Un prompt, qualsevol agent.",
-    "sub": "Copia el prompt i enganxa'l al teu agent de programació. Llegeix l'<a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, et pregunta si vols la skill a tots els projectes o només en aquest, i copia cinc carpetes de skills, res més. Sense plugins i sense executar cap script d'aquest repositori.",
+    "sub": "Copia el prompt i enganxa'l al teu agent de programació. Llegeix l'<a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, et pregunta si vols la skill a tots els projectes o només en aquest, i copia cinc carpetes de skills, res més. Sense plugins i sense executar cap script d'aquest repositori.",
     "anyAgent": "qualsevol agent que llegeixi carpetes <code>SKILL.md</code>",
     "agentsLabel": "Funciona amb"
   },
@@ -163,7 +163,7 @@
     "text": "MIT · part de <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo feta amb la mateixa plantilla que et dona la skill"
   },
   "play": {
-    "description": "Fes tres voltes a una illa amb un cotxe de maons. Una demo feta amb la plantilla de make-games-ai."
+    "description": "Fes tres voltes a una illa amb un cotxe de maons. Una demo feta amb la plantilla de Graybox Factory."
   },
   "game": {
     "locale": "ca-ES",

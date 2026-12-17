@@ -8,7 +8,7 @@
   "lang": "es",
   "ogLocale": "es_ES",
   "meta": {
-    "title": "make-games-ai · juegos para el navegador con tu agente de programación",
+    "title": "Graybox Factory · juegos para el navegador con tu agente de programación",
     "description": "Una skill gratuita para cualquier agente de programación (Claude Code, Codex, Cursor, OpenCode) que crea juegos para el navegador como lo hacen los profesionales: primero cajas grises, una IA que prueba y graba tu juego, arte gratuito que encaja y Blender para lo demás.",
     "ogDescription": "Primero, cajas grises. Una IA que juega a tu juego. Arte gratuito que encaja."
   },
@@ -155,7 +155,7 @@
   "install": {
     "eyebrow": "Instalación",
     "title": "Un prompt, cualquier agente.",
-    "sub": "Copia el prompt y pégalo en tu agente de programación. Lee el <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, te pregunta si quieres la skill en todos tus proyectos o solo en este, y copia cinco carpetas de skills, nada más. Sin plugins y sin ejecutar ningún script de este repositorio.",
+    "sub": "Copia el prompt y pégalo en tu agente de programación. Lee el <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, te pregunta si quieres la skill en todos tus proyectos o solo en este, y copia cinco carpetas de skills, nada más. Sin plugins y sin ejecutar ningún script de este repositorio.",
     "anyAgent": "cualquier agente que lea carpetas <code>SKILL.md</code>",
     "agentsLabel": "Funciona con"
   },
@@ -163,7 +163,7 @@
     "text": "MIT · parte de <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo hecha con la misma plantilla que te da la skill"
   },
   "play": {
-    "description": "Da tres vueltas a una isla con un coche de ladrillos. Una demo hecha con la plantilla de make-games-ai."
+    "description": "Da tres vueltas a una isla con un coche de ladrillos. Una demo hecha con la plantilla de Graybox Factory."
   },
   "game": {
     "locale": "es-ES",

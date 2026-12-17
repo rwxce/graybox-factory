@@ -1,59 +1,85 @@
 <div align="center">
 
-<img src="docs/media/logo.svg" width="96" alt="make-games-ai logo: a white brick car on orange, knocking bricks loose">
-
-# make-games-ai
+<img src="docs/media/banner.jpg" width="100%" alt="Graybox Factory. Grey boxes in, finished games out. One moment of the same race: grey boxes on the left, the finished game with colourful brick cars crashing through a wall on the right">
 
 **Make browser games with your coding agent, the way studios do.**
-Grey boxes first. An AI that plays every build. Free art that fits.
+Grey boxes first. An AI that plays every build. Art that fits.
 
-**[Play the demo and read the method →](https://rwxce.github.io/make-games-ai/)**
-
-<img src="docs/media/site.png" width="100%" alt="The make-games-ai site: headline 'Your game starts as grey boxes. That's the point.' over the playable Brick Rally demo, a brick car racing round a sunset island">
+**[Play the games](https://rwxce.github.io/graybox-factory/#games)** · **[Install](#install)** · **[How it works](#how-it-works)** · **[The skills](#the-skills)**
 
 </div>
-
-## [Play the games](https://rwxce.github.io/make-games-ai/#games)
-
-| Game | Source | Focus |
-| --- | --- | --- |
-| [Brick Rally](https://rwxce.github.io/make-games-ai/play.html) | [demo](demo/src) | Vehicle handling, Rapier, rival racing |
-| [Brisa](https://rwxce.github.io/make-games-ai/brisa/) | [games/brisa](games/brisa) | Three.js, TypeScript, Web Audio, Blender, joystick, navigation and suspense |
-
-Run `pnpm install --frozen-lockfile` and `npm ci --prefix games/brisa` before `pnpm dev` or `pnpm build:site`. The catalog links directly to the two static builds on GitHub Pages. Run `pnpm build:brisa` to refresh only the adventure. See [production and test commands](skills/build-exploration-game/SKILL.md).
-
-Try asking your agent to “Build a derelict research vessel with three decks, two escape routes and a pursuer that loses sight around corners.”
-
-## What it is
-
-Five [Agent Skills](https://agentskills.io/) for any coding agent that reads `SKILL.md` folders (Claude Code, Codex CLI, Cursor, OpenCode and others): `make-game`, the method below, `build-exploration-game` for adventures, `rig-modular-characters` for full character production, `game-music` for original loops, and `talking-characters` for faces that lip-sync. You describe a game; your agent builds it in your browser in six check-ins, and you approve each one:
-
-1. **Describe it.** What you control, how you win, how you lose. Saved to `GAME.md`.
-2. **Grey boxes.** A playable level with plain shapes, from a Three.js + Rapier + Vite starter.
-3. **Make it fun.** Tune speed, timing and feel while changes are cheap.
-4. **An AI plays it.** Playwright drives the controls through `window.__game`, checks the score and saves screenshots and video. A broken build never reaches you.
-5. **Art that fits.** Free Kenney or Quaternius models, scaled to the player. Blender MCP for anything no pack has.
-6. **Polish and film.** Bloom and post-processing, smaller models, and vertical clips of the AI playing.
-
-| Grey boxes | With art |
-|---|---|
-| <img src="docs/media/greybox.png" alt="Brick Rally in grey-box mode: grey car, grey hills, grey trees and road"> | <img src="docs/media/art.png" alt="Brick Rally with art: orange brick car on a dark road with red and white curbs, pine trees and a sunset sky"> |
-
-Both screenshots were taken by the playtest itself, in CI-style headless Chromium, while the autopilot drove. The demo is a three-lap rally against three rivals round a 1.16 km island track: Rapier's ray-cast vehicle (four wheels on springs, handbrake drift), a heightfield island shaped around the road, a brick wall to smash, a jump and boost pads. Rivals drive the same car with the autopilot and use a Recast navmesh to steer round fallen bricks; Effekseer plays the wall burst; the ground textures are Material Maker graphs shipped as KTX2. All of that loads after the first frame. The sound is synthesized in the browser with the Web Audio API, no audio files: an engine that revs through the gears, rivals you hear pass, tyre squeal, the wall crashing, turbo, splashes, the reverse gear whine, 5-4-3-2-1-GO and a looping chiptune track (M mutes; hold the speaker button for music and effects volume). On a tablet or phone, on-screen keys appear on both sides. The car in the art pass was modelled by an AI agent (Claude) in Blender through Blender MCP (`site/public/models/brick-car.glb`, 82 KB after gltfpack; rivals use a 34 KB LOD), with each wheel its own node so it spins and steers; the grey-box car is the same size, so the physics never changes.
 
 ## Install
 
 Paste this into your coding agent (Claude Code, Codex CLI, Cursor, OpenCode, or any agent that reads `SKILL.md` folders):
 
 ```
-Install the make-games skill by following https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md
+Install the Graybox Factory skills by following https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md
 ```
 
-[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the five skill folders and nothing else, and never runs a script from this repo. Then ask: *"Make me a rally game round an island."*
+Then ask for a game: *"Make me a rally game round an island."*
+
+<details>
+<summary>What the install does, requirements, and the Claude Code plugin</summary>
+
+<br>
+
+[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the five skill folders and nothing else, and never runs a script from this repo.
 
 You need Node 22+ and pnpm (or npm). The first playtest installs Playwright's Chromium, about 150 MB, once. Blender MCP and godot-mcp are optional; `INSTALL.md` shows how to connect them to each agent, with the security warning first.
 
-Claude Code alternative: `/plugin marketplace add rwxce/make-games-ai`, then `/plugin install make-games@make-games-ai`.
+Claude Code alternative: `/plugin marketplace add rwxce/graybox-factory`, then `/plugin install graybox-factory@graybox-factory`.
+
+</details>
+
+## How it works
+
+You describe a game. Your agent builds it in your browser in six check-ins, and you approve each one:
+
+| | Step | What happens |
+|---|---|---|
+| 1 | **Describe it** | What you control, how you win, how you lose. Saved to `GAME.md`. |
+| 2 | **Grey boxes** | A playable level with plain shapes, from a Three.js + Rapier + Vite starter. |
+| 3 | **Make it fun** | Tune speed, timing and feel while changes are cheap. |
+| 4 | **An AI plays it** | Playwright drives the controls through `window.__game`, checks the score and saves screenshots and video. A broken build never reaches you. |
+| 5 | **Art that fits** | Free Kenney or Quaternius models, scaled to the player. Blender MCP for anything no pack has. |
+| 6 | **Polish and film** | Bloom and post-processing, smaller models, and vertical clips of the AI playing. |
+
+| Grey boxes | With art |
+|---|---|
+| <img src="docs/media/greybox.jpg" alt="Brick Rally in grey boxes: four grey cars on a grey road between grey trees"> | <img src="docs/media/art.jpg" alt="The same instant with art: four colourful brick cars on an asphalt road at sunset"> |
+
+Both pictures are the same instant of the same race. Only the art changes; the physics never does.
+
+## Made with it
+
+| [Brick Rally](https://rwxce.github.io/graybox-factory/play.html) | [Brisa](https://rwxce.github.io/graybox-factory/brisa/) |
+|---|---|
+| <a href="https://rwxce.github.io/graybox-factory/play.html"><img src="site/public/games/rally.jpg" alt="Brick Rally: a brick car racing round a sunset island"></a> | <a href="https://rwxce.github.io/graybox-factory/brisa/"><img src="site/public/games/brisa.jpg" alt="Brisa: an astronaut hunted through a dark research ship"></a> |
+| Three laps against three rivals round an island. [Source](demo/src) | Three decks, a seventh heartbeat and something that follows you. [Source](games/brisa) |
+
+<details>
+<summary>What's inside Brick Rally</summary>
+
+<br>
+
+It is a three-lap rally against three rivals round a 1.16 km island track: Rapier's ray-cast vehicle (four wheels on springs, handbrake drift), a heightfield island shaped around the road, a brick wall to smash, a jump and boost pads. Rivals drive the same car with the autopilot and use a Recast navmesh to steer round fallen bricks; Effekseer plays the wall burst; the ground textures are Material Maker graphs shipped as KTX2. All of that loads after the first frame. The sound is synthesized in the browser with the Web Audio API, no audio files: an engine that revs through the gears, rivals you hear pass, tyre squeal, the wall crashing, turbo, splashes, the reverse gear whine, 5-4-3-2-1-GO and a looping chiptune track (M mutes; hold the speaker button for music and effects volume). On a tablet or phone, on-screen keys appear on both sides. The car in the art pass was modelled by an AI agent (Claude) in Blender through Blender MCP (`site/public/models/brick-car.glb`, 82 KB after gltfpack; rivals use a 34 KB LOD), with each wheel its own node so it spins and steers; the grey-box car is the same size, so the physics never changes.
+
+</details>
+
+## The skills
+
+Five [Agent Skills](https://agentskills.io/), plain folders any agent can read:
+
+| Skill | Use it for |
+|---|---|
+| [`make-game`](skills/make-game/SKILL.md) | The whole method, with the starter, the playtests and the clips |
+| [`build-exploration-game`](skills/build-exploration-game/SKILL.md) | Adventures: rooms, pursuit, hiding and mobile controls |
+| [`rig-modular-characters`](skills/rig-modular-characters/SKILL.md) | Full character production (by Meng To, MIT) |
+| [`game-music`](skills/game-music/SKILL.md) | Original music loops, made on your own computer |
+| [`talking-characters`](skills/talking-characters/SKILL.md) | Faces that lip-sync to a voice recording |
+
+<img src="docs/media/site.jpg" width="100%" alt="The Graybox Factory site, with Brick Rally playable behind the headline 'Your game starts as grey boxes. That's the point.'">
 
 ## The stack
 
@@ -122,9 +148,12 @@ pnpm dev               # site + demo with hot reload
 pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo
 pnpm check:template    # fresh copy of the starter: install, build, playtest
+pnpm media             # after pnpm build:site: redraw the icons and the pictures in this README
 ```
 
-CI runs all three on every pull request; merging to `main` publishes the site.
+`pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
+
+CI runs the simulation, the playtests and the template check on every pull request; merging to `main` publishes the site.
 
 ## Licenses
 
