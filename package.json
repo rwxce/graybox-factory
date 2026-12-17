@@ -12,7 +12,8 @@
     "build:locales": "node scripts/build-locales.mjs",
     "build:site": "node scripts/build-brisa.mjs && node scripts/build-locales.mjs && vite build",
     "preview": "vite preview --port ${PORT:-4173} --strictPort",
-    "playtest": "playwright test",
+    "playtest": "pnpm check:tuning && playwright test",
+    "check:tuning": "node skills/make-game/template/dev/check.mjs && node skills/make-game/template/dev/check.mjs demo/src",
     "check:template": "node scripts/check-template.mjs",
     "sim": "node scripts/sim-handling.mjs && node scripts/sim-lap.mjs && node scripts/sim-stress.mjs && node scripts/sim-rivals.mjs",
     "media": "node scripts/make-media.mjs",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "tweakpane": "4.0.5",
     "vite": "8.4.0"
   }
 }

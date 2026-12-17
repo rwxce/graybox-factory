@@ -281,8 +281,8 @@ function createSqueal(m, out) {
 
 // Music: 8 bars at 126 BPM in C major (C G Am F C G F G), 16 steps a bar. Bass on eighths, a quiet square
 // arpeggio, a pentatonic lead every other pass, kick/snare/hats. ~15 s, then it loops.
-const BPM = 126;
-const STEP = 60 / BPM / 4;
+const BPM = 126; // fixed: the tune is written for this tempo
+const STEP = 60 / BPM / 4; // fixed: a sixteenth note
 const CHORDS = [[48, 52, 55], [43, 47, 50], [45, 48, 52], [41, 45, 48], [48, 52, 55], [43, 47, 50], [41, 45, 48], [43, 47, 50]];
 const LEAD = [
   [0, 76], [3, 79], [6, 81], [8, 79], [12, 76], [14, 74],

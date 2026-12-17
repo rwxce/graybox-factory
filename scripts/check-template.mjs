@@ -1,5 +1,6 @@
+import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -12,7 +13,12 @@ try {
   run("npm install --no-audit --no-fund");
   run("npx playwright install chromium");
   run("npm run playtest");
-  console.log("template OK: a fresh copy installs, builds and passes its playtest");
+  // A finished game has no control panel and still plays.
+  run("npm run finish -- --yes");
+  assert.ok(!existsSync(join(dir, "dev")) && !existsSync(join(dir, "node_modules/tweakpane")), "the control panel is still there");
+  assert.doesNotMatch(readFileSync(join(dir, "package.json"), "utf8") + readFileSync(join(dir, "vite.config.js"), "utf8"), /tweakpane|dev\//);
+  run("npm run playtest");
+  console.log("template OK: a fresh copy passes its playtest, and again after the control panel is removed");
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

@@ -12,6 +12,7 @@ You build a playable browser game in small steps, and the user approves each ste
 - **Grey boxes until it is fun.** No models, textures or post-processing before the user says the grey-box version is fun.
 - **Every step ends with a playtest.** Run `npm run playtest`; it builds from scratch, plays the game through `window.__game`, and saves screenshots and a video under `test-results/`. Show the user a screenshot and the numbers. A red playtest is fixed before anything else.
 - **The game exposes `window.__game`.** At least `state` (plain numbers and booleans: score, lives, timers, won/over) and `setInput(partial)`, which drives the same input the keyboard and touch controls drive. Tests and clips use only this, never pixel guessing.
+- **Numbers someone may adjust go in the control panel.** Add each one to `src/tuning.json` as you write it, not later. The rule for what goes in is in `panel.md`; the playtest checks it.
 - **Pin exact versions** and prefer releases at least 7 days old. The template's versions are already pinned.
 - **Never serve a stale build to a test.** The Playwright config builds and starts its own server (`reuseExistingServer: false`). If a test result does not change after a fix, check for an old server on the port before you debug the game.
 - **One step per check-in.** End each step with what changed, the playtest result, and the question for the next step.
@@ -34,11 +35,11 @@ Write the answers to `GAME.md` in the game folder: the pitch, the controls, the 
 3. Rewrite `tests/playtest.spec.js` so an AI player does what a real player would: reach the goal, lose on purpose, hit the edge cases in `GAME.md`. Assert on `window.__game.state`.
 4. Run `npm run dev` for the user, then `npm run playtest`. Show the screenshot.
 
-Read `greybox.md` before writing the level.
+Read `greybox.md` and `panel.md` before writing the level.
 
 ## Step 3. Make it fun
 
-Tune with the user while changes are cheap: speed, acceleration, jump height, timers, spawn rates, camera distance. Keep tunables as named constants at the top of the file. Re-run the playtest after each round of tuning; add an assertion for every bug the user reports so it stays fixed.
+Tune with the user while changes are cheap: speed, acceleration, jump height, timers, spawn rates, camera distance. The user drags the sliders in the control panel (`npm run dev`) and presses Save; you change the same values with `window.__game.tuning` (`panel.md`). Re-run the playtest after each round of tuning; add an assertion for every bug the user reports so it stays fixed.
 
 Stop when the user says it is fun. Not before.
 
@@ -63,6 +64,8 @@ Read `playtest.md` → "Clips". `kit/record-clip.mjs` opens the built game in a 
 
 ## Shipping
 
+When the user says the game is finished, remove the control panel with `npm run finish` and run the playtest again (`panel.md`).
+
 The template builds static files to `dist/` with relative paths, so it runs on GitHub Pages, Netlify or any static host. Offer a GitHub Pages workflow only if the user wants to publish.
 
 ## The Godot route
@@ -79,6 +82,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 |---|---|
 | `stack.md` | choosing or adding a library |
 | `greybox.md` | building the first level |
+| `panel.md` | adding, using or removing the control panel |
 | `playtest.md` | writing playtests or filming clips |
 | `assets.md` | swapping boxes for models |
 | `blender-mcp.md` | a model does not exist in any pack |

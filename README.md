@@ -40,7 +40,7 @@ You describe a game. Your agent builds it in your browser in six check-ins, and 
 |---|---|---|
 | 1 | **Describe it** | What you control, how you win, how you lose. Saved to `GAME.md`. |
 | 2 | **Grey boxes** | A playable level with plain shapes, from a Three.js + Rapier + Vite starter. |
-| 3 | **Make it fun** | Tune speed, timing and feel while changes are cheap. |
+| 3 | **Make it fun** | Drag sliders in the control panel while you play: speed, timing, camera. Your agent uses the same values. |
 | 4 | **An AI plays it** | Playwright drives the controls through `window.__game`, checks the score and saves screenshots and video. A broken build never reaches you. |
 | 5 | **Art that fits** | Free Kenney or Quaternius models, scaled to the player. Blender MCP for anything no pack has. |
 | 6 | **Polish and film** | Bloom and post-processing, smaller models, and vertical clips of the AI playing. |
@@ -119,6 +119,7 @@ skills/make-game/
   SKILL.md        the six-step method the agent follows
   stack.md        libraries, pinned versions, physics gotchas
   greybox.md      grey-box rules and the fun checklist
+  panel.md        the control panel: what goes in it, and how to remove it
   playtest.md     AI playtests and clip recording
   assets.md       Kenney / Quaternius licenses, Material Maker textures, scaling models
   blender-mcp.md  missing models with Blender's official MCP server
@@ -144,7 +145,7 @@ tests/            the demo's playtests
 ```bash
 pnpm install
 npm ci --prefix games/brisa
-pnpm dev               # site + demo with hot reload
+pnpm dev               # site + demo with hot reload; /en/play.html has the control panel
 pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo
 pnpm check:template    # fresh copy of the starter: install, build, playtest

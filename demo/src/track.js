@@ -1,9 +1,9 @@
 import * as THREE from "three";
 
 export const TERRAIN = { size: 380, cells: 190 };
-export const ROAD_HALF = 5.5;
-export const GATES = 10;
-export const WATER_LEVEL = 0;
+export const ROAD_HALF = 5.5; // fixed: the island is shaped round the road
+export const GATES = 10; // fixed: part of the course
+export const WATER_LEVEL = 0; // fixed: heights are measured from here
 // The shore, scaled with the terrain (was 96–128 m on the 280 m island).
 export const COAST = [130, 174];
 

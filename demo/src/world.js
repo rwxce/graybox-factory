@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { tune } from "./tuning.js";
 import { ROAD_HALF, TERRAIN } from "./track.js";
 
 export const BRICK = [1.2, 0.6, 0.6];
@@ -32,7 +33,7 @@ export function buildPhysics(RAPIER, world, course) {
       const offset = (col - (WALL.cols - 1) / 2) * bw + (row % 2 ? bw / 2 : 0);
       const home = new THREE.Vector3(wall.p.x + wall.side.x * offset, wall.p.y + bh / 2 + row * bh + 0.02, wall.p.z + wall.side.z * offset);
       const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(home.x, home.y, home.z).setRotation(wallQuat).setCanSleep(true));
-      world.createCollider(RAPIER.ColliderDesc.cuboid(bw / 2, bh / 2, bd / 2).setDensity(18).setFriction(0.8), body);
+      world.createCollider(RAPIER.ColliderDesc.cuboid(bw / 2, bh / 2, bd / 2).setDensity(tune.brickWeight).setFriction(0.8), body);
       body.sleep();
       bricks.push({ body, home, tint: (row * 3 + col) % 5 });
     }
@@ -64,7 +65,7 @@ export function applyBoosts(boosts, car, dt) {
     const along = dx * b.tangent.x + dz * b.tangent.z;
     const across = Math.abs(dx * b.tangent.z - dz * b.tangent.x);
     if (b.cooldown === 0 && Math.abs(along) < 2 && across < ROAD_HALF * 0.55 && Math.abs(p.y - b.p.y) < 2) {
-      const push = car.body.mass() * 7;
+      const push = car.body.mass() * tune.padTurbo;
       car.body.applyImpulse({ x: b.tangent.x * push, y: 0, z: b.tangent.z * push }, true);
       b.cooldown = 1.5;
       hit = true;

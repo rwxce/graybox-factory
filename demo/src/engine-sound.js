@@ -14,12 +14,12 @@
 
 export const ENGINES = ["a", "b", "c"];
 export const DEFAULT_ENGINE = "a";
-const IDLE = 900;
-const REDLINE = 6200;
-const UPSHIFT = 5700;
-const DOWNSHIFT = 2500;
+const IDLE = 900; // fixed: the recorded engine's rpm, like the three below
+const REDLINE = 6200; // fixed: rpm
+const UPSHIFT = 5700; // fixed: rpm
+const DOWNSHIFT = 2500; // fixed: rpm
 const GEAR_TOP = [9.5, 16.5, 23.5, 30.5, 39]; // m/s at REDLINE in each gear (the car tops out at 38)
-const SAMPLE_HZ = 42.9; // firing rate of the recorded loop
+const SAMPLE_HZ = 42.9; // fixed: firing rate of the recorded loop
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 // Revs from road speed through a 5-speed box. Stateful (the gear, the smoothed revs), one per car.

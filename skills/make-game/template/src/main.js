@@ -1,5 +1,6 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
+import { tune } from "./tuning.js";
 
 await RAPIER.init();
 
@@ -76,11 +77,10 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
-const SPEED = 6;
 const scoreEl = document.getElementById("score");
 renderer.setAnimationLoop(() => {
   const v = player.body.linvel();
-  player.body.setLinvel({ x: input.x * SPEED, y: v.y, z: input.z * SPEED }, true);
+  player.body.setLinvel({ x: input.x * tune.speed, y: v.y, z: input.z * tune.speed }, true);
   world.step();
   for (const { mesh, body } of links) {
     const t = body.translation();
@@ -88,15 +88,15 @@ renderer.setAnimationLoop(() => {
   }
   const p = player.mesh.position;
   for (const coin of coins) {
-    if (coin.visible && coin.position.distanceTo(p) < 1) {
+    if (coin.visible && coin.position.distanceTo(p) < tune.reach) {
       coin.visible = false;
       state.score += 1;
     }
-    coin.rotation.y += 0.03;
+    coin.rotation.y += tune.spin / 60;
   }
   state.won = state.score === state.total;
   scoreEl.textContent = state.won ? "You win" : `${state.score}/${state.total}`;
-  camera.position.set(p.x, p.y + 12, p.z + 10);
+  camera.position.set(p.x, p.y + tune.cameraHeight, p.z + tune.cameraDistance);
   camera.lookAt(p);
   renderer.render(scene, camera);
 });
