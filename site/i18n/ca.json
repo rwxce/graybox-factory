@@ -60,9 +60,7 @@
   },
   "copy": {
     "label": "Copia el prompt per al teu agent",
-    "done": "Copiat. Enganxa'l al teu agent",
-    "short": "Copia",
-    "shortDone": "Copiat"
+    "done": "Copiat. Enganxa'l al teu agent"
   },
   "install": {
     "title": "Un prompt, qualsevol agent.",

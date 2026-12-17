@@ -60,9 +60,7 @@
   },
   "copy": {
     "label": "Copy the prompt for your agent",
-    "done": "Copied. Paste it in your agent",
-    "short": "Copy",
-    "shortDone": "Copied"
+    "done": "Copied. Paste it in your agent"
   },
   "install": {
     "title": "One prompt, any agent.",
