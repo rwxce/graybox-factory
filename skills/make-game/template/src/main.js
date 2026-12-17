@@ -42,7 +42,7 @@ const coins = Array.from({ length: 8 }, (_, i) => {
   return mesh;
 });
 
-const state = { ready: true, score: 0, total: coins.length, won: false };
+const state = { ready: true, score: 0, total: coins.length, won: false, elapsed: 0 };
 const input = { x: 0, z: 0 };
 const keys = new Set();
 const axis = (a, b) => (keys.has(a) ? 1 : 0) - (keys.has(b) ? 1 : 0);
@@ -82,6 +82,7 @@ renderer.setAnimationLoop(() => {
   const v = player.body.linvel();
   player.body.setLinvel({ x: input.x * tune.speed, y: v.y, z: input.z * tune.speed }, true);
   world.step();
+  if (!state.won) state.elapsed += 1 / 60; // game time, not the clock on the wall
   for (const { mesh, body } of links) {
     const t = body.translation();
     mesh.position.set(t.x, t.y, t.z);

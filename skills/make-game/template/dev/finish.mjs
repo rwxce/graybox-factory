@@ -25,6 +25,7 @@ writeFileSync(at("vite.config.js"), config.split("\n").filter((line) => !line.in
 
 const pkg = JSON.parse(readFileSync(at("package.json"), "utf8"));
 delete pkg.scripts.finish;
+delete pkg.scripts.tune;
 delete pkg.scripts["check:tuning"];
 pkg.scripts.playtest = pkg.scripts.playtest.replace("npm run check:tuning && ", "");
 delete pkg.devDependencies.tweakpane;

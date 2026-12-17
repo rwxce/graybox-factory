@@ -1,6 +1,6 @@
 # The creative phase
 
-Everything about the idea is decided here, with the user. It ends with one page, `GAME.md`, and one clear yes. After that yes, build: come back only for what is listed in "After the yes".
+Everything about the idea is decided here, with the user. It ends with one page, `GAME.md`, and one clear yes. After that yes, build: come back only for what `auto.md` lists.
 
 The ideas are the user's. You ask, offer examples and write down what they say; you never quietly decide what the game is about.
 
@@ -96,8 +96,4 @@ Show the whole page in the chat, with your guesses in view, and ask: **"Is this 
 
 ## After the yes
 
-Build without asking about things the page already answers. Come back for:
-
-- the check-ins in `SKILL.md`;
-- anything that costs money or publishes something;
-- a change to what the page says the game is.
+Read `auto.md` and build. Do not ask about things the page already answers.

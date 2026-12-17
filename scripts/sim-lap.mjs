@@ -15,7 +15,7 @@ const { race, update, respawnPose } = createRace(course);
 const stuck = createStuckWatch();
 let respawns = 0;
 const dt = 1 / 60;
-const seconds = Number(process.argv[2] ?? 200);
+const seconds = Number(process.argv[2]) || 200;
 const log = [];
 let maxSpeed = 0;
 let maxY = 0;
@@ -40,6 +40,8 @@ console.log(log.join("\n"));
 console.log(`bricks down ${physics.bricks.filter(isBrickDown).length}/${physics.bricks.length}, max y ${maxY.toFixed(1)}`);
 console.log(`respawns ${respawns}`);
 console.log(`max speed ${maxSpeed.toFixed(1)} m/s, best lap ${race.bestLap.toFixed(1)} s, finished=${race.finished}`);
+// One line of numbers for the skill's dev/tune.mjs.
+if (process.argv.includes("--json")) console.log(JSON.stringify({ lap: Number(race.bestLap.toFixed(2)), respawns, finished: Number(race.finished) }));
 if (!race.finished || respawns > 2) {
   console.error("the autopilot should finish three laps with at most two respawns");
   process.exit(1);

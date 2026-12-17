@@ -5,17 +5,17 @@ description: Build a browser game with the user, the way studios do. Grey boxes 
 
 # make-game
 
-You build a playable browser game in small steps, and the user approves each step before you move on. Code is the rules; art comes later. Your edge is the AI playtest: you never hand over a build you have not played.
+The user decides what the game is at the start. Then you build it on your own, in small steps that each have to pass a playtest, until it is ready for them to play. Code is the rules; art comes later. Your edge is the AI playtest: you never hand over a build you have not played.
 
 ## Ground rules
 
-- **Grey boxes until it is fun.** No models, textures or post-processing before the user says the grey-box version is fun.
-- **Every step ends with a playtest.** Run `npm run playtest`; it builds from scratch, plays the game through `window.__game`, and saves screenshots and a video under `test-results/`. Show the user a screenshot and the numbers. A red playtest is fixed before anything else.
+- **Grey boxes until it works.** No models, textures or post-processing before the grey-box version reaches its goal (`auto.md`), or before the user says it is fun if you are going step by step.
+- **Every step ends with a playtest.** Run `npm run playtest`; it builds from scratch, plays the game through `window.__game`, and saves screenshots and a video under `test-results/`. A red playtest is fixed before anything else.
 - **The game exposes `window.__game`.** At least `state` (plain numbers and booleans: score, lives, timers, won/over) and `setInput(partial)`, which drives the same input the keyboard and touch controls drive. Tests and clips use only this, never pixel guessing.
 - **Numbers someone may adjust go in the control panel.** Add each one to `src/tuning.json` as you write it, not later. The rule for what goes in is in `panel.md`; the playtest checks it.
 - **Pin exact versions** and prefer releases at least 7 days old. The template's versions are already pinned.
 - **Never serve a stale build to a test.** The Playwright config builds and starts its own server (`reuseExistingServer: false`). If a test result does not change after a fix, check for an old server on the port before you debug the game.
-- **One step per check-in.** End each step with what changed, the playtest result, and the question for the next step.
+- **Auto mode is the default** once the user says yes to `GAME.md`: read `auto.md`. If they ask to go step by step, end each step with a screenshot, what changed, the playtest result and the question for the next one, and wait.
 
 ## Step 1. The creative phase
 
@@ -24,22 +24,22 @@ Read `intake.md` and follow it. There are two ways in, and both end in the same 
 - **Simple**: the user has an idea. Ask what it is about, the world, what makes it fun and so on, one question at a time, with examples.
 - **Detailed**: the user has a sheet (a PDF or Markdown from a game factory, with drawings). Read it all, then ask only about what is missing or undecided.
 
-Show the page and get a clear yes before you build anything.
+Show the page and get a clear yes before you build anything. Then read `auto.md`: from here on you build without check-ins.
 
 ## Step 2. Grey boxes
 
 1. Copy `template/` from this skill into an empty folder (ask for the folder if it is not obvious) and run `npm install`, then `npx playwright install chromium` once.
 2. Replace the coin demo in `src/main.js` with the user's rules, using only boxes, spheres and capsules in greys. Physics with Rapier when things collide, fall or get pushed; plain math when they don't.
 3. Rewrite `tests/playtest.spec.js` so an AI player does what a real player would: reach the goal, lose on purpose, hit the edge cases in `GAME.md`. Assert on `window.__game.state`.
-4. Run `npm run dev` for the user, then `npm run playtest`. Show the screenshot.
+4. Run `npm run playtest` and look at the screenshot yourself.
 
 Read `greybox.md` and `panel.md` before writing the level.
 
 ## Step 3. Make it fun
 
-Tune with the user while changes are cheap: speed, acceleration, jump height, timers, spawn rates, camera distance. The user drags the sliders in the control panel (`npm run dev`) and presses Save; you change the same values with `window.__game.tuning` (`panel.md`). Re-run the playtest after each round of tuning; add an assertion for every bug the user reports so it stays fixed.
+Tune while changes are cheap: speed, acceleration, jump height, timers, spawn rates, camera distance. In auto mode, set one goal and work towards it with `npm run tune` (`auto.md`). With the user, they drag the sliders in the control panel (`npm run dev`) and press Save; you change the same values with `window.__game.tuning` (`panel.md`). Re-run the playtest after each round of tuning; add an assertion for every bug the user reports so it stays fixed.
 
-Stop when the user says it is fun. Not before.
+Stop when the goal is reached, or when the user says it is fun if they are tuning with you.
 
 ## Step 4. Art that fits
 
@@ -53,7 +53,7 @@ For characters, from a player avatar to a 100 m giant, read `characters.md`. It 
 
 - Glow and mood with `postprocessing` (bloom, vignette); keep a toggle back to grey boxes, it doubles as a debug view.
 - Shrink heavy models with `gltfpack` from meshoptimizer (`stack.md`).
-- Sound only if the user asks. For a music loop, load the sibling skill `game-music`.
+- Sound only if the user or `GAME.md` asks for it. For a music loop, load the sibling skill `game-music`.
 - Re-run the playtest, then check the game on a phone-sized viewport (375 px wide) if phones are in scope.
 
 ## Step 6. Film it
@@ -81,6 +81,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `intake.md` | starting: the questions, reading a game sheet, `GAME.md` |
 | `stack.md` | choosing or adding a library |
 | `greybox.md` | building the first level |
+| `auto.md` | building without check-ins: gates, one goal, the critic, when to ask |
 | `panel.md` | adding, using or removing the control panel |
 | `playtest.md` | writing playtests or filming clips |
 | `assets.md` | swapping boxes for models |

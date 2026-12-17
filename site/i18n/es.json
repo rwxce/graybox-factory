@@ -56,7 +56,7 @@
   "method": {
     "eyebrow": "El método",
     "title": "El código son las reglas. El arte viene después.",
-    "sub": "La mayoría de los juegos hechos con IA se atascan en las cajas grises porque nadie les pintó el arte. Esta skill lo convierte en un plan: una revisión en cada paso, y tú das el visto bueno antes de seguir.",
+    "sub": "La mayoría de los juegos hechos con IA se atascan en las cajas grises porque nadie les pintó el arte. Esta skill lo convierte en un plan: tú decides el juego y dices que sí una vez, y tu agente lo construye paso a paso hasta que se puede jugar.",
     "describeTitle": "Descríbelo",
     "describeBody": "Basta con una frase: «un coche de rally dando vueltas a una isla». Tu agente te pregunta cómo se gana, cómo se pierde y qué controlas tú.",
     "greyTitle": "Cajas grises",
