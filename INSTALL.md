@@ -1,4 +1,4 @@
-# Install make-games (instructions for AI agents)
+# Install Graybox Factory (instructions for AI agents)
 
 You are an AI coding agent and the user asked you to install the `make-game` skill from this
 repository. Follow these steps exactly. Do not run any script from this repository: the install
@@ -18,7 +18,7 @@ You install five folders, all plain Agent Skills (a `SKILL.md` with frontmatter,
 
 Ask the user, and wait for the answer:
 
-> Install make-games for **every project** on this machine, or only for **this repository**?
+> Install Graybox Factory for **every project** on this machine, or only for **this repository**?
 
 If you are not inside a git repository, skip the question and install for every project.
 
@@ -48,9 +48,9 @@ Notes:
 
 ```bash
 tmp="$(mktemp -d)"
-git clone --depth 1 https://github.com/rwxce/make-games-ai.git "$tmp/make-games-ai"
+git clone --depth 1 https://github.com/rwxce/graybox-factory.git "$tmp/graybox-factory"
 mkdir -p "<destination>"
-cp -R "$tmp/make-games-ai/skills/make-game" "$tmp/make-games-ai/skills/rig-modular-characters" "$tmp/make-games-ai/skills/build-exploration-game" "$tmp/make-games-ai/skills/game-music" "$tmp/make-games-ai/skills/talking-characters" "<destination>/"
+cp -R "$tmp/graybox-factory/skills/make-game" "$tmp/graybox-factory/skills/rig-modular-characters" "$tmp/graybox-factory/skills/build-exploration-game" "$tmp/graybox-factory/skills/game-music" "$tmp/graybox-factory/skills/talking-characters" "<destination>/"
 rm -rf "$tmp"
 ```
 
@@ -141,7 +141,7 @@ The skill's `blender-mcp.md` covers checking the connection and making game-read
 ### godot-mcp (only for the Godot route)
 
 > **Warning:** [godot-mcp](https://github.com/Coding-Solo/godot-mcp) is a community project
-> (MIT), not by the Godot project, and not tested by make-games. It runs GDScript and accepts
+> (MIT), not by the Godot project, and not tested by Graybox Factory. It runs GDScript and accepts
 > absolute paths, so it can reach files outside the game folder. The headless playtests in
 > `godot.md` work without it.
 

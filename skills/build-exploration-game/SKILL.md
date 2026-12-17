@@ -22,7 +22,7 @@ Separate sensing, pursuit, search and cooldown. Keep a last known position. Brea
 
 ## Reproduce the reference
 
-In the make-games-ai checkout run these commands from games/brisa.
+In the graybox-factory checkout run these commands from games/brisa.
 
 ```sh
 npm ci

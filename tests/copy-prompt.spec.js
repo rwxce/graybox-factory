@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // The install is one sentence pasted into any coding agent. The site's copy buttons must put exactly
 // that sentence on the clipboard, and stay a plain link to INSTALL.md when there is no clipboard.
-const PROMPT = "Install the make-games skill by following https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md";
-const INSTALL_MD = "https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md";
+const PROMPT = "Install the Graybox Factory skills by following https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md";
+const INSTALL_MD = "https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md";
 // "/" redirects to the reader's language, so each locale starts from its own page.
 const LOCALES = [
   ["/en/", "en", "Copied. Paste it in your agent"],

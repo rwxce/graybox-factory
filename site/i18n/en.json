@@ -8,7 +8,7 @@
   "lang": "en",
   "ogLocale": "en_US",
   "meta": {
-    "title": "make-games-ai · browser games with your coding agent",
+    "title": "Graybox Factory · browser games with your coding agent",
     "description": "A free skill for any coding agent (Claude Code, Codex, Cursor, OpenCode) that builds browser games the way pros do: grey boxes first, an AI that playtests and films your game, free art that fits, Blender for the rest.",
     "ogDescription": "Grey boxes first. An AI that plays your game. Free art that fits."
   },
@@ -155,7 +155,7 @@
   "install": {
     "eyebrow": "Install",
     "title": "One prompt, any agent.",
-    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies five skill folders, nothing else. No plugin, and no script from this repo runs.",
+    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies five skill folders, nothing else. No plugin, and no script from this repo runs.",
     "anyAgent": "any agent that reads <code>SKILL.md</code> folders",
     "agentsLabel": "Works with"
   },
@@ -163,7 +163,7 @@
     "text": "MIT · part of <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a> · demo built with the same starter the skill gives you"
   },
   "play": {
-    "description": "Race a brick car three laps round an island. A demo built with the make-games-ai starter."
+    "description": "Race a brick car three laps round an island. A demo built with the Graybox Factory starter."
   },
   "game": {
     "locale": "en-US",

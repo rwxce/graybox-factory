@@ -1,10 +1,10 @@
 {
-  "name": "make-games-ai",
+  "name": "graybox-factory",
   "owner": { "name": "rwxce" },
   "description": "Make browser games with Claude Code.",
   "plugins": [
     {
-      "name": "make-games",
+      "name": "graybox-factory",
       "source": "./",
       "description": "Build browser games the way studios do: grey boxes first, an AI that playtests and films every build, free art scaled to fit, Blender MCP for the rest."
     }

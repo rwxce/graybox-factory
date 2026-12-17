@@ -1,5 +1,5 @@
 {
-  "name": "Brick Rally · make-games-ai",
+  "name": "Brick Rally · Graybox Factory",
   "short_name": "Brick Rally",
   "description": "Race a brick car three laps round an island.",
   "start_url": "./play.html",
@@ -10,7 +10,7 @@
   "background_color": "#170d26",
   "theme_color": "#170d26",
   "icons": [
-    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "./games/rally.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "./games/rally-180.png", "sizes": "180x180", "type": "image/png" }
   ]
 }

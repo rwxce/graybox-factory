@@ -106,7 +106,7 @@ Source: [Command line tutorial](https://docs.godotengine.org/en/stable/tutorials
 - Its path check (`validatePath`) only rejects `..`; absolute paths anywhere on the disk are accepted.
 - It depends on `@modelcontextprotocol/sdk@0.6.0`, an old SDK, and on `axios` and `fs-extra` with `^` ranges, so installs are not reproducible.
 
-If the user still wants it, pin the version: the server command is `npx @coding-solo/godot-mcp@0.1.1`, added the way your tool adds MCP servers (for example `claude mcp add godot -- npx @coding-solo/godot-mcp@0.1.1` in Claude Code, `codex mcp add godot -- npx @coding-solo/godot-mcp@0.1.1` in Codex, or an `mcpServers` entry in Cursor). [`INSTALL.md`](https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md) lists each tool's MCP docs. The headless tests above work without it.
+If the user still wants it, pin the version: the server command is `npx @coding-solo/godot-mcp@0.1.1`, added the way your tool adds MCP servers (for example `claude mcp add godot -- npx @coding-solo/godot-mcp@0.1.1` in Claude Code, `codex mcp add godot -- npx @coding-solo/godot-mcp@0.1.1` in Codex, or an `mcpServers` entry in Cursor). [`INSTALL.md`](https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md) lists each tool's MCP docs. The headless tests above work without it.
 
 ## Optional: web export, with a warning
 

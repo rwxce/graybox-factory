@@ -1,5 +1,5 @@
 {
-  "name": "make-games-ai",
+  "name": "graybox-factory",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.1.1",
@@ -15,6 +15,7 @@
     "playtest": "playwright test",
     "check:template": "node scripts/check-template.mjs",
     "sim": "node scripts/sim-handling.mjs && node scripts/sim-lap.mjs && node scripts/sim-stress.mjs && node scripts/sim-rivals.mjs",
+    "media": "node scripts/make-media.mjs",
     "assets": "scripts/build-assets.sh",
     "fetch:effekseer": "scripts/fetch-effekseer.sh"
   },

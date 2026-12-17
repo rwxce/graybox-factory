@@ -1,0 +1,115 @@
+// Redraws every brand image from the logo and the real demo: icons, the share card, and the README pictures.
+// Usage: pnpm build:site && pnpm media        (pnpm media --scan saves one split frame per second to pick from)
+import { mkdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { chromium } from "@playwright/test";
+import { preview } from "vite";
+
+const root = join(import.meta.dirname, "..");
+const PORT = 4179;
+// Seconds into the race. The race only runs forwards, so shoot them in this order.
+const PAIR_AT = 12;
+const HERO_AT = 30;
+const scan = process.argv.includes("--scan");
+
+const data = (buffer, type) => `data:${type};base64,${buffer.toString("base64")}`;
+const logo = data(readFileSync(join(root, "site/public/logo.svg")), "image/svg+xml");
+
+const server = await preview({ configFile: join(root, "vite.config.js"), preview: { port: PORT, strictPort: true } });
+const browser = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+
+const HIDE = `.topbar, footer, #demo .hud, #demo .gates, #demo .minimap, #demo .speedo, #demo .mode, #demo .attract,
+  #demo .countdown, #demo .split, #demo .drift-meter { display: none !important }
+  #demo, #demo > * { position: fixed !important; inset: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important }
+  #demo, #demo > *, canvas.game-canvas { width: 100vw !important; height: 100vh !important; max-width: none !important }`;
+
+// The game gets a made-up clock: 1/60 s per frame, stopped at __stopAt. With the clock stopped nothing moves,
+// so the grey-box and art pictures show exactly the same instant.
+async function openRace() {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 800 } });
+  await page.addInitScript(() => {
+    const raf = window.requestAnimationFrame.bind(window);
+    let clock = 0;
+    window.__stopAt = 0;
+    window.requestAnimationFrame = (fn) => raf((now) => {
+      clock ||= now;
+      if ((window.__game?.state.elapsed ?? -1) < window.__stopAt) clock += 1000 / 60;
+      fn(clock);
+    });
+  });
+  await page.goto(`http://localhost:${PORT}/en/play.html`);
+  await page.waitForFunction(() => window.__game?.state.textures && window.__game.state.artCar && window.__game.state.nav.ready);
+  await page.addStyleTag({ content: HIDE });
+  await page.evaluate(() => { window.__game.skipCountdown(); window.__game.setAutopilot(true); });
+  return page;
+}
+
+async function shoot(page, seconds) {
+  await page.evaluate((s) => { window.__stopAt = s; }, seconds);
+  await page.waitForFunction((s) => window.__game.state.elapsed >= s, seconds, { timeout: 180_000 });
+  const pictures = {};
+  for (const mode of ["greybox", "art"]) {
+    await page.evaluate((m) => window.__game.setMode(m), mode);
+    await page.waitForTimeout(400);
+    pictures[mode] = data(await page.screenshot(), "image/png");
+  }
+  return pictures;
+}
+
+async function render(html, width, height, path, options = {}) {
+  const page = await browser.newPage({ viewport: { width, height } });
+  await page.setContent(`<style>*{box-sizing:border-box;margin:0}body{width:${width}px;height:${height}px;overflow:hidden;position:relative;font-family:"Space Grotesk",sans-serif;color:#fff6ec}</style>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=block" rel="stylesheet">${html}`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path, ...options });
+  await page.close();
+}
+
+const split = ({ greybox, art }) => `
+  <img src="${art}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+  <div style="position:absolute;inset:0;clip-path:polygon(0 0,56% 0,44% 100%,0 100%)"><img src="${greybox}" style="width:100%;height:100%;object-fit:cover"></div>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M56 0 44 100" stroke="#fff6ec" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>`;
+
+const colours = ["#ff5a1f", "#ffc53d", "#22d3ae", "#3d8bff", "#9b5cff", "#ff4d6d", "#ff5a1f"];
+const card = (pictures, s) => `${split(pictures)}
+  <div style="position:absolute;inset:0;clip-path:polygon(0 0,56% 0,44% 100%,0 100%);background:linear-gradient(90deg,#170d26eb,#170d2699 50%,#170d2600 92%)"></div>
+  <div style="position:absolute;left:${64 * s}px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center">
+    <img src="${logo}" style="width:${132 * s}px">
+    <h1 style="font-size:${84 * s}px;line-height:.95;letter-spacing:-.04em;margin-top:${26 * s}px"><span style="color:#cfc9db">Graybox</span><br>${[..."Factory"].map((c, i) => `<span style="color:${colours[i]}">${c}</span>`).join("")}</h1>
+    <p style="font-weight:500;font-size:${29 * s}px;line-height:1.3;margin-top:${24 * s}px">Grey boxes in.<br>Finished games out.</p>
+  </div>`;
+
+try {
+  const race = await openRace();
+  if (scan) {
+    const dir = join(tmpdir(), "graybox-media");
+    mkdirSync(dir, { recursive: true });
+    for (let s = 3; s <= 60; s++) await render(split(await shoot(race, s)), 800, 400, join(dir, `${String(s).padStart(2, "0")}.png`));
+    console.log(dir);
+  } else {
+    const jpeg = { type: "jpeg", quality: 86 };
+    const pair = await shoot(race, PAIR_AT);
+    const hero = await shoot(race, HERO_AT);
+    await render(card(hero, 1.12), 1600, 800, join(root, "docs/media/banner.jpg"), jpeg);
+    await render(card(hero, 0.88), 1200, 630, join(root, "site/public/og.png"));
+    await render(`<img src="${hero.art}" style="width:100%;height:100%;object-fit:cover;object-position:75%">`, 1040, 650, join(root, "site/public/games/rally.jpg"), jpeg);
+    for (const mode of ["greybox", "art"]) {
+      await render(`<img src="${pair[mode]}" style="width:100%;height:100%;object-fit:cover">`, 1000, 562, join(root, `docs/media/${mode}.jpg`), jpeg);
+    }
+    const square = (size) => `<style>html,body{background:transparent}</style><img src="${logo}" style="display:block;width:${size}px">`;
+    await render(square(32), 32, 32, join(root, "site/public/favicon-32.png"), { omitBackground: true });
+    // iOS rounds the corners itself, so fill them.
+    await render(`<body style="background:linear-gradient(135deg,#5b34c4,#2a1560)">${square(180).replace("transparent", "none")}`, 180, 180, join(root, "site/public/apple-touch-icon.png"));
+
+    const site = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await site.goto(`http://localhost:${PORT}/en/`);
+    await site.locator("[data-preview=race]").click();
+    await site.waitForFunction(() => window.__game?.state.textures && window.__game.state.artCar);
+    await site.waitForTimeout(5000);
+    await site.screenshot({ path: join(root, "docs/media/site.jpg"), ...jpeg });
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}

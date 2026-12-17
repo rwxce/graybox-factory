@@ -19,7 +19,7 @@ The MCP server runs AI-written Python inside Blender **with no guards**: it can 
    - Cursor and other JSON configs: `{"mcpServers": {"blender": {"command": "uv", "args": ["--directory", "/full/path/blender_mcp/mcp", "run", "blender-mcp"]}}}`.
    - Claude desktop app: its Blender connector, following [Anthropic's tutorial](https://academy.claude.com/tutorials/using-the-blender-connector-in-claude).
 
-   Do not use the `blender-mcp` package on PyPI: it is an unrelated community project. [`INSTALL.md`](https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md) links each tool's MCP docs.
+   Do not use the `blender-mcp` package on PyPI: it is an unrelated community project. [`INSTALL.md`](https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md) links each tool's MCP docs.
 4. Keep Blender open with the add-on running while you work.
 
 If a tool call fails with `Cannot connect to Blender at localhost:9876`, the MCP server is installed but Blender is not listening: open Blender, enable the add-on and start its server, then retry. Check with a read-only call (the objects summary) before asking for any modelling.
