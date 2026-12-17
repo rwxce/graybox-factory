@@ -13,7 +13,8 @@ Each stage starts only when the one before passes its gate.
 | 3. **Models and art**, one piece at a time | each piece passes the critic in `model-from-images.md`, and the playtest still passes |
 | 4. **Effects and sound** | the same, and it still runs smoothly |
 | 5. **The critic** (below) | no serious fault left |
-| 6. **Hand over** | a clean build without the panel, played once more from the start |
+| 6. **Cinematics**, only if `GAME.md` asks for them | the shot list passes its check, and the game's own shots are in. Paid shots wait for the user's yes |
+| 7. **Hand over** | a clean build without the panel, played once more from the start |
 
 Commit at every gate, so any stage can be undone alone. If the game folder is not in git, run `git init` there first.
 

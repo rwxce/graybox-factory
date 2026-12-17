@@ -60,6 +60,8 @@ For characters, from a player avatar to a 100 m giant, read `characters.md`. It 
 
 Read `playtest.md` → "Clips". `kit/record-clip.mjs` opens the built game in a 1080×1920 browser, drives it with an input plan, and saves a WebM. Write a plan per game (a JSON list of `{ms, input}` steps) that shows the best moment in the first two seconds.
 
+For a scene inside the game (an intro, a cutscene, an ending) or a trailer with a story, load the sibling skill `game-cinematics`: shot list, renders, references, video, edit.
+
 ## Shipping
 
 When the user says the game is finished, remove the control panel with `npm run finish` and run the playtest again (`panel.md`).
@@ -95,9 +97,9 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `kit/record-clip.mjs` | recording a clip |
 | `kit/read-sheet.mjs` | turning a PDF game sheet into text and named drawings |
 
-## Music and talking faces
+## Music, talking faces and cinematics
 
-Two sibling skills, only when the user asks for them: `game-music` makes an original loop on the user's computer, and `talking-characters` turns a voice recording into facial animation. Both have large or paid options; say what they cost and wait for a yes.
+Three sibling skills, only when the user or `GAME.md` asks for them: `game-music` makes an original loop on the user's computer, and `talking-characters` turns a voice recording into facial animation, and `game-cinematics` makes cutscenes and trailers. All have large or paid options; say what they cost and wait for a yes.
 
 ## When you need more depth
 
