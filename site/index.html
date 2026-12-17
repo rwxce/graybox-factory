@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="meta.title">Graybox Factory · browser games with your coding agent</title>
-<meta name="description" data-i18n-attr="content:meta.description" content="A free skill for any coding agent (Claude Code, Codex, Cursor, OpenCode) that builds browser games the way pros do: grey boxes first, an AI that playtests and films your game, free art that fits, Blender for the rest.">
+<meta name="description" data-i18n-attr="content:meta.description" content="Describe a game and your coding agent builds it in the browser: grey boxes first, then fun, then the art. Free skills for Claude Code, Codex, Cursor and OpenCode, with 90 game development guides.">
 <meta property="og:title" content="Graybox Factory">
-<meta property="og:description" data-i18n-attr="content:meta.ogDescription" content="Grey boxes first. An AI that plays your game. Free art that fits.">
+<meta property="og:description" data-i18n-attr="content:meta.ogDescription" content="Grey boxes go in. Games come out.">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ca_ES">
 <meta property="og:locale:alternate" content="es_ES">
@@ -27,16 +27,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./home.css">
 </head>
-<body>
+<body class="home">
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="./"><img src="./logo.svg" alt="" width="34" height="34">Graybox Factory</a>
     <nav>
-      <a class="hide-sm" href="#method" data-i18n="nav.method">Method</a>
-      <a class="hide-sm" href="#stack" data-i18n="nav.stack">Stack</a>
+      <a class="hide-sm" href="#method" data-i18n="nav.method">How it works</a>
+      <a class="hide-sm" href="#skills" data-i18n="nav.skills">Skills</a>
       <a class="hide-sm" href="#install" data-i18n="nav.install">Install</a>
-      <a href="https://github.com/rwxce/graybox-factory">GitHub</a>
+      <a class="hide-sm" href="https://github.com/rwxce/graybox-factory">GitHub</a>
       <a class="pill" href="#games" data-i18n="nav.play">Play</a>
       <span class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.language"><a href="./" data-lang="en" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="./ca/" data-lang="ca" hreflang="ca" lang="ca" title="Català">CA</a><a href="./es/" data-lang="es" hreflang="es" lang="es" title="Español">ES</a></span>
     </nav>
@@ -45,168 +46,45 @@
 
 <main>
   <div class="progress" aria-hidden="true"></div>
-  <section class="stage" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
-    <div id="demo"></div>
-    <video class="orbit" muted playsinline preload="none" poster="./games/orbit.jpg" src="./games/orbit.mp4" aria-hidden="true"></video>
-    <div class="showcase" role="group" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
-      <span class="showcase-name" aria-hidden="true">BRISA</span>
-      <span class="showcase-dots">
-        <button type="button" data-preview="ship" aria-pressed="true" aria-label="BRISA" data-name="BRISA"><i></i></button>
-        <button type="button" data-preview="race" aria-pressed="false" aria-label="Brick Rally" data-name="Brick Rally"><i></i></button>
-      </span>
-    </div>
-    <div class="stage-copy">
-      <span class="eyebrow" data-i18n="hero.eyebrow">Skill for any coding agent · free and open source</span>
-      <h1><span data-i18n="hero.title">Your game starts as <em>grey boxes.</em> That's the point.</span></h1>
-      <p class="lede" data-i18n="hero.lede">Describe a game and your coding agent builds it in your browser the way studios do: rules first, fun before pretty, an AI that plays every build, then art that fits.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary copy-prompt" href="https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md" data-copy-target="agent-prompt"><svg class="copy-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="check-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label" aria-live="polite" data-done="Copied. Paste it in your agent" data-i18n="copy.label" data-i18n-attr="data-done:copy.done">Copy the prompt for your agent</span></a>
-        <button type="button" class="btn" data-drive data-i18n="hero.drive">Take the wheel</button>
-        <a class="btn ship-copy" href="./brisa/" data-i18n="hero.board">Board Brisa</a>
+  <section class="hero">
+    <div id="factory" aria-hidden="true"></div>
+    <div class="wrap hero-copy">
+      <h1 data-i18n="hero.title">Grey boxes go in. <em>Games come out.</em></h1>
+      <p class="lede" data-i18n="hero.lede">Describe a game in one sentence. Your coding agent builds it step by step: plain boxes first, then the fun, then the art. Free and open source.</p>
+      <div class="prompt">
+        <code id="agent-prompt">Install the Graybox Factory skills by following https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md</code>
+        <a class="btn btn-primary copy-prompt" href="https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md" data-copy-target="agent-prompt"><svg class="copy-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="check-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label" aria-live="polite" data-done="Copied" data-i18n="copy.short" data-i18n-attr="data-done:copy.shortDone">Copy</span></a>
       </div>
-      <p class="game-hint ship-copy" data-i18n="hero.shipHint">WASD or arrows · E to interact · Tap the mission for a hint</p>
-      <p class="game-hint" data-i18n="hero.hint">WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate</p>
+      <p class="agents"><span data-i18n="install.agentsLabel">Works with</span> <strong>Claude Code</strong>, <strong>Codex CLI</strong>, <strong>Cursor</strong>, <strong>OpenCode</strong></p>
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee-track">
-    <span>Three.js</span><span>Rapier</span><span>postprocessing</span><span>Vite</span><span>Playwright</span><span>Blender MCP</span><span>Kenney</span><span>Quaternius</span><span>meshoptimizer</span><span>Transformers.js</span><span>Recast</span><span>Effekseer</span><span>Godot</span>
-    <span>Three.js</span><span>Rapier</span><span>postprocessing</span><span>Vite</span><span>Playwright</span><span>Blender MCP</span><span>Kenney</span><span>Quaternius</span><span>meshoptimizer</span><span>Transformers.js</span><span>Recast</span><span>Effekseer</span><span>Godot</span>
-  </div></div>
-
-  <section id="games"><div class="wrap">
-    <h2 data-i18n="games.0">Choose a game</h2>
-    <div class="arcade">
-      <button type="button" aria-haspopup="dialog" aria-controls="brisa-preview">
-        <img src="./games/brisa.png" width="112" height="112" alt="">Brisa
-      </button>
-      <dialog id="brisa-preview" aria-labelledby="brisa-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/brisa.jpg" alt="">
-        <div>
-          <h3 id="brisa-title" data-i18n="games.brisa">Brisa · The Seventh Pulse</h3>
-          <p data-i18n="games.2">Explore three decks and follow a seventh heartbeat.</p>
-          <a class="btn btn-primary" href="./brisa/" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
-      <button type="button" aria-haspopup="dialog" aria-controls="rally-preview">
-        <img src="./games/rally.svg" width="112" height="112" alt="">Brick Rally
-      </button>
-      <dialog id="rally-preview" aria-labelledby="rally-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/rally.jpg" alt="">
-        <div>
-          <h3 id="rally-title">Brick Rally</h3>
-          <p data-i18n="games.1">Drift around a sunset island and race the clock.</p>
-          <a class="btn btn-primary" href="./play.html" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
+  <section id="say"><div class="wrap split-2">
+    <div>
+      <h2 data-i18n="say.title">Say what you want. It opens the right guide.</h2>
+      <p class="sub" data-i18n="say.sub">You never pick a skill by name. Try one of these:</p>
+      <div class="asks">
+        <button type="button" data-skills="make-game,physics-tuning" aria-pressed="true" data-reply="I'll ask how you win and how you lose. Then I'll build a grey car on a grey island, so you can drive it today." data-i18n="say.q1" data-i18n-attr="data-reply:say.a1">A racing game on an island</button>
+        <button type="button" data-skills="make-game,game-ai" aria-pressed="false" data-reply="I'll give them eyes, ears and a memory, and a way round the walls. Then I'll play against them to check." data-i18n="say.q2" data-i18n-attr="data-reply:say.a2">My enemies are dumb</button>
+        <button type="button" data-skills="make-game,blender-image-to-3d" aria-pressed="false" data-reply="I'll model it in Blender, one part at a time, and compare every view with your drawings." data-i18n="say.q3" data-i18n-attr="data-reply:say.a3">Turn these drawings into a detailed car</button>
+        <button type="button" data-skills="game-cinematics" aria-pressed="false" data-reply="I'll write the list of shots and film them inside the game, which is free. If you want generated video, you see the price first." data-i18n="say.q4" data-i18n-attr="data-reply:say.a4">I want an opening scene</button>
+        <button type="button" data-skills="card-game,godot-ui-control" aria-pressed="false" data-reply="I'll keep each card as data, so you can add new ones without touching the rules. Then I'll lay out the hand in Godot." data-i18n="say.q5" data-i18n-attr="data-reply:say.a5">A card game in Godot</button>
+      </div>
     </div>
-    <script>
-      for (const tile of document.querySelectorAll(".arcade > button")) {
-        const preview = document.getElementById(tile.getAttribute("aria-controls"));
-        tile.addEventListener("click", () => preview.showModal());
-        preview.addEventListener("click", event => {
-          if (event.target === preview) preview.close();
-        });
-      }
-    </script>
+    <div class="talk" aria-live="polite">
+      <p class="talk-you">A racing game on an island</p>
+      <div class="talk-agent">
+        <p class="talk-reply"></p>
+        <p class="talk-opens" data-i18n="say.opens">Opens</p>
+        <ul class="talk-files"></ul>
+      </div>
+    </div>
   </div></section>
 
-  <section id="demo-notes">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal data-i18n="notes.eyebrow">Inside the demo</span>
-      <h2 data-reveal data-i18n="notes.title">One island, four tricks the skill teaches.</h2>
-      <div class="notes">
-        <article class="note-card" data-reveal style="--i:0">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 200">
-              <g class="a-road"><path d="M-128 170q32-12 64 0t64 0t64 0t64 0t64 0t64 0t64 0V200H-128Z" fill="#22153a"/><path d="M-128 170q32-12 64 0t64 0t64 0t64 0t64 0t64 0t64 0" fill="none" stroke="#3a2a5c" stroke-width="3"/></g>
-              <g class="a-fall fb"><rect x="208" y="146" width="24" height="13" rx="2" fill="#ffc53d"/><rect x="212" y="142" width="6" height="4" rx="1" fill="#ffc53d"/><rect x="222" y="142" width="6" height="4" rx="1" fill="#ffc53d"/></g>
-              <g class="a-fall fb" style="animation-delay:1.3s"><rect x="222" y="130" width="24" height="13" rx="2" fill="#ff4d6d"/><rect x="226" y="126" width="6" height="4" rx="1" fill="#ff4d6d"/><rect x="236" y="126" width="6" height="4" rx="1" fill="#ff4d6d"/></g>
-              <g class="a-dash" stroke="#ff5a1f" stroke-width="1.5" stroke-dasharray="4 5"><path d="M58 112V168M190 112V168"/></g>
-              <g fill="none" stroke="#c9b9e6" stroke-width="2" stroke-linejoin="round"><polyline class="a-spring" points="84,110 78,115 90,120 78,125 90,130 78,135 90,140 84,145"/><polyline class="a-spring" points="164,110 158,115 170,120 158,125 170,130 158,135 170,140 164,145"/></g>
-              <g class="a-bob"><rect x="94" y="52" width="10" height="6" rx="1.5" fill="#ff5a1f"/><rect x="134" y="52" width="10" height="6" rx="1.5" fill="#ff5a1f"/><rect x="86" y="57" width="66" height="28" rx="6" fill="#ff5a1f"/><rect x="96" y="63" width="46" height="14" rx="3" fill="#170d26"/><rect x="54" y="82" width="140" height="30" rx="8" fill="#ff5a1f"/><rect x="60" y="92" width="12" height="6" rx="2" fill="#ffc53d"/></g>
-              <g><circle cx="84" cy="154" r="14" fill="#1e0f08" stroke="#3a2a5c" stroke-width="2"/><g class="a-spin fb"><circle cx="84" cy="154" r="4" fill="#fff6ec"/><path d="M84 144v20M74 154h20" stroke="#fff6ec" stroke-width="1.5" opacity=".5"/></g></g>
-              <g><circle cx="164" cy="154" r="14" fill="#1e0f08" stroke="#3a2a5c" stroke-width="2"/><g class="a-spin fb"><circle cx="164" cy="154" r="4" fill="#fff6ec"/><path d="M164 144v20M154 154h20" stroke="#fff6ec" stroke-width="1.5" opacity=".5"/></g></g>
-            </svg>
-            <span class="viz-chip" data-i18n="notes.vizPhysicsChip">ray-cast × 4</span>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="notes.physicsTag">Physics</span><h3 data-i18n="notes.physicsTitle">Real suspension</h3><p data-i18n="notes.physicsBody">Rapier's ray-cast vehicle: four wheels on springs, grip that lets go when you pull the handbrake, and bricks that are real rigid bodies.</p></div>
-        </article>
-        <article class="note-card" data-reveal style="--i:1">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 200">
-              <polygon points="0,130 26,112 51,98 77,106 102,124 128,136 154,128 179,104 205,88 230,96 256,118 256,200 0,200" fill="#22153a"/>
-              <path d="M26 112V200M51 98V200M77 106V200M102 124V200M128 136V200M154 128V200M179 104V200M205 88V200M230 96V200M0 130L26 200M26 112L51 200M51 98L77 200M77 106L102 200M102 124L128 200M128 136L154 200M154 128L179 200M179 104L205 200M205 88L230 200M230 96L256 200" stroke="#3a2a5c"/>
-              <g class="a-scan"><path d="M0 40V200" stroke="#ffc53d" opacity=".45"/><circle cy="40" r="3" fill="#ffc53d"/></g>
-              <polyline points="0,130 26,112 51,98 77,106 102,124 128,136 154,128 179,104 205,88 230,96 256,118" fill="none" stroke="#ff5a1f" stroke-width="3" stroke-linejoin="round"/>
-              <polyline class="a-march" points="0,130 26,112 51,98 77,106 102,124 128,136 154,128 179,104 205,88 230,96 256,118" fill="none" stroke="#ffc53d" stroke-width="2" stroke-dasharray="5 4"/>
-              <g class="a-vtx" fill="#fff6ec"><circle cx="26" cy="112" r="2.5"/><circle cx="51" cy="98" r="2.5"/><circle cx="77" cy="106" r="2.5"/><circle cx="102" cy="124" r="2.5"/><circle cx="128" cy="136" r="2.5"/><circle cx="154" cy="128" r="2.5"/><circle cx="179" cy="104" r="2.5"/><circle cx="205" cy="88" r="2.5"/><circle cx="230" cy="96" r="2.5"/></g>
-              <circle class="a-ride" r="7" fill="#fff6ec" stroke="#170d26" stroke-width="2"/>
-              <text x="14" y="62" font-size="15" font-weight="700" fill="#ffc53d">heightAt(x, z)</text>
-              <g font-size="9" fill="#c9b9e6"><path d="M160 22h16" stroke="#ff5a1f" stroke-width="3"/><text x="182" y="25" data-i18n="notes.vizWorldMesh">mesh</text><path d="M160 38h16" stroke="#ffc53d" stroke-width="2" stroke-dasharray="4 3"/><text x="182" y="41" data-i18n="notes.vizWorldCollider">collider</text></g>
-            </svg>
-            <span class="viz-chip is-bottom" data-i18n="notes.vizWorldChip">same numbers</span>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="notes.worldTag">World</span><h3 data-i18n="notes.worldTitle">An island from one function</h3><p data-i18n="notes.worldBody">One height function shapes the hills around the road. The same numbers feed the collision and the mesh, so what you see is what you hit.</p></div>
-        </article>
-        <article class="note-card star" data-reveal style="--i:2">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 200">
-              <path d="M80 40H176A50 50 0 0 1 226 90V110A50 50 0 0 1 176 160H80A50 50 0 0 1 30 110V90A50 50 0 0 1 80 40Z" fill="none" stroke="#3a2a5c" stroke-width="18"/>
-              <path d="M80 40H176A50 50 0 0 1 226 90V110A50 50 0 0 1 176 160H80A50 50 0 0 1 30 110V90A50 50 0 0 1 80 40Z" fill="none" stroke="#fff6ec" stroke-dasharray="4 6" opacity=".3"/>
-              <g>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(128 40)" style="animation-delay:.35s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(182.6 40.4) rotate(8)" style="animation-delay:.75s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(223 73) rotate(70)" style="animation-delay:1.15s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(223 127) rotate(110)" style="animation-delay:1.55s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(182.6 159.6) rotate(172)" style="animation-delay:1.95s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(128 160)" style="animation-delay:2.35s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(73.4 159.6) rotate(188)" style="animation-delay:2.75s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(33 127) rotate(250)" style="animation-delay:3.15s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(33 73) rotate(290)" style="animation-delay:3.55s"/>
-                <rect class="a-gate" x="-2" y="-12" width="4" height="24" rx="1" transform="translate(73.4 40.4) rotate(352)" style="animation-delay:3.95s"/>
-              </g>
-              <rect class="a-lap" x="-5" y="-3" width="10" height="6" rx="2" fill="#9b5de5" style="animation-delay:-3.25s;--at:12%"/>
-              <rect class="a-lap" x="-5" y="-3" width="10" height="6" rx="2" fill="#00bbf9" style="animation-delay:-3.6s;--at:22%"/>
-              <rect class="a-lap" x="-5" y="-3" width="10" height="6" rx="2" fill="#ff4d6d" style="animation-delay:-.4s;--at:40%"/>
-              <g class="a-lap glow" style="--at:31%"><rect x="-7" y="-4" width="14" height="8" rx="2" fill="#ff5a1f"/><rect x="2" y="-3" width="3" height="6" rx="1" fill="#fff6ec"/></g>
-              <text x="128" y="80" text-anchor="middle" font-size="9" letter-spacing="1.2" fill="#c9b9e6" data-i18n="notes.vizTestingLabel">AUTOPILOT · CI</text>
-              <g class="a-pass"><rect x="80" y="92" width="96" height="22" rx="11" fill="#ff5a1f"/><text x="128" y="107" text-anchor="middle" font-size="10" font-weight="700" fill="#1e0f08">✓ <tspan data-i18n="notes.vizTestingPass">PASS</tspan></text></g>
-              <text x="128" y="132" text-anchor="middle" font-size="7.5" fill="#8f7fb0" data-i18n="notes.vizTestingTime">timed on game time</text>
-            </svg>
-            <span class="viz-chip is-hot" data-i18n="notes.vizTestingChip">every build</span>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="notes.testingTag">Testing</span><h3 data-i18n="notes.testingTitle">The autopilot is the playtest</h3><p data-i18n="notes.testingBody">The driver you see above also runs in CI. It has to clear the checkpoints before a build ships, timed on game time so slow machines can't fake a failure.</p></div>
-        </article>
-        <article class="note-card" data-reveal style="--i:3">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 200">
-              <g class="a-lbl" stroke="#c9b9e6" stroke-dasharray="2 3"><path d="M44 118v32M118 118v32"/></g>
-              <rect x="56" y="62" width="10" height="6" rx="1.5" fill="#ff5a1f"/><rect x="92" y="62" width="10" height="6" rx="1.5" fill="#ff5a1f"/><rect x="46" y="67" width="66" height="26" rx="5" fill="#ff5a1f"/><rect x="56" y="73" width="46" height="13" rx="2" fill="#170d26"/><rect x="16" y="90" width="130" height="28" rx="6" fill="#ff5a1f"/>
-              <text class="a-lbl" x="81" y="52" text-anchor="middle" font-size="9" fill="#ffc53d">Chassis</text>
-              <g class="a-split"><circle cx="44" cy="126" r="14" fill="#1e0f08" stroke="#fff6ec" stroke-width="1.5"/><g class="a-spin fb"><circle cx="44" cy="126" r="4" fill="#fff6ec"/><path d="M44 116v20M34 126h20" stroke="#fff6ec" stroke-width="1.5" opacity=".5"/></g><text class="a-lbl" x="44" y="156" text-anchor="middle" font-size="9" fill="#ffc53d">WheelRL</text></g>
-              <g class="a-split" style="animation-delay:.12s"><circle cx="118" cy="126" r="14" fill="#1e0f08" stroke="#fff6ec" stroke-width="1.5"/><g class="a-spin fb"><circle cx="118" cy="126" r="4" fill="#fff6ec"/><path d="M118 116v20M108 126h20" stroke="#fff6ec" stroke-width="1.5" opacity=".5"/></g><text class="a-lbl" x="118" y="156" text-anchor="middle" font-size="9" fill="#ffc53d">WheelFL</text></g>
-              <rect x="166" y="40" width="80" height="146" rx="8" fill="#22153a" stroke="#3a2a5c"/>
-              <text x="174" y="56" font-size="8" letter-spacing="1" fill="#8f7fb0">OUTLINER</text>
-              <rect class="a-hl" x="167" y="100" width="78" height="76" fill="#ff5a1f"/>
-              <g font-size="9" fill="#fff6ec"><path d="M174 70h6l-3 4z" fill="#c9b9e6"/><text x="184" y="74">BrickCar</text><rect x="184" y="84" width="6" height="6" rx="1" fill="#ff5a1f"/><text x="194" y="90">Chassis</text><g fill="#ffc53d"><rect x="184" y="102" width="6" height="6" rx="3"/><rect x="184" y="120" width="6" height="6" rx="3"/><rect x="184" y="138" width="6" height="6" rx="3"/><rect x="184" y="156" width="6" height="6" rx="3"/></g><text x="194" y="108">WheelFL</text><text x="194" y="126">WheelFR</text><text x="194" y="144">WheelRL</text><text x="194" y="162">WheelRR</text></g>
-            </svg>
-            <span class="viz-chip">Blender MCP</span>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="notes.artTag">Art</span><h3 data-i18n="notes.artTitle">A Blender car with moving wheels</h3><p data-i18n="notes.artBody">Modelled through Blender MCP, with each wheel split into its own node so it spins, steers and rides the suspension.</p></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="method">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal data-i18n="method.eyebrow">The method</span>
-      <h2 data-i18n="method.title">Code is the rules. Art comes later.</h2>
-      <p class="sub" data-i18n="method.sub">Most AI-made games stall at grey boxes because nobody painted the art. This skill turns that into a plan: you decide the game and say yes once, then your agent builds it step by step until it is ready to play.</p>
-      <ol class="steps" data-reveal>
+  <section id="method"><div class="wrap">
+    <h2 data-i18n="method.title">From one sentence to a finished game.</h2>
+    <p class="sub" data-i18n="method.sub">You decide the game and say yes once. From there, each version has to pass a playtest before the next step starts.</p>
+    <ol class="steps">
         <li>
           <div class="viz viz-chat" aria-hidden="true">
             <p class="chat-you"><span class="a-type" data-i18n="method.vizPrompt">a rally car racing round an island</span></p>
@@ -277,7 +155,7 @@
               <g class="a-fit"><rect x="182" y="22" width="156" height="22" rx="11" fill="#22153a" stroke="#ffc53d"/><text x="260" y="37" text-anchor="middle" font-size="10" fill="#ffc53d" data-i18n="method.vizFits">scaled to the player</text></g>
             </svg>
           </div>
-          <div class="card-body"><h3 data-i18n="method.artTitle">Art that fits</h3><p data-i18n="method.artBody">Swap boxes for free Kenney or Quaternius models, scaled to your player, so the car is never the size of a house.</p></div>
+          <div class="card-body"><h3 data-i18n="method.artTitle">Art that fits</h3><p data-i18n="method.artBody">Boxes become free models, scaled to your player. The ones that matter are built in Blender from your drawings, part by part.</p></div>
         </li>
         <li>
           <div class="viz" aria-hidden="true">
@@ -296,342 +174,138 @@
               <rect class="a-head" x="39" y="138" width="2" height="20" fill="#fff6ec"/>
             </svg>
           </div>
-          <div class="card-body"><h3 data-i18n="method.polishTitle">Polish and film</h3><p data-i18n="method.polishBody">Glow and post-processing, smaller models, and clips of the AI playing, ready to post.</p></div>
+          <div class="card-body"><h3 data-i18n="method.polishTitle">Sound, scenes and clips</h3><p data-i18n="method.polishBody">Music that loops, voices that move the lips, cutscenes, and clips of the AI playing, ready to post.</p></div>
         </li>
       </ol>
-    </div>
-  </section>
+  </div></section>
 
-  <section id="stack">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal data-i18n="stack.eyebrow">The stack</span>
-      <h2 data-i18n="stack.title">Nine free libraries do the heavy lifting.</h2>
-      <p class="sub" data-i18n="stack.sub">All open source, all in the browser. The skill pins exact versions and only adds the optional ones when your game needs them.</p>
-      <div class="cards" data-reveal>
-        <a class="card" href="https://threejs.org/">
-          <div class="viz" aria-hidden="true">
-            <div class="cube-scene"><div class="a-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-            <span class="viz-note">WebGL</span>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.threeTag">Drawing</span><h3>Three.js</h3><p data-i18n="stack.threeBody">Renders the 3D world with WebGL, right in the browser.</p></div>
-        </a>
-        <a class="card" href="https://rapier.rs/">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 120">
-              <path d="M0 104H256" stroke="#3a2a5c" stroke-width="2"/>
-              <g fill="#ff4d6d"><rect x="54" y="88" width="30" height="16" rx="2"/><rect x="58" y="84" width="7" height="4" rx="1"/><rect x="73" y="84" width="7" height="4" rx="1"/></g>
-              <g fill="#ffc53d"><rect x="66" y="68" width="30" height="16" rx="2"/><rect x="70" y="64" width="7" height="4" rx="1"/><rect x="85" y="64" width="7" height="4" rx="1"/></g>
-              <ellipse class="a-shadow fb" cx="158" cy="105" rx="18" ry="3"/>
-              <g class="a-drop fb" fill="#ff5a1f"><rect x="143" y="88" width="30" height="16" rx="2"/><rect x="147" y="84" width="7" height="4" rx="1"/><rect x="162" y="84" width="7" height="4" rx="1"/></g>
-              <text x="248" y="20" text-anchor="end" font-size="10" fill="#8f7fb0" data-i18n="stack.vizRigid">rigid body</text>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.rapierTag">Physics</span><h3>Rapier</h3><p data-i18n="stack.rapierBody">The car rides on real suspension and every brick is a rigid body. Rapier does the math.</p></div>
-        </a>
-        <a class="card" href="https://github.com/pmndrs/postprocessing">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 120">
-              <defs><filter id="viz-blur-10" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/></filter><radialGradient id="viz-vignette-2" cx="75%" r="60%"><stop offset="40%" stop-color="#0d0718" stop-opacity="0"/><stop offset="100%" stop-color="#0d0718" stop-opacity=".95"/></radialGradient></defs>
-              <rect x="128" width="128" height="120" fill="#0d0718"/>
-              <circle cx="64" cy="56" r="13" fill="#ffc53d"/><circle cx="64" cy="56" r="22" fill="none" stroke="#ff5a1f" stroke-width="2"/>
-              <circle class="a-bloom fb" cx="192" cy="56" r="30" fill="#ff5a1f" filter="url(#viz-blur-10)"/>
-              <circle cx="192" cy="56" r="13" fill="#fff6ec"/><circle cx="192" cy="56" r="22" fill="none" stroke="#ffc53d" stroke-width="2"/>
-              <rect x="128" width="128" height="120" fill="url(#viz-vignette-2)"/>
-              <path d="M128 0V120" stroke="#fff6ec" stroke-width="1.5" stroke-dasharray="3 4"/>
-              <g font-size="10" text-anchor="middle"><text x="64" y="106" fill="#8f7fb0" data-i18n="stack.vizRaw">raw</text><text x="192" y="106" fill="#ffc53d" data-i18n="stack.vizBloom">bloom + vignette</text></g>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.postTag">Look</span><h3>postprocessing</h3><p data-i18n="stack.postBody">The glow. Bloom and vignette in a single pass.</p></div>
-        </a>
-        <a class="card" href="https://vite.dev/">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 120">
-              <g class="a-press"><rect class="a-cap" x="18" y="40" width="62" height="38" rx="8" stroke="#3a2a5c" stroke-width="1.5" fill="#22153a"/><rect x="18" y="74" width="62" height="4" rx="2" fill="#3a2a5c"/><text x="49" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#fff6ec">⌘ S</text></g>
-              <g stroke="#c9b9e6" stroke-width="2" fill="none"><path class="a-dash" d="M88 59H118" stroke-dasharray="4 3"/><path d="M114 54l6 5-6 5" stroke-linecap="round" stroke-linejoin="round"/></g>
-              <rect x="128" y="22" width="112" height="76" rx="7" fill="#0d0718" stroke="#3a2a5c"/>
-              <g fill="#3a2a5c"><circle cx="138" cy="32" r="2.5"/><circle cx="146" cy="32" r="2.5"/><circle cx="154" cy="32" r="2.5"/><rect x="188" y="54" width="40" height="5" rx="2.5"/><rect x="188" y="64" width="30" height="5" rx="2.5"/><rect x="188" y="74" width="36" height="5" rx="2.5"/></g>
-              <rect class="a-sweep" x="128" y="40" width="112" height="2" fill="#ffc53d"/>
-              <rect class="a-swap" x="140" y="52" width="40" height="34" rx="4" fill="#ff5a1f"/>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.viteTag">Speed</span><h3>Vite</h3><p data-i18n="stack.viteBody">Hit save and the game updates before you look up.</p></div>
-        </a>
-        <a class="card star wide" href="https://playwright.dev/">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 546 120">
-              <defs><clipPath id="viz-film"><rect x="250" y="10" width="286" height="100" rx="6"/></clipPath></defs>
-              <rect x="12" y="12" width="222" height="96" rx="8" fill="#0d0718" stroke="#3a2a5c"/>
-              <path d="M62 34H184A26 26 0 0 1 210 60A26 26 0 0 1 184 86H62A26 26 0 0 1 36 60A26 26 0 0 1 62 34Z" fill="none" stroke="#3a2a5c" stroke-width="10"/>
-              <rect class="a-loop" x="-6" y="-3.5" width="12" height="7" rx="2" fill="#ff5a1f"/>
-              <circle class="a-rec" cx="26" cy="24" r="4" fill="#ff4d6d"/>
-              <text x="34" y="27" font-size="9" font-weight="700" fill="#fff6ec">REC</text>
-              <text x="122" y="64" text-anchor="middle" font-size="9" letter-spacing="1" fill="#c9b9e6" data-i18n="stack.vizDriving">AI DRIVING</text>
-              <rect class="a-flash" x="12" y="12" width="222" height="96" rx="8" fill="#fff6ec"/>
-              <g clip-path="url(#viz-film)">
-                <rect x="250" y="10" width="286" height="100" fill="#0d0718"/>
-                <g class="a-film">
-                  <path d="M254 14h8v6h-8zM288 14h8v6h-8zM322 14h8v6h-8zM356 14h8v6h-8zM390 14h8v6h-8zM424 14h8v6h-8zM458 14h8v6h-8zM492 14h8v6h-8zM526 14h8v6h-8zM560 14h8v6h-8zM594 14h8v6h-8zM628 14h8v6h-8zM662 14h8v6h-8zM254 100h8v6h-8zM288 100h8v6h-8zM322 100h8v6h-8zM356 100h8v6h-8zM390 100h8v6h-8zM424 100h8v6h-8zM458 100h8v6h-8zM492 100h8v6h-8zM526 100h8v6h-8zM560 100h8v6h-8zM594 100h8v6h-8zM628 100h8v6h-8zM662 100h8v6h-8z" fill="#22153a"/>
-                  <g fill="#22153a"><rect x="256" y="26" width="60" height="68" rx="4"/><rect x="324" y="26" width="60" height="68" rx="4"/><rect x="392" y="26" width="60" height="68" rx="4"/><rect x="460" y="26" width="60" height="68" rx="4"/><rect x="528" y="26" width="60" height="68" rx="4"/><rect x="596" y="26" width="60" height="68" rx="4"/></g>
-                  <g fill="#3a2a5c"><path d="M256 80Q286 60 316 70V94H256Z"/><path d="M324 74Q354 84 384 64V94H324Z"/><path d="M392 70Q422 58 452 78V94H392Z"/><path d="M460 82Q490 66 520 72V94H460Z"/><path d="M528 80Q558 60 588 70V94H528Z"/><path d="M596 74Q626 84 656 64V94H596Z"/></g>
-                  <g fill="#ff5a1f"><rect x="276" y="70" width="12" height="7" rx="2"/><rect x="350" y="72" width="12" height="7" rx="2"/><rect x="416" y="66" width="12" height="7" rx="2"/><rect x="484" y="72" width="12" height="7" rx="2"/><rect x="548" y="70" width="12" height="7" rx="2"/><rect x="622" y="72" width="12" height="7" rx="2"/></g>
-                  <circle cx="370" cy="40" r="5" fill="#ffc53d"/><circle cx="642" cy="40" r="5" fill="#ffc53d"/><rect x="500" y="36" width="10" height="10" fill="#ff4d6d" transform="rotate(20 505 41)"/>
-                </g>
-              </g>
-              <text x="528" y="32" text-anchor="end" font-size="9" fill="#ffc53d">clip.webm</text>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.playwrightTag">The trick</span><h3>Playwright</h3><p data-i18n="stack.playwrightBody">The AI plays your game to test it and films the clips for your videos.</p></div>
-        </a>
-        <a class="card" href="https://meshoptimizer.org/">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 120">
-              <g class="a-dense" fill="none" stroke="#ff5a1f"><polygon points="128,14 176,38 176,82 128,106 80,82 80,38" fill="rgba(255,90,31,.08)"/><path d="M128 14V106M80 38L176 82M176 38L80 82M104 26V94M152 26V94M80 60H176M104 26L176 60M152 26L80 60M104 94L176 60M152 94L80 60M128 14L80 60M128 14L176 60M128 106L80 60M128 106L176 60"/></g>
-              <g class="a-sparse" fill="none" stroke="#ffc53d" stroke-width="1.5"><polygon points="128,14 176,38 176,82 128,106 80,82 80,38" fill="rgba(255,197,61,.08)"/><path d="M128 14V106M80 38L128 60L176 38M80 82L128 60L176 82"/></g>
-              <rect x="196" y="40" width="44" height="8" rx="4" fill="#3a2a5c"/><rect class="a-bar" x="196" y="40" width="44" height="8" rx="4" fill="#ff5a1f"/>
-              <text x="196" y="64" font-size="9" fill="#8f7fb0">.glb</text>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.meshoptTag">Optional</span><h3>meshoptimizer</h3><p data-i18n="stack.meshoptBody">Shrinks 3D models so the game loads fast.</p></div>
-        </a>
-        <a class="card" href="https://huggingface.co/docs/transformers.js">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 120">
-              <defs><clipPath id="viz-photo"><rect x="22" y="30" width="64" height="64" rx="8"/></clipPath></defs>
-              <g clip-path="url(#viz-photo)"><rect x="22" y="30" width="64" height="64" fill="#3a2a5c"/><circle cx="66" cy="48" r="7" fill="#ffc53d"/><path d="M22 94L44 62L60 80L70 70L86 94Z" fill="#ff5a1f"/><g class="a-scanline" fill="#fff6ec"><rect x="22" y="30" width="64" height="2"/><rect x="22" y="30" width="64" height="10" opacity=".12"/></g></g>
-              <g fill="#c9b9e6"><circle class="a-dot" cx="104" cy="62" r="3"/><circle class="a-dot" cx="116" cy="62" r="3" style="animation-delay:.2s"/><circle class="a-dot" cx="128" cy="62" r="3" style="animation-delay:.4s"/></g>
-              <g class="a-pop"><path d="M180 34L208 48L180 62L152 48Z" fill="#ffc53d"/><path d="M152 48L180 62V92L152 78Z" fill="#ff5a1f"/><path d="M208 48L180 62V92L208 78Z" fill="#ff4d6d"/></g>
-              <text x="248" y="20" text-anchor="end" font-size="10" fill="#8f7fb0" data-i18n="stack.vizDevice">on device</text>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.transformersTag">Optional</span><h3>Transformers.js</h3><p data-i18n="stack.transformersBody">Runs AI models on the player's own computer, such as turning a photo into a game piece.</p></div>
-        </a>
-        <a class="card" href="https://github.com/isaac-mason/recast-navigation-js">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 120">
-              <rect x="10" y="14" width="236" height="92" fill="rgba(201,185,230,.05)"/>
-              <path d="M10 14L70 60L10 106M70 60L128 14M70 60L128 106M128 14L186 60L128 106M186 60L246 14M186 60L246 106M70 60H186" stroke="#3a2a5c" fill="none"/>
-              <rect class="a-wall fb" x="110" y="44" width="36" height="52" rx="3" fill="#5d5470" stroke="#8a8299"/>
-              <path class="a-route" d="M28 86H92L112 30H150L170 86H226" fill="none" stroke="#ffc53d" stroke-width="2" stroke-dasharray="4 4"/>
-              <circle cx="226" cy="86" r="7" fill="#ff5a1f"/><circle cx="226" cy="86" r="2.5" fill="#1e0f08"/>
-              <g class="a-seek"><circle r="6" fill="#ff4d6d"/><circle cx="2" r="2" fill="#1e0f08"/></g>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.recastTag">Optional · enemies</span><h3>Recast</h3><p data-i18n="stack.recastBody">Navmesh pathfinding, the library Godot uses inside. Enemies find their way round obstacles that appear mid-game.</p></div>
-        </a>
-        <a class="card" href="https://github.com/effekseer/EffekseerForWebGL">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 256 120">
-              <defs><filter id="viz-blur-6" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs>
-              <circle class="a-shock fb" cx="128" cy="62" r="20" fill="none" stroke="#ffc53d" stroke-width="2"/>
-              <circle class="a-core fb" cx="128" cy="62" r="18" fill="#ff5a1f" filter="url(#viz-blur-6)"/>
-              <g class="a-burst">
-                <circle cx="128" cy="62" r="3.5" fill="#ffc53d" style="--dx:70px;--dy:-8px"/><circle cx="128" cy="62" r="3" fill="#ff5a1f" style="--dx:52px;--dy:-42px"/><rect x="125" y="59" width="6" height="6" fill="#ff4d6d" style="--dx:18px;--dy:-52px"/><circle cx="128" cy="62" r="3.5" fill="#fff6ec" style="--dx:-22px;--dy:-50px"/><circle cx="128" cy="62" r="3" fill="#ffc53d" style="--dx:-58px;--dy:-32px"/><rect x="125" y="59" width="6" height="6" fill="#ff5a1f" style="--dx:-74px;--dy:4px"/><circle cx="128" cy="62" r="3" fill="#ff4d6d" style="--dx:-54px;--dy:38px"/><circle cx="128" cy="62" r="3.5" fill="#ffc53d" style="--dx:-12px;--dy:50px"/><rect x="125" y="59" width="6" height="6" fill="#fff6ec" style="--dx:28px;--dy:48px"/><circle cx="128" cy="62" r="3" fill="#ff5a1f" style="--dx:62px;--dy:32px"/><circle cx="128" cy="62" r="2.5" fill="#ffc53d" style="--dx:92px;--dy:18px;animation-delay:.1s"/><circle cx="128" cy="62" r="2.5" fill="#ff4d6d" style="--dx:-92px;--dy:-16px;animation-delay:.1s"/>
-              </g>
-              <circle cx="128" cy="62" r="5" fill="#fff6ec"/>
-              <text x="248" y="20" text-anchor="end" font-size="10" fill="#8f7fb0">.efk</text>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.effekseerTag">Optional · effects</span><h3>Effekseer</h3><p data-i18n="stack.effekseerBody">Explosions, fire and smoke made in a free effects editor, played in the browser.</p></div>
-        </a>
-        <a class="card wide" href="https://www.blender.org/lab/mcp-server/">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 546 120">
-              <rect x="12" y="12" width="290" height="96" rx="8" fill="#0d0718" stroke="#3a2a5c"/>
-              <g font-size="9"><text x="24" y="30" fill="#8f7fb0">&gt;&gt;&gt; blender · mcp</text><text x="24" y="54" fill="#fff6ec">bpy.ops.mesh.primitive_cube_add()</text><text x="24" y="74" fill="#fff6ec">bpy.context.object.name = "piece"</text><text x="24" y="94" fill="#ffc53d">bpy.ops.export_scene.gltf(filepath="piece.glb")</text></g>
-              <clipPath id="viz-term"><rect x="12" y="12" width="290" height="96" rx="8"/></clipPath>
-              <g fill="#0d0718" clip-path="url(#viz-term)"><rect class="a-line" x="24" y="44" width="264" height="14"/><rect class="a-line" x="24" y="64" width="264" height="14" style="animation-name:v-line2"/><rect class="a-line" x="24" y="84" width="264" height="14" style="animation-name:v-line3"/></g>
-              <g stroke="#c9b9e6" stroke-width="2" fill="none"><path class="a-dash" d="M310 60H340" stroke-dasharray="4 3"/><path d="M336 55l6 5-6 5" stroke-linecap="round" stroke-linejoin="round"/></g>
-              <g class="a-paint"><path d="M430 34L480 54L430 74L380 54Z" fill="#ffc53d"/><path d="M380 54L430 74V102L380 82Z" fill="#ff5a1f"/><path d="M480 54L430 74V102L480 82Z" fill="#ff4d6d"/><ellipse cx="414" cy="50" rx="9" ry="4.5" fill="#fff6ec" opacity=".85"/><ellipse cx="446" cy="50" rx="9" ry="4.5" fill="#fff6ec" opacity=".85"/></g>
-              <path class="a-draw" d="M430 34L480 54L430 74L380 54ZM380 54V82L430 102L480 82V54M430 74V102" fill="none" stroke="#fff6ec" stroke-width="1.5" stroke-linejoin="round"/>
-              <text x="534" y="30" text-anchor="end" font-size="9" fill="#8f7fb0" data-i18n="stack.vizLevel">→ your level</text>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="stack.blenderTag">When no pack has it</span><h3>Blender MCP</h3><p data-i18n="stack.blenderBody">Your agent models the missing piece in Blender, then drops it into your level.</p></div>
-        </a>
+  <section id="tune"><div class="wrap">
+    <h2 data-i18n="tune.title">Fun is a dial you can turn.</h2>
+    <p class="sub" data-i18n="tune.sub">While your game is being made it carries a panel like this one. Move the sliders until it feels right, or let the AI play until it clears the course. The panel never reaches the game you publish.</p>
+    <div class="tuner">
+      <div class="tuner-view">
+        <canvas role="img" aria-label="A small runner that jumps over holes and blocks" data-i18n-attr="aria-label:tune.label"></canvas>
+        <p class="tuner-status" role="status" data-status data-fall="Fell into a hole at {x} %" data-hit="Hit a block at {x} %" data-spikes="Jumped into the spikes at {x} %" data-clean="Clean lap!" data-try="Try {n}: {x} % of the course" data-found="The AI found it. Tries: {n}" data-i18n="tune.hint" data-i18n-attr="data-fall:tune.fall; data-hit:tune.hit; data-spikes:tune.spikes; data-clean:tune.clean; data-try:tune.try; data-found:tune.found">It can't finish like this. Can you fix it?</p>
       </div>
-    </div>
-  </section>
-
-  <section id="extras">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal data-i18n="extras.eyebrow">Two new skills</span>
-      <h2 data-i18n="extras.title">Give it a soundtrack. Give it a voice.</h2>
-      <p class="sub" data-i18n="extras.sub">Both come with the install and stay out of the way until your game asks for them. The AI does its work while you build: players download a small file, with no model to run.</p>
-      <div class="cards" data-reveal>
-        <a class="card wide" href="https://github.com/rwxce/graybox-factory/blob/main/skills/game-music/SKILL.md">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 546 120">
-              <text x="24" y="30" font-size="9" fill="#8f7fb0" data-i18n="extras.vizPrompt">"funky rally, bright synth lead"</text>
-              <g transform="translate(112)">
-              <g fill="#ff5a1f"><rect class="a-eq fb" x="150" y="53" width="8" height="26" rx="4" style="animation-delay:-0s"/><rect class="a-eq fb" x="166" y="44" width="8" height="44" rx="4" style="animation-delay:-0.37s"/><rect class="a-eq fb" x="182" y="35" width="8" height="62" rx="4" style="animation-delay:-0.74s"/><rect class="a-eq fb" x="198" y="47" width="8" height="38" rx="4" style="animation-delay:-0.11s"/><rect class="a-eq fb" x="214" y="31" width="8" height="70" rx="4" style="animation-delay:-0.48s"/><rect class="a-eq fb" x="230" y="40" width="8" height="52" rx="4" style="animation-delay:-0.85s"/><rect class="a-eq fb" x="246" y="51" width="8" height="30" rx="4" style="animation-delay:-0.22s"/><rect class="a-eq fb" x="262" y="37" width="8" height="58" rx="4" style="animation-delay:-0.59s"/><rect class="a-eq fb" x="278" y="29" width="8" height="74" rx="4" style="animation-delay:-0.96s"/><rect class="a-eq fb" x="294" y="43" width="8" height="46" rx="4" style="animation-delay:-0.33s"/><rect class="a-eq fb" x="310" y="49" width="8" height="34" rx="4" style="animation-delay:-0.7s"/><rect class="a-eq fb" x="326" y="33" width="8" height="66" rx="4" style="animation-delay:-0.07s"/><rect class="a-eq fb" x="342" y="39" width="8" height="54" rx="4" style="animation-delay:-0.44s"/><rect class="a-eq fb" x="358" y="52" width="8" height="28" rx="4" style="animation-delay:-0.81s"/><rect class="a-eq fb" x="374" y="42" width="8" height="48" rx="4" style="animation-delay:-0.18s"/><rect class="a-eq fb" x="390" y="36" width="8" height="60" rx="4" style="animation-delay:-0.55s"/></g>
-              <path d="M140 24V108M410 24V108" stroke="#ffc53d" stroke-width="2"/>
-              <path class="a-dash" d="M410 108H140" stroke="#ffc53d" stroke-width="2" stroke-dasharray="6 3" fill="none"/>
-              <path d="M148 103l-7 5 7 5" stroke="#ffc53d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect class="a-play" x="140" y="26" width="2" height="78" fill="#fff6ec"/>
-              </g>
-              <text x="24" y="108" font-size="9" fill="#ffc53d">race.mp3</text>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="extras.musicTag">game-music · ACE-Step</span><h3 data-i18n="extras.musicTitle">Music that loops</h3><p data-i18n="extras.musicBody">Describe the mood and your own computer writes the track, Apple Silicon Macs included. Then it is cut on the bar, so it repeats without a gap.</p></div>
-        </a>
-        <a class="card wide" href="https://github.com/rwxce/graybox-factory/blob/main/skills/talking-characters/SKILL.md">
-          <div class="viz" aria-hidden="true">
-            <svg viewBox="0 0 546 120">
-              <g fill="#ffc53d"><rect class="a-eq fb" x="40" y="49" width="6" height="26" rx="3" style="animation-delay:-0s"/><rect class="a-eq fb" x="54" y="40" width="6" height="44" rx="3" style="animation-delay:-0.37s"/><rect class="a-eq fb" x="68" y="31" width="6" height="62" rx="3" style="animation-delay:-0.74s"/><rect class="a-eq fb" x="82" y="43" width="6" height="38" rx="3" style="animation-delay:-0.11s"/><rect class="a-eq fb" x="96" y="27" width="6" height="70" rx="3" style="animation-delay:-0.48s"/><rect class="a-eq fb" x="110" y="36" width="6" height="52" rx="3" style="animation-delay:-0.85s"/><rect class="a-eq fb" x="124" y="47" width="6" height="30" rx="3" style="animation-delay:-0.22s"/><rect class="a-eq fb" x="138" y="33" width="6" height="58" rx="3" style="animation-delay:-0.59s"/><rect class="a-eq fb" x="152" y="25" width="6" height="74" rx="3" style="animation-delay:-0.96s"/></g>
-              <text x="40" y="114" font-size="9" fill="#8f7fb0">line-01.wav</text>
-              <g stroke="#c9b9e6" stroke-width="2" fill="none"><path class="a-dash" d="M186 62H250" stroke-dasharray="4 3"/><path d="M246 57l6 5-6 5" stroke-linecap="round" stroke-linejoin="round"/></g>
-              <path d="M284 12H372V72H284Z" fill="#ff5a1f"/><path d="M372 12L396 24V84L372 72Z" fill="#b93a10"/>
-              <g fill="#1e0f08"><rect x="302" y="32" width="12" height="14" rx="3"/><rect x="342" y="32" width="12" height="14" rx="3"/></g>
-              <rect x="292" y="66" width="72" height="26" fill="#1e0f08"/>
-              <g class="a-jaw"><path d="M284 74H372V90H284Z" fill="#ff5a1f"/><path d="M372 74L396 86V102L372 90Z" fill="#b93a10"/><rect x="300" y="71" width="56" height="4" fill="#fff6ec"/></g>
-              <g font-size="9" fill="#8f7fb0"><text x="424" y="40">jawOpen</text><text x="424" y="66">mouthSmile</text><text x="424" y="92">eyeBlink</text></g>
-              <g fill="#3a2a5c"><rect x="424" y="45" width="98" height="5" rx="2.5"/><rect x="424" y="71" width="98" height="5" rx="2.5"/><rect x="424" y="97" width="98" height="5" rx="2.5"/></g>
-              <g fill="#ff5a1f"><rect class="a-weight" x="424" y="45" width="98" height="5" rx="2.5"/><rect class="a-weight" x="424" y="71" width="98" height="5" rx="2.5" style="animation-duration:2.1s"/><rect class="a-weight" x="424" y="97" width="98" height="5" rx="2.5" style="animation-duration:3.4s"/></g>
-            </svg>
-          </div>
-          <div class="card-body"><span class="tag" data-i18n="extras.faceTag">talking-characters · Audio2Face-3D</span><h3 data-i18n="extras.faceTitle">Faces that talk</h3><p data-i18n="extras.faceBody">NVIDIA's Audio2Face-3D turns a voice recording into lips, jaw and expression, on your NVIDIA GPU or on their hosted service. No GPU and no account? The voice's volume moves the jaw.</p></div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section id="routes">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal data-i18n="routes.eyebrow">Three routes</span>
-      <h2 data-i18n="routes.title">Browser by default. Godot or Unreal when you want a full engine.</h2>
-      <p class="sub" data-i18n="routes.sub">Same method, three tool chains. The browser route is the one this skill builds end to end; Godot and Unreal are guides: Godot picks free tools by feature, Unreal connects your agent to the editor's own MCP server.</p>
-      <div class="routes" data-reveal>
-        <div class="route route-main">
-          <h3 data-i18n="routes.browserTitle">Browser</h3>
-          <p data-i18n="routes.browserBody">Starter template, playtests and clips included.</p>
-          <div class="flow-scroll"><svg class="flow" viewBox="0 0 620 150" role="img" aria-label="Browser route: describe, grey boxes, AI playtest, art, Blender for missing models, ship to the web" data-i18n-attr="aria-label:routes.browserFlow">
-            <g font-size="15" fill="#fff6ec">
-              <rect x="0" y="20" width="110" height="46" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="55" y="48" text-anchor="middle" data-i18n="routes.flowDescribe">Describe</text>
-              <rect x="128" y="20" width="110" height="46" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="183" y="48" text-anchor="middle" data-i18n="routes.flowGrey">Grey boxes</text>
-              <rect x="256" y="20" width="110" height="46" rx="12" fill="#ff5a1f"/><text x="311" y="48" text-anchor="middle" fill="#1e0f08" font-weight="700" data-i18n="routes.flowPlaytest">AI playtest</text>
-              <rect x="384" y="20" width="110" height="46" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="439" y="48" text-anchor="middle" data-i18n="routes.flowArt">Free art</text>
-              <rect x="512" y="20" width="108" height="46" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="566" y="48" text-anchor="middle" data-i18n="routes.flowShip">Ship</text>
-              <rect x="384" y="96" width="110" height="40" rx="12" fill="none" stroke="#3a2a5c" stroke-dasharray="4 4"/><text x="439" y="121" text-anchor="middle" fill="#c9b9e6" font-size="13">Blender MCP</text>
-            </g>
-            <g stroke="#c9b9e6" stroke-width="2" fill="none"><path d="M110 43h18M238 43h18M366 43h18M494 43h18"/><path d="M439 96V66"/><path d="M311 66v20c0 10-6 14-16 14h-80c-10 0-16-4-16-14V66" stroke="#ff5a1f" stroke-dasharray="3 4"/></g>
-            <text x="255" y="118" fill="#ff5a1f" font-size="12" text-anchor="middle" data-i18n="routes.flowFails">fails? back to fun</text>
-          </svg></div>
+      <div class="tuner-panel">
+        <div class="looks">
+          <button type="button" data-look="grey" aria-pressed="false" data-i18n="tune.grey">Grey boxes</button>
+          <button type="button" data-look="art" aria-pressed="true" data-i18n="tune.art">With art</button>
         </div>
-        <div class="route">
-          <h3>Godot</h3>
-          <p data-i18n="routes.godotBody">Free, open-source engine. Tools picked by feature, and a headless GDScript test for every rule.</p>
-          <div class="flow-scroll"><svg class="flow small" viewBox="0 0 400 150" role="img" aria-label="Godot route: grey boxes, a headless test per rule, then tools by feature: Jolt physics, navmesh enemies, Terrain3D world, optional Effekseer effects" data-i18n-attr="aria-label:routes.godotFlow">
-            <g font-size="14" fill="#fff6ec">
-              <rect x="0" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="90" y="45" text-anchor="middle" data-i18n="routes.flowGrey">Grey boxes</text>
-              <rect x="220" y="20" width="180" height="40" rx="12" fill="#ff5a1f"/><text x="310" y="45" text-anchor="middle" fill="#1e0f08" font-weight="700">godot --headless</text>
-              <rect x="0" y="96" width="88" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="44" y="121" text-anchor="middle" font-size="13">Jolt</text>
-              <rect x="104" y="96" width="88" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="148" y="121" text-anchor="middle" font-size="13">Navmesh</text>
-              <rect x="208" y="96" width="88" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="252" y="121" text-anchor="middle" font-size="13">Terrain3D</text>
-              <rect x="312" y="96" width="88" height="40" rx="12" fill="none" stroke="#3a2a5c" stroke-dasharray="4 4"/><text x="356" y="121" text-anchor="middle" font-size="13" fill="#c9b9e6">Effekseer</text>
-            </g>
-            <g stroke="#c9b9e6" stroke-width="2" fill="none"><path d="M180 40h40"/><path d="M310 60v18M44 96V78H356v18M148 78v18M252 78v18"/></g>
-          </svg></div>
+        <div class="sliders">
+          <label for="tune-speed"><span data-i18n="tune.speed">Speed</span><output for="tune-speed">6.0</output></label>
+          <input type="range" id="tune-speed" name="speed" data-start="6" step="0.1">
+          <label for="tune-jump"><span data-i18n="tune.jump">Jump</span><output for="tune-jump">8.0</output></label>
+          <input type="range" id="tune-jump" name="jump" data-start="8" step="0.1">
+          <label for="tune-gravity"><span data-i18n="tune.gravity">Gravity</span><output for="tune-gravity">24.0</output></label>
+          <input type="range" id="tune-gravity" name="gravity" data-start="24" step="0.1">
         </div>
-        <div class="route">
-          <h3>Unreal Engine</h3>
-          <p data-i18n="routes.unrealBody">First-person project with the Arena Shooter template; guns and enemies already work.</p>
-          <div class="flow-scroll"><svg class="flow small" viewBox="0 0 400 150" role="img" aria-label="Unreal route: Arena Shooter template, Unreal's MCP server, grey-box level, art packs" data-i18n-attr="aria-label:routes.unrealFlow">
-            <g font-size="14" fill="#fff6ec">
-              <rect x="0" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="90" y="45" text-anchor="middle">Arena Shooter</text>
-              <rect x="220" y="20" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="310" y="45" text-anchor="middle" data-i18n="routes.flowEpic">Unreal MCP</text>
-              <rect x="0" y="96" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="90" y="121" text-anchor="middle" data-i18n="routes.flowLevel">Grey-box level</text>
-              <rect x="220" y="96" width="180" height="40" rx="12" fill="#22153a" stroke="#3a2a5c"/><text x="310" y="121" text-anchor="middle" data-i18n="routes.flowScaled">Art, scaled to fit</text>
-            </g>
-            <g stroke="#c9b9e6" stroke-width="2" fill="none"><path d="M180 40h40"/><path d="M310 60v12H90v24"/><path d="M180 116h40"/></g>
-          </svg></div>
-        </div>
+        <button type="button" class="btn btn-primary" data-find data-i18n="tune.find">Let the AI find it</button>
+        <p class="tuner-note" data-i18n="tune.note">No trick: it plays the course again and again with new numbers and keeps the best.</p>
       </div>
+    </div>
+  </div></section>
+
+  <section class="stage" id="play" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
+    <div id="demo"></div>
+    <video class="orbit" muted playsinline preload="none" poster="./games/orbit.jpg" src="./games/orbit.mp4" aria-hidden="true"></video>
+    <div class="showcase" role="group" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
+      <span class="showcase-name" aria-hidden="true">BRISA</span>
+      <span class="showcase-dots">
+        <button type="button" data-preview="ship" aria-pressed="true" aria-label="BRISA" data-name="BRISA"><i></i></button>
+        <button type="button" data-preview="race" aria-pressed="false" aria-label="Brick Rally" data-name="Brick Rally"><i></i></button>
+      </span>
+    </div>
+    <div class="stage-copy">
+      <h2 data-i18n="play.title">Made here. <em>Play them now.</em></h2>
+      <p class="lede" data-i18n="play.lede">A race round an island, and a ship with something else aboard. Nothing to install.</p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" data-drive data-i18n="hero.drive">Take the wheel</button>
+        <a class="btn btn-primary ship-copy" href="./brisa/" data-i18n="hero.board">Board Brisa</a>
+      </div>
+      <p class="game-hint ship-copy" data-i18n="hero.shipHint">WASD or arrows · E to interact · Tap the mission for a hint</p>
+      <p class="game-hint" data-i18n="hero.hint">WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate</p>
     </div>
   </section>
 
-  <section id="install">
-    <div class="wrap">
-      <span class="eyebrow" data-reveal data-i18n="install.eyebrow">Install</span>
-      <h2 data-i18n="install.title">One prompt, any agent.</h2>
-      <p class="sub" data-i18n="install.sub">Copy the prompt and paste it into your coding agent. It reads <a href="https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies six skill folders, nothing else. No plugin, and no script from this repo runs.</p>
-      <div class="install-cta" data-reveal>
-        <a class="btn btn-primary copy-prompt" href="https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md" data-copy-target="agent-prompt"><svg class="copy-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="check-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label" aria-live="polite" data-done="Copied. Paste it in your agent" data-i18n="copy.label" data-i18n-attr="data-done:copy.done">Copy the prompt for your agent</span></a>
-        <p class="agents"><span data-i18n="install.agentsLabel">Works with</span> <strong>Claude Code</strong> · <strong>Codex CLI</strong> · <strong>Cursor</strong> · <strong>OpenCode</strong> · <span data-i18n="install.anyAgent">any agent that reads <code>SKILL.md</code> folders</span></p>
-      </div>
-      <p id="agent-prompt" hidden>Install the Graybox Factory skills by following https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md</p>
+  <section id="games"><div class="wrap">
+    <h2 data-i18n="games.0">Choose a game</h2>
+    <div class="arcade">
+      <button type="button" aria-haspopup="dialog" aria-controls="brisa-preview">
+        <img src="./games/brisa.png" width="112" height="112" alt="">Brisa
+      </button>
+      <dialog id="brisa-preview" aria-labelledby="brisa-title" data-lenis-prevent>
+        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
+        <img src="./games/brisa.jpg" alt="">
+        <div>
+          <h3 id="brisa-title" data-i18n="games.brisa">Brisa · The Seventh Pulse</h3>
+          <p data-i18n="games.2">Explore three decks and follow a seventh heartbeat.</p>
+          <a class="btn btn-primary" href="./brisa/" data-i18n="games.3">Play now →</a>
+        </div>
+      </dialog>
+      <button type="button" aria-haspopup="dialog" aria-controls="rally-preview">
+        <img src="./games/rally.svg" width="112" height="112" alt="">Brick Rally
+      </button>
+      <dialog id="rally-preview" aria-labelledby="rally-title" data-lenis-prevent>
+        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
+        <img src="./games/rally.jpg" alt="">
+        <div>
+          <h3 id="rally-title">Brick Rally</h3>
+          <p data-i18n="games.1">Drift around a sunset island and race the clock.</p>
+          <a class="btn btn-primary" href="./play.html" data-i18n="games.3">Play now →</a>
+        </div>
+      </dialog>
     </div>
-  </section>
+  </div></section>
+
+  <section id="skills"><div class="wrap">
+    <h2 data-i18n="skills.title">90 guides, and your agent knows which one to open.</h2>
+    <p class="sub" data-i18n="skills.sub">Seven are ours. The other 83 come from authors we trust, and we look for updates every week.</p>
+    <input type="search" id="search" autocomplete="off" spellcheck="false" placeholder="Search: jump, enemies, Unity, music…" aria-label="Search the guides" data-also="{&quot;jump&quot;:&quot;platformer&quot;,&quot;enemies&quot;:&quot;enemy&quot;,&quot;music&quot;:&quot;audio&quot;,&quot;cars&quot;:&quot;physics&quot;,&quot;drawing&quot;:&quot;blender&quot;,&quot;publish&quot;:&quot;steam itch&quot;,&quot;mobile&quot;:&quot;touch&quot;}" data-i18n-attr="placeholder:skills.placeholder; aria-label:skills.search; data-also:skills.also">
+    <div class="chips">
+      <button type="button" data-group="" aria-pressed="true"><span data-i18n="skills.g.all">All</span></button>
+      <button type="button" data-group="own" aria-pressed="false"><span data-i18n="skills.g.own">Ours</span></button>
+      <button type="button" data-group="disciplines" aria-pressed="false"><span data-i18n="skills.g.disciplines">Techniques</span></button>
+      <button type="button" data-group="genres" aria-pressed="false"><span data-i18n="skills.g.genres">Genres</span></button>
+      <button type="button" data-group="web-engines" aria-pressed="false"><span data-i18n="skills.g.web">Web</span></button>
+      <button type="button" data-group="godot" aria-pressed="false"><span data-i18n="skills.g.godot">Godot</span></button>
+      <button type="button" data-group="unity" aria-pressed="false"><span data-i18n="skills.g.unity">Unity</span></button>
+      <button type="button" data-group="unreal" aria-pressed="false"><span data-i18n="skills.g.unreal">Unreal</span></button>
+      <button type="button" data-group="other-engines" aria-pressed="false"><span data-i18n="skills.g.other">Other engines</span></button>
+      <button type="button" data-group="blender" aria-pressed="false"><span data-i18n="skills.g.blender">Blender</span></button>
+      <button type="button" data-group="workflows" aria-pressed="false"><span data-i18n="skills.g.workflows">Plan and publish</span></button>
+    </div>
+    <p class="found" role="status" data-count data-text="Guides: {n}" data-i18n-attr="data-text:skills.found"></p>
+    <ul class="catalog"></ul>
+    <p class="none" hidden data-i18n="skills.none">Nothing matches. Try another word.</p>
+    <button type="button" class="btn" data-more data-i18n="skills.more">Show them all</button>
+  </div></section>
+
+  <section id="install"><div class="wrap">
+    <h2 data-i18n="install.title">One prompt, any agent.</h2>
+    <p class="sub" data-i18n="install.sub">Copy the prompt and paste it into your coding agent. It reads <a href="https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies seven skill folders, nothing else. No plugin, and no script from this repo runs.</p>
+    <div class="install-cta">
+      <a class="btn btn-primary copy-prompt" href="https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md" data-copy-target="agent-prompt"><svg class="copy-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="check-i" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label" aria-live="polite" data-done="Copied. Paste it in your agent" data-i18n="copy.label" data-i18n-attr="data-done:copy.done">Copy the prompt for your agent</span></a>
+      <p class="agents"><span data-i18n="install.agentsLabel">Works with</span> <strong>Claude Code</strong>, <strong>Codex CLI</strong>, <strong>Cursor</strong>, <strong>OpenCode</strong> <span data-i18n="install.anyAgent">and any agent that reads <code>SKILL.md</code> folders</span></p>
+    </div>
+  </div></section>
 </main>
 
-<footer>
-  <div class="wrap">
+<footer><div class="wrap">
+  <div>
     <a class="brand" href="./"><img src="./logo.svg" alt="" width="28" height="28">Graybox Factory</a>
-    <span data-i18n="footer.text">MIT · part of <a href="https://rwxce.github.io/rwxce/">rwxce</a> · demo built with the same starter the skill gives you</span>
+    <p data-i18n="footer.text">MIT. Part of <a href="https://rwxce.github.io/rwxce/">rwxce</a>.</p>
   </div>
-</footer>
+  <div>
+    <p data-i18n="footer.thanks">Thanks to <a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills">awesome-gamedev-agent-skills</a> (Apache-2.0) and <a href="https://github.com/majidmanzarpour/blender-game-skills">blender-game-skills</a> (MIT), whose guides are included unchanged, and to:</p>
+    <p>Three.js, Rapier, postprocessing, Vite, Playwright, Recast, Effekseer, Blender, Kenney, Quaternius</p>
+  </div>
+</div></footer>
 
 <script type="module">
-  import "./scroll.js";
-  import "./lang.js";
-  import "./copy-prompt.js";
-  import { mountGame } from "../demo/src/mount.js";
+  import { mountHome } from "./home.js";
   import { game as strings } from "./i18n/en.json";
-  const stage = document.querySelector(".stage");
-  const game = await mountGame(document.getElementById("demo"), { attract: true, fullscreenCta: false, clickToDrive: false, strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
-  const movie = stage.querySelector(".orbit");
-  const previews = stage.querySelectorAll("[data-preview]");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const showcase = stage.querySelector(".showcase");
-  const showName = showcase.querySelector(".showcase-name");
-  const DWELL = 7000;
-  showcase.style.setProperty("--dwell", DWELL + "ms");
-  let timer;
-  function preview(ship, automatic = true) {
-    clearTimeout(timer);
-    stage.classList.toggle("show-ship", ship);
-    previews.forEach(b => {
-      const on = ship === (b.dataset.preview === "ship");
-      b.setAttribute("aria-pressed", String(on));
-      if (on && showName.textContent !== b.dataset.name) {
-        showName.textContent = b.dataset.name;
-        showName.classList.remove("swap");
-        void showName.offsetWidth;
-        showName.classList.add("swap");
-      }
-    });
-    // Restart the active dot's fill so it runs for exactly one dwell; a manual pick shows it full.
-    showcase.classList.remove("timing");
-    void showcase.offsetWidth;
-    showcase.classList.toggle("timing", automatic && !reduced.matches);
-    game.setPreviewPaused(ship);
-    if (ship && !reduced.matches) {
-      movie.currentTime = 0;
-      movie.play().catch(() => {});
-    } else movie.pause();
-    if (automatic && !reduced.matches) timer = setTimeout(rotate, DWELL);
-  }
-  function rotate() {
-    if (!game.state.autopilot || reduced.matches) return;
-    if (document.hidden || stage.querySelector(".help:not([hidden]), .sound-menu:not([hidden]), :focus-visible, .cta-row:hover") || stage.getBoundingClientRect().bottom < 100) {
-      timer = setTimeout(rotate, 1200);
-      return;
-    }
-    preview(!stage.classList.contains("show-ship"));
-  }
-  previews.forEach(b => b.onclick = () => preview(b.dataset.preview === "ship", false));
-  // Newest game first: BRISA, then Brick Rally.
-  preview(true);
-  const touchScreen = () => document.querySelector(".game").classList.contains("has-touch");
-  document.querySelector("[data-drive]").addEventListener("click", () => {
-    preview(false, false);
-    stage.classList.add("is-driving");
-    // On a phone or tablet the race goes full screen (and asks for landscape), like play.html's big button.
-    if (touchScreen()) return game.enterFullscreen();
-    game.setAutopilot(false);
-    game.restart();
-    document.querySelector(".game-canvas").focus();
-  });
-  game.onUpdate((s) => stage.classList.toggle("is-driving", !s.autopilot));
+  mountHome({ strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
 </script>
 </body>
 </html>

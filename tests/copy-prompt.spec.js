@@ -6,23 +6,23 @@ const PROMPT = "Install the Graybox Factory skills by following https://github.c
 const INSTALL_MD = "https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md";
 // "/" redirects to the reader's language, so each locale starts from its own page.
 const LOCALES = [
-  ["/en/", "en", "Copied. Paste it in your agent"],
-  ["/ca/", "ca", "Copiat. Enganxa'l al teu agent"],
-  ["/es/", "es", "Copiado. Pégalo en tu agente"],
+  ["/en/", "en", "Copied", "Copied. Paste it in your agent"],
+  ["/ca/", "ca", "Copiat", "Copiat. Enganxa'l al teu agent"],
+  ["/es/", "es", "Copiado", "Copiado. Pégalo en tu agente"],
 ];
 
-for (const [path, locale, done] of LOCALES) {
+for (const [path, locale, short, done] of LOCALES) {
   test(`copy buttons put the install prompt on the clipboard (${locale})`, async ({ browser }) => {
     const context = await browser.newContext({ locale, permissions: ["clipboard-read", "clipboard-write"] });
     const page = await context.newPage();
     await page.goto(path);
-    for (const where of [".stage", "#install"]) {
+    for (const [where, says] of [[".hero", short], ["#install", done]]) {
       const button = page.locator(`${where} .copy-prompt`);
       await page.evaluate(() => navigator.clipboard.writeText(""));
       await button.scrollIntoViewIfNeeded();
       await button.click();
       expect(await page.evaluate(() => navigator.clipboard.readText()), `${where} button`).toBe(PROMPT);
-      await expect(button.locator(".copy-label")).toHaveText(done);
+      await expect(button.locator(".copy-label")).toHaveText(says);
     }
     expect(new URL(page.url()).pathname, "copying must not navigate").toBe(path);
     await context.close();
