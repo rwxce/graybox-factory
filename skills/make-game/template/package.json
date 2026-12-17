@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --port 4174 --strictPort",
     "check:tuning": "node dev/check.mjs",
+    "tune": "node dev/tune.mjs",
     "playtest": "npm run check:tuning && playwright test",
     "finish": "node dev/finish.mjs"
   },

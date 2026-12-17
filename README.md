@@ -34,13 +34,13 @@ Claude Code alternative: `/plugin marketplace add rwxce/graybox-factory`, then `
 
 ## How it works
 
-You describe a game. Your agent builds it in your browser in six check-ins, and you approve each one:
+You decide what the game is, and say yes once. Then your agent builds it on its own, and comes back when it is ready to play. Ask for "step by step" if you would rather approve each stage.
 
 | | Step | What happens |
 |---|---|---|
 | 1 | **Describe it** | An idea and a few questions, or a full design sheet in PDF with its drawings. Both become one page, `GAME.md`, and you say yes before anything is built. |
 | 2 | **Grey boxes** | A playable level with plain shapes, from a Three.js + Rapier + Vite starter. |
-| 3 | **Make it fun** | Drag sliders in the control panel while you play: speed, timing, camera. Your agent uses the same values. |
+| 3 | **Make it fun** | Drag sliders in the control panel while you play: speed, timing, camera. Or your agent works towards one measurable goal: one change, play, keep it or undo it. |
 | 4 | **An AI plays it** | Playwright drives the controls through `window.__game`, checks the score and saves screenshots and video. A broken build never reaches you. |
 | 5 | **Art that fits** | Free Kenney or Quaternius models, scaled to the player. Blender MCP for anything no pack has. |
 | 6 | **Polish and film** | Bloom and post-processing, smaller models, and vertical clips of the AI playing. |
@@ -120,6 +120,7 @@ skills/make-game/
   intake.md       the creative phase: questions, or reading a design sheet
   stack.md        libraries, pinned versions, physics gotchas
   greybox.md      grey-box rules and the fun checklist
+  auto.md         building without check-ins: gates, one goal, the critic
   panel.md        the control panel: what goes in it, and how to remove it
   playtest.md     AI playtests and clip recording
   assets.md       Kenney / Quaternius licenses, Material Maker textures, scaling models

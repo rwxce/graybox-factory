@@ -56,7 +56,7 @@
   "method": {
     "eyebrow": "El mètode",
     "title": "El codi són les regles. L'art ve després.",
-    "sub": "La majoria de jocs fets amb IA s'encallen a les caixes grises perquè ningú no n'ha pintat l'art. Aquesta skill ho converteix en un pla: una revisió a cada pas, i tu dones el vistiplau abans de continuar.",
+    "sub": "La majoria de jocs fets amb IA s'encallen a les caixes grises perquè ningú no n'ha pintat l'art. Aquesta skill ho converteix en un pla: tu decideixes el joc i dius que sí un cop, i el teu agent el construeix pas a pas fins que ja s'hi pot jugar.",
     "describeTitle": "Descriu-lo",
     "describeBody": "N'hi ha prou amb una frase: «un cotxe de ral·li fent voltes a una illa». El teu agent et pregunta com es guanya, com es perd i què controles tu.",
     "greyTitle": "Caixes grises",

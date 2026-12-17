@@ -56,7 +56,7 @@
   "method": {
     "eyebrow": "The method",
     "title": "Code is the rules. Art comes later.",
-    "sub": "Most AI-made games stall at grey boxes because nobody painted the art. This skill turns that into a plan: one check-in per step, and you approve each one before it moves on.",
+    "sub": "Most AI-made games stall at grey boxes because nobody painted the art. This skill turns that into a plan: you decide the game and say yes once, then your agent builds it step by step until it is ready to play.",
     "describeTitle": "Describe it",
     "describeBody": "One sentence is enough: \"a rally car racing round an island\". Your agent asks what wins, what loses and what you control.",
     "greyTitle": "Grey boxes",

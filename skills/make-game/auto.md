@@ -1,0 +1,85 @@
+# Auto mode
+
+After the user says yes to `GAME.md`, you build the game on your own until it is ready for them to play. No check-in between steps. They can still say "step by step" at any time, and then you stop at the end of each step of `SKILL.md` and wait.
+
+## The line
+
+Each stage starts only when the one before passes its gate.
+
+| Stage | Gate to move on |
+|---|---|
+| 1. **Grey boxes**, the riskiest part first, with the control panel | the playtest wins, loses and passes every rule in `GAME.md` |
+| 2. **One goal** (below) | the goal is reached inside its limits |
+| 3. **Models and art**, one piece at a time | each piece matches its reference, and the playtest still passes |
+| 4. **Effects and sound** | the same, and it still runs smoothly |
+| 5. **The critic** (below) | no serious fault left |
+| 6. **Hand over** | a clean build without the panel, played once more from the start |
+
+Commit at every gate, so any stage can be undone alone. If the game folder is not in git, run `git init` there first.
+
+## One goal
+
+Never tune "until it is good". Take the goal from `GAME.md` and write it in `dev/goal.json` as numbers the game can measure:
+
+```json
+{
+  "goal": { "seconds": [60, 70] },
+  "limits": { "won": [1, 1], "errors": [0, 0] },
+  "measure": "node dev/measure.mjs",
+  "runs": 3,
+  "passes": 12
+}
+```
+
+- `goal`: one number is best. `limits`: what must not break on the way.
+- Rewrite the player in `dev/measure.mjs` for your game. If the physics runs without a browser, measure there: it is far faster.
+- `runs`: use 3 or more if two runs of the same game give different numbers. The middle one counts.
+
+Then, one change at a time:
+
+```bash
+npm run tune -- start
+npm run tune -- try speed=8 "the coins feel far apart"
+```
+
+It changes one value, plays, and keeps it only if the game got closer to the goal without breaking a limit. Otherwise it puts the old value back. Every try goes in `design/tuning-log.md`, with your reason.
+
+- **Two undone in a row:** stop pushing the same number. The idea is wrong, or the rules need changing in the code.
+- **GOAL REACHED** or **OUT OF PASSES:** stop. Do not edit the goal or the limits to get there; if the goal was wrong, tell the user and propose another.
+
+A goal measures time, crashes and difficulty. **It does not measure fun.** Say so when you hand over.
+
+## The critic
+
+Judge the art with fresh eyes, because whoever made it sees what they meant and not what is there.
+
+1. Take screenshots of the same moments every time, through `window.__game`.
+2. Put each one next to its reference: the user's drawing, the style picture, or the words in `GAME.md`.
+3. If your tool can start another agent, give it only the two pictures and the art rules, never your own opinion. If not, write the faults down before you fix any.
+4. Ask for the three worst faults, each with where it is. Fix the first, take the picture again, and compare with the previous one. Keep it only if it is better.
+5. Stop when only matters of taste are left, or after eight rounds.
+
+## When to stop and ask
+
+Only for these:
+
+- it **costs money**, uploads the user's files or voice, or publishes something;
+- it **contradicts `GAME.md`**, or needs something the user never decided;
+- you are **out of passes**, or the same problem has beaten you three times;
+- it would delete or replace something the user made.
+
+Ask with the facts and one recommendation, and carry on with whatever does not depend on the answer.
+
+For everything else, choose, and write the choice in one line under "Decisions" in `GAME.md`.
+
+## Hand over
+
+Show a screenshot, a clip if there is one, and these five things in a few lines:
+
+1. how to play it;
+2. the goal, what it measured at the start and what it measures now;
+3. what you decided for them;
+4. what is missing or weak, plainly;
+5. the panel values worth trying first.
+
+Then they play. Their changes go back into the line at the stage they touch. When they say it is finished, remove the panel (`panel.md`) and offer to publish.

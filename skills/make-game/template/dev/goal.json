@@ -1,0 +1,7 @@
+{
+  "goal": { "seconds": [9, 11] },
+  "limits": { "won": [1, 1], "errors": [0, 0] },
+  "measure": "node dev/measure.mjs",
+  "runs": 1,
+  "passes": 12
+}
