@@ -1,11 +1,11 @@
 {
   "name": "graybox-factory",
   "displayName": "Graybox Factory",
-  "description": "Build browser games with Claude: intake, a grey-box prototype from a Three.js + Rapier + Vite starter, a fun pass, Playwright playtests where an AI plays every build, free Kenney or Quaternius art scaled to the player, Blender MCP for missing models, rigged characters up to 100 m giants, talking faces with Audio2Face-3D, original music loops with ACE-Step, post-processing polish and vertical clips filmed by the playtest. Comes with a library of 83 specialist guides by other authors. Includes guides for Godot (Jolt, navmesh enemies, Terrain3D, Voxel Tools, Effekseer, headless playtests) and for Unreal Engine through Epic's official plugin.",
-  "version": "0.3.0",
+  "description": "Build browser games with Claude: intake, a grey-box prototype from a Three.js + Rapier + Vite starter, a fun pass, Playwright playtests where an AI plays every build, free Kenney or Quaternius art scaled to the player, Blender MCP for missing models, rigged characters up to 100 m giants, talking faces with Audio2Face-3D, original music loops with ACE-Step, cutscenes and trailers from a shot list, post-processing polish and vertical clips filmed by the playtest. Comes with a library of 83 specialist guides by other authors. Includes guides for Godot (Jolt, navmesh enemies, Terrain3D, Voxel Tools, Effekseer, headless playtests) and for Unreal Engine through Epic's official plugin.",
+  "version": "0.4.0",
   "author": { "name": "rwxce" },
   "homepage": "https://rwxce.github.io/graybox-factory/",
   "repository": "https://github.com/rwxce/graybox-factory",
   "license": "MIT",
-  "keywords": ["games", "threejs", "rapier", "vite", "playwright", "greybox", "playtest", "blender", "godot", "unreal", "characters", "rigging", "music", "lip-sync"]
+  "keywords": ["games", "threejs", "rapier", "vite", "playwright", "greybox", "playtest", "blender", "godot", "unreal", "characters", "rigging", "music", "lip-sync", "cinematics"]
 }

@@ -78,6 +78,7 @@ Six [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 | [`rig-modular-characters`](skills/rig-modular-characters/SKILL.md) | Full character production (by Meng To, MIT) |
 | [`game-music`](skills/game-music/SKILL.md) | Original music loops, made on your own computer |
 | [`talking-characters`](skills/talking-characters/SKILL.md) | Faces that lip-sync to a voice recording |
+| [`game-cinematics`](skills/game-cinematics/SKILL.md) | Cutscenes and trailers: shot list, frames from the game or Blender, a video generator only with your yes, and the edit |
 | [`game-library`](skills/game-library/SKILL.md) | 83 specialist guides, opened one at a time: Godot, Unity, Unreal, Phaser and more, genres, game feel, level design, and detailed [Blender models from pictures](skills/game-library/INDEX.md#blender) |
 
 <img src="docs/media/site.jpg" width="100%" alt="The Graybox Factory site, with Brick Rally playable behind the headline 'Your game starts as grey boxes. That's the point.'">
@@ -135,6 +136,8 @@ skills/make-game/
 skills/game-music/  music loops: kit to generate, cut on the bar and play without a gap
 skills/talking-characters/
                   lip-sync: kit to bake a voice and play it on morph targets
+skills/game-cinematics/
+                  cutscenes: kit to price a shot list, film it from the game and join the takes
 skills/rig-modular-characters/
                   full character production (Meng To, MIT, vendored unchanged)
 skills/game-library/

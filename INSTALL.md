@@ -4,7 +4,7 @@ You are an AI coding agent and the user asked you to install the `make-game` ski
 repository. Follow these steps exactly. Do not run any script from this repository: the install
 is a file copy.
 
-You install six folders, all plain Agent Skills (a `SKILL.md` with frontmatter, plus files):
+You install seven folders, all plain Agent Skills (a `SKILL.md` with frontmatter, plus files):
 
 - `skills/make-game`: the method (grey boxes, fun, AI playtests, art, polish, clips) and the
   browser game starter it copies.
@@ -13,6 +13,7 @@ You install six folders, all plain Agent Skills (a `SKILL.md` with frontmatter, 
 - `skills/build-exploration-game`: rooms, pursuit and mobile controls.
 - `skills/game-music`: original music loops, made on the user's computer.
 - `skills/talking-characters`: lip-sync and facial animation from a voice recording.
+- `skills/game-cinematics`: cutscenes and trailers, from a shot list to the finished video.
 - `skills/game-library`: 83 specialist guides by other authors (engines, genres, techniques, Blender models
   from pictures), opened one at a time.
 
@@ -52,13 +53,13 @@ Notes:
 tmp="$(mktemp -d)"
 git clone --depth 1 https://github.com/rwxce/graybox-factory.git "$tmp/graybox-factory"
 mkdir -p "<destination>"
-cp -R "$tmp/graybox-factory/skills/make-game" "$tmp/graybox-factory/skills/rig-modular-characters" "$tmp/graybox-factory/skills/build-exploration-game" "$tmp/graybox-factory/skills/game-music" "$tmp/graybox-factory/skills/talking-characters" "$tmp/graybox-factory/skills/game-library" "<destination>/"
+cp -R "$tmp/graybox-factory/skills/make-game" "$tmp/graybox-factory/skills/rig-modular-characters" "$tmp/graybox-factory/skills/build-exploration-game" "$tmp/graybox-factory/skills/game-music" "$tmp/graybox-factory/skills/talking-characters" "$tmp/graybox-factory/skills/game-cinematics" "$tmp/graybox-factory/skills/game-library" "<destination>/"
 rm -rf "$tmp"
 ```
 
-- If any of those six folders already exists in `<destination>`, ask before replacing it, because it
+- If any of those seven folders already exists in `<destination>`, ask before replacing it, because it
   is an update.
-- Copy only those six folders. Do not copy the rest of this repository (the demo, the site,
+- Copy only those seven folders. Do not copy the rest of this repository (the demo, the site,
   the tests) into the user's project.
 
 ## 4. Check it
@@ -68,7 +69,7 @@ rm -rf "$tmp"
 - `<destination>/make-game/template/package.json` and `<destination>/make-game/kit/scale-fit.js`
   exist.
 - `SKILL.md` exists in `<destination>/rig-modular-characters`, `<destination>/build-exploration-game`,
-  `<destination>/game-music`, `<destination>/talking-characters` and `<destination>/game-library`.
+  `<destination>/game-music`, `<destination>/talking-characters`, `<destination>/game-cinematics` and `<destination>/game-library`.
 
 ## 5. Check the requirements (do not install anything system-wide without asking)
 
