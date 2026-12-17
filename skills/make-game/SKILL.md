@@ -98,6 +98,10 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 
 Two sibling skills, only when the user asks for them: `game-music` makes an original loop on the user's computer, and `talking-characters` turns a voice recording into facial animation. Both have large or paid options; say what they cost and wait for a yes.
 
+## When you need more depth
+
+The sibling skill `game-library` holds 83 specialist guides: other engines, genres, game feel, level design, enemy AI, saving, shaders, publishing. Open its `INDEX.md`, read the one guide you need, and come back. You still lead: the order of work and the gates are the ones here.
+
 ## Room-based adventures
 
 When a game calls for connected decks, joystick navigation, moving doors or a pursuer, load the sibling skill `build-exploration-game` for the spatial contract and playtest checklist.

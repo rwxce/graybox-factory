@@ -155,7 +155,7 @@
   "install": {
     "eyebrow": "Install",
     "title": "One prompt, any agent.",
-    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies five skill folders, nothing else. No plugin, and no script from this repo runs.",
+    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies six skill folders, nothing else. No plugin, and no script from this repo runs.",
     "anyAgent": "any agent that reads <code>SKILL.md</code> folders",
     "agentsLabel": "Works with"
   },

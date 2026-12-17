@@ -24,7 +24,7 @@ Then ask for a game: *"Make me a rally game round an island."*
 
 <br>
 
-[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the five skill folders and nothing else, and never runs a script from this repo.
+[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the six skill folders and nothing else, and never runs a script from this repo.
 
 You need Node 22+ and pnpm (or npm). The first playtest installs Playwright's Chromium, about 150 MB, once. Blender MCP and godot-mcp are optional; `INSTALL.md` shows how to connect them to each agent, with the security warning first.
 
@@ -69,7 +69,7 @@ It is a three-lap rally against three rivals round a 1.16 km island track: Rapie
 
 ## The skills
 
-Five [Agent Skills](https://agentskills.io/), plain folders any agent can read:
+Six [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 
 | Skill | Use it for |
 |---|---|
@@ -78,6 +78,7 @@ Five [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 | [`rig-modular-characters`](skills/rig-modular-characters/SKILL.md) | Full character production (by Meng To, MIT) |
 | [`game-music`](skills/game-music/SKILL.md) | Original music loops, made on your own computer |
 | [`talking-characters`](skills/talking-characters/SKILL.md) | Faces that lip-sync to a voice recording |
+| [`game-library`](skills/game-library/SKILL.md) | 83 specialist guides, opened one at a time: Godot, Unity, Unreal, Phaser and more, genres, game feel, level design, and detailed [Blender models from pictures](skills/game-library/INDEX.md#blender) |
 
 <img src="docs/media/site.jpg" width="100%" alt="The Graybox Factory site, with Brick Rally playable behind the headline 'Your game starts as grey boxes. That's the point.'">
 
@@ -135,6 +136,9 @@ skills/talking-characters/
                   lip-sync: kit to bake a voice and play it on morph targets
 skills/rig-modular-characters/
                   full character production (Meng To, MIT, vendored unchanged)
+skills/game-library/
+                  83 guides from two other collections, vendored unchanged
+vendor.json       where they come from, and the exact version
 .claude-plugin/   optional Claude Code plugin manifest (points at skills/)
 demo/             Brick Rally, the demo on the site
 scripts/sim-lap.mjs  three laps of the demo's physics, headless, in about a second
@@ -151,12 +155,15 @@ pnpm dev               # site + demo with hot reload; /en/play.html has the cont
 pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo
 pnpm check:template    # fresh copy of the starter: install, build, playtest
+pnpm check:vendor      # the copied skills are exactly what their authors published
 pnpm media             # after pnpm build:site: redraw the icons and the pictures in this README
 ```
 
 `pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
 
 CI runs the simulation, the playtests and the template check on every pull request; merging to `main` publishes the site.
+
+Every Monday, [a workflow](.github/workflows/skill-updates.yml) looks for new versions of the copied skills and proposes them with a report of what changed. It never merges: a skill is a set of orders your agent obeys, so a person reads them first.
 
 ## Licenses
 

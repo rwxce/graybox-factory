@@ -1,0 +1,49 @@
+{
+  "copied": [
+    {
+      "name": "gamedev",
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "commit": "70affc740b0922045f13f673e582c9605b3e7069",
+      "paths": ["skills", "router", "LICENSE", "NOTICE"],
+      "to": "skills/game-library/gamedev",
+      "digest": "062f3a08cbdd48aba9d77562fb67f6b33bdb28aff5c1fec1c1ff5cfac42a6c9e"
+    },
+    {
+      "name": "blender",
+      "repo": "majidmanzarpour/blender-game-skills",
+      "license": "MIT",
+      "commit": "f5a1a73aad4a75911185df76dcafd60b1a506c6d",
+      "paths": ["skills", "LICENSE"],
+      "to": "skills/game-library/blender",
+      "digest": "01d7d10aa2acd3bff15fbe804af723291a0d450e53db8ef7c680bd52f28912fe"
+    }
+  ],
+  "watched": [
+    {
+      "repo": "img2threejs/img2threejs",
+      "for": "listing every small detail of a picture before modelling",
+      "seen": "v2.5.0"
+    },
+    {
+      "repo": "OpenDCAI/GameFactory-3A",
+      "for": "models made of named parts, each with its own checks",
+      "seen": "v0.1.0"
+    },
+    {
+      "repo": "majidmanzarpour/threejs-game-skills",
+      "for": "graphics and effects in Three.js",
+      "seen": "def2d5b"
+    },
+    {
+      "repo": "achimala/dream-loop",
+      "for": "a separate critic that compares with the ideal picture",
+      "seen": "9bddb90"
+    },
+    {
+      "repo": "Donchitos/Claude-Code-Game-Studios",
+      "for": "the questions of the creative phase",
+      "seen": "v1.3.0"
+    }
+  ]
+}

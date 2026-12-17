@@ -155,7 +155,7 @@
   "install": {
     "eyebrow": "Instalación",
     "title": "Un prompt, cualquier agente.",
-    "sub": "Copia el prompt y pégalo en tu agente de programación. Lee el <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, te pregunta si quieres la skill en todos tus proyectos o solo en este, y copia cinco carpetas de skills, nada más. Sin plugins y sin ejecutar ningún script de este repositorio.",
+    "sub": "Copia el prompt y pégalo en tu agente de programación. Lee el <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, te pregunta si quieres la skill en todos tus proyectos o solo en este, y copia seis carpetas de skills, nada más. Sin plugins y sin ejecutar ningún script de este repositorio.",
     "anyAgent": "cualquier agente que lea carpetas <code>SKILL.md</code>",
     "agentsLabel": "Funciona con"
   },

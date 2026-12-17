@@ -15,6 +15,7 @@
     "playtest": "pnpm check:tuning && playwright test",
     "check:tuning": "node skills/make-game/template/dev/check.mjs && node skills/make-game/template/dev/check.mjs demo/src",
     "check:template": "node scripts/check-template.mjs",
+    "check:vendor": "node scripts/vendor.mjs check",
     "sim": "node scripts/sim-handling.mjs && node scripts/sim-lap.mjs && node scripts/sim-stress.mjs && node scripts/sim-rivals.mjs",
     "media": "node scripts/make-media.mjs",
     "assets": "scripts/build-assets.sh",
