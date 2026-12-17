@@ -36,6 +36,10 @@ mixer.update(frameSeconds);
 - Call `mixer.update` once per rendered frame, after physics.
 - Keep one skinned mesh per character, at most four bone influences per vertex, and under about 100 bones on phones.
 
+## Faces that talk
+
+Load the sibling skill `talking-characters`. It covers a volume-driven mouth that needs nothing, and NVIDIA Audio2Face-3D for real lip-sync. Plan for it when you model the head: it needs morph targets such as `jawOpen`.
+
 ## Giants: 10 m to 100 m and beyond
 
 Big characters fail in five predictable ways.

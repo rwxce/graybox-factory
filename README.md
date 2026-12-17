@@ -26,7 +26,7 @@ Try asking your agent to “Build a derelict research vessel with three decks, t
 
 ## What it is
 
-Three [Agent Skills](https://agentskills.io/) for any coding agent that reads `SKILL.md` folders (Claude Code, Codex CLI, Cursor, OpenCode and others): `make-game`, the method below, `build-exploration-game` for adventures, and `rig-modular-characters` for full character production. You describe a game; your agent builds it in your browser in six check-ins, and you approve each one:
+Five [Agent Skills](https://agentskills.io/) for any coding agent that reads `SKILL.md` folders (Claude Code, Codex CLI, Cursor, OpenCode and others): `make-game`, the method below, `build-exploration-game` for adventures, `rig-modular-characters` for full character production, `game-music` for original loops, and `talking-characters` for faces that lip-sync. You describe a game; your agent builds it in your browser in six check-ins, and you approve each one:
 
 1. **Describe it.** What you control, how you win, how you lose. Saved to `GAME.md`.
 2. **Grey boxes.** A playable level with plain shapes, from a Three.js + Rapier + Vite starter.
@@ -49,7 +49,7 @@ Paste this into your coding agent (Claude Code, Codex CLI, Cursor, OpenCode, or 
 Install the make-games skill by following https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md
 ```
 
-[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the three skill folders and nothing else, and never runs a script from this repo. Then ask: *"Make me a rally game round an island."*
+[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the five skill folders and nothing else, and never runs a script from this repo. Then ask: *"Make me a rally game round an island."*
 
 You need Node 22+ and pnpm (or npm). The first playtest installs Playwright's Chromium, about 150 MB, once. Blender MCP and godot-mcp are optional; `INSTALL.md` shows how to connect them to each agent, with the security warning first.
 
@@ -68,6 +68,13 @@ Claude Code alternative: `/plugin marketplace add rwxce/make-games-ai`, then `/p
 | [Transformers.js](https://huggingface.co/docs/transformers.js) | On-device AI models (optional) |
 | [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) | Navmesh pathfinding for enemies and rivals (optional) |
 | [EffekseerForWebGL](https://github.com/effekseer/EffekseerForWebGL) | Explosions, fire and smoke from the Effekseer editor (optional) |
+
+Two optional tools run on the developer's side, never on the player's:
+
+| Tool | Job | Skill |
+|---|---|---|
+| [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) | Original music from a description, made on your own computer | [`game-music`](skills/game-music/SKILL.md) |
+| [Audio2Face-3D](https://github.com/NVIDIA/Audio2Face-3D) | A voice recording into facial animation, on an NVIDIA GPU or NVIDIA's hosted service | [`talking-characters`](skills/talking-characters/SKILL.md) |
 
 Details, versions and gotchas: [`stack.md`](skills/make-game/stack.md).
 
@@ -94,6 +101,9 @@ skills/make-game/
   unreal.md       the Unreal Engine route through Unreal's MCP server
   template/       the starter the agent copies (passes its own playtest)
   kit/            scale-fit.js, record-clip.mjs
+skills/game-music/  music loops: kit to generate, cut on the bar and play without a gap
+skills/talking-characters/
+                  lip-sync: kit to bake a voice and play it on morph targets
 skills/rig-modular-characters/
                   full character production (Meng To, MIT, vendored unchanged)
 .claude-plugin/   optional Claude Code plugin manifest (points at skills/)

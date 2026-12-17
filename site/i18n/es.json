@@ -115,6 +115,18 @@
     "vizDevice": "en el dispositivo",
     "vizLevel": "→ a tu nivel"
   },
+  "extras": {
+    "eyebrow": "Dos skills nuevas",
+    "title": "Ponle banda sonora. Ponle voz.",
+    "sub": "Las dos vienen con la instalación y no estorban hasta que tu juego las necesita. La IA trabaja mientras construyes el juego: quien juega descarga un archivo pequeño y no tiene que ejecutar ningún modelo.",
+    "musicTag": "game-music · ACE-Step",
+    "musicTitle": "Música en bucle",
+    "musicBody": "Describe el ambiente y tu propio ordenador compone la pieza, también en un Mac con Apple Silicon. Después se corta justo en el compás para que se repita sin ningún hueco.",
+    "faceTag": "talking-characters · Audio2Face-3D",
+    "faceTitle": "Caras que hablan",
+    "faceBody": "Audio2Face-3D, de NVIDIA, convierte una voz grabada en labios, mandíbula y expresión, con tu GPU NVIDIA o con su servicio en la nube. ¿Sin GPU ni cuenta? El volumen de la voz mueve la mandíbula.",
+    "vizPrompt": "«rally funky, sintetizador brillante»"
+  },
   "routes": {
     "eyebrow": "Tres caminos",
     "title": "El navegador por defecto. Godot o Unreal cuando quieras un motor completo.",
@@ -143,7 +155,7 @@
   "install": {
     "eyebrow": "Instalación",
     "title": "Un prompt, cualquier agente.",
-    "sub": "Copia el prompt y pégalo en tu agente de programación. Lee el <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, te pregunta si quieres la skill en todos tus proyectos o solo en este, y copia dos carpetas de skills, nada más. Sin plugins y sin ejecutar ningún script de este repositorio.",
+    "sub": "Copia el prompt y pégalo en tu agente de programación. Lee el <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, te pregunta si quieres la skill en todos tus proyectos o solo en este, y copia cinco carpetas de skills, nada más. Sin plugins y sin ejecutar ningún script de este repositorio.",
     "anyAgent": "cualquier agente que lea carpetas <code>SKILL.md</code>",
     "agentsLabel": "Funciona con"
   },

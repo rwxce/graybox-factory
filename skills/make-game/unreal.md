@@ -25,4 +25,5 @@ The MCP server is built into the editor and works with any MCP client. Epic's co
 - **Grey boxes**: "Build a street with two rooms and a light that turns on when I walk in." Keep it to engine primitives until it is fun.
 - **Art**: Kenney and Quaternius packs (see `assets.md` for licenses), or Fab packs. Import, then ask: "make every model fit next to my player"; packs come in different scales.
 - **Missing pieces**: Blender MCP (`blender-mcp.md`), exported as FBX or glTF.
+- **Talking characters**: NVIDIA's [Audio2Face-3D plugin](https://github.com/NVIDIA/Audio2Face-3D#audio2face-3d-unreal-engine-5-plugin) (MIT, for UE 5.5 and 5.6) animates faces from audio inside the editor. Not tested by this skill; check that it supports the engine version first.
 - **Testing**: the MCP server exposes Unreal's automation testing toolset; write and run an automation test for each rule, the Unreal counterpart of the web playtest.

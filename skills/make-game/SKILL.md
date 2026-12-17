@@ -48,13 +48,13 @@ Read `assets.md`. In short: find a pack on Kenney (CC0) or Quaternius (Quaterniu
 
 If no pack has the piece, offer Blender MCP (`blender-mcp.md`) or a blocky in-code model.
 
-For characters, from a player avatar to a 100 m giant, read `characters.md`. It picks the cheapest route: a capsule, a rigged pack, a Blender MCP rig, or the full-production `rig-modular-characters` skill. That last one uses paid services, so ask before any paid call.
+For characters, from a player avatar to a 100 m giant, read `characters.md`. It picks the cheapest route: a capsule, a rigged pack, a Blender MCP rig, or the full-production `rig-modular-characters` skill. That last one uses paid services, so ask before any paid call. For voiced dialogue and lip-sync, load the sibling skill `talking-characters`.
 
 ## Step 5. Polish
 
 - Glow and mood with `postprocessing` (bloom, vignette); keep a toggle back to grey boxes, it doubles as a debug view.
 - Shrink heavy models with `gltfpack` from meshoptimizer (`stack.md`).
-- Sound only if the user asks.
+- Sound only if the user asks. For a music loop, load the sibling skill `game-music`.
 - Re-run the playtest, then check the game on a phone-sized viewport (375 px wide) if phones are in scope.
 
 ## Step 6. Film it
@@ -88,6 +88,10 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `template/` | starting a new game (copy it) |
 | `kit/scale-fit.js` | fitting any model next to the player |
 | `kit/record-clip.mjs` | recording a clip |
+
+## Music and talking faces
+
+Two sibling skills, only when the user asks for them: `game-music` makes an original loop on the user's computer, and `talking-characters` turns a voice recording into facial animation. Both have large or paid options; say what they cost and wait for a yes.
 
 ## Room-based adventures
 
