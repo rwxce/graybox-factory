@@ -100,7 +100,7 @@ try {
     const square = (size) => `<style>html,body{background:transparent}</style><img src="${logo}" style="display:block;width:${size}px">`;
     await render(square(32), 32, 32, join(root, "site/public/favicon-32.png"), { omitBackground: true });
     // iOS rounds the corners itself, so fill them.
-    await render(`<body style="background:linear-gradient(135deg,#5b34c4,#2a1560)">${square(180).replace("transparent", "none")}`, 180, 180, join(root, "site/public/apple-touch-icon.png"));
+    await render(`<body style="background:linear-gradient(135deg,#f5333f,#a80f22)">${square(180).replace("transparent", "none")}`, 180, 180, join(root, "site/public/apple-touch-icon.png"));
 
     const site = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await site.goto(`http://localhost:${PORT}/en/`);
