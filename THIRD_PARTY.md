@@ -47,6 +47,13 @@ Everything you hear by default is synthesized at runtime by `demo/src/audio.js` 
 
 One audio file ships, used only by the alternative engine sound `?engine=c` (not the default): `site/public/audio/engine-loop.wav`, `loop_0.wav` from [racing car engine sound loops](https://opengameart.org/content/racing-car-engine-sound-loops) by domasx2 on OpenGameArt, licensed **CC0**, downsampled to 22 kHz mono. The author states it was cut from a public-domain recording ("start up car with seat belt warning beep", pdsounds.org) and remade from that public-domain source after an earlier version was questioned in the comments. CC0 needs no attribution; this note is for provenance.
 
-## Vendored skill
+## Vendored skills
+
+Copied unchanged into `skills/game-library/`, each with its licence. `vendor.json` holds the exact commits; `pnpm check:vendor` proves nobody edited them.
+
+| Folder | From | License |
+|---|---|---|
+| `gamedev/` | [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (`skills/` and `router/`), Copyright 2026 Abhishek Barali and contributors; its `NOTICE` is kept | Apache-2.0 |
+| `blender/` | [majidmanzarpour/blender-game-skills](https://github.com/majidmanzarpour/blender-game-skills) (`skills/`), Copyright (c) 2026 Majid Manzarpour | MIT |
 
 `skills/rig-modular-characters/` is copied unchanged from [MengTo/Skills](https://github.com/MengTo/Skills/tree/01f34ac1041b4a528c9128e99d4daf31133fb646/agent-skills/3d/rig-modular-characters) at commit `01f34ac`, under the MIT License, Copyright (c) 2026 Meng To. Its `LICENSE` file is kept next to it. The motion sources it cites (CMU, Flare, 0 A.D., Quaternius) carry their own terms, listed in its `MOVEMENT.md` and `REFERENCES.md`.
