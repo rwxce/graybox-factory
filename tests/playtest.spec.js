@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { stickToSteer } from "../demo/src/touch.js";
+
+// The site's own copy, so rewording a string does not break a test that only checks it is shown.
+const strings = (lang) => JSON.parse(readFileSync(new URL(`../site/i18n/${lang}.json`, import.meta.url), "utf8")).game;
 
 const state = (page) => page.evaluate(() => ({ ...window.__game.state }));
 
@@ -116,10 +120,10 @@ test("the ? button explains the keys, and Escape closes it", async ({ page }) =>
   const help = page.getByRole("button", { name: "How to play" });
   await help.click();
   await expect(help).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByText("Drift (handbrake)")).toBeVisible();
+  await expect(page.getByText(strings("en").keyDrift)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(help).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByText("Drift (handbrake)")).toBeHidden();
+  await expect(page.getByText(strings("en").keyDrift)).toBeHidden();
 });
 
 test("the race ends on a podium and offers a rematch", async ({ page }) => {
@@ -230,7 +234,7 @@ test.describe("on a tablet", () => {
     await expect.poll(async () => (await lastInput(page)).forward).toBe(0);
 
     await page.getByRole("button", { name: "How to play" }).click();
-    await expect(page.getByText("put your left thumb down")).toBeVisible();
+    await expect(page.getByText(strings("en").touchHelp)).toBeVisible();
     const swap = page.getByRole("button", { name: "Left-handed: swap the sides" });
     await swap.click();
     await expect(swap).toHaveAttribute("aria-pressed", "true");
@@ -248,6 +252,8 @@ test.describe("on a phone held upright", () => {
 
   test("the home page: the hero sits on the game, a swipe scrolls past it, Take the wheel plays full screen", async ({ page, context }, info) => {
     const errors = await ready(page, "/ca/?mode=greybox");
+    // The hero opens on BRISA and rotates; picking a game by hand keeps it there.
+    await page.locator(".showcase").getByRole("button", { name: "Brick Rally" }).click();
     const game = await page.locator(".game").boundingBox();
     const title = await page.locator(".stage h1").boundingBox();
     expect(title.y, "the title is on the game, not under it").toBeGreaterThan(game.y);
@@ -260,8 +266,9 @@ test.describe("on a phone held upright", () => {
     // A swipe on the game above the hero scrolls the page and leaves the demo lap running.
     const cdp = await context.newCDPSession(page);
     const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    // Few, long moves: once the page is scrolling, headless Chromium can take seconds to confirm each one.
     await touch("touchStart", [{ x: 200, y: 220, id: 1 }]);
-    for (let i = 1; i <= 10; i++) await touch("touchMove", [{ x: 200, y: 220 - i * 18, id: 1 }]);
+    for (let i = 1; i <= 3; i++) await touch("touchMove", [{ x: 200, y: 220 - i * 60, id: 1 }]);
     await touch("touchEnd", []);
     await expect.poll(() => page.evaluate(() => window.scrollY), { message: "the swipe scrolls" }).toBeGreaterThan(30);
     expect((await state(page)).autopilot, "scrolling does not start the race").toBe(true);
@@ -497,7 +504,7 @@ test("the Catalan play page translates the HUD and still loads the car", async (
   await expect(page.getByRole("img", { name: "Mapa del circuit" })).toBeVisible();
   const help = page.getByRole("button", { name: "Com es juga" });
   await help.click();
-  await expect(page.getByText("Derrapar (fre de mà)")).toBeVisible();
+  await expect(page.getByText(strings("ca").keyDrift)).toBeVisible();
   await page.screenshot({ path: info.outputPath("ca-help.png") });
   await expect(page.locator("[data-lang]")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Tria un joc" })).toHaveAttribute("href", "./#games");
@@ -584,17 +591,35 @@ test.describe("mobile game showcase", () => {
     const box = await base.boundingBox();
     const cdp = await context.newCDPSession(page);
     const touch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    // Freeze the race while the thumbs move. The car leaves the road 0.3 s after the bar fills, and on a slow CI
+    // machine a touch sent from here would land after the crash, when the charge is already lost.
+    const freezeWhen = async (ready) => {
+      await page.evaluate((source) => {
+        const ready = new Function(`return (${source})()`);
+        window.__frozen = false;
+        const off = window.__game.onUpdate(() => {
+          if (!ready()) return;
+          off();
+          window.__game.setPreviewPaused(true);
+          window.__frozen = true;
+        });
+      }, String(ready));
+      await page.waitForFunction(() => window.__frozen);
+    };
+    const resume = () => page.evaluate(() => window.__game.setPreviewPaused(false));
     const origin = { ...centre(box), id: 1 };
     await touch("touchStart", origin);
     await touch("touchMove", { ...origin, y: origin.y - 145 });
-    await page.waitForFunction(() => window.__game.state.kmh > 32);
+    await freezeWhen(() => window.__game.state.kmh > 32);
     expect(await base.boundingBox()).toEqual(box);
     const turn = { ...origin, x: origin.x + box.width * 0.32, y: origin.y - 55 };
     const drift = { ...centre(await page.locator("[data-drift]").boundingBox()), id: 2 };
     await touch("touchMove", turn);
     await touch("touchStart", turn, drift);
-    await page.waitForFunction(() => window.__game.state.driftCharge === 1);
+    await resume();
+    await freezeWhen(() => window.__game.state.driftCharge === 1);
     await touch("touchEnd", drift);
+    await resume();
     await page.waitForFunction(() => window.__game.state.boostedAt >= 0);
     await touch("touchEnd");
     await page.waitForFunction(() => window.__game.state.throttle === 0);
