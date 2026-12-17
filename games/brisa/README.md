@@ -66,7 +66,9 @@ Browser storage keeps mission progress, position, records, NOVA parts, explored 
 
 ## Development and tests
 
-The game uses TypeScript, Three.js, Web Audio and Vite. Edit `src/decks.ts` to change the walkable grid, map, stations, lockers and caches. The astronaut ships as a GLB. To regenerate it, run `blender --background --factory-startup --python tools/pilot.py` from the game directory.
+The game uses TypeScript, Three.js, Web Audio and Vite. Edit `src/decks.ts` to change the walkable grid, map, stations, lockers and caches. `src/looks.ts` holds the light and the surfaces: every lamp and console lights its room, worked out once at load, and the edges, scratches and damp patches are drawn in the shader, with no image files. `src/night.ts` adds the glow, the contact shadows and the final colour, and lowers its own quality when the game runs slowly. The astronaut ships as a GLB. To regenerate it, run `blender --background --factory-startup --python tools/pilot.py` from the game directory.
+
+After changing how the game looks, run `node tools/clips.mjs` to film the briefing clips and the website pictures again. It needs ffmpeg.
 
 Use Node.js 22.18+ and install Chromium with `npx playwright install chromium`. Keep Vite running on port 5173 for the browser checks, or set `GAME_URL` to another served build. Run these commands in a second terminal from the game directory.
 

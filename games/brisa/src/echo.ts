@@ -36,7 +36,11 @@ export function ping(hz:number,d=.2,v=.08,end=hz,delay=0){
  osc.connect(gain).connect(volume);osc.start(t);osc.stop(t+d)
 }
 export function echo(scene:T.Scene,pilot:T.Group){
- const light=new T.SpotLight(0xffedc4,63,9,.53,.73,1.32)
+ const light=new T.SpotLight(0xffedc4,95,11,.53,.73,1.32)
+ // The beam throws real shadows; phones make do with the baked light and the sight mask.
+ light.castShadow=!matchMedia('(pointer:coarse)').matches
+ light.shadow.mapSize.set(1024,1024);light.shadow.bias=-.002;light.shadow.normalBias=.03
+ light.shadow.camera.near=.25
  const safety=new T.PointLight(0x96c6cb,4,3.8,1.62)
  const alarm=new T.PointLight(0xff281a,15,7,1.5)
  scene.add(light,light.target,safety,alarm)
@@ -71,11 +75,11 @@ export function echo(scene:T.Scene,pilot:T.Group){
   const dim=!reduced&&elapsed<1.7?.35+.65*Math.abs(Math.cos(elapsed*3)):1
   light.position.set(x+.37*dx,y+1.43,z+.37*dz)
   light.target.position.set(x+dx*3.1,y-.2,z+dz*3.1)
-  light.intensity=hidden?0:dim*64
+  light.intensity=hidden?0:dim*95
   safety.position.set(x,y+2,z+.5)
-  safety.intensity=hidden?.5:dim*(stage?3.4:3.1)
+  safety.intensity=hidden?.5:dim*2.2
   alarm.position.set(Math.round(x/6)*6,c.y+1.6,Math.round(z/6)*6-1)
-  alarm.intensity=pulse*(stage?3.8:6.5)
+  alarm.intensity=pulse*(stage?1.1:1.6)
   flecks.position.y=Math.sin(t*.25)*.5
   return 1-dim
  }
