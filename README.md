@@ -24,7 +24,7 @@ Then ask for a game: *"Make me a rally game round an island."*
 
 <br>
 
-[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the six skill folders and nothing else, and never runs a script from this repo.
+[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the seven skill folders and nothing else, and never runs a script from this repo.
 
 You need Node 22+ and pnpm (or npm). The first playtest installs Playwright's Chromium, about 150 MB, once. Blender MCP and godot-mcp are optional; `INSTALL.md` shows how to connect them to each agent, with the security warning first.
 
@@ -63,7 +63,7 @@ Both pictures are the same instant of the same race. Only the art changes; the p
 
 <br>
 
-It is a three-lap rally against three rivals round a 1.16 km island track: Rapier's ray-cast vehicle (four wheels on springs, handbrake drift), a heightfield island shaped around the road, a brick wall to smash, a jump and boost pads. Rivals drive the same car with the autopilot and use a Recast navmesh to steer round fallen bricks; Effekseer plays the wall burst; the ground textures are Material Maker graphs shipped as KTX2. All of that loads after the first frame. The sound is synthesized in the browser with the Web Audio API, no audio files: an engine that revs through the gears, rivals you hear pass, tyre squeal, the wall crashing, turbo, splashes, the reverse gear whine, 5-4-3-2-1-GO and a looping chiptune track (M mutes; hold the speaker button for music and effects volume). On a tablet or phone, on-screen keys appear on both sides. The car in the art pass was modelled by an AI agent (Claude) in Blender through Blender MCP (`site/public/models/brick-car.glb`, 82 KB after gltfpack; rivals use a 34 KB LOD), with each wheel its own node so it spins and steers; the grey-box car is the same size, so the physics never changes.
+It is a three-lap rally against three rivals round a 1.16 km island track: Rapier's ray-cast vehicle (four wheels on springs, handbrake drift), a heightfield island shaped around the road, a brick wall to smash, a jump and boost pads. Rivals drive the same car with the autopilot and use a Recast navmesh to steer round fallen bricks; Effekseer plays the wall burst; the ground textures are Material Maker graphs shipped as KTX2. All of that loads after the first frame. The sound is synthesized in the browser with the Web Audio API, no audio files: an engine that revs through the gears, rivals you hear pass, tyre squeal, the wall crashing, turbo, splashes, the reverse gear whine, 5-4-3-2-1-GO and a looping chiptune track (M mutes; hold the speaker button for music and effects volume). On a tablet or phone, on-screen keys appear on both sides. The car in the art pass was modelled by an AI agent (Claude) in Blender through Blender MCP (`site/public/models/brick-car.glb`, 490 KB after gltfpack; rivals use a 130 KB LOD), with each wheel its own node so it spins and steers; the grey-box car is the same size, so the physics never changes.
 
 </details>
 
@@ -81,7 +81,7 @@ Six [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 | [`game-cinematics`](skills/game-cinematics/SKILL.md) | Cutscenes and trailers: shot list, frames from the game or Blender, a video generator only with your yes, and the edit |
 | [`game-library`](skills/game-library/SKILL.md) | 83 specialist guides, opened one at a time: Godot, Unity, Unreal, Phaser and more, genres, game feel, level design, and detailed [Blender models from pictures](skills/game-library/INDEX.md#blender) |
 
-<img src="docs/media/site.jpg" width="100%" alt="The Graybox Factory site, with Brick Rally playable behind the headline 'Your game starts as grey boxes. That's the point.'">
+<img src="docs/media/site.jpg" width="100%" alt="The Graybox Factory site, a factory at dusk: grey boxes ride in on a belt and come out as a brick car and an island, under the headline 'Grey boxes go in. Games come out.'">
 
 ## The stack
 
@@ -146,7 +146,8 @@ vendor.json       where they come from, and the exact version
 .claude-plugin/   optional Claude Code plugin manifest (points at skills/)
 demo/             Brick Rally, the demo on the site
 scripts/sim-lap.mjs  three laps of the demo's physics, headless, in about a second
-site/             the GitHub Pages site
+site/             the GitHub Pages site: the factory, the panel you can touch, the games and the list
+                  of every skill, which scripts/build-catalog.mjs writes from the skills themselves
 tests/            the demo's playtests
 ```
 

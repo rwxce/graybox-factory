@@ -15,6 +15,8 @@ async function ready(page, path = LOGIC) {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto(path);
+  // The home page loads the race when you scroll near it.
+  if (!path.includes("play.html")) await page.locator("#play").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await page.waitForFunction(() => window.__game?.audio, null, { timeout: 60_000 });
   return errors;
 }

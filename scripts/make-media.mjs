@@ -104,10 +104,14 @@ try {
 
     const site = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await site.goto(`http://localhost:${PORT}/en/`);
-    await site.locator("[data-preview=race]").click();
-    await site.waitForFunction(() => window.__game?.state.textures && window.__game.state.artCar);
+    await site.waitForSelector("#factory.is-ready");
     await site.waitForTimeout(5000);
     await site.screenshot({ path: join(root, "docs/media/site.jpg"), ...jpeg });
+    // The still shown while the factory loads, and where there is no WebGL.
+    await site.addStyleTag({ content: ".topbar, .hero-copy, .hero::before, .hero::after { display: none !important } .home .hero { height: 900px }" });
+    await site.setViewportSize({ width: 1600, height: 900 });
+    await site.waitForTimeout(1500);
+    await site.locator("#factory").screenshot({ path: join(root, "site/public/games/factory.jpg"), type: "jpeg", quality: 78 });
   }
 } finally {
   await browser.close();

@@ -11,6 +11,8 @@ async function ready(page, path = "/play.html") {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(path);
+  // The home page loads the race when you scroll near it.
+  if (!path.includes("play.html")) await page.locator("#play").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await page.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60_000 });
   return errors;
 }
@@ -250,12 +252,12 @@ test.describe("on a tablet", () => {
 test.describe("on a phone held upright", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
 
-  test("the home page: the hero sits on the game, a swipe scrolls past it, Take the wheel plays full screen", async ({ page, context }, info) => {
+  test("the home page: the words sit on the game, a swipe scrolls past it, Take the wheel plays full screen", async ({ page, context }, info) => {
     const errors = await ready(page, "/ca/?mode=greybox");
-    // The hero opens on BRISA and rotates; picking a game by hand keeps it there.
+    // The stage opens on BRISA and rotates; picking a game by hand keeps it there.
     await page.locator(".showcase").getByRole("button", { name: "Brick Rally" }).click();
     const game = await page.locator(".game").boundingBox();
-    const title = await page.locator(".stage h1").boundingBox();
+    const title = await page.locator(".stage h2").boundingBox();
     expect(title.y, "the title is on the game, not under it").toBeGreaterThan(game.y);
     expect(title.y + title.height).toBeLessThan(game.y + game.height);
     const drive = page.getByRole("button", { name: "Agafa el volant" });
@@ -267,12 +269,12 @@ test.describe("on a phone held upright", () => {
     const cdp = await context.newCDPSession(page);
     const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
     // Few, long moves: once the page is scrolling, headless Chromium can take seconds to confirm each one.
+    const before = await page.evaluate(() => window.scrollY);
     await touch("touchStart", [{ x: 200, y: 220, id: 1 }]);
     for (let i = 1; i <= 3; i++) await touch("touchMove", [{ x: 200, y: 220 - i * 60, id: 1 }]);
     await touch("touchEnd", []);
-    await expect.poll(() => page.evaluate(() => window.scrollY), { message: "the swipe scrolls" }).toBeGreaterThan(30);
+    await expect.poll(() => page.evaluate(() => window.scrollY), { message: "the swipe scrolls" }).toBeGreaterThan(before + 30);
     expect((await state(page)).autopilot, "scrolling does not start the race").toBe(true);
-    await page.evaluate(() => window.scrollTo(0, 0));
 
     await drive.click();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains("game") ?? false), { message: "Take the wheel goes full screen" }).toBe(true);
@@ -532,9 +534,9 @@ test.describe("language redirect on the root page", () => {
     await page.addInitScript(() => Object.defineProperty(navigator, "languages", { get: () => ["ca-ES"] }));
     await page.goto("/");
     await page.waitForURL("**/ca/");
-    await page.goto("/ca/#stack");
+    await page.goto("/ca/#skills");
     await page.getByRole("link", { name: "EN", exact: true }).click();
-    await page.waitForURL((url) => url.pathname === "/en/" && url.hash === "#stack");
+    await page.waitForURL((url) => url.pathname === "/en/" && url.hash === "#skills");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.goto("/");
     expect(new URL(page.url()).pathname, "English was picked, so a Catalan browser stays").toBe("/en/");

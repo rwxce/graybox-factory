@@ -121,6 +121,8 @@ test("Brick Rally has its panel in dev, and the car follows it", async ({ page }
     expect(await page.evaluate(() => window.__game.tuning.changed())).toEqual({ topSpeed: 12 });
     await page.screenshot({ path: info.outputPath("rally-panel.png") });
     await page.goto(`${url}/en/`);
+    // The home page loads the race when you scroll near it.
+    await page.locator("#play").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
     await page.waitForFunction(() => window.__game?.state);
     await expect(page.locator("#control-panel")).toHaveCount(0);
   } finally {
