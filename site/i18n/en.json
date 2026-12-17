@@ -115,6 +115,18 @@
     "vizDevice": "on device",
     "vizLevel": "→ your level"
   },
+  "extras": {
+    "eyebrow": "Two new skills",
+    "title": "Give it a soundtrack. Give it a voice.",
+    "sub": "Both come with the install and stay out of the way until your game asks for them. The AI does its work while you build: players download a small file, with no model to run.",
+    "musicTag": "game-music · ACE-Step",
+    "musicTitle": "Music that loops",
+    "musicBody": "Describe the mood and your own computer writes the track, Apple Silicon Macs included. Then it is cut on the bar, so it repeats without a gap.",
+    "faceTag": "talking-characters · Audio2Face-3D",
+    "faceTitle": "Faces that talk",
+    "faceBody": "NVIDIA's Audio2Face-3D turns a voice recording into lips, jaw and expression, on your NVIDIA GPU or on their hosted service. No GPU and no account? The voice's volume moves the jaw.",
+    "vizPrompt": "\"funky rally, bright synth lead\""
+  },
   "routes": {
     "eyebrow": "Three routes",
     "title": "Browser by default. Godot or Unreal when you want a full engine.",
@@ -143,7 +155,7 @@
   "install": {
     "eyebrow": "Install",
     "title": "One prompt, any agent.",
-    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies two skill folders, nothing else. No plugin, and no script from this repo runs.",
+    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/make-games-ai/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies five skill folders, nothing else. No plugin, and no script from this repo runs.",
     "anyAgent": "any agent that reads <code>SKILL.md</code> folders",
     "agentsLabel": "Works with"
   },

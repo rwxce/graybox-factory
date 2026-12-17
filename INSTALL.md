@@ -4,14 +4,15 @@ You are an AI coding agent and the user asked you to install the `make-game` ski
 repository. Follow these steps exactly. Do not run any script from this repository: the install
 is a file copy.
 
-You install three folders, all plain Agent Skills (a `SKILL.md` with frontmatter, plus files):
+You install five folders, all plain Agent Skills (a `SKILL.md` with frontmatter, plus files):
 
 - `skills/make-game`: the method (grey boxes, fun, AI playtests, art, polish, clips) and the
   browser game starter it copies.
 - `skills/rig-modular-characters`: full character production, by Meng To (MIT). `make-game`
   hands over to it for hero characters.
-
 - `skills/build-exploration-game`: rooms, pursuit and mobile controls.
+- `skills/game-music`: original music loops, made on the user's computer.
+- `skills/talking-characters`: lip-sync and facial animation from a voice recording.
 
 ## 1. Ask one question
 
@@ -49,13 +50,13 @@ Notes:
 tmp="$(mktemp -d)"
 git clone --depth 1 https://github.com/rwxce/make-games-ai.git "$tmp/make-games-ai"
 mkdir -p "<destination>"
-cp -R "$tmp/make-games-ai/skills/make-game" "$tmp/make-games-ai/skills/rig-modular-characters" "$tmp/make-games-ai/skills/build-exploration-game" "<destination>/"
+cp -R "$tmp/make-games-ai/skills/make-game" "$tmp/make-games-ai/skills/rig-modular-characters" "$tmp/make-games-ai/skills/build-exploration-game" "$tmp/make-games-ai/skills/game-music" "$tmp/make-games-ai/skills/talking-characters" "<destination>/"
 rm -rf "$tmp"
 ```
 
-- If `<destination>/make-game` or `<destination>/build-exploration-game` or `<destination>/rig-modular-characters` already exists, ask
-  before replacing it, because it is an update.
-- Copy only those three folders. Do not copy the rest of this repository (the demo, the site,
+- If any of those five folders already exists in `<destination>`, ask before replacing it, because it
+  is an update.
+- Copy only those five folders. Do not copy the rest of this repository (the demo, the site,
   the tests) into the user's project.
 
 ## 4. Check it
@@ -64,9 +65,8 @@ rm -rf "$tmp"
   `name` is `make-game`.
 - `<destination>/make-game/template/package.json` and `<destination>/make-game/kit/scale-fit.js`
   exist.
-- `<destination>/rig-modular-characters/SKILL.md` exists.
-
-- `<destination>/build-exploration-game/SKILL.md` exists.
+- `SKILL.md` exists in `<destination>/rig-modular-characters`, `<destination>/build-exploration-game`,
+  `<destination>/game-music` and `<destination>/talking-characters`.
 
 ## 5. Check the requirements (do not install anything system-wide without asking)
 
@@ -76,6 +76,9 @@ Building a game needs:
 - **pnpm** (npm also works): run `pnpm --version`.
 - **Playwright's Chromium**, about 150 MB, downloaded once, the first time a game is
   playtested (`npx playwright install chromium`). Nothing to do now.
+
+Music and lip-sync need extra tools (ACE-Step, ffmpeg, Audio2Face-3D). Do not install them now: each
+skill explains its own when the user asks for it.
 
 If Node is missing or older than 22, tell the user and point them to
 [nodejs.org](https://nodejs.org/). Do not install it yourself unless they ask.
