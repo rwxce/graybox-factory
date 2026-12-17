@@ -34,6 +34,7 @@ One line in `src/tuning.json`, then read it as `tune.jump`:
 
 - `label`: words the user would say, in their language. `group`: the folder it goes in.
 - `min` and `max`: wide enough to find the fun, narrow enough not to break the game.
+- `step`: how far one nudge goes. The value must land on a step counted from `min`.
 - A colour is `"value": "#ff5a1f"` and a switch is `"value": true`; neither needs a range.
 - `"reload": true`: only used when the game starts (level size, number of enemies). The panel marks it ↻.
 

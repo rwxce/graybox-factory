@@ -13,10 +13,11 @@ function copyTemplate(info) {
   return dir;
 }
 
-async function serve(dir, port) {
-  const server = await createServer({ root: dir, configFile: join(dir, "vite.config.js"), cacheDir: join(dir, ".vite"), logLevel: "error", server: { port, strictPort: true } });
+// On any free port, with its own cache, so runs never collide.
+async function serve(configFile, cacheDir, options = {}) {
+  const server = await createServer({ configFile, cacheDir, logLevel: "error", server: { port: 0 }, ...options });
   await server.listen();
-  return server;
+  return { server, url: `http://localhost:${server.httpServer.address().port}` };
 }
 
 const ready = (page) => page.waitForFunction(() => window.__game?.tuning);
@@ -25,10 +26,10 @@ test("the control panel changes the game live, and saving writes only the value"
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const dir = copyTemplate(info);
-  const server = await serve(dir, 4181);
+  const { server, url } = await serve(join(dir, "vite.config.js"), join(dir, ".vite"), { root: dir });
   const tuning = () => JSON.parse(readFileSync(join(dir, "src/tuning.json"), "utf8"));
   try {
-    await page.goto("http://localhost:4181/");
+    await page.goto(`${url}/`);
     await ready(page);
     const panel = page.locator("#control-panel");
     await expect(panel).toBeVisible();
@@ -61,7 +62,7 @@ test("the control panel changes the game live, and saving writes only the value"
     await ready(page);
     expect(await page.evaluate(() => window.__game.tuning.changed())).toEqual({ speed: 12 });
     for (const bad of [{ speed: 99 }, { speed: 6.3 }, { speed: "fast" }, { nope: 1 }]) {
-      expect(await page.evaluate((v) => { try { window.__game.tuning.set(v); return "accepted"; } catch (e) { return e.message; } }, bad)).toMatch(/should be|not in tuning/);
+      expect(await page.evaluate((v) => { try { window.__game.tuning.set(v); return "accepted"; } catch (e) { return e.message; } }, bad)).toMatch(/should|not in tuning/);
     }
 
     expect(tuning().speed.value).toBe(6);
@@ -76,15 +77,15 @@ test("the control panel changes the game live, and saving writes only the value"
     expect(reloads, "saving keeps the game running").toBe(0);
 
     // Another site in the same browser cannot write to the project.
-    const foreign = await page.request.post("http://localhost:4181/__tuning", { headers: { origin: "https://example.com" }, data: { speed: 3 } });
+    const foreign = await page.request.post(`${url}/__tuning`, { headers: { origin: "https://example.com" }, data: { speed: 3 } });
     expect(foreign.status()).toBe(403);
-    const wrong = await page.request.post("http://localhost:4181/__tuning", { headers: { origin: "http://localhost:4181" }, data: { speed: 300 } });
+    const wrong = await page.request.post(`${url}/__tuning`, { headers: { origin: url }, data: { speed: 300 } });
     expect(wrong.status()).toBe(400);
     expect(tuning().speed.value).toBe(12);
 
     await page.keyboard.press("Backquote");
     await expect(panel).toBeHidden();
-    await page.goto("http://localhost:4181/?panel=0");
+    await page.goto(`${url}/?panel=0`);
     await ready(page);
     await expect(panel).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -103,10 +104,9 @@ test("the control panel cannot get into a build", async ({}, info) => {
 });
 
 test("Brick Rally has its panel in dev, and the car follows it", async ({ page }, info) => {
-  const server = await createServer({ configFile: join(root, "vite.config.js"), logLevel: "error", server: { port: 4182, strictPort: true } });
-  await server.listen();
+  const { server, url } = await serve(join(root, "vite.config.js"), info.outputPath(".vite"));
   try {
-    await page.goto("http://localhost:4182/en/play.html");
+    await page.goto(`${url}/en/play.html`);
     await ready(page);
     await expect(page.locator("#control-panel")).toBeVisible();
     expect(await page.evaluate(() => window.__game.tuning.changed()), "opening the panel changes nothing").toEqual({});
@@ -120,7 +120,7 @@ test("Brick Rally has its panel in dev, and the car follows it", async ({ page }
     expect(await page.evaluate(() => window.__game.state.speed)).toBeLessThan(14);
     expect(await page.evaluate(() => window.__game.tuning.changed())).toEqual({ topSpeed: 12 });
     await page.screenshot({ path: info.outputPath("rally-panel.png") });
-    await page.goto("http://localhost:4182/en/");
+    await page.goto(`${url}/en/`);
     await page.waitForFunction(() => window.__game?.state);
     await expect(page.locator("#control-panel")).toHaveCount(0);
   } finally {
