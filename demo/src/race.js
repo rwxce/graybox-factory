@@ -1,8 +1,7 @@
+import { tune } from "./tuning.js";
 import { GATES, GRID, PLAYER_SLOT, ROAD_HALF, spawnPose } from "./track.js";
 
-export const LAPS = 3;
-export const COUNTDOWN = 5; // 5-4-3-2-1: time to find the pedals on a phone
-const GATE_WINDOW = 40; // samples (20 m) past a gate line
+const GATE_WINDOW = 40; // fixed: samples (20 m) past a gate line
 
 export function createRace(course, slot = GRID[PLAYER_SLOT]) {
   const race = {
@@ -45,7 +44,7 @@ export function createRace(course, slot = GRID[PLAYER_SLOT]) {
       }
       race.lapStart = race.elapsed;
       race.splits = [];
-      if (race.lap === LAPS) {
+      if (race.lap === tune.laps) {
         race.finished = true;
         race.finishTime = race.elapsed;
         return "finish";

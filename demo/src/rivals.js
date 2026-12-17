@@ -3,18 +3,19 @@
 // Recast path round it instead of the centre line, with extra smoothing because Recast paths hug edges.
 import { autopilot, createRace, createStuckWatch } from "./race.js";
 import { GRID, ROAD_HALF, spawnPose } from "./track.js";
+import { tune } from "./tuning.js";
 import { createVehicle } from "./vehicle.js";
 
 export const RIVALS = [
-  { name: "Nova", color: 0xff4d6d, aggression: 1.06, lane: -1.4 },
-  { name: "Bolt", color: 0x00bbf9, aggression: 1.0, lane: 1.4 },
-  { name: "Juno", color: 0x9b5de5, aggression: 0.95, lane: 0 },
+  { name: "Nova", color: 0xff4d6d, pace: "novaPace", lane: -1.4 },
+  { name: "Bolt", color: 0x00bbf9, pace: "boltPace", lane: 1.4 },
+  { name: "Juno", color: 0x9b5de5, pace: "junoPace", lane: 0 },
 ];
 
-const LOOK_SAMPLES = 90; // plan a detour when a brick lies within 45 m
-const PAST_SAMPLES = 24; // aim 12 m past it
-const REPLAN = 0.2;
-const DETOUR_TOP = 19;
+const LOOK_SAMPLES = 90; // fixed: plan a detour when a brick lies within 45 m
+const PAST_SAMPLES = 24; // fixed: aim 12 m past it
+const REPLAN = 0.2; // fixed: often enough, and cheap
+const DETOUR_TOP = 19; // fixed: faster than this, rivals miss the path round a brick
 const ROAD_EDGE = ROAD_HALF + 0.7;
 
 export function createRivals(RAPIER, world, course, count = RIVALS.length) {
@@ -51,7 +52,7 @@ export function createRivals(RAPIER, world, course, count = RIVALS.length) {
       target = r.path.find((c) => Math.hypot(c.x - p.x, c.z - p.z) > 3.5) ?? null;
       if (!target) r.path = null;
     }
-    const input = autopilot(course, r.race, p, r.car.forward, along, { aggression: r.aggression, lane: r.lane, target });
+    const input = autopilot(course, r.race, p, r.car.forward, along, { aggression: tune[r.pace], lane: r.lane, target });
     if (target && along > DETOUR_TOP) input.forward = -1;
     r.steer += (input.steer - r.steer) * (1 - Math.exp(-dt * (target ? 6 : 14)));
     input.steer = r.steer;

@@ -69,7 +69,7 @@ function normalFrom(height, size, strength) {
 // Small procedural maps for bark and water. The ground, road and rocks use the Material Maker KTX2
 // textures (site/public/textures), loaded after the first frame by game.js.
 export function makeTextures() {
-  const S = 256;
+  const S = 256; // fixed: texture size in pixels
 
   const barkNoise = new Float32Array(S * S);
   const streaks = tileNoise(S, 8, 31);

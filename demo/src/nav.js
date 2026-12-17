@@ -5,8 +5,8 @@ import { ROAD_HALF } from "./track.js";
 import { BRICK, isBrickDown } from "./world.js";
 
 // Recast does not pad box obstacles by the agent radius, so each brick grows by the car's half-width.
-export const AGENT_RADIUS = 1.0;
-const CURB = 0.7;
+export const AGENT_RADIUS = 1.0; // fixed: half the car's width
+const CURB = 0.7; // fixed: the width of the modelled curb
 const CONFIG = {
   cs: 0.3,
   ch: 0.2,

@@ -4,14 +4,15 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { BloomEffect, EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from "postprocessing";
 import { createFx } from "./fx.js";
 import { makeTextures } from "./textures.js";
-import { autopilot, COUNTDOWN, createRace, createStuckWatch, LAPS } from "./race.js";
+import { autopilot, createRace, createStuckWatch } from "./race.js";
 import { createRivals, RIVALS } from "./rivals.js";
 import { buildCourse, GATES, GRID, ROAD_HALF, spawnPose, TERRAIN, WATER_LEVEL } from "./track.js";
 import { createVehicle, WHEELS, WHEEL_RADIUS } from "./vehicle.js";
+import { tune } from "./tuning.js";
 import { applyBoosts, BRICK, buildPhysics, isBrickDown, RAMP, rebuildWall, wallIsClear } from "./world.js";
 
-const MODEL_WHEEL_Y = -0.15;
-const MAX_CATCH_UP = 0.25;
+const MODEL_WHEEL_Y = -0.15; // fixed: where the model puts its axles
+const MAX_CATCH_UP = 0.25; // fixed: seconds, see step()
 const BEST_KEY = "brick-rally-2-best-lap"; // new track, new record
 
 const palettes = {
@@ -251,7 +252,9 @@ export async function createGame(canvas, options = {}) {
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(fx.pass(camera));
-  const effects = new EffectPass(camera, new BloomEffect({ intensity: 0.9, luminanceThreshold: 0.7, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new VignetteEffect({ darkness: 0.45 }));
+  const bloom = new BloomEffect({ luminanceThreshold: 0.7, mipmapBlur: true });
+  const vignette = new VignetteEffect();
+  const effects = new EffectPass(camera, bloom, new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), vignette);
   composer.addPass(effects);
 
   const tex = makeTextures();
@@ -592,7 +595,7 @@ export async function createGame(canvas, options = {}) {
   const { race, update: updateRace, respawnPose, progress, reset: resetRace } = createRace(course, slot);
   const stuck = createStuckWatch();
   let nav = null;
-  let countdown = options.attract ? 0 : COUNTDOWN;
+  let countdown = options.attract ? 0 : tune.countdown;
   let pendingRebuild = false;
   let navClock = 0;
   let best = 0;
@@ -602,7 +605,7 @@ export async function createGame(canvas, options = {}) {
 
   const state = {
     ready: true, mode: mode.current, artCar: false, autopilot: !!options.attract,
-    lap: 1, laps: LAPS, gate: 1, gates: GATES, checkpoint: 0, elapsed: 0, lapTime: 0, lastLap: 0, bestLap: best,
+    lap: 1, laps: tune.laps, gate: 1, gates: GATES, checkpoint: 0, elapsed: 0, lapTime: 0, lastLap: 0, bestLap: best,
     finished: false, speed: 0, kmh: 0, throttle: 0, reversing: false, drifting: false, slip: 0, grounded: 4, driftCharge: 0, bricksDown: 0, totalBricks: physics.bricks.length, respawns: 0, boostedAt: -10,
     countdown, position: rivalCount + 1, racers: rivalCount + 1, split: null, podium: null, player: { x: 0, y: 0, z: 0, heading: 0 },
     rivals: rivals.list.map((r) => ({ name: r.name, color: r.color, x: 0, z: 0, speed: 0, lap: 1, finished: false, respawns: 0, detours: 0 })),
@@ -664,7 +667,7 @@ export async function createGame(canvas, options = {}) {
     pendingRebuild = false;
     rivals.restart();
     stuck.reset();
-    countdown = state.autopilot ? 0 : COUNTDOWN;
+    countdown = state.autopilot ? 0 : tune.countdown;
     state.countdown = countdown; // now, not on the next frame: callers may wait on it
     lastCount = 0;
     state.podium = null;
@@ -713,7 +716,7 @@ export async function createGame(canvas, options = {}) {
 
   // Cars spawn a little above the road; let them drop and the springs settle off screen, so the grid
   // is already standing still when the countdown (or the attract lap) starts.
-  const SETTLE_STEPS = 90;
+  const SETTLE_STEPS = 90; // fixed: long enough for the springs to stop
   function settle() {
     const cars = allCars();
     for (let i = 0; i < SETTLE_STEPS; i++) {
@@ -749,11 +752,11 @@ export async function createGame(canvas, options = {}) {
       const release = canBoost && !drive.drift && state.driftCharge === 1;
       if (!canBoost || !drive.drift) state.driftCharge = 0;
       else if (Math.abs(drive.steer) > 0.22 && drive.forward > 0) {
-        state.driftCharge = Math.min(1, state.driftCharge + fixed / 0.65);
+        state.driftCharge = Math.min(1, state.driftCharge + fixed / tune.driftCharge);
       } else if (state.driftCharge < 1) state.driftCharge = Math.max(0, state.driftCharge - fixed);
       const pad = applyBoosts(playerBoosts, car, fixed);
       if (release && !pad) {
-        const push = car.body.mass() * 4.5;
+        const push = car.body.mass() * tune.driftTurbo;
         car.body.applyImpulse({ x: car.forward.x * push, y: 0, z: car.forward.z * push }, true);
       }
       if (pad || release) {
@@ -904,25 +907,25 @@ export async function createGame(canvas, options = {}) {
     if (snapCamera) heading.copy(tmp);
     else heading.lerp(tmp, 1 - Math.exp(-dt * 2.2)).normalize();
     tmp.copy(heading);
-    const distance = 8.5 + speed * 0.08;
-    camPos.set(t.x - tmp.x * distance, t.y + 3.6 + speed * 0.02, t.z - tmp.z * distance);
+    const distance = tune.cameraDistance + speed * 0.08;
+    camPos.set(t.x - tmp.x * distance, t.y + tune.cameraHeight + speed * 0.02, t.z - tmp.z * distance);
     const ground = course.heightAt(camPos.x, camPos.z) + 1.5;
     if (camPos.y < ground) camPos.y = ground;
     if (snapCamera) {
       camera.position.copy(camPos);
       snapCamera = false;
-    } else camera.position.lerp(camPos, 1 - Math.exp(-dt * 4));
+    } else camera.position.lerp(camPos, 1 - Math.exp(-dt * tune.cameraFollow));
     lookAt.set(t.x + tmp.x * 5, t.y + 0.8, t.z + tmp.z * 5);
     if (shake > 0.01) {
-      camera.position.x += (Math.random() - 0.5) * shake * 0.3;
-      camera.position.y += (Math.random() - 0.5) * shake * 0.3;
+      camera.position.x += (Math.random() - 0.5) * shake * tune.cameraShake;
+      camera.position.y += (Math.random() - 0.5) * shake * tune.cameraShake;
       shake *= Math.exp(-dt * 7);
     }
     camera.lookAt(lookAt);
     treeFade.uCam.value.copy(camera.position);
     treeFade.uCar.value.set(t.x, t.y, t.z);
     const boostKick = Math.max(0, 1 - (race.elapsed - state.boostedAt) / 1.2);
-    camera.fov = baseFov + speed * 0.32 + boostKick * 8;
+    camera.fov = baseFov + speed * tune.cameraWiden + boostKick * 8;
     camera.updateProjectionMatrix();
 
     sun.position.copy(carGroup.position).add(sunOffset);
@@ -973,6 +976,8 @@ export async function createGame(canvas, options = {}) {
     state.fx.ready = fx.efk.ready;
     state.fx.played = fx.efk.playing;
     for (const fn of listeners) fn(state);
+    bloom.intensity = tune.bloom;
+    vignette.darkness = tune.vignette;
     if (mode.current === "art") composer.render();
     else renderer.render(scene, camera);
     if (!lazyStarted) startLazyLoads();

@@ -4,7 +4,7 @@
 import * as THREE from "three";
 
 export const MATERIALS = ["grass", "sand", "rock", "asphalt"];
-export const GROUND_TILE = 9; // metres per texture repeat on the terrain
+export const GROUND_TILE = 9; // fixed: metres per texture repeat on the terrain
 
 export async function loadGround(renderer, base = "./textures/") {
   const { KTX2Loader } = await import("three/addons/loaders/KTX2Loader.js");

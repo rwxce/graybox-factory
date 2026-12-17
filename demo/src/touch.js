@@ -2,8 +2,8 @@
 // and a full screen mode that turns the phone sideways where the browser allows it.
 // Every control tracks its own pointerId, so steering, throttle and drift work at the same time.
 
-const DEAD_ZONE = 0.1;
-const CURVE = 2.2; // >1 softens corrections near the centre (half way is ~17% lock), full lock is still at the edge for drifts
+const DEAD_ZONE = 0.1; // fixed: ignores a resting thumb
+const CURVE = 2.2; // fixed: >1 softens corrections near the centre (half way is ~17% lock), full lock is still at the edge for drifts
 const LEFTY_KEY = "brick-rally:lefty";
 const IOS_TIP_KEY = "brick-rally:ios-tip-seen";
 
