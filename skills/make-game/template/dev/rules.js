@@ -4,6 +4,9 @@ export function valueProblem(entry, value) {
   if (typeof value !== typeof entry.value) return `should be a ${typeof entry.value}`;
   if (typeof value === "string" && !/^#[0-9a-f]{6}$/i.test(value)) return "should be a colour like #ff5a1f";
   if (typeof value === "number" && !(value >= entry.min && value <= entry.max)) return `should be between ${entry.min} and ${entry.max}`;
+  // A slider only stops on its steps: anything in between would change by itself.
+  const steps = (value - entry.min) / entry.step;
+  if (typeof value === "number" && entry.step && Math.abs(steps - Math.round(steps)) > 1e-6) return `should go in steps of ${entry.step} from ${entry.min}`;
   return null;
 }
 

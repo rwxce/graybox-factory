@@ -39,14 +39,15 @@ test("the control panel changes the game live, and saving writes only the value"
     await speed.fill("12");
     await speed.press("Enter");
     expect(await page.evaluate(() => window.__game.tuning.changed())).toEqual({ speed: 12 });
-    const travel = () => page.evaluate(async () => {
+    // Faster than the saved 6 m/s can go. Measured in physics steps of 1/60 s, so a slow machine does not matter.
+    await page.evaluate(() => window.__game.setInput({ x: 1, z: 0 }));
+    await page.waitForFunction(() => {
       const x = window.__game.playerPosition().x;
-      window.__game.setInput({ x: 1, z: 0 });
-      await new Promise((r) => setTimeout(r, 500));
-      window.__game.setInput({ x: 0, z: 0 });
-      return window.__game.playerPosition().x - x;
-    });
-    expect(await travel()).toBeGreaterThan(0.2);
+      const step = x - (window.lastX ?? x);
+      window.lastX = x;
+      return step > 0.15;
+    }, null, { polling: "raf" });
+    await page.evaluate(() => window.__game.setInput({ x: 0, z: 0 }));
     await page.screenshot({ path: info.outputPath("panel.png") });
 
     // Compare plays the saved values and comes back to mine.
@@ -59,7 +60,7 @@ test("the control panel changes the game live, and saving writes only the value"
     await page.reload();
     await ready(page);
     expect(await page.evaluate(() => window.__game.tuning.changed())).toEqual({ speed: 12 });
-    for (const bad of [{ speed: 99 }, { speed: "fast" }, { nope: 1 }]) {
+    for (const bad of [{ speed: 99 }, { speed: 6.3 }, { speed: "fast" }, { nope: 1 }]) {
       expect(await page.evaluate((v) => { try { window.__game.tuning.set(v); return "accepted"; } catch (e) { return e.message; } }, bad)).toMatch(/should be|not in tuning/);
     }
 
@@ -108,6 +109,7 @@ test("Brick Rally has its panel in dev, and the car follows it", async ({ page }
     await page.goto("http://localhost:4182/en/play.html");
     await ready(page);
     await expect(page.locator("#control-panel")).toBeVisible();
+    expect(await page.evaluate(() => window.__game.tuning.changed()), "opening the panel changes nothing").toEqual({});
     await page.evaluate(() => {
       window.__game.tuning.set({ topSpeed: 12 });
       window.__game.skipCountdown();
@@ -116,6 +118,7 @@ test("Brick Rally has its panel in dev, and the car follows it", async ({ page }
     });
     await page.waitForFunction(() => window.__game.state.elapsed > 3);
     expect(await page.evaluate(() => window.__game.state.speed)).toBeLessThan(14);
+    expect(await page.evaluate(() => window.__game.tuning.changed())).toEqual({ topSpeed: 12 });
     await page.screenshot({ path: info.outputPath("rally-panel.png") });
     await page.goto("http://localhost:4182/en/");
     await page.waitForFunction(() => window.__game?.state);

@@ -119,7 +119,11 @@ function draw({ tune, list, names, saved, graphs, api, keep }) {
     if (!folders.has(group)) folders.set(group, pane.addFolder({ title: group, expanded: folders.size === 0 }));
     const text = `${label}${unit ? ` (${unit})` : ""}${reload ? " ↻" : ""}`;
     const row = folders.get(group).addBinding(tune, name, typeof tune[name] === "number" ? { label: text, min, max, step } : { label: text });
-    row.on("change", () => mine || keep());
+    row.on("change", () => {
+      // Sliders add float noise: 0.65 comes back as 0.6500000000000001.
+      if (typeof tune[name] === "number") tune[name] = Number(tune[name].toFixed(9));
+      if (!mine) keep();
+    });
     row.element.title = `${name}${reload ? " · needs a reload" : ""}`;
     rows.push({ name, row, text });
   }
