@@ -2,7 +2,7 @@
 # Rebuilds Brick Rally's art assets from assets-src/:
 #   site/public/textures/{asphalt,sand,grass,rock}_{albedo,orm,normal}.ktx2
 #   site/public/models/brick-car.glb      (gltfpack, quantized, no decoder needed)
-#   site/public/models/brick-car-lod.glb  (gltfpack, ~25% triangles, for rivals)
+#   site/public/models/brick-car-lod.glb  (drawn with less detail, for rivals)
 #
 # macOS only (Material Maker ships a .dmg; KTX-Software a .pkg). Material Maker
 # renders on the GPU, so run this from a logged-in desktop session: its window
@@ -103,14 +103,23 @@ textures() {
 }
 
 car() {
-  # assets-src/brick-car.src.glb is the uncompressed Blender export.
-  # -kn keeps named nodes (WheelFL/FR/RL/RR, Hub*, Tyre*, body parts) with their
-  #     transforms; each mesh moves onto an unnamed child carrying the dequantization transform.
+  # assets-src/brick-car.build.py draws the car in Blender (5.2 or newer), once with every detail and
+  # once for the rivals without what nobody sees from another car.
+  local blender="${BLENDER:-}"
+  if [ -z "$blender" ]; then
+    blender="$(command -v blender || echo /Applications/Blender.app/Contents/MacOS/Blender)"
+  fi
+  local work; work="$(mktemp -d)"
+  "$blender" --background --python-exit-code 1 --python "$SRC/brick-car.build.py" -- "$work/car.glb" | grep '^CAR'
+  "$blender" --background --python-exit-code 1 --python "$SRC/brick-car.build.py" -- "$work/lod.glb" --lod | grep '^CAR'
+  # -kn keeps named nodes (WheelFL/FR/RL/RR, Body) with their transforms; each mesh moves onto an
+  #     unnamed child carrying the dequantization transform.
   # -km keeps the BC_* materials unmerged.
   # No -c: output uses only KHR_mesh_quantization, which GLTFLoader reads natively.
-  npx -y "$GLTFPACK" -i "$SRC/brick-car.src.glb" -o "$MODEL_OUT/brick-car.glb" -kn -km
-  # Rival LOD: 25% target, permissive (-sp) so bevels across hard-normal seams can collapse.
-  npx -y "$GLTFPACK" -i "$SRC/brick-car.src.glb" -o "$MODEL_OUT/brick-car-lod.glb" -kn -km -si 0.25 -sp -se 0.03
+  npx -y "$GLTFPACK" -i "$work/car.glb" -o "$MODEL_OUT/brick-car.glb" -kn -km
+  # Permissive (-sp) so bevels across hard-normal seams can collapse.
+  npx -y "$GLTFPACK" -i "$work/lod.glb" -o "$MODEL_OUT/brick-car-lod.glb" -kn -km -si 0.45 -sp -se 0.01
+  rm -rf "$work"
 }
 
 case "$WHAT" in

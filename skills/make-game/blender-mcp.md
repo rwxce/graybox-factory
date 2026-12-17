@@ -26,8 +26,9 @@ If a tool call fails with `Cannot connect to Blender at localhost:9876`, the MCP
 
 ## Making a game-ready model
 
-- Ask for **blocky, low-poly** shapes that match the art pack's style: "a blocky corner store with a red sign, flat colours, under 2,000 triangles".
+- **A piece people look at closely** (hero, car, boss, landmark): follow `model-from-images.md`, with an inventory of details, 20,000 to 40,000 triangles and a critic.
+- **A background piece**: ask for simple shapes that match the rest of the art: "a corner store with a red sign, flat colours, under 2,000 triangles".
 - Real-world size in metres, origin at the base, facing −Z (Three.js forward), applied transforms.
-- One material per colour; no procedural textures (they do not export to glTF).
+- One material per colour; bake procedural textures first (they do not export to glTF).
 - Export as glTF Binary (`.glb`) into the game's `public/models/`, then fit it with `kit/scale-fit.js` like any pack model.
 - Inspect before trusting: take a viewport screenshot through the MCP tools and show it to the user.
