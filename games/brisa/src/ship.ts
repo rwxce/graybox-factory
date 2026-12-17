@@ -2,6 +2,7 @@ import {vesper} from './chapter'
 import {copy} from './language'
 import {isStair} from './decks'
 import {cell,cells,doors,lockers,fronts,caches,colors,directions,records,stations} from './decks'
+import {bakeLight,dress,lamp} from './looks'
 import * as T from 'three'
 
 // All fittings are authored in metres. Batch repeated geometry by compartment
@@ -9,8 +10,11 @@ import * as T from 'three'
 export function buildShip(scene: T.Scene) {
   const ink = '#17243a', shadow = '#0c182b', alloy = '#425776', rim = '#7993b4'
   const pearl = '#cadae9', ice = '#e0ffff', glass = '#184459'
-  const shell = new T.MeshStandardMaterial({roughness:.72, metalness:.15})
-  const lit = new T.MeshBasicMaterial({color:0xaaaaaa})
+  const plain = new T.MeshStandardMaterial({roughness:.6, metalness:.2})
+  const shell = dress(plain.clone(),'round'), boxes = dress(plain.clone(),'box')
+  // Brighter than white, so the glow pass picks lamps out from pale paint.
+  const lit = new T.MeshBasicMaterial({color:new T.Color(2.1,2.1,2.1)})
+  const tint = new T.Color(), at = new T.Vector3(), big = new T.Vector3(), turn = new T.Quaternion()
   const cube = new T.BoxGeometry()
   const drum = new T.CylinderGeometry(1,1,1,24)
   const orb = new T.SphereGeometry(1,14,9)
@@ -30,10 +34,15 @@ export function buildShip(scene: T.Scene) {
     for(const [geo,items] of batches) for (const glow of [false,true]) {
       const group = items.filter(([,c])=>c.startsWith('+')===glow)
       if(!group.length) continue
-      const mesh = new T.InstancedMesh(geo,glow?lit:shell,group.length)
+      const mesh = new T.InstancedMesh(geo,glow?lit:geo===cube?boxes:shell,group.length)
       group.forEach(([m,c],i)=>{
         mesh.setMatrixAt(i,m)
-        mesh.setColorAt(i,new T.Color(glow?c.slice(1):c))
+        mesh.setColorAt(i,tint.set(glow?c.slice(1):c))
+        if(glow){
+          m.decompose(at,turn,big)
+          const sides=[big.x,big.y,big.z].sort((a,b)=>b-a)
+          lamp(tint,at.x,at.y,at.z,Math.min(1.5,sides[0]*Math.max(.1,sides[1])*4))
+        }
       })
       mesh.castShadow = mesh.receiveShadow = !glow
       scene.add(mesh)
@@ -57,6 +66,60 @@ export function buildShip(scene: T.Scene) {
     scene.add(sign)
   }
   const red='#ff483c',cold='#8dd4d8'
+  function tube(x:number,y:number,z:number,radius:number,tall:number,color:string,opacity:number,lying=false){
+    const shape=lying?new T.CapsuleGeometry(radius,tall,6,20):new T.CylinderGeometry(radius,radius,tall,24,1,true)
+    const glassy=new T.Mesh<T.BufferGeometry>(shape,dress(new T.MeshStandardMaterial({color,transparent:true,opacity,roughness:.08,depthWrite:false})))
+    glassy.position.set(x,y,z)
+    if(lying)glassy.rotation.z=Math.PI/2
+    scene.add(glassy)
+    return glassy
+  }
+  // The strip along a wall is out of reach for boots, so it can hold things. Which thing depends only on the place.
+  function clutter(x:number,z:number,color:string,high:number){
+    const pick=Math.abs(Math.sin(x*12.99+z*78.23)*43758.5)%1
+    const lean=(pick*97)%1
+    if(pick<.16){
+      const tone=['#8a5a35','#56685c','#7d3a33'][Math.floor(lean*3)]
+      box(tone,-.35,.19,.28,.56,.38,.3,.04)
+      box(ink,-.35,.2,.435,.5,.05,.02,.04)
+      box('#59636a',.3,.14,.27,.42,.28,.28,-.06)
+      if(lean>.4)box(tone,-.3,.5,.27,.4,.24,.26,-.09)
+    }else if(pick<.3){
+      for(let j=0;j<3;j++){
+        const u=-.5+j*.26
+        put(drum,['#a5402f','#c2c9c4','#3f6f78'][(j+Math.floor(lean*3))%3],u,.36,.27,.1,.62,.1)
+        put(orb,alloy,u,.67,.27,.1,.07,.1)
+        put(drum,ink,u,.76,.27,.028,.1,.028)
+      }
+      box(ink,-.24,.5,.2,.9,.05,.1)
+    }else if(pick<.42){
+      for(let j=0;j<3;j++)put(hoop,'#15191f',.2,.04+j*.045,.26,.2-.01*j,.9,.15)
+      for(let j=0;j<5;j++)box('#15191f',-.2-j*.17,.025,.27+.05*Math.sin(j*1.7+lean*6),.2,.035,.035,.4*Math.sin(j*2))
+    }else if(pick<.58){
+      for(const [h,r,c] of [[.24,.05,'#8c4a33'],[.38,.035,alloy]] as [number,number,string][]){
+        put(drum,c,0,h,.22,r,2,r,0,0,Math.PI/2)
+        for(const s of signs)put(drum,ink,s*.7,h,.22,r+.02,.09,r+.02,0,0,Math.PI/2)
+      }
+      if(lean>.5)put(hoop,red,.2,.38,.31,.11,.6,.11,0,Math.PI/2)
+    }else if(pick<.7&&high>1){
+      box(ink,0,high*.5,.17,.7,.5,.1)
+      for(let j=0;j<5;j++)box(alloy,0,high*.5-.18+j*.09,.225,.6,.03,.05,0,.5)
+    }else if(pick<.8&&high>1){
+      box('#8d2f28',.1,.62,.23,.34,.48,.18)
+      box('#d9d4c4',.1,.7,.325,.2,.1,.01)
+      box('+'+color,.1,.5,.325,.1,.04,.02)
+    }
+  }
+  // Loose cables on the floor, thin enough to step over.
+  function cable(x:number,z:number,y:number,angle:number,length:number){
+    pose(x,z,angle,y)
+    let u=0,v=0
+    for(let j=0;j<length;j++){
+      const a=.55*Math.sin(j*.7+x)
+      box('#11151b',u+.11*Math.cos(a),.032,v-.11*Math.sin(a),.25,.035,.04,a)
+      u+=.22*Math.cos(a);v-=.22*Math.sin(a)
+    }
+  }
   const gates:{g:T.Group,gate:typeof doors[number],side:number}[]=[]
   const halos:T.Sprite[]=[]
   const canvas=document.createElement('canvas');canvas.width=canvas.height=64
@@ -132,6 +195,8 @@ export function buildShip(scene: T.Scene) {
       }
     }
   }
+  for(const [x,z,a,n] of [[-3,11.4,.5,9],[3,33,2.6,11],[1.4,35.4,.2,14],[-9,-5,1.1,10],[7.2,-10.6,-.4,12],[-2.8,-39.4,.3,12],[6,17.2,.2,13],[-2,-21,.8,9],[1.2,-47.3,.4,7],[-9,19,2,9]])cable(x,z,cell(x,z)!.y,a,n)
+  flush()
   // Instrument panels alongside the berths.
   for(const z of [8,10,12]){
     pose(2.55,z)
@@ -156,7 +221,7 @@ export function buildShip(scene: T.Scene) {
     const group=new T.Group()
     group.position.set(x+(vesper?-.39*Math.sign(x):.55),y,z+.12);group.rotation.set(-.65,.08,-.13)
     scene.add(group)
-    const body=new T.Mesh(cube,shell.clone())
+    const body=new T.Mesh(cube,dress(plain.clone()))
     body.material.color.set('#322819');body.scale.set(.64,.83,.09);group.add(body)
     const display=document.createElement('canvas');display.width=128;display.height=168
     const pen=display.getContext('2d')!
@@ -207,7 +272,7 @@ export function buildShip(scene: T.Scene) {
   flush()
   }
   const gateGeo=new T.BoxGeometry(1,1.95,.16)
-  const doorMat=new T.MeshStandardMaterial({color:'#53606b'})
+  const doorMat=dress(new T.MeshStandardMaterial({color:'#7c8790',roughness:.45,metalness:.3}))
   let count=0
   for(const {x,z,y,id,blocked} of cells.values()){
     if(vesper&&id===14)continue
@@ -286,16 +351,38 @@ export function buildShip(scene: T.Scene) {
     }else if(id===4&&x===-4||id===6&&x===-12){
       box(ink,0,.43,0,1.9,.86,1.44)
       box(pearl,0,.86,0,1.8,.22,1.41)
-      box(glass,0,1,0,1.55,.21,1.14)
-      put(orb,'#51858c',0,1.08,0,.77,.32,.54)
-      for(const s of signs)box(alloy,s*.72,1.11,0,.19,.35,1.21)
+      box('#24404c',0,1,0,1.55,.1,1.14)
+      if(id===4){
+        // A sleeper under frost: head, chest, legs.
+        put(orb,'#b9c9c9',-.5,1.13,0,.13,.13,.12)
+        put(orb,'#8fa9ad',-.12,1.1,0,.33,.13,.24)
+        for(const s of signs)put(orb,'#7d979d',.4,1.08,s*.1,.36,.09,.09)
+        for(const s of signs)box('+#8fe9ff',0,1.07,s*.53,1.4,.025,.03)
+      }else{
+        box('#a9b3ac',.06,1.07,0,1.3,.07,.86)
+        box('#d5dad2',-.52,1.13,0,.3,.09,.6,.07)
+        box('#71443d',.3,1.12,.04,.62,.04,.9,.04)
+      }
+      for(const s of signs)box(alloy,s*.8,1.06,0,.12,.28,1.21)
+      if(id===4){const lid=tube(x,y+1.04,z,.5,.6,'#a8ecff',.2,true);lid.scale.set(.75,1,1.05)}
       box('+'+cold,0,.76,.73,1.33,.048,.03)
       if(z!==10)box(ink,0,1.29,0,.11,.29,1.14)
     }else if(id===1&&x===-12){
-      disk(alloy,0,.26,0,.78,.52)
-      disk(glass,0,1.13,0,.67,1.5)
-      for(let j=0;j<4;j++)ring('+#74a898',.6+.4*j,.68)
-      disk(rim,0,1.96,0,.76,.18)
+      disk(ink,0,.2,0,.84,.4,plate)
+      disk(alloy,0,.44,0,.76,.12)
+      ring('+#74e8a8',.52,.7)
+      for(let j=0;j<9;j++){
+        const a=j*2.4,rise=.62+j*.125
+        put(drum,'#2f5d3d',.09*Math.cos(a),rise,.09*Math.sin(a),.025,.3,.025,0,.3*Math.cos(a),.3*Math.sin(a))
+        put(orb,['#4fae55','#8ccf4e','#2f8f6a'][j%3],.27*Math.cos(a),rise+.1,.27*Math.sin(a),.24,.045,.1,-a,0,.4)
+      }
+      for(let j=0;j<7;j++)put(orb,'+#a9ffd0',.45*Math.cos(j*1.9),.75+(j*.37)%1.05,.45*Math.sin(j*1.9),.022,.022,.022)
+      tube(x,y+1.2,z,.66,1.4,'#63e6a4',.17)
+      disk(alloy,0,1.95,0,.74,.14)
+      disk(ink,0,2.05,0,.6,.12)
+      for(let j=0;j<4;j++){pose(x,z,j*Math.PI/2+.5,y);box(alloy,0,1.2,.7,.07,1.4,.07)}
+      pose(x,z,0,y)
+      put(drum,'#8c4436',.2,2.28,0,.05,.4,.05)
     }else if(id===5&&blocked){
       box(ink,0,.4,0,.55,.8,.55)
       box(pearl,0,.85,0,1.7,.1,1.36)
@@ -319,10 +406,15 @@ export function buildShip(scene: T.Scene) {
       box(alloy,0,high,.035,2,.1,.33)
       for(const s of signs)box('#263443',s*.87,high*.5,.14,.18,high,.16)
       box('+'+color,0,.13,.18,1.33,.03,.025)
+      clutter(x*a+z,z*b+x,color,high)
       if(b<0){
         box(ink,0,1.39,.17,1.58,1.07,.08)
         box(glass,0,1.4,.225,1.39,.82,.055)
         box('+'+color,0,2.19,.25,1.31,.064,.11)
+        box(ink,0,2.3,.26,1.5,.05,.22)
+        put(drum,'#7d4636',0,2.45,.24,.05,2,.05,0,0,Math.PI/2)
+        put(drum,alloy,0,2.45,.36,.032,2,.032,0,0,Math.PI/2)
+        for(const s of signs)box(ink,s*.72,2.43,.28,.07,.17,.27)
         if((x+z)%4===0)halo(x,y+2.17,z-.65,color,2.9)
         for(let i=0;i<5;i++)box('+'+(i===2?red:color),-.6+i*.14,.71,.24,.078,.046,.035)
         if(id===0||id===7||id===8){
@@ -483,7 +575,7 @@ export function buildShip(scene: T.Scene) {
       const dish=new T.Group()
       dish.rotation.x=.58
       mover.add(dish)
-      const bowl=new T.Mesh(new T.SphereGeometry(.93,32,12,0,Math.PI*2,Math.PI*.56,Math.PI*.44),new T.MeshStandardMaterial({color:pearl,side:T.DoubleSide}))
+      const bowl=new T.Mesh(new T.SphereGeometry(.93,32,12,0,Math.PI*2,Math.PI*.56,Math.PI*.44),dress(new T.MeshStandardMaterial({color:pearl,side:T.DoubleSide})))
       bowl.scale.y=.57
       bowl.position.y=.35
       dish.add(bowl)
@@ -491,7 +583,7 @@ export function buildShip(scene: T.Scene) {
       lip.position.y=.25
       lip.scale.setScalar(.92)
       dish.add(lip)
-      const rod=new T.Mesh(drum,new T.MeshStandardMaterial({color:alloy}))
+      const rod=new T.Mesh(drum,dress(new T.MeshStandardMaterial({color:alloy})))
       rod.scale.set(.06,.73,.06)
       rod.position.y=.22
       dish.add(rod)
@@ -502,7 +594,7 @@ export function buildShip(scene: T.Scene) {
     } else {
       const globe=new T.Mesh(new T.IcosahedronGeometry(.66,1),new T.MeshBasicMaterial({color:c,wireframe:true}))
       mover.add(globe)
-      const core=new T.Mesh(new T.IcosahedronGeometry(.61,1),new T.MeshStandardMaterial({color:'#197bae',flatShading:true}))
+      const core=new T.Mesh(new T.IcosahedronGeometry(.61,1),dress(new T.MeshStandardMaterial({color:'#197bae',flatShading:true})))
       mover.add(core)
       const orbit=new T.Mesh(hoop,emitter)
       orbit.rotation.z=.51
@@ -514,8 +606,10 @@ export function buildShip(scene: T.Scene) {
         for(let j=0;j<6;j++) box('+'+c,-3+j*.29-.73,1.29,-2.14,.18,.035,.15)
       }
     }
+    lamp(new T.Color(c),x,base+1.7,z,5)
     flush()
   })
+  bakeLight()
   return (t:number,done:Set<number>,found:Set<number>,goal?:number[],hiding=false)=>{
     const phase=reduced?.42:(t*.38)%1
     readers.forEach(({screen,shine,glint,spill,map,checked},i)=>{

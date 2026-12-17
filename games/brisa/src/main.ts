@@ -21,6 +21,7 @@ let flight:ReturnType<typeof jump>|undefined
 import './style.css'
 import * as T from 'three'
 import {buildShip} from './ship'
+import {dress} from './looks'
 import {createPilot} from './pilot'
 import {puzzle} from './puzzles'
 
@@ -35,10 +36,6 @@ renderer.shadowMap.type=T.PCFShadowMap
 scene.background=new T.Color('#080e29')
 const sun=new T.DirectionalLight(0xabc6bd,.19)
 sun.position.set(8,33,12)
-sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31,near:.1,far:80})
-sun.shadow.mapSize.set(1024,1024)
-sun.shadow.normalBias=.025
 scene.add(sun,new T.HemisphereLight(0x89b3ac,0x615654,.22))
 const stars=new T.BufferGeometry()
 const points=Array.from({length:12000},(_,i)=>i%3===1?-6-Math.random()*25:Math.random()*110-55)
@@ -62,12 +59,16 @@ async function loadPilot(){
 const loading=loadPilot()
 const tick=buildShip(scene)
 const pilot=await loading,pos=pilot.root.position
+// Suits and creatures stand in the same light as the rooms.
+const join=(o:T.Object3D)=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshStandardMaterial)dress(o.material)}
+pilot.model.traverse(join)
 const evidence=crew(scene,pilot.model)
 el('boot').remove()
 el('hud').hidden=false
 scene.add(pilot.root)
 pos.set(0,0,10)
 const hunter=createHunter(scene)
+hunter.root.traverse(join)
 const novaRig=nova(scene,pilot.root)
 const fright=createFright(scene,renderer)
 const renderNight=night(renderer,camera,scene,pilot.root)
@@ -102,7 +103,7 @@ scene.add(grilleLight)
 const lining=new T.Group(),ceiling=new T.Group()
 lining.add(ceiling)
 scene.add(lining);lining.visible=false
-const plate=new T.BoxGeometry(),steel=new T.MeshStandardMaterial({color:0x31343b,roughness:.72})
+const plate=new T.BoxGeometry(),steel=dress(new T.MeshStandardMaterial({color:0x4a4f58,roughness:.6}))
 function liningPanel(x:number,y:number,z:number,w:number,h:number,d:number,parent: T.Group=lining){
  const panel=new T.Mesh(plate,steel);panel.scale.set(w,h,d);panel.position.set(x,y,z);parent.add(panel)
 }
@@ -112,7 +113,7 @@ for(const tile of floor)for(const [a,b] of [[2,0],[-2,0],[0,2],[0,-2]]){
  if(cell(tile.x+a,tile.z+b))continue
  liningPanel(tile.x+a/2,tile.y+1.66,tile.z+b/2,a?.16:2,3.3,b?.16:2)
 }
-const mist=new T.FogExp2(0x030304,.19)
+const mist=new T.FogExp2(0x030304,.11)
 let cabinet=0
 function cover(value:boolean){
  hidden=value;release();pace=0
@@ -126,7 +127,7 @@ function cover(value:boolean){
   grilleLight.position.set(u+a*.86,pos.y+1.92,v+b*.86)
  }else hunter.hide(false)
  lining.visible=value
- grilleLight.intensity=value?2.4:0
+ grilleLight.intensity=value?9:0
  scene.fog=value?mist:null
  camera.fov=value?(camera.aspect<1?82:65):42;camera.updateProjectionMatrix()
  pilot.root.visible=!hidden
@@ -592,8 +593,7 @@ function frame(now:number){
   if(debrief){
    if(!interrupted&&el('transit').textContent!==story.flight[flight.phase])el('transit').textContent=story.flight[flight.phase]
   }
-  if(flight.reveal<1)renderNight(time,0,0,flight.reveal)
-  else renderer.render(scene,camera)
+  renderNight(time,0,0,flight.reveal)
   if(arrived&&!interrupted){
    interrupted=true
    if(closing){

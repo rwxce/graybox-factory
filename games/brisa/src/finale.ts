@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {ping} from './echo'
+import {nebula,plate} from './looks'
 
 // A continuous cutaway-to-hull transition in the same scene and coordinates.
 export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mode:'encounter'|'home'|'board'|'return'='encounter'){
@@ -14,9 +15,9 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
  const sky=new T.Group()
  exterior.add(panels,sky)
  scene.add(exterior)
- const paint=(color:string)=>new T.MeshStandardMaterial({color,roughness:.5,metalness:.27,side:T.DoubleSide})
- const ivory=paint('#cbd1c7'),grey=paint('#667589'),dark=paint('#1c2839'),scarlet=paint('#de4929')
- const lit=new T.MeshBasicMaterial({color:'#96f8ff'}),amber=new T.MeshBasicMaterial({color:'#ff9c52'})
+ const paint=(color:string,windows=false)=>plate(new T.MeshStandardMaterial({color,roughness:.5,metalness:.27,side:T.DoubleSide}),windows)
+ const ivory=paint('#cbd1c7'),grey=paint('#667589'),dark=paint('#1c2839'),lived=paint('#536073',true),scarlet=paint('#de4929')
+ const lit=new T.MeshBasicMaterial({color:new T.Color('#96f8ff').multiplyScalar(2)}),amber=new T.MeshBasicMaterial({color:new T.Color('#ff9c52').multiplyScalar(2)})
  const cube=new T.BoxGeometry(),cylinder=new T.CylinderGeometry(1,1,1,16).rotateX(Math.PI/2)
  function mesh(parent:T.Group,geometry:T.BufferGeometry,m:T.Material,x:number,y:number,z:number,w=1,h=1,d=1){
   const piece=new T.Mesh(geometry,m)
@@ -46,7 +47,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
       const vertices=[a[j],a[j+1],b[j],b[j],a[j+1],b[j+1]].flat()
       const geo=new T.BufferGeometry()
       geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.computeVertexNormals()
-      const m=j>=2?dark:i===5||i===10?scarlet:j===0?ivory:grey
+      const m=j>=2?dark:i===5||i===10?scarlet:j===0?ivory:lived
       mesh(half,geo,m,0,0,0)
     }
   }
@@ -114,6 +115,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
    samples.push(v.x,v.y,v.z)
  }
  stars.setAttribute('position',new T.Float32BufferAttribute(samples,3))
+ sky.add(nebula())
  sky.add(new T.Points(stars,new T.PointsMaterial({color:0xc2d7ff,size:9})))
  const planetMaterial=new T.ShaderMaterial({
   uniforms:{ruin:{value:0}},
@@ -162,7 +164,7 @@ export function jump(scene:T.Scene,camera:T.PerspectiveCamera,from:T.Vector3,mod
  // Vesper is a broken rotating habitat with a missing section and cold pods.
  const wreck=new T.Group()
  sky.add(wreck)
- const rust=paint('#774035'),ash=paint('#535454'),char=paint('#22212c')
+ const rust=paint('#774035'),ash=paint('#6b6a66'),char=paint('#22212c')
  const alarm=new T.MeshBasicMaterial({color:0xe32915})
  for(let i=0;i<26;i++){
   const a=i*Math.PI/14
