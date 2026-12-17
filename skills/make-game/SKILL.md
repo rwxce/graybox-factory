@@ -1,6 +1,6 @@
 ---
 name: make-game
-description: Build a browser game with the user, the way studios do. Grey boxes first, fun before pretty, an AI that playtests every build with Playwright, then free art scaled to fit, Blender MCP for missing models, and clips filmed by the playtest. Use when the user wants to make, prototype or polish a game ("make me a game where…", "turn my grey boxes into real art", "playtest my game", "record a clip of my game"). Also covers the Godot route (Jolt physics, navmesh enemies, Terrain3D worlds, Voxel Tools destructible ground, Effekseer effects, headless GDScript playtests) and the Unreal Engine route through Unreal's built-in MCP server.
+description: Build a browser game with the user, the way studios do. Grey boxes first, fun before pretty, an AI that playtests every build with Playwright, then free art scaled to fit, Blender MCP for missing models, and clips filmed by the playtest. Use when the user wants to make, prototype or polish a game ("make me a game where…", "build the game in this PDF", "turn my grey boxes into real art", "playtest my game", "record a clip of my game"). Also covers the Godot route (Jolt physics, navmesh enemies, Terrain3D worlds, Voxel Tools destructible ground, Effekseer effects, headless GDScript playtests) and the Unreal Engine route through Unreal's built-in MCP server.
 ---
 
 # make-game
@@ -17,16 +17,14 @@ You build a playable browser game in small steps, and the user approves each ste
 - **Never serve a stale build to a test.** The Playwright config builds and starts its own server (`reuseExistingServer: false`). If a test result does not change after a fix, check for an old server on the port before you debug the game.
 - **One step per check-in.** End each step with what changed, the playtest result, and the question for the next step.
 
-## Step 1. Intake
+## Step 1. The creative phase
 
-Ask, one question at a time with a suggested answer:
+Read `intake.md` and follow it. There are two ways in, and both end in the same one-page `GAME.md`:
 
-1. What does the player control, and how (keys, mouse, touch)?
-2. How do you win, and how do you lose?
-3. One sentence of feel: fast and chaotic, slow and tactical…
-4. Desktop only, or phones and tablets too? (Touch screens mean on-screen buttons from day one, shown on any touch device, not only phones.)
+- **Simple**: the user has an idea. Ask what it is about, the world, what makes it fun and so on, one question at a time, with examples.
+- **Detailed**: the user has a sheet (a PDF or Markdown from a game factory, with drawings). Read it all, then ask only about what is missing or undecided.
 
-Write the answers to `GAME.md` in the game folder: the pitch, the controls, the win and lose rules, and the `window.__game` state fields you will expose. If the user asks for a recreation of an existing game, offer an original game in the same genre instead.
+Show the page and get a clear yes before you build anything.
 
 ## Step 2. Grey boxes
 
@@ -80,6 +78,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 
 | File | Read it when |
 |---|---|
+| `intake.md` | starting: the questions, reading a game sheet, `GAME.md` |
 | `stack.md` | choosing or adding a library |
 | `greybox.md` | building the first level |
 | `panel.md` | adding, using or removing the control panel |
@@ -92,6 +91,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `template/` | starting a new game (copy it) |
 | `kit/scale-fit.js` | fitting any model next to the player |
 | `kit/record-clip.mjs` | recording a clip |
+| `kit/read-sheet.mjs` | turning a PDF game sheet into text and named drawings |
 
 ## Music and talking faces
 

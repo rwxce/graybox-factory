@@ -38,7 +38,7 @@ You describe a game. Your agent builds it in your browser in six check-ins, and 
 
 | | Step | What happens |
 |---|---|---|
-| 1 | **Describe it** | What you control, how you win, how you lose. Saved to `GAME.md`. |
+| 1 | **Describe it** | An idea and a few questions, or a full design sheet in PDF with its drawings. Both become one page, `GAME.md`, and you say yes before anything is built. |
 | 2 | **Grey boxes** | A playable level with plain shapes, from a Three.js + Rapier + Vite starter. |
 | 3 | **Make it fun** | Drag sliders in the control panel while you play: speed, timing, camera. Your agent uses the same values. |
 | 4 | **An AI plays it** | Playwright drives the controls through `window.__game`, checks the score and saves screenshots and video. A broken build never reaches you. |
@@ -117,6 +117,7 @@ Want a full engine instead of the browser? The same method works in two engines,
 INSTALL.md        install steps for any coding agent (the agent reads them)
 skills/make-game/
   SKILL.md        the six-step method the agent follows
+  intake.md       the creative phase: questions, or reading a design sheet
   stack.md        libraries, pinned versions, physics gotchas
   greybox.md      grey-box rules and the fun checklist
   panel.md        the control panel: what goes in it, and how to remove it
@@ -127,7 +128,7 @@ skills/make-game/
   godot.md        the Godot route: tools by feature, headless playtests
   unreal.md       the Unreal Engine route through Unreal's MCP server
   template/       the starter the agent copies (passes its own playtest)
-  kit/            scale-fit.js, record-clip.mjs
+  kit/            scale-fit.js, record-clip.mjs, read-sheet.mjs
 skills/game-music/  music loops: kit to generate, cut on the bar and play without a gap
 skills/talking-characters/
                   lip-sync: kit to bake a voice and play it on morph targets

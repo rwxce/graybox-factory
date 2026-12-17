@@ -30,6 +30,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "pdfjs-dist": "6.5.438",
     "tweakpane": "4.0.5",
     "vite": "8.4.0"
   }

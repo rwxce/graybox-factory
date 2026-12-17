@@ -9,6 +9,7 @@ Installed from npm at the pinned versions in `package.json`; not vendored in thi
 | postprocessing | Zlib |
 | Lenis | MIT |
 | recast-navigation, @recast-navigation/wasm (Recast & Detour) | MIT (Recast/Detour: zlib) |
+| pdfjs-dist (reading design sheets, never in a build) | Apache-2.0 |
 | tweakpane (development only, never in a build) | MIT |
 | vite | MIT |
 | @playwright/test | Apache-2.0 |
