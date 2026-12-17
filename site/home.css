@@ -16,13 +16,11 @@
 .hero-copy h1 { margin: 0 0 16px; font-size: clamp(40px, 4.7vw, 66px); text-shadow: 0 2px 24px rgba(23, 13, 38, 0.55); }
 .hero-copy h1 em { display: block; color: var(--accent-2); }
 .hero-copy .lede { margin: 0; color: #f1e8ff; text-shadow: 0 1px 14px rgba(23, 13, 38, 0.8); }
-.prompt { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 10px 10px 10px 18px; background: rgba(23, 13, 38, 0.86); border: 1px solid #6d4fa8; border-radius: 20px; backdrop-filter: blur(8px); }
-.prompt code { flex: 1; min-width: 0; font: 500 13px/1.5 var(--mono); color: #e4d8f5; overflow-wrap: anywhere; }
-.prompt .btn { flex: none; border-radius: 14px; }
+.hero-copy .btn { font-size: 18px; padding: 17px 26px; }
 .hero .agents { margin: 12px 0 0; font-size: 14px; color: #e4d8f5; text-shadow: 0 1px 10px rgba(23, 13, 38, 0.9); }
 .agents strong { font-weight: 600; color: var(--paper); }
 
-/* Small laptops: the boxes pass just under the prompt. The line is repeated at the end of the page. */
+/* Small laptops: the boxes pass just under the button. The line is repeated at the end of the page. */
 @media (min-width: 861px) and (max-width: 1200px), (min-width: 861px) and (max-height: 780px) { .hero .agents { display: none; } }
 
 /* --- Say what you want --- */
@@ -118,10 +116,8 @@ footer p { margin: 8px 0 0; max-width: 60ch; }
   #factory { inset: auto 0 0; height: min(110vw, 480px); mask-image: linear-gradient(transparent, #000 22%); }
   .hero::before { content: none; }
   .hero-copy { padding-top: 30px; }
-  .hero::before { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 62%; background: radial-gradient(60% 46% at 38% 42%, rgba(28, 12, 52, 0.86), transparent); pointer-events: none; }
-.hero-copy > * { max-width: none; }
-  .prompt { flex-direction: column; align-items: stretch; padding: 16px; }
-  .prompt .btn { max-width: none; justify-content: center; }
+  .hero-copy > * { max-width: none; }
+  .hero-copy .btn { width: 100%; justify-content: center; font-size: 16px; padding-inline: 12px; }
   .talk { min-height: 380px; }
   .home .steps li::after { left: 0; right: 0; }
 }

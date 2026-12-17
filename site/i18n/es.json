@@ -60,9 +60,7 @@
   },
   "copy": {
     "label": "Copia el prompt para tu agente",
-    "done": "Copiado. Pégalo en tu agente",
-    "short": "Copiar",
-    "shortDone": "Copiado"
+    "done": "Copiado. Pégalo en tu agente"
   },
   "install": {
     "title": "Un prompt, cualquier agente.",
