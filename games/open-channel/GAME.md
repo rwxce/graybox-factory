@@ -1,0 +1,62 @@
+# OPEN CHANNEL
+A night shift alone at a mountain radio relay, where you slowly stop trusting the voices, the clock and yourself.
+
+**In your words:** "Rollo Fears to Fathom en primera persona", "més rollo història, amb escenes i tot", "que hagis de sortir a fer coses, no estiguis tancat sempre a la sala, et moguis pel bosc", "sobretot fes animacions de les transicions entre escena i escena, així dona sensació de continuïtat". The first outline was rejected as "no és esgarrifós ni fa por ni hi ha por psicològica": psychological fear is the point of the game. Voices synthesised with subtitles: approved.
+
+**Tone reference, not a model:** first-person, mundane places, a videotape image, a story told as if it really happened. The story, place, characters and every asset are our own. Do not copy any existing game's name, characters, scenes or look.
+
+**The player:** the relief operator covering one January night at a relay station on a mountain pass. The regular operator did not turn up and nobody knows why. You do small real tasks with your hands (coffee, the hourly weather log, diesel for the generator, the antenna), answer the radio, and walk the forest at night with a torch and a handheld radio. You should feel watched, unsure of what you heard, and finally unsure of yourself.
+
+**Where the fear comes from (all five must be playable, not just told):**
+1. **Look or listen.** To tune in a voice you must look down at the dial. While you do, the window and the door are out of view, and each time you look up something is slightly different (the chair, the shed door, a light between the trees). The game never points it out.
+2. **The logbook is ahead of you.** The previous operator's notebook tells his last night, and it is yours. You read "23:10 Signal drops. Going to the tower" before the signal drops. Each chapter you turn a page and it says what you are about to do. The last page: "05:00 The relief arrives."
+3. **Your own voice.** At 01:00, in the static, you hear a distress call in your own voice, saying lines you have not said yet. Two chapters later your only dialogue options are those lines, word for word.
+4. **The rules.** A sheet on the wall: "Do not answer channel 7 after midnight. Do not go out without the radio. If you hear yourself, switch off." The story makes you break them one by one, knowingly.
+5. **The still figure.** In the forest, at the edge of the torch beam, someone stands and does not move, and never comes closer while you look. The voice guiding you on the handheld says "left now", and you understand it can see you. Then: "don't turn round."
+
+**Tension that builds:** your boss answers your phone messages before you send them, and near the end writes "Who are you talking to? That relay has been shut for two years." When you press talk there is breathing that is not yours. The cabin clock and the phone clock drift apart.
+
+**Chapters (about 45 minutes in all):**
+
+| | Time | Place | What happens |
+|---|---|---|---|
+| Prologue | 18:00 | Forest track | You drive up. The barrier is shut; you walk the last stretch. |
+| 1. Arrival | 19:00 | Cabin | Find the keys, start the generator. The last operator's dinner is still on the table. |
+| 2. Routine | 21:00 | Cabin | Coffee, log, first voices: a lorry driver stuck in snow, a boy with a ham radio who should be asleep. |
+| 3. The forest | 23:00 | Path to the tower | The signal drops. You go with torch and handheld, and pass a camp that should not be there. |
+| 4. The voice | 01:00 | Cabin and shed | Someone describes your window over the radio. Power cut; in the shed, footprints that are not yours. |
+| 5. The call | 03:00 | Stream, bridge, refuge | A hiker asks for help. Go out or not. You find the operator's car. |
+| 6. Dawn | 05:00 | Wherever your choices led | The climax and one of three endings. |
+
+**Climax:** someone comes into the cabin. You are under the desk with the radio in your hand, and it starts whispering your name: you must turn the volume down by feel before you are heard.
+
+**Win and lose:** there is no score. Three endings from what you said on the radio and whether you went out: drive away, hold out until the patrol comes, or open the door. Being caught in the climax restarts that scene. The endings do not explain everything; two readings stay open: someone was really there, or the operator who never left is you. At sunrise a car comes up the track. It is the relief.
+
+**Scene transitions:** never a cut to black. Every change of scene is one animated, continuous shot: you look at the clock, the hands run, the window light changes and snow piles on the glass; coffee steam becomes the fog on the path; the dial needle becomes the tree line; you blink with tiredness and open your eyes in the same place two hours later.
+
+**Looks and sounds like:** realistic low-resolution 3D with tape grain, a date stamp in the corner, a weak torch. One small dense map (track, cabin, generator shed, path, tower, camp, stream, bridge, refuge) that feels far bigger at night. Almost no jump scares: what frightens is what you hear and do not see. Snow that swallows sound; static; synthesised, distorted voices with subtitles.
+
+**Plays on:** desktop (WASD + mouse, E to use) and mobile (stick + drag to look, tap to use). One sitting of about 45 minutes, saved at each chapter. Catalan, Spanish, English.
+
+**First version:** riskiest first.
+1. Look-or-listen: tuning the dial while the room changes behind your attention.
+2. The cabin with hand tasks and the radio dialogue system with subtitles and synthesised voices.
+3. The forest map at night with torch, handheld radio and the still figure.
+4. The logbook that predicts, the wall rules, the phone messages, the drifting clocks.
+5. Your own voice: the recorded lines that later become your only options.
+6. Six chapters with continuous animated transitions and the under-the-desk climax.
+7. Three endings, chapter saves, three languages.
+
+**Not in it:** combat, inventory puzzles, a monster, chases other than the climax, paid voices or video, multiplayer.
+
+**The first grey box must answer:** does looking down at the dial, and looking up to a room that is slightly wrong, make a player uneasy with nothing else in the game?
+
+**We stop or rethink if:** players do not notice the changes, or notice them and feel nothing.
+
+**Goal of the fun pass:** a scripted player finishes all six chapters and reaches each of the three endings, in 35 to 55 minutes of game time for one run, with zero errors, and every one of the five fear mechanics fires at least once per run. *(my guess)*
+
+**State for tests:** `window.__game.state` with `chapter`, `clock`, `place`, `tuning` (channel, signal), `lookingDown`, `roomChanges` (count seen / made), `rulesBroken`, `logbookPage`, `ownVoiceHeard`, `figureVisible`, `choices`, `ending`, `errors`. *(my guess)*
+
+**Source:** chat with the user on 2026-12-19. Everything above is approved except the two items marked *(my guess)*.
+
+## Decisions
