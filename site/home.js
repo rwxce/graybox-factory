@@ -151,6 +151,71 @@ function stage(strings, assets) {
     tile.addEventListener("click", () => dialog.showModal());
     dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
   }
+  arcade();
+}
+
+// The game icons: one big row that drifts slowly to the right, for ever.
+// You can still swipe or scroll it; it waits while you do, and while you point at an icon.
+function arcade() {
+  const row = $(".arcade");
+  const tiles = $$(".arcade > button");
+  const track = document.createElement("div");
+  track.className = "arcade-track";
+  row.prepend(track);
+  track.append(...tiles);
+  // Enough copies to fill the row twice over, so the loop never shows its end.
+  const copy = () => {
+    for (const tile of tiles) {
+      const twin = tile.cloneNode(true);
+      twin.removeAttribute("aria-controls");
+      twin.removeAttribute("aria-haspopup");
+      twin.setAttribute("aria-hidden", "true");
+      twin.tabIndex = -1;
+      twin.addEventListener("click", () => tile.click());
+      track.append(twin);
+    }
+  };
+  let span = 0; // width of one set of icons, gap included
+  const measure = () => {
+    span = tiles.length ? track.children[tiles.length]?.offsetLeft - tiles[0].offsetLeft || 0 : 0;
+  };
+  copy();
+  measure();
+  while (span && track.children.length * (span / tiles.length) < row.clientWidth + span * 2) copy();
+  row.classList.add("is-rolling");
+  let x = span, held = false, resume = 0, last = 0, seen = true;
+  row.scrollLeft = x;
+  const wrap = () => {
+    if (!span) return;
+    while (x < span * 0.5) x += span;
+    while (x > span * 1.5) x -= span;
+  };
+  const hold = (ms = 1600) => { resume = performance.now() + ms; };
+  row.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") held = true; });
+  row.addEventListener("pointerleave", () => { held = false; });
+  row.addEventListener("focusin", () => { held = true; });
+  row.addEventListener("focusout", () => { held = false; });
+  for (const type of ["touchstart", "touchmove", "wheel", "pointerdown"]) row.addEventListener(type, () => hold(), { passive: true });
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(row);
+  addEventListener("resize", () => { measure(); wrap(); row.scrollLeft = x; });
+  const SPEED = 22; // px a second
+  function roll(now) {
+    requestAnimationFrame(roll);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!span || !seen || $(".arcade dialog[open]")) return;
+    if (held || now < resume) {
+      // Follow the hand, and keep the loop going under it once it lets go.
+      x = row.scrollLeft;
+      return;
+    }
+    if (Math.abs(row.scrollLeft - Math.round(x)) > 2) x = row.scrollLeft;
+    if (!reduced.matches) x -= SPEED * dt;
+    const before = x;
+    wrap();
+    if (before !== x || Math.round(x) !== row.scrollLeft) row.scrollLeft = x;
+  }
+  requestAnimationFrame(roll);
 }
 
 // --- Every skill, searchable ---
