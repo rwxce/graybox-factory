@@ -573,9 +573,13 @@ test("the cars already stand on the grid when the countdown starts, also after a
 
 test.describe("mobile game showcase", () => {
   test.use({ viewport: { width: 393, height: 692 }, hasTouch: true, isMobile: true });
-  test("the home page shows Fosca, then Brisa, and returns to a playable race", async ({ page }) => {
+  test("the home page shows the newest game, then Fosca and Brisa, and returns to a playable race", async ({ page }) => {
     const errors = await ready(page, "/ca/?mode=greybox");
-    await expect(page.locator(".stage.show-dive")).toBeVisible({ timeout: 20000 });
+    await expect(page.locator(".stage.show-heist")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("link", { name: "Roba el museu" })).toHaveAttribute("href", "./spook-heist/");
+    await page.tap("[data-preview=dive]");
+    await expect(page.locator(".stage.show-dive")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Roba el museu" })).toBeHidden();
     await expect(page.getByRole("link", { name: "Baixa a FOSCA" })).toHaveAttribute("href", "./fosca/");
     await expect(page.getByRole("link", { name: "Entra a BRISA" })).toBeHidden();
     await page.tap("[data-preview=ship]");

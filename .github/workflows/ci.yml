@@ -28,6 +28,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: npm ci --prefix games/brisa
       - run: npm ci --prefix games/fosca
+      - run: npm ci --prefix games/spook-heist
       - run: node --experimental-strip-types games/brisa/tools/geometry.mjs
       - run: pnpm check:vendor
       - run: pnpm sim

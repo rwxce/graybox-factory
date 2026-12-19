@@ -93,8 +93,8 @@ function stage(strings, assets) {
     game.onUpdate((s) => stage.classList.toggle("is-driving", !s.autopilot));
     return game;
   }));
-  // Three previews: two films (Fosca, Brisa) and the race, played live.
-  const ORDER = ["dive", "ship", "race"];
+  // Four previews: three films (Spook Heist, Fosca, Brisa) and the race, played live.
+  const ORDER = ["heist", "dive", "ship", "race"];
   const current = () => ORDER.find((name) => stage.classList.contains("show-" + name)) ?? "race";
   function preview(which, automatic = true) {
     clearTimeout(timer);
@@ -134,7 +134,7 @@ function stage(strings, assets) {
   for (const b of previews) b.onclick = () => preview(b.dataset.preview, false);
   whenNear(stage, 500, () => {
     load();
-    preview("dive"); // newest game first: FOSCA, BRISA, then Brick Rally
+    preview(ORDER[0]); // newest game first, Brick Rally last
   });
   $("[data-drive]").addEventListener("click", async () => {
     preview("race", false);

@@ -377,9 +377,9 @@ html:has(body.play-page) { overscroll-behavior: none; }
 .stick-base::after{content:"▼";bottom:5%}
 .stick-knob{width:72%;height:72%;margin:-36% 0 0 -36%;border:1px solid #fff9;background:radial-gradient(circle at 35% 22%,#fff5e0dd,#d2b7ae88);box-shadow:0 3px 10px #0006}
 .stage .orbit{position:absolute;inset:0 16px;width:calc(100% - 32px);height:100%;border-radius:var(--radius);object-fit:cover;opacity:0;pointer-events:none;transition:opacity .55s}
-.stage.show-ship .orbit[data-movie=ship],.stage.show-dive .orbit[data-movie=dive]{opacity:1}
-.stage:is(.show-ship,.show-dive) .game{visibility:hidden}
-.stage:not(.show-ship) .ship-copy,.stage:not(.show-dive) .dive-copy,.stage.show-ship .stage-copy :is(.game-hint,[data-drive],.btn):not(.ship-copy),.stage.show-dive .stage-copy :is(.game-hint,[data-drive],.btn):not(.dive-copy),.stage.is-driving .showcase{display:none}
+.stage.show-ship .orbit[data-movie=ship],.stage.show-dive .orbit[data-movie=dive],.stage.show-heist .orbit[data-movie=heist]{opacity:1}
+.stage:is(.show-ship,.show-dive,.show-heist) .game{visibility:hidden}
+.stage:not(.show-ship) .ship-copy,.stage:not(.show-dive) .dive-copy,.stage:not(.show-heist) .heist-copy,.stage.show-ship .stage-copy :is(.game-hint,[data-drive],.btn):not(.ship-copy),.stage.show-dive .stage-copy :is(.game-hint,[data-drive],.btn):not(.dive-copy),.stage.show-heist .stage-copy :is(.game-hint,[data-drive],.btn):not(.heist-copy),.stage.is-driving .showcase{display:none}
 .showcase{position:absolute;top:15px;left:50%;translate:-50% 0;z-index:3;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;background:#170d26ce;border:1px solid #fff3;border-radius:28px;backdrop-filter:blur(6px)}
 .showcase-name{display:block;min-width:6.6em;font:700 14px var(--display);letter-spacing:.04em;color:var(--paper);white-space:nowrap}
 .showcase-name.swap{animation:show-name .55s cubic-bezier(.2,.8,.2,1)}

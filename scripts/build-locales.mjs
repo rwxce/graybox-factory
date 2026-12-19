@@ -73,7 +73,7 @@ const LOCAL_PAGE = /^\.\/(?:(?:index|play)\.html)?(?:[?#][^"']*)?$/;
 function relocate(html, lang, page) {
   html = html.replace(/(["'])(\.\.?\/[^"']*)\1/g, (all, q, url) => {
     if (url === "./i18n/en.json") return `${q}../i18n/${lang}.json${q}`;
-    if (url === "./brisa/" || url === "./fosca/" || LOCAL_PAGE.test(url)) return all;
+    if (url === "./brisa/" || url === "./fosca/" || url === "./spook-heist/" || LOCAL_PAGE.test(url)) return all;
     return `${q}../${url.replace(/^\.\//, "")}${q}`;
   });
   // Language picker: point each link at the same page in its language.

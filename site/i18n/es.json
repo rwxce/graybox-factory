@@ -3,6 +3,8 @@
   "games.brisa": "Brisa · El séptimo pulso",
   "games.fosca": "Fosca · La luz de abajo",
   "games.4": "Baja luz por una fosa y despierta lo que duerme en el fondo.",
+  "games.spookHeist": "Spook Heist · Un robo hecho a base de sustos",
+  "games.5": "Un monstruo pequeño, un museo de noche y ningún arma más que el miedo.",
   "games.0": "Elige un juego",
   "games.1": "Derrapa por una isla al atardecer y corre contra el reloj.",
   "games.2": "Explora tres cubiertas y sigue un séptimo latido.",
@@ -30,7 +32,9 @@
     "board": "Entra en BRISA",
     "shipHint": "WASD o flechas · E para interactuar · Toca la misión para obtener una pista",
     "dive": "Baja a FOSCA",
-    "diveHint": "WASD o flechas · Espacio y C para subir y bajar · L para el foco"
+    "diveHint": "WASD o flechas · Espacio y C para subir y bajar · L para el foco",
+    "heist": "Roba el museo",
+    "heistHint": "WASD o toca para moverte por la sombra · E para preparar un objeto · Espacio para dispararlo"
   },
   "method": {
     "title": "De una frase a un juego terminado.",
@@ -79,7 +83,7 @@
   "play": {
     "description": "Da tres vueltas a una isla con un coche de ladrillos. Una demo hecha con la plantilla de Graybox Factory.",
     "title": "Hechos aquí. <em>Juega ahora.</em>",
-    "lede": "Una carrera por una isla, una nave donde viaja algo más, y una inmersión en una fosa sin luz. Sin instalar nada."
+    "lede": "Una carrera por una isla, una nave donde viaja algo más, una inmersión en una fosa sin luz, y un museo robado a base de sustos. Sin instalar nada."
   },
   "say": {
     "title": "Di lo que quieres y se abre la guía que toca.",

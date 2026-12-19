@@ -53,10 +53,10 @@ Both pictures are the same instant of the same race. Only the art changes; the p
 
 ## Made with it
 
-| [Brick Rally](https://rwxce.github.io/graybox-factory/play.html) | [Brisa](https://rwxce.github.io/graybox-factory/brisa/) | [Fosca](https://rwxce.github.io/graybox-factory/fosca/) |
-|---|---|---|
-| <a href="https://rwxce.github.io/graybox-factory/play.html"><img src="site/public/games/rally.jpg" alt="Brick Rally: a brick car racing round a sunset island"></a> | <a href="https://rwxce.github.io/graybox-factory/brisa/"><img src="site/public/games/brisa.jpg" alt="Brisa: an astronaut hunted through a dark research ship"></a> | <a href="https://rwxce.github.io/graybox-factory/fosca/"><img src="site/public/games/fosca.jpg" alt="Fosca: a small yellow submarine among jellyfish and kelp under a stone arch"></a> |
-| Three laps against three rivals round an island. [Source](demo/src) | Three decks, a seventh heartbeat and something that follows you. [Source](games/brisa) | Carry light down a trench, past lantern eels, to what sleeps at the bottom. [Source](games/fosca) |
+| [Brick Rally](https://rwxce.github.io/graybox-factory/play.html) | [Brisa](https://rwxce.github.io/graybox-factory/brisa/) | [Fosca](https://rwxce.github.io/graybox-factory/fosca/) | [Spook Heist](https://rwxce.github.io/graybox-factory/spook-heist/) |
+|---|---|---|---|
+| <a href="https://rwxce.github.io/graybox-factory/play.html"><img src="site/public/games/rally.jpg" alt="Brick Rally: a brick car racing round a sunset island"></a> | <a href="https://rwxce.github.io/graybox-factory/brisa/"><img src="site/public/games/brisa.jpg" alt="Brisa: an astronaut hunted through a dark research ship"></a> | <a href="https://rwxce.github.io/graybox-factory/fosca/"><img src="site/public/games/fosca.jpg" alt="Fosca: a small yellow submarine among jellyfish and kelp under a stone arch"></a> | <a href="https://rwxce.github.io/graybox-factory/spook-heist/"><img src="site/public/games/spook-heist.jpg" alt="Spook Heist: a small green monster scaring three guards in a museum drawn like a doll's house"></a> |
+| Three laps against three rivals round an island. [Source](demo/src) | Three decks, a seventh heartbeat and something that follows you. [Source](games/brisa) | Carry light down a trench, past lantern eels, to what sleeps at the bottom. [Source](games/fosca) | Rig a museum with frights, scare the guards away and steal the piece. [Source](games/spook-heist) |
 
 <details>
 <summary>What's inside Brick Rally</summary>
@@ -157,6 +157,7 @@ tests/            the demo's playtests
 pnpm install
 npm ci --prefix games/brisa
 npm ci --prefix games/fosca
+npm ci --prefix games/spook-heist
 pnpm dev               # site + demo with hot reload; /en/play.html has the control panel
 pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo
@@ -165,7 +166,7 @@ pnpm check:vendor      # the copied skills are exactly what their authors publis
 pnpm media             # after pnpm build:site: redraw the icons and the pictures in this README
 ```
 
-`pnpm build:fosca` refreshes only Fosca; its controls and test command are in [its README](games/fosca/README.md). `pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
+`pnpm build:fosca` and `pnpm build:spook-heist` refresh only Fosca or Spook Heist; their controls and test commands are in their READMEs ([Fosca](games/fosca/README.md), [Spook Heist](games/spook-heist/README.md)). `pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
 
 CI runs the simulation, the playtests and the template check on every pull request; merging to `main` publishes the site.
 
