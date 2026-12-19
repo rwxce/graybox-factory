@@ -1,0 +1,678 @@
+// The night, chapter by chapter. Each chapter is a generator: one `yield` is one step of the game, so the story
+// runs the same at any speed and the playtest can fast-forward it. Every scene change is one continuous shot.
+import * as THREE from 'three'
+import { tune } from './tuning.js'
+import {
+  G, state, world as W, sound, hud, post, camera, wait, until, say, use, page, text, choose, tuneIn, objective, enable, disable,
+  setClock, setMode, placePlayer, breakRule, SEAT, SEAT_YAW, groundAt,
+} from './game'
+import { input } from './input'
+import { nodes, inside, insideShed, ground, things, TOWER } from './world'
+import { restoreChanges, figureOff } from './fear'
+import { copy } from './strings'
+
+const SAVE = 'open-channel:save'
+type Gen = Generator<unknown, any, unknown>
+const near = (node: string, r: number) => Math.hypot(G.pos.x - nodes[node][0], G.pos.z - nodes[node][1]) < r
+const background: Gen[] = []
+const bg = (g: Gen) => { background.push(g) }
+export function tickBackground() { for (let i = background.length - 1; i >= 0; i--) if (background[i].next().done) background.splice(i, 1) }
+function* tween(seconds: number, f: (k: number) => void) { const t0 = G.t; for (;;) { const k = Math.min(1, (G.t - t0) / seconds); f(k * k * (3 - 2 * k)); if (k >= 1) return; yield } }
+function* optional(id: string, line: Parameters<typeof say>[0]) { enable(id); while (!G.uses.has(id)) yield; G.uses.delete(id); disable(id); yield* say(line) }
+function* atRadio() { if (G.mode !== 'seated' && G.mode !== 'down') { yield* use('radio') } }
+function* lookUp() { G.goal = { kind: 'lookup' }; while (G.mode === 'down') yield; G.goal = { kind: 'idle' } }
+function* silence(k = 1) { yield* wait(tune.silence * k) }
+// The hourly routine: read the station outside, come back, write it in the logbook.
+function* weather(line: Parameters<typeof say>[0]) { objective('weather'); yield* use('station'); yield* say(line) }
+function* writeLog() {
+  objective('log'); things.book.label = 'write'; things.book.hold = 2.5
+  yield* use('book'); sound.sfx('page')
+  things.book.label = 'book'; things.book.hold = 0
+}
+const chirp = () => sound.sfx('static')
+
+// ---------------- the world as each chapter finds it (also when continuing a saved tape) ----------------
+const SNOW = [0.05, 0.08, 0.22, 0.34, 0.5, 0.6, 0.72] // fixed: how high the snow is on the window sill, by chapter
+const DRIFT = [0, 0, 3, 9, -14, 27, -41] // fixed: minutes the phone clock is off the cabin clock, by chapter
+function setup(ch: number) {
+  state.chapter = ch
+  G.snowLevel = SNOW[ch]; W.sill.scale.y = SNOW[ch]; G.drift = DRIFT[ch]
+  G.flags.keys = ch >= 2; G.power = ch >= 2; G.radio.on = ch >= 2 && ch !== 3; G.radio.station = 0
+  G.hasHandheld = ch === 3; G.hand.on = ch === 3; G.torchOn = ch === 0 || ch === 3
+  W.cabinDoor.target = W.cabinDoor.open = 0; W.shedDoor.target = W.shedDoor.open = 0
+  W.prints.visible = ch === 4; W.handheld.visible = ch !== 3
+  W.boxLed.material = new THREE.MeshBasicMaterial({ color: ch >= 4 ? 0x30ff40 : 0xff2010 })
+  W.chair.position.set(-1.3, 0, 1.35); W.intruder.visible = false; W.relief.visible = false; W.printsOut.visible = false
+  W.chair2.rotation.y = 0; W.treeLight.visible = false; W.coat.visible = true; W.print.visible = false; W.boots.visible = false
+  restoreChanges(G.flags.changes ?? [])
+  figureOff(G as any)
+  G.dawn = 0; G.whisper = 0; G.engine = 0; G.flags.whiteFog = 0; G.flags.doorLocked = false
+  for (const t of Object.values(things)) t.on = false
+  G.clockRate = 4
+  state.place = ['track', 'cabin', 'cabin', 'path', 'cabin', 'cabin', 'cabin'][ch]
+}
+function save(ch: number) {
+  state.saved = ch
+  try { localStorage.setItem(SAVE, JSON.stringify({ chapter: ch, choices: state.choices, flags: { changes: G.flags.changes ?? [], wentOut: G.flags.wentOut, carKeys: G.flags.carKeys, thread: G.flags.thread ?? [] }, fear: { roomChanges: state.roomChanges, rules: state.rules, logbookPage: state.logbookPage, ownVoiceHeard: state.ownVoiceHeard, figureSeen: state.figureSeen }, played: G.played })) } catch {}
+}
+export function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE) ?? 'null'); return s && s.chapter > 0 && s.chapter <= 6 ? s : null } catch { return null } }
+export function clearSave() { try { localStorage.removeItem(SAVE) } catch {} }
+export function restore(s: any) {
+  Object.assign(state.choices, s.choices ?? {}); Object.assign(G.flags, s.flags ?? {})
+  if (s.fear) { state.roomChanges = { ...s.fear.roomChanges }; state.rules = [...s.fear.rules]; state.rulesBroken = state.rules.length; state.logbookPage = s.fear.logbookPage; state.ownVoiceHeard = s.fear.ownVoiceHeard; state.figureSeen = s.fear.figureSeen }
+  G.played = s.played ?? 0
+}
+
+// ---------------- transitions: never a cut ----------------
+const CLOCK_AT = new THREE.Vector3(-0.05, 2.0, 2.41), WINDOW_AT = new THREE.Vector3(-1.3, 1.4, 2.6)
+function* clockShot(toH: number, toM = 0) {
+  state.transitions.push('clock')
+  objective('')
+  if (G.mode === 'walk') { setMode('seated', 1.2); yield* wait(1.2) }
+  G.cine = { pos: SEAT.clone(), look: CLOCK_AT.clone(), fov: 30 }; setMode('cine', 1.4)
+  yield* wait(1.6)
+  const m0 = G.clockMin, m1 = (toH < 12 ? toH + 24 : toH) * 60 + toM, s0 = G.snowLevel, d = tune.transitionSeconds * 0.6
+  const rate = G.clockRate; G.clockRate = 0
+  yield* tween(d, (k) => { G.clockMin = m0 + (m1 - m0) * k; G.snowLevel = s0 + (SNOW[Math.min(6, state.chapter + 1)] - s0) * k; G.cine!.fov = 30 - 6 * k; G.flags.blinkPower = k > 0.45 && k < 0.5 })
+  G.clockRate = rate
+  G.cine.look = CLOCK_AT.clone()
+  yield* tween(1.8, (k) => { G.cine!.look.lerpVectors(CLOCK_AT, WINDOW_AT, k); G.cine!.fov = 24 + 30 * k })
+  yield* wait(0.8)
+  setMode('seated', 1.4); yield* wait(1.4)
+}
+function* steamShot() {
+  state.transitions.push('steam')
+  objective('')
+  const cup = W.cup.clone(); camera.add(cup); cup.position.set(0.02, -0.2, -0.34)
+  const steam: THREE.Sprite[] = []
+  const mat = new THREE.SpriteMaterial({ color: 0xdfe4ea, transparent: true, opacity: 0.0, depthWrite: false, fog: false })
+  for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(mat.clone()); s.position.set(0.02 + (Math.random() - 0.5) * 0.05, -0.14, -0.34); camera.add(s); steam.push(s) }
+  G.cine = { pos: camera.position.clone(), look: camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).setY(-0.6)), fov: 60 }
+  setMode('cine', 1.0)
+  yield* wait(0.8)
+  const animate = (k: number, rise: number) => steam.forEach((s, i) => {
+    const ph = ((G.t * 0.25 + i / steam.length) % 1)
+    s.position.y = -0.14 + ph * rise; s.position.x = 0.02 + Math.sin(G.t + i) * 0.03 * (1 + ph * 3)
+    const sc = 0.04 + ph * 0.35 * (1 + k * 3); s.scale.set(sc, sc, 1); (s.material as THREE.SpriteMaterial).opacity = (1 - ph) * (0.25 + k * 0.6)
+  })
+  yield* tween(tune.transitionSeconds * 0.45, (k) => { animate(k, 0.3 + k * 0.4); post.u.white.value = Math.max(0, k * 1.15 - 0.15); G.cine!.fov = 60 - k * 25 })
+  // white: the steam is everywhere. Now it is fog, and you are on the path.
+  camera.remove(cup)
+  placePlayer('p1', Math.atan2(-(nodes.p2[0] - nodes.p1[0]), -(nodes.p2[1] - nodes.p1[1])))
+  G.torchOn = true; G.hand.on = true; G.hasHandheld = true; W.handheld.visible = false
+  G.flags.whiteFog = 1; setMode('walk', 0)
+  state.place = 'path'
+  yield* tween(tune.transitionSeconds * 0.4, (k) => { animate(1 - k, 0.7); post.u.white.value = 1 - k; G.flags.whiteFog = 1 - k * 0.5 })
+  for (const s of steam) camera.remove(s)
+  yield* tween(4, (k) => { G.flags.whiteFog = 0.5 * (1 - k) })
+  G.flags.whiteFog = 0
+}
+// A vertical line on screen becomes another: the radio mast becomes the needle, the needle becomes the tree line.
+function* lineShot(to: 'dial' | 'trees') {
+  state.transitions.push(to === 'dial' ? 'mast-needle' : 'needle-trees')
+  objective('')
+  const d = tune.transitionSeconds
+  if (to === 'dial') {
+    const back = new THREE.Vector3(nodes.p2[0] - nodes.p1[0], 0, nodes.p2[1] - nodes.p1[1]).normalize()
+    const mast = new THREE.Vector3(nodes.p1[0] + back.x * 14 + back.z * 1.5, groundAt(nodes.p1[0], nodes.p1[1]) + 3.2, nodes.p1[1] + back.z * 14 - back.x * 1.5)
+    void TOWER
+    G.cine = { pos: camera.position.clone(), look: camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5)), fov: 70 }; setMode('cine', 0.01)
+    const l0 = G.cine.look.clone()
+    yield* tween(d * 0.35, (k) => { G.cine!.look.lerpVectors(l0, mast, k); G.cine!.fov = 70 - k * 58 })
+  } else {
+    G.radio.freq = 5; G.cine = { pos: camera.position.clone(), look: new THREE.Vector3(-1.36, 0.95, 2.0), fov: camera.fov }; setMode('cine', 0.01)
+    yield* tween(d * 0.35, (k) => { G.cine!.fov = 34 - k * 26; G.cine!.look.set(-1.36, 0.92 + k * 0.03, 2.0) })
+  }
+  post.freeze(); post.u.prevMix.value = 1; post.u.lineX.value = 0.5; post.u.lineW.value = 0.16
+  if (to === 'dial') {
+    G.radio.on = true; G.radio.freq = 5; G.power = true
+    G.pos.set(-1.3, 0, 1.35); state.place = 'cabin'; G.torchOn = false; G.hand.on = false
+    G.cine = { pos: new THREE.Vector3(-1.36, 1.07, 1.64), look: new THREE.Vector3(-1.36, 0.95, 2.0), fov: 6 }; setMode('cine', 0.01)
+  } else {
+    placePlayer('w4', Math.atan2(-(nodes.bridgeE[0] - nodes.w4[0]), -(nodes.bridgeE[1] - nodes.w4[1])))
+    G.torchOn = true; G.hand.on = true; G.hasHandheld = true; state.place = 'stream'
+    const eye = new THREE.Vector3(G.pos.x, G.pos.y + 1.62, G.pos.z)
+    G.cine = { pos: eye, look: new THREE.Vector3(-40.5, ground(-40.5, -18) + 3, -18.5), fov: 8 }; setMode('cine', 0.01)
+  }
+  yield* tween(d * 0.65, (k) => { post.u.prevMix.value = 1 - k; post.u.prevZoom.value = 1 + k * 2; G.cine!.fov = (to === 'dial' ? 6 + k * 28 : 8 + k * 62) })
+  post.u.prevMix.value = 0; post.u.lineW.value = 0; post.u.prevZoom.value = 1
+  if (to === 'dial') { G.mode = 'cine'; setMode('down', 0.3) } else { G.yaw = Math.atan2(-(G.cine.look.x - G.pos.x), -(G.cine.look.z - G.pos.z)); G.pitch = 0.05; setMode('walk', 0.6) }
+}
+function* blinkShot(toH: number) {
+  state.transitions.push('blink')
+  objective('')
+  yield* tween(1.2, (k) => { post.u.lid.value = k * 0.7 })
+  yield* tween(0.8, (k) => { post.u.lid.value = 0.7 - k * 0.3 })
+  yield* tween(0.9, (k) => { post.u.lid.value = 0.4 + k * 0.6 })
+  setClock(toH, 0); G.snowLevel = SNOW[5]; W.sill.scale.y = SNOW[5] - 0.05
+  yield* wait(0.9)
+  yield* tween(0.6, (k) => { post.u.lid.value = 1 - k * 0.5 })
+  yield* tween(0.4, (k) => { post.u.lid.value = 0.5 + k * 0.3 })
+  yield* tween(1.4, (k) => { post.u.lid.value = 0.8 * (1 - k) })
+  post.u.lid.value = 0
+}
+function* rewindShot() {
+  state.transitions.push('rewind')
+  sound.sfx('rewind'); document.getElementById('play')!.textContent = '◀◀ ' + copy.caught
+  yield* tween(2.2, (k) => { post.u.rewind.value = Math.sin(k * Math.PI) })
+  post.u.rewind.value = 0; document.getElementById('play')!.textContent = 'PLAY ▶'
+}
+
+// ---------------- the chapters ----------------
+function* prologue() {
+  setup(0); setClock(18, 0); save(0)
+  const car = W.myCar; G.flags.carObj = car
+  car.position.set(0, ground(0, 214), 214); car.rotation.y = 0; W.headL.intensity = 30
+  G.yaw = 0; G.pitch = -0.05; setMode('car', 0)
+  G.engine = 1; G.torchOn = false
+  yield* tween(20, (k) => { const z = 214 - 42.5 * k; car.position.set(Math.sin(z / 9) * 0.3 * (1 - k), ground(0, z), z); car.rotation.y = Math.cos(z / 9) * 0.03 * (1 - k); G.engine = 1 - k * 0.6 })
+  bg(say('p_drive'))
+  yield* wait(1)
+  G.engine = 0; sound.sfx('thud')
+  yield* say('p_barrier')
+  yield* text('t0')
+  sound.sfx('door')
+  placePlayer([1.9, 169.2], 0); setMode('walk', 1.2); G.torchOn = true
+  objective('walk'); G.goal = { kind: 'reach', node: 'yard' }
+  yield* wait(1.5)
+  bg(say('p_walk'))
+  yield* until(() => G.pos.z < 60)
+  // the light goes while you walk: dusk becomes night in one long breath
+  state.transitions.push('dusk')
+  const m0 = G.clockMin
+  bg(tween(tune.transitionSeconds * 1.5, (k) => { G.clockMin = Math.max(G.clockMin, m0 + (19 * 60 - m0) * k) }))
+  yield* until(() => G.pos.z < 24)
+  yield* say('p_cabin')
+  yield* until(() => near('yard', 4) || near('door_out', 3))
+}
+
+function* chapter1() {
+  setup(1); setClock(19, 2); save(1); G.torchOn = true
+  objective('enter')
+  yield* use('door')
+  yield* say('c1_door')
+  G.goal = { kind: 'reach', node: 'room' }
+  yield* until(() => inside(G.pos.x, G.pos.z) && G.pos.z < 1.8)
+  objective('dinner'); yield* use('dinner'); yield* say('c1_dinner')
+  bg(optional('bunk', 'c1_bunk'))
+  objective('keys')
+  yield* use('coat'); yield* say('c1_coat')
+  yield* use('tin'); G.flags.keys = true
+  yield* say('c1_tin')
+  objective('rules')
+  yield* use('rules'); yield* page('rules'); yield* say('c1_rules')
+  objective('power')
+  G.goal = { kind: 'reach', node: 'shed_out' }
+  yield* until(() => near('shed_out', 3))
+  if (W.shedDoor.target < 0.5) yield* use('shedDoor')
+  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
+  yield* until(() => insideShed(G.pos.x, G.pos.z))
+  yield* say('c1_shed')
+  objective('fuel'); things.can.hold = tune.fillSeconds
+  yield* use('can'); sound.sfx('pour')
+  objective('pull')
+  for (let i = 0; i < 3; i++) {
+    yield* use('generator'); sound.sfx('pull')
+    if (i < 2) yield* say('c1_pull')
+  }
+  sound.sfx('start'); G.power = true; G.radio.on = true
+  yield* say('c1_light')
+  yield* wait(1)
+  objective('phone')
+  yield* text('t1')
+  yield* wait(0.5)
+  yield* say('c2_older')
+  objective('book')
+  yield* use('book'); yield* page('log1'); yield* say('c1_book')
+  setClock(20, 0)
+  yield* weather('c1_station')
+  yield* writeLog()
+  // the first look down: the radio check
+  objective('check'); enable('radio')
+  yield* atRadio()
+  yield* tuneIn(2)
+  yield* say('c1_beacon', 'desk'); yield* silence(); yield* say('c1_beacon2', 'desk'); yield* silence()
+  G.radio.station = 0
+  yield* lookUp()
+  yield* wait(tune.beat)
+  yield* clockShot(21, 0)
+}
+
+function* chapter2() {
+  setup(2); setClock(21, 0); save(2)
+  if (G.mode !== 'seated') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
+  objective('coffee')
+  yield* use('coffee'); sound.sfx('pour')
+  yield* say('c2_brew')
+  const brewed = G.t + tune.brewSeconds
+  objective('weather')
+  yield* use('station'); yield* say('c2_station')
+  objective('log')
+  yield* use('book'); yield* page('log2')
+  if (G.t < brewed) { objective('cup'); yield* until(() => G.t >= brewed) }
+  objective('cup'); yield* use('cup'); yield* say('c2_cup')
+  // Bruno, stuck below the pass
+  setClock(21, 20); chirp(); objective('listen'); enable('radio')
+  yield* atRadio()
+  yield* tuneIn(3)
+  yield* say('b1', 'desk'); yield* silence(0.5)
+  yield* choose('bruno', ['b1a', 'b1b']); yield* silence()
+  yield* say('b2', 'desk'); yield* silence(0.5)
+  yield* choose('plough', ['b2a', 'b2b']); yield* silence()
+  yield* say('b3', 'desk'); yield* silence()
+  yield* say('b4', 'desk')
+  G.radio.station = 0
+  yield* lookUp(); yield* wait(tune.beat)
+  // the boy who should be asleep
+  setClock(21, 40); chirp(); objective('listen')
+  yield* atRadio()
+  yield* tuneIn(4)
+  yield* say('pa1', 'desk'); yield* silence(0.5)
+  yield* choose('pau', ['pa1a', 'pa1b']); yield* silence()
+  yield* say('pa2', 'desk'); yield* silence()
+  yield* say('pa3', 'desk'); yield* silence(0.5)
+  yield* choose('other', ['pa3a', 'pa3b']); yield* silence()
+  yield* say('pa4', 'desk'); yield* silence()
+  yield* say('pa5', 'desk')
+  G.radio.station = 0
+  yield* lookUp(); yield* wait(tune.beat)
+  setClock(22, 0)
+  yield* weather('c2_station2')
+  objective('refuel')
+  G.goal = { kind: 'reach', node: 'shed_out' }
+  yield* until(() => near('shed_out', 3))
+  if (W.shedDoor.target < 0.5) yield* use('shedDoor')
+  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
+  yield* until(() => insideShed(G.pos.x, G.pos.z))
+  yield* say('c2_fuel'); yield* use('can'); sound.sfx('pour')
+  yield* writeLog()
+  // Bruno again: the plough came, and the barrier is open
+  setClock(22, 15); chirp(); objective('listen'); enable('radio')
+  yield* atRadio()
+  yield* tuneIn(3)
+  yield* say('b5', 'desk'); yield* silence(0.5)
+  yield* choose('barrier', ['b5a', 'b5b']); yield* silence()
+  yield* say('b6', 'desk')
+  G.radio.station = 0
+  yield* lookUp(); yield* wait(tune.beat)
+  setClock(22, 30)
+  objective('cup'); yield* use('cup'); yield* say('c2_cold')
+  yield* wait(3)
+  // 23:10 the signal drops, as the logbook said
+  setClock(23, 10); sound.sfx('static'); G.radio.station = 0; G.flags.linkDown = true
+  yield* say('c2_dead')
+  yield* text('t2')
+  objective('handheld')
+  yield* use('handheld'); W.handheld.visible = false; G.hasHandheld = true; G.hand.on = true
+  yield* say('c2_handheld')
+  objective('cup'); yield* use('cup')
+  yield* say('c2_sip')
+  yield* steamShot()
+}
+
+function* chapter3() {
+  setup(3); setClock(23, 14); save(3)
+  state.place = 'path'
+  objective('tower'); G.goal = { kind: 'reach', node: 'tower' }
+  yield* wait(4)
+  yield* say('g1', 'hand'); yield* silence(0.4)
+  yield* choose('guide', ['g1a'], 'hand')
+  yield* silence(2)
+  G.goal = { kind: 'reach', node: 'camp' }
+  yield* until(() => near('camp', 13))
+  state.place = 'camp'
+  yield* say('g2', 'hand')
+  yield* until(() => near('camp', 8))
+  yield* say('c3_camp')
+  G.flags.figure = 'edge'
+  yield* use('tent'); yield* say('c3_tent')
+  yield* use('chair'); yield* say('c3_chair')
+  objective('tower'); G.goal = { kind: 'reach', node: 'tower' }; state.place = 'path'
+  yield* until(() => near('fork', 7))
+  yield* say('g3', 'hand'); yield* wait(1)
+  yield* say('c3_how')
+  yield* until(() => near('tower', 7))
+  state.place = 'tower'
+  yield* say('g5', 'hand')
+  objective('box')
+  yield* use('box')
+  yield* say('c3_fault')
+  objective('cable'); G.goal = { kind: 'reach', node: 'jbox' }
+  yield* use('junction'); W.jled.material = new THREE.MeshBasicMaterial({ color: 0x30ff40 }); sound.sfx('click')
+  yield* say('c3_loose')
+  objective('box')
+  yield* use('box')
+  W.boxLed.material = new THREE.MeshBasicMaterial({ color: 0x30ff40 }); sound.sfx('click')
+  yield* say('c3_green')
+  yield* wait(1.5)
+  yield* say('c3_home')
+  // the walk back: the voice can see you, and tells you not to turn round
+  objective('home'); G.goal = { kind: 'reach', node: 'p1' }; state.place = 'path'
+  yield* until(() => near('p7', 8))
+  yield* say('g4', 'hand')
+  G.flags.figure = 'behind'
+  const t0 = G.t
+  bg((function* () { yield* until(() => G.t - t0 > 40 || G.flags.figure !== 'behind'); if (G.flags.figure === 'behind') G.flags.figure = 'edge' })())
+  yield* until(() => near('p4', 8))
+  yield* say('c3_far')
+  yield* until(() => near('p1', 2.5))
+  figureOff(G as any)
+  yield* lineShot('dial')
+}
+
+function* chapter4() {
+  setup(4); setClock(1, 0); save(4)
+  G.radio.on = true
+  if (G.mode !== 'down' && G.mode !== 'seated') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
+  objective('book4')
+  yield* use('book'); yield* page('log3'); yield* say('c4_book')
+  // channel 7 opens by itself: the needle moves with nobody touching it
+  objective('listen'); sound.sfx('static')
+  G.goal = { kind: 'sit' }
+  if (G.mode !== 'down') { yield* atRadio(); if (G.mode === 'seated') setMode('down', 0.8) }
+  const f0 = G.radio.freq
+  yield* tween(3, (k) => { G.radio.freq = f0 + (7 - f0) * k })
+  G.radio.station = 7; G.flags.lock7 = true
+  yield* say('v1', 'desk'); yield* silence()
+  yield* say('v2', 'desk'); yield* silence()
+  yield* say('v3', 'desk'); yield* silence(0.5)
+  const a = yield* choose('seven', ['v3a', 'v3b', 'v3c'])
+  breakRule(0)
+  yield* silence()
+  yield* say((['v4a', 'v4b', 'v4c'] as const)[a], 'desk')
+  yield* silence(1.5)
+  // in the static: you, calling for help, saying what you have not said yet
+  sound.sfx('static')
+  enable('off'); G.flags.offWatch = true
+  bg((function* () {
+    while (G.flags.offWatch) {
+      if (G.uses.has('off')) {
+        G.uses.delete('off'); sound.sfx('off'); G.radio.on = false; G.flags.switchedOff = true
+        yield* wait(1.6); G.radio.on = true; sound.sfx('click'); G.flags.cameBack = true
+      }
+      yield
+    }
+  })())
+  state.ownVoiceHeard = true
+  yield* say('s1', 'desk'); yield* silence(0.5)
+  yield* say('s2', 'desk')
+  G.flags.offWatch = false; disable('off')
+  breakRule(2)
+  yield* silence()
+  if (G.flags.cameBack) yield* say('c4_back')
+  yield* say('c4_mine')
+  G.radio.station = 0; G.flags.lock7 = false
+  yield* lookUp()
+  yield* wait(3)
+  // the power goes; the handheld is dead; going out without a radio is the second rule
+  G.power = false; G.radio.on = false; sound.sfx('thud')
+  yield* say('c4_power'); yield* say('c4_dead')
+  W.prints.visible = true; G.flags.keys = true
+  objective('gen')
+  G.goal = { kind: 'reach', node: 'shed_out' }
+  if (G.mode !== 'walk') setMode('walk', 0.8)
+  yield* until(() => !inside(G.pos.x, G.pos.z))
+  breakRule(1); G.torchOn = true
+  yield* until(() => near('shed_out', 4))
+  yield* say('c4_steps')
+  if (W.shedDoor.target < 0.5) yield* use('shedDoor')
+  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
+  yield* until(() => insideShed(G.pos.x, G.pos.z))
+  yield* say('c4_cap')
+  objective('fuel'); yield* use('can')
+  yield* say('c4_empty')
+  objective('drum'); yield* use('drum'); sound.sfx('pour')
+  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
+  yield* until(() => insideShed(G.pos.x, G.pos.z))
+  objective('fuel'); yield* use('generator'); sound.sfx('pour'); yield* wait(1.5)
+  objective('pull'); yield* use('generator'); sound.sfx('pull'); yield* wait(0.6)
+  sound.sfx('start'); G.power = true; G.radio.on = true
+  yield* text('t3')
+  setClock(2, 0)
+  yield* weather('c4_station')
+  yield* writeLog()
+  // the boy again, whispering
+  setClock(2, 30); chirp(); objective('listen'); enable('radio')
+  yield* atRadio()
+  yield* tuneIn(4)
+  yield* say('pa6', 'desk'); yield* silence()
+  yield* say('pa7', 'desk'); yield* silence(0.5)
+  yield* choose('pau2', ['pa7a', 'pa7b']); yield* silence()
+  yield* say('pa8', 'desk')
+  G.radio.station = 0
+  yield* lookUp(); yield* wait(tune.beat)
+  objective('back')
+  yield* wait(2)
+  yield* say('c4_tired')
+  yield* blinkShot(3)
+}
+
+function* chapter5() {
+  setup(5); setClock(3, 0); save(5)
+  if (G.mode !== 'seated' && G.mode !== 'down') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
+  objective('book5')
+  yield* use('book'); yield* page('log4'); yield* say('c5_book')
+  chirp(); objective('listen'); enable('radio')
+  yield* atRadio()
+  yield* tuneIn(5)
+  yield* say('o1', 'desk'); yield* silence()
+  yield* say('o2', 'desk'); yield* silence(0.5)
+  const go = (yield* choose('ona', ['o2a', 'o2b'])) === 0
+  G.flags.wentOut = go
+  G.radio.station = 0
+  if (go) {
+    yield* wait(1.5)
+    W.handheld.visible = false
+    yield* lineShot('trees')
+    objective('car'); G.goal = { kind: 'reach', node: 'opcar' }; G.flags.figure = 'edge'
+    bg((function* () { yield* until(() => near('w4', 6) || near('carSpur', 6)); yield* say('o3', 'hand') })())
+    yield* use('car'); state.place = 'bridge'
+    yield* say('c5_car'); yield* wait(1); yield* say('c5_phone'); G.flags.carKeys = true
+    objective('hut'); G.goal = { kind: 'reach', node: 'hut' }
+    yield* use('hut'); state.place = 'refuge'
+    W.hutLed.intensity = 1.2
+    yield* say('c5_hut'); yield* wait(1)
+    yield* say('o4', 'far'); yield* wait(1)
+    yield* say('c5_same')
+    objective('home'); G.goal = { kind: 'reach', node: 'door_in' }; state.place = 'stream'
+    yield* until(() => near('yard', 10)); figureOff(G as any); state.place = 'cabin'
+    yield* until(() => inside(G.pos.x, G.pos.z))
+    objective('back'); enable('radio'); yield* atRadio()
+  } else {
+    yield* lookUp(); yield* wait(tune.beat)
+    setClock(3, 40); chirp(); objective('listen')
+    yield* atRadio(); yield* tuneIn(1)
+    yield* say('pt1', 'desk'); yield* silence()
+    yield* say('pt2', 'desk')
+    G.radio.station = 0
+    yield* lookUp(); yield* wait(tune.beat)
+    setClock(4, 0)
+    yield* weather('c5_station')
+    yield* writeLog()
+    setClock(4, 50); chirp(); objective('listen')
+    yield* atRadio(); yield* tuneIn(5)
+    yield* say('o5', 'desk'); yield* silence(2)
+    yield* say('o6', 'desk')
+    G.radio.station = 0
+    yield* lookUp(); yield* wait(tune.beat)
+  }
+  yield* text('t4')
+  yield* wait(1)
+  yield* say('c5_shut')
+  yield* wait(2)
+  yield* clockShot(5, 0)
+}
+
+// ---------------- dawn: the climax and the endings ----------------
+const ROUTE: [number, number, number][] = [[0, 0.75, 3.4], [6, 0.75, 3.0], [9, 0.75, 1.7], [16, 0.5, 0.3], [24, 1.2, -0.2], [32, -0.2, 0.7], [42, -1.0, 1.05], [52, -1.0, 1.05], [58, 0.75, 1.6], [62, 0.75, 3.4]] // fixed: where the intruder walks (seconds of a 70 s scene, x, z)
+function intruderAt(s: number) {
+  for (let i = 0; i < ROUTE.length - 1; i++) {
+    const [t0, x0, z0] = ROUTE[i], [t1, x1, z1] = ROUTE[i + 1]
+    if (s <= t1) { const k = Math.max(0, (s - t0) / (t1 - t0)); return [x0 + (x1 - x0) * k, z0 + (z1 - z0) * k, Math.atan2(x1 - x0, z1 - z0)] }
+  }
+  return [0.75, 3.4, 0]
+}
+function* climax() {
+  for (;;) {
+    setMode('hide', 1.2); W.chair.position.set(-1.6, 0, 0.6); G.hand.on = true; G.power = true
+    objective('volume'); G.goal = { kind: 'volume' }
+    let vol = 0.3, heard = 0, caught = false
+    const t0 = G.t, len = tune.climaxSeconds, sc = len / 70
+    const said = new Set<string>()
+    const I = W.intruder
+    let spoken = 0
+    while (G.t - t0 < len) {
+      const s = (G.t - t0) / sc
+      // the door opens; someone walks in, looks round, stands by the desk, leaves
+      if (s > 5.5 && W.cabinDoor.target < 0.5 && s < 60) { W.cabinDoor.target = 1; sound.sfx('door') }
+      if (s > 63 && W.cabinDoor.target > 0.5) { W.cabinDoor.target = 0; sound.sfx('thud') }
+      I.visible = s > 6 && s < 62
+      if (I.visible) { const [x, z, a] = intruderAt(s); I.position.set(x, 0, z); if (s < 42 || s > 52) I.rotation.y = a; I.position.y = Math.abs(Math.sin(s * 5)) * 0.02; if (Math.floor(s * 1.6) !== Math.floor((s - G.dt / sc) * 1.6) && (s < 42 || s > 52)) sound.sfx('stepWood') }
+      // the radio in your hand whispers your name, louder and louder
+      for (const [at, id] of [[10, 'w1'], [24, 'w2'], [40, 'w3'], [54, 'w1']] as const) if (s > at && !said.has(at + id)) { said.add(at + id); bg(say(id, 'whisper')) }
+      if (s > 17 && spoken === 0) { spoken = 1; bg((function* () { yield* choose('own1', ['s1'], 'whisper'); state.ownLinesSpoken++ })()) }
+      if (s > 34 && spoken === 1 && !G.choiceOpts) { spoken = 2; bg((function* () { yield* choose('own2', ['s2'], 'whisper'); state.ownLinesSpoken++ })()) }
+      const turn = THREE.MathUtils.clamp(input.mz + input.vol * 3, -1, 1); input.vol = 0
+      vol += tune.whisperRise * (0.7 + 0.6 * Math.max(0, Math.sin(G.t * 0.8))) * G.dt + turn * tune.turnDown * G.dt
+      vol = THREE.MathUtils.clamp(vol, 0.05, 1)
+      const dist = I.visible ? Math.hypot(I.position.x + 1.1, I.position.z - 2.1) : 99, prox = I.visible ? THREE.MathUtils.clamp(1.4 - dist / 5, 0.1, 1) : 0
+      if (vol > tune.hearAt) heard += (vol - tune.hearAt) * 2.4 * prox * G.dt; else heard = Math.max(0, heard - 0.04 * G.dt)
+      state.volume = Math.round(vol * 100) / 100; state.heard = Math.round(heard * 100) / 100; G.whisper = vol
+      if (heard >= 1) { caught = true; break }
+      yield
+    }
+    G.whisper = 0
+    if (!caught) break
+    // heard: it stops, turns, comes to the desk and crouches; the tape rewinds and the scene starts again
+    state.caught++
+    G.choiceOpts = null; hud.choices(null)
+    const [x0, z0] = [I.position.x, I.position.z]
+    I.rotation.y = Math.atan2(-1.1 - x0, 1.6 - z0)
+    yield* tween(1.6, (k) => { I.position.set(x0 + (-1.1 - x0) * k, 0, z0 + (1.55 - z0) * k) })
+    yield* tween(0.9, (k) => { I.scale.y = 1 - k * 0.45; I.rotation.x = k * 0.3 })
+    G.flicker = 0.6
+    yield* rewindShot()
+    I.scale.y = 1; I.rotation.x = 0; I.visible = false; W.cabinDoor.target = W.cabinDoor.open = 0
+  }
+  W.intruder.visible = false; G.goal = { kind: 'idle' }; objective('')
+  yield* wait(2)
+  yield* say('c6_gone')
+}
+
+function* chapter6() {
+  setup(6); setClock(5, 0); save(6); G.radio.on = true
+  if (G.mode !== 'seated' && G.mode !== 'down') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
+  if (G.mode === 'down') setMode('seated', 0.5)
+  objective('book')
+  yield* use('book'); yield* page('log5'); yield* say('c6_book')
+  yield* weather('c6_station')
+  objective('back'); enable('radio'); yield* atRadio(); disable('radio')
+  yield* wait(tune.beat)
+  for (let i = 0; i < 6; i++) { sound.sfx('step'); yield* wait(0.7) }
+  yield* say('c6_steps')
+  sound.sfx('knock'); yield* wait(2)
+  objective('hide'); enable('desk'); G.goal = { kind: 'use', id: 'desk' }
+  yield* until(() => G.uses.has('desk')); G.uses.delete('desk'); disable('desk')
+  yield* climax()
+  const ending = state.choices.seven === 2 ? 'door' : G.flags.wentOut ? 'drive' : 'hold'
+  G.flags.endingKind = ending
+  if (ending === 'drive') yield* driveAway()
+  else if (ending === 'hold') yield* holdOut()
+  else yield* openDoor()
+  finish(ending)
+}
+function* reliefArrives(stopZ: number, seconds: number) {
+  const R = W.relief; R.visible = true; R.rotation.y = 0; W.reliefLight.intensity = 40
+  for (const m of R.children) if (m.name === 'lamp') ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(0xfff4d0)
+  yield* tween(seconds, (k) => { const z = 200 - (200 - stopZ) * k; R.position.set(Math.sin(z / 9) * 0.4, ground(0, z), z) })
+}
+function* driveAway() {
+  setMode('seated', 0.8); yield* wait(0.8); setMode('walk', 0.8)
+  yield* say('e_drive')
+  W.cabinDoor.target = 1
+  objective('leave'); G.goal = { kind: 'reach', node: 'car' }
+  yield* use('mycar')
+  G.flags.carObj = W.myCar; G.yaw = 0; G.pitch = 0; setMode('car', 1.2); G.engine = 0.8; sound.sfx('start')
+  bg(tween(25, (k) => { G.dawn = k * 0.8 }))
+  yield* wait(3)
+  bg(reliefArrives(178, 14))
+  yield* tween(3, (k) => { G.yaw = k * 2.6 })
+  yield* until(() => W.relief.position.z < 196)
+  yield* say('e_car')
+  yield* wait(6)
+}
+function* holdOut() {
+  setMode('seated', 1.2)
+  objective('holdOut'); G.goal = { kind: 'stay' }
+  yield* say('e_hold')
+  const m0 = G.clockMin
+  bg(tween(24, (k) => { G.dawn = k; G.clockMin = m0 + 80 * k }))
+  yield* wait(10)
+  G.radio.station = 1; G.flags.lock7 = true; G.radio.freq = 1
+  yield* say('pt3', 'desk'); G.radio.station = 0
+  yield* wait(6)
+  yield* reliefArrives(9, 16)
+  yield* wait(2); sound.sfx('door'); yield* wait(3)
+  for (let i = 0; i < 5; i++) { sound.sfx('step'); yield* wait(0.7) }
+  for (let k = 0; k < 3; k++) { sound.sfx('knock'); yield* wait(4) }
+  yield* say('r1', 'far'); yield* wait(5)
+  sound.sfx('knock'); yield* wait(6)
+  yield* say('r2', 'far'); yield* wait(4)
+}
+function* openDoor() {
+  setMode('seated', 0.8); yield* wait(1)
+  G.radio.station = 7; G.flags.lock7 = true; G.radio.freq = 7
+  yield* say('v5', 'desk')
+  G.radio.station = 0
+  setMode('walk', 0.8)
+  objective('open')
+  W.printsOut.visible = true
+  yield* use('door')
+  bg(tween(20, (k) => { G.dawn = k * 0.9 }))
+  G.goal = { kind: 'reach', node: 'yard' }
+  yield* until(() => G.pos.z > 3.6)
+  yield* say('e_door')
+  // follow them to the trees, then look back at the window
+  G.goal = { kind: 'reach', node: 'pe2' }
+  yield* until(() => near('pe2', 1.5))
+  G.goal = { kind: 'idle' }
+  const I = W.intruder; I.visible = true; I.position.set(-1.3, -0.35, 1.3); I.rotation.y = 0
+  G.cine = { pos: camera.position.clone(), look: new THREE.Vector3(-1.3, 1.3, 2.5), fov: 70 }; setMode('cine', 2.5)
+  yield* tween(4, (k) => { G.cine!.fov = 70 - k * 48 })
+  yield* say('e_door2')
+  yield* wait(2)
+  bg(reliefArrives(16, 14))
+  yield* tween(3, (k) => { G.cine!.look.lerpVectors(new THREE.Vector3(-1.3, 1.3, 2.5), new THREE.Vector3(0, 1, 40), k); G.cine!.fov = 22 + k * 40 })
+  yield* wait(10)
+}
+function finish(ending: string) {
+  state.ending = ending; state.finished = true; G.running = false
+  objective(''); clearSave()
+  const [name, line] = (copy.endings as any)[ending]
+  document.getElementById('etape')!.textContent = copy.tapeEnd
+  document.getElementById('ename')!.textContent = name
+  document.getElementById('etext')!.textContent = line
+  document.getElementById('eshut')!.textContent = copy.shut
+  document.getElementById('end')!.hidden = false
+  document.body.classList.remove('playing')
+  if (document.pointerLockElement) document.exitPointerLock()
+}
+
+const CHAPTERS = [prologue, chapter1, chapter2, chapter3, chapter4, chapter5, chapter6]
+export function* night(from = 0): Gen {
+  for (let c = from; c < CHAPTERS.length; c++) {
+    if (c > from || from > 0) setupEntry(c)
+    yield* CHAPTERS[c]()
+  }
+}
+// Continuing from a save: put the player where the chapter starts.
+function setupEntry(c: number) {
+  if (G.mode === 'cine' || G.mode === 'walk' || G.mode === 'car') {
+    if (c === 1) { if (!near('yard', 8) && !near('door_out', 6)) placePlayer('yard', 0) }
+    else if (c === 3) { if (G.mode !== 'walk') { placePlayer('p1', -2.3); setMode('walk', 0.01) } }
+    else if (c !== 0) { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
+  }
+  if (c === 0) placePlayer([1.9, 169.2], 0)
+}
+export const startPositions = { setupEntry }
+export { SEAT_YAW }

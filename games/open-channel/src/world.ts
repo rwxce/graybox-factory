@@ -1,0 +1,456 @@
+// The one small map: track, barrier, cabin, generator shed, weather station, tower path, camp, tower, stream,
+// bridge, refuge and the operator's car. Everything is built here from boxes, cylinders and cones; materials come
+// from looks.ts so the art pass changes one place. North is -z. The cabin sits at the origin.
+import * as THREE from 'three'
+import { M, radioFace, clockFace, handprint, footprintTex } from './looks'
+
+export const EYE = 1.62 // fixed: eye height of a 1.75 m adult
+const MAP = { x0: -80, x1: 70, z0: -100, z1: 200 } // fixed: the map is built to these edges
+export const CAMP: [number, number] = [44, -32], TOWER: [number, number] = [25, -88.5], HUT: [number, number] = [-66, -50] // fixed: where the camp, the mast and the refuge stand
+
+// ---------- ground ----------
+function hash(x: number, z: number) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s) }
+function vnoise(x: number, z: number) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi
+  const u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf)
+  const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1)
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+}
+export const streamX = (z: number) => -40 + 3 * Math.sin(z / 15)
+export function ground(x: number, z: number) {
+  let h = (vnoise(x / 18, z / 18) - 0.5) * 2.2 + (vnoise(x / 6, z / 6) - 0.5) * 0.35
+  h += 7 * Math.exp(-((x - TOWER[0]) ** 2 + (z - TOWER[1]) ** 2) / 700) // the tower hill
+  h += 0.04 * (z - 20) * (z > 20 ? 1 : 0) * -0.5 // the track climbs from the barrier
+  const ds = Math.abs(x - streamX(z))
+  h -= 2.6 * Math.exp(-(ds * ds) / 18) // the stream bed
+  const dc = Math.hypot(x - 1, z - 5)
+  const flat = Math.min(1, Math.max(0, (dc - 12) / 14))
+  h *= flat * flat * (3 - 2 * flat) // the clearing round the cabin is flat
+  return h
+}
+
+// ---------- the navigation graph the autopilot walks, and the trees keep clear of ----------
+export const nodes: Record<string, [number, number]> = {
+  car: [1.9, 169], gap: [3.9, 167.4], gapN: [3.9, 164.8], bar: [0, 162.5], t0: [3, 132], t1: [-4, 100], t2: [3, 70], t3: [-2, 40], t4: [-2.5, 17], yard: [-0.6, 6],
+  door_out: [0.75, 3.7], door_in: [0.75, 1.5], room: [0.3, 0.2], seat: [-1.3, 1.0], coffee: [1.9, -1.1], table: [0.9, 0.3], book: [-0.6, 1.3], rack: [2.2, 1.3], hook: [1.5, 1.6],
+  shed_out: [2.5, 9.2], shed_in: [2.5, 11.6], station: [-9.0, 14.0],
+  p1: [9, 2], p2: [18, -6], p3: [28, -12], p4: [38, -11], p5: [48, -18], camp: [49, -28], p6: [45, -40], p7: [37, -49], fork: [30, -57], left1: [22, -65], p9: [19, -76], tower: [26.5, -84.6], right1: [40, -66], jbox: [8.5, -80], pe1: [-3.2, 14], pe2: [-6, 23], shedE: [6.4, 9.4], drum: [6.4, 12.4],
+  w1: [-8, 3], w2: [-15, -3], w3: [-23, -10], w4: [-32, -15], bridgeE: [-36.5, -17.5], bridgeW: [-43.5, -19], w6: [-51, -25], w7: [-57, -36], hut: [-64.4, -47.4], carSpur: [-30, -8], opcar: [-31.5, -5],
+}
+const edges: [string, string][] = [
+  ['car', 'gap'], ['gap', 'gapN'], ['gapN', 'bar'], ['bar', 't0'], ['t0', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 'yard'],
+  ['yard', 'door_out'], ['door_out', 'door_in'], ['door_in', 'room'], ['door_in', 'hook'], ['door_in', 'rack'], ['room', 'seat'], ['room', 'coffee'], ['room', 'table'], ['room', 'book'], ['room', 'hook'], ['room', 'rack'],
+  ['yard', 'shed_out'], ['shed_out', 'shed_in'], ['yard', 'station'],
+  ['yard', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'camp'], ['camp', 'p6'], ['p6', 'p7'], ['p7', 'fork'], ['fork', 'left1'], ['left1', 'p9'], ['p9', 'tower'], ['fork', 'right1'], ['p9', 'jbox'], ['yard', 'pe1'], ['pe1', 'pe2'], ['shed_out', 'shedE'], ['shedE', 'drum'],
+  ['yard', 'w1'], ['w1', 'w2'], ['w2', 'w3'], ['w3', 'w4'], ['w4', 'bridgeE'], ['bridgeE', 'bridgeW'], ['bridgeW', 'w6'], ['w6', 'w7'], ['w7', 'hut'], ['w3', 'carSpur'], ['carSpur', 'opcar'], ['w4', 'carSpur'],
+]
+const outdoorEdges = edges.filter(([a, b]) => !['door_in', 'room', 'seat', 'coffee', 'table', 'book', 'rack', 'hook', 'shed_in'].includes(a) && !['door_in', 'room', 'seat', 'coffee', 'table', 'book', 'rack', 'hook', 'shed_in'].includes(b))
+export const neighbours: Record<string, string[]> = {}
+for (const [a, b] of edges) { (neighbours[a] ??= []).push(b); (neighbours[b] ??= []).push(a) }
+
+export function route(from: [number, number], to: string): string[] {
+  // A* over the graph from the node nearest `from`
+  let start = '', best = 1e9
+  for (const [k, [x, z]] of Object.entries(nodes)) { const d = Math.hypot(x - from[0], z - from[1]) + (inside(from[0], from[1]) !== inside(x, z) ? 40 : 0); if (d < best) { best = d; start = k } }
+  const dist: Record<string, number> = { [start]: 0 }, prev: Record<string, string> = {}, open = new Set([start])
+  const h = (k: string) => Math.hypot(nodes[k][0] - nodes[to][0], nodes[k][1] - nodes[to][1])
+  while (open.size) {
+    let cur = '', cf = 1e9
+    for (const k of open) { const f = dist[k] + h(k); if (f < cf) { cf = f; cur = k } }
+    if (cur === to) break
+    open.delete(cur)
+    for (const n of neighbours[cur] ?? []) {
+      const d = dist[cur] + Math.hypot(nodes[n][0] - nodes[cur][0], nodes[n][1] - nodes[cur][1])
+      if (d < (dist[n] ?? 1e9)) { dist[n] = d; prev[n] = cur; open.add(n) }
+    }
+  }
+  const path = [to]
+  while (path[0] !== start && prev[path[0]]) path.unshift(prev[path[0]])
+  return path
+}
+export function inside(x: number, z: number) { return x > -3 && x < 3 && z > -2.5 && z < 2.5 }
+export function insideShed(x: number, z: number) { return x > 0.7 && x < 4.3 && z > 10.5 && z < 13.5 }
+function segDist(px: number, pz: number, a: [number, number], b: [number, number]) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz
+  const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / l))
+  return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz)
+}
+export function pathDistance(x: number, z: number) {
+  let d = 1e9
+  for (const [a, b] of outdoorEdges) d = Math.min(d, segDist(x, z, nodes[a], nodes[b]))
+  return d
+}
+
+// ---------- colliders ----------
+type Box = { x0: number; x1: number; z0: number; z1: number; on?: () => boolean }
+const boxes: Box[] = []
+const trees: [number, number][] = []
+const grid = new Map<string, [number, number][]>()
+export function collide(p: THREE.Vector3, r: number) {
+  for (const b of boxes) {
+    if (b.on && !b.on()) continue
+    const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cz = Math.max(b.z0, Math.min(p.z, b.z1))
+    const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz)
+    if (d < r) {
+      if (d > 1e-5) { p.x = cx + dx / d * r; p.z = cz + dz / d * r }
+      else { // centre inside the box: push out the short way
+        const opts = [[b.x0 - r - p.x, 0], [b.x1 + r - p.x, 0], [0, b.z0 - r - p.z], [0, b.z1 + r - p.z]].sort((a, c) => Math.hypot(a[0], a[1]) - Math.hypot(c[0], c[1]))[0]
+        p.x += opts[0]; p.z += opts[1]
+      }
+    }
+  }
+  const gx = Math.floor(p.x / 4), gz = Math.floor(p.z / 4)
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [tx, tz] of grid.get(gx + i + ',' + (gz + j)) ?? []) {
+    const dx = p.x - tx, dz = p.z - tz, d = Math.hypot(dx, dz), rr = r + 0.28
+    if (d < rr && d > 1e-5) { p.x = tx + dx / d * rr; p.z = tz + dz / d * rr }
+  }
+  p.x = Math.max(MAP.x0, Math.min(MAP.x1, p.x)); p.z = Math.max(MAP.z0, Math.min(MAP.z1, p.z))
+}
+
+// ---------- interactables ----------
+export type Thing = { id: string; label: string; pos: THREE.Vector3; stand: string; on: boolean; hold?: number; reach?: number }
+export const things: Record<string, Thing> = {}
+function thing(id: string, label: string, x: number, y: number, z: number, stand: string, hold = 0, reach = 1.9) {
+  things[id] = { id, label, pos: new THREE.Vector3(x, y, z), stand, on: false, hold, reach }
+}
+
+// ---------- build ----------
+export function build(scene: THREE.Scene) {
+  const root = new THREE.Group(); scene.add(root)
+  const add = (m: THREE.Object3D, parent: THREE.Object3D = root) => { parent.add(m); return m }
+  const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, solid = false, parent: THREE.Object3D = root) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = false; m.receiveShadow = false
+    add(m, parent)
+    if (solid) boxes.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 })
+    return m
+  }
+  const cyl = (r0: number, r1: number, h: number, mat: THREE.Material, x: number, y: number, z: number, seg = 8, parent: THREE.Object3D = root) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), mat); m.position.set(x, y + h / 2, z); add(m, parent); return m
+  }
+
+  // ground
+  const gw = MAP.x1 - MAP.x0 + 40, gd = MAP.z1 - MAP.z0 + 40
+  const gg = new THREE.PlaneGeometry(gw, gd, 150, 250); gg.rotateX(-Math.PI / 2)
+  const gp = gg.attributes.position as THREE.BufferAttribute
+  const tint = new Float32Array(gp.count * 3)
+  for (let i = 0; i < gp.count; i++) {
+    const x = gp.getX(i) + (MAP.x0 + MAP.x1) / 2, z = gp.getZ(i) + (MAP.z0 + MAP.z1) / 2
+    gp.setXYZ(i, x, ground(x, z), z)
+    const onPath = Math.max(0, 1 - pathDistance(x, z) / 2.2) * 0.12
+    const n = vnoise(x / 3, z / 3) * 0.06
+    tint.set([0.93 - onPath - n, 0.95 - onPath - n, 1 - onPath * 0.8 - n], i * 3)
+  }
+  gg.setAttribute('color', new THREE.BufferAttribute(tint, 3))
+  gg.computeVertexNormals()
+  const groundMesh = add(new THREE.Mesh(gg, M.snow)) as THREE.Mesh
+
+  // stream water and bridge
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 260, 1, 80).rotateX(-Math.PI / 2), M.water)
+  const wp = water.geometry.attributes.position as THREE.BufferAttribute
+  for (let i = 0; i < wp.count; i++) { const z = wp.getZ(i) + 20; wp.setXYZ(i, wp.getX(i) + streamX(z), ground(streamX(z), z) + 0.35, z) }
+  add(water)
+  boxes.push({ x0: -46, x1: -34, z0: -100, z1: -21, on: () => true }, { x0: -46, x1: -34, z0: -16.2, z1: 200 })
+  const bz = -18.2, by = ground(-40, bz) + 0.6
+  for (let i = 0; i < 9; i++) box(0.9, 0.1, 1.8, M.wood, -43.6 + i * 0.9, by, bz)
+  box(8.2, 0.1, 0.08, M.wood, -40, by + 0.9, bz - 0.9); box(8.2, 0.1, 0.08, M.wood, -40, by + 0.9, bz + 0.9)
+  for (const x of [-44, -40, -36]) for (const s of [-1, 1]) box(0.1, 1, 0.1, M.wood, x, by, bz + s * 0.9)
+
+  // ---- cabin ----
+  const cab = new THREE.Group(); add(cab)
+  box(6.2, 0.1, 5.2, M.floor, 0, -0.05, 0, false, cab)
+  const W = M.wall, wh = 2.4, t = 0.15
+  box(6.2, wh, t, W, 0, 0, -2.5, true, cab) // north
+  box(t, wh, 5.2, W, -3, 0, 0, true, cab) // west
+  box(t, wh, 5.2, W, 3, 0, 0, true, cab) // east
+  // south wall with the window (x -2.2..-0.4, y 1.0..1.9) and the door (x 0.3..1.2)
+  box(0.8, wh, t, W, -2.6, 0, 2.5, true, cab); box(1.8, 1.0, t, W, -1.3, 0, 2.5, true, cab); box(1.8, 0.5, t, W, -1.3, 1.9, 2.5, false, cab)
+  box(0.7, wh, t, W, -0.05, 0, 2.5, true, cab); box(0.9, 0.35, t, W, 0.75, 2.05, 2.5, false, cab); box(1.8, wh, t, W, 2.1, 0, 2.5, true, cab)
+  // roof
+  const roof1 = box(6.8, 0.12, 3.2, M.roof, 0, 0, -1.35, false, cab); roof1.position.y = 2.75; roof1.rotation.x = 0.28
+  const roof2 = box(6.8, 0.12, 3.2, M.roof, 0, 0, 1.35, false, cab); roof2.position.y = 2.75; roof2.rotation.x = -0.28
+  box(6.2, 0.05, 5.2, M.ceiling, 0, 2.4, 0, false, cab)
+  // gables
+  const gable = new THREE.Shape([new THREE.Vector2(-2.6, 0), new THREE.Vector2(2.6, 0), new THREE.Vector2(0, 0.75)])
+  for (const x of [-3.02, 3.02]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(gable), M.gable); m.rotation.y = Math.PI / 2; m.position.set(x, 2.4, 0); add(m, cab) }
+  // window: four panes, a cross, the glass and the snow on the sill outside
+  const win = new THREE.Group(); win.position.set(-1.3, 1.45, 2.5); add(win, cab)
+  const frame = (w: number, h: number, x: number, y: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.17), M.frame); m.position.set(x, y, 0); win.add(m) }
+  frame(1.8, 0.06, 0, 0.45); frame(1.8, 0.06, 0, -0.45); frame(0.06, 0.9, -0.9, 0); frame(0.06, 0.9, 0.9, 0); frame(1.8, 0.05, 0, 0); frame(0.05, 0.9, 0, 0)
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), M.glass); glass.position.z = 0.01; win.add(glass)
+  const print = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.26), new THREE.MeshBasicMaterial({ map: handprint(), transparent: true, opacity: 0.55, depthWrite: false })); print.position.set(0.35, 0.12, 0.06); print.rotation.y = Math.PI; print.visible = false; win.add(print)
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1, 0.35), M.snowBlock); sill.position.set(0, -0.45, 0.25); sill.scale.y = 0.05; win.add(sill)
+  // the door
+  const doorPivot = new THREE.Group(); doorPivot.position.set(0.3, 0, 2.5); add(doorPivot, cab)
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.05, 0.06), M.door); door.position.set(0.45, 1.025, 0); doorPivot.add(door)
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), M.metal); knob.position.set(0.78, 1.0, -0.05); doorPivot.add(knob)
+  const cabinDoor = { open: 0, target: 0 }
+  boxes.push({ x0: 0.3, x1: 1.2, z0: 2.42, z1: 2.58, on: () => cabinDoor.open < 0.35 })
+  // desk, radio, logbook, chair
+  box(2.2, 0.05, 0.7, M.desk, -1.3, 0.72, 2.07, false, cab)
+  box(0.05, 0.72, 0.65, M.desk, -2.35, 0, 2.07, false, cab); box(0.05, 0.72, 0.65, M.desk, -0.25, 0, 2.07, false, cab)
+  box(2.2, 0.5, 0.04, M.desk, -1.3, 0.22, 2.4, false, cab)
+  boxes.push({ x0: -2.4, x1: -0.2, z0: 1.72, z1: 2.45, on: () => true })
+  const radio = new THREE.Group(); radio.position.set(-1.3, 0.77, 2.16); add(radio, cab)
+  const rbody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.32), M.radio); rbody.position.y = 0.12; radio.add(rbody)
+  const face = radioFace()
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.15), new THREE.MeshBasicMaterial({ map: face.texture, toneMapped: false })); facePlane.position.set(-0.06, 0.14, -0.161); facePlane.rotation.y = Math.PI; radio.add(facePlane)
+  const tuner = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 16), M.knob); tuner.rotation.x = Math.PI / 2; tuner.position.set(0.18, 0.12, -0.17); radio.add(tuner)
+  const volKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.025, 12), M.knob); volKnob.rotation.x = Math.PI / 2; volKnob.position.set(0.18, 0.04, -0.17); radio.add(volKnob)
+  const mic = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 0.035), M.radio); mic.position.set(0.36, 0.05, -0.05); radio.add(mic)
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), new THREE.MeshBasicMaterial({ color: 0x40ff60 })); lamp.position.set(-0.22, 0.2, -0.162); radio.add(lamp)
+  const book = box(0.22, 0.025, 0.3, M.book, -0.55, 0.77, 2.02, false, cab)
+  const chair = new THREE.Group(); chair.position.set(-1.3, 0, 1.35); add(chair, cab)
+  const chairParts = (g: THREE.Group) => {
+    box(0.45, 0.05, 0.45, M.chair, 0, 0.44, 0, false, g); for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) box(0.04, 0.44, 0.04, M.chair, x, 0, z, false, g)
+    box(0.45, 0.5, 0.04, M.chair, 0, 0.48, -0.21, false, g)
+  }
+  chairParts(chair)
+  // the other chair, against the south wall between the window and the door; it turns towards you
+  const chair2 = new THREE.Group(); chair2.position.set(-0.05, 0, 2.08); chair2.rotation.y = 0; add(chair2, cab); chairParts(chair2)
+  // table with the dinner
+  box(1.2, 0.05, 0.8, M.desk, 0.9, 0.73, -0.9, true, cab)
+  for (const [x, z] of [[0.35, -1.25], [1.45, -1.25], [0.35, -0.55], [1.45, -0.55]]) box(0.05, 0.73, 0.05, M.desk, x, 0, z, false, cab)
+  const plate = cyl(0.12, 0.1, 0.03, M.plate, 0.8, 0.78, -0.75, 16, cab); cyl(0.1, 0.1, 0.012, M.lentils, 0.8, 0.8, -0.75, 16, cab); box(0.02, 0.01, 0.16, M.metal, 0.86, 0.815, -0.75, false, cab)
+  const tchair = new THREE.Group(); tchair.position.set(0.9, 0, -0.2); tchair.rotation.y = Math.PI; add(tchair, cab); chairParts(tchair)
+  // counter, coffee machine, cup
+  box(0.6, 0.9, 1.4, M.desk, 2.65, 0, -1.2, true, cab)
+  const machine = box(0.25, 0.32, 0.22, M.radio, 2.7, 0.9, -1.5, false, cab)
+  const cup = cyl(0.04, 0.035, 0.09, M.plate, 2.6, 0.9, -1.15, 12, cab)
+  const sillCup = cyl(0.04, 0.035, 0.09, M.plate, -0.8, 1.0, 2.38, 12, cab)
+  // bunk, stove, shelves
+  box(0.9, 0.45, 1.9, M.bunk, -2.45, 0, -1.4, true, cab); box(0.8, 0.12, 1.8, M.blanket, -2.45, 0.45, -1.4, false, cab)
+  box(0.6, 0.8, 0.6, M.stove, 0.3, 0, -2.1, true, cab); cyl(0.07, 0.07, 1.6, M.stove, 0.3, 0.8, -2.2, 8, cab)
+  box(0.3, 0.03, 1.2, M.desk, 2.75, 1.4, 0.6, false, cab); box(0.3, 0.03, 1.2, M.desk, 2.75, 1.0, 0.6, false, cab)
+  for (let i = 0; i < 6; i++) box(0.2, 0.25 + (i % 3) * 0.04, 0.08, [M.book, M.radio, M.blanket][i % 3], 2.75, 1.43, 0.15 + i * 0.17, false, cab)
+  const tin = cyl(0.09, 0.09, 0.08, M.can, 2.72, 1.03, 0.35, 12, cab)
+  const handheld = box(0.07, 0.2, 0.05, M.radio, 2.75, 1.03, 0.9, false, cab)
+  const chargeLed = new THREE.Mesh(new THREE.SphereGeometry(0.01, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3020 })); chargeLed.position.set(2.62, 1.06, 0.8); add(chargeLed, cab)
+  // the coat hook by the door, the coat, the boots
+  box(0.3, 0.04, 0.04, M.metal, 1.5, 1.75, 2.4, false, cab)
+  const coat = new THREE.Group(); coat.position.set(1.5, 1.72, 2.36); add(coat, cab)
+  const coatBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 0.95, 8), M.coat); coatBody.position.y = -0.48; coat.add(coatBody)
+  const boots = new THREE.Group(); boots.position.set(1.55, 0, 2.15); boots.visible = false; add(boots, cab)
+  for (const x of [-0.08, 0.08]) { box(0.1, 0.22, 0.12, M.boot, x, 0, 0, false, boots); box(0.1, 0.06, 0.28, M.boot, x, 0, 0.08, false, boots) }
+  // the rules sheet and the clock
+  const rules = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.3), M.paper); rules.position.set(2.3, 1.45, 2.42); rules.rotation.y = Math.PI; add(rules, cab)
+  const clock = new THREE.Group(); clock.position.set(-0.05, 2.0, 2.41); clock.rotation.y = Math.PI; add(clock, cab)
+  const cf = clockFace()
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.15, 24), new THREE.MeshBasicMaterial({ map: cf })); clock.add(dial)
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.012, 6, 24), M.metal); clock.add(rim)
+  const hourHand = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.08, 0.004), M.hand); hourHand.geometry.translate(0, 0.04, 0); hourHand.position.z = 0.006; clock.add(hourHand)
+  const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.12, 0.004), M.hand); minHand.geometry.translate(0, 0.06, 0); minHand.position.z = 0.009; clock.add(minHand)
+  // lights
+  const bulb = new THREE.PointLight(0xffc27a, 0, 11, 1.6); bulb.position.set(0, 2.15, 0.2); add(bulb, cab)
+  const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0x332a20 })); bulbMesh.position.copy(bulb.position); add(bulbMesh, cab)
+  const deskGlow = new THREE.PointLight(0xffa040, 0, 1.4, 2); deskGlow.position.set(-1.3, 1.0, 1.95); add(deskGlow, cab)
+  const windowGlow = new THREE.PointLight(0xffb060, 0, 9, 1.8); windowGlow.position.set(-1.3, 1.3, 3.6); add(windowGlow, cab)
+
+  // ---- generator shed (door on the north side, facing the cabin window) ----
+  const shed = new THREE.Group(); add(shed)
+  const sx = 2.5, sz = 12
+  box(3.6, 2.2, 0.12, M.planks, sx, 0, sz + 1.5, true, shed); box(0.12, 2.2, 3, M.planks, sx - 1.8, 0, sz, true, shed); box(0.12, 2.2, 3, M.planks, sx + 1.8, 0, sz, true, shed)
+  box(1.3, 2.2, 0.12, M.planks, sx - 1.15, 0, sz - 1.5, true, shed); box(1.3, 2.2, 0.12, M.planks, sx + 1.15, 0, sz - 1.5, true, shed); box(1.0, 0.2, 0.12, M.planks, sx, 2.0, sz - 1.5, false, shed)
+  const sroof = box(4.2, 0.12, 3.6, M.roof, sx, 2.25, sz, false, shed); sroof.rotation.x = 0.12
+  box(3.6, 0.05, 3, M.floor, sx, 0.0, sz, false, shed)
+  const shedPivot = new THREE.Group(); shedPivot.position.set(sx - 0.5, 0, sz - 1.5); add(shedPivot, shed)
+  const shedDoorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.0, 0.06), M.door); shedDoorMesh.position.set(0.5, 1, 0); shedPivot.add(shedDoorMesh)
+  const shedDoor = { open: 0, target: 0 }
+  boxes.push({ x0: sx - 0.5, x1: sx + 0.5, z0: sz - 1.56, z1: sz - 1.44, on: () => shedDoor.open < 0.35 })
+  const shedBulb = new THREE.PointLight(0xffd0a0, 0, 9, 1.8); shedBulb.position.set(sx, 2.15, sz - 1.8); add(shedBulb, shed)
+  const shedBulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0x302820 })); shedBulbMesh.position.copy(shedBulb.position); add(shedBulbMesh, shed)
+  const generator = box(1.2, 0.75, 0.7, M.generator, sx + 0.6, 0, sz + 0.6, true, shed)
+  box(0.08, 0.08, 0.2, M.metal, sx + 1.1, 0.75, sz + 0.6, false, shed)
+  const can = box(0.3, 0.45, 0.18, M.can, sx - 1.2, 0, sz + 1.0, false, shed)
+  const genLight = new THREE.PointLight(0xffc070, 0, 4, 2); genLight.position.set(sx, 1.6, sz); add(genLight, shed)
+  // footprints from the trees to the shed wall (chapter 4)
+  const prints = new THREE.Group(); prints.visible = false; add(prints)
+  const ptex = footprintTex()
+  for (let i = 0; i < 26; i++) {
+    const k = i / 25, x = THREE.MathUtils.lerp(-9, 0.9, k) + (i % 2 ? 0.18 : -0.18), z = THREE.MathUtils.lerp(24, 13.2, k)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.34).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ptex, transparent: true, depthWrite: false, opacity: 0.7 }))
+    m.position.set(x, ground(x, z) + 0.02, z); m.rotation.y = Math.atan2(0.9 + 9, 13.2 - 24); prints.add(m)
+  }
+  // footprints out of the cabin door into the trees (the door ending)
+  const printsOut = new THREE.Group(); printsOut.visible = false; add(printsOut)
+  for (let i = 0; i < 30; i++) {
+    const k = i / 29, x = THREE.MathUtils.lerp(0.75, -7, k) + (i % 2 ? 0.15 : -0.15), z = THREE.MathUtils.lerp(3.2, 26, k)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ptex, transparent: true, depthWrite: false, opacity: 0.7 }))
+    m.position.set(x, ground(x, z) + 0.02, z); m.rotation.y = Math.atan2(-7.75, 22.8) + Math.PI; printsOut.add(m)
+  }
+
+  // ---- weather station ----
+  box(0.6, 0.5, 0.45, M.screen, -10, ground(-10, 16) + 1.0, 16, false); for (const [x, z] of [[-10.25, 15.85], [-9.75, 15.85], [-10.25, 16.15], [-9.75, 16.15]]) box(0.05, 1.0, 0.05, M.screen, x, ground(x, z), z)
+  boxes.push({ x0: -10.3, x1: -9.7, z0: 15.75, z1: 16.25 })
+  cyl(0.04, 0.04, 3.2, M.metal, -11, ground(-11, 16.4), 16.4); const cups = new THREE.Group(); cups.position.set(-11, ground(-11, 16.4) + 3.25, 16.4); add(cups)
+  for (let i = 0; i < 3; i++) { const a = i * 2.094, c = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), M.metal); c.position.set(Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25); cups.add(c) }
+
+  // ---- track, barrier, your car ----
+  const bar = new THREE.Group(); bar.position.set(0, ground(0, 166), 166); add(bar)
+  box(0.2, 1.1, 0.2, M.post, -2.6, 0, 0, false, bar); boxes.push({ x0: -2.8, x1: 2.8, z0: 165.9, z1: 166.1 })
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.1, 0.1), M.barrier); pole.position.set(0.1, 1.0, 0); bar.add(pole)
+  const myCar = car(M.myCar); myCar.position.set(0, ground(0, 171), 171.5); add(myCar)
+  boxes.push({ x0: -0.95, x1: 0.95, z0: 169.4, z1: 173.6 })
+  const headL = new THREE.SpotLight(0xfff0d0, 0, 40, 0.5, 0.6, 1.5); headL.position.set(0, 0.8, -2); myCar.add(headL); headL.target.position.set(0, 0, -20); myCar.add(headL.target)
+
+  // ---- the relief's car (endings) ----
+  const relief = car(M.reliefCar); relief.visible = false; add(relief)
+  const reliefLight = new THREE.SpotLight(0xfff0d0, 0, 50, 0.45, 0.6, 1.4); reliefLight.position.set(0, 0.8, -2); relief.add(reliefLight); reliefLight.target.position.set(0, -1, -20); relief.add(reliefLight.target)
+
+  // ---- tower path: markers, camp, tower ----
+  const tp = ['yard', 'p1', 'p2', 'p3', 'p4', 'p5', 'camp', 'p6', 'p7', 'fork', 'left1', 'p9', 'tower']
+  for (let i = 0; i < tp.length - 1; i++) {
+    const [ax, az] = nodes[tp[i]], [bx, bz2] = nodes[tp[i + 1]], len = Math.hypot(bx - ax, bz2 - az)
+    for (let d = 6; d < len; d += 11) { const x = ax + (bx - ax) * d / len + 1.4, z = az + (bz2 - az) * d / len; box(0.1, 0.9, 0.1, M.marker, x, ground(x, z), z) }
+  }
+  const camp = new THREE.Group(); camp.position.set(CAMP[0], ground(CAMP[0], CAMP[1]), CAMP[1]); add(camp)
+  const tent = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.4, 4), M.tent); tent.position.y = 0.7; tent.rotation.y = Math.PI / 4; camp.add(tent)
+  boxes.push({ x0: CAMP[0] - 1, x1: CAMP[0] + 1, z0: CAMP[1] - 1, z1: CAMP[1] + 1 })
+  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13), M.stone); s.position.set(2.4 + Math.cos(a) * 0.4, 0.06, 1.3 + Math.sin(a) * 0.4); camp.add(s) }
+  const campChair = new THREE.Group(); campChair.position.set(2.6, 0, 2.3); campChair.rotation.y = Math.atan2(-CAMP[0], -CAMP[1]); camp.add(campChair)
+  box(0.5, 0.04, 0.45, M.tent, 0, 0.4, 0, false, campChair); box(0.5, 0.5, 0.04, M.tent, 0, 0.42, -0.22, false, campChair)
+  for (const [x, z] of [[-0.22, -0.2], [0.22, -0.2], [-0.22, 0.2], [0.22, 0.2]]) box(0.03, 0.4, 0.03, M.metal, x, 0, z, false, campChair)
+  const tower = new THREE.Group(); tower.position.set(TOWER[0], ground(TOWER[0], TOWER[1]), TOWER[1]); add(tower)
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 22, 5), M.metal); leg.position.set(x * 0.65, 11, z * 0.65); leg.rotation.set(z * 0.03, 0, -x * 0.03); tower.add(leg) }
+  for (let y = 2; y < 22; y += 2.5) { const r = new THREE.Mesh(new THREE.BoxGeometry(1.4 - y * 0.02, 0.05, 1.4 - y * 0.02), M.metal); r.position.y = y; tower.add(r) }
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshBasicMaterial({ color: 0x401010 })); beacon.position.y = 22.2; tower.add(beacon)
+  box(0.8, 1.2, 0.5, M.generator, 0, 0, 1.6, false, tower)
+  boxes.push({ x0: TOWER[0] - 1.1, x1: TOWER[0] + 1.1, z0: TOWER[1] - 1.2, z1: TOWER[1] + 1.9 })
+  const boxLed = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff2010 })); boxLed.position.set(0.25, 1.05, 1.86); tower.add(boxLed)
+
+  // the cable from the mast to a junction box in the trees
+  const jb = new THREE.Group(); jb.position.set(7, ground(7, -80.5), -80.5); add(jb)
+  box(0.1, 1.2, 0.1, M.post, 0, 0, 0, false, jb); box(0.4, 0.45, 0.2, M.generator, 0, 1.0, 0.1, false, jb)
+  const jled = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff2010 })); jled.position.set(0.12, 1.35, 0.21); jb.add(jled)
+  { const a = new THREE.Vector3(TOWER[0], ground(TOWER[0], TOWER[1]) + 1.2, TOWER[1] + 1.4), b2 = new THREE.Vector3(7, ground(7, -80.5) + 1.2, -80.2)
+    for (let i = 0; i < 6; i++) { const p0 = a.clone().lerp(b2, i / 6), p1 = a.clone().lerp(b2, (i + 1) / 6); p0.y = ground(p0.x, p0.z) + 1.1; p1.y = ground(p1.x, p1.z) + 1.1
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, p0.distanceTo(p1), 4), M.knob); seg.position.copy(p0).lerp(p1, 0.5); seg.lookAt(p1); seg.rotateX(Math.PI / 2); add(seg)
+      if (i) box(0.08, 1.15, 0.08, M.post, p0.x, ground(p0.x, p0.z), p0.z) } }
+  // the diesel drum behind the shed
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 12), M.can); drum.position.set(6.4, 0.45, 13.4); add(drum)
+  boxes.push({ x0: 6.1, x1: 6.7, z0: 13.1, z1: 13.7 })
+
+  // ---- refuge and the operator's car ----
+  const hut = new THREE.Group(); hut.position.set(HUT[0], ground(HUT[0], HUT[1]), HUT[1]); hut.rotation.y = 0.5; add(hut)
+  box(4, 2.2, 0.4, M.stone, 0, 0, -1.6, false, hut); box(0.4, 2.2, 3.6, M.stone, -2, 0, 0, false, hut); box(0.4, 2.2, 3.6, M.stone, 2, 0, 0, false, hut)
+  box(1.3, 2.2, 0.4, M.stone, -1.35, 0, 1.6, false, hut); box(1.3, 2.2, 0.4, M.stone, 1.35, 0, 1.6, false, hut)
+  const hroof = box(4.6, 0.15, 4.2, M.roof, 0, 2.2, 0, false, hut); hroof.rotation.z = 0.08
+  box(1, 0.05, 0.6, M.desk, 0.6, 0.75, -0.8, false, hut); const hutRadio = box(0.25, 0.12, 0.12, M.radio, 0.6, 0.8, -0.8, false, hut)
+  const hutLed = new THREE.PointLight(0xff9040, 0, 3, 2); hutLed.position.set(0.6, 1.0, -0.6); hut.add(hutLed)
+  { const c = Math.cos(0.5), s = Math.sin(0.5), cx = HUT[0], cz = HUT[1]
+    for (const [lx, lz, w, d] of [[0, -1.6, 4, 0.4], [-2, 0, 0.4, 3.6], [2, 0, 0.4, 3.6], [-1.35, 1.6, 1.3, 0.4], [1.35, 1.6, 1.3, 0.4]]) {
+      const x = cx + lx * c + lz * s, z = cz - lx * s + lz * c, hw = (Math.abs(w * c) + Math.abs(d * s)) / 2, hd = (Math.abs(w * s) + Math.abs(d * c)) / 2
+      boxes.push({ x0: x - hw * 0.8, x1: x + hw * 0.8, z0: z - hd * 0.8, z1: z + hd * 0.8 })
+    } }
+  const opCar = car(M.opCar); opCar.position.set(-33.5, ground(-33.5, -2), -2); opCar.rotation.y = 0.4; add(opCar)
+  boxes.push({ x0: -35, x1: -32, z0: -4.2, z1: 0.2 })
+  const opDoor = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 1.0), M.opCar); opDoor.position.set(-1.3, 0.75, -0.3); opDoor.rotation.y = -0.9; opCar.add(opDoor)
+  const opSnow = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 2.0), M.snowBlock); opSnow.position.set(0, 1.5, 0.2); opCar.add(opSnow)
+
+  // ---- trees ----
+  const trunkG = new THREE.CylinderGeometry(0.12, 0.26, 6, 6); trunkG.translate(0, 3, 0)
+  const leafG = mergeCones()
+  const snowG = mergeCones(0.55, 1.02); snowG.translate(0, 0.25, 0)
+  const spots: number[][] = []
+  let seed = 7
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+  const keepClear: [number, number, number][] = [[0, 2, 14], [-9.5, 15, 4], [2.5, 12, 6], [CAMP[0] + 2, CAMP[1] + 1, 7], [TOWER[0], TOWER[1] + 2, 7], [HUT[0], HUT[1], 6], [-33.5, -2, 4.5], [0, 168, 7], [7, -80, 4], [-6.5, 24.5, 3.5]]
+  for (let tries = 0; tries < 26000 && spots.length < 1700; tries++) {
+    const x = MAP.x0 - 10 + rand() * (MAP.x1 - MAP.x0 + 20), z = MAP.z0 - 10 + rand() * (MAP.z1 - MAP.z0 + 20)
+    if (pathDistance(x, z) < 3.1) continue
+    if (Math.abs(x - streamX(z)) < 3.4) continue
+    if (keepClear.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)) continue
+    if (spots.some(([sx2, sz2]) => Math.abs(sx2 - x) < 2.2 && Math.abs(sz2 - z) < 2.2)) continue
+    spots.push([x, z, 0.75 + rand() * 0.7, rand() * 6])
+  }
+  // a few dead trees and the trees that the light hides between
+  const trunks = new THREE.InstancedMesh(trunkG, M.bark, spots.length), leaves = new THREE.InstancedMesh(leafG, M.needles, spots.length), caps = new THREE.InstancedMesh(snowG, M.snowLeaf, spots.length)
+  const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3()
+  spots.forEach(([x, z, s, r], i) => {
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r); sc.set(s, s * (0.9 + (r % 1) * 0.4), s); ps.set(x, ground(x, z) - 0.2, z)
+    mtx.compose(ps, q, sc); trunks.setMatrixAt(i, mtx); leaves.setMatrixAt(i, mtx); caps.setMatrixAt(i, mtx)
+    trees.push([x, z]); const k = Math.floor(x / 4) + ',' + Math.floor(z / 4); if (!grid.has(k)) grid.set(k, []); grid.get(k)!.push([x, z])
+  })
+  add(trunks); add(leaves); add(caps)
+  trunks.frustumCulled = leaves.frustumCulled = caps.frustumCulled = false
+
+  // ---- the light between the trees, and the still figure ----
+  const treeLight = new THREE.Group(); treeLight.position.set(-6, ground(-6, 34) + 1.4, 34); treeLight.visible = false; add(treeLight)
+  const tlSprite = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffd090, transparent: true, opacity: 0.9, depthWrite: false, fog: false })); tlSprite.scale.set(0.35, 0.35, 1); treeLight.add(tlSprite)
+  const tlPoint = new THREE.PointLight(0xffc080, 1.2, 6, 2); treeLight.add(tlPoint)
+  const figure = person(M.figure); figure.visible = false; add(figure)
+  const intruder = person(M.figure); intruder.visible = false; add(intruder)
+
+  // ---- interactables ----
+  thing('barrier', 'barrier', 0, 1.0, 165.6, 'bar', 0, 2.6)
+  thing('door', 'door', 0.75, 1.0, 2.5, 'door_out', 0, 1.8)
+  thing('dinner', 'dinner', 0.8, 0.8, -0.75, 'table')
+  thing('coat', 'coat', 1.5, 1.3, 2.3, 'hook')
+  thing('rules', 'rules', 2.3, 1.45, 2.42, 'rack')
+  thing('shedDoor', 'shedDoor', 2.5, 1.0, 10.5, 'shed_out')
+  thing('can', 'can', 1.3, 0.3, 13.0, 'shed_in')
+  thing('generator', 'generator', 3.0, 0.7, 12.6, 'shed_in')
+  thing('book', 'book', -0.55, 0.8, 2.02, 'book')
+  thing('radio', 'radio', -1.3, 0.9, 2.1, 'seat')
+  thing('coffee', 'coffee', 2.7, 1.05, -1.5, 'coffee')
+  thing('cup', 'cup', 2.6, 0.95, -1.15, 'coffee')
+  thing('station', 'station', -10, ground(-10, 16) + 1.25, 16, 'station')
+  thing('handheld', 'handheld', 2.75, 1.1, 0.9, 'rack')
+  thing('tent', 'tent', CAMP[0] + 0.6, ground(CAMP[0], CAMP[1]) + 0.6, CAMP[1] + 1, 'camp', 0, 5.5)
+  thing('chair', 'chair', CAMP[0] + 2.6, ground(CAMP[0], CAMP[1]) + 0.5, CAMP[1] + 2.3, 'camp', 0, 5.5)
+  thing('tin', 'tin', 2.72, 1.08, 0.35, 'rack', 0, 1.9)
+  thing('bunk', 'bunk', -2.45, 0.6, -1.4, 'room', 0, 2.0)
+  thing('box', 'box', TOWER[0], ground(TOWER[0], TOWER[1]) + 0.8, TOWER[1] + 1.6, 'tower', 3, 2.6)
+  thing('car', 'car', -32.5, ground(-32.5, -3) + 0.8, -3, 'opcar', 0, 2.6)
+  thing('hut', 'hut', HUT[0] + 0.77, ground(HUT[0], HUT[1]) + 1, HUT[1] + 1.4, 'hut', 0, 3.2)
+  thing('desk', 'desk', -1.3, 0.5, 1.9, 'seat')
+  thing('mycar', 'mycar', 0.9, ground(0, 171) + 1, 170.8, 'car', 0, 2.6)
+  thing('footprints', 'footprints', -1.5, 0.1, 15.5, 'shed_out', 0, 5)
+  thing('junction', 'junction', 7, ground(7, -80.5) + 1.2, -80.3, 'jbox', 3, 2.4)
+  thing('drum', 'drum', 6.4, 0.8, 13.3, 'drum', 4, 2.2)
+  thing('off', 'off', -1.3, 0.9, 2.1, 'seat')
+
+  // ---- snow falling ----
+  const SNOW = 2600 // fixed: flakes in the box that follows the camera
+  const flakes = new THREE.BufferGeometry(), fpos = new Float32Array(SNOW * 3)
+  for (let i = 0; i < SNOW; i++) fpos.set([rand() * 40 - 20, rand() * 16 - 4, rand() * 40 - 20], i * 3)
+  flakes.setAttribute('position', new THREE.BufferAttribute(fpos, 3))
+  const snow = new THREE.Points(flakes, M.flake); snow.frustumCulled = false; scene.add(snow)
+
+  return {
+    root, groundMesh, cabinDoor, doorPivot, shedDoor, shedPivot, win, print, sill, sillCup, chair, chair2, coat, boots, rules, book,
+    radio, face, tuner, volKnob, lamp, bulb, bulbMesh, deskGlow, windowGlow, shedBulb, shedBulbMesh, genLight, generator, can, cup, machine,
+    handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon, jled, tin,
+    clock: { hourHand, minHand, group: clock }, snow, plate, glass, camp, tower, hut, bar,
+  }
+}
+export type World = ReturnType<typeof build>
+
+function mergeCones(rScale = 0.5, hScale = 1) {
+  const parts: THREE.BufferGeometry[] = []
+  for (let i = 0; i < 3; i++) { const c = new THREE.ConeGeometry((1.7 - i * 0.42) * rScale * 2, (2.6 - i * 0.4) * hScale, 7); c.translate(0, 2.2 + i * 1.5 + (1.3 - i * 0.2) * hScale, 0); parts.push(c) }
+  const pos: number[] = [], nor: number[] = []
+  for (const g of parts) { const n = g.toNonIndexed(); pos.push(...n.attributes.position.array as any); nor.push(...n.attributes.normal.array as any) }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return out
+}
+
+function car(mat: THREE.Material) {
+  const g = new THREE.Group()
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.7, 4.1), mat); body.position.y = 0.6; g.add(body)
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 2.1), mat); cabin.position.set(0, 1.2, 0.2); g.add(cabin)
+  const glassM = new THREE.MeshLambertMaterial({ color: 0x0c1014 })
+  const ws = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.55), glassM); ws.position.set(0, 1.2, -0.86); ws.rotation.y = Math.PI; g.add(ws)
+  for (const [x, z] of [[-0.8, -1.3], [0.8, -1.3], [-0.8, 1.3], [0.8, 1.3]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 10), new THREE.MeshLambertMaterial({ color: 0x111111 })); w.rotation.z = Math.PI / 2; w.position.set(x, 0.32, z); g.add(w) }
+  for (const x of [-0.6, 0.6]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.09, 8), new THREE.MeshBasicMaterial({ color: 0x2a2a24 })); l.position.set(x, 0.65, -2.06); l.rotation.y = Math.PI; l.name = 'lamp'; g.add(l) }
+  return g
+}
+
+export function person(mat: THREE.Material) {
+  const g = new THREE.Group()
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.05, 4, 8), mat); body.position.y = 1.0; body.scale.set(1, 1, 0.7); g.add(body)
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), mat); head.position.y = 1.74; g.add(head)
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.62, 3, 6), mat); arm.position.set(s * 0.25, 1.15, 0); arm.rotation.z = s * 0.06; g.add(arm)
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.7, 3, 6), mat); leg.position.set(s * 0.1, 0.42, 0); g.add(leg)
+  }
+  return g
+}

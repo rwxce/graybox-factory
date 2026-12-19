@@ -1,0 +1,27 @@
+{
+  "name": "open-channel",
+  "version": "1.0.0",
+  "description": "A first-person psychological horror night shift at a mountain radio relay.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "test": "node tools/play.mjs",
+    "build": "tsc --noEmit && vite build && node tools/portable.mjs",
+    "check:tuning": "node dev/check.mjs",
+    "tune": "node dev/tune.mjs"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/vt323": "5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "playwright": "1.65.2",
+    "tweakpane": "4.0.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}
