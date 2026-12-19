@@ -206,22 +206,26 @@
 
   <section class="stage" id="play" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
     <div id="demo"></div>
-    <video class="orbit" muted playsinline preload="none" poster="./games/orbit.jpg" src="./games/orbit.mp4" aria-hidden="true"></video>
+    <video class="orbit" data-movie="dive" muted playsinline loop preload="none" poster="./games/dive.jpg" src="./games/dive.mp4" aria-hidden="true"></video>
+    <video class="orbit" data-movie="ship" muted playsinline preload="none" poster="./games/orbit.jpg" src="./games/orbit.mp4" aria-hidden="true"></video>
     <div class="showcase" role="group" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
-      <span class="showcase-name" aria-hidden="true">BRISA</span>
+      <span class="showcase-name" aria-hidden="true">FOSCA</span>
       <span class="showcase-dots">
-        <button type="button" data-preview="ship" aria-pressed="true" aria-label="BRISA" data-name="BRISA"><i></i></button>
+        <button type="button" data-preview="dive" aria-pressed="true" aria-label="FOSCA" data-name="FOSCA"><i></i></button>
+        <button type="button" data-preview="ship" aria-pressed="false" aria-label="BRISA" data-name="BRISA"><i></i></button>
         <button type="button" data-preview="race" aria-pressed="false" aria-label="Brick Rally" data-name="Brick Rally"><i></i></button>
       </span>
     </div>
     <div class="stage-copy">
       <h2 data-i18n="play.title">Made here. <em>Play them now.</em></h2>
-      <p class="lede" data-i18n="play.lede">A race round an island, and a ship with something else aboard. Nothing to install.</p>
+      <p class="lede" data-i18n="play.lede">A race round an island, a ship with something else aboard, and a dive into a trench with no light. Nothing to install.</p>
       <div class="cta-row">
         <button type="button" class="btn btn-primary" data-drive data-i18n="hero.drive">Take the wheel</button>
         <a class="btn btn-primary ship-copy" href="./brisa/" data-i18n="hero.board">Board Brisa</a>
+        <a class="btn btn-primary dive-copy" href="./fosca/" data-i18n="hero.dive">Dive into Fosca</a>
       </div>
       <p class="game-hint ship-copy" data-i18n="hero.shipHint">WASD or arrows · E to interact · Tap the mission for a hint</p>
+      <p class="game-hint dive-copy" data-i18n="hero.diveHint">WASD or arrows · Space and C to rise and sink · L for the lamp</p>
       <p class="game-hint" data-i18n="hero.hint">WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate</p>
     </div>
   </section>
@@ -229,6 +233,18 @@
   <section id="games"><div class="wrap">
     <h2 data-i18n="games.0">Choose a game</h2>
     <div class="arcade">
+      <button type="button" aria-haspopup="dialog" aria-controls="fosca-preview">
+        <img src="./games/fosca.png" width="112" height="112" alt="">Fosca
+      </button>
+      <dialog id="fosca-preview" aria-labelledby="fosca-title" data-lenis-prevent>
+        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
+        <img src="./games/fosca.jpg" alt="">
+        <div>
+          <h3 id="fosca-title" data-i18n="games.fosca">Fosca · The Light Below</h3>
+          <p data-i18n="games.4">Carry light down a trench and wake what sleeps at the bottom.</p>
+          <a class="btn btn-primary" href="./fosca/" data-i18n="games.3">Play now →</a>
+        </div>
+      </dialog>
       <button type="button" aria-haspopup="dialog" aria-controls="brisa-preview">
         <img src="./games/brisa.png" width="112" height="112" alt="">Brisa
       </button>

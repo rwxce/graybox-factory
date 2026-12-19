@@ -1,6 +1,8 @@
 {
   "games.close": "Tanca la previsualització",
   "games.brisa": "Brisa · El setè pols",
+  "games.fosca": "Fosca · La llum de sota",
+  "games.4": "Baixa llum per una fossa i desperta el que dorm al fons.",
   "games.0": "Tria un joc",
   "games.1": "Derrapa per una illa al capvespre i corre contra el rellotge.",
   "games.2": "Explora tres cobertes i segueix el rastre d’un setè pols.",
@@ -26,7 +28,9 @@
     "drive": "Agafa el volant",
     "hint": "WASD o fletxes · Espai per derrapar · R per tornar a pista · Mou el joystick amunt per accelerar",
     "board": "Entra a BRISA",
-    "shipHint": "WASD o fletxes · E per interactuar · Toca la missió per obtenir una pista"
+    "shipHint": "WASD o fletxes · E per interactuar · Toca la missió per obtenir una pista",
+    "dive": "Baixa a FOSCA",
+    "diveHint": "WASD o fletxes · Espai i C per pujar i baixar · L per al focus"
   },
   "method": {
     "title": "D'una frase a un joc acabat.",
@@ -75,7 +79,7 @@
   "play": {
     "description": "Fes tres voltes a una illa amb un cotxe de maons. Una demo feta amb la plantilla de Graybox Factory.",
     "title": "Fets aquí. <em>Juga-hi ara.</em>",
-    "lede": "Una cursa per una illa, i una nau on viatja alguna cosa més. Sense instal·lar res."
+    "lede": "Una cursa per una illa, una nau on viatja alguna cosa més, i una immersió en una fossa sense llum. Sense instal·lar res."
   },
   "say": {
     "title": "Digues què vols i s'obre la guia que toca.",

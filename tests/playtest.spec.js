@@ -254,7 +254,7 @@ test.describe("on a phone held upright", () => {
 
   test("the home page: the words sit on the game, a swipe scrolls past it, Take the wheel plays full screen", async ({ page, context }, info) => {
     const errors = await ready(page, "/ca/?mode=greybox");
-    // The stage opens on BRISA and rotates; picking a game by hand keeps it there.
+    // The stage opens on FOSCA and rotates; picking a game by hand keeps it there.
     await page.locator(".showcase").getByRole("button", { name: "Brick Rally" }).click();
     const game = await page.locator(".game").boundingBox();
     const title = await page.locator(".stage h2").boundingBox();
@@ -573,10 +573,15 @@ test("the cars already stand on the grid when the countdown starts, also after a
 
 test.describe("mobile game showcase", () => {
   test.use({ viewport: { width: 393, height: 692 }, hasTouch: true, isMobile: true });
-  test("the home page cycles to Brisa and returns to a playable race", async ({ page }) => {
+  test("the home page shows Fosca, then Brisa, and returns to a playable race", async ({ page }) => {
     const errors = await ready(page, "/ca/?mode=greybox");
-    await expect(page.locator(".stage.show-ship")).toBeVisible({ timeout: 20000 });
+    await expect(page.locator(".stage.show-dive")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("link", { name: "Baixa a FOSCA" })).toHaveAttribute("href", "./fosca/");
+    await expect(page.getByRole("link", { name: "Entra a BRISA" })).toBeHidden();
+    await page.tap("[data-preview=ship]");
+    await expect(page.locator(".stage.show-ship")).toBeVisible();
     await expect(page.getByRole("link", { name: "Entra a BRISA" })).toHaveAttribute("href", "./brisa/");
+    await expect(page.getByRole("link", { name: "Baixa a FOSCA" })).toBeHidden();
     await page.tap("[data-preview=race]");
     await page.tap("[data-drive]");
     await expect(page.locator(".showcase")).toBeHidden();

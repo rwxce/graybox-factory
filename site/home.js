@@ -79,7 +79,7 @@ function say() {
 // --- The games, played live ---
 function stage(strings, assets) {
   const stage = $(".stage");
-  const movie = $(".orbit", stage);
+  const movies = $$(".orbit", stage);
   const previews = $$("[data-preview]", stage);
   const showcase = $(".showcase", stage);
   const showName = $(".showcase-name", showcase);
@@ -89,15 +89,18 @@ function stage(strings, assets) {
   // The race weighs a few megabytes, so it waits until you get here.
   const load = () => (loading ??= import("../demo/src/mount.js").then(async ({ mountGame }) => {
     game = await mountGame($("#demo"), { attract: true, fullscreenCta: false, clickToDrive: false, strings, assets });
-    game.setPreviewPaused(stage.classList.contains("show-ship"));
+    game.setPreviewPaused(current() !== "race");
     game.onUpdate((s) => stage.classList.toggle("is-driving", !s.autopilot));
     return game;
   }));
-  function preview(ship, automatic = true) {
+  // Three previews: two films (Fosca, Brisa) and the race, played live.
+  const ORDER = ["dive", "ship", "race"];
+  const current = () => ORDER.find((name) => stage.classList.contains("show-" + name)) ?? "race";
+  function preview(which, automatic = true) {
     clearTimeout(timer);
-    stage.classList.toggle("show-ship", ship);
+    for (const name of ORDER) stage.classList.toggle("show-" + name, name === which);
     for (const b of previews) {
-      const on = ship === (b.dataset.preview === "ship");
+      const on = b.dataset.preview === which;
       b.setAttribute("aria-pressed", String(on));
       if (on && showName.textContent !== b.dataset.name) {
         showName.textContent = b.dataset.name;
@@ -110,11 +113,13 @@ function stage(strings, assets) {
     showcase.classList.remove("timing");
     void showcase.offsetWidth;
     showcase.classList.toggle("timing", automatic && !reduced.matches);
-    game?.setPreviewPaused(ship);
-    if (ship && !reduced.matches) {
-      movie.currentTime = 0;
-      movie.play().catch(() => {});
-    } else movie.pause();
+    game?.setPreviewPaused(which !== "race");
+    for (const movie of movies) {
+      if (movie.dataset.movie === which && !reduced.matches) {
+        movie.currentTime = 0;
+        movie.play().catch(() => {});
+      } else movie.pause();
+    }
     if (automatic && !reduced.matches) timer = setTimeout(rotate, DWELL);
   }
   function rotate() {
@@ -124,15 +129,15 @@ function stage(strings, assets) {
       timer = setTimeout(rotate, 1200);
       return;
     }
-    preview(!stage.classList.contains("show-ship"));
+    preview(ORDER[(ORDER.indexOf(current()) + 1) % ORDER.length]);
   }
-  for (const b of previews) b.onclick = () => preview(b.dataset.preview === "ship", false);
+  for (const b of previews) b.onclick = () => preview(b.dataset.preview, false);
   whenNear(stage, 500, () => {
     load();
-    preview(true); // newest game first: BRISA, then Brick Rally
+    preview("dive"); // newest game first: FOSCA, BRISA, then Brick Rally
   });
   $("[data-drive]").addEventListener("click", async () => {
-    preview(false, false);
+    preview("race", false);
     stage.classList.add("is-driving");
     await load();
     // On a phone or tablet the race goes full screen (and asks for landscape), like play.html's big button.

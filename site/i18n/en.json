@@ -1,6 +1,8 @@
 {
   "games.close": "Close preview",
   "games.brisa": "Brisa · The Seventh Pulse",
+  "games.fosca": "Fosca · The Light Below",
+  "games.4": "Carry light down a trench and wake what sleeps at the bottom.",
   "games.0": "Choose a game",
   "games.1": "Drift around a sunset island and race the clock.",
   "games.2": "Explore three decks and follow a seventh heartbeat.",
@@ -26,7 +28,9 @@
     "drive": "Take the wheel",
     "hint": "WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate",
     "board": "Board Brisa",
-    "shipHint": "WASD or arrows · E to interact · Tap the mission for a hint"
+    "shipHint": "WASD or arrows · E to interact · Tap the mission for a hint",
+    "dive": "Dive into Fosca",
+    "diveHint": "WASD or arrows · Space and C to rise and sink · L for the lamp"
   },
   "method": {
     "title": "From one sentence to a finished game.",
@@ -75,7 +79,7 @@
   "play": {
     "description": "Race a brick car three laps round an island. A demo built with the Graybox Factory starter.",
     "title": "Made here. <em>Play them now.</em>",
-    "lede": "A race round an island, and a ship with something else aboard. Nothing to install."
+    "lede": "A race round an island, a ship with something else aboard, and a dive into a trench with no light. Nothing to install."
   },
   "say": {
     "title": "Say what you want. It opens the right guide.",
