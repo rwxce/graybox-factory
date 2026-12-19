@@ -101,3 +101,16 @@ test.describe("on a phone", () => {
     });
   }
 });
+
+test("the game icons are big and drift slowly to the right, and still open their previews", async ({ page }) => {
+  await page.goto("/ca/");
+  const row = page.locator(".arcade");
+  await row.scrollIntoViewIfNeeded();
+  const x = () => row.evaluate((el) => el.scrollLeft);
+  const from = await x();
+  // Content moving right is the scroll position going down (or wrapping round, far above).
+  await expect.poll(async () => { const now = await x(); return now < from - 8 || now > from + 100; }, { timeout: 15_000 }).toBe(true);
+  expect(await page.locator("[aria-controls=brisa-preview] img").evaluate((img) => img.getBoundingClientRect().width)).toBeGreaterThanOrEqual(132);
+  await page.locator("[aria-controls=brisa-preview]").click();
+  await expect(page.locator("#brisa-preview")).toBeVisible();
+});

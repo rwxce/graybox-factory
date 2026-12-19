@@ -349,6 +349,20 @@ html:has(body.play-page) { overscroll-behavior: none; }
 
 #games { scroll-margin-top: 60px; padding-block: clamp(36px,6vw,78px); }
 .arcade { display:flex; gap:clamp(20px,4vw,48px); margin-top:32px; }
+/* With the script on, the icons sit in one long row that drifts to the right. */
+.arcade.is-rolling {
+  display:block; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain;
+  margin-inline:calc(50% - 50vw); padding-block:14px 6px;
+  mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);
+}
+.arcade.is-rolling::-webkit-scrollbar { display:none; }
+.arcade-track { display:flex; gap:clamp(28px,5vw,56px); width:max-content; padding-right:clamp(28px,5vw,56px); }
+.arcade-track > button { display:grid; justify-items:center; gap:14px; font-weight:700; flex:none; white-space:nowrap; }
+.arcade-track > button img {
+  width:clamp(132px,36vw,184px); height:auto; aspect-ratio:1; border-radius:24%;
+  box-shadow:0 10px 24px #09031566; outline:1px solid #ffffff30; outline-offset:-1px;
+}
+.arcade-track > button:is(:hover,:focus-visible) img { outline:3px solid var(--accent-2); outline-offset:4px; }
 .arcade button { background:none; border:0; color:inherit; font:inherit; cursor:pointer; padding:0; }
 .arcade > button { display:grid; justify-items:center; gap:12px; font-weight:700; }
 .arcade > button img {
