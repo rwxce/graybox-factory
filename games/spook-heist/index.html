@@ -3,16 +3,12 @@
 <body>
 <img id="logo" src="/icon.png" alt="" hidden>
 <canvas id="view"></canvas>
-<div id="hud" hidden>
-  <header>
-    <div id="room"><small id="night"></small><b id="roomName"></b></div>
-    <ol id="stars"></ol>
-    <nav><button id="sound" type="button" aria-label="sound"></button><button id="pause" type="button" aria-label="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></nav>
-  </header>
-  <div id="queue"></div>
-  <div id="chain" hidden><b></b><i><span></span></i></div>
-  <div id="hint"></div>
-  <div id="prompt" hidden></div>
+<div id="hud" class="off">
+  <div id="room"><small id="night"></small><b id="roomName"></b></div>
+  <nav id="nav"><button id="sound" type="button" aria-label="sound"></button><button id="pause" type="button" aria-label="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></nav>
+  <div id="strip"><div id="queue"></div><ol id="stars"></ol></div>
+  <div id="stage"></div>
+  <div id="band"><div id="chain" hidden><b></b><i><span></span></i></div><p id="hint"></p><div id="prompt" hidden></div><button id="tipsOff" type="button" hidden>×</button></div>
   <div id="touch"><button id="t-use" type="button"></button><button id="t-fire" type="button"></button></div>
 </div>
 <div id="screen" hidden></div>
