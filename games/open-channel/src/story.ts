@@ -196,8 +196,9 @@ function* chapter1() {
   objective('dinner'); yield* use('dinner'); yield* say('c1_dinner')
   bg(optional('bunk', 'c1_bunk'))
   objective('keys')
-  yield* use('coat'); G.flags.keys = true
-  yield* say('c1_coat')
+  yield* use('coat'); yield* say('c1_coat')
+  yield* use('tin'); G.flags.keys = true
+  yield* say('c1_tin')
   objective('rules')
   yield* use('rules'); yield* page('rules'); yield* say('c1_rules')
   objective('power')
@@ -233,7 +234,7 @@ function* chapter1() {
   yield* say('c1_beacon', 'desk'); yield* silence(); yield* say('c1_beacon2', 'desk'); yield* silence()
   G.radio.station = 0
   yield* lookUp()
-  yield* wait(3)
+  yield* wait(tune.beat)
   yield* clockShot(21, 0)
 }
 
@@ -261,7 +262,7 @@ function* chapter2() {
   yield* say('b3', 'desk'); yield* silence()
   yield* say('b4', 'desk')
   G.radio.station = 0
-  yield* lookUp(); yield* wait(4)
+  yield* lookUp(); yield* wait(tune.beat)
   // the boy who should be asleep
   setClock(21, 40); chirp(); objective('listen')
   yield* atRadio()
@@ -274,7 +275,7 @@ function* chapter2() {
   yield* say('pa4', 'desk'); yield* silence()
   yield* say('pa5', 'desk')
   G.radio.station = 0
-  yield* lookUp(); yield* wait(4)
+  yield* lookUp(); yield* wait(tune.beat)
   setClock(22, 0)
   yield* weather('c2_station2')
   objective('refuel')
@@ -293,7 +294,7 @@ function* chapter2() {
   yield* choose('barrier', ['b5a', 'b5b']); yield* silence()
   yield* say('b6', 'desk')
   G.radio.station = 0
-  yield* lookUp(); yield* wait(3)
+  yield* lookUp(); yield* wait(tune.beat)
   setClock(22, 30)
   objective('cup'); yield* use('cup'); yield* say('c2_cold')
   yield* wait(3)
@@ -439,7 +440,7 @@ function* chapter4() {
   yield* choose('pau2', ['pa7a', 'pa7b']); yield* silence()
   yield* say('pa8', 'desk')
   G.radio.station = 0
-  yield* lookUp(); yield* wait(2)
+  yield* lookUp(); yield* wait(tune.beat)
   objective('back')
   yield* wait(2)
   yield* say('c4_tired')
@@ -478,13 +479,13 @@ function* chapter5() {
     yield* until(() => inside(G.pos.x, G.pos.z))
     objective('back'); enable('radio'); yield* atRadio()
   } else {
-    yield* lookUp(); yield* wait(3)
+    yield* lookUp(); yield* wait(tune.beat)
     setClock(3, 40); chirp(); objective('listen')
     yield* atRadio(); yield* tuneIn(1)
     yield* say('pt1', 'desk'); yield* silence()
     yield* say('pt2', 'desk')
     G.radio.station = 0
-    yield* lookUp(); yield* wait(4)
+    yield* lookUp(); yield* wait(tune.beat)
     setClock(4, 0)
     yield* weather('c5_station')
     yield* writeLog()
@@ -493,7 +494,7 @@ function* chapter5() {
     yield* say('o5', 'desk'); yield* silence(2)
     yield* say('o6', 'desk')
     G.radio.station = 0
-    yield* lookUp(); yield* wait(3)
+    yield* lookUp(); yield* wait(tune.beat)
   }
   yield* text('t4')
   yield* wait(1)
@@ -564,7 +565,9 @@ function* chapter6() {
   if (G.mode === 'down') setMode('seated', 0.5)
   objective('book')
   yield* use('book'); yield* page('log5'); yield* say('c6_book')
-  yield* wait(3)
+  yield* weather('c6_station')
+  objective('back'); enable('radio'); yield* atRadio(); disable('radio')
+  yield* wait(tune.beat)
   for (let i = 0; i < 6; i++) { sound.sfx('step'); yield* wait(0.7) }
   yield* say('c6_steps')
   sound.sfx('knock'); yield* wait(2)
@@ -604,13 +607,17 @@ function* holdOut() {
   yield* say('e_hold')
   const m0 = G.clockMin
   bg(tween(24, (k) => { G.dawn = k; G.clockMin = m0 + 80 * k }))
-  yield* wait(8)
-  yield* reliefArrives(9, 14)
-  yield* wait(1.5); sound.sfx('door'); yield* wait(2)
-  for (let i = 0; i < 4; i++) { sound.sfx('step'); yield* wait(0.6) }
-  sound.sfx('knock'); yield* wait(1)
-  yield* say('r1', 'far')
-  sound.sfx('knock'); yield* wait(3)
+  yield* wait(10)
+  G.radio.station = 1; G.flags.lock7 = true; G.radio.freq = 1
+  yield* say('pt3', 'desk'); G.radio.station = 0
+  yield* wait(6)
+  yield* reliefArrives(9, 16)
+  yield* wait(2); sound.sfx('door'); yield* wait(3)
+  for (let i = 0; i < 5; i++) { sound.sfx('step'); yield* wait(0.7) }
+  for (let k = 0; k < 3; k++) { sound.sfx('knock'); yield* wait(4) }
+  yield* say('r1', 'far'); yield* wait(5)
+  sound.sfx('knock'); yield* wait(6)
+  yield* say('r2', 'far'); yield* wait(4)
 }
 function* openDoor() {
   setMode('seated', 0.8); yield* wait(1)
@@ -625,9 +632,18 @@ function* openDoor() {
   G.goal = { kind: 'reach', node: 'yard' }
   yield* until(() => G.pos.z > 3.6)
   yield* say('e_door')
+  // follow them to the trees, then look back at the window
+  G.goal = { kind: 'reach', node: 'pe2' }
+  yield* until(() => near('pe2', 1.5))
   G.goal = { kind: 'idle' }
-  yield* reliefArrives(16, 12)
-  yield* wait(3)
+  const I = W.intruder; I.visible = true; I.position.set(-1.3, -0.35, 1.3); I.rotation.y = 0
+  G.cine = { pos: camera.position.clone(), look: new THREE.Vector3(-1.3, 1.3, 2.5), fov: 70 }; setMode('cine', 2.5)
+  yield* tween(4, (k) => { G.cine!.fov = 70 - k * 48 })
+  yield* say('e_door2')
+  yield* wait(2)
+  bg(reliefArrives(16, 14))
+  yield* tween(3, (k) => { G.cine!.look.lerpVectors(new THREE.Vector3(-1.3, 1.3, 2.5), new THREE.Vector3(0, 1, 40), k); G.cine!.fov = 22 + k * 40 })
+  yield* wait(10)
 }
 function finish(ending: string) {
   state.ending = ending; state.finished = true; G.running = false

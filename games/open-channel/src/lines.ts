@@ -13,7 +13,8 @@ export const lines = {
   // Chapter 1
   c1_door: L('me', 'És obert. La clau és al pany. Per dins.', 'Está abierto. La llave está en la cerradura. Por dentro.', 'It’s open. The key is in the lock. On the inside.'),
   c1_dinner: L('me', 'Llenties. Fredes. La cullera encara és dins el plat.', 'Lentejas. Frías. La cuchara sigue dentro del plato.', 'Lentils. Cold. The spoon is still in the plate.'),
-  c1_coat: L('me', 'El seu abric. Les claus del cobert són a la butxaca. Per què marxaria sense abric?', 'Su abrigo. Las llaves del cobertizo están en el bolsillo. ¿Por qué se iría sin abrigo?', 'His coat. The shed keys are in the pocket. Why would he leave without his coat?'),
+  c1_coat: L('me', 'El seu abric. Per què marxaria sense abric? Les butxaques són buides.', 'Su abrigo. ¿Por qué se iría sin abrigo? Los bolsillos están vacíos.', 'His coat. Why would he leave without his coat? The pockets are empty.'),
+  c1_tin: L('me', 'Una capsa de galetes. Les claus del cobert. I una foto d’aquesta cabana de nit, amb el llum encès i algú a la taula.', 'Una caja de galletas. Las llaves del cobertizo. Y una foto de esta cabaña de noche, con la luz encendida y alguien en la mesa.', 'A biscuit tin. The shed keys. And a photo of this cabin at night, the lamp on, someone at the desk.'),
   c1_rules: L('me', 'Algú hi ha afegit les tres últimes a mà.', 'Alguien añadió las tres últimas a mano.', 'Someone added the last three by hand.'),
   c1_shed: L('me', 'El dipòsit és gairebé buit. Hi ha una garrafa a la paret.', 'El depósito está casi vacío. Hay una garrafa en la pared.', 'The tank is nearly dry. There’s a can by the wall.'),
   c1_pull: L('me', 'Vinga…', 'Vamos…', 'Come on…'),
@@ -119,6 +120,7 @@ export const lines = {
   c5_shut: L('me', 'Dos anys.', 'Dos años.', 'Two years.'),
   // Chapter 6
   c6_book: L('me', 'Això és tot. La resta de la pàgina és en blanc.', 'Eso es todo. El resto de la página está en blanco.', 'That’s all. The rest of the page is blank.'),
+  c6_station: L('me', 'Menys setze. Ha parat de nevar. Tot està escoltant.', 'Menos dieciséis. Ha dejado de nevar. Todo está escuchando.', 'Minus sixteen. The snow has stopped. Everything is listening.'),
   c6_steps: L('me', 'Passes a la neu. Algú és a fora.', 'Pasos en la nieve. Hay alguien fuera.', 'Steps in the snow. Someone’s outside.'),
   w1: L('whisper', 'Jan…', 'Jan…', 'Jan…'),
   w2: L('whisper', 'Jan. Sé que ets aquí.', 'Jan. Sé que estás aquí.', 'Jan. I know you’re here.'),
@@ -129,6 +131,9 @@ export const lines = {
   e_hold: L('me', 'Aguanta fins que es faci de dia.', 'Aguanta hasta que se haga de día.', 'Hold on until it’s light.'),
   v5: L('v7', 'Som la patrulla. Obre la porta.', 'Somos la patrulla. Abre la puerta.', 'It’s the patrol. Open the door.'),
   e_door: L('me', 'Ningú. Només petjades, cap als arbres.', 'Nadie. Solo huellas, hacia los árboles.', 'Nobody. Only footprints, into the trees.'),
+  pt3: L('patrol', 'Repetidor, patrulla. Som a la barrera. És oberta. Pugem.', 'Repetidor, patrulla. Estamos en la barrera. Está abierta. Subimos.', 'Relay, patrol. We’re at the barrier. It’s open. Coming up.'),
+  e_door2: L('me', 'Hi ha algú a la taula. A la meva cadira.', 'Hay alguien en la mesa. En mi silla.', 'There’s someone at the desk. In my chair.'),
+  r2: L('relief', 'Entro. La clau és al pany… per dins.', 'Entro. La llave está en la cerradura… por dentro.', 'I’m coming in. The key’s in the lock… on the inside.'),
   r1: L('relief', 'Hola? Sóc el relleu. M’han dit que aquest repetidor fa dos anys que és tancat… Hi ha algú?', '¿Hola? Soy el relevo. Me han dicho que este repetidor lleva dos años cerrado… ¿Hay alguien?', 'Hello? I’m the relief. They told me this relay’s been shut for two years… Is anyone there?'),
 } satisfies Record<string, Line>
 export type LineId = keyof typeof lines

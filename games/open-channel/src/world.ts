@@ -33,15 +33,15 @@ export function ground(x: number, z: number) {
 export const nodes: Record<string, [number, number]> = {
   car: [1.9, 169], gap: [3.9, 167.4], gapN: [3.9, 164.8], bar: [0, 162.5], t0: [3, 132], t1: [-4, 100], t2: [3, 70], t3: [-2, 40], t4: [-2.5, 17], yard: [-0.6, 6],
   door_out: [0.75, 3.7], door_in: [0.75, 1.5], room: [0.3, 0.2], seat: [-1.3, 1.0], coffee: [1.9, -1.1], table: [0.9, 0.3], book: [-0.6, 1.3], rack: [2.2, 1.3], hook: [1.5, 1.6],
-  shed_out: [2.5, 9.2], shed_in: [2.5, 11.6], station: [-3.4, 7.4],
-  p1: [9, 2], p2: [18, -6], p3: [28, -12], p4: [38, -11], p5: [48, -18], camp: [49, -28], p6: [45, -40], p7: [37, -49], fork: [30, -57], left1: [22, -65], p9: [19, -76], tower: [26.5, -84.6], right1: [40, -66], jbox: [8.5, -80], shedE: [6.4, 9.4], drum: [6.4, 12.4],
+  shed_out: [2.5, 9.2], shed_in: [2.5, 11.6], station: [-9.0, 14.0],
+  p1: [9, 2], p2: [18, -6], p3: [28, -12], p4: [38, -11], p5: [48, -18], camp: [49, -28], p6: [45, -40], p7: [37, -49], fork: [30, -57], left1: [22, -65], p9: [19, -76], tower: [26.5, -84.6], right1: [40, -66], jbox: [8.5, -80], pe1: [-3.2, 14], pe2: [-6, 23], shedE: [6.4, 9.4], drum: [6.4, 12.4],
   w1: [-8, 3], w2: [-15, -3], w3: [-23, -10], w4: [-32, -15], bridgeE: [-36.5, -17.5], bridgeW: [-43.5, -19], w6: [-51, -25], w7: [-57, -36], hut: [-64.4, -47.4], carSpur: [-30, -8], opcar: [-31.5, -5],
 }
 const edges: [string, string][] = [
   ['car', 'gap'], ['gap', 'gapN'], ['gapN', 'bar'], ['bar', 't0'], ['t0', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 'yard'],
   ['yard', 'door_out'], ['door_out', 'door_in'], ['door_in', 'room'], ['door_in', 'hook'], ['door_in', 'rack'], ['room', 'seat'], ['room', 'coffee'], ['room', 'table'], ['room', 'book'], ['room', 'hook'], ['room', 'rack'],
   ['yard', 'shed_out'], ['shed_out', 'shed_in'], ['yard', 'station'],
-  ['yard', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'camp'], ['camp', 'p6'], ['p6', 'p7'], ['p7', 'fork'], ['fork', 'left1'], ['left1', 'p9'], ['p9', 'tower'], ['fork', 'right1'], ['p9', 'jbox'], ['shed_out', 'shedE'], ['shedE', 'drum'],
+  ['yard', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'camp'], ['camp', 'p6'], ['p6', 'p7'], ['p7', 'fork'], ['fork', 'left1'], ['left1', 'p9'], ['p9', 'tower'], ['fork', 'right1'], ['p9', 'jbox'], ['yard', 'pe1'], ['pe1', 'pe2'], ['shed_out', 'shedE'], ['shedE', 'drum'],
   ['yard', 'w1'], ['w1', 'w2'], ['w2', 'w3'], ['w3', 'w4'], ['w4', 'bridgeE'], ['bridgeE', 'bridgeW'], ['bridgeW', 'w6'], ['w6', 'w7'], ['w7', 'hut'], ['w3', 'carSpur'], ['carSpur', 'opcar'], ['w4', 'carSpur'],
 ]
 const outdoorEdges = edges.filter(([a, b]) => !['door_in', 'room', 'seat', 'coffee', 'table', 'book', 'rack', 'hook', 'shed_in'].includes(a) && !['door_in', 'room', 'seat', 'coffee', 'table', 'book', 'rack', 'hook', 'shed_in'].includes(b))
@@ -222,6 +222,7 @@ export function build(scene: THREE.Scene) {
   box(0.6, 0.8, 0.6, M.stove, 0.3, 0, -2.1, true, cab); cyl(0.07, 0.07, 1.6, M.stove, 0.3, 0.8, -2.2, 8, cab)
   box(0.3, 0.03, 1.2, M.desk, 2.75, 1.4, 0.6, false, cab); box(0.3, 0.03, 1.2, M.desk, 2.75, 1.0, 0.6, false, cab)
   for (let i = 0; i < 6; i++) box(0.2, 0.25 + (i % 3) * 0.04, 0.08, [M.book, M.radio, M.blanket][i % 3], 2.75, 1.43, 0.15 + i * 0.17, false, cab)
+  const tin = cyl(0.09, 0.09, 0.08, M.can, 2.72, 1.03, 0.35, 12, cab)
   const handheld = box(0.07, 0.2, 0.05, M.radio, 2.75, 1.03, 0.9, false, cab)
   const chargeLed = new THREE.Mesh(new THREE.SphereGeometry(0.01, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3020 })); chargeLed.position.set(2.62, 1.06, 0.8); add(chargeLed, cab)
   // the coat hook by the door, the coat, the boots
@@ -278,9 +279,9 @@ export function build(scene: THREE.Scene) {
   }
 
   // ---- weather station ----
-  box(0.6, 0.5, 0.45, M.screen, -4, 1.0, 9, false); for (const [x, z] of [[-4.25, 8.85], [-3.75, 8.85], [-4.25, 9.15], [-3.75, 9.15]]) box(0.05, 1.0, 0.05, M.screen, x, 0, z)
-  boxes.push({ x0: -4.3, x1: -3.7, z0: 8.75, z1: 9.25 })
-  cyl(0.04, 0.04, 3.2, M.metal, -5, 0, 9.4); const cups = new THREE.Group(); cups.position.set(-5, 3.25, 9.4); add(cups)
+  box(0.6, 0.5, 0.45, M.screen, -10, ground(-10, 16) + 1.0, 16, false); for (const [x, z] of [[-10.25, 15.85], [-9.75, 15.85], [-10.25, 16.15], [-9.75, 16.15]]) box(0.05, 1.0, 0.05, M.screen, x, ground(x, z), z)
+  boxes.push({ x0: -10.3, x1: -9.7, z0: 15.75, z1: 16.25 })
+  cyl(0.04, 0.04, 3.2, M.metal, -11, ground(-11, 16.4), 16.4); const cups = new THREE.Group(); cups.position.set(-11, ground(-11, 16.4) + 3.25, 16.4); add(cups)
   for (let i = 0; i < 3; i++) { const a = i * 2.094, c = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), M.metal); c.position.set(Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25); cups.add(c) }
 
   // ---- track, barrier, your car ----
@@ -352,7 +353,7 @@ export function build(scene: THREE.Scene) {
   const spots: number[][] = []
   let seed = 7
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
-  const keepClear: [number, number, number][] = [[0, 2, 14], [2.5, 12, 6], [CAMP[0] + 2, CAMP[1] + 1, 7], [TOWER[0], TOWER[1] + 2, 7], [HUT[0], HUT[1], 6], [-33.5, -2, 4.5], [0, 168, 7], [7, -80, 4]]
+  const keepClear: [number, number, number][] = [[0, 2, 14], [-9.5, 15, 4], [2.5, 12, 6], [CAMP[0] + 2, CAMP[1] + 1, 7], [TOWER[0], TOWER[1] + 2, 7], [HUT[0], HUT[1], 6], [-33.5, -2, 4.5], [0, 168, 7], [7, -80, 4], [-6.5, 24.5, 3.5]]
   for (let tries = 0; tries < 26000 && spots.length < 1700; tries++) {
     const x = MAP.x0 - 10 + rand() * (MAP.x1 - MAP.x0 + 20), z = MAP.z0 - 10 + rand() * (MAP.z1 - MAP.z0 + 20)
     if (pathDistance(x, z) < 3.1) continue
@@ -392,10 +393,11 @@ export function build(scene: THREE.Scene) {
   thing('radio', 'radio', -1.3, 0.9, 2.1, 'seat')
   thing('coffee', 'coffee', 2.7, 1.05, -1.5, 'coffee')
   thing('cup', 'cup', 2.6, 0.95, -1.15, 'coffee')
-  thing('station', 'station', -4, 1.25, 9, 'station')
+  thing('station', 'station', -10, ground(-10, 16) + 1.25, 16, 'station')
   thing('handheld', 'handheld', 2.75, 1.1, 0.9, 'rack')
   thing('tent', 'tent', CAMP[0] + 0.6, ground(CAMP[0], CAMP[1]) + 0.6, CAMP[1] + 1, 'camp', 0, 5.5)
   thing('chair', 'chair', CAMP[0] + 2.6, ground(CAMP[0], CAMP[1]) + 0.5, CAMP[1] + 2.3, 'camp', 0, 5.5)
+  thing('tin', 'tin', 2.72, 1.08, 0.35, 'rack', 0, 1.9)
   thing('bunk', 'bunk', -2.45, 0.6, -1.4, 'room', 0, 2.0)
   thing('box', 'box', TOWER[0], ground(TOWER[0], TOWER[1]) + 0.8, TOWER[1] + 1.6, 'tower', 3, 2.6)
   thing('car', 'car', -32.5, ground(-32.5, -3) + 0.8, -3, 'opcar', 0, 2.6)
@@ -417,7 +419,7 @@ export function build(scene: THREE.Scene) {
   return {
     root, groundMesh, cabinDoor, doorPivot, shedDoor, shedPivot, win, print, sill, sillCup, chair, chair2, coat, boots, rules, book,
     radio, face, tuner, volKnob, lamp, bulb, bulbMesh, deskGlow, windowGlow, shedBulb, shedBulbMesh, genLight, generator, can, cup, machine,
-    handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon, jled,
+    handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon, jled, tin,
     clock: { hourHand, minHand, group: clock }, snow, plate, glass, camp, tower, hut, bar,
   }
 }

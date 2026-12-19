@@ -12,8 +12,8 @@ let plan: Plan | null = null
 export function setPlan(p: Plan | null) { plan = p }
 export const active = () => !!plan
 
-const READ = 16 // fixed: characters a person reads per second
-let lastObj = '', hesitate = 0
+const READ = 13 // fixed: characters a person reads per second, handwriting and subtitles
+let lastObj = '', hesitate = 0, lastPlace = '', lookRound = 0
 let cool = 0, sweepT = 0, sweepOff = 0, turned = false, stuckT = 0, lastPos = new THREE.Vector3(), side = 0, sideT = 0, offDone = false
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 function aim(x: number, y: number, z: number, dt: number) {
@@ -88,6 +88,9 @@ export function drive(dt: number) {
   if (G.pageOpen) { if (cool <= 0 && G.t - G.pageAt > Math.max(2.5, (G.flags.pageChars ?? 0) / READ)) { input.use = true; cool = 0.5 } return }
   if (state.objective !== lastObj) { lastObj = state.objective; hesitate = 1.2 }
   if (hesitate > 0) { hesitate -= dt; return }
+  // somewhere new: stop and look round before going on
+  if (state.place !== lastPlace) { lastPlace = state.place; if (G.mode === 'walk') lookRound = 3.5 }
+  if (lookRound > 0 && G.mode === 'walk' && !G.choiceOpts) { lookRound -= dt; input.lookX = Math.sin(lookRound * 1.8) * dt * 1.2; return }
   if (g.kind === 'phone') {
     if (cool > 0) return
     if (!G.phoneOpen) { input.phone = true; cool = 2 + 90 / READ } else input.use = true

@@ -11,7 +11,7 @@ const ca = {
   act: {
     door: 'Obre la porta', doorClose: 'Tanca la porta', dinner: 'Mira el plat', coat: 'Mira l’abric', rules: 'Llegeix el full', shedDoor: 'Obre el cobert', can: 'Omple el dipòsit', generator: 'Estira la corda',
     book: 'Llegeix la llibreta', radio: 'Seu a la ràdio', coffee: 'Fes cafè', cup: 'Agafa la tassa', station: 'Llegeix l’estació', handheld: 'Agafa la ràdio de mà', tent: 'Mira dins la tenda', chair: 'Mira la cadira',
-    box: 'Rearma la caixa', write: 'Escriu el registre', junction: 'Connecta el cable', drum: 'Omple la garrafa', bunk: 'Mira el llit', car: 'Mira el cotxe', hut: 'Entra al refugi', desk: 'Amaga’t sota la taula', mycar: 'Puja al cotxe', off: 'Apaga la ràdio', footprints: 'Mira les petjades', barrier: 'Mira la barrera',
+    box: 'Rearma la caixa', write: 'Escriu el registre', junction: 'Connecta el cable', tin: 'Obre la capsa', drum: 'Omple la garrafa', bunk: 'Mira el llit', car: 'Mira el cotxe', hut: 'Entra al refugi', desk: 'Amaga’t sota la taula', mycar: 'Puja al cotxe', off: 'Apaga la ràdio', footprints: 'Mira les petjades', barrier: 'Mira la barrera',
   },
   obj: {
     walk: 'Puja fins al repetidor', enter: 'Entra a la cabana', keys: 'Busca les claus del cobert', rules: 'Llegeix les instruccions de la paret', power: 'Engega el generador', fuel: 'Omple el generador', pull: 'Engega’l',
@@ -50,7 +50,7 @@ const es: Copy = {
   act: {
     door: 'Abre la puerta', doorClose: 'Cierra la puerta', dinner: 'Mira el plato', coat: 'Mira el abrigo', rules: 'Lee la hoja', shedDoor: 'Abre el cobertizo', can: 'Llena el depósito', generator: 'Tira de la cuerda',
     book: 'Lee la libreta', radio: 'Siéntate a la radio', coffee: 'Haz café', cup: 'Coge la taza', station: 'Lee la estación', handheld: 'Coge la radio de mano', tent: 'Mira dentro de la tienda', chair: 'Mira la silla',
-    box: 'Rearma la caja', write: 'Escribe el registro', junction: 'Conecta el cable', drum: 'Llena la garrafa', bunk: 'Mira la cama', car: 'Mira el coche', hut: 'Entra en el refugio', desk: 'Escóndete bajo la mesa', mycar: 'Sube al coche', off: 'Apaga la radio', footprints: 'Mira las huellas', barrier: 'Mira la barrera',
+    box: 'Rearma la caja', write: 'Escribe el registro', junction: 'Conecta el cable', tin: 'Abre la caja', drum: 'Llena la garrafa', bunk: 'Mira la cama', car: 'Mira el coche', hut: 'Entra en el refugio', desk: 'Escóndete bajo la mesa', mycar: 'Sube al coche', off: 'Apaga la radio', footprints: 'Mira las huellas', barrier: 'Mira la barrera',
   },
   obj: {
     walk: 'Sube hasta el repetidor', enter: 'Entra en la cabaña', keys: 'Busca las llaves del cobertizo', rules: 'Lee las instrucciones de la pared', power: 'Arranca el generador', fuel: 'Llena el generador', pull: 'Arráncalo',
@@ -88,7 +88,7 @@ const en: Copy = {
   act: {
     door: 'Open the door', doorClose: 'Close the door', dinner: 'Look at the plate', coat: 'Check the coat', rules: 'Read the sheet', shedDoor: 'Open the shed', can: 'Fill the tank', generator: 'Pull the cord',
     book: 'Read the logbook', radio: 'Sit at the radio', coffee: 'Make coffee', cup: 'Take the cup', station: 'Read the station', handheld: 'Take the handheld', tent: 'Look in the tent', chair: 'Look at the chair',
-    box: 'Reset the box', write: 'Write the log', junction: 'Reconnect the cable', drum: 'Fill the can', bunk: 'Look at the bunk', car: 'Check the car', hut: 'Go into the hut', desk: 'Hide under the desk', mycar: 'Get in the car', off: 'Switch the radio off', footprints: 'Look at the footprints', barrier: 'Look at the barrier',
+    box: 'Reset the box', write: 'Write the log', junction: 'Reconnect the cable', tin: 'Open the tin', drum: 'Fill the can', bunk: 'Look at the bunk', car: 'Check the car', hut: 'Go into the hut', desk: 'Hide under the desk', mycar: 'Get in the car', off: 'Switch the radio off', footprints: 'Look at the footprints', barrier: 'Look at the barrier',
   },
   obj: {
     walk: 'Walk up to the relay', enter: 'Go into the cabin', keys: 'Find the shed keys', rules: 'Read the sheet on the wall', power: 'Start the generator', fuel: 'Fill the generator', pull: 'Start it',
