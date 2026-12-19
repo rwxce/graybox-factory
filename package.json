@@ -9,9 +9,11 @@
   "scripts": {
     "build:brisa": "node scripts/build-brisa.mjs",
     "build:fosca": "node scripts/build-fosca.mjs",
-    "dev": "node scripts/build-brisa.mjs && node scripts/build-fosca.mjs && node scripts/build-catalog.mjs && node scripts/build-locales.mjs && vite",
+    "build:spook-heist": "node scripts/build-spook-heist.mjs",
+    "build:open-channel": "node scripts/build-open-channel.mjs",
+    "dev": "node scripts/build-brisa.mjs && node scripts/build-fosca.mjs && node scripts/build-spook-heist.mjs && node scripts/build-open-channel.mjs && node scripts/build-catalog.mjs && node scripts/build-locales.mjs && vite",
     "build:locales": "node scripts/build-locales.mjs",
-    "build:site": "node scripts/build-brisa.mjs && node scripts/build-fosca.mjs && node scripts/build-catalog.mjs && node scripts/build-locales.mjs && vite build",
+    "build:site": "node scripts/build-brisa.mjs && node scripts/build-fosca.mjs && node scripts/build-spook-heist.mjs && node scripts/build-open-channel.mjs && node scripts/build-catalog.mjs && node scripts/build-locales.mjs && vite build",
     "preview": "vite preview --port ${PORT:-4173} --strictPort",
     "playtest": "pnpm check:tuning && playwright test",
     "check:tuning": "node skills/make-game/template/dev/check.mjs && node skills/make-game/template/dev/check.mjs demo/src",

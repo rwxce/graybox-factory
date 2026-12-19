@@ -3,6 +3,10 @@
   "games.brisa": "Brisa · The Seventh Pulse",
   "games.fosca": "Fosca · The Light Below",
   "games.4": "Carry light down a trench and wake what sleeps at the bottom.",
+  "games.spookHeist": "Spook Heist · A museum job done with fright",
+  "games.5": "A small monster, a museum at night, and no weapon but fear.",
+  "games.openChannel": "Open Channel · A night shift on tape",
+  "games.6": "One night alone at a mountain radio relay. On channel 7, someone knows you.",
   "games.0": "Choose a game",
   "games.1": "Drift around a sunset island and race the clock.",
   "games.2": "Explore three decks and follow a seventh heartbeat.",
@@ -30,7 +34,11 @@
     "board": "Board Brisa",
     "shipHint": "WASD or arrows · E to interact · Tap the mission for a hint",
     "dive": "Dive into Fosca",
-    "diveHint": "WASD or arrows · Space and C to rise and sink · L for the lamp"
+    "diveHint": "WASD or arrows · Space and C to rise and sink · L for the lamp",
+    "heist": "Rob the museum",
+    "heistHint": "WASD or tap to move in the shadows · E to rig a prop · Space to set it off",
+    "radio": "Take the night shift",
+    "radioHint": "WASD and mouse · E to use · F for the torch · Headphones are better"
   },
   "method": {
     "title": "From one sentence to a finished game.",
@@ -79,7 +87,7 @@
   "play": {
     "description": "Race a brick car three laps round an island. A demo built with the Graybox Factory starter.",
     "title": "Made here. <em>Play them now.</em>",
-    "lede": "A race round an island, a ship with something else aboard, and a dive into a trench with no light. Nothing to install."
+    "lede": "A race round an island, a ship with something else aboard, a dive into a trench with no light, a museum robbed with frights, and a night shift at a radio relay. Nothing to install."
   },
   "say": {
     "title": "Say what you want. It opens the right guide.",

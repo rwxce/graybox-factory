@@ -1,0 +1,25 @@
+{
+  "name": "spook-heist",
+  "version": "1.0.0",
+  "description": "A hand-drawn 2D stealth comedy: set up scares in the shadows of a museum and frighten the guards away to steal the piece.",
+  "type": "module",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "dev": "vite",
+    "test": "node tools/play.mjs",
+    "build": "tsc --noEmit && vite build && node tools/portable.mjs",
+    "check:tuning": "node dev/check.mjs",
+    "measure": "node dev/measure.mjs",
+    "tune": "node dev/tune.mjs"
+  },
+  "dependencies": {
+    "@fontsource/chewy": "5.3.1",
+    "@fontsource/patrick-hand": "5.3.1"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2",
+    "tweakpane": "4.0.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

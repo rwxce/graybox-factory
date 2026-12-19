@@ -1,0 +1,160 @@
+[
+  {
+    "kept": true,
+    "numbers": {
+      "minutes": 23,
+      "shortest": 22.9,
+      "longest": 25.4,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.26666666666666666,
+    "goal": {
+      "minutes": [
+        35,
+        55
+      ]
+    }
+  },
+  {
+    "change": "walkSpeed: 1.8 → 1.3",
+    "why": "snow to the shin at night: a careful walk, and the forest should feel far bigger",
+    "kept": true,
+    "numbers": {
+      "minutes": 26.1,
+      "shortest": 26.1,
+      "longest": 30.8,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.19777777777777775
+  },
+  {
+    "change": "silence: 2.4 → 4.5",
+    "why": "radio dead air is where the fear lives: let the static sit between lines",
+    "kept": true,
+    "numbers": {
+      "minutes": 27.1,
+      "shortest": 27.1,
+      "longest": 31.6,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.17555555555555552
+  },
+  {
+    "change": "lineRate: 0.065 → 0.085",
+    "why": "slower, heavier radio voices; subtitles stay readable through the garble",
+    "kept": true,
+    "numbers": {
+      "minutes": 28.4,
+      "shortest": 28.4,
+      "longest": 33,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.1466666666666667
+  },
+  {
+    "change": "beat: 6 → 14",
+    "why": "after each call, a long quiet look round the room: this is when the changes are noticed",
+    "kept": true,
+    "numbers": {
+      "minutes": 29.6,
+      "shortest": 29.6,
+      "longest": 33.8,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.11999999999999997
+  },
+  {
+    "change": "brewSeconds: 40 → 90",
+    "why": "the old machine takes its time; you hear it gurgle through the weather run and the log",
+    "kept": true,
+    "numbers": {
+      "minutes": 31.4,
+      "shortest": 30.9,
+      "longest": 34.8,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.08000000000000003
+  },
+  {
+    "change": "transitionSeconds: 7 → 10",
+    "why": "longer, slower continuous shots between scenes: the hands run, the steam fills the view",
+    "kept": true,
+    "numbers": {
+      "minutes": 32.3,
+      "shortest": 31.8,
+      "longest": 35.8,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.06000000000000006
+  },
+  {
+    "change": "climaxSeconds: 70 → 95",
+    "why": "the scene under the desk should last long enough to hurt: footsteps, the name, the long stop by the desk",
+    "kept": true,
+    "numbers": {
+      "minutes": 32.7,
+      "shortest": 32.3,
+      "longest": 36.3,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.051111111111111045
+  },
+  {
+    "change": "lineBase: 1.6 → 2.2",
+    "why": "every line gets a breath of radio before it: voices come out of the static, not on cue",
+    "kept": true,
+    "numbers": {
+      "minutes": 34.8,
+      "shortest": 34.3,
+      "longest": 38,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0.004444444444444508
+  },
+  {
+    "change": "walkSpeed: 1.3 → 1.2",
+    "why": "a slower, wary step in the dark; Shift still hurries outside",
+    "kept": true,
+    "numbers": {
+      "minutes": 35.3,
+      "shortest": 34.9,
+      "longest": 38.5,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0
+  },
+  {
+    "change": "silence: 4.5 → 5.5",
+    "why": "a little more dead air between radio lines, so you lean in to hear",
+    "kept": true,
+    "numbers": {
+      "minutes": 35.8,
+      "shortest": 35.4,
+      "longest": 39,
+      "fears": 5,
+      "errors": 0,
+      "ended": 3
+    },
+    "distance": 0
+  }
+]

@@ -28,6 +28,7 @@ async function untilGameTime(page, seconds, timeout = 120_000) {
 }
 
 test("the autopilot clears checkpoints on the real build", async ({ page }, info) => {
+  test.slow(); // 2.2 of its 3 minutes in CI before; it timed out once more games ran beside it
   const errors = await ready(page);
   await expect.poll(async () => (await state(page)).artCar, { message: "the Blender car should replace the grey-box car in art mode" }).toBe(true);
 
@@ -573,9 +574,17 @@ test("the cars already stand on the grid when the countdown starts, also after a
 
 test.describe("mobile game showcase", () => {
   test.use({ viewport: { width: 393, height: 692 }, hasTouch: true, isMobile: true });
-  test("the home page shows Fosca, then Brisa, and returns to a playable race", async ({ page }) => {
+  test("the home page shows the newest game, then Fosca and Brisa, and returns to a playable race", async ({ page }) => {
     const errors = await ready(page, "/ca/?mode=greybox");
-    await expect(page.locator(".stage.show-dive")).toBeVisible({ timeout: 20000 });
+    await expect(page.locator(".stage.show-radio")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("link", { name: "Fes el torn de nit" })).toHaveAttribute("href", "./open-channel/");
+    await page.tap("[data-preview=heist]");
+    await expect(page.locator(".stage.show-heist")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Fes el torn de nit" })).toBeHidden();
+    await expect(page.getByRole("link", { name: "Roba el museu" })).toHaveAttribute("href", "./spook-heist/");
+    await page.tap("[data-preview=dive]");
+    await expect(page.locator(".stage.show-dive")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Roba el museu" })).toBeHidden();
     await expect(page.getByRole("link", { name: "Baixa a FOSCA" })).toHaveAttribute("href", "./fosca/");
     await expect(page.getByRole("link", { name: "Entra a BRISA" })).toBeHidden();
     await page.tap("[data-preview=ship]");

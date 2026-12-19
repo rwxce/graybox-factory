@@ -1,0 +1,7 @@
+{
+  "goal": { "minutes": [35, 55] },
+  "limits": { "shortest": [35, 55], "longest": [35, 55], "fears": [5, 5], "errors": [0, 0], "ended": [3, 3] },
+  "measure": "node dev/measure.mjs",
+  "runs": 1,
+  "passes": 12
+}

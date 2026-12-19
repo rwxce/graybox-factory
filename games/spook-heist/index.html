@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#2a1f3d"><link rel="icon" href="/icon.png"><title>SPOOK HEIST</title></head>
+<body>
+<img id="logo" src="/icon.png" alt="" hidden>
+<canvas id="view"></canvas>
+<div id="hud" hidden>
+  <header>
+    <div id="room"><small id="night"></small><b id="roomName"></b></div>
+    <ol id="stars"></ol>
+    <nav><button id="sound" type="button" aria-label="sound"></button><button id="pause" type="button" aria-label="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></nav>
+  </header>
+  <div id="queue"></div>
+  <div id="chain" hidden><b></b><i><span></span></i></div>
+  <div id="hint"></div>
+  <div id="prompt" hidden></div>
+  <div id="touch"><button id="t-use" type="button"></button><button id="t-fire" type="button"></button></div>
+</div>
+<div id="screen" hidden></div>
+<script type="module" src="/src/main.ts"></script></body></html>

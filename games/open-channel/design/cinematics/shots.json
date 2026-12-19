@@ -1,0 +1,12 @@
+{
+  "note": "Every transition is a continuous shot made in the game engine (free, no video generator). Function names are in src/story.ts.",
+  "shots": [
+    { "id": "dusk", "between": "prologue → 1", "how": "game", "what": "Walking up from the barrier while the sky darkens from blue dusk to night.", "code": "prologue" },
+    { "id": "clock", "between": "1 → 2, 5 → 6", "how": "game", "what": "The camera settles on the wall clock and its hands run to the next hour.", "code": "clockShot" },
+    { "id": "steam", "between": "2 → 3", "how": "game", "what": "The steam from the coffee fills the view and thins into fog on the forest path.", "code": "steamShot" },
+    { "id": "mast-needle", "between": "3 → 4", "how": "game", "what": "From the edge of the forest you look back; the tree line dissolves into the line of the dial needle.", "code": "lineShot('dial')" },
+    { "id": "blink", "between": "4 → 5", "how": "game", "what": "Eyelids close slowly at the desk and open an hour later.", "code": "blinkShot" },
+    { "id": "needle-trees", "between": "inside 5, going out to the hiker", "how": "game", "what": "The needle becomes the tree line and you are outside.", "code": "lineShot('trees')" },
+    { "id": "rewind", "between": "caught under the desk", "how": "game", "what": "The tape rewinds with tracking noise and the scene plays again.", "code": "rewindShot" }
+  ]
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "kept": true,
+    "numbers": {
+      "fastest": 5.57,
+      "slowest": 6.92,
+      "wins": 8,
+      "threeStars": 4,
+      "roomsTwoWays": 4,
+      "errors": 0,
+      "waitShare": 0.5
+    },
+    "distance": 0,
+    "goal": {
+      "fastest": [
+        5,
+        8
+      ],
+      "slowest": [
+        5,
+        8
+      ]
+    }
+  }
+]

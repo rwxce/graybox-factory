@@ -1,0 +1,393 @@
+// SPOOK HEIST: the loop, the input, the HUD, the menus, saving, and the scenes between rooms.
+import '@fontsource/patrick-hand'
+import '@fontsource/chewy'
+import './style.css'
+import { tune } from './tuning.ts'
+import { create, noInput, step, STEP, view, nearestUsable, phase } from './sim.ts'
+import type { Input, Sim, Ev } from './sim.ts'
+import { FLOOR_H, LEVELS } from './levels.ts'
+import { copy, fill } from './strings.ts'
+import { drawRoom } from './draw.ts'
+import * as art from './art.ts'
+import type { Cam } from './draw.ts'
+import { setBoil } from './pen.ts'
+import * as scenes from './scenes.ts'
+import { sound } from './audio.ts'
+
+const canvas = document.getElementById('view') as HTMLCanvasElement
+const ctx = canvas.getContext('2d')!
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
+const hud = $('hud'), screen = $('screen')
+const touch = matchMedia('(pointer: coarse)').matches
+document.body.classList.toggle('touch', touch)
+
+// ---------- saving ----------
+interface Save { unlocked: number; stars: boolean[][] }
+const SAVE_KEY = 'spook-heist:save'
+function load(): Save {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? ''); if (s && Array.isArray(s.stars)) return s } catch {}
+  return { unlocked: 0, stars: LEVELS.map(() => [false, false, false]) }
+}
+let save = load()
+function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)) } catch {} }
+
+// ---------- state ----------
+type Mode = 'title' | 'play' | 'pause' | 'scene' | 'card'
+let mode: Mode = 'title'
+let sim: Sim = create(0)
+let input: Input = noInput()
+let speed = 1
+let clock = 0 // seconds since load, real time scaled by speed
+let acc = 0
+const state: Record<string, unknown> = {}
+const events: Ev[] = []
+let hintIndex = 0, hintT = 0
+let shake = 0
+
+// A queue of scenes between rooms: each draws itself for `dur` seconds, then the next one starts.
+interface Scene { dur: number; t: number; draw: (ctx: CanvasRenderingContext2D, p: number, w: number, h: number) => void; start?: () => void; end?: () => void }
+let queue: Scene[] = []
+function play(...list: Scene[]) { queue.push(...list); if (mode !== 'scene') { mode = 'scene'; queue[0].start?.() } }
+
+// ---------- camera ----------
+let camX = 0
+function camFor(s: Sim, w: number, h: number, focus: number | null): Cam {
+  const L = s.level
+  const top = touch ? 64 : 76, bottom = touch ? 118 : 34
+  const H = L.floors.length * FLOOR_H + 2.4
+  let sc = Math.min((w - 24) / (L.width + 1.6), (h - top - bottom) / H)
+  sc = Math.max(sc, Math.min(30, (h - top - bottom) / H))
+  const total = (L.width + 1.6) * sc
+  let ox: number
+  if (total <= w || focus === null) ox = (w - L.width * sc) / 2
+  else {
+    const want = w / 2 - focus * sc
+    ox = Math.max(w - (L.width + 0.8) * sc, Math.min(0.8 * sc, want))
+  }
+  const oy = top + (h - top - bottom + H * sc) / 2 - 1.0 * sc
+  return { s: sc, ox, oy }
+}
+
+// ---------- the room ----------
+function startRoom(room: number, carry?: { seen: number; roomTime: number }) {
+  sim = create(room, carry)
+  input = noInput()
+  hintIndex = 0; hintT = 0
+  if (!carry) camX = sim.monster.x
+}
+
+function enterRoom(room: number, from: 'title' | 'plan' | 'room') {
+  const before = sim
+  const w = innerWidth, h = innerHeight
+  startRoom(room)
+  const next = sim
+  const list: Scene[] = []
+  if (from !== 'room') list.push(scenes.planScene(room, save.stars, 3.2))
+  list.push({
+    dur: 1.4, t: 0,
+    draw: (c, p) => {
+      if (from === 'room') scenes.wallSlide(c, p, w, h, (cc) => drawRoom(cc, before, camFor(before, w, h, camX), clock), (cc) => drawRoom(cc, next, camFor(next, w, h, next.monster.x), clock))
+      else scenes.planToRoom(c, p, room, w, h, (cc) => drawRoom(cc, next, camFor(next, w, h, next.monster.x), clock), save.stars)
+    },
+    end: () => { mode = 'play'; showHud(true) },
+  })
+  showHud(false)
+  play(...list)
+}
+
+function restartAfterSeen() {
+  const old = sim
+  const w = innerWidth, h = innerHeight
+  let swapped = false
+  play({
+    dur: 1.3, t: 0,
+    draw: (c, p) => {
+      if (p > 0.5 && !swapped) { swapped = true; startRoom(old.room, { seen: old.seen, roomTime: old.roomTime }) }
+      const s = swapped ? sim : old
+      drawRoom(c, s, camFor(s, w, h, s.monster.x), clock)
+      scenes.shutter(c, p, w, h)
+    },
+    end: () => { mode = 'play' },
+  })
+}
+
+function wonRoom() {
+  const s = sim
+  const best = save.stars[s.room]
+  save.stars[s.room] = best.map((b, i) => b || s.stars[i])
+  save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length - 1, s.room + 1))
+  if (s.room === LEVELS.length - 1) save.unlocked = LEVELS.length - 1
+  store()
+  sound.won()
+  const w = innerWidth, h = innerHeight
+  showHud(false)
+  play(
+    { dur: 0.9, t: 0, draw: (c, p) => scenes.zoomToVent(c, p, w, h, s, (cc, cam) => drawRoom(cc, s, cam, clock), camFor(s, w, h, camX)) },
+    { dur: 2.6, t: 0, draw: (c, p) => scenes.ductCrawl(c, p, w, h, s.room) },
+    { dur: 1.4, t: 0, draw: (c, p) => scenes.planScene(s.room, save.stars, 1.4, true).draw(c, p, w, h), end: () => card(s) },
+  )
+}
+
+// ---------- the loop ----------
+let last = performance.now()
+function frame(now: number) {
+  const real = Math.min(0.1, (now - last) / 1000)
+  last = now
+  const dt = real * speed
+  clock += dt
+  setBoil(clock)
+  const w = innerWidth, h = innerHeight
+  if (mode === 'play') {
+    acc += dt
+    let steps = 0
+    while (acc >= STEP && steps < 2400) {
+      acc -= STEP; steps++
+      readKeys()
+      if (driver) { const want = driver(view(sim)); if (want) Object.assign(input, want) }
+      step(sim, input, tune)
+      input.interact = false; input.trigger = false; input.target = null; input.act = null
+      for (const e of sim.events) { events.push(e); react(e) }
+      if (sim.caught && sim.caught.t >= tune.caughtTime) { restartAfterSeen(); break }
+      if (sim.won) { wonRoom(); break }
+    }
+    if (events.length > 200) events.splice(0, events.length - 200)
+  } else acc = 0
+  if (mode === 'scene' && queue.length) {
+    const sc = queue[0]
+    sc.t += dt
+    if (sc.t >= sc.dur) { queue.shift(); sc.end?.(); if (queue.length) queue[0].start?.(); else if (mode === 'scene') mode = 'play' }
+  }
+  sound.update(dt, sim, mode === 'play' || mode === 'scene')
+  render(w, h, real)
+  Object.assign(state, view(sim), { mode, scene: queue.length, unlocked: save.unlocked, speed })
+  updateHud()
+  requestAnimationFrame(frame)
+}
+
+function render(w: number, h: number, real: number) {
+  const dpr = Math.min(2, devicePixelRatio || 1)
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr) }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  scenes.backdrop(ctx, w, h, clock)
+  if (mode === 'title') { scenes.title(ctx, w, h, clock); return }
+  if (mode === 'scene' && queue.length) { const sc = queue[0]; sc.draw(ctx, Math.min(1, sc.t / sc.dur), w, h); return }
+  if (mode === 'card') { scenes.planScene(sim.room, save.stars, 1, true).draw(ctx, 1, w, h); return }
+  camX += (sim.monster.x - camX) * Math.min(1, real * 4)
+  const cam = camFor(sim, w, h, camX)
+  shake = Math.max(0, shake - real * 2.5)
+  const sx = (Math.random() - 0.5) * shake * 10 * tune.shake, sy = (Math.random() - 0.5) * shake * 10 * tune.shake
+  ctx.save(); ctx.translate(sx, sy)
+  drawRoom(ctx, sim, cam, clock)
+  ctx.restore()
+  lastCam = cam
+}
+let lastCam: Cam = { s: 30, ox: 0, oy: 0 }
+
+function react(e: Ev) {
+  sound.event(e, sim)
+  art.onEvent(sim, e.type, e.id, e.n)
+  if (e.type === 'fire') shake = Math.min(1, shake + 0.35 + (e.n ?? 1) * 0.05)
+  if (e.type === 'flee') shake = Math.min(1.2, shake + 0.6)
+  if (e.type === 'seen') shake = 0.8
+  if (e.type === 'armed' && hintIndex === 1) hintIndex = 2
+  if (e.type === 'fire' && hintIndex <= 2) hintIndex = 3
+  if (e.type === 'keys') hintIndex = 4
+}
+
+// ---------- input ----------
+const held = new Set<string>()
+addEventListener('keydown', (e) => {
+  if (e.repeat) return
+  held.add(e.code)
+  if (mode === 'play') {
+    if (e.code === 'KeyE' || e.code === 'Enter') input.interact = true
+    if (e.code === 'Space') { input.trigger = true; e.preventDefault() }
+    if (e.code === 'Escape' || e.code === 'KeyP') pauseMenu()
+  } else if (mode === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) resume()
+  sound.unlock()
+})
+addEventListener('keyup', (e) => held.delete(e.code))
+addEventListener('blur', () => held.clear())
+let testInput: Partial<Input> | null = null
+let driver: ((v: ReturnType<typeof view>) => Partial<Input> | null) | null = null
+function readKeys() {
+  const left = held.has('KeyA') || held.has('ArrowLeft'), right = held.has('KeyD') || held.has('ArrowRight')
+  const up = held.has('KeyW') || held.has('ArrowUp'), down = held.has('KeyS') || held.has('ArrowDown')
+  input.moveX = (right ? 1 : 0) - (left ? 1 : 0)
+  input.climb = (up ? 1 : 0) - (down ? 1 : 0)
+  if (testInput) {
+    Object.assign(input, testInput)
+    testInput = { moveX: testInput.moveX ?? 0, climb: testInput.climb ?? 0 }
+    if (!testInput.moveX && !testInput.climb) testInput = null
+  }
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  sound.unlock()
+  if (mode !== 'play') return
+  const cam = lastCam
+  const x = (e.clientX - cam.ox) / cam.s, y = (cam.oy - e.clientY) / cam.s
+  const floor = Math.floor(y / FLOOR_H)
+  if (floor < 0 || floor >= sim.level.floors.length) return
+  const f = sim.level.floors[floor]
+  const prop = sim.traps.filter((t) => (t.floors ?? [t.floor]).includes(floor) && Math.abs(t.x - x) < (t.kind === 'dino' ? 3 : 0.9) && !t.spent).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]
+  const pc = sim.level.piece
+  if (pc.floor === floor && Math.abs(pc.x - x) < 0.8 && !sim.hasPiece) { input.act = 'case'; return }
+  if (prop && !prop.armed) { input.act = prop.id; return }
+  if (prop && prop.armed && sim.monster.inside === prop.id) return
+  input.target = { floor, x: Math.max(f.x0 + 0.4, Math.min(f.x1 - 0.4, x)) }
+})
+
+const press = (id: string, fn: () => void) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); sound.unlock(); fn() })
+press('t-fire', () => { if (mode === 'play') input.trigger = true })
+press('t-use', () => { if (mode === 'play') input.interact = true })
+press('pause', () => (mode === 'play' ? pauseMenu() : resume()))
+press('sound', () => { sound.toggle(); updateSoundButton() })
+function updateSoundButton() { $('sound').innerHTML = sound.muted ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8c2 2 2 6 0 8"/></svg>' }
+updateSoundButton()
+
+// ---------- HUD ----------
+const cache: Record<string, string> = {}
+function set(id: string, html: string) { if (cache[id] !== html) { cache[id] = html; $(id).innerHTML = html } }
+function showHud(on: boolean) { hud.hidden = !on }
+
+function updateHud() {
+  if (hud.hidden) return
+  const s = sim
+  set('night', fill(copy.night, { n: s.room + 1 }) + ' · ' + copy.phase[phase(s)])
+  set('roomName', copy.rooms_[s.room])
+  const humans = s.guards.filter((g) => g.type !== 'dog')
+  const live = [s.seen === 0, true, s.chain.count <= 1]
+  void humans
+  set('stars', copy.stars.map((t, i) => `<li class="${live[i] ? 'on' : 'off'}${save.stars[s.room][i] ? ' got' : ''}" title="${t}"><span>★</span>${t}</li>`).join(''))
+  set('queue', s.queue.length ? s.queue.map((id, i) => { const t = s.traps.find((q) => q.id === id)!; return `<span class="chip"><b>${i + 1}</b>${(copy.traps as Record<string, string>)[t.kind]}</span>` }).join('') : `<span class="chip none">${copy.empty}</span>`)
+  const ch = $('chain')
+  ch.hidden = s.chain.length === 0
+  if (s.chain.length) { ch.querySelector('b')!.textContent = fill(copy.chain, { n: s.chain.length }); (ch.querySelector('span') as HTMLElement).style.width = `${(s.chain.timer / tune.chainWindow) * 100}%` }
+  // prompt: what E does here
+  const u = nearestUsable(s)
+  let prompt = ''
+  if (s.monster.inside) prompt = s.traps.find((t) => t.id === s.monster.inside)!.armed ? copy.leave : (copy.traps as Record<string, string>)[s.traps.find((t) => t.id === s.monster.inside)!.kind]
+  else if (u === 'case') prompt = copy.open
+  else if (u) prompt = (copy.traps as Record<string, string>)[s.traps.find((t) => t.id === u)!.kind]
+  else if (!s.hasPiece && Math.abs(s.level.piece.x - s.monster.x) < 1.2 && s.level.piece.floor === s.monster.floor) prompt = copy.needKeys
+  if (s.monster.busy) prompt = ''
+  const pr = $('prompt')
+  pr.hidden = !prompt
+  set('prompt', prompt ? (touch ? '' : '<kbd>E</kbd> ') + prompt : '')
+  set('t-use', prompt && u ? prompt : copy.use)
+  $('t-use').classList.toggle('ready', !!u || !!s.monster.inside)
+  set('t-fire', `${copy.fire}${s.queue.length ? ` <b>${s.queue.length}</b>` : ''}`)
+  $('t-fire').classList.toggle('ready', s.queue.length > 0)
+  // hints: the first room teaches, the others name the guards
+  hintT += 1 / 60
+  let hint = ''
+  if (s.caught) hint = copy.seen
+  else if (s.hasPiece) hint = copy.toVent
+  else if (s.room === 0 && !save.stars[0].some(Boolean)) {
+    if (hintIndex === 0 && hintT > 7) hintIndex = 1
+    hint = copy.hints[hintIndex]
+  } else if (s.time < 14) {
+    const types = [...new Set(s.guards.map((g) => g.type))]
+    hint = types.map((t) => `<b>${copy.guard[t]}</b>: ${copy.guardTip[t]}`).join('<br>')
+  }
+  set('hint', hint)
+}
+
+// ---------- menus ----------
+function menu(html: string, wire: Record<string, () => void>) {
+  screen.innerHTML = html
+  screen.hidden = false
+  for (const [id, fn] of Object.entries(wire)) screen.querySelector<HTMLElement>('#' + id)?.addEventListener('click', () => { sound.unlock(); sound.click(); fn() })
+}
+function closeMenu() { screen.hidden = true; screen.innerHTML = '' }
+
+function titleMenu() {
+  mode = 'title'
+  showHud(false)
+  const any = save.stars.some((s) => s.some(Boolean))
+  const rooms = LEVELS.map((_, i) => `<button class="room" id="room${i}" ${i > save.unlocked ? 'disabled' : ''}><b>${i + 1}</b><span>${copy.rooms_[i]}</span><em>${save.stars[i].map((s) => (s ? '★' : '☆')).join('')}</em></button>`).join('')
+  menu(`<div class="card title"><img src="${($('logo') as HTMLImageElement).src}" alt=""><h1>${copy.title}</h1><p class="tag">${copy.tagline}</p><p>${copy.intro}</p>
+    <button id="go" class="big">${any ? copy.resume : copy.play}</button>
+    <div class="rooms">${rooms}</div>
+    <ul class="keys">${(touch ? [] : copy.keys).map(([k, v]) => `<li><kbd>${k}</kbd> ${v}</li>`).join('')}${touch ? `<li>${copy.touch}</li>` : ''}</ul>
+    <small>${copy.credits}</small></div>`, {
+    go: () => { closeMenu(); enterRoom(Math.min(save.unlocked, firstUnfinished()), 'title') },
+    ...Object.fromEntries(LEVELS.map((_, i) => [`room${i}`, () => { closeMenu(); enterRoom(i, 'title') }])),
+  })
+}
+function firstUnfinished() { const i = save.stars.findIndex((s) => !s.some(Boolean)); return i < 0 ? 0 : i }
+
+function pauseMenu() {
+  if (mode !== 'play') return
+  mode = 'pause'
+  menu(`<div class="card"><h2>${copy.pause}</h2><p>${copy.rooms_[sim.room]}</p><button id="resume" class="big">${copy.resume}</button><button id="restart">${copy.restart}</button><button id="tomenu">${copy.menu}</button></div>`, {
+    resume, restart: () => { closeMenu(); mode = 'play'; restartAfterSeen() }, tomenu: () => { closeMenu(); titleMenu() },
+  })
+}
+function resume() { closeMenu(); mode = 'play' }
+
+function card(s: Sim) {
+  mode = 'card'
+  const last = s.room === LEVELS.length - 1
+  menu(`<div class="card won"><small>${fill(copy.night, { n: s.room + 1 })} · ${copy.rooms_[s.room]}</small><h2>${copy.wonTitle}</h2><p>${fill(copy.wonText, { piece: copy.pieces[s.room] })}</p>
+    <ol class="result">${copy.stars.map((t, i) => `<li class="${s.stars[i] ? 'on' : 'off'}"><span>★</span>${t}</li>`).join('')}</ol>
+    ${last ? `<p>${copy.allDone}</p>` : ''}
+    <button id="next" class="big">${last ? copy.menu : copy.next}</button><button id="again">${copy.again}</button></div>`, {
+    next: () => { closeMenu(); if (last) titleMenu(); else enterRoom(s.room + 1, 'plan') },
+    again: () => { closeMenu(); enterRoom(s.room, 'plan') },
+  })
+}
+
+// ---------- for tests and tools ----------
+function forecast(want: Partial<Input>, seconds: number, settle = 0, then: Partial<Input> | null = null, cut = Infinity) {
+  const s = structuredClone(sim)
+  let first: Input = { ...noInput(), ...want }, still = 0, next = then, worked = 0
+  for (let t = 0; t < seconds; t += STEP) {
+    step(s, first, tune)
+    first = { ...noInput(), moveX: want.moveX ?? 0, climb: want.climb ?? 0 }
+    if (s.caught) return t
+    if (s.won) return Infinity
+    const m = s.monster
+    if (m.busy) worked += STEP
+    still = m.route.length || m.transit || m.busy || m.goal ? 0 : still + STEP
+    if (next && (still > 0.1 || worked >= cut)) { first = { ...noInput(), ...next }; next = null; still = 0; worked = -Infinity; continue }
+    if (settle && still >= settle) return Infinity
+  }
+  return Infinity
+}
+
+function simulate(policy: (v: ReturnType<typeof view>) => Partial<Input> | null, seconds: number, until?: (v: ReturnType<typeof view>) => boolean) {
+  const s = structuredClone(sim)
+  let v = view(s)
+  for (let t = 0; t < seconds; t += STEP) {
+    if (until && until(v)) return v
+    step(s, { ...noInput(), ...(policy(v) ?? {}) }, tune)
+    v = view(s)
+    if (s.caught) return v
+  }
+  return v
+}
+
+declare global { interface Window { __game: unknown } }
+window.__game = {
+  state,
+  events,
+  get level() { return sim.level },
+  get sim() { return sim },
+  setInput(p: Partial<Input>) { testInput = { ...(testInput ?? {}), ...p } },
+  // a scripted player called before every step of the rules, whatever the speed (tests only)
+  drive(fn: typeof driver) { driver = fn },
+  forecast,
+  simulate,
+  start(room: number) { closeMenu(); queue = []; enterRoom(room, 'title') },
+  skip() { while (queue.length) { const sc = queue.shift()!; sc.end?.() } if (mode === 'scene') mode = 'play' },
+  menu: titleMenu,
+  set speed(v: number) { speed = v },
+  get speed() { return speed },
+  resetSave() { save = { unlocked: 0, stars: LEVELS.map(() => [false, false, false]) }; store() },
+  get save() { return save },
+}
+
+titleMenu()
+requestAnimationFrame(frame)

@@ -206,25 +206,33 @@
 
   <section class="stage" id="play" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
     <div id="demo"></div>
+    <video class="orbit" data-movie="radio" muted playsinline loop preload="none" poster="./games/radio.jpg" src="./games/radio.mp4" aria-hidden="true"></video>
+    <video class="orbit" data-movie="heist" muted playsinline loop preload="none" poster="./games/heist.jpg" src="./games/heist.mp4" aria-hidden="true"></video>
     <video class="orbit" data-movie="dive" muted playsinline loop preload="none" poster="./games/dive.jpg" src="./games/dive.mp4" aria-hidden="true"></video>
     <video class="orbit" data-movie="ship" muted playsinline preload="none" poster="./games/orbit.jpg" src="./games/orbit.mp4" aria-hidden="true"></video>
     <div class="showcase" role="group" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
-      <span class="showcase-name" aria-hidden="true">FOSCA</span>
+      <span class="showcase-name" aria-hidden="true">OPEN CHANNEL</span>
       <span class="showcase-dots">
-        <button type="button" data-preview="dive" aria-pressed="true" aria-label="FOSCA" data-name="FOSCA"><i></i></button>
+        <button type="button" data-preview="radio" aria-pressed="true" aria-label="OPEN CHANNEL" data-name="OPEN CHANNEL"><i></i></button>
+        <button type="button" data-preview="heist" aria-pressed="false" aria-label="SPOOK HEIST" data-name="SPOOK HEIST"><i></i></button>
+        <button type="button" data-preview="dive" aria-pressed="false" aria-label="FOSCA" data-name="FOSCA"><i></i></button>
         <button type="button" data-preview="ship" aria-pressed="false" aria-label="BRISA" data-name="BRISA"><i></i></button>
         <button type="button" data-preview="race" aria-pressed="false" aria-label="Brick Rally" data-name="Brick Rally"><i></i></button>
       </span>
     </div>
     <div class="stage-copy">
       <h2 data-i18n="play.title">Made here. <em>Play them now.</em></h2>
-      <p class="lede" data-i18n="play.lede">A race round an island, a ship with something else aboard, and a dive into a trench with no light. Nothing to install.</p>
+      <p class="lede" data-i18n="play.lede">A race round an island, a ship with something else aboard, a dive into a trench with no light, a museum robbed with frights, and a night shift at a radio relay. Nothing to install.</p>
       <div class="cta-row">
         <button type="button" class="btn btn-primary" data-drive data-i18n="hero.drive">Take the wheel</button>
         <a class="btn btn-primary ship-copy" href="./brisa/" data-i18n="hero.board">Board Brisa</a>
         <a class="btn btn-primary dive-copy" href="./fosca/" data-i18n="hero.dive">Dive into Fosca</a>
+        <a class="btn btn-primary radio-copy" href="./open-channel/" data-i18n="hero.radio">Take the night shift</a>
+        <a class="btn btn-primary heist-copy" href="./spook-heist/" data-i18n="hero.heist">Rob the museum</a>
       </div>
       <p class="game-hint ship-copy" data-i18n="hero.shipHint">WASD or arrows · E to interact · Tap the mission for a hint</p>
+      <p class="game-hint radio-copy" data-i18n="hero.radioHint">WASD and mouse · E to use · F for the torch · Headphones are better</p>
+      <p class="game-hint heist-copy" data-i18n="hero.heistHint">WASD or tap to move in the shadows · E to rig a prop · Space to set it off</p>
       <p class="game-hint dive-copy" data-i18n="hero.diveHint">WASD or arrows · Space and C to rise and sink · L for the lamp</p>
       <p class="game-hint" data-i18n="hero.hint">WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate</p>
     </div>
@@ -233,6 +241,30 @@
   <section id="games"><div class="wrap">
     <h2 data-i18n="games.0">Choose a game</h2>
     <div class="arcade">
+      <button type="button" aria-haspopup="dialog" aria-controls="open-channel-preview">
+        <img src="./games/open-channel.png" width="112" height="112" alt="">Open Channel
+      </button>
+      <dialog id="open-channel-preview" aria-labelledby="open-channel-title" data-lenis-prevent>
+        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
+        <img src="./games/open-channel.jpg" alt="">
+        <div>
+          <h3 id="open-channel-title" data-i18n="games.openChannel">Open Channel · A night shift on tape</h3>
+          <p data-i18n="games.6">One night alone at a mountain radio relay. On channel 7, someone knows you.</p>
+          <a class="btn btn-primary" href="./open-channel/" data-i18n="games.3">Play now →</a>
+        </div>
+      </dialog>
+      <button type="button" aria-haspopup="dialog" aria-controls="spook-heist-preview">
+        <img src="./games/spook-heist.png" width="112" height="112" alt="">Spook Heist
+      </button>
+      <dialog id="spook-heist-preview" aria-labelledby="spook-heist-title" data-lenis-prevent>
+        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
+        <img src="./games/spook-heist.jpg" alt="">
+        <div>
+          <h3 id="spook-heist-title" data-i18n="games.spookHeist">Spook Heist · A museum job done with fright</h3>
+          <p data-i18n="games.5">A small monster, a museum at night, and no weapon but fear.</p>
+          <a class="btn btn-primary" href="./spook-heist/" data-i18n="games.3">Play now →</a>
+        </div>
+      </dialog>
       <button type="button" aria-haspopup="dialog" aria-controls="fosca-preview">
         <img src="./games/fosca.png" width="112" height="112" alt="">Fosca
       </button>
