@@ -58,6 +58,8 @@ for (const name of which === 'all' ? Object.keys(PLANS) : [which]) {
   await p.close()
 }
 await b.close(); await server?.close()
+const mins = results.map((r) => r.minutes).sort((a, b) => a - b)
+console.log(JSON.stringify({ minutes: mins[Math.floor(mins.length / 2)], shortest: mins[0], longest: mins.at(-1), fears: Math.min(...results.map((r) => r.fears)), errors: results.reduce((n, r) => n + r.errors, 0), ended: results.filter((r) => r.ending === (which === 'all' ? r.run : which)).length }))
 const bad = results.filter((r) => !r.ending || r.errors || r.fears < 5 || r.ending !== (which === 'all' ? r.run : which))
 if (bad.length) { console.log('FAILED: ' + bad.map((r) => r.run).join(', ')); process.exit(1) }
 console.log('all runs reached their ending with every fear and no errors')

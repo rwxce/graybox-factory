@@ -90,7 +90,7 @@ export function* use(id: string, goal = true) {
 export function* page(id: PageId) {
   sound.sfx('page')
   G.pageOpen = true; G.pageAt = G.t
-  hud.page(pages[id][langIndex], id === 'rules' ? 'sheet' : 'book')
+  hud.page(pages[id][langIndex], id === 'rules' ? 'sheet' : 'book'); G.flags.pageChars = pages[id][langIndex].length
   if (id.startsWith('log')) state.logbookPage = Math.max(state.logbookPage, Number(id.slice(3)))
   G.goal = { kind: 'page' }
   while (G.pageOpen) yield

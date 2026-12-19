@@ -2,7 +2,7 @@
 // player can see, and it presses the same inputs as the keyboard: walk, look, use, tune, talk, turn the volume.
 // It is a nervous player: in the forest it looks round every few seconds, and when told not to turn round, it does.
 import * as THREE from 'three'
-import { G, state, camera, world } from './game'
+import { G, state, camera, world, T } from './game'
 import { input, setInput } from './input'
 import { nodes, route, things } from './world'
 import { tune } from './tuning.js'
@@ -12,6 +12,8 @@ let plan: Plan | null = null
 export function setPlan(p: Plan | null) { plan = p }
 export const active = () => !!plan
 
+const READ = 16 // fixed: characters a person reads per second
+let lastObj = '', hesitate = 0
 let cool = 0, sweepT = 0, sweepOff = 0, turned = false, stuckT = 0, lastPos = new THREE.Vector3(), side = 0, sideT = 0, offDone = false
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 function aim(x: number, y: number, z: number, dt: number) {
@@ -82,14 +84,18 @@ export function drive(dt: number) {
   const forest = G.mode === 'walk' && !['cabin', 'shed'].includes(state.place) && Math.hypot(G.pos.x, G.pos.z) > 14
   if (forest && sweepT > 6) { const ph = sweepT - 6; sweepOff = ph < 2.2 ? Math.sin(ph / 2.2 * Math.PI) * (Math.floor(G.t / 6) % 2 ? 1.25 : -1.25) : 0; if (ph > 2.2) sweepT = 0 } else if (!forest) sweepOff = 0
   if (G.flags.figure === 'behind' && !turned && forest) { sweepOff = Math.PI; if (state.figureBehind) { turned = true; sweepOff = 0 } }
-  if (G.pageOpen) { if (cool <= 0 && G.t - G.pageAt > 1.2) { input.use = true; cool = 0.5 } return }
+  // a person reads: pages, messages and the options before answering take reading time
+  if (G.pageOpen) { if (cool <= 0 && G.t - G.pageAt > Math.max(2.5, (G.flags.pageChars ?? 0) / READ)) { input.use = true; cool = 0.5 } return }
+  if (state.objective !== lastObj) { lastObj = state.objective; hesitate = 1.2 }
+  if (hesitate > 0) { hesitate -= dt; return }
   if (g.kind === 'phone') {
     if (cool > 0) return
-    if (!G.phoneOpen) input.phone = true; else input.use = true
-    cool = 0.8; return
+    if (!G.phoneOpen) { input.phone = true; cool = 2 + 90 / READ } else input.use = true
+    cool = Math.max(cool, 0.8); return
   }
   if (g.kind === 'choose' && G.choiceOpts) {
-    if (cool <= 0 && G.flags.chooseAt && G.t - G.flags.chooseAt > 0.9) { input.choice = Math.min(G.choiceOpts.length - 1, plan.choices?.[G.flags.chooseKey] ?? 0); cool = 0.5 }
+    const reading = 1 + G.choiceOpts.reduce((n, o) => n + T(o).length, 0) / (READ * 1.4)
+    if (cool <= 0 && G.flags.chooseAt && G.t - G.flags.chooseAt > reading) { input.choice = Math.min(G.choiceOpts.length - 1, plan.choices?.[G.flags.chooseKey] ?? 0); cool = 0.5 }
     if (g.kind === 'choose' && G.mode !== 'hide') { keepTuned(); return }
   }
   // a whisper you can turn down while hiding

@@ -56,9 +56,11 @@ export function updateRoom(G: Ctx, dt: number) {
 }
 
 const fig = { seenNow: 0, unseenFor: 0, seenThis: false, behindSeen: 0 }
-const fwd = new THREE.Vector3()
+const fwd = new THREE.Vector3(), walkDir = new THREE.Vector3(0, 0, -1), lastPos = new THREE.Vector3()
 export function updateFigure(G: Ctx, dt: number) {
   const F = W.figure, mode = G.flags.figure ?? 'off'
+  const mv = G.pos.clone().sub(lastPos).setY(0); lastPos.copy(G.pos)
+  if (mv.length() > 0.002 && mv.length() < 1) walkDir.lerp(mv.normalize(), 0.05).normalize()
   if (mode === 'off') { F.visible = false; G.state.figureVisible = false; return }
   const visible = F.visible && inView(F.children[0], tune.figureDistance + 12, 0.95)
   G.state.figureVisible = visible
@@ -72,7 +74,7 @@ export function updateFigure(G: Ctx, dt: number) {
   fig.seenNow = 0; fig.unseenFor += dt
   const face = () => { F.rotation.y = Math.atan2(G.pos.x - F.position.x, G.pos.z - F.position.z) }
   if (mode === 'behind') {
-    const x = G.pos.x - fwd.x * 3.6, z = G.pos.z - fwd.z * 3.6
+    const x = G.pos.x - walkDir.x * 3.6, z = G.pos.z - walkDir.z * 3.6
     F.position.set(x, ground(x, z), z); F.visible = true; face(); return
   }
   if (fig.unseenFor > 2.5 && (fig.seenThis || !F.visible)) {

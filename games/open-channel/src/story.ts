@@ -7,7 +7,7 @@ import {
   setClock, setMode, placePlayer, breakRule, SEAT, SEAT_YAW, groundAt,
 } from './game'
 import { input } from './input'
-import { nodes, inside, insideShed, ground, things, streamX } from './world'
+import { nodes, inside, insideShed, ground, things, TOWER } from './world'
 import { restoreChanges, figureOff } from './fear'
 import { copy } from './strings'
 
@@ -22,6 +22,13 @@ function* optional(id: string, line: Parameters<typeof say>[0]) { enable(id); wh
 function* atRadio() { if (G.mode !== 'seated' && G.mode !== 'down') { yield* use('radio') } }
 function* lookUp() { G.goal = { kind: 'lookup' }; while (G.mode === 'down') yield; G.goal = { kind: 'idle' } }
 function* silence(k = 1) { yield* wait(tune.silence * k) }
+// The hourly routine: read the station outside, come back, write it in the logbook.
+function* weather(line: Parameters<typeof say>[0]) { objective('weather'); yield* use('station'); yield* say(line) }
+function* writeLog() {
+  objective('log'); things.book.label = 'write'; things.book.hold = 2.5
+  yield* use('book'); sound.sfx('page')
+  things.book.label = 'book'; things.book.hold = 0
+}
 const chirp = () => sound.sfx('static')
 
 // ---------------- the world as each chapter finds it (also when continuing a saved tape) ----------------
@@ -106,7 +113,9 @@ function* lineShot(to: 'dial' | 'trees') {
   objective('')
   const d = tune.transitionSeconds
   if (to === 'dial') {
-    const mast = new THREE.Vector3(37.5 - 0.65, groundAt(37.5, -73) + 9, -73 + 0.65)
+    const back = new THREE.Vector3(nodes.p2[0] - nodes.p1[0], 0, nodes.p2[1] - nodes.p1[1]).normalize()
+    const mast = new THREE.Vector3(nodes.p1[0] + back.x * 14 + back.z * 1.5, groundAt(nodes.p1[0], nodes.p1[1]) + 3.2, nodes.p1[1] + back.z * 14 - back.x * 1.5)
+    void TOWER
     G.cine = { pos: camera.position.clone(), look: camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5)), fov: 70 }; setMode('cine', 0.01)
     const l0 = G.cine.look.clone()
     yield* tween(d * 0.35, (k) => { G.cine!.look.lerpVectors(l0, mast, k); G.cine!.fov = 70 - k * 58 })
@@ -153,21 +162,21 @@ function* rewindShot() {
 function* prologue() {
   setup(0); setClock(18, 0); save(0)
   const car = W.myCar; G.flags.carObj = car
-  car.position.set(0, ground(0, 168), 168); car.rotation.y = 0; W.headL.intensity = 30
+  car.position.set(0, ground(0, 214), 214); car.rotation.y = 0; W.headL.intensity = 30
   G.yaw = 0; G.pitch = -0.05; setMode('car', 0)
   G.engine = 1; G.torchOn = false
-  yield* tween(10, (k) => { const z = 168 - 36.5 * k; car.position.set(Math.sin(z / 9) * 0.3 * (1 - k), ground(0, z), z); car.rotation.y = Math.cos(z / 9) * 0.03 * (1 - k); G.engine = 1 - k * 0.6 })
+  yield* tween(20, (k) => { const z = 214 - 42.5 * k; car.position.set(Math.sin(z / 9) * 0.3 * (1 - k), ground(0, z), z); car.rotation.y = Math.cos(z / 9) * 0.03 * (1 - k); G.engine = 1 - k * 0.6 })
   bg(say('p_drive'))
   yield* wait(1)
   G.engine = 0; sound.sfx('thud')
   yield* say('p_barrier')
   yield* text('t0')
   sound.sfx('door')
-  placePlayer([1.9, 129.2], 0); setMode('walk', 1.2); G.torchOn = true
+  placePlayer([1.9, 169.2], 0); setMode('walk', 1.2); G.torchOn = true
   objective('walk'); G.goal = { kind: 'reach', node: 'yard' }
   yield* wait(1.5)
   bg(say('p_walk'))
-  yield* until(() => G.pos.z < 50)
+  yield* until(() => G.pos.z < 60)
   // the light goes while you walk: dusk becomes night in one long breath
   state.transitions.push('dusk')
   const m0 = G.clockMin
@@ -184,7 +193,8 @@ function* chapter1() {
   yield* say('c1_door')
   G.goal = { kind: 'reach', node: 'room' }
   yield* until(() => inside(G.pos.x, G.pos.z) && G.pos.z < 1.8)
-  bg(optional('dinner', 'c1_dinner'))
+  objective('dinner'); yield* use('dinner'); yield* say('c1_dinner')
+  bg(optional('bunk', 'c1_bunk'))
   objective('keys')
   yield* use('coat'); G.flags.keys = true
   yield* say('c1_coat')
@@ -194,7 +204,7 @@ function* chapter1() {
   G.goal = { kind: 'reach', node: 'shed_out' }
   yield* until(() => near('shed_out', 3))
   if (W.shedDoor.target < 0.5) yield* use('shedDoor')
-  G.goal = { kind: 'reach', node: 'shed_in' }
+  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
   yield* until(() => insideShed(G.pos.x, G.pos.z))
   yield* say('c1_shed')
   objective('fuel'); things.can.hold = tune.fillSeconds
@@ -213,6 +223,9 @@ function* chapter1() {
   yield* say('c2_older')
   objective('book')
   yield* use('book'); yield* page('log1'); yield* say('c1_book')
+  setClock(20, 0)
+  yield* weather('c1_station')
+  yield* writeLog()
   // the first look down: the radio check
   objective('check'); enable('radio')
   yield* atRadio()
@@ -262,6 +275,25 @@ function* chapter2() {
   yield* say('pa5', 'desk')
   G.radio.station = 0
   yield* lookUp(); yield* wait(4)
+  setClock(22, 0)
+  yield* weather('c2_station2')
+  objective('refuel')
+  G.goal = { kind: 'reach', node: 'shed_out' }
+  yield* until(() => near('shed_out', 3))
+  if (W.shedDoor.target < 0.5) yield* use('shedDoor')
+  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
+  yield* until(() => insideShed(G.pos.x, G.pos.z))
+  yield* say('c2_fuel'); yield* use('can'); sound.sfx('pour')
+  yield* writeLog()
+  // Bruno again: the plough came, and the barrier is open
+  setClock(22, 15); chirp(); objective('listen'); enable('radio')
+  yield* atRadio()
+  yield* tuneIn(3)
+  yield* say('b5', 'desk'); yield* silence(0.5)
+  yield* choose('barrier', ['b5a', 'b5b']); yield* silence()
+  yield* say('b6', 'desk')
+  G.radio.station = 0
+  yield* lookUp(); yield* wait(3)
   setClock(22, 30)
   objective('cup'); yield* use('cup'); yield* say('c2_cold')
   yield* wait(3)
@@ -292,27 +324,38 @@ function* chapter3() {
   yield* until(() => near('camp', 8))
   yield* say('c3_camp')
   G.flags.figure = 'edge'
-  bg(optional('chair', 'c3_chair'))
   yield* use('tent'); yield* say('c3_tent')
+  yield* use('chair'); yield* say('c3_chair')
   objective('tower'); G.goal = { kind: 'reach', node: 'tower' }; state.place = 'path'
   yield* until(() => near('fork', 7))
   yield* say('g3', 'hand'); yield* wait(1)
   yield* say('c3_how')
-  yield* until(() => near('left1', 9))
-  yield* say('g4', 'hand')
-  G.flags.figure = 'behind'
-  const t0 = G.t
-  bg((function* () { yield* until(() => G.t - t0 > 30 || G.flags.figure !== 'behind'); if (G.flags.figure === 'behind') G.flags.figure = 'edge' })())
   yield* until(() => near('tower', 7))
   state.place = 'tower'
   yield* say('g5', 'hand')
   objective('box')
   yield* use('box')
+  yield* say('c3_fault')
+  objective('cable'); G.goal = { kind: 'reach', node: 'jbox' }
+  yield* use('junction'); W.jled.material = new THREE.MeshBasicMaterial({ color: 0x30ff40 }); sound.sfx('click')
+  yield* say('c3_loose')
+  objective('box')
+  yield* use('box')
   W.boxLed.material = new THREE.MeshBasicMaterial({ color: 0x30ff40 }); sound.sfx('click')
-  figureOff(G as any)
   yield* say('c3_green')
   yield* wait(1.5)
   yield* say('c3_home')
+  // the walk back: the voice can see you, and tells you not to turn round
+  objective('home'); G.goal = { kind: 'reach', node: 'p1' }; state.place = 'path'
+  yield* until(() => near('p7', 8))
+  yield* say('g4', 'hand')
+  G.flags.figure = 'behind'
+  const t0 = G.t
+  bg((function* () { yield* until(() => G.t - t0 > 40 || G.flags.figure !== 'behind'); if (G.flags.figure === 'behind') G.flags.figure = 'edge' })())
+  yield* until(() => near('p4', 8))
+  yield* say('c3_far')
+  yield* until(() => near('p1', 2.5))
+  figureOff(G as any)
   yield* lineShot('dial')
 }
 
@@ -372,15 +415,32 @@ function* chapter4() {
   yield* until(() => near('shed_out', 4))
   yield* say('c4_steps')
   if (W.shedDoor.target < 0.5) yield* use('shedDoor')
-  G.goal = { kind: 'reach', node: 'shed_in' }
+  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
   yield* until(() => insideShed(G.pos.x, G.pos.z))
   yield* say('c4_cap')
-  objective('fuel'); yield* use('can'); sound.sfx('pour')
+  objective('fuel'); yield* use('can')
+  yield* say('c4_empty')
+  objective('drum'); yield* use('drum'); sound.sfx('pour')
+  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
+  yield* until(() => insideShed(G.pos.x, G.pos.z))
+  objective('fuel'); yield* use('generator'); sound.sfx('pour'); yield* wait(1.5)
   objective('pull'); yield* use('generator'); sound.sfx('pull'); yield* wait(0.6)
   sound.sfx('start'); G.power = true; G.radio.on = true
   yield* text('t3')
-  objective('back'); enable('radio')
+  setClock(2, 0)
+  yield* weather('c4_station')
+  yield* writeLog()
+  // the boy again, whispering
+  setClock(2, 30); chirp(); objective('listen'); enable('radio')
   yield* atRadio()
+  yield* tuneIn(4)
+  yield* say('pa6', 'desk'); yield* silence()
+  yield* say('pa7', 'desk'); yield* silence(0.5)
+  yield* choose('pau2', ['pa7a', 'pa7b']); yield* silence()
+  yield* say('pa8', 'desk')
+  G.radio.station = 0
+  yield* lookUp(); yield* wait(2)
+  objective('back')
   yield* wait(2)
   yield* say('c4_tired')
   yield* blinkShot(3)
@@ -425,6 +485,9 @@ function* chapter5() {
     yield* say('pt2', 'desk')
     G.radio.station = 0
     yield* lookUp(); yield* wait(4)
+    setClock(4, 0)
+    yield* weather('c5_station')
+    yield* writeLog()
     setClock(4, 50); chirp(); objective('listen')
     yield* atRadio(); yield* tuneIn(5)
     yield* say('o5', 'desk'); yield* silence(2)
@@ -518,7 +581,7 @@ function* chapter6() {
 function* reliefArrives(stopZ: number, seconds: number) {
   const R = W.relief; R.visible = true; R.rotation.y = 0; W.reliefLight.intensity = 40
   for (const m of R.children) if (m.name === 'lamp') ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(0xfff4d0)
-  yield* tween(seconds, (k) => { const z = 150 - (150 - stopZ) * k; R.position.set(Math.sin(z / 9) * 0.4, ground(0, z), z) })
+  yield* tween(seconds, (k) => { const z = 200 - (200 - stopZ) * k; R.position.set(Math.sin(z / 9) * 0.4, ground(0, z), z) })
 }
 function* driveAway() {
   setMode('seated', 0.8); yield* wait(0.8); setMode('walk', 0.8)
@@ -529,9 +592,9 @@ function* driveAway() {
   G.flags.carObj = W.myCar; G.yaw = 0; G.pitch = 0; setMode('car', 1.2); G.engine = 0.8; sound.sfx('start')
   bg(tween(25, (k) => { G.dawn = k * 0.8 }))
   yield* wait(3)
-  bg(reliefArrives(136, 14))
+  bg(reliefArrives(178, 14))
   yield* tween(3, (k) => { G.yaw = k * 2.6 })
-  yield* until(() => W.relief.position.z < 150)
+  yield* until(() => W.relief.position.z < 196)
   yield* say('e_car')
   yield* wait(6)
 }
@@ -593,7 +656,7 @@ function setupEntry(c: number) {
     else if (c === 3) { if (G.mode !== 'walk') { placePlayer('p1', -2.3); setMode('walk', 0.01) } }
     else if (c !== 0) { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
   }
-  if (c === 0) placePlayer([1.9, 129.2], 0)
+  if (c === 0) placePlayer([1.9, 169.2], 0)
 }
 export const startPositions = { setupEntry }
 export { SEAT_YAW }

@@ -30,7 +30,7 @@ function begin(from: number, savedGame?: any) {
   document.body.classList.add('playing')
   G.running = true; state.running = true
   story = night(from)
-  if (from === 0) placePlayer([1.9, 129.2], 0)
+  if (from === 0) placePlayer([1.9, 169.2], 0)
 }
 $('start').addEventListener('click', () => begin(0))
 $('resume').addEventListener('click', () => saved && begin(saved.chapter, saved))

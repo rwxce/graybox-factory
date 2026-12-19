@@ -5,7 +5,8 @@ import * as THREE from 'three'
 import { M, radioFace, clockFace, handprint, footprintTex } from './looks'
 
 export const EYE = 1.62 // fixed: eye height of a 1.75 m adult
-const MAP = { x0: -80, x1: 70, z0: -100, z1: 150 } // fixed: the map is built to these edges
+const MAP = { x0: -80, x1: 70, z0: -100, z1: 200 } // fixed: the map is built to these edges
+export const CAMP: [number, number] = [44, -32], TOWER: [number, number] = [25, -88.5], HUT: [number, number] = [-66, -50] // fixed: where the camp, the mast and the refuge stand
 
 // ---------- ground ----------
 function hash(x: number, z: number) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s) }
@@ -18,7 +19,7 @@ function vnoise(x: number, z: number) {
 export const streamX = (z: number) => -40 + 3 * Math.sin(z / 15)
 export function ground(x: number, z: number) {
   let h = (vnoise(x / 18, z / 18) - 0.5) * 2.2 + (vnoise(x / 6, z / 6) - 0.5) * 0.35
-  h += 7 * Math.exp(-((x - 36) ** 2 + (z + 74) ** 2) / 700) // the tower hill
+  h += 7 * Math.exp(-((x - TOWER[0]) ** 2 + (z - TOWER[1]) ** 2) / 700) // the tower hill
   h += 0.04 * (z - 20) * (z > 20 ? 1 : 0) * -0.5 // the track climbs from the barrier
   const ds = Math.abs(x - streamX(z))
   h -= 2.6 * Math.exp(-(ds * ds) / 18) // the stream bed
@@ -30,18 +31,18 @@ export function ground(x: number, z: number) {
 
 // ---------- the navigation graph the autopilot walks, and the trees keep clear of ----------
 export const nodes: Record<string, [number, number]> = {
-  car: [1.9, 129], gap: [3.9, 127.4], gapN: [3.9, 124.8], bar: [0, 122.5], t1: [-4, 100], t2: [3, 70], t3: [-2, 40], t4: [-2.5, 17], yard: [-0.6, 6],
+  car: [1.9, 169], gap: [3.9, 167.4], gapN: [3.9, 164.8], bar: [0, 162.5], t0: [3, 132], t1: [-4, 100], t2: [3, 70], t3: [-2, 40], t4: [-2.5, 17], yard: [-0.6, 6],
   door_out: [0.75, 3.7], door_in: [0.75, 1.5], room: [0.3, 0.2], seat: [-1.3, 1.0], coffee: [1.9, -1.1], table: [0.9, 0.3], book: [-0.6, 1.3], rack: [2.2, 1.3], hook: [1.5, 1.6],
   shed_out: [2.5, 9.2], shed_in: [2.5, 11.6], station: [-3.4, 7.4],
-  p1: [9, 2], p2: [16, -7], p3: [23, -18], camp: [24, -28], p5: [33, -39], fork: [37, -48], left1: [31, -60], tower: [35, -70], right1: [50, -53],
-  w1: [-8, 3], w2: [-15, -3], w3: [-23, -10], w4: [-32, -15], bridgeE: [-36.5, -17.5], bridgeW: [-43.5, -19], w6: [-51, -25], hut: [-56, -31], carSpur: [-30, -8], opcar: [-31.5, -5],
+  p1: [9, 2], p2: [18, -6], p3: [28, -12], p4: [38, -11], p5: [48, -18], camp: [49, -28], p6: [45, -40], p7: [37, -49], fork: [30, -57], left1: [22, -65], p9: [19, -76], tower: [26.5, -84.6], right1: [40, -66], jbox: [8.5, -80], shedE: [6.4, 9.4], drum: [6.4, 12.4],
+  w1: [-8, 3], w2: [-15, -3], w3: [-23, -10], w4: [-32, -15], bridgeE: [-36.5, -17.5], bridgeW: [-43.5, -19], w6: [-51, -25], w7: [-57, -36], hut: [-64.4, -47.4], carSpur: [-30, -8], opcar: [-31.5, -5],
 }
 const edges: [string, string][] = [
-  ['car', 'gap'], ['gap', 'gapN'], ['gapN', 'bar'], ['bar', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 'yard'],
+  ['car', 'gap'], ['gap', 'gapN'], ['gapN', 'bar'], ['bar', 't0'], ['t0', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 'yard'],
   ['yard', 'door_out'], ['door_out', 'door_in'], ['door_in', 'room'], ['door_in', 'hook'], ['door_in', 'rack'], ['room', 'seat'], ['room', 'coffee'], ['room', 'table'], ['room', 'book'], ['room', 'hook'], ['room', 'rack'],
   ['yard', 'shed_out'], ['shed_out', 'shed_in'], ['yard', 'station'],
-  ['yard', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'camp'], ['camp', 'p5'], ['p5', 'fork'], ['fork', 'left1'], ['left1', 'tower'], ['fork', 'right1'],
-  ['yard', 'w1'], ['w1', 'w2'], ['w2', 'w3'], ['w3', 'w4'], ['w4', 'bridgeE'], ['bridgeE', 'bridgeW'], ['bridgeW', 'w6'], ['w6', 'hut'], ['w3', 'carSpur'], ['carSpur', 'opcar'], ['w4', 'carSpur'],
+  ['yard', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'camp'], ['camp', 'p6'], ['p6', 'p7'], ['p7', 'fork'], ['fork', 'left1'], ['left1', 'p9'], ['p9', 'tower'], ['fork', 'right1'], ['p9', 'jbox'], ['shed_out', 'shedE'], ['shedE', 'drum'],
+  ['yard', 'w1'], ['w1', 'w2'], ['w2', 'w3'], ['w3', 'w4'], ['w4', 'bridgeE'], ['bridgeE', 'bridgeW'], ['bridgeW', 'w6'], ['w6', 'w7'], ['w7', 'hut'], ['w3', 'carSpur'], ['carSpur', 'opcar'], ['w4', 'carSpur'],
 ]
 const outdoorEdges = edges.filter(([a, b]) => !['door_in', 'room', 'seat', 'coffee', 'table', 'book', 'rack', 'hook', 'shed_in'].includes(a) && !['door_in', 'room', 'seat', 'coffee', 'table', 'book', 'rack', 'hook', 'shed_in'].includes(b))
 export const neighbours: Record<string, string[]> = {}
@@ -148,7 +149,7 @@ export function build(scene: THREE.Scene) {
   const wp = water.geometry.attributes.position as THREE.BufferAttribute
   for (let i = 0; i < wp.count; i++) { const z = wp.getZ(i) + 20; wp.setXYZ(i, wp.getX(i) + streamX(z), ground(streamX(z), z) + 0.35, z) }
   add(water)
-  boxes.push({ x0: -46, x1: -34, z0: -100, z1: -21, on: () => true }, { x0: -46, x1: -34, z0: -16.2, z1: 150 })
+  boxes.push({ x0: -46, x1: -34, z0: -100, z1: -21, on: () => true }, { x0: -46, x1: -34, z0: -16.2, z1: 200 })
   const bz = -18.2, by = ground(-40, bz) + 0.6
   for (let i = 0; i < 9; i++) box(0.9, 0.1, 1.8, M.wood, -43.6 + i * 0.9, by, bz)
   box(8.2, 0.1, 0.08, M.wood, -40, by + 0.9, bz - 0.9); box(8.2, 0.1, 0.08, M.wood, -40, by + 0.9, bz + 0.9)
@@ -283,11 +284,11 @@ export function build(scene: THREE.Scene) {
   for (let i = 0; i < 3; i++) { const a = i * 2.094, c = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), M.metal); c.position.set(Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25); cups.add(c) }
 
   // ---- track, barrier, your car ----
-  const bar = new THREE.Group(); bar.position.set(0, ground(0, 126), 126); add(bar)
-  box(0.2, 1.1, 0.2, M.post, -2.6, 0, 0, false, bar); boxes.push({ x0: -2.8, x1: 2.8, z0: 125.9, z1: 126.1 })
+  const bar = new THREE.Group(); bar.position.set(0, ground(0, 166), 166); add(bar)
+  box(0.2, 1.1, 0.2, M.post, -2.6, 0, 0, false, bar); boxes.push({ x0: -2.8, x1: 2.8, z0: 165.9, z1: 166.1 })
   const pole = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.1, 0.1), M.barrier); pole.position.set(0.1, 1.0, 0); bar.add(pole)
-  const myCar = car(M.myCar); myCar.position.set(0, ground(0, 131), 131.5); add(myCar)
-  boxes.push({ x0: -0.95, x1: 0.95, z0: 129.4, z1: 133.6 })
+  const myCar = car(M.myCar); myCar.position.set(0, ground(0, 171), 171.5); add(myCar)
+  boxes.push({ x0: -0.95, x1: 0.95, z0: 169.4, z1: 173.6 })
   const headL = new THREE.SpotLight(0xfff0d0, 0, 40, 0.5, 0.6, 1.5); headL.position.set(0, 0.8, -2); myCar.add(headL); headL.target.position.set(0, 0, -20); myCar.add(headL.target)
 
   // ---- the relief's car (endings) ----
@@ -295,34 +296,46 @@ export function build(scene: THREE.Scene) {
   const reliefLight = new THREE.SpotLight(0xfff0d0, 0, 50, 0.45, 0.6, 1.4); reliefLight.position.set(0, 0.8, -2); relief.add(reliefLight); reliefLight.target.position.set(0, -1, -20); relief.add(reliefLight.target)
 
   // ---- tower path: markers, camp, tower ----
-  const tp = ['yard', 'p1', 'p2', 'p3', 'camp', 'p5', 'fork', 'left1', 'tower']
+  const tp = ['yard', 'p1', 'p2', 'p3', 'p4', 'p5', 'camp', 'p6', 'p7', 'fork', 'left1', 'p9', 'tower']
   for (let i = 0; i < tp.length - 1; i++) {
     const [ax, az] = nodes[tp[i]], [bx, bz2] = nodes[tp[i + 1]], len = Math.hypot(bx - ax, bz2 - az)
     for (let d = 6; d < len; d += 11) { const x = ax + (bx - ax) * d / len + 1.4, z = az + (bz2 - az) * d / len; box(0.1, 0.9, 0.1, M.marker, x, ground(x, z), z) }
   }
-  const camp = new THREE.Group(); camp.position.set(20, ground(20, -30), -30); add(camp)
+  const camp = new THREE.Group(); camp.position.set(CAMP[0], ground(CAMP[0], CAMP[1]), CAMP[1]); add(camp)
   const tent = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.4, 4), M.tent); tent.position.y = 0.7; tent.rotation.y = Math.PI / 4; camp.add(tent)
-  boxes.push({ x0: 19, x1: 21, z0: -31, z1: -29 })
+  boxes.push({ x0: CAMP[0] - 1, x1: CAMP[0] + 1, z0: CAMP[1] - 1, z1: CAMP[1] + 1 })
   for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13), M.stone); s.position.set(2.4 + Math.cos(a) * 0.4, 0.06, 1.3 + Math.sin(a) * 0.4); camp.add(s) }
-  const campChair = new THREE.Group(); campChair.position.set(2.6, 0, 2.3); campChair.rotation.y = Math.atan2(-20, 30) + Math.PI; camp.add(campChair)
+  const campChair = new THREE.Group(); campChair.position.set(2.6, 0, 2.3); campChair.rotation.y = Math.atan2(-CAMP[0], -CAMP[1]); camp.add(campChair)
   box(0.5, 0.04, 0.45, M.tent, 0, 0.4, 0, false, campChair); box(0.5, 0.5, 0.04, M.tent, 0, 0.42, -0.22, false, campChair)
   for (const [x, z] of [[-0.22, -0.2], [0.22, -0.2], [-0.22, 0.2], [0.22, 0.2]]) box(0.03, 0.4, 0.03, M.metal, x, 0, z, false, campChair)
-  const tower = new THREE.Group(); tower.position.set(37.5, ground(37.5, -73), -73); add(tower)
+  const tower = new THREE.Group(); tower.position.set(TOWER[0], ground(TOWER[0], TOWER[1]), TOWER[1]); add(tower)
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 22, 5), M.metal); leg.position.set(x * 0.65, 11, z * 0.65); leg.rotation.set(z * 0.03, 0, -x * 0.03); tower.add(leg) }
   for (let y = 2; y < 22; y += 2.5) { const r = new THREE.Mesh(new THREE.BoxGeometry(1.4 - y * 0.02, 0.05, 1.4 - y * 0.02), M.metal); r.position.y = y; tower.add(r) }
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshBasicMaterial({ color: 0x401010 })); beacon.position.y = 22.2; tower.add(beacon)
   box(0.8, 1.2, 0.5, M.generator, 0, 0, 1.6, false, tower)
-  boxes.push({ x0: 36.4, x1: 38.6, z0: -74.2, z1: -71.2 })
+  boxes.push({ x0: TOWER[0] - 1.1, x1: TOWER[0] + 1.1, z0: TOWER[1] - 1.2, z1: TOWER[1] + 1.9 })
   const boxLed = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff2010 })); boxLed.position.set(0.25, 1.05, 1.86); tower.add(boxLed)
 
+  // the cable from the mast to a junction box in the trees
+  const jb = new THREE.Group(); jb.position.set(7, ground(7, -80.5), -80.5); add(jb)
+  box(0.1, 1.2, 0.1, M.post, 0, 0, 0, false, jb); box(0.4, 0.45, 0.2, M.generator, 0, 1.0, 0.1, false, jb)
+  const jled = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff2010 })); jled.position.set(0.12, 1.35, 0.21); jb.add(jled)
+  { const a = new THREE.Vector3(TOWER[0], ground(TOWER[0], TOWER[1]) + 1.2, TOWER[1] + 1.4), b2 = new THREE.Vector3(7, ground(7, -80.5) + 1.2, -80.2)
+    for (let i = 0; i < 6; i++) { const p0 = a.clone().lerp(b2, i / 6), p1 = a.clone().lerp(b2, (i + 1) / 6); p0.y = ground(p0.x, p0.z) + 1.1; p1.y = ground(p1.x, p1.z) + 1.1
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, p0.distanceTo(p1), 4), M.knob); seg.position.copy(p0).lerp(p1, 0.5); seg.lookAt(p1); seg.rotateX(Math.PI / 2); add(seg)
+      if (i) box(0.08, 1.15, 0.08, M.post, p0.x, ground(p0.x, p0.z), p0.z) } }
+  // the diesel drum behind the shed
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 12), M.can); drum.position.set(6.4, 0.45, 13.4); add(drum)
+  boxes.push({ x0: 6.1, x1: 6.7, z0: 13.1, z1: 13.7 })
+
   // ---- refuge and the operator's car ----
-  const hut = new THREE.Group(); hut.position.set(-59, ground(-59, -34), -34); hut.rotation.y = 0.5; add(hut)
+  const hut = new THREE.Group(); hut.position.set(HUT[0], ground(HUT[0], HUT[1]), HUT[1]); hut.rotation.y = 0.5; add(hut)
   box(4, 2.2, 0.4, M.stone, 0, 0, -1.6, false, hut); box(0.4, 2.2, 3.6, M.stone, -2, 0, 0, false, hut); box(0.4, 2.2, 3.6, M.stone, 2, 0, 0, false, hut)
   box(1.3, 2.2, 0.4, M.stone, -1.35, 0, 1.6, false, hut); box(1.3, 2.2, 0.4, M.stone, 1.35, 0, 1.6, false, hut)
   const hroof = box(4.6, 0.15, 4.2, M.roof, 0, 2.2, 0, false, hut); hroof.rotation.z = 0.08
   box(1, 0.05, 0.6, M.desk, 0.6, 0.75, -0.8, false, hut); const hutRadio = box(0.25, 0.12, 0.12, M.radio, 0.6, 0.8, -0.8, false, hut)
   const hutLed = new THREE.PointLight(0xff9040, 0, 3, 2); hutLed.position.set(0.6, 1.0, -0.6); hut.add(hutLed)
-  { const c = Math.cos(0.5), s = Math.sin(0.5), cx = -59, cz = -34
+  { const c = Math.cos(0.5), s = Math.sin(0.5), cx = HUT[0], cz = HUT[1]
     for (const [lx, lz, w, d] of [[0, -1.6, 4, 0.4], [-2, 0, 0.4, 3.6], [2, 0, 0.4, 3.6], [-1.35, 1.6, 1.3, 0.4], [1.35, 1.6, 1.3, 0.4]]) {
       const x = cx + lx * c + lz * s, z = cz - lx * s + lz * c, hw = (Math.abs(w * c) + Math.abs(d * s)) / 2, hd = (Math.abs(w * s) + Math.abs(d * c)) / 2
       boxes.push({ x0: x - hw * 0.8, x1: x + hw * 0.8, z0: z - hd * 0.8, z1: z + hd * 0.8 })
@@ -339,7 +352,7 @@ export function build(scene: THREE.Scene) {
   const spots: number[][] = []
   let seed = 7
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
-  const keepClear: [number, number, number][] = [[0, 2, 14], [2.5, 12, 6], [20, -30, 7], [37, -73, 7], [-59, -34, 6], [-33.5, -2, 4.5], [0, 128, 7]]
+  const keepClear: [number, number, number][] = [[0, 2, 14], [2.5, 12, 6], [CAMP[0] + 2, CAMP[1] + 1, 7], [TOWER[0], TOWER[1] + 2, 7], [HUT[0], HUT[1], 6], [-33.5, -2, 4.5], [0, 168, 7], [7, -80, 4]]
   for (let tries = 0; tries < 26000 && spots.length < 1700; tries++) {
     const x = MAP.x0 - 10 + rand() * (MAP.x1 - MAP.x0 + 20), z = MAP.z0 - 10 + rand() * (MAP.z1 - MAP.z0 + 20)
     if (pathDistance(x, z) < 3.1) continue
@@ -367,7 +380,7 @@ export function build(scene: THREE.Scene) {
   const intruder = person(M.figure); intruder.visible = false; add(intruder)
 
   // ---- interactables ----
-  thing('barrier', 'barrier', 0, 1.0, 125.6, 'bar', 0, 2.6)
+  thing('barrier', 'barrier', 0, 1.0, 165.6, 'bar', 0, 2.6)
   thing('door', 'door', 0.75, 1.0, 2.5, 'door_out', 0, 1.8)
   thing('dinner', 'dinner', 0.8, 0.8, -0.75, 'table')
   thing('coat', 'coat', 1.5, 1.3, 2.3, 'hook')
@@ -381,14 +394,17 @@ export function build(scene: THREE.Scene) {
   thing('cup', 'cup', 2.6, 0.95, -1.15, 'coffee')
   thing('station', 'station', -4, 1.25, 9, 'station')
   thing('handheld', 'handheld', 2.75, 1.1, 0.9, 'rack')
-  thing('tent', 'tent', 20.6, ground(20.6, -29) + 0.6, -29, 'camp', 0, 4.5)
-  thing('chair', 'chair', 22.6, ground(22.6, -27.7) + 0.5, -27.7, 'camp', 0, 4.5)
-  thing('box', 'box', 37.5, ground(37.5, -71.4) + 0.8, -71.4, 'tower', 3, 2.6)
+  thing('tent', 'tent', CAMP[0] + 0.6, ground(CAMP[0], CAMP[1]) + 0.6, CAMP[1] + 1, 'camp', 0, 5.5)
+  thing('chair', 'chair', CAMP[0] + 2.6, ground(CAMP[0], CAMP[1]) + 0.5, CAMP[1] + 2.3, 'camp', 0, 5.5)
+  thing('bunk', 'bunk', -2.45, 0.6, -1.4, 'room', 0, 2.0)
+  thing('box', 'box', TOWER[0], ground(TOWER[0], TOWER[1]) + 0.8, TOWER[1] + 1.6, 'tower', 3, 2.6)
   thing('car', 'car', -32.5, ground(-32.5, -3) + 0.8, -3, 'opcar', 0, 2.6)
-  thing('hut', 'hut', -58, ground(-58, -32.6) + 1, -32.6, 'hut', 0, 3)
+  thing('hut', 'hut', HUT[0] + 0.77, ground(HUT[0], HUT[1]) + 1, HUT[1] + 1.4, 'hut', 0, 3.2)
   thing('desk', 'desk', -1.3, 0.5, 1.9, 'seat')
-  thing('mycar', 'mycar', 0.9, ground(0, 131) + 1, 130.8, 'car', 0, 2.6)
+  thing('mycar', 'mycar', 0.9, ground(0, 171) + 1, 170.8, 'car', 0, 2.6)
   thing('footprints', 'footprints', -1.5, 0.1, 15.5, 'shed_out', 0, 5)
+  thing('junction', 'junction', 7, ground(7, -80.5) + 1.2, -80.3, 'jbox', 3, 2.4)
+  thing('drum', 'drum', 6.4, 0.8, 13.3, 'drum', 4, 2.2)
   thing('off', 'off', -1.3, 0.9, 2.1, 'seat')
 
   // ---- snow falling ----
@@ -401,7 +417,7 @@ export function build(scene: THREE.Scene) {
   return {
     root, groundMesh, cabinDoor, doorPivot, shedDoor, shedPivot, win, print, sill, sillCup, chair, chair2, coat, boots, rules, book,
     radio, face, tuner, volKnob, lamp, bulb, bulbMesh, deskGlow, windowGlow, shedBulb, shedBulbMesh, genLight, generator, can, cup, machine,
-    handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon,
+    handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon, jled,
     clock: { hourHand, minHand, group: clock }, snow, plate, glass, camp, tower, hut, bar,
   }
 }
