@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#04121f"><link rel="icon" href="/icon.png"><title>FOSCA · La llum de sota</title></head>
+<body>
+<div id="boot" role="status"><b>FOSCA</b><i></i></div>
+<canvas id="world"></canvas>
+<canvas id="overlay"></canvas>
+<div id="veil"></div>
+<div id="hud" hidden>
+  <header><img src="/icon.png" alt="" width="44" height="44"><div><span>FOSCA</span><small id="zone"></small></div></header>
+  <nav><button id="sound" type="button"></button><button id="pause" type="button"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></nav>
+  <div id="goal"><b></b><span></span></div>
+  <div id="depth"><div id="gauge"><i id="mark"></i><i id="limit"><em></em></i></div><output></output></div>
+  <div id="bars">
+    <label><span id="hullName"></span><meter id="hull" min="0" max="100" low="30" value="100"></meter></label>
+    <label><span id="powerName"></span><meter id="power" min="0" max="100" low="25" value="100"></meter></label>
+    <p><span id="pearls"></span><span id="flareCount"></span></p>
+  </div>
+  <div id="prompt" hidden></div>
+  <div id="alert" hidden></div>
+  <div id="radio" hidden><b></b><span></span></div>
+  <div id="card" hidden><small></small><b></b><span></span></div>
+  <div id="title-card" hidden><small></small><b></b></div>
+  <div id="stick"><i></i></div>
+  <div id="pad">
+    <button id="t-up" type="button">▲</button><button id="t-down" type="button">▼</button>
+    <button id="t-boost" type="button"></button><button id="t-lamp" type="button"></button><button id="t-flare" type="button"></button><button id="t-sonar" type="button"></button>
+    <button id="t-act" type="button" hidden></button>
+  </div>
+</div>
+<dialog id="panel"></dialog>
+<script type="module" src="/src/main.ts"></script></body></html>

@@ -1,0 +1,22 @@
+{
+  "name": "fosca",
+  "version": "1.0.0",
+  "description": "A 3D deep-sea descent: carry light down a trench and wake what sleeps there.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node tools/play.mjs",
+    "build": "tsc --noEmit && vite build && node tools/portable.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "playwright": "1.65.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

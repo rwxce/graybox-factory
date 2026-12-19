@@ -27,6 +27,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: npm ci --prefix games/brisa
+      - run: npm ci --prefix games/fosca
       - run: node --experimental-strip-types games/brisa/tools/geometry.mjs
       - run: pnpm check:vendor
       - run: pnpm sim
