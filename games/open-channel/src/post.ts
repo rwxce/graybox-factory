@@ -35,12 +35,13 @@ void main(){
   }
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(col, vec3(l), 0.28 + gray * 0.72);
-  col = col * vec3(0.96, 1.0, 1.05) + vec3(0.018, 0.02, 0.028);
+  col = pow(max(col, 0.0), vec3(0.88)); // lift the shadows a little so the grain does not crush them
+  col = col * vec3(0.96, 1.0, 1.05) + vec3(0.026, 0.03, 0.04);
   col *= 1.0 - flicker;
   col += (rnd(uv * res + time) - 0.5) * grain;
   col += band * 0.04;
   col *= 0.93 + 0.07 * sin(vUv.y * res.y * 1.6);
-  vec2 v = vUv - 0.5; col *= 1.0 - dot(v, v) * 0.9;
+  vec2 v = vUv - 0.5; col *= 1.0 - dot(v, v) * 0.6;
   col = mix(col, vec3(0.82, 0.84, 0.86), white);
   float e = abs(vUv.y - 0.5) * 2.0 + pow(abs(vUv.x - 0.5) * 2.0, 2.0) * 0.3 * lid, edge = 1.12 - lid * 1.25;
   col *= 1.0 - smoothstep(edge - 0.1, edge, e);
