@@ -125,7 +125,7 @@ function makeBot(level, plan) {
     switch (s[0]) {
       case 'arm': {
         const t = trapOf(v, s[1])
-        if (t.armed) { i++; return desire(v, simulate) }
+        if (t.armed || t.spent) { i++; return desire(v, simulate) } // spent: used up before the bot took over
         if (m.busy === t.id) return { kind: 'busy' }
         return { kind: 'go', input: { act: t.id }, to: { floor: t.floor, x: t.x } }
       }

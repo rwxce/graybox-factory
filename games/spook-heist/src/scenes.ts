@@ -25,8 +25,9 @@ export function backdrop(ctx: CanvasRenderingContext2D, w: number, h: number, ti
   }
   // the moon
   ctx.save(); ctx.globalAlpha = 0.9
-  blob(ctx, w * 0.88, h * 0.12, 26, 26, 3, 1); ink(ctx, '#fff4cf', 3, '#2a2238')
-  blob(ctx, w * 0.88 + 8, h * 0.12 - 5, 5, 4, 4, 0.5); ink(ctx, '#efe0b0', 0)
+  const my = h > w * 1.3 ? h * 0.24 : h * 0.12 // on a tall phone, clear of the stars at the top
+  blob(ctx, w * 0.88, my, 26, 26, 3, 1); ink(ctx, '#fff4cf', 3, '#2a2238')
+  blob(ctx, w * 0.88 + 8, my - 5, 5, 4, 4, 0.5); ink(ctx, '#efe0b0', 0)
   ctx.restore()
 }
 

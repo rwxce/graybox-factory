@@ -1,49 +1,81 @@
 :root { --ink: #2a2238; --paper: #f3ead6; --lilac: #9d86d6; --deep: #4b3b78; --light: #ffd95a; --mint: #7fdc8a; --red: #d03a3a; --hand: 'Patrick Hand', 'Comic Sans MS', cursive; --title: 'Chewy', 'Patrick Hand', cursive }
 * { box-sizing: border-box }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1d1530; color: var(--ink); font-family: var(--hand); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none }
-canvas#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block }
+canvas#view { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; display: block }
 button { font-family: var(--hand); color: var(--ink); cursor: pointer }
 kbd { font-family: var(--hand); border: 2px solid var(--ink); border-radius: 6px 8px 7px 5px; padding: 0 6px; background: #fff; box-shadow: 0 2px 0 var(--ink) }
 
-/* the HUD: paper notes taped to the screen */
-#hud { position: fixed; inset: 0; pointer-events: none }
-#hud header { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; gap: 10px; align-items: flex-start }
-#room { background: var(--paper); border: 3px solid var(--ink); border-radius: 14px 10px 16px 9px; padding: 3px 14px 5px; transform: rotate(-1.2deg); box-shadow: 3px 4px 0 rgba(0,0,0,.35) }
-#room small { display: block; font-size: 14px; opacity: .75; line-height: 1.1 }
-#room b { font-family: var(--title); font-weight: 400; font-size: 22px; letter-spacing: .5px }
-#stars { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap }
-#stars li { background: rgba(243, 234, 214, .92); border: 2px solid var(--ink); border-radius: 12px 9px 13px 10px; padding: 2px 9px 2px 6px; font-size: 15px; display: flex; gap: 4px; align-items: center }
-#stars li span { font-size: 19px; color: #c9a227; -webkit-text-stroke: 1px var(--ink) }
+/* the HUD: paper notes taped round the building, never on it. #stage is the hole the camera fits the building into. */
+#hud { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; pointer-events: none; display: grid; gap: 6px 10px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "room nav" "strip strip" "stage stage" "band band" "touch touch" }
+#hud.off, #hud.off * { visibility: hidden !important }
+#room { grid-area: room; justify-self: start; max-width: 100%; min-width: 0; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px 10px 16px 9px; padding: 2px 12px 4px; transform: rotate(-1deg); box-shadow: 3px 4px 0 rgba(0,0,0,.35); align-self: center }
+#room small { display: block; font-size: 14px; opacity: .75; line-height: 1.1; white-space: nowrap }
+#room b { display: block; font-family: var(--title); font-weight: 400; font-size: 22px; line-height: 1.15; letter-spacing: .5px; white-space: nowrap; overflow: hidden }
+#nav { grid-area: nav; display: flex; gap: 8px; pointer-events: auto; align-self: center }
+#nav button { width: 44px; height: 44px; border-radius: 50% 46% 52% 48%; border: 3px solid var(--ink); background: var(--paper); box-shadow: 2px 3px 0 rgba(0,0,0,.35); padding: 8px }
+#nav svg { width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+#strip { grid-area: strip; display: flex; gap: 8px; align-items: center; min-width: 0; height: 30px }
+#queue { flex: 1 1 auto; min-width: 0; display: flex; gap: 5px; flex-wrap: nowrap; overflow: hidden; align-items: center; padding: 2px 0 }
+.chip { flex: none; background: #fff7e0; border: 2px solid var(--ink); border-radius: 9px 12px 8px 11px; padding: 1px 3px; font-size: 15px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap }
+.chip.first { flex: 0 1 auto; min-width: 0; padding-right: 9px }
+.chip em { font-style: normal; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.chip b { flex: none; background: #ff7a8a; color: #fff; border-radius: 50%; width: 22px; height: 22px; display: inline-grid; place-items: center; font-size: 14px; -webkit-text-stroke: .4px var(--ink); border: 2px solid var(--ink) }
+.chip.none { opacity: .7; padding: 1px 9px; color: var(--paper); background: rgba(42,34,56,.6); border-color: rgba(243,234,214,.4) }
+#stars { flex: none; list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; gap: 5px; flex-wrap: nowrap }
+#stars li { background: rgba(243, 234, 214, .92); border: 2px solid var(--ink); border-radius: 12px 9px 13px 10px; padding: 1px 8px 1px 5px; font-size: 14px; display: flex; gap: 4px; align-items: center; white-space: nowrap }
+#stars li span { font-size: 18px; line-height: 1; color: #c9a227; -webkit-text-stroke: 1px var(--ink) }
 #stars li.off { opacity: .45; text-decoration: line-through }
 #stars li.off span { color: #bbb }
-#hud nav { margin-left: auto; display: flex; gap: 8px; pointer-events: auto }
-#hud nav button { width: 46px; height: 46px; border-radius: 50% 46% 52% 48%; border: 3px solid var(--ink); background: var(--paper); box-shadow: 2px 3px 0 rgba(0,0,0,.35); padding: 9px }
-#hud nav svg { width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
-#queue { position: absolute; top: max(66px, calc(env(safe-area-inset-top) + 58px)); left: 10px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 70vw }
-.chip { background: #fff7e0; border: 2px solid var(--ink); border-radius: 9px 12px 8px 11px; padding: 1px 9px 1px 3px; font-size: 15px; display: inline-flex; gap: 6px; align-items: center; transform: rotate(.6deg) }
-.chip b { background: #ff7a8a; color: #fff; border-radius: 50%; width: 22px; height: 22px; display: inline-grid; place-items: center; font-size: 14px; -webkit-text-stroke: .4px var(--ink); border: 2px solid var(--ink) }
-.chip.none { opacity: .7 }
-#chain { position: absolute; top: 6px; left: 62%; transform: translate(-50%, 0) rotate(-3deg); text-align: center; animation: pop .25s ease-out }
-#chain b { display: block; font-family: var(--title); font-weight: 400; font-size: clamp(28px, 4.4vw, 46px); line-height: 1; color: var(--light); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 4px 5px 0 var(--ink) }
-#chain i { display: block; width: 150px; height: 10px; margin: 4px auto; border: 3px solid var(--ink); border-radius: 8px; background: var(--paper); overflow: hidden }
-#chain span { display: block; height: 100%; background: #ff7a8a }
-@keyframes pop { from { transform: translate(-50%, 0) scale(.6) rotate(-8deg) } }
-#hint { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) rotate(.5deg); max-width: min(640px, 92vw); text-align: center; font-size: 18px; color: var(--paper); text-shadow: 0 2px 0 var(--ink); line-height: 1.25; background: rgba(42,34,56,.72); padding: 6px 14px; border-radius: 14px 10px 16px 12px }
+#stage { grid-area: stage; min-height: 0 }
+#band { grid-area: band; height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; background: rgba(29,21,48,.82); border: 2px solid rgba(243,234,214,.25); border-radius: 16px 12px 18px 13px; padding: 4px 10px; position: relative }
+#band:has(#hint:empty):has(#prompt[hidden]):has(#chain[hidden]) { background: none; border-color: transparent }
+#hint { margin: 0; flex: 1 1 auto; min-width: 0; text-align: center; color: var(--paper); font-size: 16px; line-height: 1.2; max-height: 2.45em; overflow: hidden }
 #hint:empty { display: none }
-#prompt { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%) rotate(-.6deg); background: var(--paper); border: 3px solid var(--ink); border-radius: 12px 16px 11px 14px; padding: 4px 14px; font-size: 20px; box-shadow: 3px 4px 0 rgba(0,0,0,.35); white-space: nowrap }
-#touch { display: none }
-body.touch #touch { display: flex; position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); gap: 12px; align-items: flex-end; pointer-events: auto }
-#touch button { border: 3px solid var(--ink); background: var(--paper); box-shadow: 3px 4px 0 rgba(0,0,0,.4); font-size: 17px; line-height: 1.05 }
-#t-use { width: 92px; height: 74px; border-radius: 18px 14px 20px 12px; opacity: .55 }
+#hint b { font-family: var(--title); font-weight: 400; font-size: 19px; color: var(--light); letter-spacing: .3px }
+#hint small { display: block; font-size: 14px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#band:has(#tipsOff:not([hidden])) { padding-right: 38px }
+#tipsOff { pointer-events: auto; position: absolute; right: 6px; top: 50%; margin-top: -13px; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper); font-size: 18px; line-height: 1 }
+#chain { flex: none; text-align: center; transform: rotate(-3deg); animation: pop .25s ease-out }
+#chain b { display: block; font-family: var(--title); font-weight: 400; font-size: 26px; line-height: 1; color: var(--light); -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--ink); white-space: nowrap }
+#chain i { display: block; width: 110px; height: 9px; margin: 3px auto 0; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); overflow: hidden }
+#chain span { display: block; height: 100%; background: #ff7a8a }
+@keyframes pop { from { transform: scale(.6) rotate(-8deg) } }
+#prompt { flex: none; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px 16px 11px 14px; padding: 2px 12px; font-size: 18px; box-shadow: 2px 3px 0 rgba(0,0,0,.35); white-space: nowrap; max-width: 50%; overflow: hidden; text-overflow: ellipsis }
+#touch { grid-area: touch; display: none }
+body.touch #touch { display: flex; justify-content: flex-end; align-items: center; gap: 12px; pointer-events: auto }
+body.touch #prompt { display: none }
+#touch button { border: 3px solid var(--ink); background: var(--paper); box-shadow: 3px 4px 0 rgba(0,0,0,.4); font-size: 16px; line-height: 1.05; padding: 4px }
+#t-use { width: 118px; height: 64px; border-radius: 18px 14px 20px 12px; opacity: .55; overflow: hidden }
 #t-use.ready { opacity: 1; background: #e8ffe8 }
-#t-fire { width: 104px; height: 104px; border-radius: 50% 47% 52% 49%; font-family: var(--title); font-size: 22px; opacity: .6 }
+#t-fire { width: 92px; height: 92px; border-radius: 50% 47% 52% 49%; font-family: var(--title); font-size: 21px; opacity: .6 }
 #t-fire.ready { opacity: 1; background: #ff9aa6 }
-#t-fire b { display: block; font-size: 26px }
-body.touch #prompt { bottom: 128px; font-size: 17px; white-space: normal; max-width: 60vw }
-body.touch #hint { bottom: 130px; font-size: 15px; left: 38%; max-width: 70vw }
+#t-fire b { display: block; font-size: 24px }
+.nudge { animation: nudge 1s ease-in-out infinite }
+@keyframes nudge { 0%, 100% { box-shadow: 3px 4px 0 rgba(0,0,0,.4), 0 0 0 0 rgba(255,217,90,.9) } 50% { box-shadow: 3px 4px 0 rgba(0,0,0,.4), 0 0 0 9px rgba(255,217,90,0) } }
+/* wide screens: one top row */
+@media (min-width: 700px) {
+  #hud { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "room strip nav" "stage stage stage" "band band band" "touch touch touch" }
+  #strip { height: auto; align-self: center }
+  #band { justify-self: center; width: min(760px, 100%) }
+}
+/* phones on their side: the buttons get a column of their own */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch #hud { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "room strip nav" "stage stage touch" "band band touch"; gap: 4px 10px }
+  body.touch #touch { flex-direction: column-reverse; justify-content: flex-start; align-items: flex-end; align-self: end }
+  body.touch #band { height: 46px; justify-self: stretch; width: auto }
+  body.touch #room b { font-size: 18px } body.touch #room small { font-size: 12px }
+  body.touch #nav button { width: 40px; height: 40px; padding: 7px }
+  body.touch #t-use { width: 100px; height: 58px }
+}
+@media (max-width: 699px) { #stars li { font-size: 0; padding: 1px 5px; gap: 0 } }
+body.touch #stars li { font-size: 0; padding: 1px 5px; gap: 0 }
+@media (max-width: 380px) { #hint { font-size: 15px } #hint b { font-size: 17px } #t-use { width: 104px } }
 
 /* menus: a sheet of paper */
-#screen { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; overflow: auto }
+#screen { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: auto }
 .card { background: var(--paper); border: 4px solid var(--ink); border-radius: 22px 16px 24px 14px; box-shadow: 6px 8px 0 rgba(0,0,0,.45); padding: 18px 24px; max-width: 520px; width: 100%; text-align: center; transform: rotate(-.8deg); animation: sheet .35s ease-out; font-size: 18px }
 @keyframes sheet { from { transform: translateY(30px) rotate(3deg); opacity: 0 } }
 .card h1 { font-family: var(--title); font-weight: 400; font-size: clamp(42px, 9vw, 64px); margin: 0; line-height: 1; color: var(--mint); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 4px 5px 0 var(--ink); letter-spacing: 1px }
@@ -70,6 +102,4 @@ body.touch #hint { bottom: 130px; font-size: 15px; left: 38%; max-width: 70vw }
 @keyframes star { from { transform: scale(0) rotate(-90deg) } 70% { transform: scale(1.4) rotate(10deg) } }
 .card.won { transform: rotate(1deg) }
 @media (max-height: 560px) { .card { padding: 10px 16px; font-size: 16px } .card img { width: 64px; height: 64px } .card h1 { font-size: 40px } .keys { display: none } }
-@media (max-width: 520px) { #stars li { font-size: 0; padding: 2px 5px } #stars li span { font-size: 18px } #room b { font-size: 18px } }
 [hidden] { display: none !important }
-body.touch #chain { top: 58px; left: 50% }
