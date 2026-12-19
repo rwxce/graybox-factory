@@ -677,10 +677,17 @@ function night(ctx: CanvasRenderingContext2D, sim: Sim, cam: Cam, time: number) 
   for (const [floor, xt, wt, xb, wb, ht] of cones) {
     const y0 = floor * FLOOR_H
     const grad = ctx.createLinearGradient(0, Y(y0 + ht), 0, Y(y0))
-    grad.addColorStop(0, 'rgba(255, 214, 110, 0.75)'); grad.addColorStop(1, 'rgba(255, 226, 150, 0.35)')
+    grad.addColorStop(0, 'rgba(255, 200, 80, 0.6)'); grad.addColorStop(1, 'rgba(255, 220, 140, 0.25)')
     ctx.fillStyle = grad
     ctx.beginPath(); ctx.moveTo(X(xt - wt), Y(y0 + ht)); ctx.lineTo(X(xt + wt), Y(y0 + ht)); ctx.lineTo(X(xb + wb), Y(y0)); ctx.lineTo(X(xb - wb), Y(y0)); ctx.closePath(); ctx.fill()
   }
+  ctx.globalCompositeOperation = 'source-over'
+  for (const [floor, xt, wt, xb, wb, ht] of cones) {
+    const y0 = floor * FLOOR_H
+    ctx.fillStyle = 'rgba(255, 222, 96, 0.3)'
+    ctx.beginPath(); ctx.moveTo(X(xt - wt), Y(y0 + ht)); ctx.lineTo(X(xt + wt), Y(y0 + ht)); ctx.lineTo(X(xb + wb), Y(y0)); ctx.lineTo(X(xb - wb), Y(y0)); ctx.closePath(); ctx.fill()
+  }
+  ctx.globalCompositeOperation = 'multiply'
   for (const g of sim.guards) if (g.type === 'torch' && torchOn(g) && !g.transit) {
     ctx.fillStyle = 'rgba(255, 220, 120, 0.55)'
     ctx.beginPath(); ctx.moveTo(X(g.x + g.dir * 0.55), Y(g.y + 1.25)); ctx.lineTo(X(g.x + g.dir * tune.torchReach), Y(g.y + 2.3)); ctx.lineTo(X(g.x + g.dir * tune.torchReach), Y(g.y)); ctx.closePath(); ctx.fill()

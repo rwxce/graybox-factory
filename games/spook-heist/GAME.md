@@ -55,3 +55,11 @@ A room takes 5 to 8 minutes. "One more" comes from the stars and from wanting th
 **Source:** chat with the user on 2026-12-19. Everything above is approved except the two items marked *(my guess)*.
 
 ## Decisions
+
+- Every room is three floors high with one human guard per floor; Natural History and Modern Art add the dog. Egypt and Natural History started with two floors and were over in two to three minutes.
+- Guards walk their rounds like clockwork: every round in a room takes the same time, so a player can learn the rhythm and line up a chain.
+- Preparing a prop is a few seconds of work, and stopping halfway keeps the work done. Without that, most of the time went on waiting for a whole patrol per prop.
+- The guard who is scared once radios the nearest partner when his fright turns to alert, not at the first scare, so a chain is not broken by the partner walking off.
+- The dinosaur scares two floors at once (power 2); the brave guard needs five frights in a row, the others three.
+- A fled guard's keys open the case; any guard's keys will do, so a room can be won by scaring only one guard (one star) or all of them in one chain (three stars).
+- The goal was measured with a scripted player that forecasts the patrols perfectly: 5.6 to 6.9 minutes per room, three stars everywhere, two ways to win in every room, no errors, waiting at most half the time. A human will take longer.
