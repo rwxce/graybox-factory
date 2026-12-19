@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+
+const errorsOf = (page) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+};
+
+test("the home page offers Open Channel and its preview leads to the game", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.goto("/ca/");
+  await page.locator("[aria-controls=open-channel-preview]").click();
+  const preview = page.locator("#open-channel-preview");
+  await expect(preview.getByRole("heading")).toHaveText("Open Channel · Un torn de nit gravat en cinta");
+  await expect(preview.getByRole("link", { name: "Juga-hi →" })).toHaveAttribute("href", "./open-channel/");
+  expect(errors).toEqual([]);
+});
+
+test("Open Channel opens in the visitor's language, starts the tape and pauses", async ({ browser }, info) => {
+  const context = await browser.newContext({ locale: "es-ES" });
+  const page = await context.newPage();
+  const errors = errorsOf(page);
+  await page.goto("/open-channel/");
+  await expect(page).toHaveURL(/\/es\/open-channel\/$/);
+  // The world is painted at load; software rendering in CI takes a while.
+  await expect(page.getByRole("button", { name: "Empieza la cinta" })).toBeVisible({ timeout: 90_000 });
+  await page.getByRole("button", { name: "Empieza la cinta" }).click();
+  await expect.poll(() => page.evaluate(() => window.__game.G.running), { timeout: 60_000 }).toBe(true);
+  // The tape runs: the game clock moves on.
+  const t = () => page.evaluate(() => window.__game.G.t);
+  const from = await t();
+  await expect.poll(t, { timeout: 60_000 }).toBeGreaterThan(from + 1);
+  await page.keyboard.press("KeyP");
+  await expect(page.locator("#pause-menu")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("open-channel.png") });
+  expect(await page.evaluate(() => window.__game.state.errors)).toBe(0);
+  expect(errors).toEqual([]);
+  await context.close();
+});

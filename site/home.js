@@ -93,8 +93,8 @@ function stage(strings, assets) {
     game.onUpdate((s) => stage.classList.toggle("is-driving", !s.autopilot));
     return game;
   }));
-  // Four previews: three films (Spook Heist, Fosca, Brisa) and the race, played live.
-  const ORDER = ["heist", "dive", "ship", "race"];
+  // Five previews: four films (Open Channel, Spook Heist, Fosca, Brisa) and the race, played live.
+  const ORDER = ["radio", "heist", "dive", "ship", "race"];
   const current = () => ORDER.find((name) => stage.classList.contains("show-" + name)) ?? "race";
   function preview(which, automatic = true) {
     clearTimeout(timer);

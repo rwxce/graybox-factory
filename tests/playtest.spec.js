@@ -575,7 +575,11 @@ test.describe("mobile game showcase", () => {
   test.use({ viewport: { width: 393, height: 692 }, hasTouch: true, isMobile: true });
   test("the home page shows the newest game, then Fosca and Brisa, and returns to a playable race", async ({ page }) => {
     const errors = await ready(page, "/ca/?mode=greybox");
-    await expect(page.locator(".stage.show-heist")).toBeVisible({ timeout: 20000 });
+    await expect(page.locator(".stage.show-radio")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("link", { name: "Fes el torn de nit" })).toHaveAttribute("href", "./open-channel/");
+    await page.tap("[data-preview=heist]");
+    await expect(page.locator(".stage.show-heist")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Fes el torn de nit" })).toBeHidden();
     await expect(page.getByRole("link", { name: "Roba el museu" })).toHaveAttribute("href", "./spook-heist/");
     await page.tap("[data-preview=dive]");
     await expect(page.locator(".stage.show-dive")).toBeVisible();
