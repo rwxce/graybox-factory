@@ -17,6 +17,7 @@ test("the home page offers Fosca and its preview leads to the game", async ({ pa
 });
 
 test("Fosca opens in the visitor's language, dives and answers the controls", async ({ browser }, info) => {
+  test.slow(); // software rendering in CI: this took 2.5 of its 3 minutes before two more games were built beside it
   const context = await browser.newContext({ locale: "es-ES" });
   const page = await context.newPage();
   const errors = errorsOf(page);

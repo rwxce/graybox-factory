@@ -17,6 +17,7 @@ test("the home page offers Open Channel and its preview leads to the game", asyn
 });
 
 test("Open Channel opens in the visitor's language, starts the tape and pauses", async ({ browser }, info) => {
+  test.slow(); // a 3D world on software rendering in CI
   const context = await browser.newContext({ locale: "es-ES" });
   const page = await context.newPage();
   const errors = errorsOf(page);

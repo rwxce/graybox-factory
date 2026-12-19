@@ -28,6 +28,7 @@ async function untilGameTime(page, seconds, timeout = 120_000) {
 }
 
 test("the autopilot clears checkpoints on the real build", async ({ page }, info) => {
+  test.slow(); // 2.2 of its 3 minutes in CI before; it timed out once more games ran beside it
   const errors = await ready(page);
   await expect.poll(async () => (await state(page)).artCar, { message: "the Blender car should replace the grey-box car in art mode" }).toBe(true);
 
