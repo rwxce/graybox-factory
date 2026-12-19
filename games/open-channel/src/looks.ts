@@ -66,7 +66,7 @@ export const M = {
   coat: lam(0x3a4a2a), boot: lam(0x1e1a16), paper: lam(0xe6e0cc), hand: lam(0x111111),
   planks: lam(0xd0b898, { map: boards(7, 1, 1, true) }), generator: lam(0x8a9a5a, { map: metalTex }), can: lam(0x8a2018), screen: lam(0xdedad0), post: lam(0xa0a0a0, { map: metalTex }), barrier: lam(0xb02a20),
   myCar: lam(0x34506a), opCar: lam(0x6a6a5a), reliefCar: lam(0x8a8a86), marker: lam(0xd06a18), tent: lam(0x3a5a6a), stone: lam(0x5a5a5c),
-  bark: lam(0x9a8a7a, { map: barkTex }), needles: lam(0x1e2a22), figure: lam(0x050506),
+  bark: lam(0x9a8a7a, { map: barkTex }), needles: lam(0x1e2a22), figure: lam(0x24201c),
   flake: new THREE.PointsMaterial({ color: 0xeef2ff, size: 0.05, transparent: true, opacity: 0.8, depthWrite: false }),
 }
 
