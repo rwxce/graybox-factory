@@ -54,6 +54,17 @@ const metalTex = painted(64, 64, 1, 1, (g, r) => {
   for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${90 + r() * 60},${50 + r() * 30},20,${r() * 0.35})`; g.beginPath(); g.arc(r() * 64, r() * 64, 1 + r() * 5, 0, 7); g.fill() }
 })
 
+// Falling snow. A flake that passes right in front of the lens would be drawn as a huge flat square, so the
+// flakes are soft round dots and never grow past a few pixels on the low-res tape.
+function flakeMaterial() {
+  const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d')!
+  const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,0.7)'); r.addColorStop(1, 'rgba(255,255,255,0)')
+  g.fillStyle = r; g.fillRect(0, 0, 32, 32)
+  const m = new THREE.PointsMaterial({ color: 0xeef2ff, size: 0.05, map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.8, depthWrite: false })
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n  gl_PointSize = clamp(gl_PointSize, 1.0, 4.0);') }
+  return m
+}
+
 export const M = {
   snow: lam(0xffffff, { vertexColors: true, map: snowTex, emissive: 0x1c2436, emissiveIntensity: 1 }),
   snowBlock: lam(0xe8eef4, { emissive: 0x141a28 }),
@@ -66,8 +77,8 @@ export const M = {
   coat: lam(0x3a4a2a), boot: lam(0x1e1a16), paper: lam(0xe6e0cc), hand: lam(0x111111),
   planks: lam(0xd0b898, { map: boards(7, 1, 1, true) }), generator: lam(0x8a9a5a, { map: metalTex }), can: lam(0x8a2018), screen: lam(0xdedad0), post: lam(0xa0a0a0, { map: metalTex }), barrier: lam(0xb02a20),
   myCar: lam(0x34506a), opCar: lam(0x6a6a5a), reliefCar: lam(0x8a8a86), marker: lam(0xd06a18), tent: lam(0x3a5a6a), stone: lam(0x5a5a5c),
-  bark: lam(0x9a8a7a, { map: barkTex }), needles: lam(0x1e2a22), figure: lam(0x050506),
-  flake: new THREE.PointsMaterial({ color: 0xeef2ff, size: 0.05, transparent: true, opacity: 0.8, depthWrite: false }),
+  bark: lam(0x9a8a7a, { map: barkTex }), needles: lam(0x1e2a22), figure: lam(0x24201c),
+  flake: flakeMaterial(),
 }
 
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const }

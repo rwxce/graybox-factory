@@ -27,9 +27,9 @@ export const sound = new Sound()
 export const post = new Post(renderer)
 export const hud = new Hud()
 initFear(world, camera)
-const hemi = new THREE.HemisphereLight(0x7a8ab0, 0x1a1e28, 0.1); scene.add(hemi)
-const moon = new THREE.DirectionalLight(0x8898c0, 0.1); moon.position.set(-30, 60, 20); scene.add(moon)
-const torch = new THREE.SpotLight(0xfff2dc, 0, 18, 0.45, 0.55, 1.2); torch.position.set(0.15, -0.15, 0); camera.add(torch); camera.add(torch.target); torch.target.position.set(0, -0.3, -5)
+const hemi = new THREE.HemisphereLight(0x8a9cc8, 0x2a3040, 0.1); scene.add(hemi)
+const moon = new THREE.DirectionalLight(0xa4b8e8, 0.1); moon.position.set(-30, 45, 40); scene.add(moon)
+const torch = new THREE.SpotLight(0xfff2dc, 0, 18, 0.45, 0.85, 1.1); torch.position.set(0.15, -0.15, 0); camera.add(torch); camera.add(torch.target); torch.target.position.set(0, -0.12, -5)
 const near = new THREE.PointLight(0xc8d0e0, 0, 5, 2); camera.add(near)
 scene.fog = new THREE.FogExp2(0x06080d, 0.06)
 
@@ -261,7 +261,7 @@ export function renderPhone() {
 }
 
 // ---------------- light and time ----------------
-const night = new THREE.Color(0x141b28), dusk = new THREE.Color(0x2c3850), dawnC = new THREE.Color(0x6a7a92), sky = new THREE.Color()
+const night = new THREE.Color(0x1e283a), dusk = new THREE.Color(0x2c3850), dawnC = new THREE.Color(0x6a7a92), sky = new THREE.Color()
 function light() {
   const h = G.hours
   let k: number // 0 night .. 1 day
@@ -273,11 +273,15 @@ function light() {
   scene.background = sky; (scene.fog as THREE.FogExp2).color.copy(sky)
   const inCab = inside(camera.position.x, camera.position.z)
   ;(scene.fog as THREE.FogExp2).density = THREE.MathUtils.lerp(tune.fog, 0.018, k) * (G.flags.whiteFog ? 1 + G.flags.whiteFog * 6 : 1) * (inCab ? 0.4 : 1)
-  hemi.intensity = (inCab ? 0.1 : 0.22) + k * 0.9; moon.intensity = 0.16 + k * 0.4
+  hemi.intensity = (inCab ? 0.1 : 0.42) + k * 0.9; moon.intensity = (inCab ? 0.16 : 0.75) + k * 0.4
   const fl = G.power && !G.flags.blinkPower ? 1 - (Math.random() < 0.004 ? 0.6 : 0) : 0
   world.bulb.intensity = fl * 14; (world.bulbMesh.material as THREE.MeshBasicMaterial).color.setHex(G.power ? 0xffe2b0 : 0x332a20)
   world.windowGlow.intensity = fl * 3; world.shedBulb.intensity = fl * 6; (world.shedBulbMesh.material as THREE.MeshBasicMaterial).color.setHex(G.power ? 0xffe8c0 : 0x302820)
   world.deskGlow.intensity = G.radio.on ? 1.2 : 0
+  // landmarks: the mast lamp blinks, the window glows while there is power, the bridge lamp blinks slowly
+  world.beaconGlow.visible = (G.t % 2.4) < 1.1
+  world.winGlow.visible = G.power && !G.flags.blinkPower && !inCab
+  const bOn = (G.t % 3.7) < 0.5; world.bridgeLamp.visible = bOn; world.bridgeLight.intensity = bOn ? 1.5 : 0.15
   world.genLight.intensity = G.power ? 0.7 : 0
   const flick = G.flicker > 0 ? (Math.random() < 0.5 ? 0 : 0.3) : 1
   torch.intensity = G.torchOn ? tune.torchPower * flick * (0.97 + Math.random() * 0.03) : 0

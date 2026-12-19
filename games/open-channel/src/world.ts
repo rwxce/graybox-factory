@@ -154,6 +154,9 @@ export function build(scene: THREE.Scene) {
   for (let i = 0; i < 9; i++) box(0.9, 0.1, 1.8, M.wood, -43.6 + i * 0.9, by, bz)
   box(8.2, 0.1, 0.08, M.wood, -40, by + 0.9, bz - 0.9); box(8.2, 0.1, 0.08, M.wood, -40, by + 0.9, bz + 0.9)
   for (const x of [-44, -40, -36]) for (const s of [-1, 1]) box(0.1, 1, 0.1, M.wood, x, by, bz + s * 0.9)
+  // an amber battery lamp on the bridge rail, blinking slowly
+  const bridgeLamp = glow(0xffa020, 1.4); bridgeLamp.position.set(-36, by + 1.1, bz - 0.9); add(bridgeLamp)
+  const bridgeLight = new THREE.PointLight(0xffa030, 1.5, 6, 1.6); bridgeLight.position.copy(bridgeLamp.position); add(bridgeLight)
 
   // ---- cabin ----
   const cab = new THREE.Group(); add(cab)
@@ -178,6 +181,7 @@ export function build(scene: THREE.Scene) {
   frame(1.8, 0.06, 0, 0.45); frame(1.8, 0.06, 0, -0.45); frame(0.06, 0.9, -0.9, 0); frame(0.06, 0.9, 0.9, 0); frame(1.8, 0.05, 0, 0); frame(0.05, 0.9, 0, 0)
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), M.glass); glass.position.z = 0.01; win.add(glass)
   const print = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.26), new THREE.MeshBasicMaterial({ map: handprint(), transparent: true, opacity: 0.55, depthWrite: false })); print.position.set(0.35, 0.12, 0.06); print.rotation.y = Math.PI; print.visible = false; win.add(print)
+  const winGlow = glow(0xffb060, 2.6, 0.55); winGlow.position.set(0, 0, 0.3); win.add(winGlow)
   const sill = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1, 0.35), M.snowBlock); sill.position.set(0, -0.45, 0.25); sill.scale.y = 0.05; win.add(sill)
   // the door
   const doorPivot = new THREE.Group(); doorPivot.position.set(0.3, 0, 2.5); add(doorPivot, cab)
@@ -305,6 +309,10 @@ export function build(scene: THREE.Scene) {
   const camp = new THREE.Group(); camp.position.set(CAMP[0], ground(CAMP[0], CAMP[1]), CAMP[1]); add(camp)
   const tent = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.4, 4), M.tent); tent.position.y = 0.7; tent.rotation.y = Math.PI / 4; camp.add(tent)
   boxes.push({ x0: CAMP[0] - 1, x1: CAMP[0] + 1, z0: CAMP[1] - 1, z1: CAMP[1] + 1 })
+  // a camping lantern left on in the snow by the tent, nearly flat
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.2, 8), new THREE.MeshBasicMaterial({ color: 0xffc070 })); lantern.position.set(1.3, 0.1, 1.2); camp.add(lantern)
+  const lanternGlow = glow(0xffa040, 1.6, 0.7); lanternGlow.position.copy(lantern.position); camp.add(lanternGlow)
+  const lanternLight = new THREE.PointLight(0xffa050, 2.2, 7, 1.6); lanternLight.position.set(1.3, 0.45, 1.2); camp.add(lanternLight)
   for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13), M.stone); s.position.set(2.4 + Math.cos(a) * 0.4, 0.06, 1.3 + Math.sin(a) * 0.4); camp.add(s) }
   const campChair = new THREE.Group(); campChair.position.set(2.6, 0, 2.3); campChair.rotation.y = Math.atan2(-CAMP[0], -CAMP[1]); camp.add(campChair)
   box(0.5, 0.04, 0.45, M.tent, 0, 0.4, 0, false, campChair); box(0.5, 0.5, 0.04, M.tent, 0, 0.42, -0.22, false, campChair)
@@ -313,6 +321,8 @@ export function build(scene: THREE.Scene) {
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 22, 5), M.metal); leg.position.set(x * 0.65, 11, z * 0.65); leg.rotation.set(z * 0.03, 0, -x * 0.03); tower.add(leg) }
   for (let y = 2; y < 22; y += 2.5) { const r = new THREE.Mesh(new THREE.BoxGeometry(1.4 - y * 0.02, 0.05, 1.4 - y * 0.02), M.metal); r.position.y = y; tower.add(r) }
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshBasicMaterial({ color: 0x401010 })); beacon.position.y = 22.2; tower.add(beacon)
+  // landmarks you can steer by from far off: the mast's red lamp, seen through the fog
+  const beaconGlow = glow(0xff2a18, 2.2); beaconGlow.position.y = 22.2; tower.add(beaconGlow)
   box(0.8, 1.2, 0.5, M.generator, 0, 0, 1.6, false, tower)
   boxes.push({ x0: TOWER[0] - 1.1, x1: TOWER[0] + 1.1, z0: TOWER[1] - 1.2, z1: TOWER[1] + 1.9 })
   const boxLed = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff2010 })); boxLed.position.set(0.25, 1.05, 1.86); tower.add(boxLed)
@@ -418,7 +428,7 @@ export function build(scene: THREE.Scene) {
 
   return {
     root, groundMesh, cabinDoor, doorPivot, shedDoor, shedPivot, win, print, sill, sillCup, chair, chair2, coat, boots, rules, book,
-    radio, face, tuner, volKnob, lamp, bulb, bulbMesh, deskGlow, windowGlow, shedBulb, shedBulbMesh, genLight, generator, can, cup, machine,
+    radio, face, tuner, volKnob, lamp, bulb, beaconGlow, winGlow, bridgeLamp, bridgeLight, lanternGlow, bulbMesh, deskGlow, windowGlow, shedBulb, shedBulbMesh, genLight, generator, can, cup, machine,
     handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon, jled, tin,
     clock: { hourHand, minHand, group: clock }, snow, plate, glass, camp, tower, hut, bar,
   }
@@ -442,6 +452,18 @@ function car(mat: THREE.Material) {
   for (const [x, z] of [[-0.8, -1.3], [0.8, -1.3], [-0.8, 1.3], [0.8, 1.3]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 10), new THREE.MeshLambertMaterial({ color: 0x111111 })); w.rotation.z = Math.PI / 2; w.position.set(x, 0.32, z); g.add(w) }
   for (const x of [-0.6, 0.6]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.09, 8), new THREE.MeshBasicMaterial({ color: 0x2a2a24 })); l.position.set(x, 0.65, -2.06); l.rotation.y = Math.PI; l.name = 'lamp'; g.add(l) }
   return g
+}
+
+// A soft halo that is not swallowed by the fog, so a light can be seen from far off and steered by.
+let haloTex: THREE.Texture | null = null
+function glow(color: number, size: number, opacity = 0.9) {
+  if (!haloTex) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.15, 'rgba(255,255,255,0.6)'); r.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64); haloTex = new THREE.CanvasTexture(c)
+  }
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color, transparent: true, opacity, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }))
+  sp.scale.set(size, size, 1); return sp
 }
 
 export function person(mat: THREE.Material) {
