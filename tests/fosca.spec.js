@@ -32,10 +32,10 @@ test("Fosca opens in the visitor's language, dives and answers the controls", as
   await page.keyboard.down("KeyW");
   await expect.poll(z, { timeout: 60_000 }).toBeGreaterThan(from + 2);
   await page.keyboard.up("KeyW");
-  // the mouse steers too: hold the left button with the pointer down and to the right (inverted: it rises)
+  // the mouse steers too: hold the left button with the pointer up and to the right
   const sub = () => page.evaluate(() => ({ y: window.fosca.sub.pos.y, z: window.fosca.sub.pos.z }));
   const before = await sub();
-  await page.mouse.move(760, 600);
+  await page.mouse.move(760, 120);
   await page.mouse.down();
   await expect.poll(async () => (await sub()).z, { timeout: 60_000 }).toBeGreaterThan(before.z + 2);
   await expect.poll(async () => (await sub()).y, { timeout: 60_000 }).toBeGreaterThan(before.y + 0.5);
