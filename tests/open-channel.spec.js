@@ -13,6 +13,10 @@ test("the home page offers Open Channel and its preview leads to the game", asyn
   const preview = page.locator("#open-channel-preview");
   await expect(preview.getByRole("heading")).toHaveText("Open Channel · Un torn de nit gravat en cinta");
   await expect(preview.getByRole("link", { name: "Juga-hi →" })).toHaveAttribute("href", "./open-channel/");
+  // Every way into a game opens it in a new tab, so the site stays open behind it.
+  const plays = page.locator("a.btn-primary[href='./play.html'], a.btn-primary[href$='/']:not([href='./'])");
+  expect(await plays.count()).toBe(9);
+  for (const link of await plays.all()) await expect(link).toHaveAttribute("target", "_blank");
   expect(errors).toEqual([]);
 });
 
