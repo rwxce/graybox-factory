@@ -35,6 +35,7 @@ export class Sound {
   private wind!: GainNode; private windFilter!: BiquadFilterNode
   private hum!: GainNode; private room!: GainNode; private whisperGain!: GainNode; private engine!: GainNode; private engineOsc!: OscillatorNode
   private dread!: GainNode; private nextBeat = 0; private dreadLevel = 0
+  private verb!: GainNode; private scare!: GainNode
   private tuningTail = 0; private drop = 0; private nextTick = 0
 
   start() {
@@ -84,6 +85,14 @@ export class Sound {
     this.engineOsc = ctx.createOscillator(); this.engineOsc.type = 'sawtooth'; this.engineOsc.frequency.value = 38
     const el = ctx.createBiquadFilter(); el.type = 'lowpass'; el.frequency.value = 160
     this.engineOsc.connect(el).connect(this.engine).connect(this.master); this.engineOsc.start()
+    // a cold, long room for the scares: a convolver fed with three seconds of decaying noise
+    const ir = ctx.createBuffer(2, ctx.sampleRate * 3, ctx.sampleRate)
+    for (let ch = 0; ch < 2; ch++) { const d2 = ir.getChannelData(ch); for (let i = 0; i < d2.length; i++) d2[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d2.length, 2.6) }
+    const conv = ctx.createConvolver(); conv.buffer = ir
+    this.verb = ctx.createGain(); this.verb.gain.value = 0.55; this.verb.connect(conv).connect(this.master)
+    // the scares go through a hard limiter so they can be loud without breaking up the speakers
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 4; comp.ratio.value = 12; comp.attack.value = 0.002; comp.release.value = 0.25
+    this.scare = ctx.createGain(); this.scare.connect(comp).connect(this.master); comp.connect(this.verb)
     // the presence: a low drone that rises with it, under a heartbeat
     this.dread = ctx.createGain(); this.dread.gain.value = 0
     const dl = ctx.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 120
@@ -120,7 +129,8 @@ export class Sound {
     set(this.engine.gain, s.engine * 0.25)
     const dr = this.dreadLevel = Math.max(0, Math.min(1, s.dread ?? 0))
     set(this.dread.gain, dr > 0.15 ? (dr - 0.15) * 0.22 : 0)
-    if (dr > 0.35 && this.live && t > this.nextBeat) { this.nextBeat = t + 1.25 - dr * 0.6; this.burst(t, 0.12, 0.3 * dr, 'lowpass', 70, 1.5); this.burst(t + 0.2, 0.1, 0.2 * dr, 'lowpass', 60, 1.5) }
+    // the heartbeat: lub-dub, felt more than heard, louder and faster as it comes
+    if (dr > 0.25 && this.live && t > this.nextBeat) { this.nextBeat = t + 1.1 - dr * 0.55; this.beat(t, 0.25 + 0.55 * dr); this.beat(t + 0.24, 0.16 + 0.4 * dr) }
     void k
     // the clock in the cabin ticks
     if (s.inside && this.live && t > this.nextTick) { this.nextTick = t + 1; this.click(0.035, 3200, 0.012) }
@@ -135,6 +145,19 @@ export class Sound {
     src.buffer = this.noise; src.playbackRate.value = rate; bf.type = type; bf.frequency.value = f; bf.Q.value = q
     src.connect(bf).connect(g).connect(out); this.env(g, at, peak, Math.min(0.01, dur / 4), dur * 0.3, dur * 0.7)
     src.start(at, Math.random() * 1.5); src.stop(at + dur + 0.1)
+  }
+  private shaper(k: number) { const s = this.ctx!.createWaveShaper(), c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; c[i] = Math.tanh(x * k) / Math.tanh(k) } s.curve = c; return s }
+  private osc(type: OscillatorType, f: number, at: number, dur: number) { const o = this.ctx!.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, at); o.start(at); o.stop(at + dur + 0.05); return o }
+  private beat(at: number, peak: number) {
+    const o = this.osc('sine', 62, at, 0.3), g = this.ctx!.createGain(); o.frequency.exponentialRampToValueAtTime(38, at + 0.16)
+    o.connect(g).connect(this.master); this.env(g, at, peak, 0.006, 0.03, 0.2)
+  }
+  // a wooden creak: stick-slip clicks (a slow sawtooth whose rate wanders) rung through two narrow wood resonances
+  private creakAt(at: number, dur: number, peak: number, out: AudioNode) {
+    const ctx = this.ctx!, o = this.osc('sawtooth', 38, at, dur), g = ctx.createGain()
+    for (let i = 0, n = Math.ceil(dur * 4); i <= n; i++) o.frequency.linearRampToValueAtTime(26 + Math.random() * 34 + (i / n) * 22, at + (i / n) * dur)
+    for (const [f, q, a] of [[620, 12, 1], [1450, 14, 0.6], [2700, 10, 0.25]]) { const b = ctx.createBiquadFilter(), bg = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = f * (0.9 + Math.random() * 0.2); b.Q.value = q; bg.gain.value = a * 3; o.connect(b).connect(bg).connect(g) }
+    g.connect(out); g.connect(this.verb); this.env(g, at, peak, dur * 0.25, dur * 0.4, dur * 0.35)
   }
   private click(peak: number, f: number, dur: number) { if (!this.live) return; this.burst(this.ctx!.currentTime, dur, peak, 'highpass', f, 0.7) }
 
@@ -193,17 +216,35 @@ export class Sound {
         this.burst(t+.048, .17, .034, 'bandpass', 540 + Math.random()*120, .82)
         break
       case 'stepBehind': // a step in the snow behind you, heavier than yours
-        this.burst(t, .26, .09 * level, 'lowpass', 160 + Math.random()*30, 1)
-        this.burst(t+.06, .2, .025 * level, 'bandpass', 420, .8)
+        // a heavy foot going into crust: a low thump, then the snow crunching in grains under its weight
+        this.beat(t, .35 * level)
+        this.burst(t, .3, .22 * level, 'lowpass', 150 + Math.random()*30, 1.2)
+        for (let i = 0; i < 7; i++) this.burst(t + .02 + i * (.022 + Math.random() * .02), .03, (.05 + Math.random() * .05) * level, 'bandpass', 1800 + Math.random() * 2200, 1.4)
+        this.burst(t + .05, .35, .04 * level, 'bandpass', 500, .7, this.verb)
         break
-      case 'sting': { // it has you: a tearing chord, a hit, a burst of static
-        for (const f of [92, 97.5, 184, 271]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.7, t + 1.2); o.connect(g).connect(this.master); this.env(g, t, 0.09, 0.005, 0.5, 0.7); o.start(t); o.stop(t + 1.4) }
-        this.burst(t, 0.25, 0.9, 'lowpass', 120, 1.2); this.burst(t, 1.1, 0.35, 'bandpass', 1800, 0.6)
+      case 'sting': { // it has you: a body blow, a tearing cluster that climbs, a scream through the tape, a long cold tail
+        const out = this.scare
+        // the hit: a sub drop pushed into distortion, and a slam of noise
+        { const o = this.osc('sine', 78, t, 0.9), sh = this.shaper(4), g = ctx.createGain(); o.frequency.exponentialRampToValueAtTime(26, t + 0.7); o.connect(sh).connect(g).connect(out); this.env(g, t, 1.0 * level, 0.004, 0.12, 0.7) }
+        this.burst(t, 0.45, 1.0 * level, 'lowpass', 240, 0.9, out)
+        // the cluster: six detuned saws a semitone apart, climbing, driven hard
+        { const sh = this.shaper(7), hp = ctx.createBiquadFilter(), g = ctx.createGain(); hp.type = 'highpass'; hp.frequency.value = 180; sh.connect(hp).connect(g).connect(out); this.env(g, t, 0.55 * level, 0.006, 0.7, 1.3)
+          for (const f of [311, 329.6, 349, 466, 493.9, 739]) { const o = this.osc('sawtooth', f * (1 + (Math.random() - 0.5) * 0.02), t, 2.1); o.frequency.exponentialRampToValueAtTime(f * 1.7, t + 1.8); const og = ctx.createGain(); og.gain.value = 0.18; o.connect(og).connect(sh) } }
+        // the scream: a high voice on the vowel "a", shaking and rising, crushed like the radio
+        { const o = this.osc('sawtooth', 560, t + 0.05, 1.6), lfo = this.osc('sine', 9, t, 1.7), lg = ctx.createGain(), sh = this.shaper(3), g = ctx.createGain()
+          lg.gain.value = 45; lfo.connect(lg).connect(o.frequency); o.frequency.linearRampToValueAtTime(820, t + 0.5); o.frequency.exponentialRampToValueAtTime(380, t + 1.6)
+          for (const [f, q, a] of [[1150, 6, 1], [1700, 8, 0.7], [3200, 9, 0.35]]) { const b = ctx.createBiquadFilter(), bg = ctx.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; bg.gain.value = a * 4; o.connect(b).connect(bg).connect(sh) }
+          sh.connect(g).connect(out); this.env(g, t + 0.05, 0.35 * level, 0.03, 0.8, 0.7) }
+        // static tearing across the tape
+        this.burst(t, 1.4, 0.45 * level, 'bandpass', 2600, 0.5, out, 1.4)
         break
       }
       case 'stepWood':
-        this.burst(t, .16, .15, 'lowpass', 140 + Math.random()*27, 1.8)
-        this.burst(t+.034, .10, .032, 'bandpass', 315, 1.4)
+        // weight on an old board: a dull thump in the floor and the board complaining under it
+        this.beat(t, .3 * level)
+        this.burst(t, .22, .26 * level, 'lowpass', 130 + Math.random()*27, 1.6)
+        this.burst(t+.03, .12, .05 * level, 'bandpass', 315, 1.4)
+        this.creakAt(t + .04, .32 + Math.random() * .2, .09 * level, this.master)
         break
       case 'click': case 'off': this.burst(t, 0.03, 0.4, 'highpass', 1500, 1); break
       case 'page': this.burst(t, 0.25, 0.12, 'highpass', 2500, 0.5, this.master, 0.7); break
@@ -212,7 +253,8 @@ export class Sound {
       case 'static': this.burst(t, .31, .074, 'bandpass', 1190, .8); break
       case 'pour': this.burst(t, 2.5, 0.08, 'bandpass', 1300, 3, this.master, 0.8); break
       case 'buzz': for (let i = 0; i < 2; i++) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = 170; o.connect(g).connect(this.master); this.env(g, t + i * 0.32, 0.05, 0.01, 0.18, 0.04); o.start(t + i * 0.32); o.stop(t + i * 0.32 + 0.3) } break
-      case 'door': case 'creak': { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.9); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 6; o.connect(f).connect(g).connect(this.master); this.env(g, t, 0.07, 0.1, 0.5, 0.4); o.start(t); o.stop(t + 1.1); break }
+      case 'creak': this.creakAt(t, 2.2 + Math.random() * 0.8, 0.16 * level, this.master); break
+      case 'door': { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.9); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 6; o.connect(f).connect(g).connect(this.master); this.env(g, t, 0.07, 0.1, 0.5, 0.4); o.start(t); o.stop(t + 1.1); break }
       case 'start': { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(20, t); o.frequency.exponentialRampToValueAtTime(50, t + 1.2); const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300; o.connect(f).connect(g).connect(this.master); this.env(g, t, 0.3, 0.3, 0.6, 0.6); o.start(t); o.stop(t + 1.6); break }
       case 'rewind': { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(2400, t + 1.6); const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; o.connect(f).connect(g).connect(this.master); this.env(g, t, 0.05, 0.1, 1.4, 0.3); o.start(t); o.stop(t + 1.9); this.burst(t, 1.8, 0.12, 'highpass', 2000, 0.5); break }
     }

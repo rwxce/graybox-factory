@@ -18,6 +18,18 @@ export class Hud {
     const html = text ? (who ? `<b>${who}</b>` : '') + `<span class="${thought ? 'thought' : ''}">${esc(text)}</span>` : ''
     this.set('sub', html); $('sub').style.opacity = String(Math.min(1, opacity))
   }
+  // A line of Jan's logbook coming true: the strip of paper, in his hand, while it happens.
+  private logTimer = 0
+  logLine(head: string, line: string) {
+    const el = $('logline'); el.querySelector('small')!.textContent = head; el.querySelector('p')!.textContent = line
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show')
+    clearTimeout(this.logTimer); this.logTimer = window.setTimeout(() => el.classList.remove('show'), 6500)
+  }
+  // Why it got you: a caption over the shots of what you missed.
+  why(head: string, line: string) {
+    const el = $('why'); el.querySelector('small')!.textContent = head; el.querySelector('p')!.textContent = line
+    el.classList.toggle('show', !!line)
+  }
   prompt(label: string, progress: number) {
     const el = $('prompt')
     this.set('prompt', label ? `<kbd>${document.body.classList.contains('touch') ? '●' : 'E'}</kbd><span>${esc(label)}</span>${progress > 0 ? `<i style="width:${Math.round(progress * 100)}%"></i>` : ''}` : '')

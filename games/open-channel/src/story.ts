@@ -7,11 +7,12 @@ import {
   setClock, setMode, placePlayer, breakRule, SEAT, SEAT_YAW, groundAt, speak, chooseText,
 } from './game'
 import { input } from './input'
-import { nodes, inside, insideShed, ground, things, TOWER } from './world'
-import { figureOff, clearAnomalies, spawnAnomaly, spawnSoon, startStalk, startBehind } from './fear'
+import { nodes, inside, insideShed, ground, things, TOWER, HUT } from './world'
+import { figureOff, clearAnomalies, spawnAnomaly, spawnSoon, startStalk, startBehind, activeAnomalies } from './fear'
+import { pages, type PageId } from './lines'
 import { CALLERS, ASK, CUT, OUTCOME, answer, wrongName, sees, tr, deal } from './calls'
 import { pose, type Creature } from './creature'
-import { copy } from './strings'
+import { copy, langIndex } from './strings'
 
 const SAVE = 'open-channel:save'
 type Gen = Generator<unknown, any, unknown>
@@ -37,6 +38,18 @@ function* writeLog() {
   things.book.label = 'book'; things.book.hold = 0
 }
 const chirp = () => sound.sfx('static')
+// The logbook is ahead of you. When a line Jan wrote comes true, his line appears, in his hand, as it happens.
+// n counts the timed lines of the page (the date line is not one).
+function* cameTrue(id: PageId, n: number, delay = 0) {
+  yield* wait(delay)
+  while (G.t < (G.flags.logBusy ?? 0) || G.pageOpen) yield
+  const line = pages[id][langIndex].split('\n').filter((l) => /^\d\d:\d\d/.test(l))[n]
+  if (!line) return
+  G.flags.logBusy = G.t + 5
+  hud.logLine(copy.logHead, line); sound.sfx('page'); state.logbookTrue++
+  if (!G.flags.saidLogTrue) { G.flags.saidLogTrue = true; yield* wait(3); while (G.sub) yield; yield* say('m_log') }
+}
+const came = (id: PageId, n: number, delay = 0) => bg(cameTrue(id, n, delay))
 
 // ---------------- the world as each chapter finds it (also when continuing a saved tape) ----------------
 const SNOW = [0.05, 0.08, 0.22, 0.34, 0.5, 0.6, 0.72] // fixed: how high the snow is on the window sill, by chapter
@@ -50,13 +63,13 @@ function setup(ch: number) {
   W.cabinDoor.target = W.cabinDoor.open = 0; W.shedDoor.target = W.shedDoor.open = 0
   W.prints.visible = ch === 4; W.handheld.visible = ch !== 3
   W.boxLed.material = new THREE.MeshBasicMaterial({ color: ch >= 4 ? 0x30ff40 : 0xff2010 })
-  W.chair.position.set(-1.3, 0, 1.35); W.intruder.visible = false; W.relief.visible = false; W.printsOut.visible = false
+  W.chair.position.set(-1.3, 0, 1.35); W.hutDoorPivot.rotation.y = -0.35; W.intruder.visible = false; W.relief.visible = false; W.printsOut.visible = false
   clearAnomalies(G as any)
   W.chair2.rotation.y = 0; W.treeLight.visible = false; W.coat.visible = true; W.print.visible = false; W.boots.visible = false
   figureOff(G as any)
   // the rules in play: the cabin changes in every chapter spent inside it; batteries are fresh; the presence ebbs
   G.flags.anomaliesOn = [false, false, true, false, true, true, true][ch]; G.flags.caught = null
-  G.threat = Math.min(G.threat, 0.3); G.battery = 1; G.flags.saidLow = G.flags.saidDead = false
+  G.threat = Math.min(G.threat, 0.3); G.flags.wrongAt0 = state.anomalies.wrong; G.flags.trustedFake = false; G.battery = 1; G.flags.saidLow = G.flags.saidDead = false
   G.dawn = 0; G.whisper = 0; G.engine = 0; G.flags.whiteFog = 0; G.flags.doorLocked = false
   G.flags.fetchCan = G.flags.carryCan = G.flags.lastCup = G.flags.sipping = false
   for (const t of Object.values(things)) t.on = false
@@ -170,13 +183,24 @@ function* rewindShot() {
   post.u.rewind.value = 0; document.getElementById('play')!.textContent = 'PLAY ▶'
 }
 
-// It has you: it is right in front of you, for less than a second. Then the tape rewinds.
+// It has you. In the cabin it comes first as the lamp dying and steps on the boards behind you; then it is right
+// in front of you, for less than a second. Then the tape shows you why, and rewinds.
 function* caughtShot(who: THREE.Object3D, figure: boolean) {
   state.deaths++
+  // what brought it: the changes you left (oldest first), the wrong marks, a false voice believed
+  const missed = figure ? [] : activeAnomalies().sort((a, b) => a.at - b.at).map((a) => ({ id: a.id, obj: a.obj }))
+  const wrong = state.anomalies.wrong - (G.flags.wrongAt0 ?? 0), radio = !!G.flags.trustedFake, why = G.flags.caughtWhy as string | undefined
   G.choiceOpts = null; hud.choices(null); G.pageOpen = false; hud.page(null); G.action = null; G.sub = null; objective('')
   if (G.phoneOpen) { G.phoneOpen = false; hud.phoneShow(false) }
   G.radio.station = 0; G.flags.anomaliesOn = false; G.flags.lock7 = false
   if (figure) G.flags.figure = 'pinned'
+  if (!figure) {
+    // the lamp goes; three steps on the boards, closer each time
+    G.flags.blinkPower = true; sound.sfx('off')
+    yield* wait(0.9)
+    for (let i = 0; i < 3; i++) { sound.sfx('stepWood', 0.5 + i * 0.25); yield* wait(0.55 - i * 0.08) }
+    yield* wait(0.35)
+  }
   const C = who as Creature, eye = camera.position.clone(), dir = camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize()
   C.userData.blink = 0
   const x = eye.x + dir.x * 1.05, z = eye.z + dir.z * 1.05
@@ -193,8 +217,37 @@ function* caughtShot(who: THREE.Object3D, figure: boolean) {
   })
   G.flags.blinkPower = false
   C.visible = false
+  yield* whyShot(eye, look, missed, wrong, radio, figure ? why : 'cabin')
   yield* rewindShot()
   if (figure) figureOff(G as any)
+  G.flags.caughtWhy = undefined; G.flags.wrongAt0 = state.anomalies.wrong; G.flags.trustedFake = false
+}
+// Why it got you. The tape stops on the room as it was: the camera goes to each thing you left unmarked and says
+// what it was, then the rule. In the forest, what you did, and the rule for that walk.
+function* whyShot(eye: THREE.Vector3, from: THREE.Vector3, missed: { id: string; obj: THREE.Object3D }[], wrong: number, radio: boolean, why?: string) {
+  const c = copy.why, P = document.getElementById('play')!
+  P.textContent = '❚❚ PAUSE'
+  G.cine = { pos: eye.clone(), look: from.clone(), fov: 50 }; G.flicker = 0
+  const hold = function* (secs: number) { const end = G.t + secs; while (G.t < end && !input.use) yield; input.use = false }
+  if (why === 'cabin') {
+    for (const m of missed.slice(0, 3)) {
+      // stand where it can be seen: inside, between it and the middle of the room; outside, at the window
+      const to = m.obj.getWorldPosition(new THREE.Vector3()), a = G.cine.look.clone(), p0 = G.cine.pos.clone()
+      const at = inside(to.x, to.z) ? to.clone().add(new THREE.Vector3(-to.x, 0, -to.z).setLength(1.9)).setY(1.55) : new THREE.Vector3(-1.3, 1.5, 1.95)
+      hud.why(c.head, (c.missed as Record<string, string>)[m.id] + ' ' + c.unmarked)
+      sound.sfx('click')
+      yield* tween(1.5, (k) => { G.cine!.pos.lerpVectors(p0, at, k); G.cine!.look.lerpVectors(a, to, k); G.cine!.fov = 50 - 8 * k })
+      yield* hold(2.6)
+    }
+    if (wrong > 0) { hud.why(c.head, c.wrong); yield* hold(3) }
+    if (radio) { hud.why(c.head, c.radio); yield* hold(3) }
+    hud.why(c.rule, c.cabin); yield* hold(4.5)
+  } else {
+    const what = why === 'turn' ? c.turn : why === 'slow' ? c.slow : c.stalk, rule = why === 'stalk' ? c.stalkRule : c.backRule
+    hud.why(c.head, what); yield* hold(3)
+    hud.why(c.rule, rule); yield* hold(3.5)
+  }
+  hud.why('', '')
 }
 // A stretch of the night you can die in: if it catches you, the tape rewinds to where the stretch began.
 function* survive(stretch: () => Gen, reset: () => void) {
@@ -245,7 +298,7 @@ function* visitorCall(i: number) {
   else if (!trusted && fake) { G.radio.station = C.ch; G.flags.lock7 = true; yield* speak('v7', tr(OUTCOME.cutFake), 'desk'); G.radio.station = 0; G.flags.lock7 = false; yield* speak('me', tr(OUTCOME.cutFakeThought)) }
   else {
     // it knows where you are now
-    G.threat = Math.min(0.95, G.threat + 0.35)
+    G.threat = Math.min(0.95, G.threat + 0.35); G.flags.trustedFake = true
     if (C.risk === 'power') { G.power = false; G.radio.on = false; sound.sfx('thud'); yield* wait(4); sound.sfx('start'); G.power = true; G.radio.on = true }
     else if (C.risk === 'door') { sound.sfx('knock'); yield* wait(1.4); sound.sfx('knock') }
     else spawnAnomaly(G as any, 'watcher')
@@ -348,10 +401,11 @@ function* chapter1() {
   G.flags.anomaliesOn = true; spawnSoon(G as any, 1e9) // the first change is the lesson: no presence yet
   yield* tuneIn(2)
   yield* say('c1_beacon', 'desk'); yield* silence()
-  while (!state.anomalies.made) { spawnAnomaly(G as any, Math.random() < 0.6 ? 'chair' : undefined) || spawnAnomaly(G as any); yield }
+  while (!state.anomalies.made) { spawnAnomaly(G as any, 'chair') || spawnAnomaly(G as any); yield }
   yield* say('c1_beacon2', 'desk'); yield* silence()
   G.radio.station = 0
   yield* lookUp()
+  if (W.chair2.rotation.y !== 0) came('log1', 3, 0.6)
   yield* say('m_first')
   if (!state.anomalies.reported) { objective('mark'); yield* until(() => state.anomalies.reported > 0) }
   objective('')
@@ -382,7 +436,7 @@ function* chapter2() {
     yield* choose('bruno', ['b1a', 'b1b']); yield* silence()
     yield* say('b2', 'desk'); yield* silence(0.5)
     yield* choose('plough', ['b2a', 'b2b']); yield* silence()
-    yield* say('b3', 'desk'); yield* silence()
+    yield* say('b3', 'desk'); came('log2', 1); yield* silence()
     yield* say('b4', 'desk')
     G.radio.station = 0
     yield* lookUp(); yield* wait(tune.beat)
@@ -395,7 +449,7 @@ function* chapter2() {
     yield* say('pa1', 'desk'); yield* silence(0.5)
     yield* choose('pau', ['pa1a', 'pa1b']); yield* silence()
     yield* say('pa2', 'desk'); yield* silence()
-    yield* say('pa3', 'desk'); yield* silence(0.5)
+    yield* say('pa3', 'desk'); came('log2', 2); yield* silence(0.5)
     yield* choose('other', ['pa3a', 'pa3b']); yield* silence()
     yield* say('pa4', 'desk'); yield* silence()
     yield* say('pa5', 'desk')
@@ -418,10 +472,10 @@ function* chapter2() {
   yield* scene(6, function* () {
     W.placeCup(true)
     setClock(22, 30)
-    objective('cup'); yield* use('cup'); yield* say('c2_cold')
+    objective('cup'); yield* use('cup'); came('log2', 3); yield* say('c2_cold')
     // 23:10 the signal drops, as the logbook said
     setClock(23, 10); sound.sfx('static'); G.radio.station = 0; G.flags.linkDown = true
-    bg(say('c2_dead'))
+    bg(say('c2_dead')); came('log2', 4)
     yield* text('t2')
     objective('handheld')
     yield* use('handheld'); W.handheld.visible = false; G.hasHandheld = true; G.hand.on = true
@@ -510,7 +564,7 @@ function* chapter4() {
     const f0 = G.radio.freq
     yield* tween(3, (k) => { G.radio.freq = f0 + (7 - f0) * k })
     G.radio.station = 7; G.flags.lock7 = true
-    yield* say('v1', 'desk'); yield* silence()
+    yield* say('v1', 'desk'); came('log3', 0); yield* silence()
     yield* say('v2', 'desk'); yield* silence()
     yield* say('v3', 'desk'); yield* silence(0.5)
     const a = yield* choose('seven', ['v3a', 'v3b', 'v3c'])
@@ -532,7 +586,7 @@ function* chapter4() {
     })())
     state.ownVoiceHeard = true
     yield* say('s1', 'desk'); yield* silence(0.5)
-    yield* say('s2', 'desk')
+    yield* say('s2', 'desk'); came('log3', 1)
     G.flags.offWatch = false; disable('off')
     breakRule(2)
     yield* silence()
@@ -553,7 +607,7 @@ function* chapter4() {
     yield* until(() => !inside(G.pos.x, G.pos.z))
     breakRule(1); G.torchOn = true
     yield* until(() => near('shed_out', 4))
-    bg(say('c4_steps'))
+    bg(say('c4_steps')); came('log3', 2, 1)
     if (W.shedDoor.target < 0.5) yield* use('shedDoor')
     G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
     yield* until(() => insideShed(G.pos.x, G.pos.z))
@@ -609,8 +663,9 @@ function* chapter5() {
     yield* atRadio()
     yield* tuneIn(5)
     yield* say('o1', 'desk'); yield* silence()
-    yield* say('o2', 'desk'); yield* silence(0.5)
+    yield* say('o2', 'desk'); came('log4', 0); yield* silence(0.5)
     G.flags.wentOut = (yield* choose('ona', ['o2a', 'o2b'])) === 0
+    came('log4', 1)
     G.radio.station = 0
   })
   const go = !!G.flags.wentOut
@@ -626,15 +681,24 @@ function* chapter5() {
         objective('car'); G.goal = { kind: 'reach', node: 'opcar' }
         bg((function* () { yield* until(() => near('w4', 6) || near('carSpur', 6)); yield* say('o3', 'hand') })())
         yield* use('car'); state.place = 'bridge'
-        yield* say('c5_car'); yield* wait(1); yield* say('c5_phone'); G.flags.carKeys = true; sawCar = true
+        came('log4', 2); yield* say('c5_car'); yield* wait(1); yield* say('c5_phone'); G.flags.carKeys = true; sawCar = true
       }
       if (!sawHut) {
         objective('hut'); G.goal = { kind: 'reach', node: 'hut' }
         yield* use('hut'); state.place = 'refuge'
+        // inside the hut it leaves you alone: it waits out among the trees
+        figureOff(G as any)
+        sound.sfx('creak'); const d0 = W.hutDoorPivot.rotation.y
+        yield* tween(1.6, (k) => { W.hutDoorPivot.rotation.y = d0 + (-1.5 - d0) * k })
         W.hutLed.intensity = 1.2
         yield* say('c5_hut'); yield* wait(1)
         yield* say('o4', 'far'); yield* wait(1)
         yield* say('c5_same'); sawHut = true
+        // out again: only once you are clear of the door does it pick you up, far back, and you hear it first
+        objective('home'); G.goal = { kind: 'reach', node: 'door_in' }; state.place = 'stream'
+        yield* until(() => Math.hypot(G.pos.x - HUT[0], G.pos.z - HUT[1]) > 7)
+        sound.sfx('stepBehind', 0.35); yield* wait(0.8); sound.sfx('stepBehind', 0.3)
+        startStalk(G as any, 26)
       }
       objective('home'); G.goal = { kind: 'reach', node: 'door_in' }; state.place = 'stream'
       yield* until(() => near('yard', 10))
@@ -664,7 +728,7 @@ function* chapter5() {
       setClock(4, 50); chirp(); objective('listen')
       yield* atRadio(); yield* tuneIn(5)
       yield* say('o5', 'desk'); yield* silence(2)
-      yield* say('o6', 'desk')
+      yield* say('o6', 'desk'); came('log4', 3)
       G.radio.station = 0
       yield* lookUp(); yield* wait(tune.beat)
     })
@@ -687,11 +751,23 @@ function intruderAt(s: number) {
   }
   return [0.75, 3.4, 0]
 }
+// The intruder's torch, made once and carried in its hand.
+function intruderTorch() {
+  const I = W.intruder
+  if (!I.userData.torch) {
+    const t = new THREE.SpotLight(0xfff0d0, 0, 14, 0.42, 0.5, 1.4); t.position.set(0.3, 1.35, 0.25); I.add(t); W.root.add(t.target); I.userData.torch = t
+  }
+  return I.userData.torch as THREE.SpotLight
+}
+const torchOff = () => { if (W.intruder.userData.torch) W.intruder.userData.torch.intensity = 0 }
 function* climax() {
   for (;;) {
-    setMode('hide', 1.2); W.chair.position.set(-1.6, 0, 0.6); G.hand.on = true; G.power = true
+    // the lamp is dead: the only light is the torch of whoever comes in
+    setMode('hide', 1.2); W.chair.position.set(-1.6, 0, 0.6); G.hand.on = true; G.power = false
+    const torch = intruderTorch()
     objective('volume'); G.goal = { kind: 'volume' }
-    let vol = 0.3, heard = 0, caught = false
+    let vol = 0.3, heard = 0, caught = false; input.volStep = 0
+    const hearAt = tune.hearAt + 0.08 * Math.min(state.caught, 2) // it forgives a little after each rewind
     const t0 = G.t, len = tune.climaxSeconds, sc = len / 70
     const said = new Set<string>()
     const I = W.intruder
@@ -708,15 +784,20 @@ function* climax() {
       if (s > 17 && spoken === 0) { spoken = 1; bg((function* () { yield* choose('own1', ['s1'], 'whisper'); state.ownLinesSpoken++ })()) }
       if (s > 34 && spoken === 1 && !G.choiceOpts) { spoken = 2; bg((function* () { yield* choose('own2', ['s2'], 'whisper'); state.ownLinesSpoken++ })()) }
       const turn = THREE.MathUtils.clamp(input.mz + input.vol * 3, -1, 1); input.vol = 0
-      vol += tune.whisperRise * (0.7 + 0.6 * Math.max(0, Math.sin(G.t * 0.8))) * G.dt + turn * tune.turnDown * G.dt
+      vol += tune.whisperRise * (0.7 + 0.6 * Math.max(0, Math.sin(G.t * 0.8))) * G.dt + turn * tune.turnDown * G.dt + input.volStep; input.volStep = 0
       vol = THREE.MathUtils.clamp(vol, 0.05, 1)
       const dist = I.visible ? Math.hypot(I.position.x + 1.1, I.position.z - 2.1) : 99, prox = I.visible ? THREE.MathUtils.clamp(1.4 - dist / 5, 0.1, 1) : 0
-      if (vol > tune.hearAt) heard += (vol - tune.hearAt) * 2.4 * prox * G.dt; else heard = Math.max(0, heard - 0.04 * G.dt)
+      if (vol > hearAt) heard += (vol - hearAt) * 2.4 * prox * G.dt; else heard = Math.max(0, heard - 0.04 * G.dt)
+      G.threat = Math.min(0.99, heard) // your heart: the closer it is to hearing you, the louder
+      // its torch sweeps the room; once it has half heard something, it swings towards the desk
+      if (I.visible) { const a = I.rotation.y + Math.sin(G.t * 0.9) * 0.5, d = THREE.MathUtils.clamp(heard * 1.6, 0, 1)
+        torch.target.position.set(I.position.x + Math.sin(a) * 3 * (1 - d) + (-1.1 - I.position.x) * d, 0.3, I.position.z + Math.cos(a) * 3 * (1 - d) + (2.1 - I.position.z) * d) }
+      torch.intensity = I.visible ? 60 : 0
       state.volume = Math.round(vol * 100) / 100; state.heard = Math.round(heard * 100) / 100; G.whisper = vol
       if (heard >= 1) { caught = true; break }
       yield
     }
-    G.whisper = 0
+    G.whisper = 0; G.threat = 0
     if (!caught) break
     // heard: it stops, turns, comes to the desk and crouches; the tape rewinds and the scene starts again
     state.caught++
@@ -729,7 +810,7 @@ function* climax() {
     yield* rewindShot()
     I.scale.y = 1; I.rotation.x = 0; I.visible = false; W.cabinDoor.target = W.cabinDoor.open = 0
   }
-  W.intruder.visible = false; G.goal = { kind: 'idle' }; objective('')
+  W.intruder.visible = false; torchOff(); G.goal = { kind: 'idle' }; objective(''); G.power = true
   yield* wait(2)
   yield* say('c6_gone')
 }
@@ -798,7 +879,7 @@ function* holdOut() {
   yield* wait(2); sound.sfx('door'); yield* wait(3)
   for (let i = 0; i < 5; i++) { sound.sfx('step'); yield* wait(0.7) }
   for (let k = 0; k < 3; k++) { sound.sfx('knock'); yield* wait(4) }
-  yield* say('r1', 'far'); yield* wait(5)
+  yield* say('r1', 'far'); came('log5', 0); yield* wait(5)
   sound.sfx('knock'); yield* wait(6)
   yield* say('r2', 'far'); yield* wait(4)
 }

@@ -40,7 +40,7 @@ export const ANOMALIES: Anomaly[] = [
     revert: (G) => { figureOff(G) }, can: (G) => (G.flags.figure ?? 'off') === 'off',
   },
 ]
-const A = { active: [] as { id: string; at: number }[], next: 0 }
+const A = { active: [] as { id: string; at: number; warned?: boolean }[], next: 0 }
 // How hard each chapter pushes: how often the room changes and how fast an unmarked change feeds the presence.
 const ESC = [0, 0, 1, 0, 1.4, 1.8, 2.2] // fixed: escalation by chapter (0: no presence)
 export const activeAnomalies = () => A.active.map((a) => ({ ...a, obj: ANOMALIES.find((x) => x.id === a.id)!.obj() }))
@@ -79,7 +79,11 @@ export function updateAnomalies(G: Ctx, dt: number) {
   }
   // the presence: fed by every change left too long, it ebbs when the room is as it should be
   let feed = 0
-  for (const a of A.active) if (G.t - a.at > tune.anomalyGrace) feed += tune.threatRate * esc
+  for (const a of A.active) if (G.t - a.at > tune.anomalyGrace) {
+    feed += tune.threatRate * esc
+    // the moment a change starts to count, the cabin tells you: a creak somewhere in the room, and you feel it
+    if (!a.warned) { a.warned = true; G.flags.warnChange = true }
+  }
   G.threat = THREE.MathUtils.clamp(G.threat + (feed > 0 ? feed : -tune.threatEbb) * dt, 0, 1)
   S.threat = Math.round(G.threat * 100) / 100
   if (G.threat >= 1) G.flags.caught = 'cabin'
@@ -130,14 +134,14 @@ export function updateFigure(G: Ctx, dt: number) {
     } else fig.unseenFor = 0
     face()
     if (d > 34) spawnBehind(G, 24) // never lost: it is always somewhere behind you
-    if (d < tune.reach) G.flags.caught = 'forest'
+    if (d < tune.reach) { G.flags.caught = 'forest'; G.flags.caughtWhy = 'stalk' }
     return
   }
   if (mode === 'behind') {
     // it keeps behind you; it gains when you slow down, falls back a little when you hurry
     fig.d += (speed > tune.runSpeed * 0.8 ? 0.35 : speed > tune.walkSpeed * 0.6 ? -tune.followCreep : -tune.followCreep - tune.followGain) * dt
     if (visible) {
-      if (fig.d < tune.turnSafe) { G.flags.caught = 'forest'; return }
+      if (fig.d < tune.turnSafe) { G.flags.caught = 'forest'; G.flags.caughtWhy = 'turn'; return }
       // far enough: it is gone in a flicker, and comes back closer
       G.flicker = 0.45; G.state.figureBehind = true; G.state.turnedBack++; fig.d = Math.max(tune.reach + 1, fig.d - 4)
       F.visible = false; G.flags.behindHidden = G.t + 1.2
@@ -147,7 +151,7 @@ export function updateFigure(G: Ctx, dt: number) {
     const x = G.pos.x - walkDir.x * fig.d, z = G.pos.z - walkDir.z * fig.d
     F.position.set(x, ground(x, z), z); F.visible = true; face()
     G.state.figureDistance = Math.round(fig.d * 10) / 10
-    if (fig.d < tune.reach) G.flags.caught = 'forest'
+    if (fig.d < tune.reach) { G.flags.caught = 'forest'; G.flags.caughtWhy = 'slow' }
   }
 }
 export function behindDistance() { return fig.d }
