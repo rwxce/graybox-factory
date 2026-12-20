@@ -210,7 +210,8 @@ function arcade() {
       return;
     }
     if (Math.abs(row.scrollLeft - Math.round(x)) > 2) x = row.scrollLeft;
-    if (!reduced.matches) x -= SPEED * dt;
+    // The owner wants this drift on every phone, also with reduced motion on: it is slow and a touch stops it.
+    x -= SPEED * dt;
     const before = x;
     wrap();
     if (before !== x || Math.round(x) !== row.scrollLeft) row.scrollLeft = x;

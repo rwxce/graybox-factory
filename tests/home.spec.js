@@ -114,3 +114,13 @@ test("the game icons are big and drift slowly to the right, and still open their
   await page.locator("[aria-controls=brisa-preview]").click();
   await expect(page.locator("#brisa-preview")).toBeVisible();
 });
+
+test("the game icons keep drifting when the phone asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/ca/");
+  const row = page.locator(".arcade");
+  await row.scrollIntoViewIfNeeded();
+  const x = () => row.evaluate((el) => el.scrollLeft);
+  const from = await x();
+  await expect.poll(async () => { const now = await x(); return now < from - 8 || now > from + 100; }, { timeout: 15_000 }).toBe(true);
+});
