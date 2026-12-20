@@ -1,6 +1,6 @@
 // The HUD, the minigame overlay and the messages. Reads the World; writes only cast input.
 import { t, S } from './strings.ts'
-import { cost, type World, type Ev, type Spell, type Guard, type Piece } from './sim.ts'
+import { cost, dockWay, type World, type Ev, type Spell, type Guard, type Piece } from './sim.ts'
 import { inp, look } from './input.ts'
 import { tune } from './tuning.ts'
 
@@ -11,7 +11,7 @@ const RUNE_HIT = 34 // fixed: how close to a rune point (of 100 between points) 
 const BEAT_PT = (i: number): [number, number] => [150 + Math.cos(i * 2.2) * 90, 150 + Math.sin(i * 2.2) * 90]
 const APPROACH = 1 // fixed: seconds a rhythm circle takes to close
 
-let toastT = 0, subT = 0, castKey = ''
+let toastT = 0, subT = 0, castKey = '', wayT = 0
 const cursor = { x: 150, y: 290, pointer: false }
 
 export function setupHud() {
@@ -42,6 +42,8 @@ function targetStatus(w: World, pc: Piece) {
 export function onEvent(w: World, e: Ev) {
   switch (e.type) {
     case 'hexed': toast(t('hexed')); break
+    case 'lifted': sub(t('lifted'), 7); break
+    case 'delivered': if (w.phase === 'play') toast(t(w.pieces.some((x) => x.target && !x.delivered) ? 'deliveredMore' : 'delivered')); break
     case 'botch': toast(t('botch'), true); break
     case 'scare': {
       const g = w.guards[e.guard!], pc = g?.piece ? w.pieces.find((x) => x.id === g.piece) : null
@@ -94,7 +96,6 @@ export function updateHud(w: World, dt: number) {
   else if (w.cat.state === 'wait' && Math.hypot(w.cat.x - p.x, w.cat.z - p.z) < 1.9) pr = t('promptCat')
   else if (w.books.some((b) => !b.taken && Math.hypot(b.x - p.x, b.z - p.z) < tune.reach)) pr = t('promptBook')
   else if (!p.carrying && w.hides.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 1.3)) pr = t('promptHide')
-  else if (p.carrying) pr = t('promptDock')
   else if (aim) {
     const parts = [] as string[]
     if (aim.target && !away(postOf(w, aim)) && !w.lightsOut) parts.push(`<span class="warnline">${t('promptGuarded')}</span>`)
@@ -104,6 +105,17 @@ export function updateHud(w: World, dt: number) {
     pr = parts.join('<br>')
   }
   $('prompt').innerHTML = pr
+  // carrying: where the piece has to go, said in words, with the way to turn and how far
+  const goal = $('goal'), carrying = !!p.carrying && w.phase === 'play' && !w.cast
+  if (goal.hidden === carrying) { goal.hidden = !carrying; wayT = 0 }
+  if (carrying && (wayT -= dt) <= 0) {
+    wayT = 0.25
+    const pc = w.pieces.find((x) => x.id === p.carrying)!, way = dockWay(w)
+    const turn = ({ ahead: 'turnAhead', left: 'turnLeft', right: 'turnRight', behind: 'turnBehind', here: 'turnHere' } as const)[way.turn]
+    $('goalwhat').textContent = t('goalCarry', { what: S[pc.kind] })
+    $('goalwhere').textContent = t('goalWhere')
+    $('goalway').textContent = t('goalWay', { turn: S[turn], m: Math.max(1, Math.round(way.dist)) })
+  }
   $('cross').classList.toggle('aim', !!aim)
   // hidden: you look out through the gap in the curtain, as in a wardrobe
   const hiding = p.hidden >= 0 && w.phase === 'play'

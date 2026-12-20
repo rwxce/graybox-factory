@@ -1,5 +1,5 @@
 // Every rule in GAME.md, checked straight on the simulation (no browser).   node tools/rules.mjs
-import { createWorld, step, newInput, snapshot, nextWorld, centre, sees, STEP } from '../src/sim.ts'
+import { createWorld, step, newInput, snapshot, nextWorld, centre, sees, dockWay, STEP } from '../src/sim.ts'
 import { tune } from '../src/tuning.ts'
 import { MAP } from '../src/levels.ts'
 
@@ -166,6 +166,22 @@ function hex(w, inp, id, wrong = false) {
   check('all the targets out wins the night', w.phase === 'won', w.phase)
   const n = nextWorld(w)
   check('winning leads to the next night, harder', n && n.night === 1 && n.guards.length > w.guards.length && n.lights.some((l) => !l.on))
+}
+
+// 7b. With a piece in your arms the game tells you the way to the dock: how far, and which way to turn.
+{
+  const w = createWorld(0, 19)
+  w.player.yaw = place(w, 5, 7, -90) // in the long corridor, looking east
+  const east = dockWay(w)
+  check('carrying: the dock is straight ahead down the corridor, looking east', east.turn === 'ahead', JSON.stringify(east))
+  w.player.yaw = Math.PI / 2; check('...behind you, looking west', dockWay(w).turn === 'behind')
+  w.player.yaw = 0; check('...to your right, looking north', dockWay(w).turn === 'right')
+  w.player.yaw = Math.PI; check('...to your left, looking south', dockWay(w).turn === 'left')
+  w.player.yaw = place(w, 3, 2, 180) // deep in the portrait gallery, facing its door to the corridor (south)
+  const room = dockWay(w)
+  check('from a side room the way first leads out of the room, and it is further', room.turn !== 'behind' && room.dist > east.dist + 4, JSON.stringify(room))
+  w.player.yaw = place(w, 23, 7, -90); w.player.x -= 1
+  check('at the door the dock says "here"', dockWay(w).turn === 'here')
 }
 
 // 8. The alarm: each sighting raises it; at the top the doors lock and the countdown ends the night.

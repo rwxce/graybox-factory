@@ -122,6 +122,22 @@ export function findPath(ax: number, az: number, bx: number, bz: number, avoid?:
   return out
 }
 
+// The way out with a piece in your arms: how far the loading dock is along the walkable path, and which way
+// the next leg of that path turns from where you are looking (the HUD says it in words, not with an arrow).
+export type Turn = 'ahead' | 'left' | 'right' | 'behind' | 'here'
+export function dockWay(w: World): { dist: number; turn: Turn } {
+  const p = w.player, [dx, dz] = centre(...DOCK)
+  const path = findPath(p.x, p.z, dx, dz)
+  let d = 0, cx = p.x, cz = p.z
+  for (const [x, z] of path) { d += dist(cx, cz, x, z); cx = x; cz = z }
+  if (!path.length || d < DOCK_REACH + 0.4) return { dist: Math.max(0, d), turn: 'here' }
+  let [nx, nz] = path[0]
+  if (dist(p.x, p.z, nx, nz) < 0.6 && path[1]) [nx, nz] = path[1]
+  const off = wrap(Math.atan2(-(nx - p.x), -(nz - p.z)) - p.yaw) // yaw grows to the left
+  const turn: Turn = Math.abs(off) < 40 * DEG ? 'ahead' : Math.abs(off) > 135 * DEG ? 'behind' : off > 0 ? 'left' : 'right'
+  return { dist: d, turn }
+}
+
 // ---------- random ----------
 function rand(w: World) { w.rng = (w.rng + 0x6d2b79f5) | 0; let t = w.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 const pick = <T>(w: World, a: T[]) => a[Math.floor(rand(w) * a.length)]

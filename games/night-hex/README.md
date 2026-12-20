@@ -34,6 +34,7 @@ While casting: **Gaze** is a rune you trace over the piece with the mouse or a f
 - **Hiding.** Step behind one of the red curtains (E) to hide. The cloak makes you invisible for 6 s, three times a night; casting or lifting a piece breaks it.
 - **The black cat** walks up to you. Listen to it (costs a little Dread) and it tells you who is a skeptic, where a spellbook is, or how to use the cloak. Ignore it and it meows. If it hisses, a guard is about to turn the corner.
 - **Spellbooks** teach Knock and Wail.
+- **Carrying out.** With a piece in your arms a line at the top says where it goes (the loading dock, at the east end of the long corridor under the green exit sign), which way to turn and how far; a pale green diamond over the dock door shows through walls.
 - **The night.** Each time a guard sees you the alarm rises; at three the doors lock in 60 s. Lift the last target and the emergency lights die and every guard hunts you, searching where you were last heard. Caught is a lost night; you have three graces per run. Progress is saved after each night.
 
 ## Build notes
