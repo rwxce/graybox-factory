@@ -28,7 +28,7 @@ The game follows the language chosen on the Graybox Factory home page (Catalan, 
 - **The rooms.** The Egyptian Hall, Arms and Armour, Natural History (the dinosaur skeleton frightens two floors at once) and Modern Art (where you can stand on an empty plinth and be the art). Guards walk their rounds like clockwork, so you can learn the rhythm.
 - **Stars.** One for never being seen, one if every guard fled, and one if it all happened in a single chain.
 
-The first time you play, a short manual with a film on each card explains this; it comes back from the title screen and from Pause. Night 1 then guides you one step at a time, with an arrow over the next thing to use, until you win it.
+The first time you play, a short manual with a film on each card explains this; it comes back from the title screen and from Pause. Night 1 then guides you one step at a time, with an arrow over the next thing to use, until you win it. On a phone held upright, a small map of the whole building sits above a close view that follows the monster; guards outside the close view show as tabs on its edges.
 
 Progress and stars are saved in the browser after every room.
 

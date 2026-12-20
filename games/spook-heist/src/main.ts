@@ -3,7 +3,7 @@ import '@fontsource/patrick-hand'
 import '@fontsource/chewy'
 import './style.css'
 import { tune } from './tuning.ts'
-import { create, noInput, step, STEP, view, nearestUsable, phase } from './sim.ts'
+import { create, noInput, step, STEP, view, nearestUsable, phase, torchOn } from './sim.ts'
 import type { Input, Sim, Ev } from './sim.ts'
 import { FLOOR_H, LEVELS } from './levels.ts'
 import { copy, fill } from './strings.ts'
@@ -65,9 +65,33 @@ function measure() {
 new ResizeObserver(measure).observe(stageEl)
 addEventListener('resize', measure)
 let film: { x: number; y: number; span: number } | null = null // a fixed close-up, for the manual's films
-function camFor(s: Sim, w: number, h: number, _focus: number | null): Cam {
+// On a tall screen (a phone in portrait) the whole building would be tiny, so the stage splits in two: a small
+// map of the whole building on top, to time the patrols, and below it the main view, zoomed so the three
+// floors fill its height and following the monster sideways. Guards outside it show as markers on its edges.
+interface Box { x: number; y: number; w: number; h: number }
+function split(L: Sim['level']): { mini: Box; main: Box; ms: number } | null {
+  const b = stageBox
+  if (film || !b.w || b.h < b.w * 1.15) return null
+  const H = L.floors.length * FLOOR_H + 3.0, W = L.width + 3.0
+  const ms = Math.min((0.7 * b.w) / W, (b.h * 0.24) / H)
+  const mh = H * ms
+  return { mini: { x: b.x, y: b.y, w: b.w, h: mh }, main: { x: b.x, y: b.y + mh + 10, w: b.w, h: b.h - mh - 10 }, ms }
+}
+function miniCam(L: Sim['level'], sp: NonNullable<ReturnType<typeof split>>): Cam {
+  const H = L.floors.length * FLOOR_H + 3.0
+  return { s: sp.ms, ox: sp.mini.x + (sp.mini.w - L.width * sp.ms) / 2, oy: sp.mini.y + H * sp.ms - 0.7 * sp.ms }
+}
+function camFor(s: Sim, w: number, h: number, focus: number | null): Cam {
   if (film) { const sc = w / film.span; return { s: sc, ox: w / 2 - film.x * sc, oy: h / 2 + film.y * sc } }
   const L = s.level
+  const sp = split(L)
+  if (sp) {
+    // the floors and a strip of roof and ground fill the main view's height
+    const m = sp.main, sc = m.h / (L.floors.length * FLOOR_H + 1.3)
+    const want = m.x + m.w / 2 - (focus ?? s.monster.x) * sc
+    const ox = Math.max(m.x + m.w - (L.width + 0.8) * sc, Math.min(m.x + 0.8 * sc, want))
+    return { s: sc, ox, oy: m.y + m.h - 0.6 * sc }
+  }
   const b = stageBox.w ? stageBox : { x: 8, y: 70, w: w - 16, h: h - 190 }
   // the roof peaks 2.3 m over the top floor and its eaves stick out 1.5 m each side; the ground is 0.7 m deep
   const H = L.floors.length * FLOOR_H + 3.0, W = L.width + 3.0
@@ -86,7 +110,7 @@ void document.fonts?.ready.then(measure)
 function startRoom(room: number, carry?: { seen: number; roomTime: number }) {
   sim = create(room, carry)
   input = noInput()
-  hintT = 0; gd = { t: 0, acted: false, pick: null, pickT: -9 }
+  hintT = 0; gd = { t: 0, acted: false, pick: null, pickT: -9, spot: null }
   if (!carry) camX = sim.monster.x
 }
 
@@ -188,15 +212,107 @@ function render(w: number, h: number, real: number) {
   if (mode === 'title') { scenes.title(ctx, w, h, clock); return }
   if (mode === 'scene' && queue.length) { const sc = queue[0]; sc.draw(ctx, Math.min(1, sc.t / sc.dur), w, h); return }
   if (mode === 'card') { scenes.planScene(sim.room, save.stars, 1, true).draw(ctx, 1, w, h); return }
-  camX += (sim.monster.x - camX) * Math.min(1, real * 4)
+  panT = Math.max(0, panT - real)
+  camX += ((panT > 0 ? panX : lean()) - camX) * Math.min(1, real * 2.5)
   const cam = camFor(sim, w, h, camX)
+  const sp = split(sim.level)
   shake = Math.max(0, shake - real * 2.5)
   const sx = (Math.random() - 0.5) * shake * 10 * tune.shake, sy = (Math.random() - 0.5) * shake * 10 * tune.shake
-  ctx.save(); ctx.translate(sx, sy)
+  ctx.save()
+  if (sp) { ctx.beginPath(); ctx.rect(sp.main.x, sp.main.y, sp.main.w, sp.main.h); ctx.clip() }
+  ctx.translate(sx, sy)
   drawRoom(ctx, sim, cam, clock)
   ctx.restore()
-  if (guide?.at && !film) pointAt(ctx, cam, guide.at, clock)
+  if (sp) {
+    ctx.save(); ctx.beginPath(); ctx.rect(sp.main.x, sp.main.y, sp.main.w, sp.main.h); ctx.clip()
+    edgeMarks(ctx, cam, sp.main, clock)
+    if (guide?.at) pointAt(ctx, cam, guide.at, clock, sp.main)
+    ctx.restore()
+    ctx.strokeStyle = 'rgba(243,234,214,.35)'; ctx.lineWidth = 2
+    ctx.strokeRect(sp.main.x + 1, sp.main.y + 1, sp.main.w - 2, sp.main.h - 2)
+    drawMini(ctx, miniCam(sim.level, sp), cam, sp.main, clock)
+  } else if (guide?.at && !film) pointAt(ctx, cam, guide.at, clock)
   lastCam = cam
+}
+let panX = 0, panT = 0 // a tap on the map looks there for a moment
+// while a chain runs, the main view leans towards the most frightened guard, keeping the monster in it
+function lean() {
+  const m = sim.monster, sp = split(sim.level)
+  if (!sp || !sim.chain.length) return m.x
+  const g = sim.guards.filter((q) => q.fear > 0 && q.state !== 'gone').sort((a, b) => b.fear - a.fear)[0]
+  if (!g) return m.x
+  const half = sp.main.w / 2 / (sp.main.h / (sim.level.floors.length * FLOOR_H + 1.3)) - 1.5
+  return Math.max(m.x - half, Math.min(m.x + half, g.x))
+}
+
+const GUARD_INK: Record<string, string> = { normal: '#5b7fd0', brave: '#c0485a', headphones: '#3fb59a', torch: '#d9a23a', dog: '#a07850' }
+// the map: the whole building in simple marks, with the main view's window on it
+function drawMini(c: CanvasRenderingContext2D, k: Cam, main: Cam, box: Box, time: number) {
+  const L = sim.level, s = sim
+  const X = (x: number) => k.ox + x * k.s, Y = (y: number) => k.oy - y * k.s
+  const H = L.floors.length * FLOOR_H
+  c.save()
+  c.lineJoin = 'round'; c.lineCap = 'round'
+  // roof and shell
+  c.fillStyle = '#5a4a86'; c.strokeStyle = '#2a2238'; c.lineWidth = 2
+  c.beginPath(); c.moveTo(X(-1.4), Y(H + 0.4)); c.lineTo(X(L.width / 2), Y(H + 2.1)); c.lineTo(X(L.width + 1.4), Y(H + 0.4)); c.closePath(); c.fill(); c.stroke()
+  c.fillRect(X(-0.6), Y(H + 0.4), (L.width + 1.2) * k.s, (H + 0.8) * k.s); c.strokeRect(X(-0.6), Y(H + 0.4), (L.width + 1.2) * k.s, (H + 0.8) * k.s)
+  L.floors.forEach((f, i) => { c.fillStyle = '#3b2f5c'; c.fillRect(X(f.x0), Y(i * FLOOR_H + FLOOR_H - 0.5), (f.x1 - f.x0) * k.s, (FLOOR_H - 0.5) * k.s) })
+  // light
+  c.fillStyle = 'rgba(255,217,90,.75)'
+  for (const l of L.lamps) if (s.lampsOn[l.id]) { const y0 = l.floor * FLOOR_H; c.beginPath(); c.moveTo(X(l.x - 0.3), Y(y0 + FLOOR_H - 0.6)); c.lineTo(X(l.x + 0.3), Y(y0 + FLOOR_H - 0.6)); c.lineTo(X(l.x + l.r), Y(y0)); c.lineTo(X(l.x - l.r), Y(y0)); c.fill() }
+  for (const g of s.guards) if (g.type === 'torch' && torchOn(g) && !g.transit) { c.beginPath(); c.moveTo(X(g.x), Y(g.y + 1.4)); c.lineTo(X(g.x + g.dir * tune.torchReach), Y(g.y + 2.6)); c.lineTo(X(g.x + g.dir * tune.torchReach), Y(g.y)); c.fill() }
+  // stairs and ducts
+  c.strokeStyle = 'rgba(243,234,214,.35)'; c.lineWidth = 1.5
+  for (const cn of L.connectors) if (cn.a.floor !== cn.b.floor) { c.beginPath(); c.moveTo(X(cn.a.x), Y(cn.a.floor * FLOOR_H + 0.3)); c.lineTo(X(cn.b.x), Y(cn.b.floor * FLOOR_H + 0.3)); c.stroke() }
+  // vent, case, keys, prepared props
+  c.fillStyle = '#1d1530'; c.fillRect(X(L.vent.x - 0.5), Y(L.vent.floor * FLOOR_H + 1.3), k.s, 0.9 * k.s)
+  c.fillStyle = s.hasPiece ? '#8a7fa8' : '#f2c23a'; c.strokeStyle = '#2a2238'; c.lineWidth = 1.5
+  c.fillRect(X(L.piece.x) - 4, Y(L.piece.floor * FLOOR_H + 1.4), 8, 1.4 * k.s); c.strokeRect(X(L.piece.x) - 4, Y(L.piece.floor * FLOOR_H + 1.4), 8, 1.4 * k.s)
+  for (const key of s.keys) { c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(X(key.x), Y(key.floor * FLOOR_H + 0.5), 3, 0, 7); c.fill(); c.stroke() }
+  for (const t of s.traps) if (t.armed) { c.fillStyle = '#ff7a8a'; c.beginPath(); c.arc(X(t.x), Y(t.floor * FLOOR_H + 3.2), 2.5, 0, 7); c.fill() }
+  // guards: a pill with a nose the way he walks
+  for (const g of s.guards) {
+    if (g.state === 'gone') continue
+    const gx = X(g.x), gy = Y(g.y), tall = (g.type === 'dog' ? 1 : 2.2) * k.s
+    c.fillStyle = g.state === 'flee' ? '#fff' : GUARD_INK[g.type]; c.strokeStyle = g.sees ? '#ff3050' : '#2a2238'; c.lineWidth = 1.5
+    c.beginPath(); c.roundRect(gx - 3, gy - tall, 6, tall, 3); c.fill(); c.stroke()
+    c.beginPath(); c.moveTo(gx + g.dir * 3, gy - tall * 0.8); c.lineTo(gx + g.dir * 7, gy - tall * 0.65); c.lineTo(gx + g.dir * 3, gy - tall * 0.5); c.fillStyle = '#2a2238'; c.fill()
+  }
+  // the monster
+  const m = s.monster
+  c.fillStyle = '#7fdc8a'; c.strokeStyle = '#2a2238'; c.lineWidth = 2
+  c.beginPath(); c.arc(X(m.x), Y(m.y + 0.8), Math.max(4, 0.7 * k.s), 0, 7); c.fill(); c.stroke()
+  // where the guidance points
+  if (guide?.at) { c.strokeStyle = '#ffd95a'; c.lineWidth = 2; c.beginPath(); c.arc(X(guide.at.x), Y(guide.at.floor * FLOOR_H + 1.2), 6 + Math.abs(Math.sin(time * 4)) * 3, 0, 7); c.stroke() }
+  // the main view's window
+  const x0 = (box.x - main.ox) / main.s, x1 = (box.x + box.w - main.ox) / main.s
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.setLineDash([4, 3])
+  c.strokeRect(X(Math.max(-1, x0)), Y(H + 0.6), (Math.min(L.width + 1, x1) - Math.max(-1, x0)) * k.s, (H + 1.1) * k.s)
+  c.restore()
+}
+
+// guards outside the main view: a tab on the nearer edge at his floor, pointing the way he walks
+function edgeMarks(c: CanvasRenderingContext2D, cam: Cam, box: Box, time: number) {
+  for (const g of sim.guards) {
+    if (g.state === 'gone' || g.transit) continue
+    const sx = cam.ox + g.x * cam.s
+    const side = sx < box.x - 0.2 * cam.s ? -1 : sx > box.x + box.w + 0.2 * cam.s ? 1 : 0
+    if (!side) continue
+    const x = side < 0 ? box.x + 18 : box.x + box.w - 18, y = cam.oy - (g.floor * FLOOR_H + 1.6) * cam.s
+    const coming = g.dir === -side // walking towards the view
+    const r = 14 + (coming ? Math.abs(Math.sin(time * 5)) * 2 : 0)
+    c.save()
+    c.fillStyle = '#f3ead6'; c.strokeStyle = coming ? '#ff5470' : '#2a2238'; c.lineWidth = 3
+    c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke()
+    c.fillStyle = g.state === 'flee' ? '#999' : GUARD_INK[g.type]
+    c.beginPath(); c.arc(x, y - 2, 6.5, Math.PI, 0); c.lineTo(x + 6.5, y + 6); c.lineTo(x - 6.5, y + 6); c.closePath(); c.fill()
+    // the way he walks
+    const ax = x + g.dir * (r + 2)
+    c.fillStyle = coming ? '#ff5470' : '#2a2238'
+    c.beginPath(); c.moveTo(ax + g.dir * 9, y); c.lineTo(ax, y - 7); c.lineTo(ax, y + 7); c.closePath(); c.fill()
+    c.restore()
+  }
 }
 let lastCam: Cam = { s: 30, ox: 0, oy: 0 }
 
@@ -240,6 +356,12 @@ function readKeys() {
 canvas.addEventListener('pointerdown', (e) => {
   sound.unlock()
   if (mode !== 'play') return
+  const sp = split(sim.level)
+  if (sp) {
+    const inside = (b: Box) => e.clientX >= b.x && e.clientX <= b.x + b.w && e.clientY >= b.y && e.clientY <= b.y + b.h
+    if (inside(sp.mini)) { const k = miniCam(sim.level, sp); panX = Math.max(0, Math.min(sim.level.width, (e.clientX - k.ox) / k.s)); panT = 2.5; return }
+    if (!inside(sp.main)) return
+  }
   gd.acted = true
   const cam = lastCam
   const x = (e.clientX - cam.ox) / cam.s, y = (cam.oy - e.clientY) / cam.s
@@ -316,7 +438,7 @@ function updateHud() {
 // ---------- night 1: one short instruction at a time, pointing at the thing ----------
 interface Guide { step: string; main: string; sub: string; at: { floor: number; x: number; h: number } | null; fire?: boolean }
 let guide: Guide | null = null
-let gd: { t: number; acted: boolean; pick: string | null; pickT: number } = { t: 0, acted: false, pick: null, pickT: -9 }
+let gd: { t: number; acted: boolean; pick: string | null; pickT: number; spot: { floor: number; x: number } | null } = { t: 0, acted: false, pick: null, pickT: -9, spot: null }
 const alive = (g: Sim['guards'][number]) => g.type !== 'dog' && g.state !== 'gone' && g.state !== 'flee'
 function reaches(id: string) {
   const t = sim.traps.find((q) => q.id === id)!
@@ -330,9 +452,21 @@ function safeProp(): string | null {
     .filter((t) => !sim.guards.some((g) => g.floor === t.floor && g.type === 'headphones') || t.sense !== 'sound')
     .sort((a, b) => Math.abs(a.floor - m.floor) * 12 + Math.abs(a.x - m.x) - (Math.abs(b.floor - m.floor) * 12 + Math.abs(b.x - m.x)))
   for (const t of list.slice(0, 4)) {
-    const secs = Math.abs(t.x - m.x) / 2 + Math.abs(t.floor - m.floor) * 6 + t.prep * tune.prepScale * (1 - t.work / (t.prep * tune.prepScale || 1)) + 2.5
+    const secs = Math.abs(t.x - m.x) / 2 + Math.abs(t.floor - m.floor) * 6 + t.prep * tune.prepScale * (1 - t.work / (t.prep * tune.prepScale || 1)) + 6 // and a few seconds after, to get away
     if (forecast({ act: t.id }, secs) === Infinity) return t.id
   }
+  return null
+}
+// if standing still here gets the monster caught soon, the nearest shadow on its floor where it would not be
+function safeSpot(): { floor: number; x: number } | null {
+  const m = sim.monster
+  if (m.hidden || forecast({}, 10) === Infinity) return null
+  const f = sim.level.floors[m.floor]
+  // not on a prop or the case, so a tap there walks rather than prepares
+  const clear = (x: number) => !sim.traps.some((t) => !t.spent && (t.floors ?? [t.floor]).includes(m.floor) && Math.abs(t.x - x) < (t.kind === 'dino' ? 3.4 : 1.4)) && !(sim.level.piece.floor === m.floor && Math.abs(sim.level.piece.x - x) < 1.4)
+  const xs: number[] = []
+  for (let d = 1.5; d < sim.level.width; d += 1.5) for (const x of [m.x - d, m.x + d]) if (x > f.x0 + 0.6 && x < f.x1 - 0.6 && clear(x)) xs.push(x)
+  for (const x of xs.slice(0, 14)) if (forecast({ target: { floor: m.floor, x } }, 12) === Infinity) return { floor: m.floor, x }
   return null
 }
 function steer(): Guide | null {
@@ -354,10 +488,13 @@ function steer(): Guide | null {
   if (s.queue.length >= 3) {
     const t = s.traps.find((q) => q.id === s.queue[0])!
     if (reaches(t.id)) return { step: 'fire', main: touch ? G.fire : G.fireKey, sub: G.fireSub, at: at(t.floor, t.x, 3.2), fire: true }
+    if (gd.t - gd.pickT > 0.5) { gd.spot = safeSpot(); gd.pickT = gd.t }
+    if (gd.spot) return { step: 'hide', main: G.hide, sub: G.hideSub, at: at(gd.spot.floor, gd.spot.x, 1.6) }
     const g = guardNear(t.floor, t.x)
     return { step: 'aim', main: G.aim, sub: G.aimSub, at: g ? at(g.floor, g.x, 2.7) : at(t.floor, t.x, 3.2) }
   }
-  if (gd.t - gd.pickT > 0.5 || (gd.pick && s.traps.find((t) => t.id === gd.pick)!.armed)) { gd.pick = safeProp(); gd.pickT = gd.t }
+  if (gd.t - gd.pickT > 0.5 || (gd.pick && s.traps.find((t) => t.id === gd.pick)!.armed)) { gd.pick = safeProp(); gd.spot = gd.pick ? null : safeSpot(); gd.pickT = gd.t }
+  if (!gd.pick && gd.spot) return { step: 'hide', main: G.hide, sub: G.hideSub, at: at(gd.spot.floor, gd.spot.x, 1.6) }
   if (!gd.pick) { const g = guardNear(m.floor, m.x); return { step: 'wait', main: G.wait, sub: G.waitSub, at: g ? at(g.floor, g.x, 2.7) : null } }
   const t = s.traps.find((q) => q.id === gd.pick)!
   const tall = t.hide ? 2.9 : t.kind === 'painting' ? 3.6 : 2.4
@@ -365,8 +502,18 @@ function steer(): Guide | null {
   return { step: 'more', main: fill(G.more, { n: 3 - s.queue.length }), sub: G.moreSub, at: at(t.floor, t.x, tall) }
 }
 // a bouncing hand-drawn arrow over the thing to use
-function pointAt(c: CanvasRenderingContext2D, cam: Cam, p: { floor: number; x: number; h: number }, time: number) {
-  const x = cam.ox + p.x * cam.s, y = cam.oy - (p.floor * FLOOR_H + p.h) * cam.s - Math.abs(Math.sin(time * 4)) * 8
+function pointAt(c: CanvasRenderingContext2D, cam: Cam, p: { floor: number; x: number; h: number }, time: number, box?: Box) {
+  const tx = cam.ox + p.x * cam.s
+  if (box && (tx < box.x + 10 || tx > box.x + box.w - 10)) {
+    // off the main view: an arrow on the edge, pointing the way to go
+    const d = tx < box.x ? -1 : 1, k = 16, y = cam.oy - (p.floor * FLOOR_H + 2.6) * cam.s
+    const x = (d < 0 ? box.x + 44 : box.x + box.w - 44) + d * Math.abs(Math.sin(time * 4)) * 6
+    c.save(); c.beginPath()
+    c.moveTo(x + d * k * 1.3, y); c.lineTo(x, y - k); c.lineTo(x, y - k * 0.4); c.lineTo(x - d * k, y - k * 0.4); c.lineTo(x - d * k, y + k * 0.4); c.lineTo(x, y + k * 0.4); c.lineTo(x, y + k); c.closePath()
+    c.fillStyle = '#ffd95a'; c.strokeStyle = '#2a2238'; c.lineWidth = 3; c.lineJoin = 'round'; c.fill(); c.stroke(); c.restore()
+    return
+  }
+  const x = tx, y = cam.oy - (p.floor * FLOOR_H + p.h) * cam.s - Math.abs(Math.sin(time * 4)) * 8
   const k = Math.max(15, cam.s * 0.9)
   c.save()
   c.beginPath()
@@ -483,13 +630,20 @@ window.__game = {
   // where things are on screen, for the layout checks
   layout() {
     const c = lastCam, m = sim.monster, L = sim.level
-    const H = L.floors.length * FLOOR_H, S = c.s * art.zoom(c.s)
+    const H = L.floors.length * FLOOR_H, S = c.s * art.zoom(c.s), sp = split(L)
+    const whole = { x: c.ox - 1.5 * c.s, y: c.oy - (H + 2.3) * c.s, w: (L.width + 3) * c.s, h: (H + 3) * c.s }
     return {
       stage: stageBox,
-      building: { x: c.ox - 1.5 * c.s, y: c.oy - (H + 2.3) * c.s, w: (L.width + 3) * c.s, h: (H + 3) * c.s },
-      monster: { x: c.ox + m.x * c.s - 0.55 * S, y: c.oy - m.y * c.s - 1.6 * S, w: 1.1 * S, h: 1.6 * S },
+      // where the game is drawn: the map and the main view, or the whole building
+      views: sp ? [sp.mini, sp.main] : [whole],
+      building: sp ? sp.main : whole,
+      // the monster's drawing is 1.06 x its size tall (horns included) and its size is 1.25 S
+      monster: { x: c.ox + m.x * c.s - 0.45 * S, y: c.oy - m.y * c.s - 1.33 * S, w: 0.9 * S, h: 1.33 * S },
+      propTap: 2 * Math.max(0.9 * c.s, 20),
     }
   },
+  // a point on the map of the building (portrait only)
+  toMap(floor: number, x: number) { const sp = split(sim.level); if (!sp) return null; const k = miniCam(sim.level, sp); return { x: k.ox + x * k.s, y: k.oy - (floor * FLOOR_H + 1.5) * k.s } },
   toScreen(floor: number, x: number, h = 0.8) { const c = lastCam; return { x: c.ox + x * c.s, y: c.oy - (floor * FLOOR_H + h) * c.s } },
   get guide() { return guide },
   resetSave() { save = { unlocked: 0, stars: LEVELS.map(() => [false, false, false]) }; store() },
