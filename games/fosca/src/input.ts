@@ -81,7 +81,7 @@ export function readInput() {
     const dead = (v: number) => (Math.abs(v) < 0.08 ? 0 : Math.max(-1, Math.min(1, (v - Math.sign(v) * 0.08) / 0.5)))
     if (!controls.thrust) controls.thrust = mouse.dir
     if (!controls.turn) controls.turn = dead(mouse.x)
-    if (!controls.lift) controls.lift = dead(mouse.y) // inverted, like a flight stick: pointer down rises
+    if (!controls.lift) controls.lift = -dead(mouse.y)
   }
   if (stick.x || stick.y) {
     // a little dead zone, then the full range

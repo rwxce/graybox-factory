@@ -13,7 +13,7 @@ The game follows the language chosen on the Graybox Factory home page (Catalan, 
 | Action | Keyboard | Mouse | Touch |
 | --- | --- | --- | --- |
 | Forward and back, turn | WASD or arrow keys | Hold left button to swim towards the pointer, right button to back away | Drag the left stick |
-| Rise and sink | Space and C | Inverted, like a flight stick: while holding a button, pointer below the middle of the screen to rise, above it to sink | ▲ and ▼ |
+| Rise and sink | Space and C | Pointer above or below the middle of the screen while holding a button | ▲ and ▼ |
 | Boost | Hold Shift | — | Hold Boost |
 | Lamp on or off | L | — | Lamp |
 | Throw a flare | F | — | Flare |
