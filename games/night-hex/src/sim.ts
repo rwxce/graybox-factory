@@ -33,7 +33,7 @@ export interface Guard {
   id: number; route: Waypoint[]; wp: number; x: number; z: number; face: number
   state: GuardState; path: [number, number][]; t: number; pause: number; repath: number
   notice: number; sees: boolean; alert: boolean; torch: boolean; skeptic: Spell | null
-  lastSeen: [number, number]; lost: number; scaredBy: string[]; scaredAt: number[]; shrugged: string[]; skepticKnown: boolean; post: boolean
+  lastSeen: [number, number]; lost: number; scaredBy: string[]; scaredAt: number[]; shrugged: string[]; skepticKnown: boolean; post: boolean; piece: string | null
 }
 export interface Piece extends PieceDef { wx: number; wz: number; nx: number; nz: number; hex: Spell | null; target: boolean; stolen: boolean; delivered: boolean; lift: number }
 export interface Cast { spell: Spell; game: 'rune' | 'combo' | 'rhythm'; piece: string; t: number; limit: number; seq: number[]; idx: number; misses: number; last: number; beats: number[]; hit: boolean[] }
@@ -65,6 +65,10 @@ const solidAt = (x: number, z: number) => solid(tileOf(x), tileOf(z))
 const dist = (ax: number, az: number, bx: number, bz: number) => Math.hypot(ax - bx, az - bz)
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 const DEG = Math.PI / 180 // fixed: degrees to radians
+
+// The way a hiding place looks out: away from the wall its curtain hangs on (the top row against the north
+// wall looks south, the bottom row looks north). In player yaw, forward is (-sin yaw, -cos yaw).
+export const hideYaw = (hz: number) => (hz < 7 * TILE ? Math.PI : 0)
 
 export function lineOfSight(ax: number, az: number, bx: number, bz: number) {
   const d = dist(ax, az, bx, bz), n = Math.ceil(d / 0.25)
@@ -153,10 +157,10 @@ export function createWorld(night: number, seed: number, carry: RunCarry = { kno
     if (gd.reversed !== undefined ? gd.reversed : rand(w) < 0.5) route = route.reverse()
     return { route, wp: gd.start ?? 0 }
   })
-  const posts = w.pieces.filter((pc) => pc.target).map((pc) => ({ route: postFor(pc), wp: 0, post: true }))
-  w.guards = [...posts, ...patrols.map((x) => ({ ...x, post: false }))].map(({ route, wp, post }, id) => {
+  const posts = w.pieces.filter((pc) => pc.target).map((pc) => ({ route: postFor(pc), wp: 0, post: true, piece: pc.id as string | null }))
+  w.guards = [...posts, ...patrols.map((x) => ({ ...x, post: false, piece: null }))].map(({ route, wp, post, piece }, id) => {
     const [x, z] = centre(route[wp][0], route[wp][1])
-    return { id, route, wp, x, z, face: (90 - route[wp][2]) * DEG, state: 'patrol', path: [], t: 0, pause: 0, repath: 0, notice: 0, sees: false, alert: false, torch: true, skeptic: null, lastSeen: [0, 0], lost: 0, scaredBy: [], scaredAt: [], shrugged: [], skepticKnown: false, post } as Guard
+    return { id, route, wp, x, z, face: (90 - route[wp][2]) * DEG, state: 'patrol', path: [], t: 0, pause: 0, repath: 0, notice: 0, sees: false, alert: false, torch: true, skeptic: null, lastSeen: [0, 0], lost: 0, scaredBy: [], scaredAt: [], shrugged: [], skepticKnown: false, post, piece } as Guard
   })
   const sk = pick(w, w.guards)
   if (sk && night > 0) sk.skeptic = pick(w, SPELLS)

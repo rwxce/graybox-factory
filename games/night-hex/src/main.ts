@@ -1,9 +1,9 @@
 import './style.css'
 import { View } from './view.ts'
 import { loadArt } from './art.ts'
-import { createWorld, step, snapshot, nextWorld, STEP, type World } from './sim.ts'
+import { createWorld, step, snapshot, nextWorld, hideYaw, STEP, type World } from './sim.ts'
 import { inp, setInput, setupInput, applyLook, releaseKeys } from './input.ts'
-import { setupHud, updateHud, onEvent } from './hud.ts'
+import { setupHud, updateHud, onEvent, sub } from './hud.ts'
 import { Bot } from './autopilot.ts'
 import { sound } from './audio.ts'
 import { S, t, lang } from './strings.ts'
@@ -20,7 +20,8 @@ const store = (s: Save | null) => { try { s ? localStorage.setItem(SAVE, JSON.st
 let world: World = createWorld(0, 1)
 let screen: 'title' | 'play' | 'pause' | 'card' = 'title'
 let bot: Bot | null = null, turbo = 1, acc = 0, cardAction: (() => void) | null = null
-let eventsSeen = 0
+let eventsSeen = 0, howTo = 0, settle = 0, wasHidden = false
+const PEEK = 65 * Math.PI / 180 // fixed: how far you can turn your head while hidden behind a curtain
 
 // ---------- screens ----------
 function texts() {
@@ -39,6 +40,7 @@ export function start(night = 0, seed = Math.floor(Math.random() * 1e6), carry?:
   screen = 'play'; show(null); sound.start()
   store({ night, known: world.known, graces: world.graces, seed })
   if (!$('title').hidden) $('title').hidden = true
+  howTo = night === 0 ? 3.6 : 0 // after the camera lands: what the night is about
   if (!look_touch() && !bot) canvas.requestPointerLock?.()?.catch?.(() => {})
 }
 const look_touch = () => document.body.classList.contains('touch')
@@ -88,6 +90,18 @@ function frame(now: number) {
   const real = Math.min(0.1, (now - last) / 1000); last = now
   if (screen === 'play') {
     applyLook(!!world.cast)
+    // hidden: turn to face out of the curtain, and only peek so far to each side
+    const p = world.player
+    if (p.hidden >= 0 && !wasHidden) settle = 0.7 // slipping in: turn round to face out through the gap
+    wasHidden = p.hidden >= 0
+    if (p.hidden >= 0) {
+      const out = hideYaw(p.z), off = Math.atan2(Math.sin(inp.yaw - out), Math.cos(inp.yaw - out))
+      const want = settle > 0 ? out : out + Math.max(-PEEK, Math.min(PEEK, off))
+      settle -= real
+      inp.yaw += Math.atan2(Math.sin(want - inp.yaw), Math.cos(want - inp.yaw)) * Math.min(1, real * 7)
+      inp.pitch = Math.max(-0.5, Math.min(0.4, inp.pitch))
+    }
+    if (howTo > 0 && (howTo -= real) <= 0) sub(t('howTo'), 10)
     acc += real * turbo
     let n = 0
     while (acc >= STEP && n < 400) {

@@ -72,6 +72,8 @@ class Sound {
       case 'cloak': this.burst(1, 0.12, 600, 2); break
       case 'caught': this.tone(60, 2, 0.4, 'sawtooth', 0.5); this.burst(0.4, 0.4, 300, 1); break
       case 'won': this.tone(392, 1.5, 0.1); this.tone(587, 1.8, 0.08); break
+      case 'hide': this.burst(0.6, 0.14, 500, 0.8, 'lowpass'); this.burst(0.35, 0.05, 2200, 2); break
+      case 'unhide': this.burst(0.45, 0.12, 600, 0.8, 'lowpass'); break
       case 'hint': this.burst(1.2, 0.1, 1800, 4); break
     }
   }
