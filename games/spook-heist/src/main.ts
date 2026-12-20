@@ -71,10 +71,14 @@ let film: { x: number; y: number; span: number } | null = null // a fixed close-
 interface Box { x: number; y: number; w: number; h: number }
 function split(L: Sim['level']): { mini: Box; main: Box; ms: number } | null {
   const b = stageBox
-  if (film || !b.w || b.h < b.w * 1.15) return null
+  if (film || !b.w) return null
   const H = L.floors.length * FLOOR_H + 3.0, W = L.width + 3.0
   const ms = Math.min((0.7 * b.w) / W, (b.h * 0.24) / H)
   const mh = H * ms
+  // Split whenever the close view draws the building clearly bigger than fitting it whole would. Going by the
+  // stage's shape alone missed real phones, where the browser's bars leave a stage that is nearly square.
+  const whole = Math.min(b.w / W, b.h / H), close = (b.h - mh - 10) / (L.floors.length * FLOOR_H + 1.3)
+  if (close < whole * 1.35) return null
   return { mini: { x: b.x, y: b.y, w: b.w, h: mh }, main: { x: b.x, y: b.y + mh + 10, w: b.w, h: b.h - mh - 10 }, ms }
 }
 function miniCam(L: Sim['level'], sp: NonNullable<ReturnType<typeof split>>): Cam {
