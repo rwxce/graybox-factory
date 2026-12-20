@@ -1,6 +1,6 @@
 // The HUD, the minigame overlay and the messages. Reads the World; writes only cast input.
 import { t, S } from './strings.ts'
-import { cost, type World, type Ev, type Spell } from './sim.ts'
+import { cost, type World, type Ev, type Spell, type Guard, type Piece } from './sim.ts'
 import { inp, look } from './input.ts'
 import { tune } from './tuning.ts'
 
@@ -25,14 +25,32 @@ export function setupHud() {
 }
 
 export function toast(text: string, bad = false) { const el = $('toast'); el.textContent = text; el.classList.add('on'); el.classList.toggle('bad', bad); toastT = 2.4 }
-export function sub(text: string) { const el = $('sub'); el.textContent = text; el.classList.add('on'); subT = 6 }
+export function sub(text: string, secs = 6) { const el = $("sub"); el.textContent = text; el.classList.add("on"); subT = secs }
 
 const spellName = (s: Spell) => S[s]
+// the guard posted in front of a target piece, and whether he is standing there now
+export const postOf = (w: World, pc: Piece): Guard | undefined => w.guards.find((g) => g.piece === pc.id)
+const away = (g: Guard | undefined) => !!g && (g.state === 'flee' || g.state === 'away')
+function targetStatus(w: World, pc: Piece) {
+  const g = postOf(w, pc)
+  if (!g || w.lightsOut) return ''
+  if (g.state === 'flee') return `<b class="free">${t('free', { s: Math.ceil(tune.fleeTime) })}</b>`
+  if (g.state === 'away') return `<b class="free">${t('free', { s: Math.max(1, Math.ceil(g.t)) })}</b>`
+  if (g.state === 'return' && g.alert && Math.hypot(g.x - pc.wx, g.z - pc.wz) > 7) return `<b class="back">${t('returning')}</b>`
+  return `<b class="watched">${t('guarded')}</b>`
+}
 export function onEvent(w: World, e: Ev) {
   switch (e.type) {
     case 'hexed': toast(t('hexed')); break
     case 'botch': toast(t('botch'), true); break
-    case 'scare': toast(t('scare')); break
+    case 'scare': {
+      const g = w.guards[e.guard!], pc = g?.piece ? w.pieces.find((x) => x.id === g.piece) : null
+      if (pc && !pc.stolen) toast(t('postLeft', { what: S[pc.kind] }))
+      else if (w.pieces.some((x) => x.target && !x.stolen && !away(postOf(w, x)))) toast(t('scarePatrol'))
+      else toast(t('scare'))
+      break
+    }
+    case 'back': { const g = w.guards[e.guard!]; if (!w.lightsOut) sub(g?.piece && !w.pieces.find((x) => x.id === g.piece)?.stolen ? t('postBack') : t('back')); break }
     case 'shrug': toast(t('shrug', { spell: spellName(e.spell!) }), true); break
     case 'spotted': toast(t('spotted'), true); break
     case 'lightsOut': toast(t('lightsOut'), true); break
@@ -59,7 +77,7 @@ export function updateHud(w: World, dt: number) {
   if (toastT <= 0) $('toast').classList.remove('on')
   if (subT <= 0) $('sub').classList.remove('on')
   $('nightlabel').textContent = t('nightOf', { n: w.night + 1 })
-  $('targets').innerHTML = t('targets') + ': ' + w.pieces.filter((x) => x.target).map((x) => `<span class="${x.delivered ? 'done' : p.carrying === x.id ? 'carry' : ''}">${S[x.kind]} · ${S[('room' + x.room) as keyof typeof S]}</span>`).join('')
+  $('targets').innerHTML = t('targets') + ': ' + w.pieces.filter((x) => x.target).map((x) => `<span class="${x.delivered ? 'done' : p.carrying === x.id ? 'carry' : ''}">◆ ${S[x.kind]} · ${S[('room' + x.room) as keyof typeof S]}${x.stolen ? '' : ' ' + targetStatus(w, x)}</span>`).join('')
   $('alarm').innerHTML = t('alarm') + Array.from({ length: tune.alarmMax }, (_, i) => `<i class="${i < w.alarm ? 'on' : ''}"></i>`).join('')
   const lock = $('lock'); lock.hidden = w.lockdown < 0; if (w.lockdown >= 0) lock.textContent = t('lockdown', { s: Math.ceil(w.lockdown) })
   ;($('dread').firstElementChild as HTMLElement).style.width = w.dread + '%'
@@ -79,6 +97,7 @@ export function updateHud(w: World, dt: number) {
   else if (p.carrying) pr = t('promptDock')
   else if (aim) {
     const parts = [] as string[]
+    if (aim.target && !away(postOf(w, aim)) && !w.lightsOut) parts.push(`<span class="warnline">${t('promptGuarded')}</span>`)
     if (aim.target) parts.push(t('promptLift') + (aim.lift > 0 ? `<span class="bar"><i style="width:${Math.min(100, aim.lift / tune.liftTime * 100)}%"></i></span>` : ''))
     if (!aim.hex && w.known.length) parts.unshift(t('promptHex', { spell: S[w.known[w.spell]] }))
     else if (aim.hex) parts.unshift(t('already'))
@@ -86,6 +105,9 @@ export function updateHud(w: World, dt: number) {
   }
   $('prompt').innerHTML = pr
   $('cross').classList.toggle('aim', !!aim)
+  // hidden: you look out through the gap in the curtain, as in a wardrobe
+  const hiding = p.hidden >= 0 && w.phase === 'play'
+  if (document.body.classList.contains('hiding') !== hiding) { document.body.classList.toggle('hiding', hiding); $('veil').hidden = !hiding }
   // the warning: the screen edge darkens towards the guard, the heart speeds up (sound)
   const warn = $('warn')
   warn.style.opacity = String(Math.min(1, w.warn * 1.3))

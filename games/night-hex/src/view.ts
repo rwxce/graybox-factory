@@ -3,12 +3,14 @@
 // Without art (?grey, or before it loads) everything is a grey box; that view doubles as a debug view.
 import * as THREE from 'three'
 import { MAP, TILE } from './levels.ts'
-import { centre, type World } from './sim.ts'
+import { centre, hideYaw, type World } from './sim.ts'
 import { tune } from './tuning.ts'
 import { buildRooms, painting, statue, sarcophagus, makeGuard, makeCat, makeHand, WALL_H, type Art } from './art.ts'
 
 const EYE = 1.62 // fixed: eye height standing
 const EYE_HIDDEN = 1.15 // fixed: eye height crouched in a hiding place
+const HIDE_BACK = 0.45 // fixed: how far behind the curtain line you crouch, towards the wall
+const HIDE_ZOOM = 0.78 // fixed: the view narrows to the gap in the curtain
 const DROPPED = 4 // fixed: lights kept for torches dropped on the floor
 const SPOTS = 3 // fixed: display lights, one per target (three at most)
 const INTRO = 3.2 // fixed: seconds the camera takes to fly down into the museum at the start of a night
@@ -46,6 +48,7 @@ export class View {
   books: THREE.Object3D[] = []; dropped: THREE.PointLight[] = []; display: THREE.SpotLight[] = []
   cat = new THREE.Group(); catPose: ((m: boolean, dt: number, a: boolean) => void) | null = null; catEyes: THREE.MeshBasicMaterial
   grey = new THREE.Group(); art: Art | null = null; ceil: THREE.Object3D | null = null
+  curtains: THREE.Object3D[] = []; markers: THREE.Mesh[] = []; fov = 72; zoom = 1
   bob = 0; shake = 0; hurt = 0; built = ''; intro = 0; hemi!: THREE.HemisphereLight
   rt: THREE.WebGLRenderTarget; post: THREE.ShaderMaterial; postScene = new THREE.Scene(); postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   constructor(canvas: HTMLCanvasElement) {
@@ -68,7 +71,7 @@ export class View {
   resize() {
     const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false)
     const pr = this.renderer.getPixelRatio(); this.rt.setSize(w * pr, h * pr); (this.post.uniforms.res.value as THREE.Vector2).set(w * pr, h * pr)
-    this.camera.aspect = w / h; this.camera.fov = w / h < 0.8 ? 84 : 72; this.camera.updateProjectionMatrix()
+    this.camera.aspect = w / h; this.fov = w / h < 0.8 ? 84 : 72; this.camera.fov = this.fov * this.zoom; this.camera.updateProjectionMatrix()
   }
 
   buildStatic() {
@@ -95,7 +98,7 @@ export class View {
         const curtain = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.95, 3.4, 18, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0x3a0f18, roughness: 1, side: THREE.DoubleSide }))
         curtain.scale.z = 0.35; curtain.position.set(cx, 1.7, cz + (z < 7 ? -0.55 : 0.55)); curtain.rotation.y = z < 7 ? Math.PI : 0
         const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2), new THREE.MeshStandardMaterial({ color: 0x8a6a35, metalness: 0.8, roughness: 0.3 })); rod.rotation.z = Math.PI / 2; rod.position.set(cx, 3.42, curtain.position.z)
-        s.add(curtain, rod)
+        s.add(curtain, rod); this.curtains.push(curtain)
       }
     }))
     const [dx, dz] = centre(23, 7)
@@ -104,6 +107,11 @@ export class View {
     const night = new THREE.Mesh(new THREE.PlaneGeometry(TILE, 3.4), new THREE.MeshBasicMaterial({ color: 0x0b1428 })); night.position.set(dx + 0.95, 1.7, dz); night.rotation.y = -Math.PI / 2; s.add(night)
     for (let i = 0; i < DROPPED; i++) { const l = new THREE.PointLight(0xffd28a, 0, 4, 2); s.add(l); this.dropped.push(l) }
     for (let i = 0; i < SPOTS; i++) { const l = new THREE.SpotLight(0xffd7a0, 0, 7, 28 * DEG, 0.5, 1.3); s.add(l, l.target); this.display.push(l) }
+    // a gold diamond over each piece to steal, seen through walls so you always know where they are
+    for (let i = 0; i < SPOTS; i++) {
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.13), new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: 0.85, depthTest: false, fog: false }))
+      m.scale.y = 1.6; m.renderOrder = 10; m.visible = false; s.add(m); this.markers.push(m)
+    }
     // grey cat until the art arrives
     const black = new THREE.MeshStandardMaterial({ color: 0x0b0a0d, roughness: 0.7 })
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.32, 4, 8), black); body.rotation.x = Math.PI / 2; body.position.y = 0.22
@@ -180,15 +188,22 @@ export class View {
     // camera: at the start of a night it flies down through the open museum to the witch's eyes
     this.bob += dt * (p.moving && p.hidden < 0 && !w.cast ? (p.carrying ? 5 : 8) : 0)
     this.shake = Math.max(0, this.shake - dt * 2); this.hurt = Math.max(0, this.hurt - dt * 1.5)
-    const eyeY = (p.hidden >= 0 ? EYE_HIDDEN : EYE) + Math.sin(this.bob) * 0.035
+    const hid = p.hidden >= 0
+    const eyeY = (hid ? EYE_HIDDEN : EYE) + Math.sin(this.bob) * 0.035
+    // in a hiding place you crouch behind the curtain, and the view narrows to the gap you peek through
+    const zoom = this.zoom + ((hid ? HIDE_ZOOM : 1) - this.zoom) * Math.min(1, dt * 6)
+    if (Math.abs(zoom - this.zoom) > 1e-4) { this.zoom = zoom; this.camera.fov = this.fov * zoom; this.camera.updateProjectionMatrix() }
+    const back = hid ? -HIDE_BACK : 0, out = hid ? hideYaw(p.z) : 0
+    const hx = p.x - Math.sin(out) * back, hz = p.z - Math.cos(out) * back
+    this.curtains.forEach((c, i) => { c.visible = i !== p.hidden })
     this.camera.rotation.order = 'YXZ'
     const yaw = p.yaw + (Math.random() - 0.5) * this.shake * 0.04, pitch = -p.pitch + (Math.random() - 0.5) * this.shake * 0.03
     if (this.intro > 0 && playing) this.intro -= dt
     const k = Math.max(0, this.intro / INTRO), e = k * k * (3 - 2 * k)
     const fw = MAP[0].length * TILE, fh = MAP.length * TILE
-    this.camera.position.set(p.x + (fw / 2 - p.x) * e, eyeY + 40 * e, p.z + (fh / 2 + 14 - p.z) * e)
+    this.camera.position.set(hx + (fw / 2 - hx) * e, eyeY + 40 * e, hz + (fh / 2 + 14 - hz) * e)
     this.camera.rotation.set(pitch + (-1.25 - pitch) * e, yaw * (1 - e), 0)
-    this.hand.visible = e < 0.05
+    this.hand.visible = e < 0.05 && !hid
     this.hemi.intensity = 3.0 + e * 4 // the plan seen from above is lit like a drawing
     ;(this.scene.fog as THREE.Fog).far = 46 + e * 70; (this.scene.fog as THREE.Fog).near = 10 + e * 57
     this.post.uniforms.fade.value = 0
@@ -203,6 +218,13 @@ export class View {
     this.dropped.forEach((l, i) => { const t = w.torches[i]; l.intensity = t ? 2.2 : 0; if (t) l.position.set(t.x, 0.25, t.z) })
     const targets = w.pieces.filter((x) => x.target)
     this.display.forEach((l, i) => { const t = targets[i]; l.intensity = t && !t.stolen && !w.lightsOut ? 26 : 0 })
+    this.markers.forEach((m, i) => {
+      const t = targets[i]; m.visible = !!t && !t.stolen && e < 0.5
+      if (!t) return
+      const free = w.guards.some((g) => g.piece === t.id && (g.state === 'flee' || g.state === 'away'))
+      ;(m.material as THREE.MeshBasicMaterial).color.setHex(free ? 0x5dff9a : 0xffc94a)
+      m.position.set(t.wx + t.nx * 0.3, (t.kind === 'painting' ? 3.15 : 2.4) + Math.sin(time * 2 + i) * 0.08, t.wz + t.nz * 0.3); m.rotation.y = time * 1.5
+    })
     // guards
     w.guards.forEach((g, i) => {
       const v = this.guards[i]; if (!v) return

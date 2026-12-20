@@ -80,3 +80,22 @@ h1 { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: clam
   #keys { display: none; } #prompt { top: 62%; font-size: 13px; }
   #spells { position: absolute; bottom: 230px; right: 0; flex-direction: column; } body:not(.touch) #spells { position: static; flex-direction: row; }
 }
+
+/* the target list: is the guard at his post? */
+#targets b { font-weight: normal; font-size: 11px; padding: 1px 6px; margin-left: 4px; border: 1px solid; letter-spacing: .04em; }
+#targets b.watched { color: #ff8a6a; border-color: #ff8a6a66; } #targets b.free { color: var(--green); border-color: #3dff8a88; box-shadow: 0 0 8px #3dff8a44; } #targets b.back { color: #ffc46a; border-color: #ffc46a66; }
+#targets span { color: var(--gold); } #targets span.done { color: var(--dim); }
+#prompt .warnline { color: #ff9a7a; font-size: 12px; }
+/* hiding: heavy velvet folds close in from both sides; you peek out through the gap between them */
+#veil { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse 34% 62% at 50% 50%, transparent 55%, #0a0306d0 80%, #030102 100%); }
+#veil[hidden] { display: none; }
+#veil i { position: absolute; top: -4%; bottom: -4%; width: 42%; background:
+  repeating-linear-gradient(90deg, #12040a 0, #2a0912 3.2%, #4a1420 5.4%, #2a0912 7.6%, #0d0307 10.5%),
+  #1a050c; box-shadow: 0 0 60px 30px #000c; animation: sway 5s ease-in-out infinite alternate; }
+#veil i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #000a, transparent 18%, transparent 80%, #000c); }
+#veil .l { left: -6%; border-radius: 0 40% 40% 0 / 0 50% 50% 0; transform-origin: 0 0; }
+#veil .r { right: -6%; border-radius: 40% 0 0 40% / 50% 0 0 50%; transform-origin: 100% 0; animation-delay: -2.5s; }
+@keyframes sway { from { transform: translateX(0) skewX(0); } to { transform: translateX(1.5%) skewX(.6deg); } }
+#veil .r { animation-name: swayr; } @keyframes swayr { from { transform: translateX(0) skewX(0); } to { transform: translateX(-1.5%) skewX(-.6deg); } }
+body.hiding #cross, body.hiding #spells, body.hiding #tbuttons button:not(#b-use), body.hiding #stick { display: none !important; }
+body.hiding #prompt { top: auto; bottom: 22%; }
