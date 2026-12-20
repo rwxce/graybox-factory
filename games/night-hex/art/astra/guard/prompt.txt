@@ -1,0 +1,21 @@
+Make ONE game asset: a realistic, rigged and animated 3D museum night-security guard for a dark first-person stealth game (three.js). Save it as guard.glb in the current directory. You may use your image generation tool for the textures and Blender for the model: /Applications/Blender.app/Contents/MacOS/Blender -b --python <script>. Keep every file you make inside the current directory.
+
+The character (original design, not any real person or existing character):
+- An adult man in his 40s, a little heavy-set, tired; a museum night guard. Dark navy uniform shirt with shoulder epaulettes and a small brass badge, dark trousers, black leather belt with a radio and a key ring, black work boots, a navy peaked cap. Realistic skin, a believable face with stubble, real hands with fingers.
+- It must look like a real person at a glance, half in shadow under a torch: real proportions, a sculpted face, folds in the cloth, PBR textures (base colour, normal, roughness). NOT built from primitive shapes, not a mannequin, not cartoon or low-poly style.
+
+Technical:
+- glTF 2.0 binary, Y up, 1 unit = 1 m, 1.80 m tall, feet on the origin, facing +Z.
+- At most 20,000 triangles, textures at most 1024x1024 embedded in the file (JPEG for colour), whole file at most 8 MB.
+- One skinned mesh (or a few) on one armature. The armature must have a bone named exactly "head" and one named exactly "hand_r" (right hand), and an empty or bone called "torch_socket" in the right palm, where the game will put a flashlight (the hand should be closed as if holding a torch handle pointing forward).
+- These animations, in place (no root motion), named exactly:
+  - idle (loop, 3-4 s): standing, breathing, small weight shift.
+  - walk (loop): slow patrol walk at 1.35 m/s.
+  - run (loop): chasing run at about 4 m/s.
+  - search (loop, 4 s): standing, turning the head and upper body left and right, looking around.
+  - flee (loop): panicked run away at about 4.5 m/s, arms thrown up, looking back over the shoulder.
+  - scream (once, about 1.2 s): startled jump backwards, arms up, mouth open.
+- Check the result by re-importing guard.glb in Blender: report the triangle count, the bone names, the animation names and lengths, and the file size.
+- Also render preview.png (1600x900): the guard from the front, the three-quarter view and the side, lit by one warm torch-like light from the front against a dark background, and anim.png: a contact sheet with 4 frames of each animation.
+
+Finish only when guard.glb, preview.png and anim.png exist and the checks pass.

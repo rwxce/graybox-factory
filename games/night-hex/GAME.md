@@ -80,3 +80,7 @@ A thief who is also a witch, alone in a dark museum at night: hex the art so it 
 - **The first patrol starts looking into gallery A, not at the entrance (Claude):** he used to start 4 m from the witch facing her, so lighting the finger in the first second got you caught.
 - **The pieces in the museum are fixed and the run picks which are targets (Claude):** the layout is one floor plan; seeds shuffle targets, book spots, skeptics and the cat's start.
 - **Who made what (user, 2026-12-20):** Claude writes all the code; GPT 6.3 Astra only makes game assets (the paintings, wallpaper and coffin lid); the icon is from the Codex CLI's default model. The guards, the cat and the glove are built in code from textured parts; the statues, frames and torch are Poly Haven CC0.
+- **The guards are a real rigged model by Astra (user, 2026-12-20):** the hand-built guards looked too simple up close. GPT 6.3 Astra made one guard with six animations; each guard in the game plays the one that fits what he is doing, and screams for a moment before he runs.
+- **A lighter museum (user, 2026-12-20):** more moonlight, emergency lights that reach further, less fog, and each guard's torch lights his own body, so you see the man and not only the beam. The rules did not change.
+- **The light is on the witch's middle finger (user, 2026-12-20):** "deixa-ho així, que és graciós".
+

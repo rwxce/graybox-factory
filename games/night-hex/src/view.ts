@@ -35,7 +35,7 @@ const BEAM = new THREE.ShaderMaterial({
   vertexShader: 'varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
   fragmentShader: 'varying vec2 vUv; varying vec3 vN, vV; void main(){ float along = pow(vUv.y, 2.2); float edge = pow(abs(dot(vN, vV)), 1.5); gl_FragColor = vec4(vec3(1.0, 0.93, 0.8) * along * edge * 0.09, 1.0); }',
 })
-type GuardView = { g: THREE.Group; torch: THREE.SpotLight; beam: THREE.Mesh; pose?: (s: string, m: boolean, sp: number, dt: number, t: number) => void; head?: THREE.Object3D; last: [number, number]; mark: THREE.Mesh }
+type GuardView = { g: THREE.Group; torch: THREE.SpotLight; spill: THREE.PointLight; beam: THREE.Mesh; pose?: (s: string, m: boolean, sp: number, dt: number, t: number) => void; head?: THREE.Object3D; last: [number, number]; mark: THREE.Mesh }
 export class View {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(70, 1, 0.03, 90)
   finger = new THREE.PointLight(0xd9c2ff, 0, 9, 2)
@@ -51,10 +51,10 @@ export class View {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.55
-    this.scene.background = new THREE.Color(0x030205); this.scene.fog = new THREE.Fog(0x030205, 7, 36)
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.75
+    this.scene.background = new THREE.Color(0x05060c); this.scene.fog = new THREE.Fog(0x05060c, 10, 46)
     // moonlight from the skylights, a little blue, and a warm bounce from the floor
-    this.hemi = new THREE.HemisphereLight(0x5d6a8c, 0x2a1d14, 1.9); this.scene.add(this.hemi)
+    this.hemi = new THREE.HemisphereLight(0x6a7aa0, 0x2a1d14, 3.0); this.scene.add(this.hemi)
     this.scene.add(this.camera); this.camera.add(this.finger); this.finger.position.set(0.05, 0.05, -1.1)
     const hand = makeHand(); this.hand = hand.g; this.tip = hand.tip; this.halo = hand.halo
     this.hand.position.set(0.2, -0.24, -0.42); this.camera.add(this.hand)
@@ -87,7 +87,7 @@ export class View {
     MAP.forEach((row, z) => [...row].forEach((c, x) => {
       const [cx, cz] = centre(x, z)
       if (c === 'g') {
-        const light = new THREE.PointLight(0x8cffbe, 5, 8, 1.7); light.position.set(cx, WALL_H - 0.5, cz); s.add(light)
+        const light = new THREE.PointLight(0xa6f2c8, 7, 11, 1.6); light.position.set(cx, WALL_H - 0.5, cz); s.add(light)
         const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.25), new THREE.MeshBasicMaterial({ color: 0x6dffa8 })); lamp.position.set(cx, WALL_H - 0.08, cz); s.add(lamp)
         this.lights.push({ light, lamp })
       }
@@ -152,14 +152,16 @@ export class View {
       const beam = new THREE.Mesh(new THREE.ConeGeometry(Math.tan(tune.torchAngle * DEG) * 7, 7, 24, 1, true), BEAM)
       beam.rotation.x = -Math.PI / 2 - 0.12; beam.position.set(0.22, 1.0, 3.7)
       torch.position.set(0.22, 1.32, 0.25); torch.target.position.set(0.22, 0.4, 6)
+      // the torch's light bouncing back off the floor and walls in front of him: you see the man, not only the beam
+      const spill = new THREE.PointLight(0xffdcb0, 3.2, 4.5, 1.6); spill.position.set(0.1, 1.3, 1.1)
       const mark = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0 })); mark.position.y = 2.25
-      if (art) { const m = makeGuard(art, [0x9b7b66, 0x6e4e3a, 0xc4a08a, 0x8a6a50][_ ? 1 : 0]); gv = { g: m.g, torch, beam, pose: m.pose, head: m.head, last: [0, 0], mark } }
+      if (art) { const m = makeGuard(art); gv = { g: m.g, torch, beam, spill, pose: m.pose, head: m.head, last: [0, 0], mark } }
       else {
         const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: 0x3a4150, roughness: 0.8 })
         const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.05, 4, 10), mat); body.position.y = 0.85; g.add(body)
-        gv = { g, torch, beam, last: [0, 0], mark }
+        gv = { g, torch, beam, spill, last: [0, 0], mark }
       }
-      gv.g.add(torch, torch.target, beam, mark)
+      gv.g.add(torch, torch.target, beam, mark, gv.spill)
       this.scene.add(gv.g); this.guards.push(gv)
     }
     for (const b of w.books) {
@@ -187,8 +189,8 @@ export class View {
     this.camera.position.set(p.x + (fw / 2 - p.x) * e, eyeY + 40 * e, p.z + (fh / 2 + 14 - p.z) * e)
     this.camera.rotation.set(pitch + (-1.25 - pitch) * e, yaw * (1 - e), 0)
     this.hand.visible = e < 0.05
-    this.hemi.intensity = 1.9 + e * 5 // the plan seen from above is lit like a drawing
-    ;(this.scene.fog as THREE.Fog).far = 36 + e * 80; (this.scene.fog as THREE.Fog).near = 7 + e * 60
+    this.hemi.intensity = 3.0 + e * 4 // the plan seen from above is lit like a drawing
+    ;(this.scene.fog as THREE.Fog).far = 46 + e * 70; (this.scene.fog as THREE.Fog).near = 10 + e * 57
     this.post.uniforms.fade.value = 0
     // the hand: raised and glowing while casting, fingertip lit with the light on
     const raise = w.cast ? 1 : p.finger ? 0.5 : 0
@@ -197,7 +199,7 @@ export class View {
     ;(this.tip.material as THREE.MeshBasicMaterial).opacity = p.finger || w.cast ? 1 : 0.15
     this.halo.visible = p.finger || !!w.cast; this.halo.scale.setScalar(w.cast ? 1.6 + Math.sin(time * 14) * 0.3 : 1)
     // lights
-    w.lights.forEach((l, i) => { const on = l.on && !w.lightsOut, flick = on && Math.sin(time * 37 + i * 11) > 0.985 ? 0.3 : 1; this.lights[i].light.intensity = on ? 5 * flick : 0; (this.lights[i].lamp.material as THREE.MeshBasicMaterial).color.setHex(on ? 0x6dffa8 : 0x0d1a12) })
+    w.lights.forEach((l, i) => { const on = l.on && !w.lightsOut, flick = on && Math.sin(time * 37 + i * 11) > 0.985 ? 0.3 : 1; this.lights[i].light.intensity = on ? 7 * flick : 0; (this.lights[i].lamp.material as THREE.MeshBasicMaterial).color.setHex(on ? 0x6dffa8 : 0x0d1a12) })
     this.dropped.forEach((l, i) => { const t = w.torches[i]; l.intensity = t ? 2.2 : 0; if (t) l.position.set(t.x, 0.25, t.z) })
     const targets = w.pieces.filter((x) => x.target)
     this.display.forEach((l, i) => { const t = targets[i]; l.intensity = t && !t.stolen && !w.lightsOut ? 26 : 0 })
@@ -209,7 +211,7 @@ export class View {
       v.g.position.set(g.x, 0, g.z); v.g.rotation.y = g.face
       v.pose?.(g.state, moved > 0.001, dt > 0 ? moved / dt : 0, dt, time)
       if (!v.pose && g.state === 'flee') v.g.position.y = Math.abs(Math.sin(time * 14)) * 0.15
-      v.torch.intensity = g.torch ? 70 : 0; v.beam.visible = g.torch
+      v.torch.intensity = g.torch ? 70 : 0; v.beam.visible = g.torch; v.spill.intensity = g.torch && v.g.visible ? 3.2 : 0
       const mm = v.mark.material as THREE.MeshBasicMaterial
       mm.opacity = g.state === 'chase' ? 0.9 : Math.min(0.8, g.notice); mm.color.setHex(g.state === 'chase' ? 0xff2020 : 0xffa030)
     })

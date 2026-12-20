@@ -40,7 +40,10 @@ const state = (p) => p.evaluate(() => window.__game.state)
   await p.waitForFunction(() => window.__game.state.screen === 'play')
   const s0 = await state(p)
   await p.evaluate(() => window.__game.setInput({ yaw: -Math.PI / 2 }))
-  await p.keyboard.down('KeyW'); await p.waitForTimeout(900); await p.keyboard.up('KeyW')
+  // hold W until she has moved: the first frames can stall while the skinned guards' shaders compile
+  await p.keyboard.down('KeyW')
+  await p.waitForFunction((x0) => window.__game.state.player.x > x0 + 0.8, s0.player.x, { timeout: 5000 }).catch(() => {})
+  await p.keyboard.up('KeyW')
   const s1 = await state(p)
   check('W walks forward', s1.player.x > s0.player.x + 0.8, `${s0.player.x} → ${s1.player.x}`)
   // the first frames can stall while shaders compile: wait for the light, not a fixed time

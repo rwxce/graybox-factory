@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { MAP, TILE } from './levels.ts'
 import { centre } from './sim.ts'
 
@@ -13,14 +14,13 @@ import bustUrl from './assets/models/bust.glb?inline'
 import gothicUrl from './assets/models/gothic.glb?inline'
 import horseUrl from './assets/models/horse.glb?inline'
 import torchUrl from './assets/models/torch.glb?inline'
+import guardUrl from './assets/models/guard.glb?inline'
 import floorCol from './assets/tex/floor_col.webp?inline'
 import floorNor from './assets/tex/floor_nor.webp?inline'
 import floorRough from './assets/tex/floor_rough.webp?inline'
 import wallCol from './assets/tex/wall_col.webp?inline'
 import wallNor from './assets/tex/wall_nor.webp?inline'
 import ceilCol from './assets/tex/ceiling_col.webp?inline'
-import uniformCol from './assets/tex/uniform_col.webp?inline'
-import uniformNor from './assets/tex/uniform_nor.webp?inline'
 import leatherCol from './assets/tex/leather_col.webp?inline'
 import leatherNor from './assets/tex/leather_nor.webp?inline'
 import damaskUrl from './assets/art/damask-wall.webp?inline'
@@ -40,12 +40,12 @@ function tex(url: string, repeat = 1, color = false) {
 const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 async function model(url: string) { const g = await gltfLoader.loadAsync(url); g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) { (o as THREE.Mesh).castShadow = false } }); return g.scene }
 
-export interface Art { frame: THREE.Object3D; bust: THREE.Object3D; gothic: THREE.Object3D; horse: THREE.Object3D; torch: THREE.Object3D; paintings: THREE.Texture[]; lid: THREE.Texture }
+export interface Art { frame: THREE.Object3D; bust: THREE.Object3D; gothic: THREE.Object3D; horse: THREE.Object3D; torch: THREE.Object3D; guard: { scene: THREE.Object3D; clips: THREE.AnimationClip[] }; paintings: THREE.Texture[]; lid: THREE.Texture }
 export async function loadArt(): Promise<Art> {
-  const [frame, bust, gothic, horse, torch] = await Promise.all([model(frameUrl), model(bustUrl), model(gothicUrl), model(horseUrl), model(torchUrl)])
+  const [frame, bust, gothic, horse, torch, guardGltf] = await Promise.all([model(frameUrl), model(bustUrl), model(gothicUrl), model(horseUrl), model(torchUrl), gltfLoader.loadAsync(guardUrl)])
   const paintings = Object.keys(PAINTINGS).sort().map((k) => tex(PAINTINGS[k], 1, true))
   for (const p of paintings) { p.wrapS = p.wrapT = THREE.ClampToEdgeWrapping }
-  return { frame, bust, gothic, horse, torch, paintings, lid: tex(lidUrl, 1, true) }
+  return { frame, bust, gothic, horse, torch, guard: { scene: guardGltf.scene, clips: guardGltf.animations }, paintings, lid: tex(lidUrl, 1, true) }
 }
 
 // ---------- the building ----------
@@ -176,70 +176,47 @@ export function sarcophagus(art: Art) {
 }
 
 // ---------- people and animals ----------
-const uniform = () => new THREE.MeshStandardMaterial({ map: tex(uniformCol, 2, true), normalMap: tex(uniformNor, 2), color: 0x2c3444, roughness: 0.92 })
-const leather = () => new THREE.MeshStandardMaterial({ map: tex(leatherCol, 1, true), normalMap: tex(leatherNor, 1), color: 0x3a2a22, roughness: 0.55 })
-function capsule(r: number, len: number, mat: THREE.Material, seg = 10) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, seg), mat); m.position.y = -len / 2 - r * 0.6; return m }
 function limb(parent: THREE.Object3D, x: number, y: number, z: number) { const j = new THREE.Group(); j.position.set(x, y, z); parent.add(j); return j }
 
-// A museum night guard: a person, not a block. Built from shaped parts so his walk, his search and his panic
-// can be animated by hand. Faces into +z.
-export function makeGuard(art: Art, skin = 0x9b7b66) {
-  const g = new THREE.Group(), cloth = uniform(), dark = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.7 })
-  const skinM = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.62 }), boots = leather()
-  const hips = limb(g, 0, 0.98, 0)
-  // torso: a lathe from waist to shoulders, slightly barrel-chested, and a belt
-  const prof = [[0.0, 0], [0.17, 0], [0.19, 0.12], [0.205, 0.3], [0.22, 0.45], [0.2, 0.55], [0.12, 0.6], [0.07, 0.62]].map(([r, y]) => new THREE.Vector2(r, y))
-  const torso = new THREE.Mesh(new THREE.LatheGeometry(prof, 18), cloth); torso.scale.set(1, 1, 0.72)
-  const chest = limb(hips, 0, 0.02, 0); chest.add(torso)
-  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.178, 0.178, 0.06, 18), boots); belt.scale.z = 0.74; belt.position.y = 0.03; chest.add(belt)
-  const badge = new THREE.Mesh(new THREE.CircleGeometry(0.014, 8), new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.9, roughness: 0.3 })); badge.position.set(0.09, 0.42, 0.15); chest.add(badge)
-  const radio = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.04), dark); radio.position.set(-0.11, 0.43, 0.14); chest.add(radio)
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 10), skinM); neck.position.y = 0.66; chest.add(neck)
-  const headJ = limb(chest, 0, 0.7, 0)
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 12), skinM); head.scale.set(0.92, 1.12, 1); head.position.y = 0.1; headJ.add(head)
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 6), skinM); nose.rotation.x = Math.PI / 2; nose.position.set(0, 0.09, 0.105); headJ.add(nose)
-  for (const s of [-1, 1]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), skinM); ear.scale.set(0.5, 1, 0.8); ear.position.set(s * 0.098, 0.1, 0); headJ.add(ear) }
-  const eyes = new THREE.MeshBasicMaterial({ color: 0x0a0a0a })
-  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 6), eyes); e.position.set(s * 0.036, 0.12, 0.093); headJ.add(e) }
-  const capM = new THREE.MeshStandardMaterial({ color: 0x1a1f2b, roughness: 0.6 })
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.11, 0.07, 18), capM); cap.position.y = 0.2; headJ.add(cap)
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.115, 0.04, 18), capM); crown.position.y = 0.245; headJ.add(crown)
-  const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 18, 1, false, -Math.PI / 2, Math.PI), dark); visor.position.set(0, 0.17, 0.05); visor.scale.z = 0.9; headJ.add(visor)
-  const legs: THREE.Group[] = [], knees: THREE.Group[] = [], arms: THREE.Group[] = [], elbows: THREE.Group[] = []
-  for (const s of [-1, 1]) {
-    const leg = limb(hips, s * 0.095, 0, 0); leg.add(capsule(0.075, 0.36, cloth)); legs.push(leg)
-    const knee = limb(leg, 0, -0.47, 0); knee.add(capsule(0.06, 0.36, cloth)); knees.push(knee)
-    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.26), boots); boot.position.set(0, -0.45, 0.05); knee.add(boot)
-    const arm = limb(chest, s * 0.25, 0.54, 0); arm.add(capsule(0.055, 0.25, cloth)); arms.push(arm)
-    const elbow = limb(arm, 0, -0.32, 0); elbow.add(capsule(0.045, 0.22, cloth)); elbows.push(elbow)
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), skinM); hand.scale.set(0.8, 1.1, 0.6); hand.position.y = -0.32; elbow.add(hand)
-  }
-  // the torch in the right hand, pointing forward
+// A museum night guard, modelled, rigged and animated by GPT 6.3 Astra (art/astra/guard). Each guard gets his
+// own copy of the skeleton and his own mixer; the clip follows what he is doing and how fast he moves.
+// Faces into +z. The torch model sits in his right palm; the light itself belongs to the view.
+const CLIP_SPEED: Record<string, number> = { walk: 1.35, run: 4, flee: 4.5 }
+export function makeGuard(art: Art) {
+  const g = new THREE.Group(), body = cloneSkinned(art.guard.scene); g.add(body)
+  body.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.frustumCulled = false }) // skinned bounds don't follow the pose
+  const mixer = new THREE.AnimationMixer(body), actions: Record<string, THREE.AnimationAction> = {}
+  for (const c of art.guard.clips) actions[c.name] = mixer.clipAction(c)
+  actions.scream?.setLoop(THREE.LoopOnce, 1); if (actions.scream) actions.scream.clampWhenFinished = true
+  const head = body.getObjectByName('head')!, socket = body.getObjectByName('torch_socket') ?? body.getObjectByName('hand_r')!
   const torch = art.torch.clone(true); fitHeight(torch, 0.07)
-  const tw = new THREE.Group(); tw.add(torch); { const b = new THREE.Box3().setFromObject(torch), s = 0.26 / (b.max.z - b.min.z); torch.scale.multiplyScalar(s) }
-  tw.position.set(0, -0.33, 0.06); elbows[1].add(tw)
-  let phase = 0
-  const pose = (state: string, moving: boolean, speed: number, dt: number, time: number) => {
-    phase += dt * (moving ? speed * 3.1 : 0)
-    const sw = moving ? Math.sin(phase) : 0, run = state === 'flee' || state === 'chase'
-    const amp = run ? 0.85 : 0.45
-    legs[0].rotation.x = sw * amp; legs[1].rotation.x = -sw * amp
-    knees[0].rotation.x = Math.max(0, -Math.cos(phase)) * (run ? 1.3 : 0.6) * (moving ? 1 : 0); knees[1].rotation.x = Math.max(0, Math.cos(phase)) * (run ? 1.3 : 0.6) * (moving ? 1 : 0)
-    hips.position.y = 0.98 + (moving ? Math.abs(Math.cos(phase)) * (run ? 0.06 : 0.025) : 0)
-    chest.rotation.x = run ? 0.28 : 0.04
-    if (state === 'flee') {
-      // panic: arms thrown up, head back
-      arms[0].rotation.set(-2.6 + Math.sin(time * 18) * 0.4, 0, -0.3); arms[1].rotation.set(-2.5 + Math.cos(time * 17) * 0.4, 0, 0.3)
-      elbows[0].rotation.x = -0.6; elbows[1].rotation.x = -0.6; headJ.rotation.x = -0.4
-    } else {
-      arms[0].rotation.set(-sw * amp * 0.8, 0, 0.08); elbows[0].rotation.x = -0.25 - (run ? 0.9 : 0)
-      // the torch arm stays raised, pointing where he looks
-      arms[1].rotation.set(-1.1 + (run ? 0.2 : 0), 0, -0.05); elbows[1].rotation.x = -0.45
-      headJ.rotation.x = state === 'investigate' || state === 'search' ? 0.15 : 0
-      headJ.rotation.y = state === 'investigate' || state === 'search' ? Math.sin(time * 2.2) * 0.7 : 0
-    }
+  { const b = new THREE.Box3().setFromObject(torch), s = 0.26 / (b.max.z - b.min.z); torch.scale.multiplyScalar(s) }
+  socket.add(torch)
+  let current = '', lastState = '', screamT = 0
+  const play = (name: string, fade = 0.25) => {
+    if (name === current || !actions[name]) return
+    const next = actions[name].reset().play(), prev = actions[current]
+    if (prev) next.crossFadeFrom(prev, fade, false)
+    current = name
   }
-  return { g, pose, torchHolder: tw, head: headJ }
+  const q = new THREE.Quaternion(), gq = new THREE.Quaternion()
+  const pose = (state: string, moving: boolean, speed: number, dt: number) => {
+    // the moment he is frightened: a jump back and a scream, then he runs
+    if (state === 'flee' && lastState !== 'flee') screamT = 0.7
+    lastState = state; screamT -= dt
+    const name = screamT > 0 ? 'scream'
+      : state === 'flee' ? 'flee'
+      : moving && speed > 2.4 ? 'run'
+      : moving ? 'walk'
+      : state === 'search' || state === 'investigate' || state === 'hunt' ? 'search' : 'idle'
+    play(name, name === 'scream' ? 0.08 : 0.25)
+    const a = actions[name]; if (a && CLIP_SPEED[name]) a.timeScale = Math.max(0.5, Math.min(1.6, speed / CLIP_SPEED[name]))
+    mixer.update(dt)
+    // keep the torch pointing where he faces, whatever the hand does
+    g.updateMatrixWorld(true); socket.getWorldQuaternion(q); g.getWorldQuaternion(gq)
+    torch.quaternion.copy(q.invert().multiply(gq))
+  }
+  return { g, pose, head }
 }
 
 // The witch's cat: black, low, with a tail that moves and eyes that catch the light.
@@ -268,9 +245,9 @@ export function makeCat() {
   return { g, pose, eyes: eyeM }
 }
 
-// The witch's right hand in a black leather glove, index finger out. Lives in camera space.
+// The witch's right hand in a black leather glove, middle finger out, its tip lit (the user liked it: it's funny). Lives in camera space.
 export function makeHand() {
-  const g = new THREE.Group(), glove = new THREE.MeshStandardMaterial({ map: tex(leatherCol, 1, true), normalMap: tex(leatherNor, 1), color: 0x231a26, roughness: 0.5 })
+  const g = new THREE.Group(), glove = new THREE.MeshStandardMaterial({ map: tex(leatherCol, 1, true), normalMap: tex(leatherNor, 1), color: 0x3a2c42, roughness: 0.45 })
   const palm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.085, 0.03), glove); palm.geometry.translate(0, 0.0425, 0)
   g.add(palm)
   const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0x2a1a3a, roughness: 0.9 })); cuff.position.y = -0.04; cuff.scale.z = 0.7; g.add(cuff)
@@ -278,17 +255,18 @@ export function makeHand() {
   const xs = [-0.027, -0.009, 0.009, 0.027]
   xs.forEach((x, i) => {
     const f = limb(g, x, 0.085, 0)
-    const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, i === 1 ? 0.03 : 0.028, 4, 6), glove); a.position.y = 0.02; f.add(a)
+    const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, i === 1 ? 0.033 : 0.028, 4, 6), glove); a.position.y = 0.02; f.add(a)
     const b = limb(f, 0, 0.042, 0); const bm = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.024, 4, 6), glove); bm.position.y = 0.016; b.add(bm)
-    // the pointing finger (index, i = 3 on this right hand seen from behind) stays straight; the rest curl in
-    if (i !== 3) { f.rotation.x = 1.5; b.rotation.x = 1.3 }
+    // the thumb is on the left (x < 0), so i = 0 is the index and i = 1 the middle finger, which carries the light.
+    // It stays straight; the rest curl in
+    if (i !== 1) { f.rotation.x = 1.5; b.rotation.x = 1.3 }
     fingers.push(f)
   })
   const thumb = limb(g, -0.04, 0.03, 0.01); const tm = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.03, 4, 6), glove); tm.position.y = 0.02; thumb.add(tm); thumb.rotation.set(0.6, 0, 0.9)
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), new THREE.MeshBasicMaterial({ color: 0xf2e6ff, transparent: true }))
-  tip.position.set(0.027, 0.085 + 0.065, 0); g.add(tip)
+  tip.position.set(-0.009, 0.085 + 0.069, 0); g.add(tip)
   const halo = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), new THREE.MeshBasicMaterial({ color: 0xb48cff, transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }))
   halo.position.copy(tip.position); g.add(halo)
-  g.rotation.set(-0.35, 0.25, 0.25)
+  g.rotation.set(-0.3, 0.05, 0.12) // seen from behind: thumb, index curled, the lit middle finger up, ring and little curled
   return { g, tip, halo }
 }
