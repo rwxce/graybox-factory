@@ -162,48 +162,26 @@ function* rewindShot() {
 function* prologue() {
   setup(0); setClock(18, 0); save(0)
   const car = W.myCar; G.flags.carObj = car
-  G.yaw = 0; G.pitch = -0.12; setMode('car', 0)
-  G.engine = 1; G.torchOn = false; W.headL.intensity = 180
+  car.position.set(0, ground(0, 214), 214); car.rotation.y = 0; W.headL.intensity = 30
+  G.yaw = 0; G.pitch = -0.05; setMode('car', 0)
+  G.engine = 1; G.torchOn = false
+  yield* tween(20, (k) => { const z = 214 - 42.5 * k; car.position.set(Math.sin(z / 9) * 0.3 * (1 - k), ground(0, z), z); car.rotation.y = Math.cos(z / 9) * 0.03 * (1 - k); G.engine = 1 - k * 0.6 })
   bg(say('p_drive'))
-  const start = G.t
-  for (;;) {
-    const t = Math.min(1, (G.t - start) / 12)
-    // Constant cruise, then brake into the lay-by. Follow the tangent of the turn.
-    const z = 33 + 54 * (1-t) ** 1.45
-    const u = THREE.MathUtils.clamp((51-z)/17,0,1)
-    const x = 4.65 * u*u*(3-2*u)
-    car.position.set(x, ground(x,z), z)
-    car.rotation.y = -Math.atan(4.65*6*u*(1-u)/17)
-    car.rotation.x = .045 * THREE.MathUtils.smoothstep(z,36,39)
-    car.wheel.rotation.z = -Math.sin(2*Math.PI*u)*.94
-    car.blade.rotation.z = -1.52 + 1.51*Math.sin(Math.PI*Math.min(1,(t*4)%1*2))**2
-    G.engine = .32+.68*(1-t)**.45
-    car.needles[0].rotation.z=2.28-G.engine*1.35
-    car.needles[1].rotation.z=2.28-.7*(1-t)**.45
-    if(t===1) break
-    yield
-  }
+  yield* wait(1)
   G.engine = 0; sound.sfx('thud')
-  car.needles[0].rotation.z=2.28
   yield* say('p_barrier')
-  objective('phone')
   yield* text('t0')
-  objective('')
   sound.sfx('door')
-  yield* tween(.64,k=>{car.door.rotation.y=-1.16*k; G.yaw=k*.87; W.headL.intensity=180*(1-k)})
-  placePlayer('car', -.06); setMode('walk', 1.05); G.torchOn = true
-  yield* wait(1.05)
-  bg(tween(.48,k=>{car.door.rotation.y=-1.16*(1-k)}))
-  sound.sfx('door')
+  placePlayer([1.9, 169.2], 0); setMode('walk', 1.2); G.torchOn = true
   objective('walk'); G.goal = { kind: 'reach', node: 'yard' }
   yield* wait(1.5)
   bg(say('p_walk'))
-  yield* until(() => G.pos.z < 28)
+  yield* until(() => G.pos.z < 60)
   // the light goes while you walk: dusk becomes night in one long breath
   state.transitions.push('dusk')
   const m0 = G.clockMin
-  bg(tween(tune.transitionSeconds * .65, (k) => { G.clockMin = Math.max(G.clockMin, m0 + (19 * 60 - m0) * k) }))
-  yield* until(() => G.pos.z < 17)
+  bg(tween(tune.transitionSeconds * 1.5, (k) => { G.clockMin = Math.max(G.clockMin, m0 + (19 * 60 - m0) * k) }))
+  yield* until(() => G.pos.z < 24)
   yield* say('p_cabin')
   yield* until(() => near('yard', 4) || near('door_out', 3))
 }
@@ -606,10 +584,7 @@ function* chapter6() {
 function* reliefArrives(stopZ: number, seconds: number) {
   const R = W.relief; R.visible = true; R.rotation.y = 0; W.reliefLight.intensity = 40
   for (const m of R.children) if (m.name === 'lamp') ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(0xfff4d0)
-  yield* tween(seconds, (k) => { const z = 87 - (87 - stopZ) * k
-    if(stopZ < 28) W.pole.rotation.z = 1.48*THREE.MathUtils.smoothstep(40-z,0,8)
-    const x = -1.6*THREE.MathUtils.smoothstep(25-z,0,9)
-    R.position.set(x, ground(x, z), z) })
+  yield* tween(seconds, (k) => { const z = 200 - (200 - stopZ) * k; R.position.set(Math.sin(z / 9) * 0.4, ground(0, z), z) })
 }
 function* driveAway() {
   setMode('seated', 0.8); yield* wait(0.8); setMode('walk', 0.8)
@@ -620,9 +595,9 @@ function* driveAway() {
   G.flags.carObj = W.myCar; G.yaw = 0; G.pitch = 0; setMode('car', 1.2); G.engine = 0.8; sound.sfx('start')
   bg(tween(25, (k) => { G.dawn = k * 0.8 }))
   yield* wait(3)
-  bg(reliefArrives(39, 14))
-  yield* tween(3, (k) => { G.yaw = k * 2.52 })
-  yield* until(() => W.relief.position.z < 80)
+  bg(reliefArrives(178, 14))
+  yield* tween(3, (k) => { G.yaw = k * 2.6 })
+  yield* until(() => W.relief.position.z < 196)
   yield* say('e_car')
   yield* wait(6)
 }
@@ -697,7 +672,7 @@ function setupEntry(c: number) {
     else if (c === 3) { if (G.mode !== 'walk') { placePlayer('p1', -2.3); setMode('walk', 0.01) } }
     else if (c !== 0) { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
   }
-  if (c === 0) placePlayer('car', 0)
+  if (c === 0) placePlayer([1.9, 169.2], 0)
 }
 export const startPositions = { setupEntry }
 export { SEAT_YAW }

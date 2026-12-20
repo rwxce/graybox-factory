@@ -1,7 +1,6 @@
 // The one small map: track, barrier, cabin, generator shed, weather station, tower path, camp, tower, stream,
 // bridge, refuge and the operator's car. Everything is built here from boxes, cylinders and cones; materials come
 // from looks.ts so the art pass changes one place. North is -z. The cabin sits at the origin.
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as THREE from 'three'
 import { M, radioFace, clockFace, handprint, footprintTex } from './looks'
 
@@ -27,21 +26,19 @@ export function ground(x: number, z: number) {
   const dc = Math.hypot(x - 1, z - 5)
   const flat = Math.min(1, Math.max(0, (dc - 12) / 14))
   h *= flat * flat * (3 - 2 * flat) // the clearing round the cabin is flat
-  // Graded approach and level parking apron
-  const road = THREE.MathUtils.smoothstep(z, 17, 26) * (1 - THREE.MathUtils.smoothstep(Math.abs(x), 7, 11))
-  return THREE.MathUtils.lerp(h, -0.045 * Math.max(0, z - 36), road)
+  return h
 }
 
 // ---------- the navigation graph the autopilot walks, and the trees keep clear of ----------
 export const nodes: Record<string, [number, number]> = {
-  car: [3.2, 33], gap: [3.6, 29.5], gapN: [3.6, 26.5], bar: [1, 25], t4: [-2.5, 17], yard: [-0.6, 6],
+  car: [1.9, 169], gap: [3.9, 167.4], gapN: [3.9, 164.8], bar: [0, 162.5], t0: [3, 132], t1: [-4, 100], t2: [3, 70], t3: [-2, 40], t4: [-2.5, 17], yard: [-0.6, 6],
   door_out: [0.75, 3.7], door_in: [0.75, 1.5], room: [0.3, 0.2], seat: [-1.3, 1.0], coffee: [1.9, -1.1], table: [0.9, 0.3], book: [-0.6, 1.3], rack: [2.2, 1.3], hook: [1.5, 1.6],
   shed_out: [2.5, 9.2], shed_in: [2.5, 11.6], station: [-9.0, 14.0],
   p1: [9, 2], p2: [18, -6], p3: [28, -12], p4: [38, -11], p5: [48, -18], camp: [49, -28], p6: [45, -40], p7: [37, -49], fork: [30, -57], left1: [22, -65], p9: [19, -76], tower: [26.5, -84.6], right1: [40, -66], jbox: [8.5, -80], pe1: [-3.2, 14], pe2: [-6, 23], shedE: [6.4, 9.4], drum: [6.4, 12.4],
   w1: [-8, 3], w2: [-15, -3], w3: [-23, -10], w4: [-32, -15], bridgeE: [-36.5, -17.5], bridgeW: [-43.5, -19], w6: [-51, -25], w7: [-57, -36], hut: [-64.4, -47.4], carSpur: [-30, -8], opcar: [-31.5, -5],
 }
 const edges: [string, string][] = [
-  ['car', 'gap'], ['gap', 'gapN'], ['gapN', 'bar'], ['bar', 't4'], ['t4', 'yard'],
+  ['car', 'gap'], ['gap', 'gapN'], ['gapN', 'bar'], ['bar', 't0'], ['t0', 't1'], ['t1', 't2'], ['t2', 't3'], ['t3', 't4'], ['t4', 'yard'],
   ['yard', 'door_out'], ['door_out', 'door_in'], ['door_in', 'room'], ['door_in', 'hook'], ['door_in', 'rack'], ['room', 'seat'], ['room', 'coffee'], ['room', 'table'], ['room', 'book'], ['room', 'hook'], ['room', 'rack'],
   ['yard', 'shed_out'], ['shed_out', 'shed_in'], ['yard', 'station'],
   ['yard', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'camp'], ['camp', 'p6'], ['p6', 'p7'], ['p7', 'fork'], ['fork', 'left1'], ['left1', 'p9'], ['p9', 'tower'], ['fork', 'right1'], ['p9', 'jbox'], ['yard', 'pe1'], ['pe1', 'pe2'], ['shed_out', 'shedE'], ['shedE', 'drum'],
@@ -133,13 +130,13 @@ export function build(scene: THREE.Scene) {
 
   // ground
   const gw = MAP.x1 - MAP.x0 + 40, gd = MAP.z1 - MAP.z0 + 40
-  const gg = new THREE.PlaneGeometry(gw, gd, 230, 400); gg.rotateX(-Math.PI / 2)
+  const gg = new THREE.PlaneGeometry(gw, gd, 150, 250); gg.rotateX(-Math.PI / 2)
   const gp = gg.attributes.position as THREE.BufferAttribute
   const tint = new Float32Array(gp.count * 3)
   for (let i = 0; i < gp.count; i++) {
     const x = gp.getX(i) + (MAP.x0 + MAP.x1) / 2, z = gp.getZ(i) + (MAP.z0 + MAP.z1) / 2
     gp.setXYZ(i, x, ground(x, z), z)
-    const onPath = Math.max(0, 1 - pathDistance(x, z) / 1.65) * 0.38 + THREE.MathUtils.smoothstep(z, 24, 29) * (1 - THREE.MathUtils.smoothstep(Math.abs(x), 1.8, 3)) * 0.32
+    const onPath = Math.max(0, 1 - pathDistance(x, z) / 2.2) * 0.12
     const n = vnoise(x / 3, z / 3) * 0.06
     tint.set([0.93 - onPath - n, 0.95 - onPath - n, 1 - onPath * 0.8 - n], i * 3)
   }
@@ -206,12 +203,6 @@ export function build(scene: THREE.Scene) {
   const mic = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 0.035), M.radio); mic.position.set(0.36, 0.05, -0.05); radio.add(mic)
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), new THREE.MeshBasicMaterial({ color: 0x40ff60 })); lamp.position.set(-0.22, 0.2, -0.162); radio.add(lamp)
   const book = box(0.22, 0.025, 0.3, M.book, -0.55, 0.77, 2.02, false, cab)
-  box(.205,.014,.29,M.paper,.009,0,0,false,book)
-  box(.012,.003,.302,M.boot,.073,.012,0,false,book)
-  box(.108,.001,.052,M.paper,-.009,.013,.065,false,book)
-  for (let i=0;i<3;i++) box(.07-i*.012,.001,.002,M.radio,0,.014,.055+i*.009,false,book)
-  const pencil = cyl(.004,.004,.18,M.marker,-.39,.779,2.0,6,cab)
-  pencil.rotation.x=1.57; pencil.position.y=.78; pencil.rotation.z=.2
   const chair = new THREE.Group(); chair.position.set(-1.3, 0, 1.35); add(chair, cab)
   const chairParts = (g: THREE.Group) => {
     box(0.45, 0.05, 0.45, M.chair, 0, 0.44, 0, false, g); for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) box(0.04, 0.44, 0.04, M.chair, x, 0, z, false, g)
@@ -224,43 +215,12 @@ export function build(scene: THREE.Scene) {
   box(1.2, 0.05, 0.8, M.desk, 0.9, 0.73, -0.9, true, cab)
   for (const [x, z] of [[0.35, -1.25], [1.45, -1.25], [0.35, -0.55], [1.45, -0.55]]) box(0.05, 0.73, 0.05, M.desk, x, 0, z, false, cab)
   const plate = cyl(0.12, 0.1, 0.03, M.plate, 0.8, 0.78, -0.75, 16, cab); cyl(0.1, 0.1, 0.012, M.lentils, 0.8, 0.8, -0.75, 16, cab); box(0.02, 0.01, 0.16, M.metal, 0.86, 0.815, -0.75, false, cab)
-  function ring(parent:THREE.Object3D,r:number,t:number,x:number,y:number,z:number,mat:THREE.Material,flat=true) {
-    const mesh=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,36),mat)
-    mesh.position.set(x,y,z); if(flat) mesh.rotation.x=Math.PI/2; parent.add(mesh)
-    return mesh
-  }
-  ring(plate,.116,.006,0,.015,0,M.plate)
-  const spoon=new THREE.Mesh(new THREE.SphereGeometry(.021,14,10),M.metal)
-  spoon.scale.set(1,.24,1.4); spoon.position.set(.86,.819,-.83); cab.add(spoon)
-  const food=new THREE.InstancedMesh(new THREE.SphereGeometry(.006,6,4),M.lentils,112)
-  for(let i=0;i<112;i++){
-    const r=.092*Math.sqrt(i/112)
-    food.setMatrixAt(i,new THREE.Matrix4().makeTranslation(.8+Math.cos(i*2.4)*r,.813,-.75+Math.sin(i*2.4)*r))
-    food.setColorAt(i,new THREE.Color().setScalar(.65+hash(i,8)*1.5))
-  }
-  cab.add(food)
-  cyl(.04,.032,.115,M.glass,1.1,.78,-1.03,32,cab)
-  ring(cab,.04,.002,1.1,.895,-1.03,M.plate)
-  cyl(.036,.032,.076,M.water,1.1,.78,-1.03,32,cab)
-  box(.2,.003,.2,M.paper,1.19,.78,-.72,false,cab).rotation.y=.14
   const tchair = new THREE.Group(); tchair.position.set(0.9, 0, -0.2); tchair.rotation.y = Math.PI; add(tchair, cab); chairParts(tchair)
   // counter, coffee machine, cup
   box(0.6, 0.9, 1.4, M.desk, 2.65, 0, -1.2, true, cab)
-  const machine = box(0.12, 0.32, 0.22, M.radio, 2.8, 0.9, -1.5, false, cab)
+  const machine = box(0.25, 0.32, 0.22, M.radio, 2.7, 0.9, -1.5, false, cab)
   const cup = cyl(0.04, 0.035, 0.09, M.plate, 2.6, 0.9, -1.15, 12, cab)
   const sillCup = cyl(0.04, 0.035, 0.09, M.plate, -0.8, 1.0, 2.38, 12, cab)
-  for(const mug of [cup,sillCup]){
-    ring(mug,.029,.006,0,0,.043,M.plate,false).rotation.y=Math.PI/2
-    ring(mug,.039,.003,0,.045,0,M.myCar)
-    cyl(.036,.036,.002,M.frame,0,.045,0,32,mug)
-  }
-  box(.23,.04,.22,M.radio,2.66,.9,-1.5,false,cab)
-  box(.23,.08,.22,M.radio,2.66,1.14,-1.5,false,cab)
-  cyl(.035,.076,.124,M.glass,2.65,.94,-1.5,32,cab)
-  cyl(.061,.074,.061,M.frame,2.65,.94,-1.5,32,cab)
-  ring(cab,.05,.009,2.65,1.008,-1.42,M.knob,false).rotation.y=1.57
-  cyl(.066,.035,.075,M.knob,2.65,1.065,-1.5,24,cab)
-  box(.005,.021,.032,M.can,2.545,1.167,-1.45,false,cab)
   // bunk, stove, shelves
   box(0.9, 0.45, 1.9, M.bunk, -2.45, 0, -1.4, true, cab); box(0.8, 0.12, 1.8, M.blanket, -2.45, 0.45, -1.4, false, cab)
   box(0.6, 0.8, 0.6, M.stove, 0.3, 0, -2.1, true, cab); cyl(0.07, 0.07, 1.6, M.stove, 0.3, 0.8, -2.2, 8, cab)
@@ -268,34 +228,15 @@ export function build(scene: THREE.Scene) {
   for (let i = 0; i < 6; i++) box(0.2, 0.25 + (i % 3) * 0.04, 0.08, [M.book, M.radio, M.blanket][i % 3], 2.75, 1.43, 0.15 + i * 0.17, false, cab)
   const tin = cyl(0.09, 0.09, 0.08, M.can, 2.72, 1.03, 0.35, 12, cab)
   const handheld = box(0.07, 0.2, 0.05, M.radio, 2.75, 1.03, 0.9, false, cab)
-  handheld.rotation.y=-Math.PI/2
-  cyl(.004,.006,.132,M.knob,-.023,.098,0,10,handheld)
-  cyl(.011,.011,.021,M.knob,.018,.1,0,12,handheld)
-  box(.054,.032,.004,M.screen,0,.035,.026,false,handheld)
-  for(let i=0;i<7;i++) box(.048,.004,.005,M.knob,0,-.045+i*.009,.026,false,handheld)
-  box(.008,.04,.02,M.marker,-.036,.01,0,false,handheld)
-  box(.113,.04,.106,M.knob,2.71,1.03,.9,false,cab)
   const chargeLed = new THREE.Mesh(new THREE.SphereGeometry(0.01, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3020 })); chargeLed.position.set(2.62, 1.06, 0.8); add(chargeLed, cab)
   // the coat hook by the door, the coat, the boots
   box(0.3, 0.04, 0.04, M.metal, 1.5, 1.75, 2.4, false, cab)
   const coat = new THREE.Group(); coat.position.set(1.5, 1.72, 2.36); add(coat, cab)
   const coatBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 0.95, 8), M.coat); coatBody.position.y = -0.48; coat.add(coatBody)
-  for(const side of [-1,1]){
-    const sleeve = cyl(.088,.064,.7,M.coat,side*.206,-.792,-.075,12,coat)
-    sleeve.rotation.z=side*.16; sleeve.rotation.x=-.14
-    box(.124,.15,.035,M.coat,side*.102,-.76,-.158,false,coat)
-  }
-  box(.012,.85,.02,M.knob,0,-.92,-.176,false,coat).rotation.x=.1
-  ring(coat,.119,.037,0,-.055,0,M.coat)
   const boots = new THREE.Group(); boots.position.set(1.55, 0, 2.15); boots.visible = false; add(boots, cab)
   for (const x of [-0.08, 0.08]) { box(0.1, 0.22, 0.12, M.boot, x, 0, 0, false, boots); box(0.1, 0.06, 0.28, M.boot, x, 0, 0.08, false, boots) }
   // the rules sheet and the clock
   const rules = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.3), M.paper); rules.position.set(2.3, 1.45, 2.42); rules.rotation.y = Math.PI; add(rules, cab)
-  for(let i=0;i<13;i++) {
-    if(i%4===0) continue
-    box(.09+hash(i,3)*.07,.004,.001,i===11?M.can:M.radio,-.012,.12-i*.02,.001,false,rules)
-  }
-  box(.023,.016,.004,M.can,0,.138,.002,false,rules)
   const clock = new THREE.Group(); clock.position.set(-0.05, 2.0, 2.41); clock.rotation.y = Math.PI; add(clock, cab)
   const cf = clockFace()
   const dial = new THREE.Mesh(new THREE.CircleGeometry(0.15, 24), new THREE.MeshBasicMaterial({ map: cf })); clock.add(dial)
@@ -348,31 +289,12 @@ export function build(scene: THREE.Scene) {
   for (let i = 0; i < 3; i++) { const a = i * 2.094, c = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), M.metal); c.position.set(Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25); cups.add(c) }
 
   // ---- track, barrier, your car ----
-  const bar = new THREE.Group(); bar.position.z = 28; add(bar)
-  for (const x of [-2.6, 2.6]) box(0.18, 1.18, 0.18, M.post, x, 0, 0, false, bar)
-  boxes.push({ x0: -2.8, x1: 2.8, z0: 27.9, z1: 28.1, on: () => pole.rotation.z < 1 })
-  const pole = new THREE.Group(); pole.position.set(-2.6, 1, 0); bar.add(pole)
-  box(5.2, .15, .1, M.barrier, 2.6, 0, 0, false, pole)
-  for (let i=0;i<7;i++) box(.36,.151,.105,M.snowBlock,.36+i*.74,0,0,false,pole)
-  const reflective = new THREE.MeshBasicMaterial({color:0xffb458})
-  for (const [x,z] of [[4.7,28],[2.5,24],[-.2,19],[-3.8,14],[-3.2,9],[-1.3,5],[-3,41],[3,47],[-3,54],[3,61],[-3,68],[3,75]]) {
-    const y = ground(x,z)
-    box(.11,1,.11,M.frame,x,y,z)
-    box(.12,.13,.12,reflective,x,y+.82,z)
-    box(.14,.05,.14,M.snowBlock,x,y+1,z)
-  }
-  // Reflective service parking sign
-  const sign = document.createElement('canvas'); sign.width = sign.height = 256
-  const ctx = sign.getContext('2d')!
-  ctx.fillStyle='#153662'; ctx.fillRect(0,0,256,256); ctx.strokeStyle=ctx.fillStyle='#f6fafc'
-  ctx.lineWidth=10; ctx.strokeRect(7,7,242,242); ctx.font='bold 206px sans-serif'; ctx.textAlign='center'; ctx.fillText('P',128,204)
-  const signMap = new THREE.CanvasTexture(sign); signMap.colorSpace = THREE.SRGBColorSpace
-  box(.08,1.8,.08,M.post,5.7,0,29.8)
-  const parking = new THREE.Mesh(new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:signMap}))
-  parking.position.set(5.7,1.55,29.86); add(parking)
-  const myCar = car(M.myCar); myCar.position.set(4.65, 0, 33); add(myCar)
-  boxes.push({ x0: 3.7, x1: 5.6, z0: 30.9, z1: 35.1 })
-  const headL = new THREE.SpotLight(0xfff0d0, 0, 40, 0.5, 0.6, 1.5); headL.position.set(0, 0.82, -2.22); myCar.add(headL); headL.target.position.set(0, -1, -14); myCar.add(headL.target)
+  const bar = new THREE.Group(); bar.position.set(0, ground(0, 166), 166); add(bar)
+  box(0.2, 1.1, 0.2, M.post, -2.6, 0, 0, false, bar); boxes.push({ x0: -2.8, x1: 2.8, z0: 165.9, z1: 166.1 })
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.1, 0.1), M.barrier); pole.position.set(0.1, 1.0, 0); bar.add(pole)
+  const myCar = car(M.myCar); myCar.position.set(0, ground(0, 171), 171.5); add(myCar)
+  boxes.push({ x0: -0.95, x1: 0.95, z0: 169.4, z1: 173.6 })
+  const headL = new THREE.SpotLight(0xfff0d0, 0, 40, 0.5, 0.6, 1.5); headL.position.set(0, 0.8, -2); myCar.add(headL); headL.target.position.set(0, 0, -20); myCar.add(headL.target)
 
   // ---- the relief's car (endings) ----
   const relief = car(M.reliefCar); relief.visible = false; add(relief)
@@ -437,14 +359,14 @@ export function build(scene: THREE.Scene) {
   // ---- trees ----
   const trunkG = new THREE.CylinderGeometry(0.12, 0.26, 6, 6); trunkG.translate(0, 3, 0)
   const leafG = mergeCones()
-  const snowG = mergeCones(.44, .98); snowG.translate(0, .34, 0)
+  const snowG = mergeCones(0.55, 1.02); snowG.translate(0, 0.25, 0)
   const spots: number[][] = []
   let seed = 7
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
-  const keepClear: [number, number, number][] = [[0, 2, 14], [-9.5, 15, 4], [2.5, 12, 6], [CAMP[0] + 2, CAMP[1] + 1, 7], [TOWER[0], TOWER[1] + 2, 7], [HUT[0], HUT[1], 6], [-33.5, -2, 4.5], [2, 31, 8], [7, -80, 4], [-6.5, 24.5, 3.5]]
+  const keepClear: [number, number, number][] = [[0, 2, 14], [-9.5, 15, 4], [2.5, 12, 6], [CAMP[0] + 2, CAMP[1] + 1, 7], [TOWER[0], TOWER[1] + 2, 7], [HUT[0], HUT[1], 6], [-33.5, -2, 4.5], [0, 168, 7], [7, -80, 4], [-6.5, 24.5, 3.5]]
   for (let tries = 0; tries < 26000 && spots.length < 1700; tries++) {
     const x = MAP.x0 - 10 + rand() * (MAP.x1 - MAP.x0 + 20), z = MAP.z0 - 10 + rand() * (MAP.z1 - MAP.z0 + 20)
-    if ((z > 24 && Math.abs(x) < (z < 49 ? 8 : 4.7)) || pathDistance(x, z) < 3.1) continue
+    if (pathDistance(x, z) < 3.1) continue
     if (Math.abs(x - streamX(z)) < 3.4) continue
     if (keepClear.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)) continue
     if (spots.some(([sx2, sz2]) => Math.abs(sx2 - x) < 2.2 && Math.abs(sz2 - z) < 2.2)) continue
@@ -469,7 +391,7 @@ export function build(scene: THREE.Scene) {
   const intruder = person(M.figure); intruder.visible = false; add(intruder)
 
   // ---- interactables ----
-  thing('barrier', 'barrier', 0, 1.0, 28, 'bar', 0, 2.6)
+  thing('barrier', 'barrier', 0, 1.0, 165.6, 'bar', 0, 2.6)
   thing('door', 'door', 0.75, 1.0, 2.5, 'door_out', 0, 1.8)
   thing('dinner', 'dinner', 0.8, 0.8, -0.75, 'table')
   thing('coat', 'coat', 1.5, 1.3, 2.3, 'hook')
@@ -491,7 +413,7 @@ export function build(scene: THREE.Scene) {
   thing('car', 'car', -32.5, ground(-32.5, -3) + 0.8, -3, 'opcar', 0, 2.6)
   thing('hut', 'hut', HUT[0] + 0.77, ground(HUT[0], HUT[1]) + 1, HUT[1] + 1.4, 'hut', 0, 3.2)
   thing('desk', 'desk', -1.3, 0.5, 1.9, 'seat')
-  thing('mycar', 'mycar', 3.75, 1, 33, 'car', 0, 2.6)
+  thing('mycar', 'mycar', 0.9, ground(0, 171) + 1, 170.8, 'car', 0, 2.6)
   thing('footprints', 'footprints', -1.5, 0.1, 15.5, 'shed_out', 0, 5)
   thing('junction', 'junction', 7, ground(7, -80.5) + 1.2, -80.3, 'jbox', 3, 2.4)
   thing('drum', 'drum', 6.4, 0.8, 13.3, 'drum', 4, 2.2)
@@ -508,103 +430,28 @@ export function build(scene: THREE.Scene) {
     root, groundMesh, cabinDoor, doorPivot, shedDoor, shedPivot, win, print, sill, sillCup, chair, chair2, coat, boots, rules, book,
     radio, face, tuner, volKnob, lamp, bulb, beaconGlow, winGlow, bridgeLamp, bridgeLight, lanternGlow, bulbMesh, deskGlow, windowGlow, shedBulb, shedBulbMesh, genLight, generator, can, cup, machine,
     handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon, jled, tin,
-    clock: { hourHand, minHand, group: clock }, snow, plate, glass, camp, tower, hut, bar, pole,
+    clock: { hourHand, minHand, group: clock }, snow, plate, glass, camp, tower, hut, bar,
   }
 }
 export type World = ReturnType<typeof build>
 
 function mergeCones(rScale = 0.5, hScale = 1) {
-  // Irregular skirts of boughs, with a narrower layer of snow above each tier.
-  const pos:number[]=[]
-  for(let level=0;level<5;level++){
-    const y=1.18+level*1.14, r=(1.87-level*.28)*2*rScale
-    const tip=[0,y+2.35*hScale,0]
-    const edge=(i:number)=>{
-      const a=i*Math.PI/9+level*.46
-      const d=r*(i%2?.61:.89+hash(i,level)*.23)
-      return [Math.sin(a)*d,y+(i%2?.34:-.25*hash(level,i)),Math.cos(a)*d]
-    }
-    for(let i=0;i<18;i++) pos.push(...tip,...edge(i),...edge((i+1)%18))
-  }
-  const geo=new THREE.BufferGeometry()
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals()
-  return geo
+  const parts: THREE.BufferGeometry[] = []
+  for (let i = 0; i < 3; i++) { const c = new THREE.ConeGeometry((1.7 - i * 0.42) * rScale * 2, (2.6 - i * 0.4) * hScale, 7); c.translate(0, 2.2 + i * 1.5 + (1.3 - i * 0.2) * hScale, 0); parts.push(c) }
+  const pos: number[] = [], nor: number[] = []
+  for (const g of parts) { const n = g.toNonIndexed(); pos.push(...n.attributes.position.array as any); nor.push(...n.attributes.normal.array as any) }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return out
 }
 
 function car(mat: THREE.Material) {
   const g = new THREE.Group()
-  const trim = new THREE.MeshPhongMaterial({color:0x171b22, shininess:14})
-  const alloy = new THREE.MeshPhongMaterial({color:0x929699})
-  const amber = new THREE.MeshBasicMaterial({color:0xff9a47})
-  function part(w:number,h:number,d:number,m:THREE.Material,x:number,y:number,z:number,parent=g) {
-    const mesh = new THREE.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.min(.08,w/4,h/4,d/4)),m)
-    mesh.position.set(x,y,z); parent.add(mesh); return mesh
-  }
-  part(1.8,.59,4.12,mat,0,.59,0)
-  part(1.76,.12,1.22,mat,0,.87,-1.43).rotation.x=-.06
-  part(1.67,.11,2.4,mat,0,1.59,.48)
-  part(1.63,.65,.045,M.glass,0,1.2,1.67)
-  part(1.6,.81,.018,M.glass,0,1.23,-.88).rotation.x=.58
-  const door = new THREE.Group(); door.position.set(-.86,0,-.96); g.add(door)
-  for(const s of [-1,1]){
-    part(.085,.86,.09,mat,s*.81,1.22,-.88).rotation.x=.58
-    for(const z of [.32,1.61]) part(.095,.72,.14,mat,s*.81,1.2,z)
-    part(.04,.64,1.2,M.glass,s*.82,1.21,.97)
-    part(.028,.64,1.18,M.glass,s===1?.83:.03,1.21,s===1?-.35:.61,s===1?g:door)
-    if(s===-1) part(.09,.6,1.18,mat,0,.59,.62,door)
-    part(.2,.13,.14,trim,s*.965,1.03,-.83)
-    part(.16,.095,.01,alloy,s*.98,1.04,-.754)
-    part(.57,.61,.22,trim,s*.4,1.04,.45)
-    part(.34,.24,.14,trim,s*.4,1.4,.46)
-    part(.05,.06,3.8,trim,s*.904,.56,0)
-    for(const z of [.14,1.26]) part(.045,.044,.18,alloy,s*.91,.78,z)
-    for(const z of [-1.34,1.32]){
-      for(const [r,x,m] of [[.35,.82,trim],[.207,.944,alloy],[.115,.96,trim],[.063,.98,alloy]] as const){
-        const tire = new THREE.Mesh(new THREE.CylinderGeometry(r,r,r>.3?.24:.036,28),m)
-        tire.rotation.z=Math.PI/2; tire.position.set(s*x,.35,z); g.add(tire)
-      }
-    }
-    part(.38,.17,.044,new THREE.MeshBasicMaterial({color:0x777566}),s*.62,.69,-2.066).name='lamp'
-    part(.08,.14,.05,amber,s*.79,.69,-2.071)
-    part(.24,.23,.06,new THREE.MeshBasicMaterial({color:0x98221a}),s*.7,.71,2.06)
-    part(1.84,.13,.16,trim,0,.39,s*2.03)
-    part(.46,.104,.018,M.snowBlock,0,.47,s*2.12)
-  }
-  for(let i=0;i<5;i++) part(.82,.029,.032,trim,0,.58+i*.052,-2.065)
-  part(1.65,.21,.42,trim,0,.906,-.683)
-  part(.31,.09,.04,trim,0,1.46,-.57)
-  part(.28,.067,.01,alloy,0,1.46,-.546)
-  const wheel = new THREE.Group(); wheel.position.set(-.39,1.008,-.36); g.add(wheel)
-  wheel.rotation.x=-.31
-  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.193,.018,10,48),trim))
-  part(.38,.045,.04,trim,0,0,0,wheel); part(.056,.2,.04,trim,0,-.09,0,wheel)
-  part(.15,.102,.069,trim,0,0,.02,wheel)
-  const panel = document.createElement('canvas'); panel.width=768; panel.height=256
-  const ctx=panel.getContext('2d')!
-  ctx.fillStyle='#11161c'; ctx.fillRect(0,0,768,256); ctx.textAlign='center'
-  for(const x of [136,400]){
-    ctx.save(); ctx.translate(x,128); ctx.rotate(-2.28)
-    for(let i=0;i<=40;i++){
-      ctx.fillStyle=i>34?'#ff5424':'#ffc080'; ctx.fillRect(-2,-114,4,i%5?7:19)
-      if(i%5===0){ctx.font='20px monospace';ctx.fillText(String(i*(x===136?.2:4)),0,-70)}
-      ctx.rotate(.114)
-    }
-    ctx.restore()
-  }
-  ctx.fillStyle='#ffc080'; ctx.font='44px monospace';ctx.fillText('− 6°C',639,115)
-  ctx.font='26px monospace'; ctx.fillText('FM  87.5',639,169)
-  const map=new THREE.CanvasTexture(panel); map.colorSpace=THREE.SRGBColorSpace
-  const instruments=new THREE.Mesh(new THREE.PlaneGeometry(.51,.17),new THREE.MeshBasicMaterial({map}))
-  instruments.position.set(-.31,1.026,-.466);g.add(instruments)
-  const needles=[-.475,-.3].map(x=>{
-    const n=new THREE.Group(); n.position.set(x,1.025,-.462);g.add(n)
-    part(.003,.071,.003,amber,0,.035,0,n);return n
-  })
-  const wiper=new THREE.Group();wiper.position.set(-.61,.95,-1.035);wiper.rotation.x=.58;g.add(wiper)
-  const blade=new THREE.Group();wiper.add(blade)
-  part(.01,.43,.01,trim,0,.215,0,blade);part(.021,.37,.012,trim,0,.46,0,blade)
-  blade.rotation.z=-1.52
-  return Object.assign(g,{wheel,blade,door,needles})
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.7, 4.1), mat); body.position.y = 0.6; g.add(body)
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 2.1), mat); cabin.position.set(0, 1.2, 0.2); g.add(cabin)
+  const glassM = new THREE.MeshLambertMaterial({ color: 0x0c1014 })
+  const ws = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.55), glassM); ws.position.set(0, 1.2, -0.86); ws.rotation.y = Math.PI; g.add(ws)
+  for (const [x, z] of [[-0.8, -1.3], [0.8, -1.3], [-0.8, 1.3], [0.8, 1.3]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 10), new THREE.MeshLambertMaterial({ color: 0x111111 })); w.rotation.z = Math.PI / 2; w.position.set(x, 0.32, z); g.add(w) }
+  for (const x of [-0.6, 0.6]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.09, 8), new THREE.MeshBasicMaterial({ color: 0x2a2a24 })); l.position.set(x, 0.65, -2.06); l.rotation.y = Math.PI; l.name = 'lamp'; g.add(l) }
+  return g
 }
 
 // A soft halo that is not swallowed by the fog, so a light can be seen from far off and steered by.
