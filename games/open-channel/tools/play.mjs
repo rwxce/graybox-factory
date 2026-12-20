@@ -44,13 +44,13 @@ for (const name of which === 'all' ? Object.keys(PLANS) : [which]) {
   }), [PLANS[name], Number(process.env.TURBO || 40), Number(process.env.LIMIT || 4200)])
   await p.screenshot({ path: `shots/play-${name}.png` })
   const fears = {
-    lookOrListen: r.roomChanges.made > 0 && r.roomChanges.seen > 0,
+    lookOrListen: r.anomalies.made > 0 && r.anomalies.reported > 0,
     logbook: r.logbookPage >= 5,
     ownVoice: r.ownVoiceHeard && r.ownLinesSpoken >= 2,
     rules: r.rulesBroken === 3,
     figure: r.figureSeen > 0,
   }
-  const out = { run: name, ending: r.ending, minutes: +(r.played / 60).toFixed(1), fears: Object.values(fears).filter(Boolean).length, fearDetail: fears, rooms: r.roomChanges, figureSeen: r.figureSeen, figureBehind: r.figureBehind, caught: r.caught, rules: r.rules, phoneEarly: r.phoneEarly, transitions: r.transitions.join(' '), errors: r.errors + errors.length, realSeconds: Math.round((Date.now() - began) / 1000), log: r.log.join(', ') }
+  const out = { run: name, ending: r.ending, minutes: +(r.played / 60).toFixed(1), fears: Object.values(fears).filter(Boolean).length, fearDetail: fears, rooms: r.anomalies, deaths: r.deaths, figureSeen: r.figureSeen, figureBehind: r.figureBehind, caught: r.caught, rules: r.rules, phoneEarly: r.phoneEarly, transitions: r.transitions.join(' '), errors: r.errors + errors.length, realSeconds: Math.round((Date.now() - began) / 1000), log: r.log.join(', ') }
   if (!r.finished) out.stuck = { chapter: r.chapter, objective: r.objective, goal: r.goal, mode: r.mode, clock: r.clock }
   if (errors.length) out.errorText = [...new Set(errors)].slice(0, 5)
   console.log(JSON.stringify(out))
