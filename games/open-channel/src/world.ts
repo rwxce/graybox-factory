@@ -8,6 +8,7 @@ import { coachwork } from './coachwork'
 // from looks.ts so the art pass changes one place. North is -z. The cabin sits at the origin.
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as THREE from 'three'
+import { creature } from './creature'
 import { M, radioFace, clockFace, handprint, footprintTex } from './looks'
 
 export const EYE = 1.62 // fixed: eye height of a 1.75 m adult
@@ -592,8 +593,8 @@ export function build(scene: THREE.Scene) {
   const treeLight = new THREE.Group(); treeLight.position.set(-6, ground(-6, 34) + 1.4, 34); treeLight.visible = false; add(treeLight)
   const tlSprite = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xffd090, transparent: true, opacity: 0.9, depthWrite: false, fog: false })); tlSprite.scale.set(0.35, 0.35, 1); treeLight.add(tlSprite)
   const tlPoint = new THREE.PointLight(0xffc080, 1.2, 6, 2); treeLight.add(tlPoint)
-  const figure = person(M.figure); figure.visible = false; add(figure)
-  const intruder = person(M.figure); intruder.visible = false; add(intruder)
+  const figure = creature(); figure.visible = false; add(figure)
+  const intruder = creature(); intruder.visible = false; add(intruder)
 
   // ---- interactables ----
   thing('barrier', 'barrier', 0, 1.0, 28, 'bar', 0, 2.6)
@@ -738,13 +739,3 @@ function glow(color: number, size: number, opacity = 0.9) {
   sp.scale.set(size, size, 1); return sp
 }
 
-export function person(mat: THREE.Material) {
-  const g = new THREE.Group()
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 1.05, 4, 8), mat); body.position.y = 1.0; body.scale.set(1, 1, 0.7); g.add(body)
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), mat); head.position.y = 1.74; g.add(head)
-  for (const s of [-1, 1]) {
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.62, 3, 6), mat); arm.position.set(s * 0.25, 1.15, 0); arm.rotation.z = s * 0.06; g.add(arm)
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.7, 3, 6), mat); leg.position.set(s * 0.1, 0.42, 0); g.add(leg)
-  }
-  return g
-}

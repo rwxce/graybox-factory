@@ -15,7 +15,7 @@
   "ogLocale": "es_ES",
   "meta": {
     "title": "Graybox Factory · juegos para el navegador con tu agente de programación",
-    "description": "Describe un juego y tu agente de programación lo construye en el navegador: primero cajas grises, luego la diversión y al final el arte. Skills gratis para Claude Code, Codex, Cursor y OpenCode, con 90 guías para hacer juegos.",
+    "description": "Describe un juego y tu agente de programación lo construye en el navegador: primero cajas grises, luego la diversión y al final el arte. Skills gratis para Claude Code, Codex, Cursor y OpenCode, con 91 guías para hacer juegos.",
     "ogDescription": "Entran cajas grises. Salen juegos."
   },
   "nav": {
@@ -124,7 +124,7 @@
     "note": "Sin trampa: juega el recorrido una y otra vez con números nuevos y se queda los mejores."
   },
   "skills": {
-    "title": "90 guías, y tu agente sabe cuál abrir.",
+    "title": "91 guías, y tu agente sabe cuál abrir.",
     "sub": "Siete son nuestras. Las otras 83 son de autores de confianza, y cada semana miramos si hay novedades. Están escritas en inglés; tu agente te habla en tu idioma.",
     "search": "Busca en las guías",
     "placeholder": "Busca: salto, enemigos, Unity, música…",

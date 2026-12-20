@@ -74,6 +74,7 @@ Six [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 | Skill | Use it for |
 |---|---|
 | [`make-game`](skills/make-game/SKILL.md) | The whole method, with the starter, the playtests and the clips |
+| [`genre-research`](skills/genre-research/SKILL.md) | Before designing, and when a game is boring: the hits of the same kind, what players do in them every minute, and checks our game must pass |
 | [`build-exploration-game`](skills/build-exploration-game/SKILL.md) | Adventures: rooms, pursuit, hiding and mobile controls |
 | [`rig-modular-characters`](skills/rig-modular-characters/SKILL.md) | Full character production (by Meng To, MIT) |
 | [`game-music`](skills/game-music/SKILL.md) | Original music loops, made on your own computer |
@@ -133,6 +134,8 @@ skills/make-game/
   unreal.md       the Unreal Engine route through Unreal's MCP server
   template/       the starter the agent copies (passes its own playtest)
   kit/            scale-fit.js, record-clip.mjs, read-sheet.mjs
+skills/genre-research/
+                  research the hits of the same kind and check the design against them
 skills/game-music/  music loops: kit to generate, cut on the bar and play without a gap
 skills/talking-characters/
                   lip-sync: kit to bake a voice and play it on morph targets

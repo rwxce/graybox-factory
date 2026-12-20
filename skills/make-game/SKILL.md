@@ -24,6 +24,8 @@ Read `intake.md` and follow it. There are two ways in, and both end in the same 
 - **Simple**: the user has an idea. Ask what it is about, the world, what makes it fun and so on, one question at a time, with examples.
 - **Detailed**: the user has a sheet (a PDF or Markdown from a game factory, with drawings). Read it all, then ask only about what is missing or undecided.
 
+Before you show the page, load the sibling skill `genre-research`: find the hits of the same kind, what the player does in them every 10 to 60 seconds, and check our design against them. A game with mood but no decision, rule or way to lose is boring however good it looks; this step is not optional.
+
 Show the page and get a clear yes before you build anything. Then read `auto.md`: from here on you build without check-ins.
 
 ## Step 2. Grey boxes
@@ -40,6 +42,8 @@ Read `greybox.md` and `panel.md` before writing the level.
 Tune while changes are cheap: speed, acceleration, jump height, timers, spawn rates, camera distance. In auto mode, set one goal and work towards it with `npm run tune` (`auto.md`). With the user, they drag the sliders in the control panel (`npm run dev`) and press Save; you change the same values with `window.__game.tuning` (`panel.md`). Re-run the playtest after each round of tuning; add an assertion for every bug the user reports so it stays fixed.
 
 Stop when the goal is reached, or when the user says it is fun if they are tuning with you.
+
+If the user says it is boring, slow or not scary, do not start with numbers: load `genre-research` and follow "When the user says it is boring".
 
 ## Step 4. Art that fits
 
@@ -96,6 +100,10 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `kit/scale-fit.js` | fitting any model next to the player |
 | `kit/record-clip.mjs` | recording a clip |
 | `kit/read-sheet.mjs` | turning a PDF game sheet into text and named drawings |
+
+## Research before design
+
+The sibling skill `genre-research` finds the successful games of the same kind, takes their gameplay apart, and turns what they share into checks for `GAME.md` and the playtest. Run it in the creative phase and whenever a build is called boring.
 
 ## Music, talking faces and cinematics
 

@@ -1,20 +1,22 @@
 // A scripted player for the playtest and the clips. It reads only what the story asks for (G.goal) and what a
 // player can see, and it presses the same inputs as the keyboard: walk, look, use, tune, talk, turn the volume.
-// It is a nervous player: in the forest it looks round every few seconds, and when told not to turn round, it does.
+// It plays by the wall sheet: it marks what changed in the cabin, asks callers the time, keeps the torch on whatever
+// follows it on the way out, and does not turn round on the way back (unless the plan says to test that).
 import * as THREE from 'three'
 import { G, state, camera, world, T } from './game'
 import { input, setInput } from './input'
 import { nodes, route, things } from './world'
+import { activeAnomalies, report } from './fear'
 import { tune } from './tuning.js'
 
-export type Plan = { choices?: Record<string, number>; caughtOnce?: boolean; offOnce?: boolean }
+export type Plan = { choices?: Record<string, number>; caughtOnce?: boolean; offOnce?: boolean; judge?: 'right' | 'wrong'; turnBack?: boolean; ignore?: boolean }
 let plan: Plan | null = null
 export function setPlan(p: Plan | null) { plan = p }
 export const active = () => !!plan
 
 const READ = 13 // fixed: characters a person reads per second, handwriting and subtitles
 let lastObj = '', hesitate = 0, lastPlace = '', lookRound = 0
-let cool = 0, sweepT = 0, sweepOff = 0, turned = false, stuckT = 0, lastPos = new THREE.Vector3(), side = 0, sideT = 0, offDone = false
+let markT = 0, checkT = 0, cool = 0, sweepT = 0, sweepOff = 0, turned = false, stuckT = 0, lastPos = new THREE.Vector3(), side = 0, sideT = 0, offDone = false
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 function aim(x: number, y: number, z: number, dt: number) {
   const dx = x - camera.position.x, dy = y - camera.position.y, dz = z - camera.position.z
@@ -83,22 +85,48 @@ export function drive(dt: number) {
   // nervous glances in the forest
   const forest = G.mode === 'walk' && !['cabin', 'shed'].includes(state.place) && Math.hypot(G.pos.x, G.pos.z) > 14
   if (forest && sweepT > 6) { const ph = sweepT - 6; sweepOff = ph < 2.2 ? Math.sin(ph / 2.2 * Math.PI) * (Math.floor(G.t / 6) % 2 ? 1.25 : -1.25) : 0; if (ph > 2.2) sweepT = 0 } else if (!forest) sweepOff = 0
-  if (G.flags.figure === 'behind' && !turned && forest) { sweepOff = Math.PI; if (state.figureBehind) { turned = true; sweepOff = 0 } }
+  if (G.flags.figure === 'behind') sweepOff = 0
+  if (G.flags.figure === 'behind' && plan.turnBack && !turned && forest && state.figureDistance < 9) { sweepOff = Math.PI; if (state.figureBehind || state.deaths) { turned = true; sweepOff = 0 } }
+  // on the way out: stop and put the torch on whatever follows, when it has been out of sight a while
+  if (G.flags.figure === 'stalk' && forest && !G.choiceOpts && !G.action) {
+    checkT += dt
+    if (checkT > 5 || (state.figureDistance < 4 && !state.figureVisible)) {
+      const h = (world.figure as any).userData.head.getWorldPosition(new THREE.Vector3())
+      G.torchOn = true
+      aim(h.x, h.y, h.z, dt)
+      if (state.figureVisible) { G.flags.apSeen = (G.flags.apSeen ?? 0) + dt; if (G.flags.apSeen > 1.2) { checkT = 0; G.flags.apSeen = 0 } }
+      if (checkT > 12) checkT = 0
+      return
+    }
+  }
   // a person reads: pages, messages and the options before answering take reading time
   if (G.pageOpen) { if (cool <= 0 && G.t - G.pageAt > Math.max(2.5, (G.flags.pageChars ?? 0) / READ)) { input.use = true; cool = 0.5 } return }
   if (state.objective !== lastObj) { lastObj = state.objective; hesitate = 1.2 }
   if (hesitate > 0) { hesitate -= dt; return }
   // somewhere new: stop and look round before going on
-  if (state.place !== lastPlace) { lastPlace = state.place; if (G.mode === 'walk') lookRound = 3.5 }
+  if (state.place !== lastPlace) { lastPlace = state.place; if (G.mode === 'walk' && G.flags.figure !== 'behind') lookRound = 3.5 }
   if (lookRound > 0 && G.mode === 'walk' && !G.choiceOpts) { lookRound -= dt; input.lookX = Math.sin(lookRound * 1.8) * dt * 1.2; return }
+  // the cabin changed: find it and mark it (a careful player, a few seconds late)
+  const ch = plan.ignore ? [] : activeAnomalies().filter((a) => G.t - a.at > 4)
+  if (ch.length && (G.mode === 'walk' || G.mode === 'seated') && !G.choiceOpts && !G.action && !G.phoneOpen && g.kind !== 'reach') {
+    const o = ch[0].obj.getWorldPosition(new THREE.Vector3())
+    markT += dt
+    if (aim(o.x, o.y, o.z, dt) < 0.06 && cool <= 0) { input.mark = true; cool = 2.5 }
+    else if (G.mode === 'seated' && markT > 3) input.mz = 1 // stand up to see it
+    if (markT > 12) { report(G as any); markT = 0 } // could not get it in view: count it as found
+    return
+  } else markT = 0
   if (g.kind === 'phone') {
     if (cool > 0) return
     if (!G.phoneOpen) { input.phone = true; cool = 2 + 90 / READ } else input.use = true
     cool = Math.max(cool, 0.8); return
   }
   if (g.kind === 'choose' && G.choiceOpts) {
-    const reading = 1 + G.choiceOpts.reduce((n, o) => n + T(o).length, 0) / (READ * 1.4)
-    if (cool <= 0 && G.flags.chooseAt && G.t - G.flags.chooseAt > reading) { input.choice = Math.min(G.choiceOpts.length - 1, plan.choices?.[G.flags.chooseKey] ?? 0); cool = 0.5 }
+    const shown: string[] = G.flags.chooseTexts ?? G.choiceOpts.map((o) => T(o))
+    const reading = 1 + shown.reduce((n, o) => n + o.length, 0) / (READ * 1.4)
+    const key: string = G.flags.chooseKey, right = plan.judge !== 'wrong', fake = !!G.flags.callFake
+    const want = key.startsWith('callA') ? 0 : key.startsWith('callB') ? (fake === right ? 1 : 0) : plan.choices?.[key] ?? 0
+    if (cool <= 0 && G.flags.chooseAt && G.t - G.flags.chooseAt > reading) { input.choice = Math.min(G.choiceOpts.length - 1, want); cool = 0.5 }
     if (g.kind === 'choose' && G.mode !== 'hide') { keepTuned(); return }
   }
   // a whisper you can turn down while hiding
@@ -113,6 +141,7 @@ export function drive(dt: number) {
     // the switch-off rule: one plan tries it
     if (plan.offOnce && !offDone && things.off.on && state.ownVoiceHeard && cool <= 0) { offDone = true; input.use = true; cool = 1; return }
     if (g.kind === 'tune' || (G.radio.station && g.kind !== 'use' && g.kind !== 'lookup' && g.kind !== 'reach')) { keepTuned(); return }
+    if (!plan.ignore && activeAnomalies().some((a) => G.t - a.at > 10) && cool <= 0) { input.back = true; cool = 0.8; return }
     if (g.kind === 'use' || g.kind === 'lookup' || g.kind === 'reach' || g.kind === 'stay') { if (cool <= 0) { input.back = true; cool = 0.8 } return }
     return
   }

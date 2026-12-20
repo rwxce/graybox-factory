@@ -15,6 +15,8 @@ const VOICES: Record<string, { f0: number; form: number; wave: OscillatorType; w
   patrol: { f0: 118, form: 1.0, wave: 'sawtooth', wobble: 0.06, rough: 0.3 },
   beacon: { f0: 150, form: 1.02, wave: 'square', wobble: 0, rough: 0 },
   relief: { f0: 128, form: 1.02, wave: 'sawtooth', wobble: 0.09, rough: 0.2 },
+  grid: { f0: 190, form: 1.12, wave: 'sawtooth', wobble: 0.05, rough: 0.2 },
+  marc: { f0: 96, form: 0.92, wave: 'sawtooth', wobble: 0.08, rough: 0.4 },
   whisper: { f0: 0, form: 1.0, wave: 'sawtooth', wobble: 0, rough: 0 },
 }
 const VOWEL: Record<string, [number, number, number]> = {
@@ -32,6 +34,7 @@ export class Sound {
   private deskStatic!: GainNode; private handStatic!: GainNode
   private wind!: GainNode; private windFilter!: BiquadFilterNode
   private hum!: GainNode; private room!: GainNode; private whisperGain!: GainNode; private engine!: GainNode; private engineOsc!: OscillatorNode
+  private dread!: GainNode; private nextBeat = 0; private dreadLevel = 0
   private tuningTail = 0; private drop = 0; private nextTick = 0
 
   start() {
@@ -81,6 +84,11 @@ export class Sound {
     this.engineOsc = ctx.createOscillator(); this.engineOsc.type = 'sawtooth'; this.engineOsc.frequency.value = 38
     const el = ctx.createBiquadFilter(); el.type = 'lowpass'; el.frequency.value = 160
     this.engineOsc.connect(el).connect(this.engine).connect(this.master); this.engineOsc.start()
+    // the presence: a low drone that rises with it, under a heartbeat
+    this.dread = ctx.createGain(); this.dread.gain.value = 0
+    const dl = ctx.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 120
+    for (const f of [41, 43.5, 61]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(dl); o.start() }
+    dl.connect(this.dread).connect(this.master)
   }
 
   setEnabled(on: boolean) { this.enabled = on; if (this.master) this.master.gain.value = on ? tune.volume : 0 }
@@ -88,7 +96,7 @@ export class Sound {
   private get live() { return !!this.ctx && this.enabled && !this.quiet }
 
   // Called every frame with what the world sounds like right now.
-  update(dt: number, s: { desk: boolean; deskSignal: number; tuning: boolean; receiving: boolean; hand: boolean; handSignal: number; outside: number; humNear: number; inside: boolean; whisper: number; engine: number }) {
+  update(dt: number, s: { desk: boolean; deskSignal: number; tuning: boolean; receiving: boolean; hand: boolean; handSignal: number; outside: number; humNear: number; inside: boolean; whisper: number; engine: number; dread?: number }) {
     if (!this.ctx) return
     const t = this.ctx.currentTime, k = Math.min(1, dt * 6)
     const set = (p: AudioParam, v: number) => p.setTargetAtTime(this.live ? v : 0, t, 0.06)
@@ -110,6 +118,9 @@ export class Sound {
     set(this.room.gain, s.inside ? 0.05 : 0)
     set(this.whisperGain.gain, s.whisper * 1.4)
     set(this.engine.gain, s.engine * 0.25)
+    const dr = this.dreadLevel = Math.max(0, Math.min(1, s.dread ?? 0))
+    set(this.dread.gain, dr > 0.15 ? (dr - 0.15) * 0.22 : 0)
+    if (dr > 0.35 && this.live && t > this.nextBeat) { this.nextBeat = t + 1.25 - dr * 0.6; this.burst(t, 0.12, 0.3 * dr, 'lowpass', 70, 1.5); this.burst(t + 0.2, 0.1, 0.2 * dr, 'lowpass', 60, 1.5) }
     void k
     // the clock in the cabin ticks
     if (s.inside && this.live && t > this.nextTick) { this.nextTick = t + 1; this.click(0.035, 3200, 0.012) }
@@ -173,7 +184,7 @@ export class Sound {
     this.burst(t + 1.4, 1.4, 0.2, 'bandpass', 520, 1.2, this.buses[bus], 0.5)
   }
 
-  sfx(name: 'step' | 'stepWood' | 'door' | 'click' | 'pull' | 'start' | 'buzz' | 'knock' | 'static' | 'rewind' | 'page' | 'pour' | 'thud' | 'off' | 'creak') {
+  sfx(name: 'step' | 'stepWood' | 'door' | 'click' | 'pull' | 'start' | 'buzz' | 'knock' | 'static' | 'rewind' | 'page' | 'pour' | 'thud' | 'off' | 'creak' | 'stepBehind' | 'sting', level = 1) {
     if (!this.live) return
     const ctx = this.ctx!, t = ctx.currentTime
     switch (name) {
@@ -181,6 +192,15 @@ export class Sound {
         this.burst(t, .21, .116, 'lowpass', 205 + Math.random()*45, 1)
         this.burst(t+.048, .17, .034, 'bandpass', 540 + Math.random()*120, .82)
         break
+      case 'stepBehind': // a step in the snow behind you, heavier than yours
+        this.burst(t, .26, .09 * level, 'lowpass', 160 + Math.random()*30, 1)
+        this.burst(t+.06, .2, .025 * level, 'bandpass', 420, .8)
+        break
+      case 'sting': { // it has you: a tearing chord, a hit, a burst of static
+        for (const f of [92, 97.5, 184, 271]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.7, t + 1.2); o.connect(g).connect(this.master); this.env(g, t, 0.09, 0.005, 0.5, 0.7); o.start(t); o.stop(t + 1.4) }
+        this.burst(t, 0.25, 0.9, 'lowpass', 120, 1.2); this.burst(t, 1.1, 0.35, 'bandpass', 1800, 0.6)
+        break
+      }
       case 'stepWood':
         this.burst(t, .16, .15, 'lowpass', 140 + Math.random()*27, 1.8)
         this.burst(t+.034, .10, .032, 'bandpass', 315, 1.4)

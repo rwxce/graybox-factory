@@ -11,7 +11,8 @@ import { Post } from './post'
 import { Hud } from './hud'
 import { lines, pages, texts, type LineId, type PageId, type TextId, type Who } from './lines'
 import { copy, langIndex } from './strings'
-import { updateRoom, updateFigure, initFear } from './fear'
+import { updateAnomalies, updateFigure, initFear, report, behindDistance } from './fear'
+import { creatureTime } from './creature'
 
 export type Mode = 'walk' | 'seated' | 'down' | 'hide' | 'cine' | 'car'
 export type Goal =
@@ -42,13 +43,14 @@ const HIDE_POS = new THREE.Vector3(-1.1, 0.42, 2.12) // fixed: under the desk
 const initialState = () => ({
   ready: false, running: false, chapter: 0, clock: '18:00', phoneClock: '18:00', place: 'track', mode: 'walk' as Mode,
   signal: 0, tuning: { channel: 4, signal: 0 }, lookingDown: false, roomChanges: { seen: 0, made: 0 }, rulesBroken: 0, rules: [] as string[], logbookPage: 0,
-  ownVoiceHeard: false, ownLinesSpoken: 0, figureVisible: false, figureSeen: 0, figureBehind: false, choices: {} as Record<string, number>, ending: null as null | string,
+  ownVoiceHeard: false, ownLinesSpoken: 0, figureVisible: false, figureSeen: 0, figureBehind: false, figureDistance: 99, turnedBack: 0,
+  threat: 0, anomalies: { made: 0, reported: 0, wrong: 0 }, anomaliesActive: 0, calls: { right: 0, wrong: 0, fake: 0, real: 0 }, deaths: 0, battery: 1, choices: {} as Record<string, number>, ending: null as null | string,
   errors: 0, played: 0, objective: '', caught: 0, volume: 0, heard: 0, transitions: [] as string[], phoneEarly: 0, saved: -1, finished: false,
 })
 export const G = {
   t: 0, dt: 1 / 30, played: 0, running: false, paused: false, turbo: 1,
   mode: 'walk' as Mode, pos: new THREE.Vector3(0, 0, 131), yaw: 0, pitch: 0, bob: 0, stepAcc: 0,
-  torchOn: false, hasHandheld: false, flicker: 0,
+  torchOn: false, hasHandheld: false, flicker: 0, battery: 1, threat: 0,
   state: initialState(),
   goal: { kind: 'idle' } as Goal,
   radio: { on: false, freq: 4, station: 0, signal: 0, targetFreq: 0 },
@@ -79,6 +81,27 @@ export function* say(id: LineId, bus: 'desk' | 'hand' | 'room' | 'whisper' | 'fa
   sound.speak(text, l.who, bus, secs)
   G.sub = { who: l.who, text, bus, until: G.t + secs + 0.4 }
   yield* wait(secs)
+}
+// A line that is not in the script: a stranger on the radio, an answer with tonight's time in it.
+export function* speak(who: Who, text: string, bus: 'desk' | 'hand' | 'room' | 'whisper' | 'far' = 'room') {
+  const secs = lineSeconds(text)
+  sound.speak(text, who, bus, secs)
+  G.sub = { who, text, bus, until: G.t + secs + 0.4 }
+  yield* wait(secs)
+}
+// Choose a reply written on the spot. You say it in your own voice.
+export function* chooseText(key: string, opts: string[], bus: 'desk' | 'hand' = 'desk') {
+  G.choiceOpts = opts as any; G.choicePick = -1; G.flags.chooseKey = key; G.flags.chooseAt = G.t; G.flags.chooseTexts = opts
+  hud.choices(opts, (i) => { G.choicePick = i })
+  G.goal = { kind: 'choose' }
+  while (G.choicePick < 0) yield
+  const pick = G.choicePick
+  G.choiceOpts = null; G.flags.chooseTexts = null; hud.choices(null)
+  state.choices[key] = pick
+  G.goal = { kind: 'idle' }
+  yield* wait(0.3)
+  yield* speak('jan', opts[pick], bus)
+  return pick
 }
 // Wait for the player to use one thing.
 export function* use(id: string, goal = true) {
@@ -250,6 +273,15 @@ function interact(dt: number) {
     }
     input.use=false
   }
+  if (input.mark) {
+    input.mark = false
+    if ((G.mode === 'walk' || G.mode === 'seated') && !G.pageOpen && !G.phoneOpen && !G.action && G.flags.anomaliesOn && G.t > (G.flags.markCool ?? 0)) {
+      G.flags.markCool = G.t + 0.8
+      const r = report(G as any)
+      sound.sfx(r === 'right' ? 'static' : 'thud')
+      if (!G.sub || G.sub.who === 'me') { const l = lines[r === 'right' ? 'm_right' : 'm_wrong']; G.sub = { who: 'me', text: l.t[langIndex], bus: 'room', until: G.t + 2.6 } }
+    }
+  }
   if (input.use) {
     if (G.pageOpen) { if (G.t - G.pageAt > 0.4) { G.pageOpen = false; hud.page(null) } }
     else if (G.phoneOpen) { if (G.draft && !G.sent) sendText() }
@@ -311,7 +343,7 @@ function light() {
   const inCab = inside(camera.position.x, camera.position.z)
   ;(scene.fog as THREE.FogExp2).density = THREE.MathUtils.lerp(tune.fog, 0.018, k) * (G.flags.whiteFog ? 1 + G.flags.whiteFog * 6 : 1) * (inCab ? 0.4 : 1)
   hemi.intensity = (inCab ? 0.1 : 0.42) + k * 0.9; moon.intensity = (inCab ? 0.16 : 0.75) + k * 0.4
-  const fl = G.power && !G.flags.blinkPower ? 1 - (Math.random() < 0.004 ? 0.6 : 0) : 0
+  const fl = G.power && !G.flags.blinkPower ? 1 - (Math.random() < 0.004 + G.threat * G.threat * 0.12 ? 0.6 + G.threat * 0.4 : 0) : 0
   world.bulb.intensity = fl * 14; (world.bulbMesh.material as THREE.MeshBasicMaterial).color.setHex(G.power ? 0xffe2b0 : 0x332a20)
   world.windowGlow.intensity = fl * 3; world.shedBulb.intensity = fl * 6; (world.shedBulbMesh.material as THREE.MeshBasicMaterial).color.setHex(G.power ? 0xffe8c0 : 0x302820)
   world.deskGlow.intensity = G.radio.on ? 1.2 : 0
@@ -325,10 +357,12 @@ function light() {
   const p=G.action?G.action.t/G.action.dur:0
   const close=THREE.MathUtils.smoothstep(Math.min(p,1-p),0,.19)
   const exposure=Math.min(1-.84*close,.055+.945*THREE.MathUtils.smoothstep(meterDistance,.65,3.8))
-  torch.intensity = G.torchOn ? exposure * tune.torchPower * flick * (0.97 + Math.random() * 0.03) : 0
+  const cell = G.battery > 0.25 ? 1 : G.battery > 0.02 ? (0.3 + G.battery * 2.8) * (Math.random() < 0.06 ? 0.2 : 1) : 0
+  torch.intensity = G.torchOn ? exposure * tune.torchPower * flick * cell * (0.97 + Math.random() * 0.03) : 0
   torch.distance = tune.torchRange; torch.angle = tune.torchAngle
   near.intensity = G.torchOn ? 0.25 * flick : (inCab ? 0 : 0.05)
   post.u.dawn.value = G.dawn
+  post.extraGrain = G.threat * 0.09 + (G.flags.figure === 'behind' ? Math.max(0, 1 - behindDistance() / 10) * 0.08 : 0)
 }
 
 // ---------------- the step ----------------
@@ -393,13 +427,16 @@ export function step(dt: number) {
   }
   // clocks
   const hrs = (G.clockMin / 60) % 12, mins = G.clockMin % 60
-  world.clock.hourHand.rotation.z = -hrs / 12 * Math.PI * 2
-  world.clock.minHand.rotation.z = -mins / 60 * Math.PI * 2
+  const back = G.flags.clockBack ? -1 : 1 // a change: the clock runs backwards
+  world.clock.hourHand.rotation.z = -back * hrs / 12 * Math.PI * 2
+  world.clock.minHand.rotation.z = -back * (G.flags.clockBack ? G.t * 6 : mins) / 60 * Math.PI * 2
   world.sill.scale.y += (G.snowLevel - world.sill.scale.y) * Math.min(1, dt * 0.8)
   world.sill.position.y = -0.47 + world.sill.scale.y / 2
   G.flicker = Math.max(0, G.flicker - dt)
 
-  updateRoom(G, dt)
+  updateAnomalies(G as any, dt)
+  presence(dt)
+  creatureTime.value += dt
   updateFigure(G, dt)
   targetPose(dt)
   performanceRig.focus(G)
@@ -434,7 +471,7 @@ export function step(dt: number) {
     tuning, receiving:G.sub?.bus==='hand',
     desk: r.on && Math.hypot(camera.position.x + 1.3, camera.position.z - 2) < 7, deskSignal: r.signal, hand: G.hand.on, handSignal: G.hand.signal,
     outside: ins ? 0.2 : 1, inside: inside(camera.position.x, camera.position.z), humNear: G.power ? Math.max(0.05, 1 - dShed / 25) * (insideShed(G.pos.x, G.pos.z) ? 1.6 : 1) : 0,
-    whisper: G.whisper, engine: G.engine,
+    whisper: G.whisper, engine: G.engine, dread: Math.max(G.threat, G.flags.figure === 'behind' ? 1 - behindDistance() / 12 : G.flags.figure === 'stalk' ? 1 - state.figureDistance / 20 : 0),
   })
   document.body.classList.toggle('aim', G.mode === 'walk' && !G.pageOpen && !G.phoneOpen && !G.choiceOpts && !G.action)
   document.body.classList.toggle('focused', !!G.target)
@@ -444,6 +481,23 @@ export function step(dt: number) {
   hud.touchButtons(G.mode, !!G.target, G.torchOn)
   if (input.torch) { input.torch = false; if (G.mode === 'walk') { G.torchOn = !G.torchOn; sound.sfx('click') } }
 }
+// The torch battery, and what the presence does to you before it takes you: thoughts, steps behind you.
+function presence(dt: number) {
+  const ins = inside(G.pos.x, G.pos.z)
+  if (G.torchOn && !ins && G.mode === 'walk') G.battery = Math.max(0, G.battery - tune.batteryDrain * dt)
+  state.battery = Math.round(G.battery * 100) / 100
+  const once = (key: string, id: LineId) => { if (!G.flags[key] && (!G.sub || G.sub.until < G.t)) { G.flags[key] = true; const l = lines[id]; G.sub = { who: 'me', text: l.t[langIndex], bus: 'room', until: G.t + 3.2 } } }
+  if (G.threat > 0.5) once('saidNear' + state.chapter, 'm_near')
+  if (G.threat > 0.8) once('saidClose' + state.chapter, 'm_close')
+  if (G.torchOn && G.battery < 0.25 && G.battery > 0.02) once('saidLow', 't_low')
+  if (G.torchOn && G.battery <= 0.02 && !ins) once('saidDead', 't_dead')
+  // its steps behind yours, a moment late
+  if (G.flags.figure === 'behind' && W_visibleBehind()) {
+    G.flags.stepAcc2 = (G.flags.stepAcc2 ?? 0) + dt
+    if (G.flags.stepAcc2 > 0.62) { G.flags.stepAcc2 = 0; sound.sfx('stepBehind', Math.max(0.15, 1 - behindDistance() / 14)) }
+  }
+}
+const W_visibleBehind = () => world.figure.visible || behindDistance() < 14
 function garble(text: string, signal: number) {
   const bucket = Math.floor(G.t * 5)
   let out = ''

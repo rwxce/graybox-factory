@@ -4,7 +4,7 @@ import { tune } from './tuning.js'
 export const input = {
   mx: 0, mz: 0, run: false, // walk: x right, z forward; also the dial (x) and the volume (z)
   lookX: 0, lookY: 0, // accumulated look, radians; read and cleared every step
-  use: false, useHeld: false, torch: false, phone: false, back: false, choice: -1, tune: 0, vol: 0,
+  use: false, useHeld: false, torch: false, mark: false, phone: false, back: false, choice: -1, tune: 0, vol: 0,
   touched: false,
 }
 export function setInput(p: Partial<typeof input>) { Object.assign(input, p) }
@@ -22,6 +22,7 @@ export function setupInput(canvas: HTMLElement, onPause: () => void, active: () 
     keys.add(e.code); axes()
     if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') { input.use = true; input.useHeld = true }
     if (e.code === 'KeyF') input.torch = true
+    if (e.code === 'KeyR') input.mark = true
     if (e.code === 'KeyQ' || e.code === 'Tab') { input.phone = true; e.preventDefault() }
     if (e.code === 'KeyW' || e.code === 'ArrowUp') input.back = true
     if (/^Digit[1-3]$/.test(e.code)) input.choice = Number(e.code.slice(5)) - 1
