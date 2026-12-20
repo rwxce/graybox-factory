@@ -4,8 +4,10 @@ import { clamp } from './noise'
 import { collide, lit } from './terrain'
 import { surfaceMaterial, type Surfaces } from './textures'
 
-// yaw: radians to turn right this step, straight from the mouse
-export type Controls = { thrust: number; turn: number; lift: number; yaw: number; boost: boolean }
+// yaw: radians to turn right this step; pitch: radians to tilt the nose up. Both straight from the mouse.
+export type Controls = { thrust: number; turn: number; lift: number; yaw: number; pitch: number; boost: boolean }
+// how far the nose can tilt: near enough to straight up or down to dive a shaft, short of flipping over
+export const MAX_PITCH = 1.35
 
 const scaleUV = (g: THREE.BufferGeometry, u: number, v = u) => {
   const a = g.attributes.uv
@@ -203,23 +205,28 @@ export function buildSub(tex: Surfaces) {
   body.add(fill)
 
   const pos = group.position, vel = new THREE.Vector3()
-  const forward = new THREE.Vector3(0, 0, 1), lampPos = new THREE.Vector3(), lampDir = new THREE.Vector3(0, 0, 1)
+  const forward = new THREE.Vector3(0, 0, 1), aim = new THREE.Vector3(0, 0, 1), lampPos = new THREE.Vector3(), lampDir = new THREE.Vector3(0, 0, 1)
   const q = new THREE.Quaternion()
-  const state = { yaw: 0, yawVel: 0, mouseTurn: 0, lamp: true, lampPower: 1, spin: 0, radius: 2.5, push: new THREE.Vector3() }
+  const state = { yaw: 0, pitch: 0, yawVel: 0, mouseTurn: 0, lamp: true, lampPower: 1, spin: 0, radius: 2.5, push: new THREE.Vector3() }
 
   return {
-    group, body, pos, vel, forward, lampPos, lampDir, state, spot,
-    reset(x: number, y: number, z: number, yaw = 0) { pos.set(x, y, z); vel.set(0, 0, 0); state.yaw = yaw; state.yawVel = state.mouseTurn = 0 },
+    group, body, pos, vel, forward, aim, lampPos, lampDir, state, spot,
+    reset(x: number, y: number, z: number, yaw = 0) { pos.set(x, y, z); vel.set(0, 0, 0); state.yaw = yaw; state.pitch = state.yawVel = state.mouseTurn = 0 },
     // Moves the sub one step. Returns the hardest impact speed this step.
     update(dt: number, time: number, c: Controls) {
       state.yawVel += c.turn * -5.4 * dt
       state.yawVel *= Math.exp(-4.2 * dt)
       state.yaw += state.yawVel * dt - c.yaw
       state.mouseTurn += (-c.yaw / Math.max(dt, 1 / 120) - state.mouseTurn) * Math.min(1, dt * 6)
+      state.pitch = clamp(state.pitch + c.pitch, -MAX_PITCH, MAX_PITCH)
       forward.set(Math.sin(state.yaw), 0, Math.cos(state.yaw))
-      const power = c.boost ? 36 : 21
-      vel.addScaledVector(forward, c.thrust * (c.thrust < 0 ? 0.55 : 1) * power * dt)
-      vel.y += c.lift * 17 * dt
+      const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch)
+      aim.set(forward.x * cp, sp, forward.z * cp)
+      // thrust drives along where the nose points; tilted with the motors idle, the ballast trims
+      // the sub gently the same way, so aiming down sinks and aiming up rises
+      const power = c.boost ? 36 : 21, push = c.thrust * (c.thrust < 0 ? 0.55 : 1) * power
+      vel.addScaledVector(aim, push * dt)
+      vel.y += (c.lift * 17 + sp * 9 * (1 - Math.abs(c.thrust))) * dt
       vel.addScaledVector(state.push, dt)
       // Water drags sideways motion hardest, so the sub goes where it points.
       const along = vel.x * forward.x + vel.z * forward.z
@@ -232,7 +239,7 @@ export function buildSub(tex: Surfaces) {
       const hit = collide(pos, vel, state.radius)
 
       group.rotation.y = state.yaw
-      const pitch = clamp(-vel.y * 0.035, -0.45, 0.45), roll = clamp((state.yawVel + state.mouseTurn) * 0.32, -0.5, 0.5)
+      const pitch = clamp(-state.pitch - vel.y * 0.012, -MAX_PITCH, MAX_PITCH), roll = clamp((state.yawVel + state.mouseTurn) * 0.32, -0.5, 0.5)
       body.rotation.x += (pitch - body.rotation.x) * Math.min(1, dt * 4)
       body.rotation.z += (roll - body.rotation.z) * Math.min(1, dt * 4)
       body.position.y = Math.sin(time * 1.3) * 0.08
