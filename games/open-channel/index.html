@@ -9,12 +9,27 @@
 <div id="prompt"></div>
 <div id="choices" hidden></div>
 <button id="notify" type="button" hidden aria-label="Phone">✉</button>
-<div id="phone" hidden><header><b id="pname"></b><time id="ptime"></time></header><div id="msgs"></div><footer><span id="draft"></span><button id="send" type="button" hidden></button></footer></div>
+<div id="phone" hidden>
+  <div class="display">
+    <div class="status"><time id="ptime"></time><span>▂▄▆ <i></i></span></div>
+    <header><span class="avatar">T</span><b id="pname"></b><button id="stow" aria-label="Close">×</button></header><div id="msgs"></div><footer><span id="draft"></span><button id="send" type="button" hidden></button></footer>
+  </div>
+</div>
 <div id="page" hidden><div></div></div>
 <div id="stick"><i></i></div>
 <div id="tbuttons"><button id="b-up" type="button" hidden></button><button id="b-phone" type="button"></button><button id="b-torch" type="button"></button><button id="b-use" type="button"></button></div>
 <button id="b-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-<div id="title"><div class="card"><img src="/icon.png" alt="" width="120" height="120"><h1>OPEN CHANNEL</h1><p id="tagline"></p><p id="intro"></p><div class="buttons"><button id="start" type="button"></button><button id="resume" type="button" hidden></button></div><p id="keys"></p><p class="small" id="headphones">🎧</p></div></div>
+<div id="title">
+  <img id="keyart" alt="">
+  <div class="cover">
+    <div class="ident"><i></i> COLL <span>/</span> 17.01 <span>/</span> 18:00</div>
+    <h1>OPEN<br>CHANNEL</h1>
+    <div class="scale" aria-hidden="true"><i></i><b>CH 07</b></div>
+    <p id="tagline"></p><p id="intro"></p>
+    <div class="buttons"><button id="start" type="button"></button><button id="resume" type="button" hidden></button></div>
+  </div>
+  <div class="help"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg><span id="keys"></span></div>
+</div>
 <div id="pause-menu" hidden><div class="card"><h2 id="ptitle"></h2><div class="buttons"><button id="unpause" type="button"></button><button id="sound" type="button"></button><button id="restart" type="button"></button></div><p id="pkeys"></p></div></div>
 <div id="end" hidden><div class="card"><small id="etape"></small><h2 id="ename"></h2><p id="etext"></p><p id="eshut"></p><div class="buttons"><button id="again" type="button"></button></div></div></div>
 

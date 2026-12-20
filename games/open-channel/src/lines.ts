@@ -8,7 +8,7 @@ export const lines = {
   // Prologue
   p_drive: L('me', 'Ningú no ha pujat aquesta pista avui. Ni la llevaneus.', 'Nadie ha subido esta pista hoy. Ni la quitanieves.', 'Nobody has driven this track today. Not even the plough.'),
   p_barrier: L('me', 'La barrera és abaixada. Ningú no m’ha dit res d’una barrera.', 'La barrera está bajada. Nadie me dijo nada de una barrera.', 'The barrier is down. Nobody said anything about a barrier.'),
-  p_walk: L('me', 'Deu minuts a peu, ha dit. Es fa fosc.', 'Diez minutos a pie, dijo. Se va la luz.', 'Ten minutes on foot, she said. The light’s going.'),
+  p_walk: L('me', 'El camí passa per la dreta. Ja es fa fosc.', 'El camino pasa por la derecha. Ya oscurece.', 'Path on the right. It’s getting dark.'),
   p_cabin: L('me', 'Allà és. Cap llum encesa.', 'Ahí está. Ninguna luz encendida.', 'There it is. No lights on.'),
   // Chapter 1
   c1_door: L('me', 'És obert. La clau és al pany. Per dins.', 'Está abierto. La llave está en la cerradura. Por dentro.', 'It’s open. The key is in the lock. On the inside.'),
@@ -30,14 +30,14 @@ export const lines = {
   c2_brew: L('me', 'Quatre minuts. Tot va lent aquí dalt.', 'Cuatro minutos. Todo va lento aquí arriba.', 'Four minutes. Everything is slow up here.'),
   c2_cup: L('me', 'Calenta. Bé.', 'Caliente. Bien.', 'Hot. Good.'),
   c2_older: L('me', 'El seu missatge és d’abans que el meu.', 'Su mensaje es de antes que el mío.', 'Her message is older than mine.'),
-  b1: L('bruno', 'Repetidor del Coll, aquí Bruno, em copieu? Aleix?', 'Repetidor del Coll, aquí Bruno, ¿me copiáis? ¿Aleix?', 'Coll relay, this is Bruno, do you copy? Aleix?'),
+  b1: L('bruno', 'Repetidor del Coll, aquí Bruno, em copieu? Jan?', 'Repetidor del Coll, aquí Bruno, ¿me copiáis? ¿Jan?', 'Coll relay, this is Bruno, do you copy? Jan?'),
   b1a: L('jan', 'Aquí el repetidor. Endavant, Bruno.', 'Aquí el repetidor. Adelante, Bruno.', 'Relay here. Go ahead, Bruno.'),
-  b1b: L('jan', 'L’Aleix no hi és. El cobreixo jo.', 'Aleix no está. Le cubro yo.', 'Aleix isn’t here. I’m covering.'),
+  b1b: L('jan', 'En Jan no hi és. El cobreixo jo.', 'Jan no está. Le cubro yo.', 'Jan isn’t here. I’m covering.'),
   b2: L('bruno', 'Estic encallat sota el coll. La neu ha caigut de cop. Pots trucar la llevaneus?', 'Estoy atascado bajo el puerto. La nieve ha caído de golpe. ¿Puedes llamar a la quitanieves?', 'I’m stuck below the pass. The snow came down all at once. Can you call the plough?'),
   b2a: L('jan', 'Truco la llevaneus. Queda’t a la cabina.', 'Llamo a la quitanieves. Quédate en la cabina.', 'I’ll call the plough. Stay in the cab.'),
   b2b: L('jan', 'Aquesta nit no es mou res. Deixa el motor engegat.', 'Esta noche no se mueve nada. Deja el motor encendido.', 'Nothing’s moving tonight. Keep the engine running.'),
   b3: L('bruno', 'Escolta… quan he passat per la vostra barrera hi havia algú pujant a peu. Sense llanterna. Li he fet llums i no s’ha girat.', 'Escucha… cuando he pasado por vuestra barrera había alguien subiendo a pie. Sin linterna. Le he dado las luces y no se ha girado.', 'Listen… when I came past your barrier there was someone walking up. No torch. I flashed my lights and they didn’t turn.'),
-  b4: L('bruno', 'Segur que no és res. Digues a l’Aleix que el cafè el pago jo. Corto.', 'Seguro que no es nada. Dile a Aleix que el café lo pago yo. Corto.', 'Probably nothing. Tell Aleix the coffee’s on me. Out.'),
+  b4: L('bruno', 'Segur que no és res. Digues a en Jan que el cafè el pago jo. Corto.', 'Seguro que no es nada. Dile a Jan que el café lo pago yo. Corto.', 'Probably nothing. Tell Jan the coffee’s on me. Out.'),
   b5: L('bruno', 'Repetidor, torno a ser en Bruno. La llevaneus ja és aquí. Diuen que la vostra barrera és aixecada. Ben oberta.', 'Repetidor, soy Bruno otra vez. La quitanieves ya está aquí. Dicen que vuestra barrera está levantada. Abierta del todo.', 'Relay, Bruno again. The plough’s here. They say your barrier is up. Wide open.'),
   b5a: L('jan', 'Jo no l’he obert.', 'Yo no la he abierto.', 'I didn’t open it.'),
   b5b: L('jan', 'Bé. Torna a casa amb compte.', 'Bien. Vuelve a casa con cuidado.', 'Good. Get home safe.'),
@@ -45,12 +45,12 @@ export const lines = {
   pa1: L('pau', 'Hola? És el repetidor? Sóc en Pau. De la ràdio de casa. Canvi.', '¿Hola? ¿Es el repetidor? Soy Pau. De la radio de casa. Cambio.', 'Hello? Is that the relay? It’s Pau. From my radio at home. Over.'),
   pa1a: L('jan', 'Pau, és tard. No hauries de dormir?', 'Pau, es tarde. ¿No deberías estar durmiendo?', 'Pau, it’s late. Shouldn’t you be asleep?'),
   pa1b: L('jan', 'Aquí el repetidor. Qui ets?', 'Aquí el repetidor. ¿Quién eres?', 'Relay here. Who is this?'),
-  pa2: L('pau', 'Escolto cada nit. L’Aleix em deixa. Diu que la muntanya parla.', 'Escucho cada noche. Aleix me deja. Dice que la montaña habla.', 'I listen every night. Aleix lets me. He says the mountain talks.'),
+  pa2: L('pau', 'Escolto cada nit. En Jan em deixa. Diu que la muntanya parla.', 'Escucho cada noche. Jan me deja. Dice que la montaña habla.', 'I listen every night. Jan lets me. He says the mountain talks.'),
   pa3: L('pau', 'Qui és l’altra persona que hi ha amb tu?', '¿Quién es la otra persona que está contigo?', 'Who’s the other person with you?'),
   pa3a: L('jan', 'No hi ha ningú més aquí.', 'No hay nadie más aquí.', 'There’s nobody else here.'),
   pa3b: L('jan', 'Quina altra persona?', '¿Qué otra persona?', 'What other person?'),
   pa4: L('pau', 'La que contesta quan tu no parles. Pel set.', 'La que contesta cuando tú no hablas. Por el siete.', 'The one who answers when you’re not talking. On seven.'),
-  pa5: L('pau', 'L’Aleix diu que mai pel set després de mitjanit. Bona nit.', 'Aleix dice que nunca por el siete después de medianoche. Buenas noches.', 'Aleix says never on seven after midnight. Goodnight.'),
+  pa5: L('pau', 'En Jan diu que mai pel set després de mitjanit. Bona nit.', 'Jan dice que nunca por el siete después de medianoche. Buenas noches.', 'Jan says never on seven after midnight. Goodnight.'),
   c2_station2: L('me', 'Menys onze. El vent ha parat. No se sent res de res.', 'Menos once. El viento ha parado. No se oye nada de nada.', 'Minus eleven. The wind has stopped. There isn’t a sound.'),
   c2_fuel: L('me', 'Un quart. Com diu el full.', 'Un cuarto. Como dice la hoja.', 'A quarter left. Like the sheet says.'),
   c2_cold: L('me', 'Ja és freda. No l’he ni tastat.', 'Ya está fría. Ni la he probado.', 'It’s cold already. I never even tasted it.'),
@@ -77,10 +77,10 @@ export const lines = {
   c4_book: L('me', 'Mitjanit passada. I la llibreta ja ho sap.', 'Pasada la medianoche. Y la libreta ya lo sabe.', 'Past midnight. And the logbook already knows.'),
   v1: L('v7', 'Repetidor. Tens una creu a la finestra. Quatre vidres.', 'Repetidor. Tienes una cruz en la ventana. Cuatro cristales.', 'Relay. There’s a cross in your window. Four panes.'),
   v2: L('v7', 'La neu arriba al segon vidre. Hi ha una tassa a l’ampit.', 'La nieve llega al segundo cristal. Hay una taza en el alféizar.', 'The snow is up to the second pane. There’s a cup on the sill.'),
-  v3: L('v7', 'El teu llum és l’únic encès de tota la muntanya. Contesta’m, Jan.', 'Tu luz es la única encendida en toda la montaña. Contéstame, Jan.', 'Your lamp is the only light on the mountain. Answer me, Jan.'),
+  v3: L('v7', 'El teu llum és l’únic encès de tota la muntanya. Contesta’m, Aleix.', 'Tu luz es la única encendida en toda la montaña. Contéstame, Aleix.', 'Your lamp is the only light on the mountain. Answer me, Aleix.'),
   v3a: L('jan', 'Qui ets?', '¿Quién eres?', 'Who is this?'),
   v3b: L('jan', 'Aparta’t de la meva finestra.', 'Apártate de mi ventana.', 'Get away from my window.'),
-  v3c: L('jan', 'Aleix?', '¿Aleix?', 'Aleix?'),
+  v3c: L('jan', 'Jan?', '¿Jan?', 'Jan?'),
   v4a: L('v7', 'Ja ho saps. M’has estat contestant tota la nit.', 'Ya lo sabes. Me has estado contestando toda la noche.', 'You know who. You’ve been answering me all night.'),
   v4b: L('v7', 'No sóc a la finestra. Sóc a la porta.', 'No estoy en la ventana. Estoy en la puerta.', 'I’m not at your window. I’m at the door.'),
   v4c: L('v7', 'Sí. Obre’m. Fa fred.', 'Sí. Ábreme. Hace frío.', 'Yes. Let me in. It’s cold.'),
@@ -122,9 +122,9 @@ export const lines = {
   c6_book: L('me', 'Això és tot. La resta de la pàgina és en blanc.', 'Eso es todo. El resto de la página está en blanco.', 'That’s all. The rest of the page is blank.'),
   c6_station: L('me', 'Menys setze. Ha parat de nevar. Tot està escoltant.', 'Menos dieciséis. Ha dejado de nevar. Todo está escuchando.', 'Minus sixteen. The snow has stopped. Everything is listening.'),
   c6_steps: L('me', 'Passes a la neu. Algú és a fora.', 'Pasos en la nieve. Hay alguien fuera.', 'Steps in the snow. Someone’s outside.'),
-  w1: L('whisper', 'Jan…', 'Jan…', 'Jan…'),
-  w2: L('whisper', 'Jan. Sé que ets aquí.', 'Jan. Sé que estás aquí.', 'Jan. I know you’re here.'),
-  w3: L('whisper', 'Jan… contesta…', 'Jan… contesta…', 'Jan… answer…'),
+  w1: L('whisper', 'Aleix…', 'Aleix…', 'Aleix…'),
+  w2: L('whisper', 'Aleix. Sé que ets aquí.', 'Aleix. Sé que estás aquí.', 'Aleix. I know you’re here.'),
+  w3: L('whisper', 'Aleix… contesta…', 'Aleix… contesta…', 'Aleix… answer…'),
   c6_gone: L('me', 'Se n’ha anat. Crec.', 'Se ha ido. Creo.', 'It’s gone. I think.'),
   e_drive: L('me', 'No m’hi quedo ni un minut més.', 'No me quedo ni un minuto más.', 'I’m not staying another minute.'),
   e_car: L('me', 'Algú puja cap al repetidor. El relleu.', 'Alguien sube hacia el repetidor. El relevo.', 'Someone’s driving up to the relay. The relief.'),
@@ -138,7 +138,7 @@ export const lines = {
 } satisfies Record<string, Line>
 export type LineId = keyof typeof lines
 
-// Written pages: the logbook (Aleix's hand), the sheet on the wall, the operator's phone.
+// Written pages: the logbook (Jan's hand), the sheet on the wall, the operator's phone.
 export const pages = {
   rules: [
     'PROCEDIMENT DEL REPETIDOR · COLL\n1. Registre meteorològic cada hora en punt.\n2. Generador sempre per sobre d’un quart.\n3. Contesteu totes les crides dels canals 1 a 6.\n~No contesteu el canal 7 després de mitjanit.\n~No sortiu sense la ràdio.\n~Si us sentiu a vosaltres mateixos, apagueu.',
@@ -171,8 +171,8 @@ export type PageId = keyof typeof pages
 
 // The phone: Teresa, your boss. `at` is the time shown on her message; `mine` is your draft.
 export const texts = {
-  t0: { her: ['L’Aleix no contesta des d’ahir. Pots cobrir aquesta nit al repetidor del Coll?', 'Aleix no contesta desde ayer. ¿Puedes cubrir esta noche en el repetidor del Coll?', 'Aleix hasn’t answered since yesterday. Can you cover tonight at the Coll relay?'], mine: ['Hi vaig. A les sis sóc a dalt.', 'Voy. A las seis estoy arriba.', 'On my way. Up by six.'] },
-  t1: { mine: ['Ja sóc al repetidor. El generador funciona. L’Aleix no hi és.', 'Ya estoy en el repetidor. El generador funciona. Aleix no está.', 'At the relay. Generator’s on. Aleix isn’t here.'], her: ['Bé. No pateixis per l’Aleix. Registre a les nou.', 'Bien. No te preocupes por Aleix. Registro a las nueve.', 'Good. Don’t worry about Aleix. Log at nine.'] },
+  t0: { her: ['En Jan no contesta des d’ahir. Pots cobrir aquesta nit al repetidor del Coll?', 'Jan no contesta desde ayer. ¿Puedes cubrir esta noche en el repetidor del Coll?', 'Jan hasn’t answered since yesterday. Can you cover tonight at the Coll relay?'], mine: ['Soc a la barrera. Pujo a peu.', 'Estoy en la barrera. Subo a pie.', 'At the barrier. Walking up.'] },
+  t1: { mine: ['Ja sóc al repetidor. El generador funciona. En Jan no hi és.', 'Ya estoy en el repetidor. El generador funciona. Jan no está.', 'At the relay. Generator’s on. Jan isn’t here.'], her: ['Bé. No pateixis per en Jan. Registre a les nou.', 'Bien. No te preocupes por Jan. Registro a las nueve.', 'Good. Don’t worry about Jan. Log at nine.'] },
   t2: { mine: ['Ha caigut el senyal. Vaig a mirar la torre?', 'Se ha caído la señal. ¿Voy a mirar la torre?', 'Signal’s down. Should I check the tower?'], her: ['Ja ho sé. Agafa la ràdio de mà. Ves a la torre.', 'Ya lo sé. Coge la radio de mano. Ve a la torre.', 'I know. Take the handheld. Go to the tower.'] },
   t3: { mine: ['Tall de corrent. Arreglat. Hi havia algú al cobert.', 'Corte de luz. Arreglado. Había alguien en el cobertizo.', 'Power cut. Fixed it. Someone was in the shed.'], her: ['Qui hi ha amb tu? Sento dues veus al teu canal.', '¿Quién está contigo? Oigo dos voces en tu canal.', 'Who’s with you? I can hear two voices on your channel.'] },
   t4: { mine: ['Teresa, ve la patrulla?', 'Teresa, ¿viene la patrulla?', 'Teresa, is the patrol coming?'], her: ['Amb qui parles? Aquest repetidor fa dos anys que és tancat.', '¿Con quién hablas? Ese repetidor lleva dos años cerrado.', 'Who are you talking to? That relay has been shut for two years.'] },

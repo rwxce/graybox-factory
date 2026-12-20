@@ -34,7 +34,7 @@ A night shift alone at a mountain radio relay, where you slowly stop trusting th
 
 **Scene transitions:** never a cut to black. Every change of scene is one animated, continuous shot: you look at the clock, the hands run, the window light changes and snow piles on the glass; coffee steam becomes the fog on the path; the dial needle becomes the tree line; you blink with tiredness and open your eyes in the same place two hours later.
 
-**Looks and sounds like:** realistic low-resolution 3D with tape grain, a date stamp in the corner, a weak torch. One small dense map (track, cabin, generator shed, path, tower, camp, stream, bridge, refuge) that feels far bigger at night. Almost no jump scares: what frightens is what you hear and do not see. Snow that swallows sound; static; synthesised, distorted voices with subtitles.
+**Looks and sounds like:** detailed 3D with tape grain, a date stamp in the corner, a weak torch. One small dense map (track, cabin, generator shed, path, tower, camp, stream, bridge, refuge) that feels far bigger at night. Almost no jump scares: what frightens is what you hear and do not see. Snow that swallows sound; static; synthesised, distorted voices with subtitles.
 
 **Plays on:** desktop (WASD + mouse, E to use) and mobile (stick + drag to look, tap to use). One sitting of about 45 minutes, saved at each chapter. Catalan, Spanish, English.
 
@@ -60,10 +60,10 @@ A night shift alone at a mountain radio relay, where you slowly stop trusting th
 **Source:** chat with the user on 2026-12-19. Everything above is approved except the two items marked *(my guess)*.
 
 ## Decisions
-- Names: you are Jan; the operator who never left is Aleix; your boss is Teresa; on the radio, Bruno (lorry), Pau (the boy), Ona (the hiker), the patrol, and an unnamed voice on channel 7. The station is "the Coll relay".
+- Names: you are Aleix. The missing operator is Jan; your boss is Teresa; on the radio, Bruno (lorry), Pau (the boy), Ona (the hiker), the patrol, and an unnamed voice on channel 7. The station is "the Coll relay".
 - Voices are formant synthesis in Web Audio (`src/audio.ts`): they follow the rhythm and vowels of each line but are not words; the subtitle says the words, and it breaks up when the signal is weak.
 - Your own voice is the same synthesised voice the game uses for your replies, so the 01:00 call sounds like you; the subtitle shows your name over it.
-- The endings: answering channel 7 with "Aleix?" leads to opening the door; otherwise going out to the hiker leads to driving away; otherwise holding out until the patrol.
+- The endings: answering channel 7 with "Jan?" leads to opening the door; otherwise going out to the hiker leads to driving away; otherwise holding out until the patrol.
 - The rules break in play: answering channel 7 (any reply), listening to your own voice to the end (switching off does not help: it switches itself back on), and going out to the generator when the handheld is dead.
 - The still figure only moves when it is out of view; after "don't turn round" it stays behind your walking direction, and turning round shows it once.
 - Being caught under the desk rewinds the tape (a VHS rewind, not a cut) and the scene starts again.

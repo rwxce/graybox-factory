@@ -23,9 +23,9 @@ function* atRadio() { if (G.mode !== 'seated' && G.mode !== 'down') { yield* use
 function* lookUp() { G.goal = { kind: 'lookup' }; while (G.mode === 'down') yield; G.goal = { kind: 'idle' } }
 function* silence(k = 1) { yield* wait(tune.silence * k) }
 // The hourly routine: read the station outside, come back, write it in the logbook.
-function* weather(line: Parameters<typeof say>[0]) { objective('weather'); yield* use('station'); yield* say(line) }
+function* weather(line: Parameters<typeof say>[0]) { W.displayWeather(line); objective('weather'); yield* use('station'); bg(say(line)) }
 function* writeLog() {
-  objective('log'); things.book.label = 'write'; things.book.hold = 2.5
+  objective('log'); things.book.label = 'write'; things.book.hold = 1.65
   yield* use('book'); sound.sfx('page')
   things.book.label = 'book'; things.book.hold = 0
 }
@@ -83,7 +83,7 @@ function* clockShot(toH: number, toM = 0) {
 function* steamShot() {
   state.transitions.push('steam')
   objective('')
-  const cup = W.cup.clone(); camera.add(cup); cup.position.set(0.02, -0.2, -0.34)
+  G.flags.sipping=true
   const steam: THREE.Sprite[] = []
   const mat = new THREE.SpriteMaterial({ color: 0xdfe4ea, transparent: true, opacity: 0.0, depthWrite: false, fog: false })
   for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(mat.clone()); s.position.set(0.02 + (Math.random() - 0.5) * 0.05, -0.14, -0.34); camera.add(s); steam.push(s) }
@@ -97,7 +97,7 @@ function* steamShot() {
   })
   yield* tween(tune.transitionSeconds * 0.45, (k) => { animate(k, 0.3 + k * 0.4); post.u.white.value = Math.max(0, k * 1.15 - 0.15); G.cine!.fov = 60 - k * 25 })
   // white: the steam is everywhere. Now it is fog, and you are on the path.
-  camera.remove(cup)
+  G.flags.sipping=G.flags.lastCup=false
   placePlayer('p1', Math.atan2(-(nodes.p2[0] - nodes.p1[0]), -(nodes.p2[1] - nodes.p1[1])))
   G.torchOn = true; G.hand.on = true; G.hasHandheld = true; W.handheld.visible = false
   G.flags.whiteFog = 1; setMode('walk', 0)
@@ -162,27 +162,48 @@ function* rewindShot() {
 function* prologue() {
   setup(0); setClock(18, 0); save(0)
   const car = W.myCar; G.flags.carObj = car
-  car.position.set(0, ground(0, 214), 214); car.rotation.y = 0; W.headL.intensity = 30
-  G.yaw = 0; G.pitch = -0.05; setMode('car', 0)
-  G.engine = 1; G.torchOn = false
-  yield* tween(20, (k) => { const z = 214 - 42.5 * k; car.position.set(Math.sin(z / 9) * 0.3 * (1 - k), ground(0, z), z); car.rotation.y = Math.cos(z / 9) * 0.03 * (1 - k); G.engine = 1 - k * 0.6 })
+  G.yaw = 0; G.pitch = -0.12; setMode('car', 0)
+  G.engine = 1; G.torchOn = false; W.headL.intensity = 180
   bg(say('p_drive'))
-  yield* wait(1)
+  const start = G.t
+  for (;;) {
+    const t = Math.min(1, (G.t - start) / 7.5)
+    // Constant cruise, then brake into the lay-by. Follow the tangent of the turn.
+    const z = 33 + 54 * (1-t) ** 1.45
+    const u = THREE.MathUtils.clamp((51-z)/17,0,1)
+    const x = 4.65 * u*u*(3-2*u)
+    car.position.set(x, ground(x,z), z)
+    car.rotation.y = -Math.atan(4.65*6*u*(1-u)/17)
+    car.rotation.x = .045 * THREE.MathUtils.smoothstep(z,36,39)
+    car.wheel.rotation.z = -Math.sin(2*Math.PI*u)*.94
+    car.blade.rotation.z = -1.52 + 1.51*Math.sin(Math.PI*Math.min(1,(t*4)%1*2))**2
+    G.engine = .32+.68*(1-t)**.45
+    car.needles[0].rotation.z=2.28-G.engine*1.35
+    car.needles[1].rotation.z=2.28-.7*(1-t)**.45
+    if(t===1) break
+    yield
+  }
   G.engine = 0; sound.sfx('thud')
-  yield* say('p_barrier')
+  car.needles[0].rotation.z=2.28
+  bg(say('p_barrier'))
+  objective('phone')
   yield* text('t0')
+  objective('')
   sound.sfx('door')
-  placePlayer([1.9, 169.2], 0); setMode('walk', 1.2); G.torchOn = true
+  yield* tween(.64,k=>{car.door.rotation.y=-1.16*k; G.yaw=k*.87; W.headL.intensity=180*(1-k)})
+  placePlayer('car', -.06); setMode('walk', 1.05); G.torchOn = true
+  yield* wait(1.05)
+  bg(tween(.48,k=>{car.door.rotation.y=-1.16*(1-k)}))
+  sound.sfx('door')
   objective('walk'); G.goal = { kind: 'reach', node: 'yard' }
-  yield* wait(1.5)
   bg(say('p_walk'))
-  yield* until(() => G.pos.z < 60)
+  yield* until(() => G.pos.z < 28)
   // the light goes while you walk: dusk becomes night in one long breath
   state.transitions.push('dusk')
   const m0 = G.clockMin
-  bg(tween(tune.transitionSeconds * 1.5, (k) => { G.clockMin = Math.max(G.clockMin, m0 + (19 * 60 - m0) * k) }))
-  yield* until(() => G.pos.z < 24)
-  yield* say('p_cabin')
+  bg(tween(tune.transitionSeconds * .65, (k) => { G.clockMin = Math.max(G.clockMin, m0 + (19 * 60 - m0) * k) }))
+  yield* until(() => G.pos.z < 17)
+  bg(say('p_cabin'))
   yield* until(() => near('yard', 4) || near('door_out', 3))
 }
 
@@ -190,40 +211,38 @@ function* chapter1() {
   setup(1); setClock(19, 2); save(1); G.torchOn = true
   objective('enter')
   yield* use('door')
-  yield* say('c1_door')
+  bg(say('c1_door'))
   G.goal = { kind: 'reach', node: 'room' }
   yield* until(() => inside(G.pos.x, G.pos.z) && G.pos.z < 1.8)
-  objective('dinner'); yield* use('dinner'); yield* say('c1_dinner')
+  objective('dinner'); yield* use('dinner'); bg(say('c1_dinner'))
   bg(optional('bunk', 'c1_bunk'))
   objective('keys')
-  yield* use('coat'); yield* say('c1_coat')
+  yield* use('coat'); bg(say('c1_coat'))
   yield* use('tin'); G.flags.keys = true
-  yield* say('c1_tin')
+  bg(say('c1_tin'))
   objective('rules')
-  yield* use('rules'); yield* page('rules'); yield* say('c1_rules')
+  yield* use('rules'); yield* page('rules'); bg(say('c1_rules'))
   objective('power')
   G.goal = { kind: 'reach', node: 'shed_out' }
   yield* until(() => near('shed_out', 3))
   if (W.shedDoor.target < 0.5) yield* use('shedDoor')
   G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
   yield* until(() => insideShed(G.pos.x, G.pos.z))
-  yield* say('c1_shed')
+  bg(say('c1_shed'))
   objective('fuel'); things.can.hold = tune.fillSeconds
-  yield* use('can'); sound.sfx('pour')
+  yield* use('can')
   objective('pull')
-  for (let i = 0; i < 3; i++) {
-    yield* use('generator'); sound.sfx('pull')
-    if (i < 2) yield* say('c1_pull')
+  for (let i = 0; i < 2; i++) {
+    yield* use('generator')
+    if (i === 0) bg(say('c1_pull'))
   }
   sound.sfx('start'); G.power = true; G.radio.on = true
-  yield* say('c1_light')
-  yield* wait(1)
+  bg(say('c1_light'))
   objective('phone')
   yield* text('t1')
-  yield* wait(0.5)
-  yield* say('c2_older')
+  bg(say('c2_older'))
   objective('book')
-  yield* use('book'); yield* page('log1'); yield* say('c1_book')
+  yield* use('book'); yield* page('log1'); bg(say('c1_book'))
   setClock(20, 0)
   yield* weather('c1_station')
   yield* writeLog()
@@ -242,15 +261,14 @@ function* chapter2() {
   setup(2); setClock(21, 0); save(2)
   if (G.mode !== 'seated') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
   objective('coffee')
-  yield* use('coffee'); sound.sfx('pour')
-  yield* say('c2_brew')
+  yield* use('coffee')
+  bg(say('c2_brew'))
   const brewed = G.t + tune.brewSeconds
-  objective('weather')
-  yield* use('station'); yield* say('c2_station')
+  yield* weather('c2_station')
   objective('log')
   yield* use('book'); yield* page('log2')
   if (G.t < brewed) { objective('cup'); yield* until(() => G.t >= brewed) }
-  objective('cup'); yield* use('cup'); yield* say('c2_cup')
+  objective('cup'); yield* use('cup'); bg(say('c2_cup'))
   // Bruno, stuck below the pass
   setClock(21, 20); chirp(); objective('listen'); enable('radio')
   yield* atRadio()
@@ -284,7 +302,7 @@ function* chapter2() {
   if (W.shedDoor.target < 0.5) yield* use('shedDoor')
   G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
   yield* until(() => insideShed(G.pos.x, G.pos.z))
-  yield* say('c2_fuel'); yield* use('can'); sound.sfx('pour')
+  bg(say('c2_fuel')); yield* use('can')
   yield* writeLog()
   // Bruno again: the plough came, and the barrier is open
   setClock(22, 15); chirp(); objective('listen'); enable('radio')
@@ -300,11 +318,12 @@ function* chapter2() {
   yield* wait(3)
   // 23:10 the signal drops, as the logbook said
   setClock(23, 10); sound.sfx('static'); G.radio.station = 0; G.flags.linkDown = true
-  yield* say('c2_dead')
+  bg(say('c2_dead'))
   yield* text('t2')
   objective('handheld')
   yield* use('handheld'); W.handheld.visible = false; G.hasHandheld = true; G.hand.on = true
-  yield* say('c2_handheld')
+  bg(say('c2_handheld'))
+  G.flags.lastCup=true
   objective('cup'); yield* use('cup')
   yield* say('c2_sip')
   yield* steamShot()
@@ -314,7 +333,7 @@ function* chapter3() {
   setup(3); setClock(23, 14); save(3)
   state.place = 'path'
   objective('tower'); G.goal = { kind: 'reach', node: 'tower' }
-  yield* wait(4)
+  yield* wait(1)
   yield* say('g1', 'hand'); yield* silence(0.4)
   yield* choose('guide', ['g1a'], 'hand')
   yield* silence(2)
@@ -323,10 +342,10 @@ function* chapter3() {
   state.place = 'camp'
   yield* say('g2', 'hand')
   yield* until(() => near('camp', 8))
-  yield* say('c3_camp')
+  bg(say('c3_camp'))
   G.flags.figure = 'edge'
-  yield* use('tent'); yield* say('c3_tent')
-  yield* use('chair'); yield* say('c3_chair')
+  yield* use('tent'); bg(say('c3_tent'))
+  yield* use('chair'); bg(say('c3_chair'))
   objective('tower'); G.goal = { kind: 'reach', node: 'tower' }; state.place = 'path'
   yield* until(() => near('fork', 7))
   yield* say('g3', 'hand'); yield* wait(1)
@@ -336,16 +355,16 @@ function* chapter3() {
   yield* say('g5', 'hand')
   objective('box')
   yield* use('box')
-  yield* say('c3_fault')
+  bg(say('c3_fault'))
   objective('cable'); G.goal = { kind: 'reach', node: 'jbox' }
   yield* use('junction'); W.jled.material = new THREE.MeshBasicMaterial({ color: 0x30ff40 }); sound.sfx('click')
-  yield* say('c3_loose')
+  bg(say('c3_loose'))
   objective('box')
   yield* use('box')
   W.boxLed.material = new THREE.MeshBasicMaterial({ color: 0x30ff40 }); sound.sfx('click')
   yield* say('c3_green')
   yield* wait(1.5)
-  yield* say('c3_home')
+  bg(say('c3_home'))
   // the walk back: the voice can see you, and tells you not to turn round
   objective('home'); G.goal = { kind: 'reach', node: 'p1' }; state.place = 'path'
   yield* until(() => near('p7', 8))
@@ -365,7 +384,7 @@ function* chapter4() {
   G.radio.on = true
   if (G.mode !== 'down' && G.mode !== 'seated') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
   objective('book4')
-  yield* use('book'); yield* page('log3'); yield* say('c4_book')
+  yield* use('book'); yield* page('log3'); bg(say('c4_book'))
   // channel 7 opens by itself: the needle moves with nobody touching it
   objective('listen'); sound.sfx('static')
   G.goal = { kind: 'sit' }
@@ -414,18 +433,19 @@ function* chapter4() {
   yield* until(() => !inside(G.pos.x, G.pos.z))
   breakRule(1); G.torchOn = true
   yield* until(() => near('shed_out', 4))
-  yield* say('c4_steps')
+  bg(say('c4_steps'))
   if (W.shedDoor.target < 0.5) yield* use('shedDoor')
   G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
   yield* until(() => insideShed(G.pos.x, G.pos.z))
-  yield* say('c4_cap')
+  bg(say('c4_cap'))
+  G.flags.fetchCan=true
   objective('fuel'); yield* use('can')
-  yield* say('c4_empty')
-  objective('drum'); yield* use('drum'); sound.sfx('pour')
+  bg(say('c4_empty'))
+  objective('drum'); yield* use('drum')
   G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
   yield* until(() => insideShed(G.pos.x, G.pos.z))
-  objective('fuel'); yield* use('generator'); sound.sfx('pour'); yield* wait(1.5)
-  objective('pull'); yield* use('generator'); sound.sfx('pull'); yield* wait(0.6)
+  objective('fuel'); yield* use('generator')
+  objective('pull'); yield* use('generator'); yield* wait(0.6)
   sound.sfx('start'); G.power = true; G.radio.on = true
   yield* text('t3')
   setClock(2, 0)
@@ -451,7 +471,7 @@ function* chapter5() {
   setup(5); setClock(3, 0); save(5)
   if (G.mode !== 'seated' && G.mode !== 'down') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
   objective('book5')
-  yield* use('book'); yield* page('log4'); yield* say('c5_book')
+  yield* use('book'); yield* page('log4'); bg(say('c5_book'))
   chirp(); objective('listen'); enable('radio')
   yield* atRadio()
   yield* tuneIn(5)
@@ -564,7 +584,7 @@ function* chapter6() {
   if (G.mode !== 'seated' && G.mode !== 'down') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
   if (G.mode === 'down') setMode('seated', 0.5)
   objective('book')
-  yield* use('book'); yield* page('log5'); yield* say('c6_book')
+  yield* use('book'); yield* page('log5'); bg(say('c6_book'))
   yield* weather('c6_station')
   objective('back'); enable('radio'); yield* atRadio(); disable('radio')
   yield* wait(tune.beat)
@@ -584,7 +604,10 @@ function* chapter6() {
 function* reliefArrives(stopZ: number, seconds: number) {
   const R = W.relief; R.visible = true; R.rotation.y = 0; W.reliefLight.intensity = 40
   for (const m of R.children) if (m.name === 'lamp') ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setHex(0xfff4d0)
-  yield* tween(seconds, (k) => { const z = 200 - (200 - stopZ) * k; R.position.set(Math.sin(z / 9) * 0.4, ground(0, z), z) })
+  yield* tween(seconds, (k) => { const z = 87 - (87 - stopZ) * k
+    if(stopZ < 28) W.pole.rotation.z = 1.48*THREE.MathUtils.smoothstep(40-z,0,8)
+    const x = -1.6*THREE.MathUtils.smoothstep(25-z,0,9)
+    R.position.set(x, ground(x, z), z) })
 }
 function* driveAway() {
   setMode('seated', 0.8); yield* wait(0.8); setMode('walk', 0.8)
@@ -595,9 +618,9 @@ function* driveAway() {
   G.flags.carObj = W.myCar; G.yaw = 0; G.pitch = 0; setMode('car', 1.2); G.engine = 0.8; sound.sfx('start')
   bg(tween(25, (k) => { G.dawn = k * 0.8 }))
   yield* wait(3)
-  bg(reliefArrives(178, 14))
-  yield* tween(3, (k) => { G.yaw = k * 2.6 })
-  yield* until(() => W.relief.position.z < 196)
+  bg(reliefArrives(39, 14))
+  yield* tween(3, (k) => { G.yaw = k * 2.52 })
+  yield* until(() => W.relief.position.z < 80)
   yield* say('e_car')
   yield* wait(6)
 }
@@ -672,7 +695,7 @@ function setupEntry(c: number) {
     else if (c === 3) { if (G.mode !== 'walk') { placePlayer('p1', -2.3); setMode('walk', 0.01) } }
     else if (c !== 0) { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
   }
-  if (c === 0) placePlayer([1.9, 169.2], 0)
+  if (c === 0) placePlayer('car', 0)
 }
 export const startPositions = { setupEntry }
 export { SEAT_YAW }
