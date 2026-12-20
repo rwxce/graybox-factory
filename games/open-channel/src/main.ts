@@ -3,6 +3,8 @@ import '@fontsource/vt323/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-600.css'
 import '@fontsource/caveat/latin-500.css'
+import '@fontsource/barlow-condensed/latin-700.css'
+import keyart from '../art/icon-source.png?inline'
 import './style.css'
 import { G, state, step, render, resize, sound, setMode, placePlayer } from './game'
 import { input, setInput, setupInput } from './input'
@@ -13,6 +15,7 @@ import { tune } from './tuning.js'
 
 const $ = (id: string) => document.getElementById(id)!
 document.documentElement.lang = lang
+;($('keyart') as HTMLImageElement).src=keyart
 $('tagline').textContent = copy.tagline; $('intro').textContent = copy.intro; $('keys').textContent = copy.keys; $('pkeys').textContent = copy.keys
 $('start').textContent = copy.start; $('unpause').textContent = copy.back; $('restart').textContent = copy.restart; $('again').textContent = copy.again
 $('ptitle').textContent = copy.pause; $('pname').textContent = copy.teresa; $('send').textContent = copy.send
@@ -30,14 +33,15 @@ function begin(from: number, savedGame?: any) {
   document.body.classList.add('playing')
   G.running = true; state.running = true
   story = night(from)
-  if (from === 0) placePlayer([1.9, 169.2], 0)
+  if (from === 0) placePlayer('car', 0)
 }
-$('start').addEventListener('click', () => begin(0))
+$('start').addEventListener('click', () => { begin(0); if (!input.touched && matchMedia('(pointer: fine)').matches) $('view').requestPointerLock?.()?.catch?.(() => {}) })
 $('resume').addEventListener('click', () => saved && begin(saved.chapter, saved))
 $('again').addEventListener('click', () => { clearSave(); location.reload() })
 $('restart').addEventListener('click', () => { clearSave(); location.reload() })
 $('unpause').addEventListener('click', () => pause(false))
 $('sound').addEventListener('click', () => { sound.setEnabled(!sound.enabled); soundLabel() })
+$('stow').addEventListener('click', () => { input.phone = true })
 $('send').addEventListener('click', (e) => { e.stopPropagation(); input.use = true })
 $('notify').addEventListener('click', (e) => { e.stopPropagation(); input.phone = true })
 $('b-use').addEventListener('click', (e) => { e.stopPropagation(); input.use = true })
@@ -68,7 +72,7 @@ function tick(dt: number) {
 function frame(now: number) {
   requestAnimationFrame(frame)
   const real = Math.min(0.1, (now - last) / 1000); last = now
-  if (G.paused) return
+  if (G.paused || !G.running) return
   try {
     if (turbo > 1) { sound.quiet = true; for (let i = 0; i < turbo; i++) tick(1 / 30) }
     else { sound.quiet = false; let left = real; while (left > 1e-4) { const d = Math.min(left, 1 / 30); tick(d); left -= d } }

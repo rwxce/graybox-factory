@@ -32,7 +32,7 @@ export class Sound {
   private deskStatic!: GainNode; private handStatic!: GainNode
   private wind!: GainNode; private windFilter!: BiquadFilterNode
   private hum!: GainNode; private room!: GainNode; private whisperGain!: GainNode; private engine!: GainNode; private engineOsc!: OscillatorNode
-  private drop = 0; private nextTick = 0
+  private tuningTail = 0; private drop = 0; private nextTick = 0
 
   start() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return }
@@ -64,16 +64,16 @@ export class Sound {
       const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 0.6
       src.connect(bp).connect(gain).connect(this.master); src.start()
     }
-    this.deskStatic = ctx.createGain(); this.deskStatic.gain.value = 0; staticChain(this.deskStatic, 1900)
-    this.handStatic = ctx.createGain(); this.handStatic.gain.value = 0; staticChain(this.handStatic, 2400)
+    this.deskStatic = ctx.createGain(); this.deskStatic.gain.value = 0; staticChain(this.deskStatic, 1080)
+    this.handStatic = ctx.createGain(); this.handStatic.gain.value = 0; staticChain(this.handStatic, 1270)
     // wind
     this.wind = ctx.createGain(); this.wind.gain.value = 0
     this.windFilter = ctx.createBiquadFilter(); this.windFilter.type = 'lowpass'; this.windFilter.frequency.value = 400; this.windFilter.Q.value = 3
     const ws = ctx.createBufferSource(); ws.buffer = buf; ws.loop = true; ws.playbackRate.value = 0.5; ws.connect(this.windFilter).connect(this.wind).connect(this.master); ws.start()
     // generator hum and the room tone
     this.hum = ctx.createGain(); this.hum.gain.value = 0
-    const humLp = ctx.createBiquadFilter(); humLp.type = 'lowpass'; humLp.frequency.value = 260
-    for (const [f, t] of [[50, 'sawtooth'], [100.7, 'square']] as const) { const o = ctx.createOscillator(); o.type = t; o.frequency.value = f; o.connect(humLp); o.start() }
+    const humLp = ctx.createBiquadFilter(); humLp.type = 'lowpass'; humLp.frequency.value = 154
+    for (const [f, t] of [[50, 'sine'], [100.7, 'triangle']] as const) { const o = ctx.createOscillator(); o.type = t; o.frequency.value = f; o.connect(humLp); o.start() }
     humLp.connect(this.hum).connect(this.master)
     this.room = ctx.createGain(); this.room.gain.value = 0
     const ro = ctx.createOscillator(); ro.frequency.value = 60; const rg = ctx.createGain(); rg.gain.value = 0.15; ro.connect(rg).connect(this.room).connect(this.master); ro.start()
@@ -88,7 +88,7 @@ export class Sound {
   private get live() { return !!this.ctx && this.enabled && !this.quiet }
 
   // Called every frame with what the world sounds like right now.
-  update(dt: number, s: { desk: boolean; deskSignal: number; hand: boolean; handSignal: number; outside: number; humNear: number; inside: boolean; whisper: number; engine: number }) {
+  update(dt: number, s: { desk: boolean; deskSignal: number; tuning: boolean; receiving: boolean; hand: boolean; handSignal: number; outside: number; humNear: number; inside: boolean; whisper: number; engine: number }) {
     if (!this.ctx) return
     const t = this.ctx.currentTime, k = Math.min(1, dt * 6)
     const set = (p: AudioParam, v: number) => p.setTargetAtTime(this.live ? v : 0, t, 0.06)
@@ -97,13 +97,16 @@ export class Sound {
     if (s.desk && s.deskSignal < 0.75 && Math.random() < dt * (1 - s.deskSignal) * 3) this.drop = 0.05 + Math.random() * 0.15
     const dropped = this.drop > 0 ? 0.08 : 1
     set(this.deskVoice.gain, s.desk ? Math.pow(s.deskSignal, 1.4) * dropped * 1.1 : 0)
-    set(this.deskStatic.gain, s.desk ? tune.staticLevel * (1 - 0.8 * s.deskSignal) * (0.7 + Math.random() * 0.6) * 0.35 : 0)
-    set(this.handVoice.gain, s.hand ? s.handSignal * 1.0 : 0)
-    set(this.handStatic.gain, s.hand ? tune.staticLevel * 0.18 * (1.2 - s.handSignal) : 0)
+    // Squelch between calls, with a short release after moving the dial.
+    this.tuningTail = s.tuning ? .32 : Math.max(0, this.tuningTail-dt)
+    const search = Math.min(1, this.tuningTail/.24)
+    set(this.deskStatic.gain, s.desk ? tune.staticLevel * .095 * search * (1-s.deskSignal)**2 : 0)
+    set(this.handVoice.gain, s.hand ? s.handSignal : 0)
+    set(this.handStatic.gain, s.hand && s.receiving ? tune.staticLevel * .036 * (1-s.handSignal) : 0)
     const gust = 0.5 + 0.5 * Math.sin(t * 0.21) * Math.sin(t * 0.13 + 1)
     set(this.wind.gain, (s.inside ? 0.05 : 0.16 + 0.12 * gust) * (0.3 + 0.7 * s.outside))
     this.windFilter.frequency.setTargetAtTime(s.inside ? 220 : 300 + gust * 500, t, 0.3)
-    set(this.hum.gain, s.humNear * 0.09)
+    set(this.hum.gain, s.humNear * 0.044)
     set(this.room.gain, s.inside ? 0.05 : 0)
     set(this.whisperGain.gain, s.whisper * 1.4)
     set(this.engine.gain, s.engine * 0.25)
@@ -174,13 +177,19 @@ export class Sound {
     if (!this.live) return
     const ctx = this.ctx!, t = ctx.currentTime
     switch (name) {
-      case 'step': this.burst(t, 0.16, 0.22, 'bandpass', 900 + Math.random() * 500, 0.9); this.burst(t + 0.03, 0.1, 0.12, 'highpass', 3000, 0.7); break
-      case 'stepWood': this.burst(t, 0.09, 0.35, 'lowpass', 260, 2); break
+      case 'step':
+        this.burst(t, .21, .116, 'lowpass', 205 + Math.random()*45, 1)
+        this.burst(t+.048, .17, .034, 'bandpass', 540 + Math.random()*120, .82)
+        break
+      case 'stepWood':
+        this.burst(t, .16, .15, 'lowpass', 140 + Math.random()*27, 1.8)
+        this.burst(t+.034, .10, .032, 'bandpass', 315, 1.4)
+        break
       case 'click': case 'off': this.burst(t, 0.03, 0.4, 'highpass', 1500, 1); break
       case 'page': this.burst(t, 0.25, 0.12, 'highpass', 2500, 0.5, this.master, 0.7); break
       case 'pull': this.burst(t, 0.5, 0.3, 'bandpass', 600, 2, this.master, 1.6); break
       case 'thud': case 'knock': for (let i = 0; i < (name === 'knock' ? 3 : 1); i++) this.burst(t + i * 0.28, 0.12, 0.7, 'lowpass', 180, 2); break
-      case 'static': this.burst(t, 0.5, 0.25, 'bandpass', 2000, 0.4); break
+      case 'static': this.burst(t, .31, .074, 'bandpass', 1190, .8); break
       case 'pour': this.burst(t, 2.5, 0.08, 'bandpass', 1300, 3, this.master, 0.8); break
       case 'buzz': for (let i = 0; i < 2; i++) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = 170; o.connect(g).connect(this.master); this.env(g, t + i * 0.32, 0.05, 0.01, 0.18, 0.04); o.start(t + i * 0.32); o.stop(t + i * 0.32 + 0.3) } break
       case 'door': case 'creak': { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.9); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 6; o.connect(f).connect(g).connect(this.master); this.env(g, t, 0.07, 0.1, 0.5, 0.4); o.start(t); o.stop(t + 1.1); break }
