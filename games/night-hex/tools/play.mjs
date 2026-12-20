@@ -70,6 +70,11 @@ const state = (p) => p.evaluate(() => window.__game.state)
   await p.waitForTimeout(200)
   const sh = await state(p)
   check('tracing the rune with the pointer hexes the painting', sh.pieces.find((x) => x.id === 'p16').hexed === 'gaze', JSON.stringify(sh.cast))
+  // with a piece in her arms the game says where it goes: the loading dock, which way and how far
+  await p.evaluate(() => { const w = window.__game.world, pc = w.pieces.find((x) => x.target); pc.stolen = true; w.player.carrying = pc.id; const [x, z] = [4 * 2 + 1, 7 * 2 + 1]; w.player.x = x; w.player.z = z; window.__game.setInput({ yaw: -Math.PI / 2, pitch: 0 }) })
+  await p.waitForTimeout(600)
+  check('carrying shows the way out in Catalan', await p.isVisible('#goal') && (await p.textContent('#goal')).includes('moll de càrrega') && /just al davant · \d+ m/.test(await p.textContent('#goalway')), await p.textContent('#goal'))
+  await p.screenshot({ path: 'shots/carry.png' })
   check('no errors on the way', errors.length === 0, errors.join(' | '))
   await ctx.close()
 }

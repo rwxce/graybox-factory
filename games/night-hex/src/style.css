@@ -35,6 +35,11 @@ button { font: inherit; color: inherit; }
 #toast.on { opacity: 1; } #toast.bad { color: #ff6a6a; }
 #sub { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); max-width: min(640px, 90vw); text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 21px; font-style: italic; color: #d8ccef; text-shadow: 0 0 8px #000; opacity: 0; transition: opacity .4s; }
 #sub.on { opacity: 1; }
+#goal { position: absolute; left: 50%; top: max(48px, calc(env(safe-area-inset-top) + 40px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; max-width: 92vw; text-shadow: 0 0 10px #000, 0 0 3px #000; animation: goalin .6s ease-out; }
+#goal b { font-family: 'Cormorant Garamond', serif; font-size: 23px; font-weight: 700; color: var(--gold); letter-spacing: .04em; }
+#goal span { font-size: 12px; color: #9fe8bd; letter-spacing: .05em; }
+#goal em { font-style: normal; font-size: 13px; color: var(--ink); letter-spacing: .08em; }
+@keyframes goalin { from { opacity: 0; transform: translate(-50%, -6px); } }
 #cross { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: #ffffff55; }
 #cross.aim { width: 10px; height: 10px; margin: -5px; background: none; border: 1px solid var(--violet); }
 #cast { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; }
@@ -75,6 +80,7 @@ h1 { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: clam
 .card p { color: #cfc5df; line-height: 1.6; }
 #fade { position: fixed; inset: 0; background: #000; pointer-events: none; opacity: 0; transition: opacity .6s; }
 @media (max-width: 700px), (orientation: portrait) {
+  #goal { top: max(74px, calc(env(safe-area-inset-top) + 66px)); } #goal b { font-size: 19px; } #goal span { font-size: 11px; }
   #title { grid-template-columns: 1fr; align-content: center; text-align: center; gap: 18px; }
   #keyart { justify-self: center; width: min(36vh, 70vw); } .cover .buttons { justify-content: center; }
   #keys { display: none; } #prompt { top: 62%; font-size: 13px; }

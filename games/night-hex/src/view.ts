@@ -48,7 +48,7 @@ export class View {
   books: THREE.Object3D[] = []; dropped: THREE.PointLight[] = []; display: THREE.SpotLight[] = []
   cat = new THREE.Group(); catPose: ((m: boolean, dt: number, a: boolean) => void) | null = null; catEyes: THREE.MeshBasicMaterial
   grey = new THREE.Group(); art: Art | null = null; ceil: THREE.Object3D | null = null
-  curtains: THREE.Object3D[] = []; markers: THREE.Mesh[] = []; fov = 72; zoom = 1
+  curtains: THREE.Object3D[] = []; markers: THREE.Mesh[] = []; dock!: { sign: THREE.MeshBasicMaterial; light: THREE.PointLight; pool: THREE.PointLight; beacon: THREE.Mesh; door: THREE.MeshBasicMaterial }; fov = 72; zoom = 1
   bob = 0; shake = 0; hurt = 0; built = ''; intro = 0; hemi!: THREE.HemisphereLight
   rt: THREE.WebGLRenderTarget; post: THREE.ShaderMaterial; postScene = new THREE.Scene(); postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   constructor(canvas: HTMLCanvasElement) {
@@ -102,9 +102,17 @@ export class View {
       }
     }))
     const [dx, dz] = centre(23, 7)
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.8), new THREE.MeshBasicMaterial({ color: 0x2bff70 })); sign.position.set(dx - 1.05, 3.1, dz); s.add(sign)
+    const signMat = new THREE.MeshBasicMaterial({ color: 0x2bff70 })
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.8), signMat); sign.position.set(dx - 1.05, 3.1, dz); s.add(sign)
     const exitLight = new THREE.PointLight(0x2bff70, 3, 6, 2); exitLight.position.set(dx - 1.4, 3, dz); s.add(exitLight)
-    const night = new THREE.Mesh(new THREE.PlaneGeometry(TILE, 3.4), new THREE.MeshBasicMaterial({ color: 0x0b1428 })); night.position.set(dx + 0.95, 1.7, dz); night.rotation.y = -Math.PI / 2; s.add(night)
+    const doorMat = new THREE.MeshBasicMaterial({ color: 0x0b1428 })
+    const night = new THREE.Mesh(new THREE.PlaneGeometry(TILE, 3.4), doorMat); night.position.set(dx + 0.95, 1.7, dz); night.rotation.y = -Math.PI / 2; s.add(night)
+    // with a piece in your arms the dock calls you: the exit sign breathes, the street light spills in through
+    // the open door, and a pale green diamond hangs over it, seen through walls like the ones over the targets
+    const pool = new THREE.PointLight(0x9fe8ff, 0, 9, 1.6); pool.position.set(dx + 0.2, 0.6, dz); s.add(pool)
+    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.9, depthTest: false, fog: false }))
+    beacon.scale.y = 1.6; beacon.renderOrder = 10; beacon.visible = false; beacon.position.set(dx - 0.4, 2.6, dz); s.add(beacon)
+    this.dock = { sign: signMat, light: exitLight, pool, beacon, door: doorMat }
     for (let i = 0; i < DROPPED; i++) { const l = new THREE.PointLight(0xffd28a, 0, 4, 2); s.add(l); this.dropped.push(l) }
     for (let i = 0; i < SPOTS; i++) { const l = new THREE.SpotLight(0xffd7a0, 0, 7, 28 * DEG, 0.5, 1.3); s.add(l, l.target); this.display.push(l) }
     // a gold diamond over each piece to steal, seen through walls so you always know where they are
@@ -225,6 +233,13 @@ export class View {
       ;(m.material as THREE.MeshBasicMaterial).color.setHex(free ? 0x5dff9a : 0xffc94a)
       m.position.set(t.wx + t.nx * 0.3, (t.kind === 'painting' ? 3.15 : 2.4) + Math.sin(time * 2 + i) * 0.08, t.wz + t.nz * 0.3); m.rotation.y = time * 1.5
     })
+    // the dock while you carry
+    const carryOut = !!p.carrying && e < 0.5, beat = 0.5 + 0.5 * Math.sin(time * 3)
+    const d = this.dock
+    d.beacon.visible = carryOut; d.beacon.rotation.y = time * 1.5; d.beacon.position.y = 2.6 + Math.sin(time * 2) * 0.1
+    d.beacon.scale.setScalar(Math.max(1, Math.hypot(d.beacon.position.x - p.x, d.beacon.position.z - p.z) / 9)); d.beacon.scale.y *= 1.6 // stays readable from the far end of the corridor
+    d.light.intensity = carryOut ? 4 + beat * 6 : 3; d.sign.color.setHex(carryOut && beat > 0.5 ? 0x8dffb4 : 0x2bff70)
+    d.pool.intensity = carryOut ? 5 + beat * 2 : 0; d.door.color.setHex(carryOut ? 0x1d3352 : 0x0b1428)
     // guards
     w.guards.forEach((g, i) => {
       const v = this.guards[i]; if (!v) return
