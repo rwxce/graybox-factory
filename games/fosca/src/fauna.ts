@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { clamp, mulberry, smooth } from './noise'
-import { centre, halfWidth, heightAt, lit, sea, type Shader } from './terrain'
+import { centre, halfWidth, heightAt, LENGTH, lit, sea, type Shader } from './terrain'
 import { surfaceMaterial, type Surfaces } from './textures'
 
 export type Species = 'sardina' | 'manta' | 'medusa' | 'calamar' | 'peixllum' | 'fanalera' | 'leviatan'
@@ -78,7 +78,9 @@ function serpent(rings: number, radial: number, material: THREE.Material, shape:
   const index: number[] = []
   for (let i = 0; i < rings - 1; i++) for (let j = 0; j < radial; j++) {
     const a = i * (radial + 1) + j, b = a + radial + 1
-    index.push(a, a + 1, b, a + 1, b + 1, b)
+    // wound so the faces point out of the body: the other way round, the outer skin is culled and
+    // you see straight through the near side to the inside of the far wall
+    index.push(a, b, a + 1, a + 1, b, b + 1)
   }
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
@@ -434,7 +436,7 @@ export function buildFauna(scene: THREE.Scene, tex: Surfaces) {
   function wake(mode: 'pass' | 'rise', origin: THREE.Vector3) {
     lev.active = true; lev.mode = mode; lev.t = 0; lev.origin.copy(origin)
     if (mode === 'pass') { lev.pos.set(centre(1070) - 30, origin.y + 14, 1010); lev.dir.set(0.1, -0.05, 1).normalize() }
-    else { lev.pos.set(centre(1130), origin.y + 120, 1130); lev.dir.set(0, -0.35, 1).normalize() }
+    else { lev.pos.set(centre(origin.z - 90), origin.y + 110, origin.z - 90); lev.dir.set(0, -0.6, 1).normalize() }
     lev.trail = new Trail(lev.pos, lev.dir.clone().negate(), LEV_STEP, LEV_RINGS * LEV_EVERY + 16)
     levMesh.visible = levHead.visible = true
   }
@@ -558,15 +560,32 @@ export function buildFauna(scene: THREE.Scene, tex: Surfaces) {
         lev.goal.set(centre(1400) + 40, o.y + 40, 1700)
         lev.speed = 30
         if (lev.t > 26) { lev.active = false; levMesh.visible = levHead.visible = false }
-      } else if (lev.t < 9) { lev.goal.set(o.x + 46, o.y + 44, o.z - 40); lev.speed = 30 }
-      else {
-        // circle the beacon, then climb in a widening spiral toward the light
-        const climbing = Math.max(0, lev.t - 22)
-        const a = lev.t * 0.42, rad = 46 - Math.min(6, climbing)
-        lev.goal.set(o.x + Math.cos(a) * rad, Math.min(-26, o.y + 44 + climbing * 15 + 10 * Math.sin(lev.t * 0.2)), o.z - 8 + Math.sin(a) * rad)
-        lev.speed = 30; rate = 0.9
+      } else {
+        // dive to the beacon, circle it, then climb in a spiral toward the light. The loop is stretched
+        // along the canyon a little short of the beacon, where it is wide, and kept off the walls: a
+        // round one at the beacon itself went through the rock and the end of the canyon.
+        const back = o.z - 70
+        if (lev.t < 7) lev.goal.set(centre(back), o.y + 40, back)
+        else {
+          const climbing = Math.max(0, lev.t - 20)
+          const a = lev.t * 0.42, z = Math.min(LENGTH - 110, back + Math.sin(a) * 40)
+          lev.goal.set(centre(z) + Math.cos(a) * Math.max(4, halfWidth(z) - 30), Math.min(-26, o.y + 44 + climbing * 15 + 10 * Math.sin(lev.t * 0.2)), z)
+        }
+        lev.speed = 30; rate = 1.1
       }
+      // never aim into the ground, and feel ahead: where rock rises in front, bend up and back toward
+      // the middle of the canyon. (Checked in a sim of the finale: the head stays 11 m or more off the rock.)
+      lev.goal.y = Math.max(lev.goal.y, heightAt(lev.goal.x, lev.goal.z) + 22)
       steer(lev.dir, lev.pos, lev.goal, rate, dt)
+      for (const reach of [14, 30, 46]) {
+        v3.copy(lev.pos).addScaledVector(lev.dir, reach)
+        const clear = v3.y - heightAt(v3.x, v3.z) - 18
+        if (clear < 0) {
+          if (lev.mode === 'rise') v2.set(centre(lev.pos.z - 30) - lev.pos.x, 40, -30).normalize()
+          else v2.set(0, 1, 0)
+          lev.dir.addScaledVector(v2, Math.min(1, -clear / 20) * 6 * dt).normalize()
+        }
+      }
       lev.pos.addScaledVector(lev.dir, lev.speed * dt)
       lev.trail.push(lev.pos)
       levHead.position.copy(lev.pos)

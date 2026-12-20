@@ -411,23 +411,25 @@ function frame(dt: number, time: number) {
   if (run.mode === 'play') { run.time += dt; play(dt, run.time) }
   else if (run.mode !== 'pause') {
     // menus: the sub idles while the world carries on around it
-    sub.update(dt, time, { thrust: 0, turn: 0, lift: 0, yaw: 0, boost: false })
+    sub.update(dt, time, { thrust: 0, turn: 0, lift: 0, yaw: 0, pitch: 0, boost: false })
     fauna.update(dt, time, { pos: sub.pos, vel: sub.vel, lamp: false, lampPos: sub.lampPos, lampDir: sub.lampDir }, [])
   }
   if (run.mode === 'pause') return
   const t = run.mode === 'play' ? run.time : time
   items.update(dt, t, renderer.domElement.height)
 
-  // camera: behind and above; swings below when climbing so you can see where you are going
+  // camera: behind and above the sub, tilted with its nose, so it looks where the mouse aims
   const speed = sub.vel.length()
   if (run.mode === 'title' || run.mode === 'end') {
     const a = time * 0.12 + 2.4
     camGoal.set(sub.pos.x + Math.sin(a) * 12, sub.pos.y + 2.2 + Math.sin(time * 0.2) * 1.2, sub.pos.z + Math.cos(a) * 12)
     lookGoal.copy(sub.pos)
   } else {
-    const rise = clamp(sub.vel.y * 0.26, -3.4, 5.5)
-    camGoal.copy(sub.pos).addScaledVector(sub.forward, -12.5 - speed * 0.12).setY(sub.pos.y + 4.4 - rise)
-    lookGoal.copy(sub.pos).addScaledVector(sub.forward, 8).setY(sub.pos.y + 0.8 + rise * 1.3)
+    const p = sub.state.pitch
+    // "up" for the camera, square to the aim: overhead when level, behind the tail when diving straight down
+    tmp2.set(-sub.forward.x * Math.sin(p), Math.cos(p), -sub.forward.z * Math.sin(p))
+    camGoal.copy(sub.pos).addScaledVector(sub.aim, -12.5 - speed * 0.12).addScaledVector(tmp2, 4.4)
+    lookGoal.copy(sub.pos).addScaledVector(sub.aim, 8).addScaledVector(tmp2, 0.8)
     // the arrival: for a few seconds, look at what is coming
     if (run.finale === 2 && fauna.lev.active) {
       const since = run.time - run.finaleAt - 4, near = clamp(1.6 - fauna.lev.pos.distanceTo(sub.pos) / 110)

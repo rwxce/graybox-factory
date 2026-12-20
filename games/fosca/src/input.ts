@@ -1,14 +1,14 @@
 // Keyboard, mouse and touch, reduced to what the sub understands.
 import type { Controls } from './sub'
 
-export const controls: Controls = { thrust: 0, turn: 0, lift: 0, yaw: 0, boost: false }
+export const controls: Controls = { thrust: 0, turn: 0, lift: 0, yaw: 0, pitch: 0, boost: false }
 export const held = { act: false }
 type Tap = 'lamp' | 'flare' | 'sonar' | 'pause' | 'unlock' | 'any'
 const listeners: Partial<Record<Tap, () => void>> = {}
 export const on = (tap: Tap, fn: () => void) => { listeners[tap] = fn }
 
 const keys = new Set<string>()
-const stick = { x: 0, y: 0 }, mouse = { yaw: 0, lift: 0, last: 0 }, pad = { up: false, down: false, boost: false, act: false }
+const stick = { x: 0, y: 0 }, mouse = { yaw: 0, pitch: 0 }, pad = { up: false, down: false, boost: false, act: false }
 export const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window
 
 export function setupInput() {
@@ -25,21 +25,21 @@ export function setupInput() {
     if (e.code === 'Escape' || e.code === 'KeyP') listeners.pause?.()
   })
   addEventListener('keyup', (e) => keys.delete(e.code))
-  addEventListener('blur', () => { keys.clear(); mouse.yaw = mouse.lift = 0 })
+  addEventListener('blur', () => { keys.clear(); mouse.yaw = mouse.pitch = 0 })
 
   // Mouse, as in the other games: the pointer is captured while diving, and moving it steers.
-  // Sideways turns the sub; up and down are inverted, like a flight stick: pulling the mouse back
-  // (down) raises the sub, pushing it forward (up) sinks it, easing off when the mouse rests.
+  // Sideways turns the sub; up and down aim its nose, not inverted: move the mouse up to look and
+  // head up, down to look and head down. The aim stays where you leave it.
   const world = document.getElementById('world')!
   world.addEventListener('click', () => { if (!touch) lockPointer() })
   addEventListener('mousemove', (e) => {
     if (document.pointerLockElement !== world) return
     mouse.yaw += e.movementX * 0.0028
-    mouse.lift = Math.max(-1, Math.min(1, mouse.lift + e.movementY * 0.02))
+    mouse.pitch -= e.movementY * 0.0028
   })
   document.addEventListener('pointerlockchange', () => {
     if (document.pointerLockElement === world) return
-    mouse.yaw = mouse.lift = 0
+    mouse.yaw = mouse.pitch = 0
     listeners.unlock?.()
   })
 
@@ -85,12 +85,9 @@ export function readInput() {
   controls.lift = k('Space', 'KeyQ') - k('KeyC', 'KeyX', 'KeyZ')
   controls.boost = !!k('ShiftLeft', 'ShiftRight') || pad.boost
   held.act = !!k('KeyE', 'Enter') || pad.act
-  // the mouse turns the hull by what it moved since the last frame; its lift eases back to nothing
-  const now = performance.now(), dt = Math.min(0.1, (now - (mouse.last || now)) / 1000)
-  mouse.last = now
+  // the mouse turns and tilts the hull by what it moved since the last frame
   controls.yaw = mouse.yaw; mouse.yaw = 0
-  if (!controls.lift) controls.lift = Math.abs(mouse.lift) < 0.05 ? 0 : mouse.lift
-  mouse.lift *= Math.exp(-2.2 * dt)
+  controls.pitch = mouse.pitch; mouse.pitch = 0
   if (stick.x || stick.y) {
     // a little dead zone, then the full range
     const dead = (v: number) => (Math.abs(v) < 0.14 ? 0 : (v - Math.sign(v) * 0.14) / 0.86)
