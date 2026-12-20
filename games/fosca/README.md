@@ -15,7 +15,7 @@ The game follows the language chosen on the Graybox Factory home page (Catalan, 
 | Action | Keyboard | Mouse | Touch |
 | --- | --- | --- | --- |
 | Forward and back, turn | WASD or arrow keys | Move the mouse sideways to turn | Drag the left stick |
-| Rise and sink | Space and C | Move the mouse up or down | ▲ and ▼ |
+| Rise and sink | Space and C | Move the mouse down to rise, up to sink (inverted) | ▲ and ▼ |
 | Boost | Hold Shift | — | Hold Boost |
 | Lamp on or off | L | — | Lamp |
 | Throw a flare | F | — | Flare |
