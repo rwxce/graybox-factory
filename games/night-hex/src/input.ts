@@ -12,7 +12,7 @@ export function setInput(p: Partial<Input>) { Object.assign(inp, p) }
 // mouse and drag look feed yaw and pitch
 export function applyLook(casting: boolean) {
   if (!casting) {
-    inp.yaw -= look.dx; inp.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, inp.pitch - look.dy))
+    inp.yaw -= look.dx; inp.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, inp.pitch + look.dy)) // mouse up looks up
   }
   look.dx = 0; look.dy = 0
 }

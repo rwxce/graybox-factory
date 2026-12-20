@@ -84,3 +84,5 @@ A thief who is also a witch, alone in a dark museum at night: hex the art so it 
 - **A lighter museum (user, 2026-12-20):** more moonlight, emergency lights that reach further, less fog, and each guard's torch lights his own body, so you see the man and not only the beam. The rules did not change.
 - **The light is on the witch's middle finger (user, 2026-12-20):** "deixa-ho així, que és graciós".
 
+- **Mouse look is not inverted (user, 2026-12-20):** moving the mouse up looked down. Now up looks up, and dragging on touch works the same way.
+- **Quieter footsteps and a background score (user, 2026-12-20):** the witch's own steps were a loud hiss on every stride; they are now a soft tap. Underneath plays a quiet synthesised sneaking score in D minor: a plucked walking bass, a brushed off-beat and a few music-box notes. The music-box notes fade as a guard comes close, so the heartbeat carries the fear.
