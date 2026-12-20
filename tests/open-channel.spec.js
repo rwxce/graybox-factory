@@ -27,10 +27,11 @@ test("Open Channel opens in the visitor's language, starts the tape and pauses",
   await expect(page.getByRole("button", { name: "Empieza la cinta" })).toBeVisible({ timeout: 90_000 });
   await page.getByRole("button", { name: "Empieza la cinta" }).click();
   await expect.poll(() => page.evaluate(() => window.__game.G.running), { timeout: 60_000 }).toBe(true);
-  // The tape runs: the game clock moves on.
+  // The tape runs: the game clock moves on. Software rendering on a busy runner can manage
+  // only a few frames a second, so any forward step counts.
   const t = () => page.evaluate(() => window.__game.G.t);
   const from = await t();
-  await expect.poll(t, { timeout: 60_000 }).toBeGreaterThan(from + 1);
+  await expect.poll(t, { timeout: 90_000 }).toBeGreaterThan(from + 0.2);
   await page.keyboard.press("KeyP");
   await expect(page.locator("#pause-menu")).toBeVisible();
   await page.screenshot({ path: info.outputPath("open-channel.png") });

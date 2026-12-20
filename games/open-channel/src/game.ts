@@ -415,7 +415,7 @@ export function step(dt: number) {
   state.lookingDown = G.mode === 'down'
   state.mode = G.mode
   world.face.draw(r.freq, r.signal, r.on, G.mode === 'hide' ? state.volume : 0.5)
-  world.tuner.rotation.z = -r.freq * 0.9
+  world.tuner.rotation.y = -r.freq * 0.9 // its own axis: the cylinder is laid on X, so Y spins it in place
   ;(world.lamp.material as THREE.MeshBasicMaterial).color.setHex(r.on ? (r.signal > tune.lockAt ? 0x40ff60 : 0x205a20) : 0x0a1a0a)
   G.hand.signal = 0.75 + 0.25 * Math.sin(G.t * 1.7) * Math.sin(G.t * 0.6)
 
