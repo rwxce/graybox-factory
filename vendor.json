@@ -4,7 +4,7 @@
       "name": "gamedev",
       "repo": "gamedev-skills/awesome-gamedev-agent-skills",
       "license": "Apache-2.0",
-      "commit": "70affc740b0922045f13f673e582c9605b3e7069",
+      "commit": "4a1a306d4edd3b7668012d3f5a2849246ed5be10",
       "paths": ["skills", "router", "LICENSE", "NOTICE"],
       "to": "skills/game-library/gamedev",
       "digest": "062f3a08cbdd48aba9d77562fb67f6b33bdb28aff5c1fec1c1ff5cfac42a6c9e"
