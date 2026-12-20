@@ -67,3 +67,16 @@ A thief who is also a witch, alone in a dark museum at night: hex the art so it 
 
 ## Decisions
 
+- **Goal changed (Claude, 2026-12-20):** the scripted player plays perfect casts and never hesitates, so 8-12 minutes for a person means about 4-7 for the bot. The goal in `dev/goal.json` is a median of 4-7 minutes on night 1 over three seeds, won, with no gap over 45 s between decisions and no errors. Reached at 4.3 minutes (seeds: 3.0, 8.4 with one capture, 4.3).
+- **Every target has a guard posted on it (Claude):** with only patrols, the bot stole everything without one hex. Each target now has a guard pacing a short beat in front of it, and a display spotlight lights the floor in front of it. You have to hex something he will look at to clear him.
+- **The cloak breaks when you cast or lift (Claude):** otherwise the cloak alone won a night in 2 minutes.
+- **Dread comes back slowly in the dark, up to 30 (Claude):** at zero Dread the night could not be won.
+- **A frightened guard ignores that piece for 120 s, not forever (Claude):** with a permanent immunity the posted guards could end up unscareable.
+- **You can hex while carrying (Claude):** otherwise a thief with a painting in her arms had no way past a guard.
+- **The hunt searches where you were last heard or seen, with a 9 m guess (Claude):** guards that always knew where she was felt unfair.
+- **Night 3 has two patrols, not three (Claude):** with six guards in a 24×14 museum there was nowhere to stand.
+- **Reach 3.2 m and lifting 5 s (Claude):** paintings on the far side of a tile were out of reach; a 3 s lift was too safe.
+- **A frightened guard runs for 20 s, not 30 (Claude, tuning):** once the scripted player could reach the floor statues, night 1 took it only 3.2 minutes; with 20 s it takes 5.7 (seeds: 5.7, 7.4, 3.2), and nights 2 and 3 take 5-12 with every seed won.
+- **The first patrol starts looking into gallery A, not at the entrance (Claude):** he used to start 4 m from the witch facing her, so lighting the finger in the first second got you caught.
+- **The pieces in the museum are fixed and the run picks which are targets (Claude):** the layout is one floor plan; seeds shuffle targets, book spots, skeptics and the cat's start.
+- **Who made what (user, 2026-12-20):** Claude writes all the code; GPT 6.3 Astra only makes game assets (the paintings, wallpaper and coffin lid); the icon is from the Codex CLI's default model. The guards, the cat and the glove are built in code from textured parts; the statues, frames and torch are Poly Haven CC0.

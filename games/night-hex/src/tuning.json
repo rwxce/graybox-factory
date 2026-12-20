@@ -3,9 +3,8 @@
   "run": { "group": "Witch", "label": "Running speed", "value": 4.6, "min": 2, "max": 8, "step": 0.1, "unit": "m/s" },
   "carry": { "group": "Witch", "label": "Speed carrying a piece", "value": 1.8, "min": 0.8, "max": 4, "step": 0.1, "unit": "m/s" },
   "reach": { "group": "Witch", "label": "Reach for pieces and doors", "value": 3.2, "min": 1.2, "max": 4, "step": 0.1, "unit": "m" },
-  "liftTime": { "group": "Witch", "label": "Time to lift a piece", "value": 4, "min": 0.5, "max": 8, "step": 0.5, "unit": "s" },
+  "liftTime": { "group": "Witch", "label": "Time to lift a piece", "value": 5, "min": 0.5, "max": 8, "step": 0.5, "unit": "s" },
   "lookSpeed": { "group": "Witch", "label": "Mouse look speed", "value": 2.2, "min": 0.5, "max": 6, "step": 0.1 },
-
   "dreadStart": { "group": "Dread", "label": "Dread at the start of a night", "value": 45, "min": 0, "max": 100, "step": 5 },
   "scareGain": { "group": "Dread", "label": "Dread from a frightened guard", "value": 35, "min": 5, "max": 80, "step": 5 },
   "costGaze": { "group": "Dread", "label": "Cost of Gaze (rune)", "value": 20, "min": 5, "max": 60, "step": 5 },
@@ -17,7 +16,6 @@
   "cloakDrain": { "group": "Dread", "label": "Cloak drain", "value": 4, "min": 0, "max": 15, "step": 0.5, "unit": "/s" },
   "cloakTime": { "group": "Dread", "label": "Cloak charge length", "value": 6, "min": 2, "max": 15, "step": 0.5, "unit": "s" },
   "cloakCharges": { "group": "Dread", "label": "Cloak charges a night", "value": 3, "min": 0, "max": 6, "step": 1 },
-
   "runeTime": { "group": "Casting", "label": "Time to trace a rune", "value": 7, "min": 2, "max": 15, "step": 0.5, "unit": "s" },
   "runePoints": { "group": "Casting", "label": "Points in a rune", "value": 5, "min": 3, "max": 8, "step": 1 },
   "comboTime": { "group": "Casting", "label": "Time for a key incantation", "value": 5, "min": 2, "max": 12, "step": 0.5, "unit": "s" },
@@ -26,11 +24,10 @@
   "beats": { "group": "Casting", "label": "Beats in a rhythm", "value": 6, "min": 3, "max": 10, "step": 1 },
   "beatWindow": { "group": "Casting", "label": "Rhythm hit window", "value": 0.16, "min": 0.05, "max": 0.4, "step": 0.01, "unit": "s" },
   "botchNoise": { "group": "Casting", "label": "Noise of a botched cast", "value": 14, "min": 4, "max": 30, "step": 1, "unit": "m" },
-
   "guardWalk": { "group": "Guards", "label": "Patrol speed", "value": 1.35, "min": 0.6, "max": 3, "step": 0.05, "unit": "m/s" },
   "guardChase": { "group": "Guards", "label": "Chase speed", "value": 4.1, "min": 2, "max": 7, "step": 0.1, "unit": "m/s" },
   "guardFlee": { "group": "Guards", "label": "Fleeing speed", "value": 4.6, "min": 2, "max": 8, "step": 0.1, "unit": "m/s" },
-  "fleeTime": { "group": "Guards", "label": "Time away after a fright", "value": 30, "min": 5, "max": 90, "step": 1, "unit": "s" },
+  "fleeTime": { "group": "Guards", "label": "Time away after a fright", "value": 20, "min": 5, "max": 90, "step": 1, "unit": "s" },
   "pauseTime": { "group": "Guards", "label": "Pause at each patrol point", "value": 2.5, "min": 0, "max": 8, "step": 0.5, "unit": "s" },
   "fov": { "group": "Guards", "label": "Half field of view", "value": 55, "min": 20, "max": 90, "step": 1, "unit": "°" },
   "sightLit": { "group": "Guards", "label": "Sight range, you in light", "value": 13, "min": 4, "max": 30, "step": 0.5, "unit": "m" },
@@ -45,11 +42,9 @@
   "knockRange": { "group": "Hexes", "label": "Knock: range a guard hears it", "value": 5, "min": 1, "max": 12, "step": 0.5, "unit": "m" },
   "wailRange": { "group": "Hexes", "label": "Wail: range it frightens", "value": 10, "min": 3, "max": 20, "step": 0.5, "unit": "m" },
   "screamNoise": { "group": "Hexes", "label": "Noise of a guard's scream", "value": 14, "min": 0, "max": 30, "step": 1, "unit": "m" },
-
   "runNoise": { "group": "Noise", "label": "Noise of running", "value": 7, "min": 0, "max": 20, "step": 0.5, "unit": "m" },
   "carryNoise": { "group": "Noise", "label": "Noise of carrying", "value": 3.5, "min": 0, "max": 15, "step": 0.5, "unit": "m" },
   "lookAround": { "group": "Noise", "label": "Time a guard searches a noise", "value": 4, "min": 1, "max": 12, "step": 0.5, "unit": "s" },
-
   "alarmMax": { "group": "Night", "label": "Sightings before lockdown", "value": 3, "min": 1, "max": 6, "step": 1 },
   "lockdown": { "group": "Night", "label": "Lockdown countdown", "value": 60, "min": 15, "max": 180, "step": 5, "unit": "s" },
   "graces": { "group": "Night", "label": "Nights you may lose in a run", "value": 3, "min": 1, "max": 6, "step": 1 },
@@ -58,7 +53,6 @@
   "huntGuess": { "group": "Night", "label": "Hunters search this far round the last noise", "value": 9, "min": 2, "max": 20, "step": 0.5, "unit": "m" },
   "displayLight": { "group": "Night", "label": "Display light round a target", "value": 2.2, "min": 0, "max": 5, "step": 0.1, "unit": "m" },
   "poolRadius": { "group": "Night", "label": "Emergency light pool radius", "value": 3, "min": 1, "max": 6, "step": 0.25, "unit": "m" },
-
   "catCost": { "group": "Cat", "label": "Dread to hear the cat", "value": 10, "min": 0, "max": 40, "step": 5 },
   "catWait": { "group": "Cat", "label": "Time the cat waits before meowing", "value": 25, "min": 5, "max": 90, "step": 5, "unit": "s" },
   "catNoise": { "group": "Cat", "label": "Noise of an ignored cat's meow", "value": 8, "min": 0, "max": 20, "step": 1, "unit": "m" },

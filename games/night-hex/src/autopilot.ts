@@ -50,7 +50,7 @@ function solveCast(w: World, inp: Input, ex: Exec) {
 const castSeconds = (s: Spell) => GAME_OF[s] === 'rune' ? tune.runePoints * 0.2 + 0.3 : GAME_OF[s] === 'combo' ? tune.comboKeys * 0.25 + 0.3 : tune.beats * tune.beat + 1.5
 
 // play a copy of the world forward with a plan; fail if anyone notices
-function forecast(w: World, ops: Op[], seconds: number, tail = 0) { return forecastWith(structuredClone(w), new Exec(ops), seconds, tail) }
+export function forecast(w: World, ops: Op[], seconds: number, tail = 0) { return forecastWith(structuredClone(w), new Exec(ops), seconds, tail) }
 function forecastWith(c: World, ex: Exec, seconds: number, tail = 0) {
   const w = c, ip = newInput()
   ip.yaw = w.player.yaw
@@ -67,9 +67,9 @@ function forecastWith(c: World, ex: Exec, seconds: number, tail = 0) {
 const travel = (w: World, x: number, z: number) => { const p = findPath(w.player.x, w.player.z, x, z, shade(w)); let d = 0, px = w.player.x, pz = w.player.z; for (const [a, b] of p) { d += Math.hypot(a - px, b - pz); px = a; pz = b } return p.length || Math.hypot(x - w.player.x, z - w.player.z) < 0.2 ? d : Infinity }
 const free = (x: number, z: number) => !solid(Math.floor(x / 2), Math.floor(z / 2)) && !solid(Math.floor((x + 0.4) / 2), Math.floor(z / 2)) && !solid(Math.floor((x - 0.4) / 2), Math.floor(z / 2)) && !solid(Math.floor(x / 2), Math.floor((z + 0.4) / 2)) && !solid(Math.floor(x / 2), Math.floor((z - 0.4) / 2))
 // where to stand to reach a piece
-function spotFor(pc: Piece): [number, number] | null {
+export function spotFor(pc: Piece): [number, number] | null {
   if (pc.side === 'floor') {
-    for (const [dx, dz] of [[0, 1.6], [0, -1.6], [1.6, 0], [-1.6, 0], [1.3, 1.3], [-1.3, 1.3], [1.3, -1.3], [-1.3, -1.3]]) if (free(pc.wx + dx, pc.wz + dz) && lineOfSight(pc.wx + dx, pc.wz + dz, pc.wx, pc.wz)) return [pc.wx + dx, pc.wz + dz]
+    for (const [dx, dz] of [[0, 1.6], [0, -1.6], [1.6, 0], [-1.6, 0], [1.3, 1.3], [-1.3, 1.3], [1.3, -1.3], [-1.3, -1.3]]) { const l = Math.hypot(dx, dz), ex = pc.wx + dx / l * 0.95, ez = pc.wz + dz / l * 0.95; if (free(pc.wx + dx, pc.wz + dz) && lineOfSight(pc.wx + dx, pc.wz + dz, ex, ez)) return [pc.wx + dx, pc.wz + dz] } // the statue stands on a solid plinth: look at its edge
     return null
   }
   for (const d of [1.5, 2.0, 1.1, 2.5]) { const x = pc.wx + pc.nx * d, z = pc.wz + pc.nz * d; if (free(x, z)) return [x, z] }
