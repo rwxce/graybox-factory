@@ -35,7 +35,13 @@ export class Hud {
     })
   }
   notify(on: boolean) { $('notify').hidden = !on }
-  phoneShow(on: boolean) { $('phone').hidden = !on }
+  phoneShow(on: boolean) {
+    const phone = $('phone')
+    document.body.classList.toggle('reading', on)
+    phone.hidden = false
+    phone.classList.toggle('lower', !on)
+    phone.onanimationend = () => { if (phone.classList.contains('lower')) phone.hidden = true }
+  }
   phoneRender(msgs: { mine: boolean; text: string; at: string }[], draft: string | null, now: string) {
     this.set('msgs', msgs.map((m) => `<p class="${m.mine ? 'mine' : ''}"><span>${esc(m.text)}</span><time>${m.at}${m.mine ? ' · ' + copy.delivered : ''}</time></p>`).join(''))
     this.set('ptime', now)

@@ -17,12 +17,15 @@ export type Goal =
   | { kind: 'phone' } | { kind: 'page' } | { kind: 'reach'; node: string; r?: number } | { kind: 'volume' } | { kind: 'sit' } | { kind: 'stay' }
 
 export const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('view') as HTMLCanvasElement, antialias: false, powerPreference: 'high-performance' })
-renderer.setPixelRatio(1)
 renderer.outputColorSpace = THREE.SRGBColorSpace
 export const scene = new THREE.Scene()
 export const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 400)
 scene.add(camera)
 export const world: World = build(scene)
+const walkie = world.handheld.clone()
+walkie.position.set(0,-.46,-.36)
+walkie.rotation.set(-.19,.31,-.13)
+camera.add(walkie)
 export const sound = new Sound()
 export const post = new Post(renderer)
 export const hud = new Hud()
@@ -98,7 +101,9 @@ export function* page(id: PageId) {
 }
 // Your boss answers before you send. The phone buzzes; you open it; her answer is already there, a minute older.
 export function* text(id: TextId) {
+  G.flags.replyAt = id === "t0" ? "17:31" : phoneTime(-1)
   G.draft = id; G.sent = false; sound.sfx('buzz'); hud.notify(true)
+  if (G.phoneOpen) renderPhone()
   G.goal = { kind: 'phone' }
   while (!G.sent) yield
   G.goal = { kind: 'idle' }
@@ -172,7 +177,8 @@ function targetPose(dt: number) {
     pose.pos.copy(HIDE_POS); eul.set(G.pitch, G.yaw, 0); pose.quat.setFromEuler(eul); pose.fov = 74
   } else if (m === 'car') {
     const c = G.flags.carObj as THREE.Object3D
-    pose.pos.set(-0.4, 1.15, 0.1).applyMatrix4(c.matrixWorld)
+    c.updateMatrixWorld()
+    pose.pos.set(-0.39, 1.29 + Math.sin(G.t * 12) * G.engine * 0.004, 0.09).applyMatrix4(c.matrixWorld)
     eul.set(G.pitch, G.yaw, 0); pose.quat.setFromEuler(eul).premultiply(c.quaternion); pose.fov = 68
   } else if (m === 'cine' && G.cine) {
     pose.pos.copy(G.cine.pos); lookQuat(pose.pos, G.cine.look, pose.quat); pose.fov = G.cine.fov
@@ -245,7 +251,7 @@ function interact(dt: number) {
 export function sendText() {
   if (!G.draft) return
   const msg = texts[G.draft] as any
-  G.flags.thread = [...(G.flags.thread ?? []), { id: G.draft, at: phoneTime(), herAt: phoneTime(-1) }]
+  G.flags.thread = [...(G.flags.thread ?? []), { id: G.draft, at: phoneTime(), herAt: G.flags.replyAt }]
   if (msg.her && G.draft !== 't0') state.phoneEarly++
   G.sent = true; G.draft = null; renderPhone()
 }
@@ -254,14 +260,15 @@ export function renderPhone() {
   const msgs: { mine: boolean; text: string; at: string }[] = []
   for (const m of thread) {
     const x = texts[m.id] as any
-    if (m.id === 't0') { msgs.push({ mine: false, text: x.her[langIndex], at: '17:31' }, { mine: true, text: x.mine[langIndex], at: '17:33' }); continue }
+    if (m.id === 't0') { msgs.push({ mine: false, text: x.her[langIndex], at: '17:31' }, { mine: true, text: x.mine[langIndex], at: m.at }); continue }
     msgs.push({ mine: false, text: x.her[langIndex], at: m.herAt }, { mine: true, text: x.mine[langIndex], at: m.at })
   }
+  if (G.draft) msgs.push({ mine: false, text: texts[G.draft].her[langIndex], at: G.flags.replyAt })
   hud.phoneRender(msgs, G.draft ? (texts[G.draft] as any).mine[langIndex] : null, phoneTime())
 }
 
 // ---------------- light and time ----------------
-const night = new THREE.Color(0x1e283a), dusk = new THREE.Color(0x2c3850), dawnC = new THREE.Color(0x6a7a92), sky = new THREE.Color()
+const night = new THREE.Color(0x1e283a), dusk = new THREE.Color(0x997586), dawnC = new THREE.Color(0x6a7a92), sky = new THREE.Color()
 function light() {
   const h = G.hours
   let k: number // 0 night .. 1 day
@@ -305,7 +312,7 @@ export function step(dt: number) {
     G.yaw -= input.lookX; G.pitch = THREE.MathUtils.clamp(G.pitch - input.lookY, -1.35, 1.3)
     if (G.mode === 'seated') { G.yaw = THREE.MathUtils.clamp(G.yaw, SEAT_YAW - 1.9, SEAT_YAW + 1.6); G.pitch = THREE.MathUtils.clamp(G.pitch, -0.9, 0.7) }
     if (G.mode === 'hide') { G.yaw = THREE.MathUtils.clamp(G.yaw, -0.5, 1.6); G.pitch = THREE.MathUtils.clamp(G.pitch, -0.4, 0.25) }
-    if (G.mode === 'car') { G.yaw = THREE.MathUtils.clamp(G.yaw, -1.4, 1.4); G.pitch = THREE.MathUtils.clamp(G.pitch, -0.5, 0.4) }
+    if (G.mode === 'car') { G.yaw = THREE.MathUtils.clamp(G.yaw, -2.95, 2.95); G.pitch = THREE.MathUtils.clamp(G.pitch, -0.5, 0.4) }
   }
   input.lookX = 0; input.lookY = 0
   const busy = G.pageOpen || G.phoneOpen
@@ -357,6 +364,12 @@ export function step(dt: number) {
   updateRoom(G, dt)
   updateFigure(G, dt)
   targetPose(dt)
+  const carrying = G.hasHandheld && G.hand.on && G.mode === 'walk' && !busy
+  const raised = carrying && G.sub?.bus === 'hand'
+  walkie.position.y = THREE.MathUtils.damp(walkie.position.y, carrying ? (raised ? -.15 : -.267) : -.52, 7, dt)
+  walkie.position.x = -Math.min(.24,camera.aspect*.14)+.006*Math.sin(G.bob*.5)
+  walkie.visible = walkie.position.y > -.49
+  if (G.phoneOpen) document.getElementById('ptime')!.textContent = phoneTime()
   light()
 
   // snow follows the camera, falls, and stays outside
@@ -388,6 +401,8 @@ export function step(dt: number) {
     outside: ins ? 0.2 : 1, inside: inside(camera.position.x, camera.position.z), humNear: G.power ? Math.max(0.05, 1 - dShed / 25) * (insideShed(G.pos.x, G.pos.z) ? 1.6 : 1) : 0,
     whisper: G.whisper, engine: G.engine,
   })
+  document.body.classList.toggle('aim', G.mode === 'walk' && !G.pageOpen && !G.phoneOpen && !G.choiceOpts)
+  document.body.classList.toggle('focused', !!G.target)
   hud.osd(stamp(), counter(), copy.chapters[state.chapter], G.mode === 'down' ? copy.dial : G.mode === 'hide' ? copy.hideHelp : '')
   hud.touchButtons(G.mode, !!G.target, G.torchOn)
   if (input.torch) { input.torch = false; if (G.mode === 'walk') { G.torchOn = !G.torchOn; sound.sfx('click') } }
@@ -411,6 +426,7 @@ function counter() { const s = Math.floor(G.played); return `${Math.floor(s / 36
 
 export function resize() {
   const w = innerWidth, h = innerHeight
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, Math.sqrt(3200000 / (w*h))))
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); post.resize(w, h)
 }
 export function render() { post.render(scene, camera, G.t) }

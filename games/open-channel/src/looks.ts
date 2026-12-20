@@ -72,12 +72,12 @@ export const M = {
   water: lam(0x0b1218, { transparent: true, opacity: 0.85 }),
   wood: lam(0xe0d0bc, { map: boards(4, 1, 1) }), floor: lam(0xd0b8a0, { map: boards(9, 1, 1, true) }), wall: lam(0xf0e0c8, { map: boards(12, 1, 1) }), gable: lam(0xf0e0c8, { side: THREE.DoubleSide, map: boards(8, 1, 1) }), roof: lam(0x8a8a90, { map: feltTex }), ceiling: lam(0xd8c8b0, { map: boards(10, 1, 1, true) }),
   frame: lam(0x3a2e22), glass: new THREE.MeshPhongMaterial({ color: 0x182028, transparent: true, opacity: 0.28, shininess: 90, specular: 0x667788, depthWrite: false }),
-  door: lam(0x4e3b28), metal: lam(0x7a7c80), desk: lam(0x5d4a36), radio: lam(0x2c2d2a), knob: lam(0x161616), book: lam(0x6e2a22),
-  chair: lam(0x4a3828), plate: lam(0xd8d4cc), lentils: lam(0x6a4a2a), bunk: lam(0x4a3a2a), blanket: lam(0x3c4a3a), stove: lam(0x222222),
+  door: lam(0xc69b72, { map: boards(6,1,1,true) }), metal: new THREE.MeshPhongMaterial({color:0x85888c,shininess:35}), desk: lam(0xc5ac90, { map: boards(5,1,1) }), radio: lam(0x2c2d2a), knob: lam(0x161616), book: lam(0x6e2a22),
+  chair: lam(0x4a3828), plate: new THREE.MeshPhongMaterial({color:0xe6e1d6,shininess:70}), lentils: lam(0x6a4a2a), bunk: lam(0x4a3a2a), blanket: lam(0x3c4a3a), stove: lam(0x222222),
   coat: lam(0x3a4a2a), boot: lam(0x1e1a16), paper: lam(0xe6e0cc), hand: lam(0x111111),
   planks: lam(0xd0b898, { map: boards(7, 1, 1, true) }), generator: lam(0x8a9a5a, { map: metalTex }), can: lam(0x8a2018), screen: lam(0xdedad0), post: lam(0xa0a0a0, { map: metalTex }), barrier: lam(0xb02a20),
-  myCar: lam(0x34506a), opCar: lam(0x6a6a5a), reliefCar: lam(0x8a8a86), marker: lam(0xd06a18), tent: lam(0x3a5a6a), stone: lam(0x5a5a5c),
-  bark: lam(0x9a8a7a, { map: barkTex }), needles: lam(0x1e2a22), figure: lam(0x24201c),
+  myCar: new THREE.MeshPhongMaterial({color:0x486684,shininess:60}), opCar: lam(0x6a6a5a), reliefCar: lam(0x8a8a86), marker: lam(0xd06a18), tent: lam(0x3a5a6a), stone: lam(0x5a5a5c),
+  bark: lam(0xd3c5b7, { map: barkTex }), needles: lam(0x1e2a22), figure: lam(0x24201c),
   flake: flakeMaterial(),
 }
 

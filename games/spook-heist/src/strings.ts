@@ -33,7 +33,7 @@ const ca = {
     plinth: 'Puja al pedestal buit i fes d’escultura', mobile: 'Embolica el mòbil penjat', cubes: 'Apila els cubs', canvas: 'Pinta uns ulls a la tela blanca', tv: 'Sintonitza la tele a la neu', balloon: 'Infla l’escultura de globus',
   },
   keys: [['A D / ← →', 'Camina'], ['W S / ↑ ↓', 'Escales i conductes'], ['Clic', 'Camina fins allà o prepara un objecte'], ['E', 'Prepara, entra o surt'], ['Espai', 'Dispara la següent trampa'], ['Esc', 'Pausa']],
-  touch: 'Toca per caminar. Toca un objecte per preparar-lo. El botó gran dispara.',
+  touch: 'Toca per caminar. Toca el conducte o l’escala que tens al costat per passar a l’altre pis. Toca un objecte per preparar-lo. El botó gran dispara.',
   how: 'Com es juga', manual: 'Manual', skip: 'Salta', prev: 'Anterior', nextCard: 'Següent', letsGo: 'A jugar!',
   cards: [
     ['Només per l’ombra', 'La llum groga és prohibida. I que cap guarda no et toqui: amaga’t dins les coses o canvia de pis.'],
@@ -95,7 +95,7 @@ const es: Copy = {
     plinth: 'Súbete al pedestal vacío y haz de escultura', mobile: 'Enreda el móvil colgante', cubes: 'Apila los cubos', canvas: 'Pinta unos ojos en el lienzo blanco', tv: 'Sintoniza la tele en la nieve', balloon: 'Infla la escultura de globos',
   },
   keys: [['A D / ← →', 'Caminar'], ['W S / ↑ ↓', 'Escaleras y conductos'], ['Clic', 'Caminar hasta allí o preparar un objeto'], ['E', 'Preparar, entrar o salir'], ['Espacio', 'Disparar la siguiente trampa'], ['Esc', 'Pausa']],
-  touch: 'Toca para caminar. Toca un objeto para prepararlo. El botón grande dispara.',
+  touch: 'Toca para caminar. Toca el conducto o la escalera que tienes al lado para pasar al otro piso. Toca un objeto para prepararlo. El botón grande dispara.',
   how: 'Cómo se juega', manual: 'Manual', skip: 'Saltar', prev: 'Anterior', nextCard: 'Siguiente', letsGo: '¡A jugar!',
   cards: [
     ['Solo por la sombra', 'La luz amarilla está prohibida. Y que ningún guardia te toque: escóndete dentro de las cosas o cambia de piso.'],
@@ -156,7 +156,7 @@ const en: Copy = {
     plinth: 'Stand on the empty plinth and be art', mobile: 'Tangle the hanging mobile', cubes: 'Stack the cubes', canvas: 'Paint eyes on the white canvas', tv: 'Tune the TV to static', balloon: 'Blow up the balloon sculpture',
   },
   keys: [['A D / ← →', 'Walk'], ['W S / ↑ ↓', 'Stairs and ducts'], ['Click', 'Walk there or set a prop'], ['E', 'Set, climb in or out'], ['Space', 'Fire the next trap'], ['Esc', 'Pause']],
-  touch: 'Tap to walk. Tap a prop to set it. The big button fires.',
+  touch: 'Tap to walk. Tap the duct or stairs beside you to go through to the other floor. Tap a prop to set it. The big button fires.',
   how: 'How to play', manual: 'Manual', skip: 'Skip', prev: 'Previous', nextCard: 'Next', letsGo: 'Let’s go!',
   cards: [
     ['Shadow only', 'Yellow light is forbidden. And never let a guard bump into you: hide inside things or change floors.'],

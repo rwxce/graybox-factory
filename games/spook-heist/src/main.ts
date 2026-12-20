@@ -377,6 +377,16 @@ canvas.addEventListener('pointerdown', (e) => {
   if (pc.floor === floor && Math.abs(pc.x - x) < Math.max(0.8, 18 / cam.s) && !sim.hasPiece) { input.act = 'case'; return }
   if (prop && !prop.armed) { input.act = prop.id; return }
   if (prop && prop.armed && sim.monster.inside === prop.id) return
+  // A tap on the duct or stairs of the floor the monster is on means "go through it": it walks to that mouth
+  // and comes out at the other end. A tap anywhere on another floor still means "go to that spot".
+  if (floor === sim.monster.floor && !sim.monster.transit) {
+    const reach = Math.max(1.2, 24 / cam.s), high = y - floor * FLOOR_H > FLOOR_H / 2
+    const mouths = sim.level.connectors.flatMap((cn) => [[cn.a, cn.b], [cn.b, cn.a]] as const)
+      .filter(([near]) => near.floor === floor && Math.abs(near.x - x) < reach)
+      // where two mouths share a wall, the top half of the room picks the one going up
+      .sort(([an, af], [bn, bf]) => (Math.abs(an.x - bn.x) < 1 && af.floor !== bf.floor ? (high ? bf.floor - af.floor : af.floor - bf.floor) : Math.abs(an.x - x) - Math.abs(bn.x - x)))
+    if (mouths[0]) { input.target = { floor: mouths[0][1].floor, x: mouths[0][1].x }; return }
+  }
   input.target = { floor, x: Math.max(f.x0 + 0.4, Math.min(f.x1 - 0.4, x)) }
 })
 

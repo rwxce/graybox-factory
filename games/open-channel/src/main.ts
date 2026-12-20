@@ -30,14 +30,15 @@ function begin(from: number, savedGame?: any) {
   document.body.classList.add('playing')
   G.running = true; state.running = true
   story = night(from)
-  if (from === 0) placePlayer([1.9, 169.2], 0)
+  if (from === 0) placePlayer('car', 0)
 }
-$('start').addEventListener('click', () => begin(0))
+$('start').addEventListener('click', () => { begin(0); if (!input.touched && matchMedia('(pointer: fine)').matches) $('view').requestPointerLock?.()?.catch?.(() => {}) })
 $('resume').addEventListener('click', () => saved && begin(saved.chapter, saved))
 $('again').addEventListener('click', () => { clearSave(); location.reload() })
 $('restart').addEventListener('click', () => { clearSave(); location.reload() })
 $('unpause').addEventListener('click', () => pause(false))
 $('sound').addEventListener('click', () => { sound.setEnabled(!sound.enabled); soundLabel() })
+$('stow').addEventListener('click', () => { input.phone = true })
 $('send').addEventListener('click', (e) => { e.stopPropagation(); input.use = true })
 $('notify').addEventListener('click', (e) => { e.stopPropagation(); input.phone = true })
 $('b-use').addEventListener('click', (e) => { e.stopPropagation(); input.use = true })

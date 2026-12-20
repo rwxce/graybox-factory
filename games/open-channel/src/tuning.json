@@ -1,5 +1,5 @@
 {
-  "walkSpeed": { "group": "Player", "label": "Walking speed", "value": 1.2, "min": 1, "max": 4, "step": 0.1, "unit": "m/s" },
+  "walkSpeed": { "group": "Player", "label": "Walking speed", "value": 1.65, "min": 1, "max": 4, "step": 0.1, "unit": "m/s" },
   "runSpeed": { "group": "Player", "label": "Hurrying speed (Shift)", "value": 3.2, "min": 2, "max": 6, "step": 0.1, "unit": "m/s" },
   "lookSpeed": { "group": "Player", "label": "Mouse sensitivity", "value": 2.2, "min": 0.5, "max": 6, "step": 0.1 },
   "tuneSpeed": { "group": "Radio", "label": "Dial speed", "value": 1.4, "min": 0.4, "max": 4, "step": 0.1, "unit": "ch/s" },
@@ -22,8 +22,8 @@
   "torchAngle": { "group": "Look", "label": "Torch cone", "value": 0.6, "min": 0.2, "max": 0.9, "step": 0.05, "unit": "rad" },
   "torchPower": { "group": "Look", "label": "Torch power", "value": 30, "min": 5, "max": 100, "step": 1 },
   "fog": { "group": "Look", "label": "Night fog", "value": 0.04, "min": 0.01, "max": 0.2, "step": 0.005 },
-  "pixel": { "group": "Look", "label": "Render scale (low-res tape)", "value": 0.4, "min": 0.2, "max": 1, "step": 0.05, "reload": true },
-  "grain": { "group": "Look", "label": "Tape grain", "value": 0.14, "min": 0, "max": 0.5, "step": 0.01 },
+  "pixel": { "group": "Look", "label": "Render scale (viewport)", "value": 1, "min": 0.2, "max": 1, "step": 0.05, "reload": true },
+  "grain": { "group": "Look", "label": "Tape grain", "value": 0.035, "min": 0, "max": 0.5, "step": 0.01 },
   "snow": { "group": "Look", "label": "Snowfall", "value": 1, "min": 0, "max": 3, "step": 0.1 },
   "volume": { "group": "Sound", "label": "Master volume", "value": 0.8, "min": 0, "max": 1, "step": 0.05 },
   "staticLevel": { "group": "Sound", "label": "Radio static", "value": 0.35, "min": 0, "max": 1, "step": 0.05 }
