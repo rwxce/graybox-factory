@@ -4,7 +4,8 @@ import { clamp } from './noise'
 import { collide, lit } from './terrain'
 import { surfaceMaterial, type Surfaces } from './textures'
 
-export type Controls = { thrust: number; turn: number; lift: number; boost: boolean }
+// yaw: radians to turn right this step, straight from the mouse
+export type Controls = { thrust: number; turn: number; lift: number; yaw: number; boost: boolean }
 
 const scaleUV = (g: THREE.BufferGeometry, u: number, v = u) => {
   const a = g.attributes.uv
@@ -204,16 +205,17 @@ export function buildSub(tex: Surfaces) {
   const pos = group.position, vel = new THREE.Vector3()
   const forward = new THREE.Vector3(0, 0, 1), lampPos = new THREE.Vector3(), lampDir = new THREE.Vector3(0, 0, 1)
   const q = new THREE.Quaternion()
-  const state = { yaw: 0, yawVel: 0, lamp: true, lampPower: 1, spin: 0, radius: 2.5, push: new THREE.Vector3() }
+  const state = { yaw: 0, yawVel: 0, mouseTurn: 0, lamp: true, lampPower: 1, spin: 0, radius: 2.5, push: new THREE.Vector3() }
 
   return {
     group, body, pos, vel, forward, lampPos, lampDir, state, spot,
-    reset(x: number, y: number, z: number, yaw = 0) { pos.set(x, y, z); vel.set(0, 0, 0); state.yaw = yaw; state.yawVel = 0 },
+    reset(x: number, y: number, z: number, yaw = 0) { pos.set(x, y, z); vel.set(0, 0, 0); state.yaw = yaw; state.yawVel = state.mouseTurn = 0 },
     // Moves the sub one step. Returns the hardest impact speed this step.
     update(dt: number, time: number, c: Controls) {
       state.yawVel += c.turn * -5.4 * dt
       state.yawVel *= Math.exp(-4.2 * dt)
-      state.yaw += state.yawVel * dt
+      state.yaw += state.yawVel * dt - c.yaw
+      state.mouseTurn += (-c.yaw / Math.max(dt, 1 / 120) - state.mouseTurn) * Math.min(1, dt * 6)
       forward.set(Math.sin(state.yaw), 0, Math.cos(state.yaw))
       const power = c.boost ? 36 : 21
       vel.addScaledVector(forward, c.thrust * (c.thrust < 0 ? 0.55 : 1) * power * dt)
@@ -230,7 +232,7 @@ export function buildSub(tex: Surfaces) {
       const hit = collide(pos, vel, state.radius)
 
       group.rotation.y = state.yaw
-      const pitch = clamp(-vel.y * 0.035, -0.45, 0.45), roll = clamp(state.yawVel * 0.32, -0.5, 0.5)
+      const pitch = clamp(-vel.y * 0.035, -0.45, 0.45), roll = clamp((state.yawVel + state.mouseTurn) * 0.32, -0.5, 0.5)
       body.rotation.x += (pitch - body.rotation.x) * Math.min(1, dt * 4)
       body.rotation.z += (roll - body.rotation.z) * Math.min(1, dt * 4)
       body.position.y = Math.sin(time * 1.3) * 0.08

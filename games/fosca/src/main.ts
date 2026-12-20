@@ -10,7 +10,7 @@ import { isMuted, pauseAudio, setMuted, sfx, startAudio, updateAudio } from './a
 import { buildFauna, SPECIES, type Species } from './fauna'
 import { buildFlora } from './flora'
 import * as hud from './hud'
-import { controls, held, on, readInput, setupInput, touch } from './input'
+import { controls, held, lockPointer, on, readInput, setupInput, touch, unlockPointer } from './input'
 import { BEACON_COST, buildItems } from './items'
 import { clamp } from './noise'
 import { buildOcean } from './ocean'
@@ -109,10 +109,12 @@ function resume() {
   }
   run.mode = 'play'
   canvas.focus()
+  lockPointer()
 }
 function pause() {
   if (run.mode !== 'play') return
   run.mode = 'pause'
+  unlockPointer()
   pauseAudio(true)
   hud.pauseScreen({ ...actions(), start: begin }, touch)
 }
@@ -142,6 +144,7 @@ on('sonar', () => {
   if (marks.some((m) => m.kind !== 'pearl')) setTimeout(() => sfx.echo(), 700)
 })
 on('any', startAudio)
+on('unlock', pause) // Escape frees the pointer before the page sees the key
 on('pause', () => (run.mode === 'play' ? pause() : run.mode === 'pause' ? resume() : undefined))
 document.getElementById('pause')!.addEventListener('click', pause)
 document.getElementById('sound')!.addEventListener('click', () => { startAudio(); setMuted(!isMuted()); hud.soundIcon() })
@@ -189,6 +192,7 @@ function finish() {
   say('end')
   setTimeout(() => {
     run.mode = 'end'
+    unlockPointer()
     hud.veil(0.25, '#eafcff', 2)
     const t = Math.floor(save.time), score = save.species.length * 2 + save.caps.length + (save.found > 200 ? 4 : save.found > 140 ? 2 : 0) + (t < 900 ? 3 : 0)
     const rank = copy.ranks[score >= 26 ? 3 : score >= 18 ? 2 : score >= 10 ? 1 : 0]
@@ -407,7 +411,7 @@ function frame(dt: number, time: number) {
   if (run.mode === 'play') { run.time += dt; play(dt, run.time) }
   else if (run.mode !== 'pause') {
     // menus: the sub idles while the world carries on around it
-    sub.update(dt, time, { thrust: 0, turn: 0, lift: 0, boost: false })
+    sub.update(dt, time, { thrust: 0, turn: 0, lift: 0, yaw: 0, boost: false })
     fauna.update(dt, time, { pos: sub.pos, vel: sub.vel, lamp: false, lampPos: sub.lampPos, lampDir: sub.lampDir }, [])
   }
   if (run.mode === 'pause') return

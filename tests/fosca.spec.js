@@ -32,14 +32,18 @@ test("Fosca opens in the visitor's language, dives and answers the controls", as
   await page.keyboard.down("KeyW");
   await expect.poll(z, { timeout: 60_000 }).toBeGreaterThan(from + 2);
   await page.keyboard.up("KeyW");
-  // the mouse steers too: hold the left button with the pointer up and to the right
-  const sub = () => page.evaluate(() => ({ y: window.fosca.sub.pos.y, z: window.fosca.sub.pos.z }));
+  // the mouse steers too, without clicking. Headless Chromium refuses pointer lock, so pretend the
+  // pointer is captured and send the relative moves a captured mouse makes: right turns, up rises.
+  await page.evaluate(() => Object.defineProperty(document, "pointerLockElement", { configurable: true, get: () => document.getElementById("world") }));
+  const nudge = (movementX, movementY, times) => page.evaluate(([x, y, n]) => {
+    for (let i = 0; i < n; i++) dispatchEvent(new MouseEvent("mousemove", { movementX: x, movementY: y }));
+  }, [movementX, movementY, times]);
+  const sub = () => page.evaluate(() => ({ y: window.fosca.sub.pos.y, yaw: window.fosca.sub.state.yaw }));
   const before = await sub();
-  await page.mouse.move(760, 120);
-  await page.mouse.down();
-  await expect.poll(async () => (await sub()).z, { timeout: 60_000 }).toBeGreaterThan(before.z + 2);
-  await expect.poll(async () => (await sub()).y, { timeout: 60_000 }).toBeGreaterThan(before.y + 0.5);
-  await page.mouse.up();
+  await nudge(20, 0, 10);
+  await expect.poll(async () => (await sub()).yaw, { timeout: 30_000 }).toBeLessThan(before.yaw - 0.3);
+  const low = (await sub()).y;
+  await expect.poll(async () => { await nudge(0, -20, 5); return (await sub()).y; }, { timeout: 30_000 }).toBeGreaterThan(low + 0.5);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { name: "Pausa" })).toBeVisible();
   await page.screenshot({ path: info.outputPath("fosca.png") });
