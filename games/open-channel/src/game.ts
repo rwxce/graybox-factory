@@ -44,7 +44,7 @@ const initialState = () => ({
   ready: false, running: false, chapter: 0, clock: '18:00', phoneClock: '18:00', place: 'track', mode: 'walk' as Mode,
   signal: 0, tuning: { channel: 4, signal: 0 }, lookingDown: false, roomChanges: { seen: 0, made: 0 }, rulesBroken: 0, rules: [] as string[], logbookPage: 0,
   ownVoiceHeard: false, ownLinesSpoken: 0, figureVisible: false, figureSeen: 0, figureBehind: false, figureDistance: 99, turnedBack: 0,
-  threat: 0, anomalies: { made: 0, reported: 0, wrong: 0 }, anomaliesActive: 0, calls: { right: 0, wrong: 0, fake: 0, real: 0 }, deaths: 0, battery: 1, choices: {} as Record<string, number>, ending: null as null | string,
+  threat: 0, anomalies: { made: 0, reported: 0, wrong: 0 }, anomaliesActive: 0, calls: { right: 0, wrong: 0, fake: 0, real: 0 }, deaths: 0, scene: 0, battery: 1, choices: {} as Record<string, number>, ending: null as null | string,
   errors: 0, played: 0, objective: '', caught: 0, volume: 0, heard: 0, transitions: [] as string[], phoneEarly: 0, saved: -1, finished: false,
 })
 export const G = {

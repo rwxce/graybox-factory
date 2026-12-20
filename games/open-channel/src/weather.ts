@@ -56,7 +56,7 @@ export function weatherPanel(parent:T.Group,y:number) {
   const screen=new T.Mesh(new T.PlaneGeometry(.465,.252),new T.MeshBasicMaterial({map}))
   screen.rotation.y=Math.PI;screen.position.set(0,.019,-.269);panel.add(screen)
   const readings:Record<string,[number,number]>={
-    c1_station:[8,30],c2_station:[9,38],c2_station2:[11,0],c4_station:[14,0],c5_station:[15,0],c6_station:[16,0]
+    c1_station:[8,30],c2_station:[9,38],c4_station:[14,0],c5_station:[15,0],c6_station:[16,0]
   }
   function display(line:string){
     const [degrees,wind]=readings[line]

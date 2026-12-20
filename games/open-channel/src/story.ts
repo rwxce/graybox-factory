@@ -24,6 +24,11 @@ function* optional(id: string, line: Parameters<typeof say>[0]) { enable(id); wh
 function* atRadio() { if (G.mode !== 'seated' && G.mode !== 'down') { yield* use('radio') } }
 function* lookUp() { G.goal = { kind: 'lookup' }; while (G.mode === 'down') yield; G.goal = { kind: 'idle' } }
 function* silence(k = 1) { yield* wait(tune.silence * k) }
+// Scenes inside a chapter. If the presence takes you, the tape rewinds to the start of the scene you were in, not the
+// start of the chapter: you never sit through a call you have already answered. Code outside a scene must only set
+// the room up, because it runs again on every rewind.
+let scenesDone = 0
+function* scene(n: number, body: () => Gen) { if (scenesDone >= n) return; state.scene = n; yield* body(); scenesDone = n }
 // The hourly routine: read the station outside, come back, write it in the logbook.
 function* weather(line: Parameters<typeof say>[0]) { W.displayWeather(line); objective('weather'); yield* use('station'); bg(say(line)) }
 function* writeLog() {
@@ -53,6 +58,7 @@ function setup(ch: number) {
   G.flags.anomaliesOn = [false, false, true, false, true, true, true][ch]; G.flags.caught = null
   G.threat = Math.min(G.threat, 0.3); G.battery = 1; G.flags.saidLow = G.flags.saidDead = false
   G.dawn = 0; G.whisper = 0; G.engine = 0; G.flags.whiteFog = 0; G.flags.doorLocked = false
+  G.flags.fetchCan = G.flags.carryCan = G.flags.lastCup = G.flags.sipping = false
   for (const t of Object.values(things)) t.on = false
   G.clockRate = 4
   state.place = ['track', 'cabin', 'cabin', 'path', 'cabin', 'cabin', 'cabin'][ch]
@@ -356,76 +362,75 @@ function* chapter1() {
 function* chapter2() {
   setup(2); setClock(21, 0); save(2)
   if (G.mode !== 'seated') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
-  objective('coffee')
-  yield* use('coffee')
-  bg(say('c2_brew'))
-  const brewed = G.t + tune.brewSeconds
-  yield* weather('c2_station')
-  objective('log')
-  yield* use('book'); yield* page('log2')
-  if (G.t < brewed) { objective('cup'); yield* until(() => G.t >= brewed) }
-  objective('cup'); yield* use('cup'); bg(say('c2_cup'))
+  yield* scene(1, function* () {
+    objective('coffee')
+    yield* use('coffee')
+    bg(say('c2_brew'))
+    const brewed = G.t + tune.brewSeconds
+    yield* weather('c2_station')
+    objective('log')
+    yield* use('book'); yield* page('log2')
+    if (G.t < brewed) { objective('cup'); yield* until(() => G.t >= brewed) }
+    objective('cup'); yield* use('cup'); bg(say('c2_cup'))
+  })
   // Bruno, stuck below the pass
-  setClock(21, 20); chirp(); objective('listen'); enable('radio')
-  yield* atRadio()
-  yield* tuneIn(3)
-  yield* say('b1', 'desk'); yield* silence(0.5)
-  yield* choose('bruno', ['b1a', 'b1b']); yield* silence()
-  yield* say('b2', 'desk'); yield* silence(0.5)
-  yield* choose('plough', ['b2a', 'b2b']); yield* silence()
-  yield* say('b3', 'desk'); yield* silence()
-  yield* say('b4', 'desk')
-  G.radio.station = 0
-  yield* lookUp(); yield* wait(tune.beat)
+  yield* scene(2, function* () {
+    setClock(21, 20); chirp(); objective('listen'); enable('radio')
+    yield* atRadio()
+    yield* tuneIn(3)
+    yield* say('b1', 'desk'); yield* silence(0.5)
+    yield* choose('bruno', ['b1a', 'b1b']); yield* silence()
+    yield* say('b2', 'desk'); yield* silence(0.5)
+    yield* choose('plough', ['b2a', 'b2b']); yield* silence()
+    yield* say('b3', 'desk'); yield* silence()
+    yield* say('b4', 'desk')
+    G.radio.station = 0
+    yield* lookUp(); yield* wait(tune.beat)
+  })
   // the boy who should be asleep
-  setClock(21, 40); chirp(); objective('listen')
-  yield* atRadio()
-  yield* tuneIn(4)
-  yield* say('pa1', 'desk'); yield* silence(0.5)
-  yield* choose('pau', ['pa1a', 'pa1b']); yield* silence()
-  yield* say('pa2', 'desk'); yield* silence()
-  yield* say('pa3', 'desk'); yield* silence(0.5)
-  yield* choose('other', ['pa3a', 'pa3b']); yield* silence()
-  yield* say('pa4', 'desk'); yield* silence()
-  yield* say('pa5', 'desk')
-  G.radio.station = 0
-  yield* lookUp(); yield* wait(tune.beat)
-  setClock(21, 50)
-  yield* visitorCall(0)
-  setClock(22, 0)
-  yield* weather('c2_station2')
-  objective('refuel')
-  G.goal = { kind: 'reach', node: 'shed_out' }
-  yield* until(() => near('shed_out', 3))
-  if (W.shedDoor.target < 0.5) yield* use('shedDoor')
-  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
-  yield* until(() => insideShed(G.pos.x, G.pos.z))
-  bg(say('c2_fuel')); yield* use('can')
-  yield* writeLog()
+  yield* scene(3, function* () {
+    setClock(21, 40); chirp(); objective('listen')
+    yield* atRadio()
+    yield* tuneIn(4)
+    yield* say('pa1', 'desk'); yield* silence(0.5)
+    yield* choose('pau', ['pa1a', 'pa1b']); yield* silence()
+    yield* say('pa2', 'desk'); yield* silence()
+    yield* say('pa3', 'desk'); yield* silence(0.5)
+    yield* choose('other', ['pa3a', 'pa3b']); yield* silence()
+    yield* say('pa4', 'desk'); yield* silence()
+    yield* say('pa5', 'desk')
+    G.radio.station = 0
+    yield* lookUp(); yield* wait(tune.beat)
+  })
+  yield* scene(4, function* () { setClock(21, 50); yield* visitorCall(0) })
   // Bruno again: the plough came, and the barrier is open
-  setClock(22, 15); chirp(); objective('listen'); enable('radio')
-  yield* atRadio()
-  yield* tuneIn(3)
-  W.placeCup(true)
-  yield* say('b5', 'desk'); yield* silence(0.5)
-  yield* choose('barrier', ['b5a', 'b5b']); yield* silence()
-  yield* say('b6', 'desk')
-  G.radio.station = 0
-  yield* lookUp(); yield* wait(tune.beat)
-  setClock(22, 30)
-  objective('cup'); yield* use('cup'); yield* say('c2_cold')
-  yield* wait(3)
-  // 23:10 the signal drops, as the logbook said
-  setClock(23, 10); sound.sfx('static'); G.radio.station = 0; G.flags.linkDown = true
-  bg(say('c2_dead'))
-  yield* text('t2')
-  objective('handheld')
-  yield* use('handheld'); W.handheld.visible = false; G.hasHandheld = true; G.hand.on = true
-  bg(say('c2_handheld'))
-  G.flags.lastCup=true
-  objective('cup'); yield* use('cup')
-  yield* say('c2_sip')
-  yield* steamShot()
+  yield* scene(5, function* () {
+    setClock(22, 15); chirp(); objective('listen'); enable('radio')
+    yield* atRadio()
+    yield* tuneIn(3)
+    W.placeCup(true)
+    yield* say('b5', 'desk'); yield* silence(0.5)
+    yield* choose('barrier', ['b5a', 'b5b']); yield* silence()
+    yield* say('b6', 'desk')
+    G.radio.station = 0
+    yield* lookUp(); yield* wait(tune.beat)
+  })
+  yield* scene(6, function* () {
+    W.placeCup(true)
+    setClock(22, 30)
+    objective('cup'); yield* use('cup'); yield* say('c2_cold')
+    // 23:10 the signal drops, as the logbook said
+    setClock(23, 10); sound.sfx('static'); G.radio.station = 0; G.flags.linkDown = true
+    bg(say('c2_dead'))
+    yield* text('t2')
+    objective('handheld')
+    yield* use('handheld'); W.handheld.visible = false; G.hasHandheld = true; G.hand.on = true
+    bg(say('c2_handheld'))
+    G.flags.lastCup=true
+    objective('cup'); yield* use('cup')
+    yield* say('c2_sip')
+    yield* steamShot()
+  })
 }
 
 function* chapter3() {
@@ -495,107 +500,121 @@ function* chapter4() {
   setup(4); setClock(1, 0); save(4)
   G.radio.on = true
   if (G.mode !== 'down' && G.mode !== 'seated') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
-  objective('book4')
-  yield* use('book'); yield* page('log3'); bg(say('c4_book'))
-  // channel 7 opens by itself: the needle moves with nobody touching it
-  objective('listen'); sound.sfx('static')
-  G.goal = { kind: 'sit' }
-  if (G.mode !== 'down') { yield* atRadio(); if (G.mode === 'seated') setMode('down', 0.8) }
-  const f0 = G.radio.freq
-  yield* tween(3, (k) => { G.radio.freq = f0 + (7 - f0) * k })
-  G.radio.station = 7; G.flags.lock7 = true
-  yield* say('v1', 'desk'); yield* silence()
-  yield* say('v2', 'desk'); yield* silence()
-  yield* say('v3', 'desk'); yield* silence(0.5)
-  const a = yield* choose('seven', ['v3a', 'v3b', 'v3c'])
-  breakRule(0)
-  yield* silence()
-  yield* say((['v4a', 'v4b', 'v4c'] as const)[a], 'desk')
-  yield* silence(1.5)
-  // in the static: you, calling for help, saying what you have not said yet
-  sound.sfx('static')
-  enable('off'); G.flags.offWatch = true
-  bg((function* () {
-    while (G.flags.offWatch) {
-      if (G.uses.has('off')) {
-        G.uses.delete('off'); sound.sfx('off'); G.radio.on = false; G.flags.switchedOff = true
-        yield* wait(1.6); G.radio.on = true; sound.sfx('click'); G.flags.cameBack = true
+  yield* scene(1, function* () {
+    objective('book4')
+    yield* use('book'); yield* page('log3'); bg(say('c4_book'))
+    // channel 7 opens by itself: the needle moves with nobody touching it
+    objective('listen'); sound.sfx('static')
+    G.goal = { kind: 'sit' }
+    if (G.mode !== 'down') { yield* atRadio(); if (G.mode === 'seated') setMode('down', 0.8) }
+    const f0 = G.radio.freq
+    yield* tween(3, (k) => { G.radio.freq = f0 + (7 - f0) * k })
+    G.radio.station = 7; G.flags.lock7 = true
+    yield* say('v1', 'desk'); yield* silence()
+    yield* say('v2', 'desk'); yield* silence()
+    yield* say('v3', 'desk'); yield* silence(0.5)
+    const a = yield* choose('seven', ['v3a', 'v3b', 'v3c'])
+    breakRule(0)
+    yield* silence()
+    yield* say((['v4a', 'v4b', 'v4c'] as const)[a], 'desk')
+    yield* silence(1.5)
+    // in the static: you, calling for help, saying what you have not said yet
+    sound.sfx('static')
+    enable('off'); G.flags.offWatch = true
+    bg((function* () {
+      while (G.flags.offWatch) {
+        if (G.uses.has('off')) {
+          G.uses.delete('off'); sound.sfx('off'); G.radio.on = false; G.flags.switchedOff = true
+          yield* wait(1.6); G.radio.on = true; sound.sfx('click'); G.flags.cameBack = true
+        }
+        yield
       }
-      yield
-    }
-  })())
-  state.ownVoiceHeard = true
-  yield* say('s1', 'desk'); yield* silence(0.5)
-  yield* say('s2', 'desk')
-  G.flags.offWatch = false; disable('off')
-  breakRule(2)
-  yield* silence()
-  if (G.flags.cameBack) yield* say('c4_back')
-  yield* say('c4_mine')
-  G.radio.station = 0; G.flags.lock7 = false
-  yield* lookUp()
-  yield* wait(3)
-  // the power goes; the handheld is dead; going out without a radio is the second rule
-  G.power = false; G.radio.on = false; sound.sfx('thud')
-  yield* say('c4_power'); yield* say('c4_dead')
-  W.prints.visible = true; G.flags.keys = true
-  objective('gen')
-  G.goal = { kind: 'reach', node: 'shed_out' }
-  if (G.mode !== 'walk') setMode('walk', 0.8)
-  yield* until(() => !inside(G.pos.x, G.pos.z))
-  breakRule(1); G.torchOn = true
-  yield* until(() => near('shed_out', 4))
-  bg(say('c4_steps'))
-  if (W.shedDoor.target < 0.5) yield* use('shedDoor')
-  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
-  yield* until(() => insideShed(G.pos.x, G.pos.z))
-  bg(say('c4_cap'))
-  G.flags.fetchCan=true
-  objective('fuel'); yield* use('can')
-  bg(say('c4_empty'))
-  objective('drum'); yield* use('drum')
-  G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
-  yield* until(() => insideShed(G.pos.x, G.pos.z))
-  objective('fuel'); yield* use('generator')
-  objective('pull'); yield* use('generator'); yield* wait(0.6)
-  sound.sfx('start'); G.power = true; G.radio.on = true
-  yield* text('t3')
-  yield* visitorCall(1)
-  setClock(2, 0)
-  yield* weather('c4_station')
-  yield* writeLog()
-  // the boy again, whispering
-  setClock(2, 30); chirp(); objective('listen'); enable('radio')
-  yield* atRadio()
-  yield* tuneIn(4)
-  yield* say('pa6', 'desk'); yield* silence()
-  yield* say('pa7', 'desk'); yield* silence(0.5)
-  yield* choose('pau2', ['pa7a', 'pa7b']); yield* silence()
-  yield* say('pa8', 'desk')
-  G.radio.station = 0
-  yield* lookUp(); yield* wait(tune.beat)
-  objective('back')
-  yield* wait(2)
-  yield* say('c4_tired')
-  yield* blinkShot(3)
+    })())
+    state.ownVoiceHeard = true
+    yield* say('s1', 'desk'); yield* silence(0.5)
+    yield* say('s2', 'desk')
+    G.flags.offWatch = false; disable('off')
+    breakRule(2)
+    yield* silence()
+    if (G.flags.cameBack) yield* say('c4_back')
+    yield* say('c4_mine')
+    G.radio.station = 0; G.flags.lock7 = false
+    yield* lookUp()
+    yield* wait(3)
+  })
+  yield* scene(2, function* () {
+    // the power goes; the handheld is dead; going out without a radio is the second rule
+    G.power = false; G.radio.on = false; sound.sfx('thud')
+    yield* say('c4_power'); yield* say('c4_dead')
+    W.prints.visible = true; G.flags.keys = true
+    objective('gen')
+    G.goal = { kind: 'reach', node: 'shed_out' }
+    if (G.mode !== 'walk') setMode('walk', 0.8)
+    yield* until(() => !inside(G.pos.x, G.pos.z))
+    breakRule(1); G.torchOn = true
+    yield* until(() => near('shed_out', 4))
+    bg(say('c4_steps'))
+    if (W.shedDoor.target < 0.5) yield* use('shedDoor')
+    G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
+    yield* until(() => insideShed(G.pos.x, G.pos.z))
+    bg(say('c4_cap'))
+    G.flags.fetchCan=true
+    objective('fuel'); yield* use('can')
+    bg(say('c4_empty'))
+    objective('drum'); yield* use('drum')
+    G.goal = { kind: 'reach', node: 'shed_in', r: 0.4 }
+    yield* until(() => insideShed(G.pos.x, G.pos.z))
+    objective('fuel'); yield* use('generator')
+    objective('pull'); yield* use('generator'); yield* wait(0.6)
+    sound.sfx('start'); G.power = true; G.radio.on = true
+    yield* text('t3')
+  })
+  yield* scene(3, function* () {
+    yield* visitorCall(1)
+  })
+  yield* scene(4, function* () {
+    setClock(2, 0)
+    yield* weather('c4_station')
+    yield* writeLog()
+  })
+  yield* scene(5, function* () {
+    // the boy again, whispering
+    setClock(2, 30); chirp(); objective('listen'); enable('radio')
+    yield* atRadio()
+    yield* tuneIn(4)
+    yield* say('pa6', 'desk'); yield* silence()
+    yield* say('pa7', 'desk'); yield* silence(0.5)
+    yield* choose('pau2', ['pa7a', 'pa7b']); yield* silence()
+    yield* say('pa8', 'desk')
+    G.radio.station = 0
+    yield* lookUp(); yield* wait(tune.beat)
+    objective('back')
+    yield* wait(2)
+    yield* say('c4_tired')
+    yield* blinkShot(3)
+  })
 }
 
 function* chapter5() {
   setup(5); setClock(3, 0); save(5)
   if (G.mode !== 'seated' && G.mode !== 'down') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
-  objective('book5')
-  yield* use('book'); yield* page('log4'); bg(say('c5_book'))
-  yield* visitorCall(2)
-  setClock(3, 15)
-  chirp(); objective('listen'); enable('radio')
-  yield* atRadio()
-  yield* tuneIn(5)
-  yield* say('o1', 'desk'); yield* silence()
-  yield* say('o2', 'desk'); yield* silence(0.5)
-  const go = (yield* choose('ona', ['o2a', 'o2b'])) === 0
-  G.flags.wentOut = go
-  G.radio.station = 0
-  if (go) {
+  yield* scene(1, function* () {
+    objective('book5')
+    yield* use('book'); yield* page('log4'); bg(say('c5_book'))
+  })
+  yield* scene(2, function* () { yield* visitorCall(2) })
+  yield* scene(3, function* () {
+    setClock(3, 15)
+    chirp(); objective('listen'); enable('radio')
+    yield* atRadio()
+    yield* tuneIn(5)
+    yield* say('o1', 'desk'); yield* silence()
+    yield* say('o2', 'desk'); yield* silence(0.5)
+    G.flags.wentOut = (yield* choose('ona', ['o2a', 'o2b'])) === 0
+    G.radio.station = 0
+  })
+  const go = !!G.flags.wentOut
+  if (go) yield* scene(4, function* () {
     yield* wait(1.5)
     W.handheld.visible = false
     G.flags.anomaliesOn = false; clearAnomalies(G as any)
@@ -620,32 +639,43 @@ function* chapter5() {
       objective('home'); G.goal = { kind: 'reach', node: 'door_in' }; state.place = 'stream'
       yield* until(() => near('yard', 10))
     }, () => { placePlayer(sawHut ? 'hut' : sawCar ? 'opcar' : 'w4', 0); setMode('walk', 0.4); G.torchOn = true; G.battery = Math.max(G.battery, 0.6) })
+  })
+  if (go) yield* scene(5, function* () {
     figureOff(G as any); state.place = 'cabin'; G.flags.anomaliesOn = true; spawnSoon(G as any, 20)
     yield* until(() => inside(G.pos.x, G.pos.z))
     objective('back'); enable('radio'); yield* atRadio()
-  } else {
-    yield* lookUp(); yield* wait(tune.beat)
-    setClock(3, 40); chirp(); objective('listen')
-    yield* atRadio(); yield* tuneIn(1)
-    yield* say('pt1', 'desk'); yield* silence()
-    yield* say('pt2', 'desk')
-    G.radio.station = 0
-    yield* lookUp(); yield* wait(tune.beat)
-    setClock(4, 0)
-    yield* weather('c5_station')
-    yield* writeLog()
-    setClock(4, 50); chirp(); objective('listen')
-    yield* atRadio(); yield* tuneIn(5)
-    yield* say('o5', 'desk'); yield* silence(2)
-    yield* say('o6', 'desk')
-    G.radio.station = 0
-    yield* lookUp(); yield* wait(tune.beat)
+  })
+  if (!go) {
+    yield* scene(4, function* () {
+      yield* lookUp(); yield* wait(tune.beat)
+      setClock(3, 40); chirp(); objective('listen')
+      yield* atRadio(); yield* tuneIn(1)
+      yield* say('pt1', 'desk'); yield* silence()
+      yield* say('pt2', 'desk')
+      G.radio.station = 0
+      yield* lookUp(); yield* wait(tune.beat)
+    })
+    yield* scene(5, function* () {
+      setClock(4, 0)
+      yield* weather('c5_station')
+      yield* writeLog()
+    })
+    yield* scene(6, function* () {
+      setClock(4, 50); chirp(); objective('listen')
+      yield* atRadio(); yield* tuneIn(5)
+      yield* say('o5', 'desk'); yield* silence(2)
+      yield* say('o6', 'desk')
+      G.radio.station = 0
+      yield* lookUp(); yield* wait(tune.beat)
+    })
   }
-  yield* text('t4')
-  yield* wait(1)
-  yield* say('c5_shut')
-  yield* wait(2)
-  yield* clockShot(5, 0)
+  yield* scene(7, function* () {
+    yield* text('t4')
+    yield* wait(1)
+    yield* say('c5_shut')
+    yield* wait(2)
+    yield* clockShot(5, 0)
+  })
 }
 
 // ---------------- dawn: the climax and the endings ----------------
@@ -708,24 +738,28 @@ function* chapter6() {
   setup(6); setClock(5, 0); save(6); G.radio.on = true
   if (G.mode !== 'seated' && G.mode !== 'down') { G.pos.set(-1.3, 0, 1.35); setMode('seated', 0.01) }
   if (G.mode === 'down') setMode('seated', 0.5)
-  objective('book')
-  yield* use('book'); yield* page('log5'); bg(say('c6_book'))
-  yield* weather('c6_station')
-  objective('back'); enable('radio'); yield* atRadio(); disable('radio')
-  yield* wait(tune.beat)
-  for (let i = 0; i < 6; i++) { sound.sfx('step'); yield* wait(0.7) }
-  yield* say('c6_steps')
-  sound.sfx('knock'); yield* wait(2)
-  G.flags.anomaliesOn = false
-  objective('hide'); enable('desk'); G.goal = { kind: 'use', id: 'desk' }
-  yield* until(() => G.uses.has('desk')); G.uses.delete('desk'); disable('desk')
-  yield* climax()
-  const ending = state.choices.seven === 2 ? 'door' : G.flags.wentOut ? 'drive' : 'hold'
-  G.flags.endingKind = ending
-  if (ending === 'drive') yield* driveAway()
-  else if (ending === 'hold') yield* holdOut()
-  else yield* openDoor()
-  finish(ending)
+  yield* scene(1, function* () {
+    objective('book')
+    yield* use('book'); yield* page('log5'); bg(say('c6_book'))
+  })
+  yield* scene(2, function* () { yield* weather('c6_station') })
+  yield* scene(3, function* () {
+    objective('back'); enable('radio'); yield* atRadio(); disable('radio')
+    yield* wait(tune.beat)
+    for (let i = 0; i < 6; i++) { sound.sfx('step'); yield* wait(0.7) }
+    yield* say('c6_steps')
+    sound.sfx('knock'); yield* wait(2)
+    G.flags.anomaliesOn = false
+    objective('hide'); enable('desk'); G.goal = { kind: 'use', id: 'desk' }
+    yield* until(() => G.uses.has('desk')); G.uses.delete('desk'); disable('desk')
+    yield* climax()
+    const ending = state.choices.seven === 2 ? 'door' : G.flags.wentOut ? 'drive' : 'hold'
+    G.flags.endingKind = ending
+    if (ending === 'drive') yield* driveAway()
+    else if (ending === 'hold') yield* holdOut()
+    else yield* openDoor()
+    finish(ending)
+  })
 }
 function* reliefArrives(stopZ: number, seconds: number) {
   const R = W.relief; R.visible = true; R.rotation.y = 0; W.reliefLight.intensity = 40
@@ -811,6 +845,7 @@ const CHAPTERS = [prologue, chapter1, chapter2, chapter3, chapter4, chapter5, ch
 export function* night(from = 0): Gen {
   for (let c = from; c < CHAPTERS.length; c++) {
     if (c > from || from > 0) setupEntry(c)
+    scenesDone = 0; state.scene = 0
     // if the presence takes you in the cabin, the tape rewinds to the start of the chapter
     for (;;) {
       const g = CHAPTERS[c](); let caught = false

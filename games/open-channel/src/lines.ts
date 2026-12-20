@@ -51,8 +51,6 @@ export const lines = {
   pa3b: L('jan', 'Quina altra persona?', '¿Qué otra persona?', 'What other person?'),
   pa4: L('pau', 'La que contesta quan tu no parles. Pel set.', 'La que contesta cuando tú no hablas. Por el siete.', 'The one who answers when you’re not talking. On seven.'),
   pa5: L('pau', 'En Jan diu que mai pel set després de mitjanit. Bona nit.', 'Jan dice que nunca por el siete después de medianoche. Buenas noches.', 'Jan says never on seven after midnight. Goodnight.'),
-  c2_station2: L('me', 'Menys onze. El vent ha parat. No se sent res de res.', 'Menos once. El viento ha parado. No se oye nada de nada.', 'Minus eleven. The wind has stopped. There isn’t a sound.'),
-  c2_fuel: L('me', 'Un quart. Com diu el full.', 'Un cuarto. Como dice la hoja.', 'A quarter left. Like the sheet says.'),
   c2_cold: L('me', 'Ja és freda. No l’he ni tastat.', 'Ya está fría. Ni la he probado.', 'It’s cold already. I never even tasted it.'),
   c2_dead: L('me', 'Mort. Tots els canals.', 'Muerto. Todos los canales.', 'Dead. Every channel.'),
   c2_handheld: L('me', 'La ràdio de mà. I la llanterna.', 'La radio de mano. Y la linterna.', 'The handheld. And the torch.'),
