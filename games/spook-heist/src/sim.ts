@@ -340,6 +340,7 @@ function fire(s: Sim, t: Trap, tune: Tune) {
   s.chain.best = Math.max(s.chain.best, s.chain.length)
   s.events.push({ type: 'fire', id: t.id, n: s.chain.length })
   const floors = t.floors ?? [t.floor]
+  const before = s.scares
   for (const g of s.guards) {
     if (g.transit || !floors.includes(g.floor) || Math.abs(g.x - t.x) > t.radius) continue
     if (g.type === 'dog') {
@@ -352,10 +353,11 @@ function fire(s: Sim, t: Trap, tune: Tune) {
     const sees = t.sense !== 'sound' && facing
     if (hears || sees) scare(s, g, t, tune)
   }
+  if (s.scares === before && !t.passive) s.events.push({ type: 'miss', id: t.id })
 }
 
 function scare(s: Sim, g: Guard, t: Trap, tune: Tune) {
-  g.fear += t.power; g.fearT = tune.chainWindow; g.scares += 1; s.scares += 1
+  g.fear += t.power; g.fearT = tune.fearMemory; g.scares += 1; s.scares += 1
   g.spot = { floor: t.floor, x: t.x }
   if (Math.abs(t.x - g.x) > 0.2) g.dir = t.x > g.x ? 1 : -1
   g.route = []

@@ -20,30 +20,30 @@ export interface Kind {
 
 export const KINDS: Record<string, Kind> = {
   // everywhere
-  painting: { sense: 'both', power: 1, radius: 4.5, prep: 5 },
-  armour: { sense: 'both', power: 1, radius: 3.5, prep: 1.5, hide: true },
-  toy: { sense: 'sound', power: 1, radius: 5, prep: 4, dog: true },
+  painting: { sense: 'both', power: 1, radius: 5.5, prep: 5 },
+  armour: { sense: 'both', power: 1, radius: 4.5, prep: 1.5, hide: true },
+  toy: { sense: 'sound', power: 1, radius: 6, prep: 4, dog: true },
   footprints: { sense: 'sight', power: 1, radius: 1, prep: 4, passive: true, once: true },
-  bulb: { sense: 'sight', power: 1, radius: 4.5, prep: 3, once: true, lamp: true },
+  bulb: { sense: 'sight', power: 1, radius: 5.5, prep: 3, once: true, lamp: true },
   // Egypt
-  sarcophagus: { sense: 'both', power: 1, radius: 3.5, prep: 1.5, hide: true },
-  jars: { sense: 'sound', power: 1, radius: 4.5, prep: 3 },
-  mummy: { sense: 'sight', power: 1, radius: 4.5, prep: 6 },
+  sarcophagus: { sense: 'both', power: 1, radius: 4.5, prep: 1.5, hide: true },
+  jars: { sense: 'sound', power: 1, radius: 5.5, prep: 3 },
+  mummy: { sense: 'sight', power: 1, radius: 5.5, prep: 6 },
   // arms and armour
-  shields: { sense: 'sound', power: 1, radius: 5, prep: 4 },
-  banner: { sense: 'sight', power: 1, radius: 4, prep: 4 },
+  shields: { sense: 'sound', power: 1, radius: 6, prep: 4 },
+  banner: { sense: 'sight', power: 1, radius: 5, prep: 4 },
   // natural history
-  bear: { sense: 'both', power: 1, radius: 3.5, prep: 1.5, hide: true },
-  owl: { sense: 'sight', power: 1, radius: 4, prep: 4 },
-  whale: { sense: 'sound', power: 1, radius: 5, prep: 5 },
-  dino: { sense: 'both', power: 2, radius: 8, prep: 8, once: true },
+  bear: { sense: 'both', power: 1, radius: 4.5, prep: 1.5, hide: true },
+  owl: { sense: 'sight', power: 1, radius: 5, prep: 4 },
+  whale: { sense: 'sound', power: 1, radius: 6, prep: 5 },
+  dino: { sense: 'both', power: 2, radius: 10, prep: 8, once: true },
   // modern art: nothing looks like a trap
-  plinth: { sense: 'both', power: 1, radius: 3.5, prep: 1.5, hide: true },
-  mobile: { sense: 'sight', power: 1, radius: 4.5, prep: 4 },
-  cubes: { sense: 'sound', power: 1, radius: 4.5, prep: 4 },
-  canvas: { sense: 'sight', power: 1, radius: 4, prep: 4 },
-  tv: { sense: 'both', power: 1, radius: 4, prep: 5 },
-  balloon: { sense: 'both', power: 1, radius: 4.5, prep: 5, dog: true },
+  plinth: { sense: 'both', power: 1, radius: 4.5, prep: 1.5, hide: true },
+  mobile: { sense: 'sight', power: 1, radius: 5.5, prep: 4 },
+  cubes: { sense: 'sound', power: 1, radius: 5.5, prep: 4 },
+  canvas: { sense: 'sight', power: 1, radius: 5, prep: 4 },
+  tv: { sense: 'both', power: 1, radius: 5, prep: 5 },
+  balloon: { sense: 'both', power: 1, radius: 5.5, prep: 5, dog: true },
 }
 
 export interface Spot { floor: number; x: number }

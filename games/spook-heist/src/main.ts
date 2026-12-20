@@ -43,6 +43,7 @@ let acc = 0
 const state: Record<string, unknown> = {}
 const events: Ev[] = []
 let hintT = 0
+let missT = 0 // seconds left of the "nobody near" line after a trap went off for nobody
 let shake = 0
 
 // A queue of scenes between rooms: each draws itself for `dur` seconds, then the next one starts.
@@ -326,6 +327,7 @@ function react(e: Ev) {
   if (e.type === 'fire') shake = Math.min(1, shake + 0.35 + (e.n ?? 1) * 0.05)
   if (e.type === 'flee') shake = Math.min(1.2, shake + 0.6)
   if (e.type === 'seen') shake = 0.8
+  if (e.type === 'miss') missT = 3
 }
 
 // ---------- input ----------
@@ -431,13 +433,14 @@ function updateHud() {
   $('t-use').classList.toggle('ready', !!u || !!s.monster.inside)
   set('t-fire', `${copy.fire}${s.queue.length ? ` <b>${s.queue.length}</b>` : ''}`)
   $('t-fire').classList.toggle('ready', s.queue.length > 0)
-  $('t-fire').classList.toggle('nudge', !!guide?.fire)
+  $('t-fire').classList.toggle('nudge', !!guide?.fire || (!guide && s.queue.length > 0 && reaches(s.queue[0])))
   // the band: night 1 says what to do next; the other nights name their guards, one at a time
-  hintT += 1 / 60
+  hintT += 1 / 60; missT = Math.max(0, missT - 1 / 60)
   let hint = ''
   const line = (main: string, sub = '') => `<b>${main}</b>${sub ? `<small>${sub}</small>` : ''}`
   if (guide) hint = line(guide.main, guide.sub)
   else if (s.caught) hint = line(copy.seen)
+  else if (missT > 0) hint = line(copy.miss, copy.missSub)
   else if (s.hasPiece) hint = line(copy.toVent)
   else {
     const types = [...new Set(s.guards.map((g) => g.type))]
