@@ -24,6 +24,7 @@ export function backdrop(ctx: CanvasRenderingContext2D, w: number, h: number, ti
     ctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
   // the moon
+  if (h > w * 1.3) return // a tall phone has the map of the building where the moon would be
   ctx.save(); ctx.globalAlpha = 0.9
   blob(ctx, w * 0.88, h * 0.12, 26, 26, 3, 1); ink(ctx, '#fff4cf', 3, '#2a2238')
   blob(ctx, w * 0.88 + 8, h * 0.12 - 5, 5, 4, 4, 0.5); ink(ctx, '#efe0b0', 0)

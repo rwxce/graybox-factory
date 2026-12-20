@@ -114,7 +114,9 @@ export function drawArt(ctx: CanvasRenderingContext2D, sim: Sim, cam: Cam, time:
   for (const t of order) prop(ctx, sim, t, X, Y, s, lw, time, th)
 
   // ---------- keys on the floor ----------
+  const S = s * zoom(s)
   for (const k of sim.keys) {
+    const s = S
     const kx = X(k.x), ky = Y(k.floor * FLOOR_H + 0.15) - Math.abs(Math.sin(time * 4)) * s * 0.08
     blob(ctx, kx, ky - s * 0.12, s * 0.12, s * 0.12, 95, 0.4); ink(ctx, null, lw * 0.7, GOLD)
     line(ctx, kx + s * 0.1, ky - s * 0.12, kx + s * 0.4, ky - s * 0.12, lw * 0.7, 96, GOLD)
@@ -123,13 +125,13 @@ export function drawArt(ctx: CanvasRenderingContext2D, sim: Sim, cam: Cam, time:
   }
 
   // ---------- guards ----------
-  for (const g of sim.guards) if (g.state !== 'gone') guard(ctx, g, X, Y, s, time, sim)
+  for (const g of sim.guards) if (g.state !== 'gone') guard(ctx, g, X, Y, S, time, sim)
 
   // ---------- the night: lilac shadow, yellow light ----------
   night(ctx, sim, cam, time)
 
   // ---------- the monster, readable in the dark ----------
-  monster(ctx, sim, X, Y, s, time)
+  monster(ctx, sim, X, Y, S, time)
 
   // ---------- marks on top: queue numbers, fear, alarms ----------
   for (const t of sim.traps) {
@@ -137,13 +139,13 @@ export function drawArt(ctx: CanvasRenderingContext2D, sim: Sim, cam: Cam, time:
     const n = sim.queue.indexOf(t.id) + 1
     const top = propTop(t)
     const tx = X(t.x), ty = Y(t.floor * FLOOR_H + top + 0.45)
-    blob(ctx, tx, ty, s * 0.24, s * 0.24, 100 + n, 0.6)
+    blob(ctx, tx, ty, S * 0.26, S * 0.26, 100 + n, 0.6)
     ink(ctx, t.passive ? '#7ab8ff' : '#ff7a8a', lw * 0.6)
-    ctx.font = `${Math.max(10, s * 0.34)}px Chewy, "Patrick Hand", cursive`
+    ctx.font = `${Math.max(11, S * 0.38)}px Chewy, "Patrick Hand", cursive`
     ctx.textAlign = 'center'; ctx.fillStyle = '#fff'
-    ctx.fillText(t.passive ? '~' : String(n || '•'), tx, ty + s * 0.12)
+    ctx.fillText(t.passive ? '~' : String(n || '•'), tx, ty + S * 0.13)
   }
-  for (const g of sim.guards) if (g.state !== 'gone') guardMarks(ctx, g, X, Y, s, lw, time)
+  for (const g of sim.guards) if (g.state !== 'gone') guardMarks(ctx, g, X, Y, S, lw, time)
   // the chain: a dotted line through every trap fired in it, while it runs
   chainLine(ctx, sim, X, Y, s, time)
   // effects
@@ -554,6 +556,8 @@ function dino(ctx: CanvasRenderingContext2D, t: Trap, m: number, lw: number, tim
 }
 
 // ---------- guards ----------
+// When the whole building is shrunk onto a phone, the people grow a little so they stay readable.
+export function zoom(s: number) { return s < 32 ? Math.min(1.6, 32 / s) : 1 }
 function guard(ctx: CanvasRenderingContext2D, g: Guard, X: (x: number) => number, Y: (y: number) => number, s: number, time: number, sim: Sim) {
   const fright = g.state === 'scared' ? 1 : g.state === 'flee' ? 1 : g.state === 'alert' ? 0.25 : 0
   const spin = g.state === 'flee' && g.stateT > 0 ? 1 : 0
@@ -565,7 +569,7 @@ function guard(ctx: CanvasRenderingContext2D, g: Guard, X: (x: number) => number
 }
 
 function guardMarks(ctx: CanvasRenderingContext2D, g: Guard, X: (x: number) => number, Y: (y: number) => number, s: number, lw: number, time: number) {
-  const gx = X(g.x), top = Y(g.y + (g.type === 'dog' ? 1.3 : 2.75))
+  const gx = X(g.x), top = Y(g.y) - (g.type === 'dog' ? 1.3 : 2.75) * s
   if (g.type !== 'dog' && g.state !== 'flee') {
     // the fear bar: one box per scare he can take
     const n = g.threshold, w = s * 0.24, gap = s * 0.06
@@ -627,7 +631,7 @@ function monster(ctx: CanvasRenderingContext2D, sim: Sim, X: (x: number) => numb
   if (busy) {
     // a progress ring above its head
     const p = busy.t / busy.total
-    const cx = X(m.x), cy = Y(m.y + 1.75)
+    const cx = X(m.x), cy = Y(m.y) - 1.75 * s
     ctx.beginPath(); ctx.arc(cx, cy, s * 0.22, 0, Math.PI * 2); ctx.fillStyle = 'rgba(42,34,56,0.6)'; ctx.fill()
     ctx.beginPath(); ctx.arc(cx, cy, s * 0.22, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); ctx.strokeStyle = MINT; ctx.lineWidth = lw * 1.2; ctx.stroke()
   }

@@ -28,12 +28,14 @@ The game follows the language chosen on the Graybox Factory home page (Catalan, 
 - **The rooms.** The Egyptian Hall, Arms and Armour, Natural History (the dinosaur skeleton frightens two floors at once) and Modern Art (where you can stand on an empty plinth and be the art). Guards walk their rounds like clockwork, so you can learn the rhythm.
 - **Stars.** One for never being seen, one if every guard fled, and one if it all happened in a single chain.
 
+The first time you play, a short manual with a film on each card explains this; it comes back from the title screen and from Pause. Night 1 then guides you one step at a time, with an arrow over the next thing to use, until you win it. On a phone held upright, a small map of the whole building sits above a close view that follows the monster; guards outside the close view show as tabs on its edges.
+
 Progress and stars are saved in the browser after every room.
 
 ## Build notes
 
-Everything is drawn in code with a wobbly pen (`src/pen.ts`, `src/art.ts`, `src/chars.ts`, `src/scenes.ts`): there are no image files apart from the icon. Music and sound are synthesised in `src/audio.ts`. The rules live in `src/sim.ts`, a fixed-step simulation that the game, the tests and the measuring tools share.
+Everything is drawn in code with a wobbly pen (`src/pen.ts`, `src/art.ts`, `src/chars.ts`, `src/scenes.ts`): there are no image files apart from the icon and the manual's short films. Music and sound are synthesised in `src/audio.ts`. The rules live in `src/sim.ts`, a fixed-step simulation that the game, the tests and the measuring tools share.
 
-`npm test` checks every rule in `GAME.md` directly on the simulation, then opens the game in a browser, loses on purpose, and lets a scripted player (`tools/bot.mjs`) clear all four rooms two ways each using only the inputs a player has. `npm run measure` plays the same in Node and prints how long each room takes. `tools/shot.mjs` takes screenshots and `tools/clip.mjs` records the short clip in `art/` (both need `npm run dev -- --port 5233`).
+`npm test` checks every rule in `GAME.md` directly on the simulation, then opens the game in a browser, loses on purpose, and lets a scripted player (`tools/bot.mjs`) clear all four rooms two ways each using only the inputs a player has. `npm run measure` plays the same in Node and prints how long each room takes. The playtest also plays the guided first night on a 390 × 844 touch screen and checks that no HUD element covers another, the building or the monster, at four phone sizes and on a desktop. `tools/shot.mjs` takes screenshots, `tools/clip.mjs` records the short clip in `art/`, and `tools/manual-clips.mjs` films the manual's cards into `src/manual/` (all three need `npm run dev -- --port 5233`).
 
 The icon in `art/icon-source.png` was generated with the Codex CLI.
