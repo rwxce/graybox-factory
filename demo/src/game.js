@@ -1025,8 +1025,9 @@ export async function createGame(canvas, options = {}) {
   let visible = true;
   const setRunning = () => {
     const next = visible && !document.hidden && !previewPaused;
-    if (next !== running) emit(next ? "resume" : "pause");
-    running = next;
+    const changed = next !== running;
+    running = next; // before the event, so listeners that read game.running see the new value
+    if (changed) emit(next ? "resume" : "pause");
     last = performance.now();
   };
   const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; setRunning(); });
@@ -1038,6 +1039,8 @@ export async function createGame(canvas, options = {}) {
     state,
     course,
     setPreviewPaused(paused) { previewPaused = paused; setRunning(); },
+    // False while the race is paused (hidden, scrolled away or behind a film), for listeners that join late.
+    get running() { return running; },
     setInput(next) {
       if (Object.values(next).some(Boolean)) takeOver();
       Object.assign(input, next);

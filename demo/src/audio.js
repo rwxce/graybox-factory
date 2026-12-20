@@ -342,7 +342,8 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
   const prefs = loadPrefs();
   const state = {
     available: !!AC, unlocked: false, context: "none", muted: prefs.muted, music: prefs.music, sfx: prefs.sfx,
-    paused: false, played: {}, log: [], engine: { rpm: 0, gear: 1, kind: kindWanted }, rivalVoices: 0, error: null,
+    // The game may already be paused (the home page pauses the race behind its films before this loads).
+    paused: game.running === false || document.hidden, played: {}, log: [], engine: { rpm: 0, gear: 1, kind: kindWanted }, rivalVoices: 0, error: null,
   };
   let ctx = null;
   let m = null;
@@ -418,12 +419,13 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
     if (!state.available || !shouldRun()) return;
     if (!ctx && !build()) return;
     if (ctx.state !== "running") {
-      ctx.resume().then(syncState, () => {});
+      // A pause can land while this is still resuming (a tap that switches the home page to a film).
+      ctx.resume().then(() => (shouldRun() ? syncState() : sleep()), () => {});
     }
   }
 
   function sleep() {
-    if (ctx && ctx.state === "running") ctx.suspend().then(syncState, () => {});
+    if (ctx && ctx.state !== "closed") ctx.suspend().then(syncState, () => {});
   }
 
   const sync = () => (shouldRun() ? wake() : sleep());
@@ -445,8 +447,9 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
   for (const type of ["pointerdown", "pointerup", "touchend", "click"]) area.addEventListener(type, onGesture, { capture: true, passive: true });
   window.addEventListener("keydown", onKeyGesture, { capture: true });
 
+  // Coming back to the tab doesn't wake a race the game has paused (behind a film, or scrolled away).
   const onVisibility = () => {
-    state.paused = document.hidden;
+    state.paused = document.hidden || game.running === false;
     sync();
   };
   document.addEventListener("visibilitychange", onVisibility);
@@ -529,7 +532,7 @@ export function createAudio(root, game, { coarse = window.matchMedia?.("(pointer
         state.paused = true;
         return sync();
       case "resume":
-        state.paused = document.hidden;
+        state.paused = document.hidden || game.running === false;
         return sync();
       case "dispose":
         return dispose();
