@@ -115,7 +115,7 @@ function stage(strings, assets) {
     game.onUpdate((s) => stage.classList.toggle("is-driving", !s.autopilot));
     return game;
   }));
-  // Five previews: four films (Open Channel, Spook Heist, Fosca, Brisa) and the race, played live.
+  // Five previews: four films (Open Channel, Night Hex, Fosca, Brisa) and the race, played live.
   const ORDER = ["radio", "heist", "dive", "ship", "race"];
   const current = () => ORDER.find((name) => stage.classList.contains("show-" + name)) ?? "race";
   function preview(which, automatic = true) {

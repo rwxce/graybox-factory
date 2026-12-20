@@ -581,7 +581,7 @@ test.describe("mobile game showcase", () => {
     await page.tap("[data-preview=heist]");
     await expect(page.locator(".stage.show-heist")).toBeVisible();
     await expect(page.getByRole("link", { name: "Fes el torn de nit" })).toBeHidden();
-    await expect(page.getByRole("link", { name: "Roba el museu" })).toHaveAttribute("href", "./spook-heist/");
+    await expect(page.getByRole("link", { name: "Roba el museu" })).toHaveAttribute("href", "./night-hex/");
     await page.tap("[data-preview=dive]");
     await expect(page.locator(".stage.show-dive")).toBeVisible();
     await expect(page.getByRole("link", { name: "Roba el museu" })).toBeHidden();
