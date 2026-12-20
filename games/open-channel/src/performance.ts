@@ -48,7 +48,7 @@ export class Performance {
 
   focus(g:typeof G) {
     const a=g.action
-    if(!a || g.mode!=='walk') return
+    if(!a || (g.mode!=='walk' && !(g.mode==='seated' && a.id==='cup'))) return
     const p=a.t/a.dur,c=this.camera,id=a.id
     const pour=id==='can'&&!g.flags.fetchCan || id==='generator'&&g.flags.carryCan
     const anchor=things[id].pos.clone(),w=this.world

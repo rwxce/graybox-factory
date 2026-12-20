@@ -300,11 +300,17 @@ export function build(scene: THREE.Scene) {
   box(0.6, 0.9, 1.4, M.desk, 2.65, 0, -1.2, true, cab)
   const machine = box(0.12, 0.32, 0.22, M.radio, 2.8, 0.9, -1.5, false, cab)
   const cup = cyl(0.04, 0.035, 0.09, M.plate, 2.6, 0.9, -1.15, 36, cab)
-  const sillCup = cyl(0.04, 0.035, 0.09, M.plate, -0.8, 1.0, 2.38, 12, cab)
-  for(const mug of [cup,sillCup]){
-    ring(mug,.029,.006,0,0,.043,M.plate,false).rotation.y=Math.PI/2
-    ring(mug,.039,.003,0,.045,0,M.myCar)
-    cyl(.036,.036,.002,M.frame,0,.045,0,32,mug)
+  ring(cup,.029,.006,0,0,.043,M.plate,false).rotation.y=Math.PI/2
+  ring(cup,.039,.003,0,.045,0,M.myCar)
+  cyl(.036,.036,.002,M.frame,0,.045,0,32,cup)
+  box(1.86,.04,.22,M.frame,-1.3,.99,2.38,false,cab)
+  // The same mug moves while the player is looking down at the dial.
+  function placeCup(onSill:boolean) {
+    if(onSill)cup.position.set(-.8,1.075,2.36)
+    else cup.position.set(2.6,.945,-1.15)
+    cup.rotation.y=onSill?-Math.PI/2:0
+    cup.getWorldPosition(things.cup.pos)
+    things.cup.stand=onSill?'book':'coffee'
   }
   box(.23,.04,.22,M.radio,2.66,.9,-1.5,false,cab)
   box(.23,.08,.22,M.radio,2.66,1.14,-1.5,false,cab)
@@ -601,7 +607,7 @@ export function build(scene: THREE.Scene) {
   thing('book', 'book', -0.55, 0.8, 2.02, 'book')
   thing('radio', 'radio', -1.3, 0.9, 2.1, 'seat')
   thing('coffee', 'coffee', 2.7, 1.05, -1.5, 'coffee')
-  thing('cup', 'cup', 2.6, 0.95, -1.15, 'coffee')
+  thing('cup', 'cup', 2.6, .945, -1.15, 'coffee')
   thing('station', 'station', -10, ground(-10, 16) + 1.25, 16, 'station', 0, 2.85)
   thing('handheld', 'handheld', 2.75, 1.1, 0.9, 'rack')
   thing('tent', 'tent', CAMP[0] + 0.6, ground(CAMP[0], CAMP[1]) + 0.6, CAMP[1] + 1, 'camp', 0, 5.5)
@@ -626,7 +632,7 @@ export function build(scene: THREE.Scene) {
   const snow = new THREE.Points(flakes, M.flake); snow.frustumCulled = false; scene.add(snow)
 
   return {
-    root, forest, connect, plug, breaker, displayWeather, cups, groundMesh, cabinDoor, doorPivot, shedDoor, shedPivot, win, print, sill, sillCup, chair, chair2, coat, boots, rules, book,
+    root, forest, connect, plug, breaker, displayWeather, cups, groundMesh, cabinDoor, doorPivot, shedDoor, shedPivot, win, print, sill, placeCup, chair, chair2, coat, boots, rules, book,
     radio, mic, face, tuner, volKnob, lamp, bulb, beaconGlow, winGlow, bridgeLamp, bridgeLight, lanternGlow, bulbMesh, deskGlow, windowGlow, shedBulb, shedBulbMesh, genLight, generator, can, lid, keys, tank, cap, cup, machine,
     handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon, jled, tin,
     clock: { hourHand, minHand, group: clock }, snow, plate, glass, camp, tower, hut, bar, pole,

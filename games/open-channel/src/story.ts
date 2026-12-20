@@ -36,6 +36,7 @@ const SNOW = [0.05, 0.08, 0.22, 0.34, 0.5, 0.6, 0.72] // fixed: how high the sno
 const DRIFT = [0, 0, 3, 9, -14, 27, -41] // fixed: minutes the phone clock is off the cabin clock, by chapter
 function setup(ch: number) {
   state.chapter = ch
+  W.placeCup(ch >= 3)
   G.snowLevel = SNOW[ch]; W.sill.scale.y = SNOW[ch]; G.drift = DRIFT[ch]
   G.flags.keys = ch >= 2; G.power = ch >= 2; G.radio.on = ch >= 2 && ch !== 3; G.radio.station = 0
   G.hasHandheld = ch === 3; G.hand.on = ch === 3; G.torchOn = ch === 0 || ch === 3
@@ -308,6 +309,7 @@ function* chapter2() {
   setClock(22, 15); chirp(); objective('listen'); enable('radio')
   yield* atRadio()
   yield* tuneIn(3)
+  W.placeCup(true)
   yield* say('b5', 'desk'); yield* silence(0.5)
   yield* choose('barrier', ['b5a', 'b5b']); yield* silence()
   yield* say('b6', 'desk')

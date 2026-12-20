@@ -208,6 +208,7 @@ function findTarget(): string | null {
   for (const t of Object.values(things)) {
     const resume = t.id==='radio' && G.goal.kind==='tune'
     if (!resume && !t.on && t.id !== 'door' && t.id !== 'shedDoor') continue
+    if (t.id === 'cup' && !inside(camera.position.x,camera.position.z)) continue
     if (t.id === 'shedDoor' && !G.flags.keys) { if (!t.on) continue }
     if (G.mode === 'seated' && (t.id === 'radio' || t.id === 'desk' || t.id === 'door' || t.id === 'shedDoor')) continue
     v2.copy(t.pos).sub(camera.position); const d = v2.length()

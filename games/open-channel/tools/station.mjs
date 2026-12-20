@@ -52,6 +52,33 @@ try {
   await page.keyboard.press('e');await advance(60)
   assert.ok(await page.evaluate(()=>window.read.next().done))
   console.log('Cabin → weather station → logbook passed')
+  // At 22:30 the mug is on the sill, within reach from either side of the chair.
+  for(const seated of [true,false]){
+    await page.evaluate(seated=>{
+      const {G,world,setMode,placePlayer,use}=window.stationTest
+      world.placeCup(true)
+      setMode(seated?'seated':'walk',0)
+      if(!seated){placePlayer([-.95,1.1],Math.PI+.12);G.pitch=-.4}
+      window.read=use('cup');window.read.next()
+    },seated)
+    const mug=await advance(5)
+    assert.equal(mug.target,'cup')
+    assert.match(mug.guide,/Agafa la tassa/)
+    assert.doesNotMatch(mug.guide,/4 m/)
+    await page.keyboard.press('e');await advance(32)
+    assert.equal(await page.evaluate(()=>{
+      const {G,render,world}=window.stationTest
+      render()
+      return G.action?.id==='cup'&&!world.cup.visible
+    }),true)
+    await advance(40)
+    assert.ok(await page.evaluate(()=>{
+      const {render,world}=window.stationTest
+      render()
+      return window.read.next().done && world.cup.visible
+    }))
+  }
+  console.log('Window mug pickup passed while seated and standing')
   await page.evaluate(()=>{
     const {G,setMode,tuneIn}=window.stationTest
     G.radio.on=true;G.power=true;setMode('seated',0)
