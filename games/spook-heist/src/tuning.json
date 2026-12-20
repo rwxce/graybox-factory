@@ -4,6 +4,7 @@
   "ductTime": { "group": "Monster", "label": "Time through a duct", "value": 1.6, "min": 0.4, "max": 5, "step": 0.1, "unit": "s" },
   "openCase": { "group": "Monster", "label": "Time to open the case", "value": 2.5, "min": 0.5, "max": 8, "step": 0.5, "unit": "s" },
   "chainWindow": { "group": "Fear", "label": "Chain window", "value": 5, "min": 1, "max": 12, "step": 0.5, "unit": "s" },
+  "fearMemory": { "group": "Fear", "label": "A guard stays frightened for", "value": 30, "min": 5, "max": 120, "step": 5, "unit": "s" },
   "scaredTime": { "group": "Fear", "label": "Frozen with fright", "value": 1.2, "min": 0.2, "max": 4, "step": 0.1, "unit": "s" },
   "alertLook": { "group": "Fear", "label": "Looking round after a scare", "value": 3, "min": 0.5, "max": 8, "step": 0.5, "unit": "s" },
   "investigate": { "group": "Fear", "label": "Searching the spot", "value": 4, "min": 1, "max": 12, "step": 0.5, "unit": "s" },

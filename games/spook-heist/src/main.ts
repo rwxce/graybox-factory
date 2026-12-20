@@ -43,6 +43,7 @@ let acc = 0
 const state: Record<string, unknown> = {}
 const events: Ev[] = []
 let hintT = 0
+let missT = 0 // seconds left of the "nobody near" line after a trap went off for nobody
 let shake = 0
 
 // A queue of scenes between rooms: each draws itself for `dur` seconds, then the next one starts.
@@ -71,10 +72,14 @@ let film: { x: number; y: number; span: number } | null = null // a fixed close-
 interface Box { x: number; y: number; w: number; h: number }
 function split(L: Sim['level']): { mini: Box; main: Box; ms: number } | null {
   const b = stageBox
-  if (film || !b.w || b.h < b.w * 1.15) return null
+  if (film || !b.w) return null
   const H = L.floors.length * FLOOR_H + 3.0, W = L.width + 3.0
   const ms = Math.min((0.7 * b.w) / W, (b.h * 0.24) / H)
   const mh = H * ms
+  // Split whenever the close view draws the building clearly bigger than fitting it whole would. Going by the
+  // stage's shape alone missed real phones, where the browser's bars leave a stage that is nearly square.
+  const whole = Math.min(b.w / W, b.h / H), close = (b.h - mh - 10) / (L.floors.length * FLOOR_H + 1.3)
+  if (close < whole * 1.35) return null
   return { mini: { x: b.x, y: b.y, w: b.w, h: mh }, main: { x: b.x, y: b.y + mh + 10, w: b.w, h: b.h - mh - 10 }, ms }
 }
 function miniCam(L: Sim['level'], sp: NonNullable<ReturnType<typeof split>>): Cam {
@@ -322,6 +327,7 @@ function react(e: Ev) {
   if (e.type === 'fire') shake = Math.min(1, shake + 0.35 + (e.n ?? 1) * 0.05)
   if (e.type === 'flee') shake = Math.min(1.2, shake + 0.6)
   if (e.type === 'seen') shake = 0.8
+  if (e.type === 'miss') missT = 3
 }
 
 // ---------- input ----------
@@ -373,6 +379,16 @@ canvas.addEventListener('pointerdown', (e) => {
   if (pc.floor === floor && Math.abs(pc.x - x) < Math.max(0.8, 18 / cam.s) && !sim.hasPiece) { input.act = 'case'; return }
   if (prop && !prop.armed) { input.act = prop.id; return }
   if (prop && prop.armed && sim.monster.inside === prop.id) return
+  // A tap on the duct or stairs of the floor the monster is on means "go through it": it walks to that mouth
+  // and comes out at the other end. A tap anywhere on another floor still means "go to that spot".
+  if (floor === sim.monster.floor && !sim.monster.transit) {
+    const reach = Math.max(1.2, 24 / cam.s), high = y - floor * FLOOR_H > FLOOR_H / 2
+    const mouths = sim.level.connectors.flatMap((cn) => [[cn.a, cn.b], [cn.b, cn.a]] as const)
+      .filter(([near]) => near.floor === floor && Math.abs(near.x - x) < reach)
+      // where two mouths share a wall, the top half of the room picks the one going up
+      .sort(([an, af], [bn, bf]) => (Math.abs(an.x - bn.x) < 1 && af.floor !== bf.floor ? (high ? bf.floor - af.floor : af.floor - bf.floor) : Math.abs(an.x - x) - Math.abs(bn.x - x)))
+    if (mouths[0]) { input.target = { floor: mouths[0][1].floor, x: mouths[0][1].x }; return }
+  }
   input.target = { floor, x: Math.max(f.x0 + 0.4, Math.min(f.x1 - 0.4, x)) }
 })
 
@@ -417,13 +433,14 @@ function updateHud() {
   $('t-use').classList.toggle('ready', !!u || !!s.monster.inside)
   set('t-fire', `${copy.fire}${s.queue.length ? ` <b>${s.queue.length}</b>` : ''}`)
   $('t-fire').classList.toggle('ready', s.queue.length > 0)
-  $('t-fire').classList.toggle('nudge', !!guide?.fire)
+  $('t-fire').classList.toggle('nudge', !!guide?.fire || (!guide && s.queue.length > 0 && reaches(s.queue[0])))
   // the band: night 1 says what to do next; the other nights name their guards, one at a time
-  hintT += 1 / 60
+  hintT += 1 / 60; missT = Math.max(0, missT - 1 / 60)
   let hint = ''
   const line = (main: string, sub = '') => `<b>${main}</b>${sub ? `<small>${sub}</small>` : ''}`
   if (guide) hint = line(guide.main, guide.sub)
   else if (s.caught) hint = line(copy.seen)
+  else if (missT > 0) hint = line(copy.miss, copy.missSub)
   else if (s.hasPiece) hint = line(copy.toVent)
   else {
     const types = [...new Set(s.guards.map((g) => g.type))]
