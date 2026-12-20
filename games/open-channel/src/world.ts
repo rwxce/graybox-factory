@@ -123,6 +123,44 @@ function thing(id: string, label: string, x: number, y: number, z: number, stand
   things[id] = { id, label, pos: new THREE.Vector3(x, y, z), stand, on: false, hold, reach }
 }
 
+// The last operator's bunk, unmade: a timber frame with a headboard, a mattress, a pillow with a dent and a
+// wool blanket kicked down towards the foot. Head against the north wall, long side against the west wall.
+function bunk(parent: THREE.Object3D) {
+  const g = new THREE.Group(); g.position.set(-2.45, 0, -1.4); parent.add(g)
+  const wood = M.chair, part = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m }
+  const W = 0.9, L = 1.9, hx = W / 2 - 0.035, hz = L / 2 - 0.035
+  // legs: tall posts at the head, short at the foot
+  for (const sx of [-1, 1]) {
+    part(new RoundedBoxGeometry(0.07, 0.95, 0.07, 2, 0.012), wood, sx * hx, 0.475, -hz)
+    part(new RoundedBoxGeometry(0.07, 0.6, 0.07, 2, 0.012), wood, sx * hx, 0.3, hz)
+    part(new RoundedBoxGeometry(0.04, 0.13, L - 0.07, 2, 0.01), wood, sx * hx, 0.27, 0) // side rail
+  }
+  // headboard: three planks between the posts; footboard: one
+  for (let i = 0; i < 3; i++) part(new RoundedBoxGeometry(W - 0.07, 0.12, 0.03, 2, 0.008), wood, 0, 0.47 + i * 0.15, -hz)
+  part(new RoundedBoxGeometry(W - 0.07, 0.14, 0.03, 2, 0.008), wood, 0, 0.47, hz)
+  for (let i = 0; i < 6; i++) part(new THREE.BoxGeometry(W - 0.1, 0.02, 0.08), wood, 0, 0.33, -hz + 0.12 + i * 0.32) // slats
+  // mattress, with a sag where someone lay
+  const mat = new RoundedBoxGeometry(W - 0.1, 0.15, L - 0.1, 3, 0.05), mp = mat.attributes.position
+  for (let i = 0; i < mp.count; i++) { const y = mp.getY(i); if (y > 0) mp.setY(i, y - 0.025 * Math.exp(-((mp.getZ(i) + 0.1) ** 2) / 0.35) * Math.cos(mp.getX(i) * 3)) }
+  mat.computeVertexNormals(); part(mat, M.sheet, 0, 0.415, 0)
+  // pillow, squashed and crooked, with the dent of a head
+  const pil = new RoundedBoxGeometry(0.56, 0.13, 0.34, 4, 0.06), pp = pil.attributes.position
+  for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i), z = pp.getZ(i); pp.setY(i, y * (1 - 0.35 * (x * x) / 0.08) - (y > 0 ? 0.03 * Math.exp(-(x * x + z * z) / 0.015) : 0)) }
+  pil.computeVertexNormals(); const pillow = part(pil, M.sheet, 0.04, 0.53, -hz + 0.26); pillow.rotation.set(0.05, 0.12, 0.03)
+  // the blanket: thrown back to the foot in rumpled folds, hanging over the open side
+  const bl = new THREE.PlaneGeometry(W + 0.16, 1.15, 24, 30), bp = bl.attributes.position
+  for (let i = 0; i < bp.count; i++) {
+    const u = bp.getX(i), v = bp.getY(i) // u across, v along (v=+0.575 is the turned-back edge, towards the head)
+    let y = 0.06 + 0.025 * Math.sin(v * 17 + u * 3) * Math.cos(u * 9 - v * 4) + 0.05 * Math.exp(-((v - 0.42) ** 2) / 0.006) // a fold where it was thrown back
+    const over = Math.abs(u) - (W - 0.1) / 2 // past the mattress edge it drops
+    if (over > 0) y -= over * (u > 0 ? 3.2 : 1.2)
+    bp.setXYZ(i, u, y, -v)
+  }
+  bl.computeVertexNormals()
+  const blanket = part(bl, M.wool, 0, 0.47, 0.32); (M.wool as THREE.Material).side = THREE.DoubleSide; blanket.rotation.y = 0.04
+  boxes.push({ x0: -2.45 - W / 2, x1: -2.45 + W / 2, z0: -1.4 - L / 2, z1: -1.4 + L / 2 })
+}
+
 // ---------- build ----------
 export function build(scene: THREE.Scene) {
   const root = new THREE.Group(); scene.add(root)
@@ -321,7 +359,7 @@ export function build(scene: THREE.Scene) {
   cyl(.066,.035,.075,M.knob,2.65,1.065,-1.5,24,cab)
   box(.005,.021,.032,M.can,2.545,1.167,-1.45,false,cab)
   // bunk, stove, shelves
-  box(0.9, 0.45, 1.9, M.bunk, -2.45, 0, -1.4, true, cab); box(0.8, 0.12, 1.8, M.blanket, -2.45, 0.45, -1.4, false, cab)
+  bunk(cab)
   box(0.6, 0.8, 0.6, M.stove, 0.3, 0, -2.1, true, cab); cyl(0.07, 0.07, 1.6, M.stove, 0.3, 0.8, -2.2, 8, cab)
   box(0.3, 0.03, 1.2, M.desk, 2.75, 1.4, 0.6, false, cab); box(0.3, 0.03, 1.2, M.desk, 2.75, 1.0, 0.6, false, cab)
   for (let i = 0; i < 6; i++) box(0.2, 0.25 + (i % 3) * 0.04, 0.08, [M.book, M.radio, M.blanket][i % 3], 2.75, 1.43, 0.15 + i * 0.17, false, cab)
@@ -520,16 +558,50 @@ export function build(scene: THREE.Scene) {
   boxes.push({ x0: 6.1, x1: 6.7, z0: 13.1, z1: 13.7 })
 
   // ---- refuge and the operator's car ----
+  // The stone refuge: dry-stone walls, a pitched roof with snow on it, a timber door hanging half open on one
+  // hinge, a small window, and a table with a radio inside. You can walk in.
   const hut = new THREE.Group(); hut.position.set(HUT[0], ground(HUT[0], HUT[1]), HUT[1]); hut.rotation.y = 0.5; add(hut)
-  box(4, 2.2, 0.4, M.stone, 0, 0, -1.6, false, hut); box(0.4, 2.2, 3.6, M.stone, -2, 0, 0, false, hut); box(0.4, 2.2, 3.6, M.stone, 2, 0, 0, false, hut)
-  box(1.3, 2.2, 0.4, M.stone, -1.35, 0, 1.6, false, hut); box(1.3, 2.2, 0.4, M.stone, 1.35, 0, 1.6, false, hut)
-  const hroof = box(4.6, 0.15, 4.2, M.roof, 0, 2.2, 0, false, hut); hroof.rotation.z = 0.08
-  box(1, 0.05, 0.6, M.desk, 0.6, 0.75, -0.8, false, hut); const hutRadio = box(0.25, 0.12, 0.12, M.radio, 0.6, 0.8, -0.8, false, hut)
-  const hutLed = new THREE.PointLight(0xff9040, 0, 3, 2); hutLed.position.set(0.6, 1.0, -0.6); hut.add(hutLed)
+  const stoneBox = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+    const m = box(w, h, d, M.drystone, x, y, z, false, hut), uv = m.geometry.attributes.uv, pos = m.geometry.attributes.position, nor = m.geometry.attributes.normal
+    for (let i = 0; i < uv.count; i++) { const side = Math.abs(nor.getX(i)) > 0.5; uv.setXY(i, ((side ? z + pos.getZ(i) : x + pos.getX(i)) + 5) / 1.6, (y + h / 2 + pos.getY(i)) / 1.6) }
+    return m
+  }
+  const HW = 2.1, HD = 1.7, WH = 1.9, T = 0.45, DW = 0.5 // half width, half depth, wall height, wall thickness, half door width
+  stoneBox(HW * 2, WH, T, 0, 0, -HD) // back
+  stoneBox(T, WH, HD * 2, -HW, 0, 0); stoneBox(T, WH, HD * 2, HW, 0, 0) // sides
+  stoneBox(HW - DW, WH, T, -(HW + DW) / 2, 0, HD); stoneBox(HW - DW, WH, T, (HW + DW) / 2, 0, HD) // front, either side of the door
+  stoneBox(DW * 2, WH - 1.55, T, 0, 1.55, HD) // over the door
+  box(DW * 2 + 0.3, 0.16, T + 0.1, M.door, 0, 1.5, HD, false, hut) // timber lintel
+  // gables and the pitched roof, snow along it
+  for (const z of [-HD, HD]) { const gab = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-HW - T / 2, 0), new THREE.Vector2(HW + T / 2, 0), new THREE.Vector2(0, 0.95)])), M.drystone); gab.position.set(0, WH, z + (z > 0 ? T / 2 : -T / 2)); if (z < 0) gab.rotation.y = Math.PI; hut.add(gab) }
+  for (const sx of [-1, 1]) {
+    const len = Math.hypot(HW + 0.5, 0.95) + 0.1, slab = box(len, 0.12, HD * 2 + T + 0.5, M.roof, 0, 0, 0, false, hut)
+    slab.position.set(sx * (HW + 0.5) / 2, WH + 0.5, 0); slab.rotation.z = -sx * Math.atan2(0.95, HW + 0.5)
+    const sn = new THREE.Mesh(new RoundedBoxGeometry(len - 0.1, 0.12, HD * 2 + T + 0.4, 3, 0.05), M.snowBlock); sn.position.set(0, 0.1, 0); slab.add(sn)
+  }
+  // a small window in the side wall, dark glass
+  box(0.06, 0.45, 0.6, M.glass, HW + T / 2 + 0.01, 1.0, -0.4, false, hut); box(0.08, 0.06, 0.7, M.door, HW + T / 2 + 0.02, 1.47, -0.4, false, hut)
+  // the door: hung on its left hinge, half open
+  const hutDoorPivot = new THREE.Group(); hutDoorPivot.position.set(-DW, 0, HD + T / 2); hut.add(hutDoorPivot)
+  for (let i = 0; i < 4; i++) box(0.245, 1.48, 0.05, M.door, 0.125 + i * 0.25, 0.02, 0, false, hutDoorPivot)
+  for (const y of [0.25, 1.2]) box(0.96, 0.09, 0.03, M.door, DW, y, -0.04, false, hutDoorPivot)
+  hutDoorPivot.rotation.y = -0.35
+  // inside: floor, table, stool, radio
+  const FL = 0.22 // the floor sits above the slope so no snow comes through it
+  box(HW * 2 - T, FL + 0.4, HD * 2 - T, M.floor, 0, -0.4, 0, false, hut)
+  box(1, 0.05, 0.6, M.desk, 0.9, FL + 0.75, -1.0, false, hut); for (const [lx, lz] of [[0.45, -1.25], [1.35, -1.25], [0.45, -0.75], [1.35, -0.75]]) box(0.05, 0.75, 0.05, M.desk, lx, FL, lz, false, hut)
+  box(0.35, 0.45, 0.35, M.desk, 0.6, FL, -0.3, false, hut)
+  const hutRadio = box(0.25, 0.12, 0.12, M.radio, 0.9, FL + 0.8, -1.0, false, hut)
+  const hutLed = new THREE.PointLight(0xff9040, 0, 3, 2); hutLed.position.set(0.9, FL + 1.0, -0.8); hut.add(hutLed)
   { const c = Math.cos(0.5), s = Math.sin(0.5), cx = HUT[0], cz = HUT[1]
-    for (const [lx, lz, w, d] of [[0, -1.6, 4, 0.4], [-2, 0, 0.4, 3.6], [2, 0, 0.4, 3.6], [-1.35, 1.6, 1.3, 0.4], [1.35, 1.6, 1.3, 0.4]]) {
-      const x = cx + lx * c + lz * s, z = cz - lx * s + lz * c, hw = (Math.abs(w * c) + Math.abs(d * s)) / 2, hd = (Math.abs(w * s) + Math.abs(d * c)) / 2
-      boxes.push({ x0: x - hw * 0.8, x1: x + hw * 0.8, z0: z - hd * 0.8, z1: z + hd * 0.8 })
+    for (const [lx, lz, w, d] of [[0, -HD, HW * 2, T], [-HW, 0, T, HD * 2], [HW, 0, T, HD * 2], [-(HW + DW) / 2, HD, HW - DW, T], [(HW + DW) / 2, HD, HW - DW, T]]) {
+      // walls are thin enough here to keep as axis boxes only roughly: sample them as short segments
+      const n = Math.max(1, Math.round(Math.max(w, d) / 0.5))
+      for (let k = 0; k < n; k++) {
+        const f = (k + 0.5) / n - 0.5, px = lx + (w > d ? f * w : 0), pz = lz + (d > w ? f * d : 0)
+        const x = cx + px * c + pz * s, z = cz - px * s + pz * c
+        boxes.push({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3 })
+      }
     } }
   const opCar = car(M.opCar); opCar.position.set(-33.5, ground(-33.5, -2), -2); opCar.rotation.y = 0.4; add(opCar)
   boxes.push({ x0: -35, x1: -32, z0: -4.2, z1: 0.2 })
@@ -635,7 +707,7 @@ export function build(scene: THREE.Scene) {
   return {
     root, forest, connect, plug, breaker, displayWeather, cups, groundMesh, cabinDoor, doorPivot, shedDoor, shedPivot, win, print, sill, placeCup, chair, chair2, coat, boots, rules, book,
     radio, mic, face, tuner, volKnob, lamp, bulb, beaconGlow, winGlow, bridgeLamp, bridgeLight, lanternGlow, bulbMesh, deskGlow, windowGlow, shedBulb, shedBulbMesh, genLight, generator, can, lid, keys, tank, cap, cup, machine,
-    handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, boxLed, beacon, jled, tin,
+    handheld, chargeLed, prints, printsOut, treeLight, figure, intruder, myCar, headL, relief, reliefLight, opCar, opDoor, hutRadio, hutLed, hutDoorPivot, boxLed, beacon, jled, tin,
     clock: { hourHand, minHand, group: clock }, snow, plate, glass, camp, tower, hut, bar, pole,
   }
 }

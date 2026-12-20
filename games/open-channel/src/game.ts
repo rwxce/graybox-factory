@@ -45,7 +45,7 @@ const initialState = () => ({
   signal: 0, tuning: { channel: 4, signal: 0 }, lookingDown: false, roomChanges: { seen: 0, made: 0 }, rulesBroken: 0, rules: [] as string[], logbookPage: 0,
   ownVoiceHeard: false, ownLinesSpoken: 0, figureVisible: false, figureSeen: 0, figureBehind: false, figureDistance: 99, turnedBack: 0,
   threat: 0, anomalies: { made: 0, reported: 0, wrong: 0 }, anomaliesActive: 0, calls: { right: 0, wrong: 0, fake: 0, real: 0 }, deaths: 0, scene: 0, battery: 1, choices: {} as Record<string, number>, ending: null as null | string,
-  errors: 0, played: 0, objective: '', caught: 0, volume: 0, heard: 0, transitions: [] as string[], phoneEarly: 0, saved: -1, finished: false,
+  errors: 0, logbookTrue: 0, played: 0, objective: '', caught: 0, volume: 0, heard: 0, transitions: [] as string[], phoneEarly: 0, saved: -1, finished: false,
 })
 export const G = {
   t: 0, dt: 1 / 30, played: 0, running: false, paused: false, turbo: 1,
@@ -477,7 +477,7 @@ export function step(dt: number) {
   document.body.classList.toggle('focused', !!G.target)
   directions(G,world)
   if(G.hours<22)world.cups.rotation.y+=dt*(G.hours<21?4:6)
-  hud.osd(stamp(), counter(), copy.chapters[state.chapter], G.mode === 'down' ? copy.dial : G.mode === 'hide' ? copy.hideHelp : '')
+  hud.osd(stamp(), counter(), copy.chapters[state.chapter], G.mode === 'down' ? copy.dial : G.mode === 'hide' ? copy.hideHelp + '   VOL ' + '▮'.repeat(Math.round(state.volume * 10)) + '▯'.repeat(10 - Math.round(state.volume * 10)) : '')
   hud.touchButtons(G.mode, !!G.target, G.torchOn)
   if (input.torch) { input.torch = false; if (G.mode === 'walk') { G.torchOn = !G.torchOn; sound.sfx('click') } }
 }
@@ -487,6 +487,8 @@ function presence(dt: number) {
   if (G.torchOn && !ins && G.mode === 'walk') G.battery = Math.max(0, G.battery - tune.batteryDrain * dt)
   state.battery = Math.round(G.battery * 100) / 100
   const once = (key: string, id: LineId) => { if (!G.flags[key] && (!G.sub || G.sub.until < G.t)) { G.flags[key] = true; const l = lines[id]; G.sub = { who: 'me', text: l.t[langIndex], bus: 'room', until: G.t + 3.2 } } }
+  if (G.flags.warnChange) { G.flags.warnChange = false; sound.sfx('creak', 0.7); G.flicker = Math.max(G.flicker, 0.35); if (G.t - (G.flags.warnSaidAt ?? -99) > 45) { G.flags.warnSaidAt = G.t; G.flags.warnSay = true } }
+  if (G.flags.warnSay && (!G.sub || G.sub.until < G.t)) { G.flags.warnSay = false; const l = lines.m_wrongish; G.sub = { who: 'me', text: l.t[langIndex], bus: 'room', until: G.t + 3.2 } }
   if (G.threat > 0.5) once('saidNear' + state.chapter, 'm_near')
   if (G.threat > 0.8) once('saidClose' + state.chapter, 'm_close')
   if (G.torchOn && G.battery < 0.25 && G.battery > 0.02) once('saidLow', 't_low')

@@ -4,7 +4,7 @@ import { tune } from './tuning.js'
 export const input = {
   mx: 0, mz: 0, run: false, // walk: x right, z forward; also the dial (x) and the volume (z)
   lookX: 0, lookY: 0, // accumulated look, radians; read and cleared every step
-  use: false, useHeld: false, torch: false, mark: false, phone: false, back: false, choice: -1, tune: 0, vol: 0,
+  use: false, useHeld: false, torch: false, mark: false, phone: false, back: false, choice: -1, tune: 0, vol: 0, volStep: 0, // volStep: mouse wheel clicks on the volume knob
   touched: false,
 }
 export function setInput(p: Partial<typeof input>) { Object.assign(input, p) }
@@ -17,6 +17,8 @@ function axes() {
   input.run = k('ShiftLeft') || k('ShiftRight')
 }
 export function setupInput(canvas: HTMLElement, onPause: () => void, active: () => boolean) {
+  // the mouse wheel turns the volume knob under the desk (down lowers it)
+  addEventListener('wheel', (e) => { if (active()) input.volStep -= Math.sign(e.deltaY) * 0.06 }, { passive: true })
   addEventListener('keydown', (e) => {
     if (e.repeat) { if (e.code === 'KeyE') input.useHeld = true; return }
     keys.add(e.code); axes()

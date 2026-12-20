@@ -28,12 +28,36 @@ export const M = {
   gable: Object.assign(timber.clone(),{side:THREE.DoubleSide}), roof:worn, ceiling:timber,
   frame: lam(0x3a2e22), glass: new THREE.MeshPhongMaterial({ color: 0x182028, transparent: true, opacity: 0.28, shininess: 90, specular: 0x667788, depthWrite: false }),
   door: finish('wood_table_worn',1,1,.7), metal: new THREE.MeshPhongMaterial({color:0x85888c,shininess:35}), desk: finish('wood_table_worn'), radio: lam(0x2c2d2a), knob: lam(0x161616), book: finish('brown_leather'),
-  chair: finish('wood_table_worn'), plate: new THREE.MeshPhongMaterial({color:0xe6e1d6,shininess:70}), lentils: lam(0x6a4a2a), bunk: lam(0x4a3a2a), blanket: fabric, stove: lam(0x222222),
+  chair: finish('wood_table_worn'), plate: new THREE.MeshPhongMaterial({color:0xe6e1d6,shininess:70}), lentils: lam(0x6a4a2a), bunk: lam(0x4a3a2a), blanket: fabric, wool: finish('denim_fabric_03',3,3,.9,0xb05a44), sheet: lam(0xd8d2c2), stove: lam(0x222222),
   coat: fabric, boot: finish('brown_leather'), paper: lam(0xe6e0cc), hand: lam(0x111111),
   planks: finish('weathered_plank_siding'), generator: worn, can: worn, screen: lam(0xdedad0), post: worn, barrier: lam(0xb02a20),
-  myCar: new THREE.MeshPhongMaterial({color:0x486684,shininess:60}), opCar: lam(0x6a6a5a), reliefCar: lam(0x8a8a86), marker: lam(0xd06a18), tent: lam(0x3a5a6a), stone: lam(0x5a5a5c),
+  myCar: new THREE.MeshPhongMaterial({color:0x486684,shininess:60}), opCar: lam(0x6a6a5a), reliefCar: lam(0x8a8a86), marker: lam(0xd06a18), tent: lam(0x3a5a6a), stone: lam(0x5a5a5c), drystone: drystone(),
   bark: finish('pine_bark',1,4,1.05), figure: lam(0x24201c),
   flake: flakeMaterial(),
+}
+
+// Dry-stone walling for the refuge: rough grey stones in courses, dark gaps, a little lichen. The same picture
+// is its bump map, so the gaps sink in.
+function drystone() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!
+  g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, 512, 512)
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let y = 0; y < 512; ) {
+    const h = 34 + rnd() * 30
+    for (let x = -rnd() * 40; x < 512; ) {
+      const w = 50 + rnd() * 70, v = 85 + rnd() * 55, gx = x + 3, gy = y + 3, gw = w - 6, gh = h - 6
+      const grad = g.createLinearGradient(0, gy, 0, gy + gh)
+      grad.addColorStop(0, `rgb(${v + 18},${v + 18},${v + 20})`); grad.addColorStop(1, `rgb(${v - 25},${v - 25},${v - 22})`)
+      g.fillStyle = grad; g.beginPath(); g.roundRect(gx, gy, gw, gh, 6 + rnd() * 10); g.fill()
+      if (rnd() < 0.25) { g.fillStyle = `rgba(120,130,70,${0.15 + rnd() * 0.2})`; g.beginPath(); g.ellipse(gx + rnd() * gw, gy + rnd() * gh, 6 + rnd() * 12, 4 + rnd() * 8, 0, 0, 7); g.fill() }
+      for (let i = 0; i < 20; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.12})`; g.fillRect(gx + rnd() * gw, gy + rnd() * gh, 2 + rnd() * 5, 2 + rnd() * 4) }
+      x += w
+    }
+    y += h
+  }
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4
+  const bump = new THREE.CanvasTexture(c); bump.wrapS = bump.wrapT = THREE.RepeatWrapping
+  return new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 2.5, roughness: 0.95, color: 0xc8c8cc })
 }
 
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const }
