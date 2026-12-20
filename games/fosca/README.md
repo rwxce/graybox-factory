@@ -10,16 +10,16 @@ Use a WebGL 2 browser. From this directory run `npm ci` and `npm run dev -- --ho
 
 The game follows the language chosen on the Graybox Factory home page (Catalan, Spanish or English), then the browser's.
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Forward and back, turn | WASD or arrow keys | Drag the left stick |
-| Rise and sink | Space and C | ▲ and ▼ |
-| Boost | Hold Shift | Hold Boost |
-| Lamp on or off | L | Lamp |
-| Throw a flare | F | Flare |
-| Sonar | R | Sonar |
-| Light a beacon | Hold E next to it | Hold the button that appears |
-| Pause | Escape | Pause button |
+| Action | Keyboard | Mouse | Touch |
+| --- | --- | --- | --- |
+| Forward and back, turn | WASD or arrow keys | Hold left button to swim towards the pointer, right button to back away | Drag the left stick |
+| Rise and sink | Space and C | Pointer above or below the middle of the screen while holding a button | ▲ and ▼ |
+| Boost | Hold Shift | — | Hold Boost |
+| Lamp on or off | L | — | Lamp |
+| Throw a flare | F | — | Flare |
+| Sonar | R | — | Sonar |
+| Light a beacon | Hold E next to it | — | Hold the button that appears |
+| Pause | Escape | — | Pause button |
 
 ## How it works
 
