@@ -6,11 +6,12 @@ import '@fontsource/caveat/latin-500.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import keyart from '../art/icon-source.png?inline'
 import './style.css'
-import { G, state, step, render, resize, sound, setMode, placePlayer } from './game'
+import { G, state, step, render, resize, sound, setMode, placePlayer, world, camera } from './game'
 import { input, setInput, setupInput } from './input'
 import { night, tickBackground, loadSave, clearSave, restore } from './story'
 import { drive, setPlan, active as autopilotOn, unstick, type Plan } from './autopilot'
 import { copy, lang } from './strings'
+import { activeAnomalies, spawnAnomaly } from './fear'
 import { tune } from './tuning.js'
 
 const $ = (id: string) => document.getElementById(id)!
@@ -19,7 +20,7 @@ document.documentElement.lang = lang
 $('tagline').textContent = copy.tagline; $('intro').textContent = copy.intro; $('keys').textContent = copy.keys; $('pkeys').textContent = copy.keys
 $('start').textContent = copy.start; $('unpause').textContent = copy.back; $('restart').textContent = copy.restart; $('again').textContent = copy.again
 $('ptitle').textContent = copy.pause; $('pname').textContent = copy.teresa; $('send').textContent = copy.send
-$('b-use').textContent = copy.use; $('b-torch').textContent = copy.torch; $('b-phone').textContent = copy.phone; $('b-up').textContent = copy.lookUp
+$('b-use').textContent = copy.use; $('b-torch').textContent = copy.torch; $('b-phone').textContent = copy.phone; $('b-up').textContent = copy.lookUp; $('b-mark').textContent = copy.mark
 const soundLabel = () => { $('sound').textContent = copy.sound + ': ' + (sound.enabled ? 'ON' : 'OFF') }
 soundLabel()
 const saved = loadSave()
@@ -46,6 +47,7 @@ $('send').addEventListener('click', (e) => { e.stopPropagation(); input.use = tr
 $('notify').addEventListener('click', (e) => { e.stopPropagation(); input.phone = true })
 $('b-use').addEventListener('click', (e) => { e.stopPropagation(); input.use = true })
 $('b-torch').addEventListener('click', (e) => { e.stopPropagation(); input.torch = true })
+$('b-mark').addEventListener('click', (e) => { e.stopPropagation(); input.mark = true })
 $('b-phone').addEventListener('click', (e) => { e.stopPropagation(); input.phone = true })
 $('b-up').addEventListener('click', (e) => { e.stopPropagation(); input.back = true })
 $('b-pause').addEventListener('click', (e) => { e.stopPropagation(); pause(true) })
@@ -84,10 +86,12 @@ state.ready = true
 
 declare global { interface Window { __game: any } }
 window.__game = {
-  state, G, setInput,
+  state, G, setInput, world, camera,
   start: (from = 0) => begin(from),
   autopilot: (plan: Plan | null) => setPlan(plan),
   turbo: (n: number) => { turbo = Math.max(1, Math.floor(n)) },
   mode: (m: any) => setMode(m),
   tune,
+  anoms: () => activeAnomalies().map((a) => a.id),
+  spawn: (id?: string) => spawnAnomaly(G as any, id),
 }

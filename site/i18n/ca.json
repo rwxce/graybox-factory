@@ -15,7 +15,7 @@
   "ogLocale": "ca_ES",
   "meta": {
     "title": "Graybox Factory · jocs per al navegador amb el teu agent de programació",
-    "description": "Descriu un joc i el teu agent de programació te'l construeix al navegador: primer caixes grises, després la diversió i al final l'art. Skills gratuïtes per a Claude Code, Codex, Cursor i OpenCode, amb 90 guies per fer jocs.",
+    "description": "Descriu un joc i el teu agent de programació te'l construeix al navegador: primer caixes grises, després la diversió i al final l'art. Skills gratuïtes per a Claude Code, Codex, Cursor i OpenCode, amb 91 guies per fer jocs.",
     "ogDescription": "Hi entren caixes grises. En surten jocs."
   },
   "nav": {
@@ -124,7 +124,7 @@
     "note": "Sense trampa: juga el recorregut una vegada i una altra amb números nous i es queda els millors."
   },
   "skills": {
-    "title": "90 guies, i el teu agent sap quina ha d'obrir.",
+    "title": "91 guies, i el teu agent sap quina ha d'obrir.",
     "sub": "Set són nostres. Les altres 83 són d'autors de confiança, i cada setmana mirem si hi ha novetats. Estan escrites en anglès; el teu agent et parla en el teu idioma.",
     "search": "Cerca a les guies",
     "placeholder": "Cerca: salt, enemics, Unity, música…",

@@ -1,6 +1,6 @@
 // Every spoken line, thought and written page, in Catalan, Spanish and English: [ca, es, en].
 // `who` picks the voice: me = a thought (no voice), jan = you on the radio, the rest are other people.
-export type Who = 'me' | 'jan' | 'bruno' | 'pau' | 'v7' | 'guide' | 'ona' | 'patrol' | 'beacon' | 'relief' | 'whisper'
+export type Who = 'me' | 'jan' | 'bruno' | 'pau' | 'v7' | 'guide' | 'ona' | 'patrol' | 'beacon' | 'relief' | 'whisper' | 'grid' | 'marc'
 export type Line = { who: Who; t: [string, string, string] }
 const L = (who: Who, ca: string, es: string, en: string): Line => ({ who, t: [ca, es, en] })
 
@@ -15,7 +15,7 @@ export const lines = {
   c1_dinner: L('me', 'Llenties. Fredes. La cullera encara és dins el plat.', 'Lentejas. Frías. La cuchara sigue dentro del plato.', 'Lentils. Cold. The spoon is still in the plate.'),
   c1_coat: L('me', 'El seu abric. Per què marxaria sense abric? Les butxaques són buides.', 'Su abrigo. ¿Por qué se iría sin abrigo? Los bolsillos están vacíos.', 'His coat. Why would he leave without his coat? The pockets are empty.'),
   c1_tin: L('me', 'Una capsa de galetes. Les claus del cobert. I una foto d’aquesta cabana de nit, amb el llum encès i algú a la taula.', 'Una caja de galletas. Las llaves del cobertizo. Y una foto de esta cabaña de noche, con la luz encendida y alguien en la mesa.', 'A biscuit tin. The shed keys. And a photo of this cabin at night, the lamp on, someone at the desk.'),
-  c1_rules: L('me', 'Algú hi ha afegit les tres últimes a mà.', 'Alguien añadió las tres últimas a mano.', 'Someone added the last three by hand.'),
+  c1_rules: L('me', 'Algú hi ha afegit les últimes a mà. Amb pressa.', 'Alguien añadió las últimas a mano. Con prisa.', 'Someone added the last ones by hand. In a hurry.'),
   c1_shed: L('me', 'El dipòsit és gairebé buit. Hi ha una garrafa a la paret.', 'El depósito está casi vacío. Hay una garrafa en la pared.', 'The tank is nearly dry. There’s a can by the wall.'),
   c1_pull: L('me', 'Vinga…', 'Vamos…', 'Come on…'),
   c1_light: L('me', 'Llum.', 'Luz.', 'Light.'),
@@ -57,6 +57,17 @@ export const lines = {
   c2_dead: L('me', 'Mort. Tots els canals.', 'Muerto. Todos los canales.', 'Dead. Every channel.'),
   c2_handheld: L('me', 'La ràdio de mà. I la llanterna.', 'La radio de mano. Y la linterna.', 'The handheld. And the torch.'),
   c2_sip: L('me', 'Un últim glop.', 'Un último sorbo.', 'One last sip.'),
+  // The rules in play: the cabin that changes, the follower, the presence
+  m_first: L('me', 'Alguna cosa ha canviat. El full ho diu: si no és com abans, marca-ho.', 'Algo ha cambiado. La hoja lo dice: si no está como antes, márcalo.', 'Something has changed. The sheet says: if it isn’t how it was, mark it.'),
+  m_right: L('me', 'Això no hi era. Ja no hi és.', 'Eso no estaba. Ya no está.', 'That wasn’t there. Now it isn’t.'),
+  m_wrong: L('me', 'No. Això sempre ha estat així.', 'No. Eso siempre ha estado así.', 'No. That’s always been like that.'),
+  m_near: L('me', 'Hi ha alguna cosa diferent a la cabana. Ho noto a la nuca.', 'Hay algo distinto en la cabaña. Lo noto en la nuca.', 'Something in the cabin is different. I can feel it on my neck.'),
+  m_close: L('me', 'No estic sol aquí dins.', 'No estoy solo aquí dentro.', 'I’m not alone in here.'),
+  c3_batt: L('me', 'Piles. Me les quedo. La llanterna no aguantarà tota la nit.', 'Pilas. Me las quedo. La linterna no aguantará toda la noche.', 'Batteries. I’ll take them. The torch won’t last the night.'),
+  g_look: L('guide', 'Algú et segueix. Només es mou quan no el mires. Mira’l amb la llum.', 'Alguien te sigue. Solo se mueve cuando no lo miras. Míralo con la luz.', 'Someone is following you. It only moves when you don’t look. Keep the light on it.'),
+  g_walk: L('guide', 'Camina. No et paris. Si et gires i és a prop, ja no tornaràs.', 'Camina. No te pares. Si te giras y está cerca, ya no volverás.', 'Walk. Don’t stop. If you turn and it’s close, you won’t come back.'),
+  t_low: L('me', 'La llanterna s’apaga. Només l’encendré quan calgui (F).', 'La linterna se apaga. Solo la encenderé cuando haga falta (F).', 'The torch is dying. I’ll only use it when I need to (F).'),
+  t_dead: L('me', 'Sense llum. No el veig. Ell sí que em veu.', 'Sin luz. No lo veo. Él sí que me ve.', 'No light. I can’t see it. It can see me.'),
   // Chapter 3
   g1: L('guide', 'Repetidor. Ja ets al camí. Bé. Segueix les fites taronja.', 'Repetidor. Ya estás en el camino. Bien. Sigue los hitos naranjas.', 'Relay. You’re on the path. Good. Follow the orange markers.'),
   g1a: L('jan', 'Qui parla?', '¿Quién habla?', 'Who is this?'),
@@ -141,9 +152,9 @@ export type LineId = keyof typeof lines
 // Written pages: the logbook (Jan's hand), the sheet on the wall, the operator's phone.
 export const pages = {
   rules: [
-    'PROCEDIMENT DEL REPETIDOR · COLL\n1. Registre meteorològic cada hora en punt.\n2. Generador sempre per sobre d’un quart.\n3. Contesteu totes les crides dels canals 1 a 6.\n~No contesteu el canal 7 després de mitjanit.\n~No sortiu sense la ràdio.\n~Si us sentiu a vosaltres mateixos, apagueu.',
-    'PROCEDIMIENTO DEL REPETIDOR · COLL\n1. Registro meteorológico cada hora en punto.\n2. Generador siempre por encima de un cuarto.\n3. Contestad todas las llamadas de los canales 1 a 6.\n~No contestéis el canal 7 después de medianoche.\n~No salgáis sin la radio.\n~Si os oís a vosotros mismos, apagad.',
-    'RELAY PROCEDURE · COLL\n1. Weather log every hour on the hour.\n2. Keep the generator above a quarter.\n3. Answer every call on channels 1 to 6.\n~Do not answer channel 7 after midnight.\n~Do not go out without the radio.\n~If you hear yourself, switch off.',
+    'PROCEDIMENT DEL REPETIDOR · COLL\n1. Registre meteorològic cada hora en punt.\n2. Generador sempre per sobre d’un quart.\n3. Contesteu totes les crides dels canals 1 a 6.\n~Si a la cabana hi ha res que no és com abans, MARQUEU-HO (R). No ho deixeu estar.\n~A qui truqui, demaneu-li l’hora. Les veus de debò acaben amb el clic del micro. Si després respiren, no són qui diuen.\n~Al bosc, si us segueix, mireu-lo amb la llum. Quan torneu, no us gireu i no us atureu.\n~No contesteu el canal 7 després de mitjanit.\n~No sortiu sense la ràdio.\n~Si us sentiu a vosaltres mateixos, apagueu.',
+    'PROCEDIMIENTO DEL REPETIDOR · COLL\n1. Registro meteorológico cada hora en punto.\n2. Generador siempre por encima de un cuarto.\n3. Contestad todas las llamadas de los canales 1 a 6.\n~Si en la cabaña hay algo que no está como antes, MARCADLO (R). No lo dejéis estar.\n~A quien llame, pedidle la hora. Las voces de verdad acaban con el clic del micro. Si después respiran, no son quien dicen.\n~En el bosque, si os sigue, miradlo con la luz. Al volver, no os giréis y no os paréis.\n~No contestéis el canal 7 después de medianoche.\n~No salgáis sin la radio.\n~Si os oís a vosotros mismos, apagad.',
+    'RELAY PROCEDURE · COLL\n1. Weather log every hour on the hour.\n2. Keep the generator above a quarter.\n3. Answer every call on channels 1 to 6.\n~If anything in the cabin is not how it was, MARK IT (R). Do not leave it.\n~Ask every caller the time. Real voices end with the click of the mic. If they breathe after it, they are not who they say.\n~In the forest, if it follows you, keep the light on it. On the way back, do not turn round and do not stop.\n~Do not answer channel 7 after midnight.\n~Do not go out without the radio.\n~If you hear yourself, switch off.',
   ],
   log1: [
     '17 de gener\n18:00 Barrera abaixada. He pujat a peu.\n19:00 Generador gairebé sec. L’he omplert. Llenties.\n19:40 He escrit a la T. Ha contestat abans.\n20:00 Prova de ràdio, canal 2. La cadira s’ha mogut.\n21:00 Cafè. Registre.',

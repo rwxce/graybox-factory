@@ -14,8 +14,8 @@ const began = Date.now()
 await p.goto(process.env.GAME_URL || 'http://localhost:5205/?panel=0')
 await p.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60000 })
 await p.evaluate(() => { localStorage.clear(); window.__game.start(3); window.__game.autopilot({ choices: { seven: 1, ona: 1 } }); window.__game.turbo(8) })
-// fast-forward to the walk back, when someone is behind you, then play it at normal speed until you turn round
-await p.waitForFunction(() => window.__game.state.objective === 'home', null, { timeout: 240000, polling: 50 })
+// fast-forward to the way out, when someone follows you, then play it at normal speed until the torch finds it
+await p.waitForFunction(() => window.__game.state.objective === 'follow', null, { timeout: 240000, polling: 50 })
 await p.evaluate(() => { window.__game.turbo(1); for (const id of ['obj', 'hint', 'prompt']) { const e = document.getElementById(id); if (e) e.style.visibility = 'hidden' } })
 // the clip is centred on the first time the torch finds it
 await p.waitForFunction(() => window.__game.state.figureVisible, null, { timeout: 180000, polling: 50 })

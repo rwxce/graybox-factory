@@ -9,8 +9,6 @@
   "lineBase": { "group": "Radio", "label": "Line length, base", "value": 1.35, "min": 0.5, "max": 4, "step": 0.1, "unit": "s" },
   "lineRate": { "group": "Radio", "label": "Line length per letter", "value": 0.055, "min": 0.03, "max": 0.12, "step": 0.005, "unit": "s" },
   "beat": { "group": "Radio", "label": "Quiet after each call", "value": 3, "min": 0, "max": 20, "step": 1, "unit": "s" },
-  "changeAfter": { "group": "Fear", "label": "Looking down before the room changes", "value": 3, "min": 1, "max": 15, "step": 0.5, "unit": "s" },
-  "figureDistance": { "group": "Fear", "label": "Still figure distance", "value": 15, "min": 8, "max": 30, "step": 1, "unit": "m" },
   "climaxSeconds": { "group": "Fear", "label": "Climax length", "value": 70, "min": 30, "max": 120, "step": 5, "unit": "s" },
   "whisperRise": { "group": "Fear", "label": "Whisper volume rise", "value": 0.07, "min": 0.01, "max": 0.3, "step": 0.01, "unit": "/s" },
   "hearAt": { "group": "Fear", "label": "Volume the intruder hears", "value": 0.38, "min": 0.1, "max": 0.8, "step": 0.02 },
@@ -26,5 +24,17 @@
   "grain": { "group": "Look", "label": "Tape grain", "value": 0.035, "min": 0, "max": 0.5, "step": 0.01 },
   "snow": { "group": "Look", "label": "Snowfall", "value": 1, "min": 0, "max": 3, "step": 0.1 },
   "volume": { "group": "Sound", "label": "Master volume", "value": 0.8, "min": 0, "max": 1, "step": 0.05 },
-  "staticLevel": { "group": "Sound", "label": "Radio static", "value": 0.35, "min": 0, "max": 1, "step": 0.05 }
+  "staticLevel": { "group": "Sound", "label": "Radio static", "value": 0.35, "min": 0, "max": 1, "step": 0.05 },
+  "anomalyEvery": { "group": "Fear", "label": "A change in the cabin, about every", "value": 55, "min": 15, "max": 180, "step": 5, "unit": "s" },
+  "anomalyGrace": { "group": "Fear", "label": "Time to mark a change before it counts", "value": 20, "min": 5, "max": 60, "step": 1, "unit": "s" },
+  "threatRate": { "group": "Fear", "label": "Presence fed by each unmarked change", "value": 0.012, "min": 0.002, "max": 0.05, "step": 0.001, "unit": "/s" },
+  "threatEbb": { "group": "Fear", "label": "Presence ebb when the room is right", "value": 0.008, "min": 0, "max": 0.05, "step": 0.001, "unit": "/s" },
+  "falseReport": { "group": "Fear", "label": "Presence for marking something that did not change", "value": 0.08, "min": 0, "max": 0.4, "step": 0.01 },
+  "reportRelief": { "group": "Fear", "label": "Presence taken away by a right mark", "value": 0.2, "min": 0, "max": 0.6, "step": 0.01 },
+  "stalkSpeed": { "group": "Fear", "label": "Follower speed while unseen (way out)", "value": 1.3, "min": 0.3, "max": 4, "step": 0.1, "unit": "m/s" },
+  "reach": { "group": "Fear", "label": "Distance at which it has you", "value": 1.4, "min": 0.6, "max": 4, "step": 0.1, "unit": "m" },
+  "followCreep": { "group": "Fear", "label": "Way back: it gains while you walk", "value": 0.12, "min": 0, "max": 1, "step": 0.01, "unit": "m/s" },
+  "followGain": { "group": "Fear", "label": "Way back: extra gain while you stand still", "value": 1.1, "min": 0, "max": 4, "step": 0.1, "unit": "m/s" },
+  "turnSafe": { "group": "Fear", "label": "Way back: turning round is deadly within", "value": 7, "min": 2, "max": 15, "step": 0.5, "unit": "m" },
+  "batteryDrain": { "group": "Look", "label": "Torch battery drain", "value": 0.0026, "min": 0, "max": 0.02, "step": 0.0002, "unit": "/s" }
 }

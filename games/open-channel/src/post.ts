@@ -50,6 +50,7 @@ void main(){
 }`
 
 export class Post {
+  extraGrain = 0
   rtA: THREE.WebGLRenderTarget; rtB: THREE.WebGLRenderTarget; useB = false
   mat: THREE.ShaderMaterial; quad: THREE.Mesh; scene = new THREE.Scene(); cam = new THREE.Camera()
   u: Record<string, { value: any }>
@@ -73,7 +74,7 @@ export class Post {
     this.r.clearDepth()
     this.r.render(rig.scene,rig.eye)
     this.r.autoClear=true
-    this.u.tScene.value = rt.texture; this.u.time.value = time; this.u.grain.value = tune.grain
+    this.u.tScene.value = rt.texture; this.u.time.value = time; this.u.grain.value = tune.grain + this.extraGrain
     this.r.setRenderTarget(null); this.r.render(this.scene, this.cam)
   }
 }

@@ -14,6 +14,14 @@ A night shift alone at a mountain radio relay, where you slowly stop trusting th
 4. **The rules.** A sheet on the wall: "Do not answer channel 7 after midnight. Do not go out without the radio. If you hear yourself, switch off." The story makes you break them one by one, knowingly.
 5. **The still figure.** In the forest, at the edge of the torch beam, someone stands and does not move, and never comes closer while you look. The voice guiding you on the handheld says "left now", and you understand it can see you. Then: "don't turn round."
 
+**The rules in play (added 2026-12-20, after the user found the first build "the most boring game I have ever played"):** the five fears were all things that happened to you. Now each night is a job with rules, and breaking them can kill you. See `design/research.md` for the games this comes from.
+- **Every 30 seconds:** something in the cabin may change while you are looking down at the dial or away (the chair, the coat, the shed door, a light in the trees, a handprint, boots, the door ajar, the clock running backwards, someone standing outside the window). Find it and mark it (R, or the Mark button). Marking something that did not change costs you. Every change left unmarked feeds a presence you hear as a drone and a heartbeat, the lamp starts to flicker; when it is full, it is standing right in front of you and the tape rewinds to the start of the chapter.
+- **Strangers on the radio:** three callers a night (a patrol, the grid company, the warden of the lower hut). Each run some are false. Ask them the time; listen to how the call ends (a real voice ends with the click of the mic, a false one breathes after it). Trust a false one and it comes to the cabin, cuts your power or learns where you are; cut off a real one and someone is left alone in the snow.
+- **The forest, going out:** someone follows and only moves while it is not in your torch beam. Look back. If it reaches you, the tape rewinds.
+- **The forest, coming back:** "don't turn round". It walks behind you; you hear its steps a moment after yours. It gains if you stop. Turn round while it is close and it has you; turn while it is far and it vanishes and comes back closer.
+- **What runs out:** the torch battery. Batteries in the camp tent help; a dead torch means you cannot hold it still.
+- **Escalation:** changes come faster and feed the presence harder each chapter.
+
 **Tension that builds:** your boss answers your phone messages before you send them, and near the end writes "Who are you talking to? That relay has been shut for two years." When you press talk there is breathing that is not yours. The cabin clock and the phone clock drift apart.
 
 **Chapters (about 45 minutes in all):**
@@ -30,7 +38,7 @@ A night shift alone at a mountain radio relay, where you slowly stop trusting th
 
 **Climax:** someone comes into the cabin. You are under the desk with the radio in your hand, and it starts whispering your name: you must turn the volume down by feel before you are heard.
 
-**Win and lose:** there is no score. Three endings from what you said on the radio and whether you went out: drive away, hold out until the patrol comes, or open the door. Being caught in the climax restarts that scene. The endings do not explain everything; two readings stay open: someone was really there, or the operator who never left is you. At sunrise a car comes up the track. It is the relief.
+**Win and lose:** there is no score. Three endings from what you said on the radio and whether you went out: drive away, hold out until the patrol comes, or open the door. Being caught in the climax restarts that scene; being caught by the presence restarts the chapter; being caught in the forest restarts that walk. The endings do not explain everything; two readings stay open: someone was really there, or the operator who never left is you. At sunrise a car comes up the track. It is the relief.
 
 **Scene transitions:** never a cut to black. Every change of scene is one animated, continuous shot: you look at the clock, the hands run, the window light changes and snow piles on the glass; coffee steam becomes the fog on the path; the dial needle becomes the tree line; you blink with tiredness and open your eyes in the same place two hours later.
 
@@ -47,7 +55,7 @@ A night shift alone at a mountain radio relay, where you slowly stop trusting th
 6. Six chapters with continuous animated transitions and the under-the-desk climax.
 7. Three endings, chapter saves, three languages.
 
-**Not in it:** combat, inventory puzzles, a monster, chases other than the climax, paid voices or video, multiplayer.
+**Not in it:** combat, inventory puzzles, paid voices or video, multiplayer.
 
 **The first grey box must answer:** does looking down at the dial, and looking up to a room that is slightly wrong, make a player uneasy with nothing else in the game?
 
@@ -55,7 +63,7 @@ A night shift alone at a mountain radio relay, where you slowly stop trusting th
 
 **Goal of the fun pass:** a scripted player finishes all six chapters and reaches each of the three endings, in 35 to 55 minutes of game time for one run, with zero errors, and every one of the five fear mechanics fires at least once per run. *(my guess)*
 
-**State for tests:** `window.__game.state` with `chapter`, `clock`, `place`, `tuning` (channel, signal), `lookingDown`, `roomChanges` (count seen / made), `rulesBroken`, `logbookPage`, `ownVoiceHeard`, `figureVisible`, `choices`, `ending`, `errors`. *(my guess)*
+**State for tests:** `window.__game.state` with `chapter`, `clock`, `place`, `tuning` (channel, signal), `lookingDown`, `threat`, `anomalies` (made / reported / wrong), `anomaliesActive`, `calls` (right / wrong / fake / real), `deaths`, `battery`, `figureDistance`, `turnedBack`, `rulesBroken`, `logbookPage`, `ownVoiceHeard`, `figureVisible`, `choices`, `ending`, `errors`. *(my guess)*
 
 **Source:** chat with the user on 2026-12-19. Everything above is approved except the two items marked *(my guess)*.
 
@@ -71,3 +79,4 @@ A night shift alone at a mountain radio relay, where you slowly stop trusting th
 - Added routine to reach the length: hourly weather readings at the station by the tree line, refuelling, a cable fault at the tower, a drum of diesel behind the shed, a second call from Bruno and a late one from Pau.
 - The scripted player reads at 13 characters a second and pauses at each new objective, so its time stands for a quick but attentive player.
 - Saves: one per chapter in `localStorage` (`open-channel:save`); the title offers Continue.
+- 2026-12-20, the fun pass the user asked for ("fes-ho tot, la proposta sencera"): the still figure became a tall creature in a long coat with hollow eyes that catch the torch, too-long arms and an outline that frays into smoke; the rules above; a jump scare and a VHS rewind when it gets you. The scripted player plays by the wall sheet and finishes the night with no deaths; told to ignore the changes it dies in the cabin, and told to turn round it dies in the forest.

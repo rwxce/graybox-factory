@@ -10,6 +10,8 @@ You install seven folders, all plain Agent Skills (a `SKILL.md` with frontmatter
   browser game starter it copies.
 - `skills/rig-modular-characters`: full character production, by Meng To (MIT). `make-game`
   hands over to it for hero characters.
+- `skills/genre-research`: the successful games of the same kind and what makes them work, checked
+  against the design before building and whenever a build is boring.
 - `skills/build-exploration-game`: rooms, pursuit and mobile controls.
 - `skills/game-music`: original music loops, made on the user's computer.
 - `skills/talking-characters`: lip-sync and facial animation from a voice recording.
@@ -53,7 +55,7 @@ Notes:
 tmp="$(mktemp -d)"
 git clone --depth 1 https://github.com/rwxce/graybox-factory.git "$tmp/graybox-factory"
 mkdir -p "<destination>"
-cp -R "$tmp/graybox-factory/skills/make-game" "$tmp/graybox-factory/skills/rig-modular-characters" "$tmp/graybox-factory/skills/build-exploration-game" "$tmp/graybox-factory/skills/game-music" "$tmp/graybox-factory/skills/talking-characters" "$tmp/graybox-factory/skills/game-cinematics" "$tmp/graybox-factory/skills/game-library" "<destination>/"
+cp -R "$tmp/graybox-factory/skills/make-game" "$tmp/graybox-factory/skills/rig-modular-characters" "$tmp/graybox-factory/skills/genre-research" "$tmp/graybox-factory/skills/build-exploration-game" "$tmp/graybox-factory/skills/game-music" "$tmp/graybox-factory/skills/talking-characters" "$tmp/graybox-factory/skills/game-cinematics" "$tmp/graybox-factory/skills/game-library" "<destination>/"
 rm -rf "$tmp"
 ```
 
@@ -68,7 +70,7 @@ rm -rf "$tmp"
   `name` is `make-game`.
 - `<destination>/make-game/template/package.json` and `<destination>/make-game/kit/scale-fit.js`
   exist.
-- `SKILL.md` exists in `<destination>/rig-modular-characters`, `<destination>/build-exploration-game`,
+- `SKILL.md` exists in `<destination>/rig-modular-characters`, `<destination>/genre-research`, `<destination>/build-exploration-game`,
   `<destination>/game-music`, `<destination>/talking-characters`, `<destination>/game-cinematics` and `<destination>/game-library`.
 
 ## 5. Check the requirements (do not install anything system-wide without asking)

@@ -48,7 +48,7 @@ It changes one value, plays, and keeps it only if the game got closer to the goa
 - **Two undone in a row:** stop pushing the same number. The idea is wrong, or the rules need changing in the code.
 - **GOAL REACHED** or **OUT OF PASSES:** stop. Do not edit the goal or the limits to get there; if the goal was wrong, tell the user and propose another.
 
-A goal measures time, crashes and difficulty. **It does not measure fun.** Say so when you hand over.
+A goal measures time, crashes and difficulty. **It does not measure fun.** Say so when you hand over. What a playtest can measure is the longest stretch with no decision for the player: log it, and treat more than 60 seconds as a fault (`genre-research`).
 
 ## The critic
 
