@@ -28,13 +28,14 @@ export function setupInput() {
   addEventListener('blur', () => { keys.clear(); mouse.yaw = mouse.lift = 0 })
 
   // Mouse, as in the other games: the pointer is captured while diving, and moving it steers.
-  // Sideways turns the sub; up and down raise and sink it, easing off when the mouse rests.
+  // Sideways turns the sub; up and down are inverted, like a flight stick: pulling the mouse back
+  // (down) raises the sub, pushing it forward (up) sinks it, easing off when the mouse rests.
   const world = document.getElementById('world')!
   world.addEventListener('click', () => { if (!touch) lockPointer() })
   addEventListener('mousemove', (e) => {
     if (document.pointerLockElement !== world) return
     mouse.yaw += e.movementX * 0.0028
-    mouse.lift = Math.max(-1, Math.min(1, mouse.lift - e.movementY * 0.02))
+    mouse.lift = Math.max(-1, Math.min(1, mouse.lift + e.movementY * 0.02))
   })
   document.addEventListener('pointerlockchange', () => {
     if (document.pointerLockElement === world) return
