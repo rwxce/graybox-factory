@@ -22,6 +22,7 @@ const en = {
   over: 'The run is over', overText: 'Caught three times. The museum keeps its art.', again: 'New run', finished: 'The museum is empty', finishedText: 'Three nights, every piece. The city will talk about the haunted museum for years.',
   pause: 'Paused', unpause: 'Continue', restart: 'Restart night', sound: 'Sound: {on}', on: 'on', off: 'off',
   cancelCast: 'R  cancel', castTime: '{s} s',
+  roomA: 'Portrait gallery', roomB: 'Royal room', roomC: 'Sculpture hall', roomD: 'Chapel', roomE: 'Old masters', roomF: 'Antiquities', roomhall: 'Long corridor',
 }
 type S = typeof en
 const ca: S = {
@@ -46,6 +47,7 @@ const ca: S = {
   over: 'S’ha acabat', overText: 'Atrapada tres cops. El museu es queda les obres.', again: 'Partida nova', finished: 'El museu és buit', finishedText: 'Tres nits, totes les peces. La ciutat parlarà anys del museu embruixat.',
   pause: 'Pausa', unpause: 'Continua', restart: 'Reinicia la nit', sound: 'So: {on}', on: 'sí', off: 'no',
   cancelCast: 'R  cancel·la', castTime: '{s} s',
+  roomA: 'Sala dels retrats', roomB: 'Sala reial', roomC: 'Sala d’escultura', roomD: 'Capella', roomE: 'Grans mestres', roomF: 'Antiguitats', roomhall: 'Passadís llarg',
 }
 const es: S = {
   title: 'NIGHT HEX', tagline: 'Un museo de noche. Eres una ladrona, y una bruja.',
@@ -69,6 +71,7 @@ const es: S = {
   over: 'Se acabó', overText: 'Atrapada tres veces. El museo se queda las obras.', again: 'Partida nueva', finished: 'El museo está vacío', finishedText: 'Tres noches, todas las piezas. La ciudad hablará años del museo embrujado.',
   pause: 'Pausa', unpause: 'Continúa', restart: 'Reinicia la noche', sound: 'Sonido: {on}', on: 'sí', off: 'no',
   cancelCast: 'R  cancela', castTime: '{s} s',
+  roomA: 'Sala de retratos', roomB: 'Sala real', roomC: 'Sala de escultura', roomD: 'Capilla', roomE: 'Grandes maestros', roomF: 'Antigüedades', roomhall: 'Pasillo largo',
 }
 const ALL = { en, ca, es }
 export type Lang = keyof typeof ALL

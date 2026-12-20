@@ -59,7 +59,7 @@ export function updateHud(w: World, dt: number) {
   if (toastT <= 0) $('toast').classList.remove('on')
   if (subT <= 0) $('sub').classList.remove('on')
   $('nightlabel').textContent = t('nightOf', { n: w.night + 1 })
-  $('targets').innerHTML = t('targets') + ': ' + w.pieces.filter((x) => x.target).map((x) => `<span class="${x.delivered ? 'done' : p.carrying === x.id ? 'carry' : ''}">${S[x.kind]} · ${x.room === 'hall' ? '—' : x.room}</span>`).join('')
+  $('targets').innerHTML = t('targets') + ': ' + w.pieces.filter((x) => x.target).map((x) => `<span class="${x.delivered ? 'done' : p.carrying === x.id ? 'carry' : ''}">${S[x.kind]} · ${S[('room' + x.room) as keyof typeof S]}</span>`).join('')
   $('alarm').innerHTML = t('alarm') + Array.from({ length: tune.alarmMax }, (_, i) => `<i class="${i < w.alarm ? 'on' : ''}"></i>`).join('')
   const lock = $('lock'); lock.hidden = w.lockdown < 0; if (w.lockdown >= 0) lock.textContent = t('lockdown', { s: Math.ceil(w.lockdown) })
   ;($('dread').firstElementChild as HTMLElement).style.width = w.dread + '%'

@@ -1,5 +1,6 @@
 import './style.css'
 import { View } from './view.ts'
+import { loadArt } from './art.ts'
 import { createWorld, step, snapshot, nextWorld, STEP, type World } from './sim.ts'
 import { inp, setInput, setupInput, applyLook, releaseKeys } from './input.ts'
 import { setupHud, updateHud, onEvent } from './hud.ts'
@@ -37,7 +38,6 @@ export function start(night = 0, seed = Math.floor(Math.random() * 1e6), carry?:
   inp.yaw = world.player.yaw; inp.pitch = 0; eventsSeen = 0; acc = 0
   screen = 'play'; show(null); sound.start()
   store({ night, known: world.known, graces: world.graces, seed })
-  fadeIn()
   if (!$('title').hidden) $('title').hidden = true
   if (!look_touch() && !bot) canvas.requestPointerLock?.()?.catch?.(() => {})
 }
@@ -79,6 +79,8 @@ setupInput(canvas, {
   castKey: (k) => { inp.castKey = k }, castHit: () => { inp.castHit = true },
 })
 setupHud(); texts(); show('title')
+// the art: grey boxes until it arrives, or for good with ?grey
+if (!new URLSearchParams(location.search).has('grey')) loadArt().then((a) => view.useArt(a)).catch((e) => console.error(e))
 
 // ---------- the loop ----------
 let last = performance.now()
@@ -91,14 +93,14 @@ function frame(now: number) {
     while (acc >= STEP && n < 400) {
       if (bot) bot.drive(world, inp)
       step(world, inp); acc -= STEP; n++
-      for (; eventsSeen < world.events.length; eventsSeen++) { const e = world.events[eventsSeen]; onEvent(world, e); sound.event(world, e); if (e.type === 'scare' || e.type === 'botch' || e.type === 'spotted') view.shake = 1 }
+      for (; eventsSeen < world.events.length; eventsSeen++) { const e = world.events[eventsSeen]; onEvent(world, e); sound.event(world, e); if (e.type === 'scare' || e.type === 'botch' || e.type === 'spotted') view.shake = 1; if (e.type === 'caught' || e.type === 'spotted') view.hurt = 1 }
       if (world.events.length >= 200) { world.events.length = 0; eventsSeen = 0 }
       if (world.phase !== 'play') break
     }
     if (world.phase !== 'play' && world.phaseT === 0) { world.phaseT = 0.001; setTimeout(endOfNight, bot ? 50 : 1600) }
     sound.update(world, real)
   }
-  view.update(world, real)
+  view.update(world, real, screen === 'play')
   updateHud(world, real)
   requestAnimationFrame(frame)
 }

@@ -1,0 +1,8 @@
+Use your image generation tool to create SIX separate original images for a museum in a video game, and save them in the current directory as PNG files with exactly these names. Paintings must look like real finished museum masterpieces photographed straight on, filling the whole image edge to edge: no frame, no wall, no border, no text, no signature, no watermark. Original compositions, not copies of any existing artwork.
+
+1. queen.png (768x1024, portrait oil painting): a crowned queen on a throne, cold blue and gold palette, Renaissance style, her eyes following the viewer.
+2. hunt.png (1024x768, landscape oil painting): a baroque hunting scene at dusk, riders and hounds chasing a white stag into a dark wood.
+3. saint.png (768x1024, portrait, egg tempera on gold leaf): a medieval icon of a hooded saint holding a lantern, gold background with worn gilding and cracks.
+4. sea-cliffs.png (1024x768, landscape oil painting): romantic sea cliffs at sunset, a ruined tower, crows, dramatic clouds.
+5. sarcophagus-lid.png (512x1024, portrait): flat front view texture of an ancient painted wooden coffin lid of an invented civilisation (not Egyptian hieroglyphs): a serene carved face at the top, crossed arms, bands of geometric patterns in faded turquoise, ochre and gold, cracked paint, edge to edge.
+6. damask-wall.png (1024x1024, seamless tileable texture): a deep wine-red damask wallpaper with a subtle repeating floral pattern, slightly worn, evenly lit, flat, no perspective, seamless on all edges.
