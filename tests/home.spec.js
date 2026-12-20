@@ -124,3 +124,28 @@ test("the game icons keep drifting when the phone asks for less motion", async (
   const from = await x();
   await expect.poll(async () => { const now = await x(); return now < from - 8 || now > from + 100; }, { timeout: 15_000 }).toBe(true);
 });
+
+test("each film plays its own game's sound, and the race is silent behind it", async ({ page }) => {
+  const errors = errorsOf(page);
+  await page.goto("/en/");
+  await page.locator("#play").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.__game?.audio, null, { timeout: 60_000 });
+  const heard = () => page.evaluate(() => ({
+    films: [...document.querySelectorAll("video.orbit")].filter((v) => !v.muted).map((v) => v.dataset.movie),
+    race: window.__game.audio.state.context,
+  }));
+  // Nothing before a tap: browsers don't allow it, and nobody asked.
+  expect((await heard()).films).toEqual([]);
+  await page.locator('[data-preview="race"]').click();
+  await expect.poll(async () => (await heard()).race).toBe("running");
+  for (const movie of ["heist", "dive", "radio", "ship"]) {
+    await page.locator(`[data-preview="${movie}"]`).click();
+    await expect.poll(heard, { message: movie }).toEqual({ films: [movie], race: "suspended" });
+  }
+  // The speaker stays over the films and turns them off too.
+  await page.locator("[data-sound]").click();
+  await expect.poll(async () => (await heard()).films).toEqual([]);
+  await page.locator('[data-preview="race"]').click();
+  await expect.poll(async () => (await heard()).films).toEqual([]);
+  expect(errors).toEqual([]);
+});

@@ -86,6 +86,28 @@ function stage(strings, assets) {
   const DWELL = 7000;
   showcase.style.setProperty("--dwell", DWELL + "ms");
   let timer, game, loading;
+  // Each film carries its own game's sound. It plays only for the film on show, once the stage has had a tap or
+  // a key (browsers want one), while the stage is on screen, and when the speaker (the race's) is on.
+  let touched = false, onScreen = false;
+  function voices() {
+    const audio = game?.audio?.state;
+    const on = touched && onScreen && !document.hidden && audio?.available && !audio.muted;
+    for (const movie of movies) {
+      const heard = on && movie.dataset.movie === current();
+      if (heard) movie.volume = Math.min(1, Math.max(audio.music, audio.sfx));
+      if (movie.muted === !heard) continue;
+      movie.muted = !heard;
+      if (heard && movie.paused && !reduced.matches) movie.play().catch(() => { movie.muted = true; });
+    }
+  }
+  const later = () => setTimeout(voices); // after the speaker button or the M key has had its say
+  for (const type of ["pointerup", "keydown"]) {
+    stage.addEventListener(type, () => { touched = true; later(); }, { capture: true, passive: true });
+  }
+  stage.addEventListener("input", later); // the volume sliders
+  addEventListener("keydown", (e) => { if (e.code === "KeyM") later(); });
+  document.addEventListener("visibilitychange", voices);
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; voices(); }).observe(stage);
   // The race weighs a few megabytes, so it waits until you get here.
   const load = () => (loading ??= import("../demo/src/mount.js").then(async ({ mountGame }) => {
     game = await mountGame($("#demo"), { attract: true, fullscreenCta: false, clickToDrive: false, strings, assets });
@@ -120,6 +142,7 @@ function stage(strings, assets) {
         movie.play().catch(() => {});
       } else movie.pause();
     }
+    voices();
     if (automatic && !reduced.matches) timer = setTimeout(rotate, DWELL);
   }
   function rotate() {
