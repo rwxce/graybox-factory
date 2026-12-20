@@ -112,9 +112,15 @@ function layoutProblems() {
   const hit = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5
   const out = []
   for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (hit(items[i][1], items[j][1])) out.push(`${items[i][0]} overlaps ${items[j][0]}`)
-  for (const [id, r] of items) { if (hit(r, L.building)) out.push(`${id} covers the building`); if (hit(r, L.monster)) out.push(`${id} covers the monster`) }
-  const b = L.building
-  if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > innerWidth + 0.5 || b.y + b.h > innerHeight + 0.5) out.push('the building does not fit the screen')
+  for (const [id, r] of items) { for (const v of L.views) if (hit(r, v)) out.push(`${id} covers the play area`); if (hit(r, L.monster)) out.push(`${id} covers the monster`) }
+  for (let i = 0; i < L.views.length; i++) for (let j = i + 1; j < L.views.length; j++) if (hit(L.views[i], L.views[j])) out.push('the map overlaps the main view')
+  for (const b of L.views) if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > innerWidth + 0.5 || b.y + b.h > innerHeight + 0.5) out.push('a view does not fit the screen')
+  // on a phone in portrait the main view is big enough to read and to tap
+  if (innerWidth === 390 && innerHeight === 844) {
+    if (L.views.length !== 2) out.push('no map and main view in portrait')
+    if (L.monster.h < 40) out.push(`the monster is only ${L.monster.h.toFixed(0)} px tall`)
+    if (L.propTap < 36) out.push(`props are only ${L.propTap.toFixed(0)} px across to tap`)
+  }
   const m = L.monster
   if (m.x < 0 || m.x + m.w > innerWidth || m.y < 0 || m.y + m.h > innerHeight) out.push('the monster is off screen')
   const name = document.getElementById('roomName')
@@ -165,8 +171,8 @@ try {
   await page.waitForFunction(() => window.__game.state.mode === 'play' && !window.__game.state.caught && window.__game.state.time < 2)
   check('seen: the lights come on and the room starts again', await page.evaluate(() => window.__game.state.seen === 1 && window.__game.state.monster.floor === window.__game.level.vent.floor))
 
-  // the scripted player clears every room, both ways
-  for (let r = 0; r < LEVELS.length; r++) {
+  // the scripted player clears every room, both ways (QUICK=1 skips this while working on the rest)
+  for (let r = 0; r < (process.env.QUICK ? 0 : LEVELS.length); r++) {
     for (const plan of Object.keys(PLANS[LEVELS[r].id])) {
       const res = await page.evaluate(([room, plan]) => new Promise((done) => {
         const g = window.__game
@@ -190,10 +196,10 @@ try {
       if (shots && plan === 'allStars') await page.screenshot({ path: `${shots}/won-${LEVELS[r].id}.png` })
     }
   }
-  check('progress is saved', await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('spook-heist:save')); return s.unlocked === 3 && s.stars.every((r) => r.every(Boolean)) }))
+  if (!process.env.QUICK) check('progress is saved', await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('spook-heist:save')); return s.unlocked === 3 && s.stars.every((r) => r.every(Boolean)) }))
 
   // the scenes between nights play through without a cut
-  await page.click('#next').catch(() => page.click('#tomenu'))
+  if (!process.env.QUICK) await page.click('#next').catch(() => page.click('#tomenu'))
   await page.evaluate(() => { window.__game.start(1) })
   await page.waitForFunction(() => window.__game.state.mode === 'play', null, { timeout: 30000 })
   check('the scenes play through', true)
@@ -252,8 +258,16 @@ try {
     let bad = await p.evaluate(layoutProblems)
     check('phone: in the guided night no HUD or hint covers another, the building or the monster', bad.length === 0, bad.join('; '))
     await shoot('phone-1')
+    // a tap on the map looks over there for a moment
+    const far = await p.evaluate(() => window.__game.toMap(0, window.__game.level.width - 2))
+    await p.touchscreen.tap(far.x, far.y)
+    await p.waitForTimeout(1300)
+    const seesFar = await p.evaluate(() => { const b = window.__game.layout().building, q = window.__game.toScreen(0, window.__game.level.width - 2); return q.x > b.x && q.x < b.x + b.w })
+    await p.waitForTimeout(2500)
+    const back = await p.evaluate(() => { const b = window.__game.layout().building, v = window.__game.state.monster, q = window.__game.toScreen(v.floor, v.x); return q.x > b.x && q.x < b.x + b.w })
+    check('phone: tapping the map pans the main view there, then back to the monster', seesFar && back)
     // tap the floor beside the monster: the goal gives way to the first instruction
-    const m = await p.evaluate(() => { const v = window.__game.state.monster; return window.__game.toScreen(v.floor, v.x + 0.6) })
+    const m = await p.evaluate(() => { const v = window.__game.state.monster; return window.__game.toScreen(v.floor, v.x + 1.5) })
     await p.touchscreen.tap(m.x, m.y)
     await p.waitForFunction(() => window.__game.state.guide !== 'goal')
     await note()
@@ -262,10 +276,18 @@ try {
     await p.evaluate(() => { window.__game.speed = 3 })
     let shotPrep = false
     for (let k = 0; k < 40 && (await p.evaluate(() => window.__game.state.queue.length)) < 3; k++) {
-      await p.waitForFunction(() => ['prep', 'more'].includes(window.__game.state.guide) && !window.__game.state.caught, null, { timeout: 90000 })
+      await p.waitForFunction(() => ['prep', 'more', 'hide'].includes(window.__game.state.guide) && !window.__game.state.caught, null, { timeout: 90000 })
       await note()
-      const at = await p.evaluate(() => { const a = window.__game.guide.at; return window.__game.toScreen(a.floor, a.x, 1.2) })
-      await p.touchscreen.tap(at.x, at.y)
+      // the prop may be off the main view: tap it on the map, the view pans there, then tap it in the view
+      const where = () => p.evaluate(() => { const a = window.__game.guide?.at; if (!a) return null; const b = window.__game.layout().building, q = window.__game.toScreen(a.floor, a.x, 1.2); return { ...q, map: window.__game.toMap(a.floor, a.x), inView: q.x > b.x + 24 && q.x < b.x + b.w - 24 } })
+      // the arrow is only good for now: hold the game still while the view pans, as a player would read it
+      await p.evaluate(() => { window.__game.speed = 0.0001 })
+      let at = await where()
+      if (at && !at.inView && at.map) { await p.touchscreen.tap(at.map.x, at.map.y); await p.waitForTimeout(1300); at = await where() }
+      if (at && at.inView) await p.touchscreen.tap(at.x, at.y)
+      await p.evaluate(() => { window.__game.speed = 3 })
+      if (!at || !at.inView) continue
+      if (steps.at(-1) === 'hide' || (await p.evaluate(() => window.__game.state.guide)) === 'hide') { await p.waitForFunction(() => window.__game.state.guide !== 'hide', null, { timeout: 60000 }).catch(() => {}); continue }
       await p.waitForFunction(() => ['ring', 'seen'].includes(window.__game.state.guide) || window.__game.state.monster.moving, null, { timeout: 5000 }).catch(() => {})
       await p.waitForFunction(() => window.__game.state.guide === 'ring' || window.__game.state.caught || !window.__game.state.monster.moving, null, { timeout: 20000 }).catch(() => {})
       await note()
@@ -280,14 +302,27 @@ try {
     }
     check('phone: tapping the props the arrow shows fills the queue', (await p.evaluate(() => window.__game.state.queue.length)) >= 3 && steps.includes('ring') && steps.includes('more'), steps.join(' > '))
     // wait for the guard to come near number 1, then fire when told to
-    const fired = await p.waitForFunction(() => window.__game.state.guide === 'fire', null, { timeout: 120000 }).then(() => true, () => false)
+    let fired = false
+    for (let n = 0; n < 20 && !fired; n++) {
+      const g = await p.waitForFunction(() => ['fire', 'hide'].includes(window.__game.state.guide) && window.__game.state.queue.length >= 3, null, { timeout: 120000 }).then(() => p.evaluate(() => window.__game.state.guide), () => null)
+      await note()
+      if (g === 'fire') { fired = true; break }
+      if (g !== 'hide') break
+      // out of the way first: follow the arrow to the shadow
+      await p.evaluate(() => { window.__game.speed = 0.0001 })
+      const spot = await p.evaluate(() => { const a = window.__game.guide.at, b = window.__game.layout().building, q = window.__game.toScreen(a.floor, a.x, 1.2); return { ...q, map: window.__game.toMap(a.floor, a.x), inView: q.x > b.x + 24 && q.x < b.x + b.w - 24 } })
+      if (!spot.inView) { await p.touchscreen.tap(spot.map.x, spot.map.y); await p.waitForTimeout(1300); Object.assign(spot, await p.evaluate(() => { const a = window.__game.guide.at; return window.__game.toScreen(a.floor, a.x, 1.2) })) }
+      await p.touchscreen.tap(spot.x, spot.y)
+      await p.evaluate(() => { window.__game.speed = 3 })
+      await p.waitForFunction(() => window.__game.state.guide !== 'hide', null, { timeout: 60000 }).catch(() => {})
+    }
     await note()
     if (fired) {
       check('phone: the Fire button is pointed out when it is time', await p.evaluate(() => document.getElementById('t-fire').classList.contains('nudge')))
       await p.evaluate(() => { window.__game.speed = 1 })
       await p.tap('#t-fire')
       await p.waitForFunction(() => window.__game.state.chain.length > 0)
-      await p.waitForTimeout(150)
+      await p.waitForTimeout(1000) // the view leans towards the frightened guard
       await note()
       await shoot('phone-3')
       bad = await p.evaluate(layoutProblems)

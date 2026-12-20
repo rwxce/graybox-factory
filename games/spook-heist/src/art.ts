@@ -557,7 +557,7 @@ function dino(ctx: CanvasRenderingContext2D, t: Trap, m: number, lw: number, tim
 
 // ---------- guards ----------
 // When the whole building is shrunk onto a phone, the people grow a little so they stay readable.
-export function zoom(s: number) { return s < 20 ? Math.min(1.6, 20 / s) : 1 }
+export function zoom(s: number) { return s < 32 ? Math.min(1.6, 32 / s) : 1 }
 function guard(ctx: CanvasRenderingContext2D, g: Guard, X: (x: number) => number, Y: (y: number) => number, s: number, time: number, sim: Sim) {
   const fright = g.state === 'scared' ? 1 : g.state === 'flee' ? 1 : g.state === 'alert' ? 0.25 : 0
   const spin = g.state === 'flee' && g.stateT > 0 ? 1 : 0
