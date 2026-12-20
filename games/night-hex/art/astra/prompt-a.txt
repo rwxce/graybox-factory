@@ -1,0 +1,8 @@
+Use your image generation tool to create SIX separate original oil paintings for a museum in a video game, and save them in the current directory as PNG files with exactly these names. Each must look like a real, finished museum masterpiece photographed straight on, filling the whole image edge to edge: no frame, no wall, no border, no text, no signature, no watermark. Rich craquelure and varnish, painterly brushwork, classical museum quality. Original compositions, not copies of any existing painting.
+
+1. portrait-woman.png (768x1024, portrait): a 17th-century noblewoman in a dark velvet dress with a lace collar, pale face, a faint knowing smile, eyes looking straight at the viewer, deep brown background.
+2. portrait-man.png (768x1024, portrait): an elderly merchant in black with a gold chain, holding a pair of spectacles, candlelit from one side, stern gaze at the viewer.
+3. storm-ship.png (1024x768, landscape): a three-masted ship in a violent night storm, a lighthouse beam far away, green-black waves.
+4. still-life.png (1024x768, landscape): a dark still life: a skull, an hourglass, a snuffed candle, overripe fruit and a dead moth on a stone ledge.
+5. forest-night.png (1024x768, landscape): a moonlit forest clearing with a ruined chapel, mist between the trees, a tiny lantern in a window.
+6. child-portrait.png (768x1024, portrait): a solemn child in an old-fashioned white dress holding a black cat, standing in a grand dim hall.

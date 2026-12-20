@@ -3,8 +3,8 @@
   "games.brisa": "Brisa · El setè pols",
   "games.fosca": "Fosca · La llum de sota",
   "games.4": "Baixa llum per una fossa i desperta el que dorm al fons.",
-  "games.spookHeist": "Spook Heist · Un robatori fet a cops d’ensurt",
-  "games.5": "Un monstre petit, un museu de nit i cap arma més que la por.",
+  "games.nightHex": "Night Hex · Una bruixa roba el museu",
+  "games.5": "Embruixa els quadres perquè espantin els guàrdies, i després roba’ls a les fosques.",
   "games.openChannel": "Open Channel · Un torn de nit gravat en cinta",
   "games.6": "Una nit sol en un repetidor de ràdio del Pirineu. Al canal 7 algú et coneix.",
   "games.0": "Tria un joc",
@@ -36,7 +36,7 @@
     "dive": "Baixa a FOSCA",
     "diveHint": "WASD o fletxes · Espai i C per pujar i baixar · L per al focus",
     "heist": "Roba el museu",
-    "heistHint": "WASD o toca per moure’t per l’ombra · E per preparar un objecte · Espai per disparar-lo",
+    "heistHint": "WASD i ratolí · R per embruixar una obra · E per robar-la · F per a la llum del dit",
     "radio": "Fes el torn de nit",
     "radioHint": "WASD i ratolí · E per fer servir · F per a la llanterna · Millor amb auriculars"
   },
@@ -87,7 +87,7 @@
   "play": {
     "description": "Fes tres voltes a una illa amb un cotxe de maons. Una demo feta amb la plantilla de Graybox Factory.",
     "title": "Fets aquí. <em>Juga-hi ara.</em>",
-    "lede": "Una cursa per una illa, una nau on viatja alguna cosa més, una immersió en una fossa sense llum, un museu robat a cops d’ensurt, i un torn de nit en un repetidor de ràdio. Sense instal·lar res."
+    "lede": "Una cursa per una illa, una nau on viatja alguna cosa més, una immersió en una fossa sense llum, una bruixa que roba un museu a les fosques, i un torn de nit en un repetidor de ràdio. Sense instal·lar res."
   },
   "say": {
     "title": "Digues què vols i s'obre la guia que toca.",

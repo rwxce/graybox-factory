@@ -3,7 +3,7 @@
 // for the same stretch, and puts that sound into the film. The picture is copied untouched.
 // Usage: node scripts/record-preview-sound.mjs [radio heist dive ship]     (needs ffmpeg)
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -105,28 +105,30 @@ const PREVIEWS = {
     },
   },
   heist: {
-    game: "spook-heist",
+    game: "night-hex",
     query: "?panel=0",
     async play(p, url) {
       await p.goto(url);
-      await p.waitForFunction(() => window.__game);
-      await p.addScriptTag({ type: "module", content: readFileSync(join(root, "games/spook-heist/tools/bot.mjs"), "utf8") });
-      await p.waitForFunction(() => globalThis.SpookBot);
-      await p.evaluate(() => new Promise((done) => {
-        const g = window.__game;
-        g.start(0); g.skip();
-        const bot = globalThis.SpookBot.makeBot(g.level, "allStars");
-        g.drive((v) => bot.decide(v, g.forecast, g.simulate));
-        g.speed = 40;
-        const wait = () => {
-          if (bot.log.some((l) => l.startsWith("chain at"))) { g.speed = 1; return done(); }
-          requestAnimationFrame(wait);
-        };
-        requestAnimationFrame(wait);
-      }));
+      await p.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60000 });
       const { at } = await p.evaluate(() => window.__sound.start());
-      await p.waitForFunction(() => window.__game.state.chain.length > 0, null, { timeout: 60000, polling: 20 });
-      return Math.max(at, Date.now() - 2000);
+      // The same staged scare as games/night-hex/tools/clip.mjs: seed 7, the witch stops at 23.7 s and watches guard 0.
+      await p.evaluate(() => {
+        localStorage.clear(); const g = window.__game; g.autopilot(true); g.start(0, 7); g.turbo(1);
+        let watching = false;
+        const tick = () => {
+          const w = g.world;
+          if (!watching && w.time >= 23.7) { watching = true; g.autopilot(false); g.setInput({ mx: 0, mz: 0, run: false, finger: false, use: false, hex: false }); }
+          if (watching) {
+            const guard = w.guards[0], yaw = Math.atan2(-(guard.x - w.player.x), -(guard.z - w.player.z));
+            let d = yaw - w.player.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+            g.setInput({ yaw: w.player.yaw + d * 0.12, pitch: w.player.pitch * 0.9 });
+          }
+          if (w.phase === "play") requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      await p.waitForFunction(() => window.__game.state.stats.scares > 0, null, { timeout: 300000, polling: 20 });
+      return Math.max(at, Date.now() - 8000);
     },
   },
   radio: {
@@ -194,7 +196,7 @@ try {
       if (!level || Number(level) < -60) throw new Error(`${movie}: the recording is silent (${level} dB)`);
       const out = join(work, movie + ".mp4");
       execFileSync("ffmpeg", ["-y", "-v", "error", "-i", film, "-i", sound, "-map", "0:v", "-map", "1:a", "-c", "copy", "-shortest", "-movflags", "+faststart", out]);
-      renameSync(out, film);
+      copyFileSync(out, film); // not rename: the temp dir may be on another disk
       console.log(`${movie}: ${length.toFixed(1)} s of sound, mean ${level} dB, from ${clips.length} audio context(s)`);
     } finally {
       await server.close();
