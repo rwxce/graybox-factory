@@ -8,18 +8,20 @@ FOSCA is a single-player 3D descent for desktop and mobile browsers. Gather ligh
 
 Use a WebGL 2 browser. From this directory run `npm ci` and `npm run dev -- --host`, then open the URL Vite prints. For a standalone copy run `npm run build` and open `dist/Fosca.html`; fonts and the icon are inside the file.
 
+On a computer the pointer is captured when you dive, so the mouse steers without clicking.
+
 The game follows the language chosen on the Graybox Factory home page (Catalan, Spanish or English), then the browser's.
 
 | Action | Keyboard | Mouse | Touch |
 | --- | --- | --- | --- |
-| Forward and back, turn | WASD or arrow keys | Hold left button to swim towards the pointer, right button to back away | Drag the left stick |
-| Rise and sink | Space and C | Pointer above or below the middle of the screen while holding a button | ▲ and ▼ |
+| Forward and back, turn | WASD or arrow keys | Move the mouse sideways to turn | Drag the left stick |
+| Rise and sink | Space and C | Move the mouse up or down | ▲ and ▼ |
 | Boost | Hold Shift | — | Hold Boost |
 | Lamp on or off | L | — | Lamp |
 | Throw a flare | F | — | Flare |
 | Sonar | R | — | Sonar |
 | Light a beacon | Hold E next to it | — | Hold the button that appears |
-| Pause | Escape | — | Pause button |
+| Pause | Escape | Escape frees the pointer and pauses | Pause button |
 
 ## How it works
 
