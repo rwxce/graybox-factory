@@ -1,6 +1,0 @@
-{
-  "goal": { "fastest": [5, 8], "slowest": [5, 8] },
-  "limits": { "wins": [8, 8], "threeStars": [4, 4], "roomsTwoWays": [4, 4], "errors": [0, 0], "waitShare": [0, 0.5] },
-  "measure": "node dev/measure.mjs --quiet",
-  "runs": 1
-}

@@ -1,0 +1,28 @@
+{
+  "name": "night-hex",
+  "version": "1.0.0",
+  "description": "A first-person stealth heist in a dark museum: a witch-thief hexes the art to frighten the guards away, then steals it.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "dev": "vite",
+    "test": "node dev/check.mjs && node tools/rules.mjs && node tools/play.mjs",
+    "build": "tsc --noEmit && vite build && node tools/portable.mjs",
+    "check:tuning": "node dev/check.mjs",
+    "measure": "node dev/measure.mjs",
+    "tune": "node dev/tune.mjs"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "playwright": "1.65.2",
+    "tweakpane": "4.0.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}
