@@ -3,5 +3,8 @@
   "reach": { "group": "Coins", "label": "Pick-up distance", "value": 1, "min": 0.5, "max": 3, "step": 0.1, "unit": "m" },
   "spin": { "group": "Coins", "label": "Spin", "value": 1.8, "min": 0, "max": 10, "step": 0.1, "unit": "rad/s" },
   "cameraHeight": { "group": "Camera", "label": "Height", "value": 12, "min": 4, "max": 30, "step": 0.5, "unit": "m" },
-  "cameraDistance": { "group": "Camera", "label": "Distance", "value": 10, "min": 0, "max": 30, "step": 0.5, "unit": "m" }
+  "cameraDistance": { "group": "Camera", "label": "Distance", "value": 10, "min": 0, "max": 30, "step": 0.5, "unit": "m" },
+  "shake": { "group": "Feel", "label": "Screen shake", "value": 0.4, "min": 0, "max": 2, "step": 0.05, "unit": "m" },
+  "hitStop": { "group": "Feel", "label": "Hit-stop", "value": 1, "min": 0, "max": 3, "step": 0.1, "unit": "×" },
+  "volume": { "group": "Feel", "label": "Volume", "value": 1, "min": 0, "max": 2, "step": 0.05, "unit": "×" }
 }

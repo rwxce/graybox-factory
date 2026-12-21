@@ -14,7 +14,8 @@ The playtest is a Playwright test that plays the real build. It catches what uni
 - **The happy path**: an AI player can win.
 - **The lose path**: doing nothing (or the wrong thing) ends the round.
 - **Start state**: score 0, timers full, nothing broken before the first input. Bugs hide here.
-- **Mode toggles and menus**: every button the user sees, by its accessible name.
+- **The start screen and menus**: click Play by its accessible name, open Settings and come back, pause with Escape and resume, see the end screen (`menus.md`). Tools that only measure call `window.__game.start()`.
+- **Mode toggles**: every button the user sees, by its accessible name.
 - **No page errors**: collect `pageerror` events and expect none.
 
 ## Wait on game time, not wall-clock time

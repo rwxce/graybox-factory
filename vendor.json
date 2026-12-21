@@ -44,6 +44,21 @@
       "repo": "Donchitos/Claude-Code-Game-Studios",
       "for": "the questions of the creative phase",
       "seen": "v1.3.0"
+    },
+    {
+      "repo": "microsoft/TRELLIS.2",
+      "for": "a textured 3D model from one picture",
+      "seen": "75fbf01"
+    },
+    {
+      "repo": "TencentARC/Pixal3D",
+      "for": "a 3D model from one or several pictures, aligned with them",
+      "seen": "f7cf384"
+    },
+    {
+      "repo": "yorusd1/yoruskills",
+      "for": "Blender guides for retopology, UVs, texturing, rigging and animation from video",
+      "seen": "58bdfec"
     }
   ]
 }

@@ -26,4 +26,17 @@ The MCP server is built into the editor and works with any MCP client. Epic's co
 - **Art**: Kenney and Quaternius packs (see `assets.md` for licenses), or Fab packs. Import, then ask: "make every model fit next to my player"; packs come in different scales.
 - **Missing pieces**: Blender MCP (`blender-mcp.md`), exported as FBX or glTF.
 - **Talking characters**: NVIDIA's [Audio2Face-3D plugin](https://github.com/NVIDIA/Audio2Face-3D#audio2face-3d-unreal-engine-5-plugin) (MIT, for UE 5.5 and 5.6) animates faces from audio inside the editor. Not tested by this skill; check that it supports the engine version first.
+- **Title screen and menus**: every game gets the screens in `menus.md` (below).
 - **Testing**: the MCP server exposes Unreal's automation testing toolset; write and run an automation test for each rule, the Unreal counterpart of the web playtest.
+
+## Title screen and menus
+
+Every game gets the screens in `menus.md`: title (Play, Continue, Settings, Credits, Quit), settings, pause and end. In Unreal:
+
+- **Common UI** (Edit → Plugins → Common UI) for the stack and focus: a root widget with a `CommonActivatableWidgetStack`, each screen a `CommonActivatableWidget` with `CommonButtonBase` buttons. Pushing a screen focuses its primary button; Back pops it. Keyboard, mouse and gamepad then work the same, with the platform's button icons. Epic's Lyra sample builds its front end this way.
+- **A front-end level** for the title: the game's world or a composed set, with a Level Sequence or a slow `CineCameraActor` move behind the menu, and the title music started there. Play opens the first level.
+- **Pause**: `SetGamePaused(true)` from an Enhanced Input action (Escape, Start), with the pause widget set to tick when paused. Unpause on Resume.
+- **Settings**: graphics with `UGameUserSettings` (resolution, quality, frame rate), the rest in a `USaveGame` slot; volumes through Sound Classes and a Sound Mix (`SetSoundMixClassOverride`). Continue shows only when `DoesSaveGameExist` finds the slot.
+- **The look**: a style asset per button state built from the palette in `design/look/look.md`, a display font for the logo, a hover and press sound per button (`feel.md`). Widgets anchored to the safe zone (`SafeZone` widget).
+
+Ask through the MCP server, for example: "Add a title screen with Common UI: Play, Continue, Settings, Credits and Quit, the camera drifting slowly over the first level behind it". Then write automation tests that press each button and check the screen, as for every rule. The feel and look gates also apply: Niagara or Effekseer bursts and Sound Cues per event, and high-resolution screenshots of the target shots (`HighResShot`) for the look critic.

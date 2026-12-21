@@ -1,6 +1,6 @@
 # Auto mode
 
-After the user says yes to `GAME.md`, you build the game on your own until it is ready for them to play. No check-in between steps. They can still say "step by step" at any time, and then you stop at the end of each step of `SKILL.md` and wait.
+After the user says yes to `GAME.md`, you build the game on your own until it is ready for them to play, leading workers and critics as `team.md` says. Write `design/roadmap.md` first. No check-in between steps. They can still say "step by step" at any time, and then you stop at the end of each step of `SKILL.md` and wait.
 
 ## The line
 
@@ -8,15 +8,16 @@ Each stage starts only when the one before passes its gate.
 
 | Stage | Gate to move on |
 |---|---|
-| 1. **Grey boxes**, the riskiest part first, with the control panel | the playtest wins, loses and passes every rule in `GAME.md` |
-| 2. **One goal** (below) | the goal is reached inside its limits |
-| 3. **Models and art**, one piece at a time | each piece passes the critic in `model-from-images.md`, and the playtest still passes |
-| 4. **Effects and sound** | the same, and it still runs smoothly |
-| 5. **The critic** (below) | no serious fault left |
-| 6. **Cinematics**, only if `GAME.md` asks for them | the shot list passes its check, and the game's own shots are in. Paid shots wait for the user's yes |
+| 0. **Roadmap and contracts** (`team.md`) | every task has an owner, its files and a done-when; `window.__game` and the event names are written down |
+| 1. **Grey boxes**, the riskiest part first, with the control panel, the feel wiring and `window.__game.view` | the playtest goes through the title screen, wins, loses, passes every rule in `GAME.md`, and `feel.missing()` is empty |
+| 2. **One goal** (below), with a fun critic on each build | the goal is reached inside its limits, and no stretch over 60 s without a decision |
+| 3. **Models and art**, one worker per piece, to the look in `design/look/look.md` | each piece passes the critic in `model-from-images.md`, and the playtest still passes |
+| 4. **Effects and sound** (`feel.md`) | the feel gate passes, at 60 fps on the real graphics card |
+| 5. **The look** (`look.md`, part 2, and the critic below), title screen included (`menus.md`) | `node dev/look.mjs gate` passes: every target shot 4 of 5 or more, no serious fault |
+| 6. **Generated assets and cinematics**, only if the user asked for them (`generate.md`, `game-cinematics`) | the shot list passes its check, and the game's own shots are in. Paid shots wait for the user's yes |
 | 7. **Hand over** | a clean build without the panel, played once more from the start |
 
-Commit at every gate, so any stage can be undone alone. If the game folder is not in git, run `git init` there first.
+Stages run in this order, but not one task at a time: everything inside a stage whose inputs are ready runs in parallel (`team.md`). Commit at every gate, so any stage can be undone alone. If the game folder is not in git, run `git init` there first.
 
 ## One goal
 
@@ -52,11 +53,11 @@ A goal measures time, crashes and difficulty. **It does not measure fun.** Say s
 
 ## The critic
 
-Judge the art with fresh eyes, because whoever made it sees what they meant and not what is there.
+Judge the art with fresh eyes, because whoever made it sees what they meant and not what is there. For the whole scene this is the look check in `look.md`; for one piece it is `model-from-images.md`.
 
-1. Take screenshots of the same moments every time, through `window.__game`.
+1. Take screenshots of the same moments every time, through `window.__game.view(id)`, on the real graphics card (`kit/look.mjs`).
 2. Put each one next to its reference: the user's drawing, the style picture, or the words in `GAME.md`.
-3. If your tool can start another agent, give it only the two pictures and the art rules, never your own opinion. If not, write the faults down before you fix any.
+3. Start a new critic agent each round and give it only the pictures, the art rules and the scoring in `look.md`, never your own opinion. If your tool cannot start agents, write the faults down before you fix any.
 4. Ask for the three worst faults, each with where it is. Fix the first, take the picture again, and compare with the previous one. Keep it only if it is better.
 5. Stop when only matters of taste are left, or after eight rounds.
 
@@ -78,7 +79,7 @@ For everything else, choose, and write the choice in one line under "Decisions" 
 Show a screenshot, a clip if there is one, and these five things in a few lines:
 
 1. how to play it;
-2. the goal, what it measured at the start and what it measures now;
+2. the goal, what it measured at the start and what it measures now, and the look scores;
 3. what you decided for them;
 4. what is missing or weak, plainly;
 5. the panel values worth trying first.
