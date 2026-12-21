@@ -31,6 +31,7 @@ test("the control panel changes the game live, and saving writes only the value"
   try {
     await page.goto(`${url}/`);
     await ready(page);
+    await page.evaluate(() => window.__game.start()); // past the title screen
     const panel = page.locator("#control-panel");
     await expect(panel).toBeVisible();
     await expect(panel.getByText("Speed (m/s)")).toBeVisible();

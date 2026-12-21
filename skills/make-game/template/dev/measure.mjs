@@ -12,6 +12,7 @@ try {
   page.on("pageerror", () => (errors += 1));
   await page.goto(`http://localhost:${server.httpServer.address().port}/?panel=0`);
   await page.waitForFunction(() => window.__game?.state.ready);
+  await page.evaluate(() => window.__game.start()); // past the title screen
   const result = await page.evaluate(() => new Promise((done) => {
     const g = window.__game;
     const start = g.state.elapsed;

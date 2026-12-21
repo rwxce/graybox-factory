@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as THREE from "three";
@@ -81,4 +81,30 @@ test("make-loop cuts on the tempo it measures, not the one asked for", ({}, info
   expect(run("--bars", "16", "--start", "1").status).toBe(0);
   const loop = JSON.parse(readFileSync(out.replace(".mp3", ".json"), "utf8"));
   expect(Math.abs(loop.loopSeconds - (64 * 60) / 117.3)).toBeLessThan(0.02);
+});
+
+test("the look gate passes only on fresh scores of 4 or more with no serious fault", ({}, info) => {
+  const dir = info.outputPath("look");
+  const kit = join(import.meta.dirname, "../skills/make-game/kit/look.mjs");
+  const look = join(dir, "design/look");
+  mkdirSync(join(look, "check"), { recursive: true });
+  writeFileSync(join(look, "shots.json"), JSON.stringify({ shots: [{ id: "start", ref: "refs/start.png" }, { id: "end", ref: "refs/end.png" }] }));
+  const gate = () => spawnSync("node", [kit, "gate"], { cwd: dir, encoding: "utf8" });
+  const score = (end, faults = []) => {
+    const good = { reads: 4, palette: 5, light: 4, depth: 4, finish: 4, faults: [] };
+    writeFileSync(join(look, "score.json"), JSON.stringify({ shots: { start: good, end: { ...good, ...end, faults } } }));
+  };
+
+  expect(gate().stderr).toContain("run look.mjs shots first");
+  writeFileSync(join(look, "check/sheet.png"), "");
+  score({});
+  expect(gate().status).toBe(0);
+  score({ light: 3 });
+  expect(gate().stderr).toContain("end: light is 3, needs 4");
+  score({}, [{ what: "the floor is one flat grey", serious: true }]);
+  expect(gate().stderr).toContain("serious fault left: the floor is one flat grey");
+  score({});
+  const later = new Date(Date.now() + 5000);
+  utimesSync(join(look, "check/sheet.png"), later, later);
+  expect(gate().stderr).toContain("older than the pictures");
 });

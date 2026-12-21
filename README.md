@@ -34,16 +34,16 @@ Claude Code alternative: `/plugin marketplace add rwxce/graybox-factory`, then `
 
 ## How it works
 
-You decide what the game is, and say yes once. Then your agent builds it on its own, and comes back when it is ready to play. Ask for "step by step" if you would rather approve each stage.
+You decide what the game is and how it looks, and say yes once. Then your agent leads a team of agents that build it in parallel, with critics that did not make the work, and comes back when it is ready to play. Ask for "step by step" if you would rather approve each stage.
 
 | | Step | What happens |
 |---|---|---|
-| 1 | **Describe it** | An idea and a few questions, or a full design sheet in PDF with its drawings. Both become one page, `GAME.md`, and you say yes before anything is built. |
-| 2 | **Grey boxes** | A playable level with plain shapes, from a Three.js + Rapier + Vite starter. |
+| 1 | **Describe it** | An idea and a few questions, or a full design sheet in PDF with its drawings. Research into the hits of the same kind, and three reference pictures of the look drawn with Codex CLI. All of it becomes one page, `GAME.md`, and you say yes before anything is built. |
+| 2 | **Grey boxes** | A roadmap, then a playable level with plain shapes from a Three.js + Rapier + Vite starter, built by parallel workers. Every event already answers with sound, particles and shake. |
 | 3 | **Make it fun** | Drag sliders in the control panel while you play: speed, timing, camera. Or your agent works towards one measurable goal: one change, play, keep it or undo it. |
 | 4 | **An AI plays it** | Playwright drives the controls through `window.__game`, checks the score and saves screenshots and video. A broken build never reaches you. |
 | 5 | **Art that fits** | Free Kenney or Quaternius models, scaled to the player. Blender for anything no pack has, built part by part [from your pictures](skills/make-game/model-from-images.md). |
-| 6 | **Polish and film** | Bloom and post-processing, smaller models, and vertical clips of the AI playing. |
+| 6 | **Polish and film** | Effects, light and sound by default, and a title screen with menus dressed to the look. Generated art, 3D, audio and cinematics only if you ask. The target shots are rendered on the real GPU next to the references, and a fresh critic must score each 4 of 5 or more. Then vertical clips of the AI playing. |
 
 | Grey boxes | With art |
 |---|---|
@@ -73,7 +73,7 @@ Six [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 
 | Skill | Use it for |
 |---|---|
-| [`make-game`](skills/make-game/SKILL.md) | The whole method, with the starter, the playtests and the clips |
+| [`make-game`](skills/make-game/SKILL.md) | The whole method: a lead agent with parallel workers and critics, the starter, the playtests, the feel and look gates, and the clips |
 | [`genre-research`](skills/genre-research/SKILL.md) | Before designing, and when a game is boring: the hits of the same kind, what players do in them every minute, and checks our game must pass |
 | [`build-exploration-game`](skills/build-exploration-game/SKILL.md) | Adventures: rooms, pursuit, hiding and mobile controls |
 | [`rig-modular-characters`](skills/rig-modular-characters/SKILL.md) | Full character production (by Meng To, MIT) |
@@ -103,6 +103,7 @@ Two optional tools run on the developer's side, never on the player's:
 | Tool | Job | Skill |
 |---|---|---|
 | [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) | Original music from a description, made on your own computer | [`game-music`](skills/game-music/SKILL.md) |
+| [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) and [Pixal3D](https://github.com/TencentARC/Pixal3D) | A textured 3D model from one or several pictures, cleaned up in Blender; only when you ask, needs an NVIDIA GPU with 24 GB | [`make-game`](skills/make-game/generate.md) |
 | [Audio2Face-3D](https://github.com/NVIDIA/Audio2Face-3D) | A voice recording into facial animation, on an NVIDIA GPU or NVIDIA's hosted service | [`talking-characters`](skills/talking-characters/SKILL.md) |
 
 Details, versions and gotchas: [`stack.md`](skills/make-game/stack.md).

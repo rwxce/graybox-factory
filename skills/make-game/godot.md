@@ -90,6 +90,39 @@ Source: [Mesh level of detail](https://docs.godotengine.org/en/stable/tutorials/
 2. **Make it fun**: keep tunables as `@export` variables at the top of each script so the user can tune them in the inspector.
 3. **Art**: Kenney and Quaternius packs as `.glb` (licences in `assets.md`), textures from Material Maker, missing pieces from Blender MCP (`blender-mcp.md`). Packs come in different scales: fit each model next to the player before you commit it.
 
+## Title screen and menus
+
+Every game gets the screens in `menus.md`: title (Play, Continue, Settings, Credits, and Quit on desktop), settings, pause and end. In Godot:
+
+- **One scene per screen** (`ui/title.tscn`, `ui/settings.tscn`, `ui/pause.tscn`, `ui/end.tscn`), each a `Control` with a `VBoxContainer` of `Button`s, inside a `CanvasLayer` so it draws over the world. An autoload `Menu` keeps the stack: `open(scene)` adds it on top, `back()` frees it, and the screen below gets focus again.
+- **Focus always somewhere**: `grab_focus()` on the primary button when a screen opens. Arrows, Enter, Escape and a gamepad work through the built-in `ui_*` actions. While a screen is on top, set the one below to `focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED` and `mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED` (Godot 4.5 and later) so focus cannot escape.
+- **Pause**: `get_tree().paused = true`, and the pause screen's `process_mode = Node.PROCESS_MODE_WHEN_PAUSED`. Open it from `_unhandled_input` on `ui_cancel`, and on `NOTIFICATION_APPLICATION_FOCUS_OUT`.
+- **Settings**: a `ConfigFile` saved to `user://settings.cfg`. Volumes go to audio buses named `Music` and `SFX`: `AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(value))`. Continue shows only when `FileAccess.file_exists("user://save.cfg")`.
+- **The look**: one `Theme` resource built from the palette in `design/look/look.md` (button styles for normal, hover, focus, pressed, a display font for the logo), applied to the root of every screen. Behind the title, the game's own world with a slow `Camera3D` move or an `AnimationPlayer` shot; a `SubViewport` if the menu needs its own scene. Hover and press play a sound (`feel.md`).
+
+```gdscript
+# ui/title.gd
+extends Control
+
+func _ready() -> void:
+	%Continue.visible = FileAccess.file_exists("user://save.cfg")
+	%Play.pressed.connect(_on_play)
+	%Settings.pressed.connect(func(): Menu.open(preload("res://ui/settings.tscn")))
+	%Quit.visible = not OS.has_feature("web")
+	%Quit.pressed.connect(get_tree().quit)
+	%Play.grab_focus()
+
+func _on_play() -> void:
+	Menu.close_all()
+	Game.start()
+```
+
+Test it headless like every rule: load the title scene, `emit_signal("pressed")` on Settings and Back, then Play, and assert that `Game.state.screen` is `"play"`; send `ui_cancel` and assert that the tree is paused. Read the `godot-ui-control` and `game-ui-ux` guides in `game-library` for anchors, containers and themes.
+
+## Feel and look in Godot
+
+The same gates as the browser route (`feel.md`, `look.md`). The event table maps to an autoload `Feel` with `emit(name, position)`: `GPUParticles3D` or Effekseer bursts, `AudioStreamPlayer3D` or `AudioStreamGenerator` sounds, camera shake from trauma (the `game-feel` guide has the GDScript). For the look check, add a `--shot=<id>` argument that places the camera and saves `get_viewport().get_texture().get_image().save_png()`; run it with a window, not headless, so the GPU draws it, and put those pictures next to the references for the critic.
+
 ## Playtest: one headless test per rule
 
 Godot runs without a window: `godot --headless --path . -s res://tests/run_tests.gd`. The script extends `SceneTree` (or `MainLoop`), loads the main scene, drives input with `Input.action_press()` / `Input.parse_input_event()`, steps frames, asserts on game state, and calls `quit(1)` on failure so the exit code is red.

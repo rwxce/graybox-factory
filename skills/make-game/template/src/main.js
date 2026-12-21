@@ -1,5 +1,7 @@
 import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
+import { createFeel } from "./feel.js";
+import { createMenu } from "./menu.js";
 import { tune } from "./tuning.js";
 
 await RAPIER.init();
@@ -42,7 +44,29 @@ const coins = Array.from({ length: 8 }, (_, i) => {
   return mesh;
 });
 
-const state = { ready: true, score: 0, total: coins.length, won: false, elapsed: 0 };
+// Every event the player causes answers with a sound and something to see (feel.md in the make-game skill).
+const feel = createFeel({ scene, camera });
+feel.define("coin", { sound: { notes: [880, 1320], gap: 60, ms: 140 }, burst: { color: 0xffe066, count: 28 }, shake: 0.25, stop: 0.05 });
+feel.define("win", { sound: { notes: [523, 659, 784, 1047], gap: 110, ms: 260, volume: 0.25 }, burst: { color: 0xffffff, count: 90, speed: 7, life: 1.2 }, shake: 0.6 });
+
+const state = { ready: true, screen: "title", score: 0, total: coins.length, won: false, elapsed: 0 };
+
+function restart() {
+  player.body.setTranslation({ x: 0, y: 1, z: 0 }, true);
+  player.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  for (const coin of coins) coin.visible = true;
+  Object.assign(state, { score: 0, won: false, elapsed: 0 });
+}
+
+// The start screen, settings, pause and the end screen (menus.md). The world only moves while none is open.
+const menu = createMenu({
+  root: document.getElementById("menu"),
+  title: document.title,
+  onPlay: restart,
+  onContinue: () => {}, // load the save here; Continue only shows when hasSave() says there is one
+  onRestart: restart,
+  hasSave: () => false,
+});
 const input = { x: 0, z: 0 };
 const keys = new Set();
 const axis = (a, b) => (keys.has(a) ? 1 : 0) - (keys.has(b) ? 1 : 0);
@@ -57,6 +81,11 @@ for (const type of ["keydown", "keyup"]) {
 
 window.__game = {
   state,
+  // Tests and tools that skip the title screen. The playtest still clicks Play once, like a player.
+  start() {
+    menu.close();
+    restart();
+  },
   setInput(next) {
     Object.assign(input, next);
   },
@@ -67,6 +96,7 @@ window.__game = {
   coinPositions() {
     return coins.filter((c) => c.visible).map((c) => ({ x: c.position.x, z: c.position.z }));
   },
+  feel: feel.report,
 };
 
 function resize() {
@@ -78,11 +108,16 @@ addEventListener("resize", resize);
 resize();
 
 const scoreEl = document.getElementById("score");
+const hud = document.getElementById("hud");
 renderer.setAnimationLoop(() => {
+  state.screen = menu.screen;
+  hud.hidden = state.screen === "title";
+  const playing = state.screen === "play";
+  const running = feel.update(1 / 60) && playing;
   const v = player.body.linvel();
   player.body.setLinvel({ x: input.x * tune.speed, y: v.y, z: input.z * tune.speed }, true);
-  world.step();
-  if (!state.won) state.elapsed += 1 / 60; // game time, not the clock on the wall
+  if (running) world.step(); // a hit-stop holds the world still for a few frames
+  if (playing && !state.won) state.elapsed += 1 / 60; // game time, not the clock on the wall
   for (const { mesh, body } of links) {
     const t = body.translation();
     mesh.position.set(t.x, t.y, t.z);
@@ -92,12 +127,25 @@ renderer.setAnimationLoop(() => {
     if (coin.visible && coin.position.distanceTo(p) < tune.reach) {
       coin.visible = false;
       state.score += 1;
+      feel.emit("coin", coin.position);
     }
     coin.rotation.y += tune.spin / 60;
   }
+  if (!state.won && state.score === state.total) {
+    feel.emit("win", p);
+    menu.end("You win");
+  }
   state.won = state.score === state.total;
   scoreEl.textContent = state.won ? "You win" : `${state.score}/${state.total}`;
-  camera.position.set(p.x, p.y + tune.cameraHeight, p.z + tune.cameraDistance);
-  camera.lookAt(p);
+  if (state.screen === "title") {
+    // The title screen shows the world itself, slowly turning: the game's first picture is the game.
+    const a = performance.now() / 9000;
+    camera.position.set(Math.cos(a) * 16, 9, Math.sin(a) * 16);
+    camera.lookAt(0, 0, 0);
+  } else {
+    camera.position.set(p.x, p.y + tune.cameraHeight, p.z + tune.cameraDistance);
+    camera.lookAt(p);
+  }
+  feel.shakeCamera();
   renderer.render(scene, camera);
 });

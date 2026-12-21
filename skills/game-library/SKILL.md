@@ -32,6 +32,19 @@ When `make-game` is building a game, **it leads**. These guides fill in the deta
 
 Used on its own, without `make-game`, follow the guide as it is written. For a whole game in an engine `make-game` does not cover, `gamedev/skills/workflows/game-loop` can lead.
 
+## Our tools in place of theirs
+
+Some guides here, and the repositories they come from, call cloud services. In Graybox Factory use these instead, and leave the guides unchanged:
+
+| A guide says | Use |
+|---|---|
+| Gemini, `imagegen` or another image API | Codex CLI image generation (`make-game/look.md`, `make-game/generate.md`) |
+| Tripo, Meshy, Hyper3D, Hunyuan3D or another image-to-3D service | TRELLIS.2 or Pixal3D, then Blender to clean and fit it, or Blender alone (`make-game/generate.md`, `make-game/model-from-images.md`) |
+| ElevenLabs or another music or ambience service | ACE-Step 1.5 (`game-music`) |
+| A sound-effects service | Web Audio synthesis (`make-game/feel.md`) |
+
+Generated assets are only made when the user asks for them (`make-game/generate.md`).
+
 ## Care
 
 - Do not edit the copies. They are compared with the original, and an update would erase your change. Our own advice goes in our own skills.
