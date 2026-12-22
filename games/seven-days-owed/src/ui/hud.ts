@@ -21,7 +21,7 @@ export function createHud() {
   const weapons = el('div', 'weapons'), skills = el('div', 'skills'), prompt = el('div', 'prompt'), banner = el('div', 'banner'), note = el('div', 'note')
   banner.setAttribute('role', 'status')
   const swapIcon = el('span', 'ic'), blade = el('span', 'ic'), strike = control('attack', t('touch.attack'), blade), use = control('use', t('touch.use'), pic('hand')), swap = control('swap', t('touch.swap'), swapIcon)
-  const touch = el('div', 'touchpad', el('div', 'stick', el('i')), strike, control('roll', t('touch.roll'), pic('roll')), control('guard', t('touch.guard'), pic('shield')), swap, use, control('pause', t('help.pause'), pic('pause')))
+  const touch = el('div', 'touchpad', el('div', 'stick l', el('i')), el('div', 'stick r', el('i')), strike, control('roll', t('touch.roll'), pic('roll')), control('guard', t('touch.guard'), pic('shield')), swap, use)
   const root = el('div', 'hud', el('div', 'tl', hp, fuel, xp), el('div', 'tr', el('div', 'clock', candles, el('div', 'sun', sky, hour)), el('div', 'purse', pic('gold'), gold, pic('ore'), ore, pic('relic'), relics)), boss, weapons, skills, prompt, banner, note, touch)
 
   let seen: Record<string, unknown> = {}, bannerT = 0, fresh = 0, last: World | null = null

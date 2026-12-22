@@ -24,7 +24,7 @@ const saved = (w: World, who: string) => w.flags['saved.' + who] > 0
 // Who calls for help on this map. A week has three calls, so the seed decides who they are.
 function caller(w: World) { const r = rng(w.seed * 13 + 1), line = [...CAPTIVES]; let who = ''; for (let i = 0; i < Math.max(1, w.flags.rescues ?? 1); i++) who = line.splice(Math.floor(r() * line.length), 1)[0]; return who }
 const talk = (w: World, title: string, speaker: string, text: string[], options: Option[], args: Choice['args'] = {}) => ask(w, { kind: 'talk', title, speaker, text, options, args: { day: w.day, ...args } })
-const back = (id: string, label = 'talk.back'): Option => ({ id, label })
+const back = (id: string, label = 'talk.back'): Option => ({ id, label, back: true })
 
 // ---------- the day ----------
 export function dawn(w: World) {
@@ -37,9 +37,9 @@ export function dawn(w: World) {
   w.flags.deathsAtDawn = w.stats.deaths; w.flags.lairFalls = 0
   emit(w, 'dawn', w.hero, { n: w.day })
   if (w.day === 1) talk(w, 'pact.title', 'death', ['pact.1', 'pact.2', 'pact.3'], REASONS.map((r, i) => ({ id: 'why:' + (i + 1), label: 'pact.' + r })))
-  talk(w, 'dawn.title', 'death', text.lines, [{ id: 'go', label: 'talk.go' }], text.args)
+  talk(w, 'dawn.title', 'death', text.lines, [back('go', 'talk.go')], text.args)
   const friend = CAPTIVES.find((c) => saved(w, c) && !w.flags['told.' + c])
-  if (friend) { w.flags['told.' + friend] = 1; talk(w, 'dawn.title', 'captive', [`captive.${friend}.later`], [{ id: 'go', label: 'talk.go' }], { name: 'name.' + friend }) }
+  if (friend) { w.flags['told.' + friend] = 1; talk(w, 'dawn.title', 'captive', [`captive.${friend}.later`], [back('go', 'talk.go')], { name: 'name.' + friend }) }
   map(w)
 }
 // Death's morning: a word on yesterday, then on whoever is due today.
@@ -126,7 +126,7 @@ function death(w: World) {
   const n = w.stats.deaths, lair = w.mode === 'lair', foe = BOSSES[w.day - 1]
   const line = lair && !w.flags['fell.' + foe] ? 'death.lair' : `death.${((n - 1) % 8) + 1}`
   if (lair) { w.flags['fell.' + foe] = 1; w.flags.lairFalls = (w.flags.lairFalls ?? 0) + 1 }
-  talk(w, 'death.title', 'death', [line], [{ id: 'go', label: 'talk.again' }], lair ? { foe: 'foe.' + foe } : {})
+  talk(w, 'death.title', 'death', [line], [back('go', 'talk.again')], lair ? { foe: 'foe.' + foe } : {})
   again(w)
 }
 
@@ -231,7 +231,7 @@ function captive(w: World) {
   w.flags['saved.' + who] = w.day
   if (who === 'guillem') recalc(w)
   if (who === 'ferran') { w.hero.cards.vigour = (w.hero.cards.vigour ?? 0) + 1; recalc(w) } // the other gifts are read where they matter, with saved()
-  talk(w, 'captive.title', 'captive', ['captive.' + who, `captive.${who}.gift`], [{ id: 'go', label: 'talk.bye' }], { name: 'name.' + who })
+  talk(w, 'captive.title', 'captive', ['captive.' + who, `captive.${who}.gift`], [back('go', 'talk.bye')], { name: 'name.' + who })
 }
 function shrine(w: World) {
   const h = w.hero, r = rng(w.seed * 17 + w.day), pool = Object.values(CARDS).filter((c) => (c.cls === h.cls || c.cls === 'any') && c.id !== 'glasscannon' && (h.cards[c.id] ?? 0) + 2 <= c.max)

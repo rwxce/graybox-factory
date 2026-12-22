@@ -29,7 +29,7 @@ export function choicePanel(w: World, c: Choice, pick: (i: number) => void): Pan
 function cards(w: World, c: Choice, pick: (i: number) => void): Panel {
   const list = el('div', 'cards'), others = el('div', 'answers')
   c.options.forEach((o, i) => {
-    if (!o.icon) return others.append(optionButton(o, i, 'btn', pick, keycap(String(i + 1)), t(o.label, o.args)))
+    if (!o.icon) return others.append(optionButton(o, i, 'btn', pick, keycap(String(i + 1)), t(o.label, o.args), o.back && keycap('Esc')))
     const skill = c.kind === 'skill' ? SKILLS[o.icon] : null, times = w.hero.cards[o.id] ?? 0
     list.append(optionButton(o, i, 'card', pick, keycap(String(i + 1)), icon(o.icon), el('b', '', t(o.label, o.args)), el('span', 'what', o.sub && t(o.sub, o.args)),
       el('span', 'foot', skill ? `${t('fuel.' + w.hero.cls)} ${skill.cost} · ${skill.cd} s` : times ? '×' + times : null, ...price(o))))
@@ -40,7 +40,7 @@ function cards(w: World, c: Choice, pick: (i: number) => void): Panel {
 function rows(w: World, c: Choice, pick: (i: number) => void): Panel {
   const h = w.hero, list = el('div', 'rows')
   c.options.forEach((o, i) => list.append(optionButton(o, i, 'row', pick, keycap(String(i + 1)), o.icon ? icon(o.icon) : null,
-    el('span', 'body', el('b', '', t(o.label, o.args)), o.sub ? el('span', 'what', t(o.sub, o.args)) : null, detail(o)), o.cost ? el('span', 'cost', ...price(o)) : null)))
+    el('span', 'body', el('b', '', t(o.label, o.args)), o.sub ? el('span', 'what', t(o.sub, o.args)) : null, detail(o)), o.cost ? el('span', 'cost', ...price(o)) : o.back ? keycap('Esc') : null)))
   const held = el('div', 'held', ...h.weapons.map((p) => el('span', 'mine', el('span', 'frame', art('icons', p.id)), el('span', '', el('b', '', weaponName(p)), el('i', '', traitNames(p))))))
   const purse = el('div', 'purse', pic('gold'), String(h.gold), pic('ore'), String(h.ore), pic('relic'), String(h.relics))
   return { el: el('section', 'choice wide list ' + c.kind, el('div', 'top', c.speaker ? art('portraits', c.speaker, 'face') : null, el('div', '', heading(c), ...texts(c)), purse), list, held) }

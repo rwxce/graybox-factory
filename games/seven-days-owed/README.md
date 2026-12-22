@@ -12,15 +12,16 @@ On the site the game opens in the language of the page you came from (Catalan, S
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Move | WASD or arrows | Stick |
-| Aim | Mouse (click to capture it) | You look where you walk |
-| Strike | Left click, or J | The big button |
+| Move | WASD or arrows | Left stick |
+| Aim | Mouse (click to capture it) | Right stick, or slide the thumb from the attack button; without it you look where you walk |
+| Strike | Left click, or J | The big button, or the right stick pushed all the way |
 | The weapon's second move | Right click, or K | Button |
 | Dodge | Space or Shift | Button |
 | Skills | 1 to 4 (F is the first one) | Buttons |
 | Swap weapon | Q or wheel | Button |
 | Open, talk, take | E (walk through an open gate) | Button |
-| Pause | Escape or P | Button |
+| Menu | Escape or P, or the button under the clock | Button |
+| Leave the smith, the shrine or a talk, or go a step back | Escape | The last answer |
 
 ## How it works
 

@@ -26,15 +26,16 @@ const ui = createUi(document.getElementById('ui')!, {
   hasSave, load: () => { const w = load(createWorld('warrior', 7)); if (w) { recalc(w); w.hero.safe = Math.max(w.hero.safe, SAFE); begin(w) } },
   restart: () => begin(createWorld(world.hero.cls, world.seed + 1)),
   quit: () => { keep(); inRun = false; releaseInput(); release() },
-  choose: (i) => { inp.choose = i },
+  choose: (i) => { inp.choose = i }, menu: () => pause(),
   sound: (k) => sound.ui(k), mute: () => { sound.toggle() },
 })
 function begin(w: World) { world = w; inRun = true; ended = false; frozen = false; acc = 0; releaseInput(); ui.close(); lock() }
 const touch = () => document.body.classList.contains('touch')
 function lock() { if (!bot && !touch()) grab() }
-setupInput(canvas, { active: () => ui.screen === 'play', pause: () => { keep(); releaseInput(); ui.pause(); release() }, world: () => world })
-// Escape frees the mouse without a key event: that is a pause too.
-setupCapture(canvas, () => { if (ui.screen === 'play' && !bot && !touch()) { keep(); releaseInput(); ui.pause() } }, () => ui.screen === 'play' && !!world.choice)
+function pause() { if (ui.screen !== 'play') return; keep(); releaseInput(); ui.pause(); release() }
+setupInput(canvas, { active: () => ui.screen === 'play', pause, world: () => world })
+// Escape frees the mouse without a key event: it does what the key does, a step back in a panel that has one, or a pause.
+setupCapture(canvas, () => { if (ui.screen === 'play' && !bot && !touch() && !ui.freed()) pause() }, () => ui.screen === 'play' && !!world.choice)
 const away = () => { if (ui.screen === 'play' && !bot && !frozen) { releaseInput(); ui.pause(); release() } }
 addEventListener('blur', () => { keep(); away() }); addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); away() } }) // a phone may never bring the page back
 

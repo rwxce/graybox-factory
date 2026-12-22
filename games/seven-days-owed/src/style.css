@@ -129,15 +129,21 @@ body:not([data-screen='play']):not([data-screen='pause']) .hud, body:not(.run) .
 .hud.free::after { content: attr(data-click); position: absolute; left: 50%; bottom: calc(30 * var(--u)); translate: -50% 0; color: var(--mist); }
 .muted { position: absolute; left: 50%; bottom: calc(12 * var(--u)); translate: -50% 0; display: flex; gap: calc(5 * var(--u)); align-items: center; padding: calc(3 * var(--u)) calc(8 * var(--u)); background: var(--night); color: var(--light); opacity: 0; } .muted.on { animation: toast 1.6s steps(8); }
 
+/* ---------- the menu button: under the clock while you play, in the free corner over a choice ---------- */
+.menu-key { display: none; position: absolute; z-index: 3; right: calc(14 * var(--u) + var(--r)); top: calc(62 * var(--u) + var(--t)); align-items: center; gap: calc(4 * var(--u)); padding: calc(3 * var(--u)) calc(5 * var(--u)); pointer-events: auto; background: #1d182cd0; box-shadow: 0 0 0 var(--u) var(--dusk2), 0 0 0 calc(2 * var(--u)) var(--night); }
+.run[data-screen='play'] .menu-key { display: flex; } .hud:has(~ .over) ~ .menu-key { top: calc(7 * var(--u) + var(--t)); right: calc(7 * var(--u) + var(--r)); } .menu-key:hover, .menu-key.lit { background: #243b4a; box-shadow: 0 0 0 var(--u) var(--teal), 0 0 0 calc(2 * var(--u)) var(--night); }
+
 /* ---------- touch: thumbs in the corners, everything at least 46 px ---------- */
 .touchpad { display: none; }
 .touch .hud { inset: var(--t) var(--r) var(--b) var(--l); } .touch .weapons { display: none; }
 .touch .tr { right: calc(46px + calc(14 * var(--u))); } .touch .touchpad { display: block; inset: 0; pointer-events: none; }
 .touch .tb, .stick { position: absolute; } .touch .tb { pointer-events: auto; touch-action: none; }
-.stick { width: 104px; height: 104px; left: 26px; bottom: 30px; border-radius: 50%; background: #14101f59; box-shadow: inset 0 0 0 2px #c9b48a66; } .stick i { position: absolute; inset: 30px; border-radius: 50%; background: #c9b48a80; } .stick.held i { background: var(--teal); }
+.stick { width: 104px; height: 104px; bottom: 30px; border-radius: 50%; background: #14101f59; box-shadow: inset 0 0 0 2px #c9b48a66; } .stick i { position: absolute; inset: 30px; border-radius: 50%; background: #c9b48a80; } .stick.held i { background: var(--teal); } .stick.l { left: 26px; }
+/* The right stick lies above the fan of buttons; on its side a phone has no room there, and it goes up and to the left of it. */
+.stick.r { width: 88px; height: 88px; right: 246px; bottom: 206px; } .stick.r i { inset: 24px; } .portrait .stick.r { right: 34px; bottom: 284px; }
 .touchpad > .tb { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #1d182cd0; box-shadow: 0 0 0 2px var(--dusk2), 0 0 0 4px var(--night); color: var(--light); } .touchpad > .tb:active { background: var(--teal2); }
 .touch .skills { inset: 0; display: block; pointer-events: none; } .touch .slot { position: absolute; width: 52px; height: 52px; } .touch .slot .frame { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #1d182cd0; box-shadow: 0 0 0 2px var(--teal2), 0 0 0 4px var(--night) !important; } .touch .slot.none { display: none; } .touch .wait { inset: 0; height: auto; border-radius: 50%; clip-path: inset(calc(100% - var(--cd, 0) / 24 * 100%) 0 0); } .touch .slot:active .frame { background: var(--teal2); } .touch .secs { inset: 17px 0 auto; }
-.touch .tb.pause { border-radius: 0; right: 8px; top: 8px; width: 46px !important; height: 46px !important; }
+.touch .menu-key, .touch .hud:has(~ .over) ~ .menu-key { right: calc(8px + var(--r)); top: calc(8px + var(--t)); width: 46px; height: 46px; padding: 0; justify-content: center; touch-action: none; } .touch.portrait .menu-key { top: calc(14px + var(--t)) !important; } .touch .menu-key kbd { display: none; } .touch .menu-key .px { width: calc(var(--w) * 3px); height: calc(var(--h) * 3px); }
 .touchpad .tb > .px { width: calc(var(--w) * 3px); height: calc(var(--h) * 3px); } .touch .tb.swap .px { width: 40px; height: 40px; } .touch .tb.swap::after { content: ''; position: absolute; right: 3px; bottom: 3px; width: 8px; height: 8px; background: var(--teal); } .hud:has(.prompt.big.on) .banner { opacity: 0; }
 /* A fan round the right thumb: the attack is the big one under it, 78 px from the right and 82 from the bottom; the nearest ring is what is pressed most. */
 .touch .tb.roll { right: 146px; bottom: 56px; } .touch .tb.guard { right: 118px; bottom: 122px; } .touch .tb.skill0 { right: 45px; bottom: 150px; } .touch .tb.skill1 { right: 179px; bottom: 152px; } .touch .tb.skill2 { right: 112px; bottom: 192px; } .touch .tb.skill3 { right: 45px; bottom: 216px; }
@@ -147,7 +153,7 @@ body:not([data-screen='play']):not([data-screen='pause']) .hud, body:not(.run) .
 .touch .prompt.on { pointer-events: auto; } .touch .prompt { bottom: 16px; translate: -50% 0; left: 44%; } .touch .prompt.big { bottom: auto; top: 58px; left: 42%; }
 .touch:not(.portrait) .screen.settings .panel { width: calc(420 * var(--u)); } .touch:not(.portrait) .sets { grid-template-columns: 1fr 1fr; gap: calc(8 * var(--u)) calc(18 * var(--u)); } .touch:not(.portrait) .set { grid-template-columns: 1fr calc(74 * var(--u)) calc(22 * var(--u)); } .touch:not(.portrait) .set input { width: calc(74 * var(--u)); } .touch:not(.portrait) .set:has(.langs), .touch:not(.portrait) .sets > .say { grid-column: 1 / 3; }
 .touch .btn { min-height: max(calc(20 * var(--u)), 44px); } .touch .row { min-height: 44px; } .touch .set { min-height: 32px; } .touch input[type='range'], .touch .switch::after { height: 32px; } .touch .switch::after { content: ''; position: absolute; inset: 50% -10px auto; height: 44px; translate: 0 -50%; }
-.touch.portrait .hud { top: calc(var(--t) + 6px); } .portrait .banner { font: calc(12 * var(--u))/calc(14 * var(--u)) Owed, monospace; top: calc(92 * var(--u)); } .portrait .boss { top: calc(62 * var(--u)); } .touch.portrait .prompt { bottom: 300px; left: 50%; } .touch.portrait .prompt.big { bottom: auto; top: calc(62 * var(--u)); width: 96vw; white-space: normal; }
+.touch.portrait .hud { top: calc(var(--t) + 6px); } .portrait .banner { font: calc(12 * var(--u))/calc(14 * var(--u)) Owed, monospace; top: calc(92 * var(--u)); } .portrait .boss { top: calc(62 * var(--u)); } .touch.portrait .prompt { bottom: 390px; left: 50%; } .touch.portrait .prompt.big { bottom: auto; top: calc(62 * var(--u)); width: 96vw; white-space: normal; }
 .portrait .candles { display: none; }
 
 /* ---------- narrow screens ---------- */
@@ -172,6 +178,9 @@ body:not([data-screen='play']):not([data-screen='pause']) .hud, body:not(.run) .
 @keyframes blink { 50% { opacity: .45; } } @keyframes bob { 50% { translate: 0 calc(-1 * var(--u)); } } @keyframes breathe { to { translate: 0 calc(2 * var(--u)); } } @keyframes toast { 0%, 100% { opacity: 0; } 10%, 80% { opacity: 1; } }
 @keyframes no { 25% { translate: calc(-2 * var(--u)) 0; } 75% { translate: calc(2 * var(--u)) 0; } }
 .reduced *, .reduced *::after { animation: none !important; transition: none !important; }
+
+/* Room for the menu button beside a choice, or above it on an upright phone. */
+.touch.portrait .over { padding-top: calc(68px + var(--t)); } @media (max-width: 760px) { .touch:not(.portrait) .over { padding-right: calc(66px + var(--r)); } }
 
 /* The game's own pointer over the choices, while the browser's is held (capture.ts). */
 #pointer { position: fixed; left: 0; top: 0; z-index: 50; width: 27px; height: 39px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 13' shape-rendering='crispEdges'%3E%3Cpath fill='%2314101f' d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v2H6v1H4v-2H3v-1H2v1H1v1H0z'/%3E%3Cpath fill='%23f2e6c9' d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1H5v2h1v2H5v-2H4V9H3v-1H2v1H1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }

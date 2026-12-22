@@ -76,7 +76,8 @@ export type Level = {
   waves: { at: Vec; r: number; foes: string[]; woken: boolean }[] // a pack wakes when the hero is within r
 }
 
-export type Option = { id: string; label: string; sub?: string; icon?: string; cost?: string; off?: boolean; args?: Record<string, string | number> }
+export type Option = { id: string; label: string; sub?: string; icon?: string; cost?: string; off?: boolean; back?: boolean; args?: Record<string, string | number> }
+// back: the answer that only leaves or goes a step back. Escape gives it (ui.ts); a choice without one has to be answered.
 export type Choice = { kind: 'place' | 'card' | 'skill' | 'talk' | 'smith' | 'weapon' | 'end'; title: string; args?: Record<string, string | number>; speaker?: string; text?: string[]; options: Option[] }
 
 export type GameEvent = { type: string; x: number; y: number; n?: number; kind?: string; t: number }
