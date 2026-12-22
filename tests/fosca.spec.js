@@ -29,10 +29,12 @@ test("Fosca opens in the visitor's language, dives and answers the controls", as
   await expect(page.locator("#goal b")).toHaveText("Enciende la baliza 1");
   // Without a graphics card a frame takes more than a second, and the game moves at most 0.05 s per frame: a minute of
   // holding W is barely two seconds of diving. The world has been painted by now, so stop painting while the controls are tried.
+  // Frames come from a timer meanwhile: the browser holds its own back until the paint already queued is done.
   await page.evaluate(() => {
     const gl = WebGL2RenderingContext.prototype;
-    window.paint = {};
-    for (const name of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) { window.paint[name] = gl[name]; gl[name] = () => {}; }
+    window.paint = { frame: window.requestAnimationFrame, gl: {} };
+    window.requestAnimationFrame = (next) => setTimeout(() => next(performance.now()), 16);
+    for (const name of ["clear", "drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) { window.paint.gl[name] = gl[name]; gl[name] = () => {}; }
   });
   const z = () => page.evaluate(() => window.fosca.sub.pos.z);
   const from = await z();
@@ -57,7 +59,7 @@ test("Fosca opens in the visitor's language, dives and answers the controls", as
   expect(pitch).toBeGreaterThan(0.4);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { name: "Pausa" })).toBeVisible();
-  await page.evaluate(() => Object.assign(WebGL2RenderingContext.prototype, window.paint));
+  await page.evaluate(() => { Object.assign(WebGL2RenderingContext.prototype, window.paint.gl); window.requestAnimationFrame = window.paint.frame; });
   await page.screenshot({ path: info.outputPath("fosca.png") });
   expect(errors).toEqual([]);
   await context.close();
