@@ -1,6 +1,6 @@
 // The browser playtest. Builds and serves dist/ (unless GAME_URL is set; NO_BUILD keeps the last build), then:
 //  1. the title by its accessible names, settings and back, the class choice, moving and hitting with real keys and mouse, pause;
-//  2. falls on purpose in the first lair, wakes on the same map, and only the soul opens the next one;
+//  2. falls on purpose in the first lair, wakes at its door, and only the soul opens the next map;
 //  3. lets the scripted player win a week, fast-forwarded, through inputs only, up to the end screen;
 //  4. a phone on its side: touch buttons, sticks, and everything inside the screen.
 // Screenshots go to shots/. Fails on any page error, and if a sound or a picture is missing for something that happened.
@@ -86,9 +86,9 @@ await part('falling on purpose', { viewport: { width: 960, height: 540 } }, asyn
   await p.evaluate(() => window.__game.start('mage', 5)); await talkThrough(p, map); await toLair(); await p.waitForTimeout(400); await button(p, /Let’s go/).click(); check('the road ends in the lair', await until(p, lair))
   await p.evaluate(() => { window.__game.world.hero.maxHp = window.__game.world.hero.hp = 1; window.__game.turbo(4) }); await p.waitForTimeout(600); await shot(p, 'lair')
   check('standing still before a great monster kills you', await until(p, () => window.__game.state.deaths > 0, null, 90000)); await p.evaluate(() => window.__game.turbo(1))
-  await talkThrough(p, map); const s = await state(p); await p.waitForTimeout(400); await shot(p, 'fallen'); check('and you wake where the same map begins', s.day === 1 && s.step === 0 && s.souls === 0 && !s.over, JSON.stringify(s))
+  await talkThrough(p, map); const s = await state(p); await p.waitForTimeout(400); await shot(p, 'fallen'); check('and you wake at the door of the lair', s.day === 1 && s.step === 3 && s.souls === 0 && !s.over, JSON.stringify(s))
   check('with nowhere to skip to', await p.locator('.choice button').count() === 1)
-  await toLair(); await button(p, /Let’s go/).click(); await until(p, lair)
+  await button(p, /Let’s go/).click(); await until(p, lair)
   await p.evaluate(() => { const w = window.__game.world; w.hero.hp = w.hero.maxHp; w.foes.find((f) => f.boss).hp = 0 })
   for (let i = 0; i < 40 && (await state(p)).choice !== 'skill'; i++) { if ((await state(p)).choice === 'card') await p.keyboard.press('Digit1'); await p.evaluate(() => { const w = window.__game.world, r = w.pickups.find((o) => o.kind === 'relic'); w.hero.hp = w.hero.maxHp; if (r) { w.hero.x = r.x; w.hero.y = r.y } }); await p.waitForTimeout(200) }
   check('the first soul still waits for your answer on the first day', (await state(p)).day === 1 && (await state(p)).souls === 1); await talkThrough(p, () => window.__game.state.choice === 'place')

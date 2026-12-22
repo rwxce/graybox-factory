@@ -47,7 +47,7 @@ Each class has its own four weapons, and no other class can use them. A weapon c
 ## Win and lose
 
 - **Win:** hand over the seven souls. The last one comes with a choice about the pact.
-- **Dying** sends you back to the start of the same map. You keep levels, skills, weapons, gold and ore. Death says something each time.
+- **Dying** sends you back to the start of the same map, or to the door of the lair if the great monster killed you. You keep levels, skills, weapons, gold and ore. Death says something each time.
 - **No game over:** you repeat the map until you finish it.
 - **Escalation:** each map is darker, with new monsters and shorter warnings. Danger marks never get darker.
 

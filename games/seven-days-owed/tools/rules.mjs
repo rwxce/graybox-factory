@@ -72,10 +72,10 @@ const events = (w, type) => w.events.filter((e) => e.type === type)
   leave(w); const chest = w.level.things.find((t) => t.kind === 'chest'), i = newInput(); clear(w); h.x = chest.x; h.y = chest.y + 8; i.use = true; step(w, i); answer(w, 'gold'); h.hp = 0; step(w, newInput()); toMap(w)
   check('a chest already opened is behind you, the fight is not', w.places.map((p) => +p.done).join() === '0,1,0,0', w.places.map((p) => +p.done).join())
   answer(w, 'go'); leave(w); check('and the road goes round it', w.level.place === 'smith', w.level.place)
-  leave(w); answer(w, 'go'); h.hp = 0; step(w, newInput()); toMap(w); check('after a fall in the lair only the field and the lair are left', w.day === 1 && w.places.filter((p) => !p.done).map((p) => p.kind).join() === 'wilds,lair', w.places.filter((p) => !p.done).map((p) => p.kind).join())
-  answer(w, 'go'); leave(w); check('one straight after the other', w.choice?.kind === 'place' && w.places[w.step].kind === 'lair')
+  leave(w); answer(w, 'go'); const foe = w.foes.find((f) => f.boss); foe.hp /= 2; h.hp = 0; step(w, newInput()); toMap(w); check('a fall in the lair leaves you at its door, not at the start of the map', w.day === 1 && w.places[w.step].kind === 'lair' && w.places.filter((p) => !p.done).length === 1, w.places.map((p) => +p.done).join())
+  answer(w, 'go'); const next = w.foes.find((f) => f.boss); check('there the great monster waits, a little worn, and you are whole', w.mode === 'lair' && next.hp === next.maxHp && next.maxHp < foe.maxHp && next.maxHp > foe.maxHp * 0.9 && h.hp === h.maxHp, `${next.maxHp} of ${foe.maxHp}`)
   { const hit = (falls) => { const x = morning(); x.stats.deaths = falls; return spawn(x, 'ghoul', { x: 99, y: 99 }).dmg }; check('every fall on a map makes its monsters hit softer, down to half', hit(1) < hit(0) && near(hit(9), hit(0) / 2)) }
-  const v = morning(); for (let k = 0; k < 40; k++) { toMap(v); walkTo(v, 'lair'); v.hero.hp = 0; step(v, newInput()) } check('no number of deaths ends the week', v.phase === 'play' && v.day === 1 && v.stats.deaths === 40)
+  const v = morning(); for (let k = 0; k < 40; k++) { toMap(v); if (k) answer(v, 'go'); else walkTo(v, 'lair'); v.hero.hp = 0; step(v, newInput()) } check('no number of deaths ends the week', v.phase === 'play' && v.day === 1 && v.stats.deaths === 40)
 }
 // ---------- winning ----------
 {

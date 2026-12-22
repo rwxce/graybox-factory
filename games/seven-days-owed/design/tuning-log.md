@@ -69,3 +69,14 @@ Growth: how much faster the hero takes health off the stag than off the miller. 
 20. **Classes.** Balancing by health alone had put the warrior at 74 and the archer at 150. Now warrior 112, archer 106, necromancer 94, mage 76. The archer is 8 % faster, dodges again 25 % sooner and stays untouchable longer after a hit; a shield lets 30 % through, not 20 %.
 
 Not met: the novice archer still falls 15 times, nearly all of them to great monsters from map 3 on.
+
+## A fall in the lair leaves you at its door
+
+5 weeks per class and player. Walking the map again used to give a novice the levels they lacked; without it a novice archer could stay in the king's lair for ever (2 weeks of 5 did). So each fall there takes 8 % of the great monster's health, down to 44 %, and its blows go on softening to 30 %.
+
+| | Warrior | Mage | Archer | Necromancer |
+|---|---|---|---|---|
+| Week, min, decent / novice | 42 / 48 | 45 / 60 | 43 / 56 | 43 / 47 |
+| Deaths, decent / novice | 0.4 / 7.8 | 3.2 / 15.8 | 3.4 / 18.0 | 1.0 / 7.2 |
+
+Every week is finished. Novice deaths went up for the mage and the archer, but each now costs one fight and not a map.

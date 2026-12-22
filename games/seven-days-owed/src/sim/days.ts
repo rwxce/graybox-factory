@@ -34,7 +34,7 @@ export function dawn(w: World) {
   w.places = [...road.map((kind): PlaceOffer => ({ id: kind, kind, done: false })), { id: 'lair:' + boss, kind: 'lair', boss, done: false }]
   w.step = 0; delete w.flags.gift
   if (road.includes('rescue')) w.flags.rescues = (w.flags.rescues ?? 0) + 1
-  w.flags.deathsAtDawn = w.stats.deaths
+  w.flags.deathsAtDawn = w.stats.deaths; w.flags.lairFalls = 0
   emit(w, 'dawn', w.hero, { n: w.day })
   if (w.day === 1) talk(w, 'pact.title', 'death', ['pact.1', 'pact.2', 'pact.3'], REASONS.map((r, i) => ({ id: 'why:' + (i + 1), label: 'pact.' + r })))
   talk(w, 'dawn.title', 'death', text.lines, [{ id: 'go', label: 'talk.go' }], text.args)
@@ -70,8 +70,9 @@ function onward(w: World) {
   w.places[w.step].done = true; w.step = w.places.findIndex((p) => !p.done)
   if (w.places[w.step].kind === 'lair') { w.mode = 'place'; map(w) } else travel(w)
 }
-// Awake again where the map begins. What was given once is behind you; the fights are not.
+// Awake again where the map begins, or at the door of the lair if you got that far. What was given once is behind you; the fights are not.
 function again(w: World) {
+  if (w.places[w.step].kind === 'lair') { w.mode = 'place'; return map(w) }
   w.places.forEach((p, i) => { p.done = p.kind !== 'wilds' && p.kind !== 'lair' && (p.done || given(w, i)) })
   w.step = 0; w.mode = 'place'; map(w)
 }
@@ -124,7 +125,7 @@ function stash(w: World, wp: Weapon) {
 function death(w: World) {
   const n = w.stats.deaths, lair = w.mode === 'lair', foe = BOSSES[w.day - 1]
   const line = lair && !w.flags['fell.' + foe] ? 'death.lair' : `death.${((n - 1) % 8) + 1}`
-  if (lair) w.flags['fell.' + foe] = 1
+  if (lair) { w.flags['fell.' + foe] = 1; w.flags.lairFalls = (w.flags.lairFalls ?? 0) + 1 }
   talk(w, 'death.title', 'death', [line], [{ id: 'go', label: 'talk.again' }], lair ? { foe: 'foe.' + foe } : {})
   again(w)
 }

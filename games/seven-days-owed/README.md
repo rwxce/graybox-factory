@@ -28,7 +28,7 @@ On the site the game opens in the language of the page you came from (Catalan, S
 - **Orange ground is danger.** Every blow is drawn on the ground before it lands. Teal is your side.
 - **Classes.** The warrior feeds on blows given and taken, the mage on patience, the archer on distance, and the necromancer raises what it kills.
 - **Weapons.** The blacksmith forges a weapon up to +3. Two relics turn a +3 weapon into its great form, with a new shape and a new attack.
-- **Dying** sends you back to the start of the same map. You keep levels, skills, weapons, gold and ore.
+- **Dying** sends you back to the start of the same map, or to the door of the lair if the great monster killed you. You keep levels, skills, weapons, gold and ore.
 - **Saving.** The week is saved at the start of each map.
 
 ## Build notes

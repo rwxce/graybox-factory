@@ -84,12 +84,14 @@ export function enter(w: World) {
 }
 
 // Every fall on the same map makes its monsters hit a little softer, so nobody stays shut in one for ever.
-const mercy = (w: World) => 1 - 0.125 * clamp(w.stats.deaths - (w.flags.deathsAtDawn ?? 0), 0, 4)
+const mercy = (w: World) => 1 - 0.125 * clamp(w.stats.deaths - (w.flags.deathsAtDawn ?? 0), 0, w.mode === 'lair' ? 5.6 : 4)
+// You come back to the door of the lair, not to the map where you would have grown: the great monster is worn down instead.
+const worn = (w: World) => 1 - 0.08 * Math.min(w.flags.lairFalls ?? 0, 7)
 export function spawn(w: World, kind: string, at: Vec, opts: { team?: Team; elite?: boolean; awake?: boolean; summoned?: boolean; life?: number; hp?: number } = {}): Foe {
   const base = kind.replace(/\*$/, ''), d = FOES[base]
   if (!d) throw new Error(`no monster called ${base}`)
   const elite = opts.elite ?? kind.endsWith('*'), grow = 1 + tune.dayGrowth * (w.day - 1)
-  const hp = Math.round((opts.hp ?? d.hp) * grow * (d.boss ? tune.bossHealth : tune.foeHealth) * (elite ? 2 : 1))
+  const hp = Math.round((opts.hp ?? d.hp) * grow * (d.boss ? tune.bossHealth * worn(w) : tune.foeHealth) * (elite ? 2 : 1))
   const f: Foe = {
     id: w.nextId++, kind: base, team: opts.team ?? 'foe', x: at.x, y: at.y, vx: 0, vy: 0, r: d.r * (elite ? 1.25 : 1), aim: Math.PI, hp, maxHp: hp,
     dmg: d.dmg * (1 + (grow - 1) * 0.6) * (elite ? 1.4 : 1) * mercy(w), speed: d.speed, elite, boss: !!d.boss, phase: 1, state: 'idle', t: w.rnd() * 0.5, n: 0,
