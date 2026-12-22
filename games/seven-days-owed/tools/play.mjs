@@ -55,6 +55,19 @@ await part('a choice is a whole click', { viewport: { width: 1280, height: 720 }
   await until(p, () => !!document.querySelector('.over')); await p.keyboard.down('KeyD'); await p.evaluate(() => window.__game.go('wilds', 1)); const x = await p.evaluate(() => window.__game.world.hero.x); check('a key held while a choice closes goes on walking', await until(p, (x) => window.__game.world.hero.x > x + 12, x, 5000)); await p.keyboard.up('KeyD')
 })
 
+await part('leaving and coming back', { viewport: { width: 1280, height: 720 } }, async (p) => {
+  const spot = () => p.evaluate(() => { const w = window.__game.world; return JSON.stringify([w.day, w.step, w.choice, w.queue, Math.round(w.hero.x), Math.round(w.hero.y), w.hero.gold, w.foes.length, w.level.w, w.level.solid.join('').length, w.level.solid.reduce((a, n, i) => (a + n * i) % 99991, 0), w.level.ground.reduce((a, n, i) => (a + n * i) % 99991, 0)]) })
+  const kept = () => p.evaluate(() => JSON.parse(localStorage.getItem('seven-days-owed.save.2') ?? '{}').hero?.gold)
+  await p.evaluate(() => { const g = window.__game; g.start('mage', 7); g.go('wilds', 3); const w = g.world, h = w.hero; h.gold = 321; w.foes.forEach((f) => { f.root = 99 }) })
+  check('the game saves by itself while you play', await until(p, () => JSON.parse(localStorage.getItem('seven-days-owed.save.2') ?? '{}').hero?.gold === 321, null, 9000))
+  await p.evaluate(() => { const h = window.__game.world.hero; h.x += 40; h.gold = 654 }); await p.keyboard.press('Escape'); check('and when you pause', (await kept()) === 654)
+  const was = await spot(); await p.reload(); await p.waitForFunction(() => window.__game?.state.ready); await button(p, 'Continue').click(); await until(p, () => window.__game.state.screen === 'play')
+  check('Continue puts you back on the same spot, with the same monsters and ground', (await spot()) === was, was + ' ' + (await spot()))
+  await p.evaluate(() => window.__game.start('mage', 8)); await until(p, () => window.__game.state.choice === 'talk'); check('Death is heard out', await talkThrough(p, () => window.__game.state.choice === 'place'))
+  await p.reload(); await p.waitForFunction(() => window.__game?.state.ready); await button(p, 'Continue').click(); await p.waitForTimeout(500); check('and says nothing twice', (await state(p)).choice === 'place', String((await state(p)).choice))
+  await p.evaluate(() => { window.__game.world.hero.gold = 987 }); await p.reload(); check('closing the page in the middle saves too', (await kept()) === 987)
+})
+
 await part('title and controls', { viewport: { width: 1280, height: 720 } }, async (p) => {
   await p.waitForTimeout(400); await shot(p, 'title')
   check('the title has Play, Settings and Credits', await button(p, 'Play').isVisible() && await button(p, 'Settings').isVisible() && await button(p, 'Credits').isVisible())
@@ -125,21 +138,19 @@ await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, i
   const cdp = await ctx.newCDPSession(p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] }), x0 = await p.evaluate(() => window.__game.world.hero.x)
   await touch('touchStart', 150, 260); await touch('touchMove', 175, 260); await touch('touchMove', 200, 260); const went = await until(p, (x) => window.__game.world.hero.x > x + 12, x0); await shot(p, 'phone-play'); await touch('touchEnd'); check('the left thumb walks', went)
   await p.locator('[data-in="roll"]').tap(); check('the dodge button dodges', await until(p, () => window.__game.feel.seen.roll > 0))
-  await touch('touchStart', 766, 308); await touch('touchMove', 740, 290); await touch('touchMove', 700, 270); const hit = await until(p, () => window.__game.feel.seen.shoot > 0); await touch('touchEnd'); check('the right thumb shoots', hit)
-  const sword = await p.locator('[data-in="attack"]').boundingBox(), shots = await p.evaluate(() => window.__game.feel.seen.shoot); await touch('touchStart', sword.x + 30, sword.y + 30); await p.waitForTimeout(700); await touch('touchEnd')
-  check('the attack button strikes', await until(p, (n) => window.__game.feel.seen.shoot > n, shots, 4000))
-  for (const [way, dx, dy] of [['right', 44, 0], ['down', 0, 44], ['left', -44, 0], ['up', 0, -44]]) { // the right thumb says where to look
-    await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = [] }); await touch('touchStart', 766, 308); await touch('touchMove', 766 + dx, 308 + dy)
-    check(`the right thumb aims ${way}`, await until(p, (a) => Math.abs(Math.sin(window.__game.world.hero.aim - a)) < 0.1 && Math.cos(window.__game.world.hero.aim - a) > 0, Math.atan2(dy, dx), 4000)); await touch('touchEnd')
+  const sword = await p.locator('[data-in="attack"]').boundingBox(), shots = await p.evaluate(() => window.__game.feel.seen.shoot ?? 0); await touch('touchStart', sword.x + 30, sword.y + 30); await p.waitForTimeout(700); await touch('touchEnd')
+  check('the attack button strikes', await until(p, (n) => (window.__game.feel.seen.shoot ?? 0) > n, shots, 4000))
+  await p.evaluate(() => { const h = window.__game.world.hero; h.skills = ['volley', 'mark', 'volley', 'mark']; if (h.weapons.length < 2) h.weapons.push({ ...h.weapons[0], id: 'crossbow' }) }) // everything a thumb can have
+  for (const [width, height] of [[360, 640], [844, 390]]) {
+    await p.setViewportSize({ width, height }); await p.waitForTimeout(400); await shot(p, `phone-full-${width}`)
+    const near = await p.$$eval('.stick, [data-in]', (l) => { const c = l.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.in ?? 'stick', x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 } }); return c.flatMap((a, i) => c.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + 8).map((b) => a.n + '+' + b.n)) })
+    check(`no two buttons touch at ${width} px`, !near.length, near.join(' '))
   }
-  // At the very edge of the map, and from a button round the stick: the view still turns, left and right of where it was.
-  for (const [from, x, y] of [['the stick', 766, 308], ['a button', 773, 210]]) {
-    const seen = []
-    for (const dx of [-40, 40]) {
-      await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = []; w.hero.x = 90 }); await touch('touchStart', x, y); await touch('touchMove', x + dx, y); await p.waitForTimeout(900)
-      seen.push(await p.evaluate(() => window.__game.screenAt()[0])); await touch('touchEnd')
-    }
-    check(`from ${from}, the view turns at the edge of the map (${seen})`, seen[0] - seen[1] > 55)
+  check('there is one stick', await p.locator('.stick').count() === 1)
+  for (const [way, dx, dy] of [['right', 44, 0], ['down', 0, 44], ['left', -44, 0], ['up', 0, -44]]) { // the hero looks where it walks, and goes on looking there
+    await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = [] }); await touch('touchStart', 78, 308); await touch('touchMove', 78 + dx, 308 + dy)
+    const looks = () => until(p, (a) => Math.abs(Math.sin(window.__game.world.hero.aim - a)) < 0.1 && Math.cos(window.__game.world.hero.aim - a) > 0, Math.atan2(dy, dx), 4000), walking = await looks()
+    await touch('touchEnd'); await p.waitForTimeout(200); check(`walking ${way} looks ${way}, and so does stopping there`, walking && await looks())
   }
 })
 

@@ -61,7 +61,7 @@ Detailed pixel art seen from above. Teal is your soul and your magic; ember is d
 
 ## Plays on
 
-Computer with keyboard and mouse (pointer captured, the mouse aims), plus on-screen controls on touch. Catalan, Spanish and English. Saves at the start of each map. *(my guess, as in the other games)*
+Computer with keyboard and mouse (pointer captured, the mouse aims), plus on-screen controls on touch. Catalan, Spanish and English. Saves every few seconds and on leaving, down to the spot where you stand. *(my guess, as in the other games)*
 
 ## First version, riskiest first
 
