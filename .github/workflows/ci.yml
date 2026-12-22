@@ -47,8 +47,10 @@ jobs:
             files: tests/playtest.spec.js
           - part: site
             files: tests/home.spec.js tests/audio.spec.js
+          - part: fosca # the heaviest without a graphics card: on its own
+            files: tests/fosca.spec.js
           - part: rest
-            files: --grep-invert "(playtest|home|audio)\.spec\.js"
+            files: --grep-invert "(playtest|home|audio|fosca)\.spec\.js"
     name: playtest (${{ matrix.part }})
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

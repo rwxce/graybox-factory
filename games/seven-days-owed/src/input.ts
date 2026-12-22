@@ -8,7 +8,7 @@ import { at as camera, screen } from './view/stage.ts'
 
 export const inp: Input = newInput()
 export const pointer = { x: 60, y: 0 } // the aiming mark, in native pixels from the hero
-const keys = new Set<string>()
+export const keys = new Set<string>() // what is held down; the menus add to it too, so a key held while a choice closes goes on walking
 let lastSwap = 0
 const EDGE = 7 // fixed: the room the mark needs at the rim of the picture
 const REACH = 170, TOUCH_CONE = 0.6, PAD_CONE = 0.3 // fixed: how far and how wide a thumb is helped towards a monster
@@ -115,8 +115,10 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
     }
     now.forEach((v, i) => { was[i] = v })
   }
+  let went = false
   function tick() {
-    requestAnimationFrame(tick); pad(); if (!playing()) { if (left.id >= 0) drop(left); if (right.id >= 0) drop(right); return }
+    requestAnimationFrame(tick); pad(); const goes = playing(); if (goes && !went && !isTouch()) axes(); went = goes
+    if (!goes) { if (left.id >= 0) drop(left); if (right.id >= 0) drop(right); return }
     if (isTouch()) {
       const pull = Math.hypot(right.dx, right.dy)
       if (right.id >= 0) { if (pull > 0.25) help(Math.atan2(right.dy, right.dx), TOUCH_CONE); else help(null, Math.PI); inp.attack = pull > 0.55 || !right.far } // a still thumb hits the nearest

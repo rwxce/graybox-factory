@@ -52,6 +52,7 @@ await part('a choice is a whole click', { viewport: { width: 1280, height: 720 }
   await p.mouse.move(640, 60); await p.mouse.down(); await p.mouse.move(640, 380); await p.mouse.up(); await p.waitForTimeout(400); check('nor a click that began elsewhere', !(await picked()))
   check('the mouse lights the card under it', await lit()); await p.mouse.move(640, 60); check('and it goes out when the mouse leaves', !(await lit()))
   await p.mouse.move(640, 380); await p.mouse.down(); await p.mouse.up(); check('pressing and letting go on a card chooses it', await until(p, () => !!document.querySelector('.picked') || !window.__game.world.choice, null, 2000))
+  await until(p, () => !!document.querySelector('.over')); await p.keyboard.down('KeyD'); await p.evaluate(() => window.__game.go('wilds', 1)); const x = await p.evaluate(() => window.__game.world.hero.x); check('a key held while a choice closes goes on walking', await until(p, (x) => window.__game.world.hero.x > x + 12, x, 5000)); await p.keyboard.up('KeyD')
 })
 
 await part('title and controls', { viewport: { width: 1280, height: 720 } }, async (p) => {
