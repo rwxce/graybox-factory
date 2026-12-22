@@ -16,25 +16,27 @@ import { createView } from './view.ts'
 
 const canvas = document.getElementById('game') as HTMLCanvasElement
 const view = createView(canvas), sound = createSound()
-let world: World = createWorld('warrior', 7), bot: Bot | null = null, turbo = 1, acc = 0, last = performance.now(), ended = false, frozen = false, inRun = false
+let world: World = createWorld('warrior', 7), bot: Bot | null = null, turbo = 1, acc = 0, last = performance.now(), ended = false, frozen = false, inRun = false, savedAt = 0
+const SAVE_EVERY = 5000, SAFE = 2 // fixed: ms of play between two saves; seconds unharmed after coming back, to find where you are
+const keep = () => { if (inRun && !frozen) { save(world); savedAt = performance.now() } }
 
 const ui = createUi(document.getElementById('ui')!, {
   play: (cls) => begin(createWorld(cls, (Date.now() & 0xffffff) | 1)),
   resume: () => lock(),
-  hasSave, load: () => { const w = load(createWorld('warrior', 7)); if (w) { recalc(w); begin(w) } },
+  hasSave, load: () => { const w = load(createWorld('warrior', 7)); if (w) { recalc(w); w.hero.safe = Math.max(w.hero.safe, SAFE); begin(w) } },
   restart: () => begin(createWorld(world.hero.cls, world.seed + 1)),
-  quit: () => { inRun = false; releaseInput(); release() },
+  quit: () => { keep(); inRun = false; releaseInput(); release() },
   choose: (i) => { inp.choose = i },
   sound: (k) => sound.ui(k), mute: () => { sound.toggle() },
 })
 function begin(w: World) { world = w; inRun = true; ended = false; frozen = false; acc = 0; releaseInput(); ui.close(); lock() }
 const touch = () => document.body.classList.contains('touch')
 function lock() { if (!bot && !touch()) grab() }
-setupInput(canvas, { active: () => ui.screen === 'play', pause: () => { releaseInput(); ui.pause(); release() }, world: () => world })
+setupInput(canvas, { active: () => ui.screen === 'play', pause: () => { keep(); releaseInput(); ui.pause(); release() }, world: () => world })
 // Escape frees the mouse without a key event: that is a pause too.
-setupCapture(canvas, () => { if (ui.screen === 'play' && !bot && !touch()) { releaseInput(); ui.pause() } }, () => ui.screen === 'play' && !!world.choice)
+setupCapture(canvas, () => { if (ui.screen === 'play' && !bot && !touch()) { keep(); releaseInput(); ui.pause() } }, () => ui.screen === 'play' && !!world.choice)
 const away = () => { if (ui.screen === 'play' && !bot && !frozen) { releaseInput(); ui.pause(); release() } }
-addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) away() })
+addEventListener('blur', () => { keep(); away() }); addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) { keep(); away() } }) // a phone may never bring the page back
 
 function frame(now: number) {
   const real = Math.min(0.1, (now - last) / 1000); last = now
@@ -44,10 +46,11 @@ function frame(now: number) {
     for (let n = 0; acc >= STEP && n < 600; n++) {
       if (bot) bot.drive(world, inp)
       step(world, inp); acc -= STEP
-      for (const e of world.events) { view.event(world, e); sound.event(world, e); if (e.type === 'dawn') save(world); if (e.type === 'parry' && e.kind === 'nina') ui.say('note.nina') }
+      for (const e of world.events) { view.event(world, e); sound.event(world, e); if (e.type === 'dawn') savedAt = 0; if (e.type === 'parry' && e.kind === 'nina') ui.say('note.nina') }
       world.events.length = 0
       if (world.phase !== 'play') break
     }
+    if (now - savedAt > SAVE_EVERY) keep()
     if (world.phase !== 'play' && !ended) { ended = true; clearSave(); release(); setTimeout(() => ui.end(world), bot ? 50 : 1400) }
   }
   view.draw(world, playing || frozen ? real : 0, inRun ? 'play' : 'title')

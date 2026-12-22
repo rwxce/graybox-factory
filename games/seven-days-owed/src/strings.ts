@@ -24,7 +24,7 @@ const T: Record<string, [ca: string, es: string, en: string]> = {
   'ui.class': ['Qui eres?', '¿Quién eras?', 'Who were you?'],
   'ui.class.hint': ['Cada ofici lluita a la seva manera, amb quatre armes que ningú més sap fer servir.', 'Cada oficio lucha a su manera, con cuatro armas que nadie más sabe usar.', 'Each fights in its own way, with four weapons nobody else can use.'],
   'ui.warning': ['La partida desada es perdrà.', 'Se perderá la partida guardada.', 'Your saved week will be lost.'],
-  'ui.saved': ['Desat a trenc d’alba', 'Guardado al alba', 'Saved at dawn'],
+  'ui.saved': ['Es desa sol', 'Se guarda solo', 'Saves by itself'],
   'ui.loading': ['Carregant', 'Cargando', 'Loading'],
   'ui.click': ['Fes clic per capturar el ratolí', 'Haz clic para capturar el ratón', 'Click to capture the mouse'],
   'ui.language.note': ['Es pot canviar des de la portada.', 'Se puede cambiar desde la portada.', 'You can change it from the title screen.'],

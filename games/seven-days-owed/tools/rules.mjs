@@ -270,6 +270,8 @@ const KINDS = Object.keys(FOES).filter((k) => k !== 'thrall')
   check('a save comes back the same', keep(back) === keep(w), 'something was lost')
   const bot2 = new Bot('decent', 9); let error = ''; try { for (let i = 0; i < 9e5 && back.day < 5 && back.phase === 'play'; i++) { bot2.drive(back, inp); step(back, inp); back.events.length = 0 } } catch (e) { error = e.message }
   check('and can be played on', back.day >= 5 || back.phase === 'won', error || `day ${back.day}`)
+  save(w); const id = [...box.keys()][0], old = JSON.parse(box.get(id)); delete old.level; box.set(id, JSON.stringify(old)); const elder = load(createWorld('warrior', 1)), bot3 = new Bot('decent', 9)
+  for (let i = 0; i < 9e5 && elder.day < 4 && elder.phase === 'play'; i++) { bot3.drive(elder, inp); step(elder, inp); elder.events.length = 0 } check('a save from before the ground was kept still works', elder.day >= 4)
   box.set([...box.keys()][0], '{broken'); check('a broken save is no save', load(createWorld('warrior', 1)) === null); clearSave(); check('a save can be thrown away', !hasSave())
 }
 // ---------- the week itself, played, and the words in it ----------

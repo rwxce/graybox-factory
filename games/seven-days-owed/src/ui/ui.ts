@@ -100,7 +100,7 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     credits: () => screen('credits', el('div', 'panel', el('header', 'head', el('h2', '', t('ui.credits'))), el('p', 'line', t('ui.credits.text')), backButton())),
     pause() {
       let sure = false; const over: HTMLButtonElement = act(t('ui.restart'), () => { if (sure) return hooks.restart(); sure = true; over.classList.add('sure'); over.lastElementChild!.textContent = t('ui.restart') + ' · ' + t('ui.warning') })
-      return screen('pause', el('div', 'panel', el('header', 'head', el('h2', '', t('ui.pause')), world && el('p', 'say', t('hud.day', { day: world.day }) + ' · ' + t('hud.souls', { n: world.souls.length }))), el('nav', 'menu', act(t('ui.resume'), resume), act(t('ui.settings'), () => go('settings'), 'settings'), over, act(t('ui.quit'), quit)), help(), el('p', 'say hint', t('help.ember'))))
+      return screen('pause', el('div', 'panel', el('header', 'head', el('h2', '', t('ui.pause')), world && el('p', 'say', t('hud.day', { day: world.day }) + ' · ' + t('hud.souls', { n: world.souls.length }) + ' · ' + t('ui.saved'))), el('nav', 'menu', act(t('ui.resume'), resume), act(t('ui.settings'), () => go('settings'), 'settings'), over, act(t('ui.quit'), quit)), help(), el('p', 'say hint', t('help.ember'))))
     },
     end() {
       const w = world!, won = w.phase === 'won', s = Math.round(w.time), row = (k: string, v: Kid) => el('div', '', el('span', '', t(k)), el('b', '', v))

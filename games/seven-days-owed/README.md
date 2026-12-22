@@ -12,9 +12,9 @@ On the site the game opens in the language of the page you came from (Catalan, S
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Move | WASD or arrows | Left stick |
-| Aim | Mouse (click to capture it) | Right stick |
-| Strike | Left click, or J | Attack button (drag it to aim), or the right stick pushed all the way |
+| Move | WASD or arrows | Stick |
+| Aim | Mouse (click to capture it) | You look where you walk |
+| Strike | Left click, or J | The big button |
 | The weapon's second move | Right click, or K | Button |
 | Dodge | Space or Shift | Button |
 | Skills | 1 to 4 (F is the first one) | Buttons |
@@ -29,7 +29,7 @@ On the site the game opens in the language of the page you came from (Catalan, S
 - **Classes.** The warrior feeds on blows given and taken, the mage on patience, the archer on distance, and the necromancer raises what it kills.
 - **Weapons.** The blacksmith forges a weapon up to +3. Two relics turn a +3 weapon into its great form, with a new shape and a new attack.
 - **Dying** sends you back to the start of the same map, or to the door of the lair if the great monster killed you. You keep levels, skills, weapons, gold and ore.
-- **Saving.** The week is saved at the start of each map.
+- **Saving.** The game saves by itself every five seconds, and when you pause, leave or switch to something else. Continue puts you back in the same spot, with the same monsters.
 
 ## Build notes
 
