@@ -34,8 +34,6 @@ test("Fosca opens in the visitor's language, dives and answers the controls", as
   await expect(page).toHaveURL(/\/es\/fosca\/$/);
   // The world is painted at load; software rendering in CI takes a while.
   await expect(page.getByRole("button", { name: "Sumérgete" })).toBeVisible({ timeout: 90_000 });
-  await page.getByRole("button", { name: "Sumérgete" }).click();
-  await expect(page.locator("#goal b")).toHaveText("Enciende la baliza 1");
   // Without a graphics card a frame takes more than a second, and the game moves at most 0.05 s per frame: a minute of
   // holding W is barely two seconds of diving. The world has been painted by now, so stop painting while the controls are tried.
   // Frames come from a timer meanwhile: the browser holds its own back until the paint already queued is done.
@@ -44,7 +42,12 @@ test("Fosca opens in the visitor's language, dives and answers the controls", as
     window.paint = { gl: {} };
     for (const name of ["clear", "drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) { window.paint.gl[name] = gl[name]; gl[name] = () => {}; }
     window.timedFrames(true);
+    // Reading one pixel waits for the paint already sent, which would otherwise hold up every frame that follows.
+    const world = document.getElementById("world").getContext("webgl2");
+    world.readPixels(0, 0, 1, 1, world.RGBA, world.UNSIGNED_BYTE, new Uint8Array(4));
   });
+  await page.getByRole("button", { name: "Sumérgete" }).click();
+  await expect(page.locator("#goal b")).toHaveText("Enciende la baliza 1");
   const z = () => page.evaluate(() => window.fosca.sub.pos.z);
   const from = await z();
   await page.keyboard.down("KeyW");
