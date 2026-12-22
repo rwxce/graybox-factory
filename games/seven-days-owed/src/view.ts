@@ -28,6 +28,7 @@ export function createView(canvas: HTMLCanvasElement): View {
   const fx = createFx(), lights = createLights(), smears: Smear[] = [], known = new Set<number>()
   let baked: Baked | null = null, time = 0, swing = 1
   let shape = ''
+  const lean = { x: 0, y: 0 }
   function frame(title: boolean, lair: boolean) { // the picture has the shape of the screen, whichever way the phone is held
     const now = `${innerWidth}x${innerHeight}x${devicePixelRatio}${title}${lair}`; if (now === shape || !innerWidth || !innerHeight) return
     shape = now; const k = fit(innerWidth, innerHeight, title, lair); canvas.width = W; canvas.height = H; c.imageSmoothingEnabled = false
@@ -36,17 +37,21 @@ export function createView(canvas: HTMLCanvasElement): View {
   type Entry = { y: number; go: () => void }
   const list: Entry[] = []
 
+  const turned = (by: number, at: number, size: number) => clamp(by, Math.min(0, at - size * 0.86), Math.max(0, at - size * 0.14)) // the view never turns so far that the hero leaves it
   function follow(w: World, real: number, snap: boolean) {
     const h = w.hero, l = w.level, great = w.foes.find((f) => f.boss && f.hp > 0)
-    const see = thumb.aims ? 0.5 : 0.2, sx = thumb.aims ? W * 0.22 : 46, sy = thumb.aims ? H * 0.16 : 28 // a thumb on the right stick turns the view there
-    let x = h.x + clamp(pointer.x * see, -sx, sx), y = h.y + (H > W ? 14 : -10) + clamp(pointer.y * see, -sy, sy)
+    const aims = thumb.aims, turnTo = great ? 0.5 : 1
+    let x = h.x + (aims ? 0 : clamp(pointer.x * 0.2, -46, 46)), y = h.y + (H > W ? 14 : -10) + (aims ? 0 : clamp(pointer.y * 0.2, -28, 28))
     if (great && dist(great, h) < 420) { const side = Math.min(70, W * 0.22); x += clamp((great.x - h.x) * (W < 400 ? 0.45 : 0.3), -side, side); y += clamp((great.y - 75 - h.y) * 0.65, H > W ? -72 : -(H / 2 - 36), 45) } // all of it stays in the picture, and the hero too, above the buttons of an upright phone
     const k = snap ? 1 : 1 - Math.exp(-real * 6.5); eye.x += (x - eye.x) * k; eye.y += (y - eye.y) * k
+    // A thumb on the right stick turns the view there. It is added after the map's edge has stopped the camera, so it works beside a wall too.
+    lean.x += ((aims ? clamp(pointer.x * 0.5, -W * 0.22, W * 0.22) * turnTo : 0) - lean.x) * k; lean.y += ((aims ? clamp(pointer.y * 0.5, -H * 0.16, H * 0.16) * turnTo : 0) - lean.y) * k
     const lw = l.w * TILE, lh = l.h * TILE
     const beside = W < 400 ? Math.round(W * 0.2) : 0 // a narrow picture may look past the sides, or aiming there would not move it
-    cam.x = Math.round(lw + beside * 2 < W ? (lw - W) / 2 : clamp(eye.x - W / 2, -beside, lw - W + beside)); const over = great ? 64 : 0 // room above a lair for a tall monster's head, clear of its name
+    const over = great ? 64 : 0 // room above a lair for a tall monster's head, clear of its name
     const under = H > W ? Math.round(H * 0.3) : 0 // and below any map on an upright phone, where the thumbs are
-    cam.y = Math.round(lh + over + under < H ? (lh - H + under - over) / 2 : clamp(eye.y - H / 2, -over, lh - H + under))
+    const cx = lw + beside * 2 < W ? (lw - W) / 2 : clamp(eye.x - W / 2, -beside, lw - W + beside), cy = lh + over + under < H ? (lh - H + under - over) / 2 : clamp(eye.y - H / 2, -over, lh - H + under)
+    cam.x = Math.round(cx + turned(lean.x, h.x - cx, W)); cam.y = Math.round(cy + turned(lean.y, h.y - cy, H))
   }
   function notice(w: World, real: number) { // blades leave a smear, blows an afterglow
     for (const z of w.zones) {
@@ -137,7 +142,7 @@ export function createView(canvas: HTMLCanvasElement): View {
     const exit = w.level.things.find((t) => t.kind === 'exit' && t.open && !t.used); if (exit) point(exit.x, exit.y - 20, 'teal')
     let left = 0; for (const f of w.foes) if (f.team === 'foe' && f.hp > 0) left++
     if (left > 0 && left <= 3) { const f = act.closest(w); if (f) point(f.x, f.y - 10, 'ember') }
-    if (w.choice || w.phase !== 'play') return
+    if (w.choice || w.phase !== 'play' || document.body.classList.contains('touch')) return // under a thumb there is no mark: the hero shows where it aims
     const x = clamp(Math.round(hx + pointer.x), 6, W - 7), y = clamp(Math.round(hy + 14 + pointer.y), 6, H - 7), gap = h.attack ? 4 : 3
     for (const [o, col] of [[1, C.night], [0, C.white]] as const) { c.fillStyle = col; for (const s of [-1, 1]) { c.fillRect(x + s * (gap + 2) - 1 - o, y - o, 3 + o * 2, 1 + o * 2); c.fillRect(x - o, y + s * (gap + 2) - 1 - o, 1 + o * 2, 3 + o * 2) } }
     c.fillStyle = C.teal; c.fillRect(x, y, 1, 1)

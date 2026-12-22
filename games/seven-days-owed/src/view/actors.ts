@@ -58,10 +58,10 @@ export function hero(w: World, fx: Fx, lights: Lights) {
   const h = w.hero, a = h.attack, s = sheet(`heroes/${h.cls}`) ?? box(22, 46), aim = h.roll > 0 ? h.rollAim : a?.aim ?? h.aim, ax = Math.cos(aim), ay = Math.sin(aim), side = ax < 0 ? -1 : 1
   const dx = h.x - mind.x, dy = h.y - mind.y, d = Math.hypot(dx, dy); mind.x = h.x; mind.y = h.y
   mind.moving = d > 0.15 && d < 40 ? 0.1 : mind.moving - at.dt
-  const still = mind.moving <= 0 && h.roll <= 0, view = still || Math.abs(ax) > 0.55 ? 'side' // only the side view stands on both feet
+  const view = Math.abs(ax) > 0.55 ? 'side'
     : ay > 0 ? 'down' : 'up', run = view === 'side' ? 'run' : view
   if (d < 40) mind.phase += (d / 9) * (view === 'side' ? (dx * side < -0.1 ? -1 : 1) : dy * ay < -0.1 ? -1 : 1) // feet move as far as the body does
-  let k = mind.moving > 0 || h.roll > 0 ? cut(s, run, Math.floor(mind.phase + 600)) : cut(s, 'idle', Math.floor(at.time * (s.anims.idle?.fps ?? 5)))
+  let k = mind.moving > 0 || h.roll > 0 ? cut(s, run, Math.floor(mind.phase + 600)) : view === 'side' ? cut(s, 'idle', Math.floor(at.time * (s.anims.idle?.fps ?? 5))) : cut(s, view, 1) // the step with both feet nearest the ground stands
   if (h.hurtT > 0 && view === 'side') k = cut(s, 'hurt', h.hurtT > 0.1 ? 0 : 1)
   const flip = view === 'side' && side < 0, x = X(h.x), jump = a?.move === 'leap' ? Math.sin(Math.min(1, a.t / a.dur) * Math.PI) * 26 : 0, y = Y(h.y) - Math.round(jump)
   shadow(X(h.x), Y(h.y), 11 - jump * 0.15); cast(s, k, X(h.x), Y(h.y), flip)

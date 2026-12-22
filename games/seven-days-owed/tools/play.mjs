@@ -132,6 +132,15 @@ await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, i
     await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = [] }); await touch('touchStart', 766, 308); await touch('touchMove', 766 + dx, 308 + dy)
     check(`the right thumb aims ${way}`, await until(p, (a) => Math.abs(Math.sin(window.__game.world.hero.aim - a)) < 0.1 && Math.cos(window.__game.world.hero.aim - a) > 0, Math.atan2(dy, dx), 4000)); await touch('touchEnd')
   }
+  // At the very edge of the map, and from a button round the stick: the view still turns, left and right of where it was.
+  for (const [from, x, y] of [['the stick', 766, 308], ['a button', 773, 210]]) {
+    const seen = []
+    for (const dx of [-40, 40]) {
+      await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = []; w.hero.x = 90 }); await touch('touchStart', x, y); await touch('touchMove', x + dx, y); await p.waitForTimeout(900)
+      seen.push(await p.evaluate(() => window.__game.screenAt()[0])); await touch('touchEnd')
+    }
+    check(`from ${from}, the view turns at the edge of the map (${seen})`, seen[0] - seen[1] > 55)
+  }
 })
 
 await b.close(); await server?.close()
