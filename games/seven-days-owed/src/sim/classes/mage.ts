@@ -1,5 +1,6 @@
 // The mage: far, fragile, and ruinous when left alone. Four weapons, six skills, five cards.
 import { STEP, addShot, addZone, angle, dist, emit, enemiesOf, gainFuel, hurtFoe, inZone, nearest, sight, walk, type Foe, type Hero, type HitOpts, type Shot, type Vec, type World } from '../core.ts'
+import { away, bodyCentre } from '../body.ts'
 import { defCard, defSkill, defWeapon, shotEnds, type SkillDef } from '../content.ts'
 import { aimedFoe, begin, bubble, cardsOf, hasteOf, hold, inFront, release } from './warrior.ts'
 
@@ -77,7 +78,7 @@ function zap(w: World, from: Vec, f: Foe, dmg: number, opts: HitOpts, jumps: num
     emit(w, 'chain', at, { n: to.id, kind: 'stormorb' }); hurtFoe(w, to, dmg, at, opts, 20)
     if (i >= jumps) return
     at = to; dmg *= 0.7
-    to = enemiesOf(w, 'hero').filter((o) => !done.includes(o.id) && dist(o, at) < range).sort((a, b) => dist(a, at) - dist(b, at))[0]
+    to = enemiesOf(w, 'hero').filter((o) => !done.includes(o.id) && away(at, o) < range).sort((a, b) => away(at, a) - away(at, b))[0]
     if (to) done.push(to.id)
   }
 }
@@ -90,7 +91,7 @@ defWeapon({
       s = addShot(w, { kind: 'stormorb', team: 'hero', ...inFront(h, 10), aim: h.aim, speed: 200, r: 7, dmg: 4, pierce: 999, knock: 10, onEnd: 'stormorb' }); emit(w, 'shoot', h, { kind: 'stormorb' })
     }
     s.life = 1
-    const near = aimedFoe(w, h, ORB_FAR, 0.9), to = inFront(h, near ? dist(h, near) : ORB_FAR), d = dist(s, to), a = angle(s, to), v = Math.min(260, d * 7)
+    const near = aimedFoe(w, h, ORB_FAR, 0.9), to = inFront(h, near ? Math.min(ORB_FAR, dist(h, bodyCentre(near))) : ORB_FAR), d = dist(s, to), a = angle(s, to), v = Math.min(260, d * 7)
     s.vx += (Math.cos(a) * v - s.vx) * 0.2; s.vy += (Math.sin(a) * v - s.vy) * 0.2
     if (h.buffs.zap) return
     const f = nearest(w, s, 'hero', 62 * h.mods.area)

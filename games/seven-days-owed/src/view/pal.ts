@@ -1,5 +1,6 @@
 // Colours, the dither pattern and small pixel canvases that everything in the view shares.
-export const W = 480, H = 270 // fixed: the native picture, scaled up by whole pixels
+export let W = 480, H = 270 // the native picture. It takes the shape of the screen and always shows about as much ground: fit() below
+export const TITLE = [480, 270] as const // fixed: the size of the title's drawing
 export type Ctx = CanvasRenderingContext2D
 export type RGB = [number, number, number]
 
@@ -48,6 +49,21 @@ export function noise(x: number, y: number) { // smooth value noise, 0..1
 export function layer(w: number, h: number): Ctx {
   const e = document.createElement('canvas'); e.width = Math.max(1, w); e.height = Math.max(1, h)
   const c = e.getContext('2d')!; c.imageSmoothingEnabled = false; return c
+}
+const whole: Ctx[] = [] // the canvases as big as the picture
+export const picture = () => { const c = layer(W, H); whole.push(c); return c }
+/** The size of one art pixel on this screen, in css pixels. The title's drawing covers the screen; play keeps its amount of ground, a little closer on a phone. */
+export function zoom(vw: number, vh: number, title = false, lair = false) {
+  if (title) return Math.max(vw / TITLE[0], vh / TITLE[1])
+  const k = Math.sqrt((vw * vh) / (480 * 270 * (Math.min(vw, vh) < 500 ? 0.84 : 1))), dpr = devicePixelRatio || 1; if (lair && vh / k < 262) return vh / 296 // a great monster is tall: a low screen steps back
+  const sharp = Math.round(k * dpr) / dpr
+  return Math.abs(sharp / k - 1) < 0.07 ? sharp : k // whole screen pixels when they are near
+}
+/** Shapes the picture for the screen. */
+export function fit(vw: number, vh: number, title: boolean, lair: boolean) {
+  const k = zoom(vw, vh, title, lair); W = Math.ceil(vw / k - 0.01); H = Math.ceil(vh / k - 0.01); kept.clear()
+  for (const c of whole) { c.canvas.width = W; c.canvas.height = H; c.imageSmoothingEnabled = false }
+  return k
 }
 // Paints a small canvas pixel by pixel. put writes one pixel: colour and alpha 0..255.
 export function paint(w: number, h: number, draw: (put: (x: number, y: number, c: RGB, a?: number) => void) => void) {

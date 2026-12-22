@@ -170,7 +170,7 @@ great({ id: 'moth', hp: 6100, dmg: 18, speed: 66, r: 18, xp: 55, gold: 70 }, {
 })
 
 // ---------- day 5: two executioners on one chain ----------
-// One Foe with two bodies and one health. Blows only reach f.x, f.y, so f is always the brother nearest the hero and the two
+// One Foe with two bodies and one health, and a blow to either counts (body.ts). f is always the brother nearest the hero and the two
 // trade places when that changes. data.who: which one stands at f.x, f.y (0 axe, 1 sword); the other is at data.x2, y2, facing
 // data.aim2. data.act: who is striking (0 axe, 1 sword, 2 both).
 const brother = (f: Foe, i: number): Body & { aim: number } => (f.data.who === i ? { x: f.x, y: f.y, r: f.r, aim: f.aim } : { x: f.data.x2, y: f.data.y2, r: f.r, aim: f.data.aim2 })
@@ -196,7 +196,7 @@ great({ id: 'twins', hp: 6600, dmg: 21, speed: 50, r: 14, xp: 60, gold: 80 }, {
     const D = f.data
     if (D.who === undefined) { D.who = 0; D.act = 2; D.aim2 = f.aim; const p = spot(w, { x: f.x, y: f.y + 44 }, 20, f.r, f); D.x2 = p.x; D.y2 = p.y }
     if (dist({ x: D.x2, y: D.y2 }, w.hero) < dist(f, w.hero) - 4) {
-      const { x, y, aim } = f; f.x = D.x2; f.y = D.y2; f.aim = D.aim2; D.x2 = x; D.y2 = y; D.aim2 = aim; D.who = 1 - D.who; f.vx = f.vy = 0
+      const { x, y, aim } = f, face = D.face; f.x = D.x2; f.y = D.y2; f.aim = D.aim2; D.x2 = x; D.y2 = y; D.aim2 = aim; D.face = D.face2; D.face2 = face; D.who = 1 - D.who; f.vx = f.vy = 0
     }
   },
   stroll(w, f, t, dt) { // one on each side of you
@@ -250,7 +250,7 @@ great({ id: 'hollowking', hp: 8300, dmg: 21, speed: 42, r: 17, xp: 65, gold: 90 
         }
         for (let i = 0; i < 2; i++) if (at(f, i * (W(w) + 0.12) + W(w) - 0.04, dt)) rush(f, 170)
       } },
-    { id: 'lunge', time: (w) => W(w) + 0.55, rest: 0.9, begin: (w, f) => { f.data.far = reach(w, f, f.aim, 200); put(w, f, { kind: 'lunge', shape: 'line', r: f.data.far, aim: f.aim, width: 30, warn: W(w), live: 0.05, dmg: 0 }) },
+    { id: 'lunge', time: (w) => W(w) + 0.55, rest: 0.9, begin: (w, f) => { f.data.far = reach(w, f, f.aim, 200); put(w, f, { kind: 'lunge', shape: 'line', r: f.data.far, aim: f.aim, width: 38, warn: W(w), live: 0.05, dmg: 0 }) },
       tick: (w, f) => { if (f.t > W(w) && f.t < W(w) + f.data.far / 460) { rush(f, 460); touch(w, f, f, 15) } } },
     { id: 'swords', big: true, time: (w) => W(w) + 1.9, rest: 1.5, begin: (w, f) => { f.data.a = w.rnd() * TAU }, // a dance of sword lines through where you stand
       tick: (w, f, t, dt) => { for (let i = 0; i < 7; i++) if (at(f, 0.02 + i * 0.27, dt)) { const aim = f.data.a + i * 1.13; put(w, f, { kind: 'swordline', shape: 'line', ...on(t, aim, -230), r: 460, aim, width: 15, warn: W(w), knock: 40 }) } } },

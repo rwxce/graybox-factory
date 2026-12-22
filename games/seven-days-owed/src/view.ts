@@ -8,8 +8,8 @@ import { blit, loaded, look } from './view/assets.ts'
 import { createFx } from './view/fx.ts'
 import { STRIP, TALL, bake, type Baked } from './view/ground.ts'
 import { createLights, fire, halo } from './view/light.ts'
-import { C, H, RAMP, W, element, hex, keep, paint, type RampName } from './view/pal.ts'
-import { at, body, mask, shade, shine } from './view/stage.ts'
+import { C, H, RAMP, W, element, fit, hex, keep, paint, type RampName } from './view/pal.ts'
+import { at, body, mask, screen, shade, shine } from './view/stage.ts'
 import { drawTitle } from './view/title.ts'
 import { drawEdge, drawSmear, drawZone, type Smear } from './view/zones.ts'
 
@@ -24,21 +24,27 @@ const arrow = (ramp: RampName, turn: number) => keep(`arrow${ramp}${turn}`, () =
 }))
 
 export function createView(canvas: HTMLCanvasElement): View {
-  canvas.width = W; canvas.height = H
   const c = canvas.getContext('2d', { alpha: false })!, counts: Record<string, number> = {}, cam = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
   const fx = createFx(), lights = createLights(), smears: Smear[] = [], known = new Set<number>()
   let baked: Baked | null = null, time = 0, swing = 1
-  c.imageSmoothingEnabled = false
+  let shape = ''
+  function frame(title: boolean, lair: boolean) { // the picture has the shape of the screen, whichever way the phone is held
+    const now = `${innerWidth}x${innerHeight}x${devicePixelRatio}${title}${lair}`; if (now === shape || !innerWidth || !innerHeight) return
+    shape = now; const k = fit(innerWidth, innerHeight, title, lair); canvas.width = W; canvas.height = H; c.imageSmoothingEnabled = false
+    canvas.style.width = W * k + 'px'; canvas.style.height = H * k + 'px'; screen.k = k
+  }
   type Entry = { y: number; go: () => void }
   const list: Entry[] = []
 
   function follow(w: World, real: number, snap: boolean) {
     const h = w.hero, l = w.level, great = w.foes.find((f) => f.boss && f.hp > 0)
-    let x = h.x + clamp(pointer.x * 0.2, -46, 46), y = h.y - 10 + clamp(pointer.y * 0.2, -28, 28)
-    if (great && dist(great, h) < 420) { x += clamp((great.x - h.x) * 0.3, -70, 70); y += clamp((great.y - 75 - h.y) * 0.42, -78, 45) }
+    let x = h.x + clamp(pointer.x * 0.2, -46, 46), y = h.y + (H > W ? 14 : -10) + clamp(pointer.y * 0.2, -28, 28)
+    if (great && dist(great, h) < 420) { const side = Math.min(70, W * 0.22); x += clamp((great.x - h.x) * (W < 400 ? 0.45 : 0.3), -side, side); y += clamp((great.y - 75 - h.y) * 0.65, H > W ? -72 : -(H / 2 - 36), 45) } // all of it stays in the picture, and the hero too, above the buttons of an upright phone
     const k = snap ? 1 : 1 - Math.exp(-real * 6.5); eye.x += (x - eye.x) * k; eye.y += (y - eye.y) * k
     const lw = l.w * TILE, lh = l.h * TILE
-    cam.x = Math.round(lw < W ? (lw - W) / 2 : clamp(eye.x - W / 2, 0, lw - W)); cam.y = Math.round(lh < H ? (lh - H) / 2 : clamp(eye.y - H / 2, 0, lh - H))
+    cam.x = Math.round(lw < W ? (lw - W) / 2 : clamp(eye.x - W / 2, 0, lw - W)); const over = great ? 64 : 0 // room above a lair for a tall monster's head, clear of its name
+    const under = H > W ? Math.round(H * 0.3) : 0 // and below any map on an upright phone, where the thumbs are
+    cam.y = Math.round(lh + over + under < H ? (lh - H + under - over) / 2 : clamp(eye.y - H / 2, -over, lh - H + under))
   }
   function notice(w: World, real: number) { // blades leave a smear, blows an afterglow
     for (const z of w.zones) {
@@ -138,6 +144,6 @@ export function createView(canvas: HTMLCanvasElement): View {
   return {
     counts, cam, holding: () => fx.holding(),
     event(w, e) { counts[e.type] = (counts[e.type] ?? 0) + 1; fx.event(w, e) },
-    draw(w, real, mode) { time += real; if (mode === 'title') { c.setTransform(1, 0, 0, 1, 0, 0); drawTitle(c, performance.now() / 1000) } else play(w, real) },
+    draw(w, real, mode) { time += real; frame(mode === 'title', w.mode === 'lair'); if (mode === 'title') { c.setTransform(1, 0, 0, 1, 0, 0); drawTitle(c, performance.now() / 1000) } else play(w, real) },
   }
 }

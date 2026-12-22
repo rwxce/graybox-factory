@@ -37,10 +37,15 @@ export function setupCapture(c: HTMLCanvasElement, freed: () => void, choosing: 
   })
   addEventListener('click', (e) => {
     if (!e.isTrusted || !over() || e.detail === 0) return // detail 0: a button pressed with the keyboard
-    const el = under(), b = el?.closest<HTMLElement>('button'); if (b) b.click(); else el?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    under()?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })) // ui.ts checks that it was pressed there too
   })
+  addEventListener('mousedown', (e) => { if (e.isTrusted && over() && e.button === 0) under()?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', clientX: x, clientY: y })) })
   addEventListener('wheel', (e) => { if (over()) under()?.closest('.over')?.scrollBy(0, e.deltaY) }, { passive: true })
 }
 function place() { mark.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)` }
 /** Every frame: the game's own pointer is there only while a choice is open and the browser's is held. */
-export function drawPointer() { const show = locked() && open(); if (mark.hidden === show) { mark.hidden = !show; place() } }
+export function drawPointer() { const show = locked() && open(); if (mark.hidden !== show) return
+  mark.hidden = !show; if (!show) return
+  const head = document.querySelector('.over:not(.leave) .head, .over:not(.leave) .face')?.getBoundingClientRect(); if (head) { x = head.left + head.width / 2; y = head.top + head.height / 2 } // it starts away from the answers
+  place()
+}

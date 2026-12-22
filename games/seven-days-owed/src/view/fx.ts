@@ -1,5 +1,6 @@
 // The answer to every event: particles, numbers, shake, hit-stop, flashes. A bigger event gets a bigger answer.
 import type { EventName } from '../events.ts'
+import { BODY, bodyCentre } from '../sim/body.ts'
 import { TAU, dist, type GameEvent, type World } from '../sim/core.ts'
 import { settings } from '../settings.ts'
 import { fire, soul } from './light.ts'
@@ -63,9 +64,9 @@ export function createFx() {
     swap: (_, e) => { rise(e.x, e.y, 10, 'bone', 8, 60); ring(e.x, e.y - 14, 16, 'bone', 0.2) },
     skill: (_, e) => { const r = el(e); ring(e.x, e.y, 34, r, 0.35); rise(e.x, e.y, 18, r, 18, 70); glow(e.x, e.y - 10, 96, lamp(r), 0.35); shake(0.25) },
     nofuel: (_, e) => burst(e.x, e.y, 22, 'dust', 6, 22, { g: 60, life: 0.4 }),
-    hit: (_, e) => { burst(e.x, e.y, 14, 'bone', 7, 95); label(e.x, e.y - 30, e.n ?? 0, 'bone'); shake(0.12); stop(28) },
-    heavy: (_, e) => { burst(e.x, e.y, 14, 'bone', 16, 140); dust(e.x, e.y, 6, 40); ring(e.x, e.y - 12, 20, 'bone', 0.18); label(e.x, e.y - 32, e.n ?? 0, 'gold', true); shake(0.35); stop(65) },
-    crit: (_, e) => { burst(e.x, e.y, 14, 'gold', 20, 170); star(e.x, e.y - 14); label(e.x, e.y - 34, e.n ?? 0, 'gold', true); glow(e.x, e.y - 10, 56, lamp('gold'), 0.15); shake(0.4); stop(80) },
+    hit: (w, e) => { e = chest(w, e); burst(e.x, e.y, 14, 'bone', 7, 95); label(e.x, e.y - 30, e.n ?? 0, 'bone'); shake(0.12); stop(28) },
+    heavy: (w, e) => { e = chest(w, e); burst(e.x, e.y, 14, 'bone', 16, 140); dust(e.x, e.y, 6, 40); ring(e.x, e.y - 12, 20, 'bone', 0.18); label(e.x, e.y - 32, e.n ?? 0, 'gold', true); shake(0.35); stop(65) },
+    crit: (w, e) => { e = chest(w, e); burst(e.x, e.y, 14, 'gold', 20, 170); star(e.x, e.y - 14); label(e.x, e.y - 34, e.n ?? 0, 'gold', true); glow(e.x, e.y - 10, 56, lamp('gold'), 0.15); shake(0.4); stop(80) },
     chain: (w, e) => { const o = w.foes.find((f) => f.id === e.n); if (o) { bolts.push({ x: e.x, y: e.y - 14, to: { x: o.x, y: o.y - 14 }, t: 0 }); burst(o.x, o.y, 14, 'storm', 8, 80, { g: 0 }); glow(o.x, o.y, 56, lamp('storm'), 0.15) } },
     burn: (_, e) => { rise(e.x, e.y, 6, 'gold', 5, 50); label(e.x, e.y - 26, e.n ?? 0, 'gold') },
     block: (w, e) => { const a = w.hero.aim; burst(e.x + Math.cos(a) * 12, e.y + Math.sin(a) * 9, 16, 'bone', 12, 110); shake(0.3); stop(45) },
@@ -108,6 +109,12 @@ export function createFx() {
     soul: (_, e) => { wisp(e.x, e.y, 16); ring(e.x, e.y - 10, 110, 'teal', 0.8); rise(e.x, e.y, 30, 'teal', 70, 130); glow(e.x, e.y - 20, 260, soul, 1.4); light(C.teal, 0.35, 0.8); shake(0.5) },
     won: (_, e) => { light(C.white, 0.7, 1.4); for (const r of [80, 160, 300]) ring(e.x, e.y, r, 'gold', 0.5 + r / 260); rise(e.x, e.y, 180, 'gold', 140, 80); rise(e.x, e.y, 60, 'teal', 80, 120); glow(e.x, e.y, 320, lamp('gold'), 2) },
     lost: (_, e) => { light(C.night, 0.95, 2.2); rise(e.x, e.y, 30, 'teal', 90, 140); ring(e.x, e.y, 240, 'shadow', 1.2); edge = 1.2; shake(0.9) },
+  }
+  // A blow on a great monster shows where it lands on the drawn body, on the side of the hero; the feet are far below.
+  function chest(w: World, e: GameEvent): GameEvent {
+    const s = BODY[e.kind ?? ''], f = w.foes.find((o) => o.boss && o.kind === e.kind); if (!s || !f) return e
+    const m = bodyCentre(f), x = e.x + m.x - f.x, y = e.y + m.y - f.y, a = Math.atan2(w.hero.y - y, w.hero.x - x)
+    return { ...e, x: x + Math.cos(a) * s.wide * 0.3, y: y + Math.sin(a) * s.tall * 0.3 }
   }
   function star(x: number, y: number) { for (let i = 0; i < 4; i++) for (let n = 0; n < 5; n++) { const a = (i * TAU) / 4 + Math.PI / 4; bit(x, y, 0, 'gold', { vx: Math.cos(a) * (60 + n * 46), vy: Math.sin(a) * (60 + n * 46), drag: 7, life: 0.24 }) } }
   function wisp(x: number, y: number, n: number) { for (let i = 0; i < n; i++) bit(x + rnd() * 12 - 6, y, 12, 'teal', { vx: rnd() * 80 - 40, vy: rnd() * 60 - 30, vz: 24, drag: 2.4, life: 0.9, size: 2, home: 1 }) }

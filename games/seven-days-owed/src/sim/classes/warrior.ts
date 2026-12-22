@@ -1,5 +1,6 @@
 // The warrior: close, heavy, fed by rage. Four weapons, six skills, five cards.
-import { STEP, addShot, addZone, angle, clamp, dist, emit, enemiesOf, heal, sight, solidAt, turn, walk, type Attack, type Foe, type Hero, type HitOpts, type Shot, type Vec, type World, type Zone } from '../core.ts'
+import { STEP, addShot, addZone, angle, clamp, dist, emit, enemiesOf, heal, sight, solidAt, walk, type Attack, type Foe, type Hero, type HitOpts, type Shot, type Vec, type World, type Zone } from '../core.ts'
+import { away, beside } from '../body.ts'
 import { defCard, defSkill, defWeapon, shotEnds, type SkillDef, type WeaponDef } from '../content.ts'
 
 // ---------- shared with the mage ----------
@@ -10,7 +11,7 @@ export const inFront = (h: Hero, d: number, aim = h.aim): Vec => ({ x: h.x + Mat
 export function aimedFoe(w: World, h: Hero, range: number, arc: number) {
   let best: Foe | null = null, low = Infinity
   for (const f of enemiesOf(w, 'hero')) {
-    const d = dist(h, f), off = Math.abs(turn(h.aim, angle(h, f))), score = d + off * 60
+    const d = away(h, f), off = beside(h, h.aim, f), score = d + off * 60
     if (d < range && off < arc / 2 && score < low && sight(w.level, h, f)) { low = score; best = f }
   }
   return best
@@ -37,7 +38,7 @@ const stepTime = (w: World, h: Hero) => (w.slow > 0 ? STEP * 0.35 : STEP) * hast
 const fury = (h: Hero) => 1 + (h.fuel >= 80 ? 0.1 * cardsOf(h, 'rage') : 0)
 
 function lunge(w: World, h: Hero, push: number) {
-  if (enemiesOf(w, 'hero').some((f) => dist(h, f) < f.r + 12 && Math.abs(turn(h.attack!.aim, angle(h, f))) < 1)) return // already in his face
+  if (enemiesOf(w, 'hero').some((f) => away(h, f) < f.r + 12 && beside(h, h.attack!.aim, f) < 1)) return // already in his face
   h.vx += Math.cos(h.attack!.aim) * push; h.vy += Math.sin(h.attack!.aim) * push
 }
 function cut(w: World, h: Hero, kind: string, r: number, arc: number, dmg: number, knock: number, opts: HitOpts, more: Partial<Zone> = {}) {
@@ -176,7 +177,7 @@ const LEAP = 270 // fixed: px/s in the air
 skill('leap', 25, 6, (w, h) => {
   const f = aimedFoe(w, h, 150, 1.2)
   if (f) h.aim = angle(h, f)
-  begin(h, 'leap', clamp(f ? dist(h, f) - 8 : 105, 30, 140) / LEAP + 0.12); h.safe = Math.max(h.safe, h.attack!.dur + 0.1); emit(w, 'swing', h, { kind: 'leap' }); return true
+  begin(h, 'leap', clamp(f ? dist(h, f) - (f.boss ? f.r + h.r : 8) : 105, 30, 140) / LEAP + 0.12); h.safe = Math.max(h.safe, h.attack!.dur + 0.1); emit(w, 'swing', h, { kind: 'leap' }); return true
 })
 MOVES.leap = (w, h, a) => {
   if (a.t < a.dur - 0.12) { const d = LEAP * stepTime(w, h); walk(w.level, h, Math.cos(a.aim) * d, Math.sin(a.aim) * d) }

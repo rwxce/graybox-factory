@@ -1,4 +1,5 @@
 // Every rule in GAME.md, checked straight on the simulation (no browser).   node tools/rules.mjs [part of a name]
+import { BODY, bodyCentre } from '../src/sim/body.ts'
 import { STEP, TILE, addShot, addZone, blocked, dist, drop, hurtFoe, newInput } from '../src/sim/core.ts'
 import { CARDS, FOES, SKILLS, WEAPONS } from '../src/sim/content.ts'
 import { CLASSES, createWorld, enter, gainXp, newWeapon, recalc, spawn, step, xpFor } from '../src/sim/sim.ts'
@@ -167,6 +168,26 @@ const KINDS = Object.keys(FOES).filter((k) => k !== 'thrall')
   const kinds = (day) => { const s = new Set(); for (let seed = 1; seed < 40; seed++) { const w = field('warrior', day, seed); for (const p of ['wilds', 'cave']) for (const v of makeLevel(p, day, w.rnd).waves) v.foes.forEach((f) => s.add(f.replace('*', ''))) } return s }
   const met = [1, 2, 3, 4, 5, 6].map(kinds), first = { ghoul: 1, crawler: 1, hound: 2, bowbones: 2, bloat: 3, wisp: 3, shieldbones: 4, stalker: 5, cultist: 5, knight: 6 }
   all('new monsters come on the day they should', Object.keys(first), (k) => { const d = met.findIndex((s) => s.has(k)) + 1; return d === first[k] ? '' : `day ${d}, not ${first[k]}` })
+}
+// ---------- the body you see is the body you hit ----------
+{
+  const stand = (kind, aim, second) => { // held still, looking left or right; for the twins, either of the two
+    const w = field(), h = w.hero, f = spawn(w, kind, { x: h.x, y: h.y }); run(w, newInput(), 0.1); w.zones = []; w.shots = []; f.stun = 1e9; f.aim = aim; f.vx = f.vy = 0
+    if (kind === 'twins') { f.data.aim2 = aim; f.data.x2 = f.x + 250; f.data.y2 = f.y; if (second) { f.data.x2 = f.x; f.x += 250 } }
+    h.x = 60; h.y = 60; run(w, newInput(), 0.05); const c = bodyCentre(f); if (second) c.x += f.data.x2 - f.x
+    return { w, f, c, wide: BODY[kind].wide / 2, tall: BODY[kind].tall / 2 }
+  }
+  const fly = (kind, aim, second, from, to) => { const s = stand(kind, aim, second), a = from(s), b = to(s), hp = s.f.hp; addShot(s.w, { kind: 'arrow', team: 'hero', ...a, aim: Math.atan2(b.y - a.y, b.x - a.x), speed: 400, dmg: 5, life: dist(a, b) / 400 }); run(s.w, newInput(), 1); return s.f.hp < hp }
+  const ways = [[-1, 0], [1, 0], [0, -1], [0, 1]], looks = BOSSES.flatMap((b) => [[b, 0], [b, Math.PI], ...(b === 'twins' ? [[b, 0, 1], [b, Math.PI, 1]] : [])])
+  all('an arrow at the chest of a great monster hits, from every side', looks, ([k, aim, second]) => ways.filter(([x, y]) => !fly(k, aim, second, (s) => ({ x: s.c.x + x * (s.wide + 40), y: s.c.y + y * (s.tall + 40) }), (s) => s.c)).join(' and '))
+  const gap = 12 + 4 // px beside the body, and the arrow's own half
+  all('one that passes 12 px beside the body does not', looks, ([k, aim, second]) => ways.filter(([x, y]) => { // along each side, from corner to corner; the feet count as its underside
+    const at = (s, k) => ({ x: s.c.x + (x ? x * (s.wide + gap) : k * (s.wide + 20)), y: y > 0 ? Math.max(s.c.y + s.tall, s.f.y + s.f.r) + gap : y ? s.c.y - s.tall - gap : s.c.y + k * (s.tall + 20) })
+    return fly(k, aim, second, (s) => at(s, -1), (s) => at(s, 1))
+  }).join(' and '))
+  const slash = (kind, aim) => { const { w, f, c, wide } = stand(kind, 0), h = w.hero, hp = f.hp, i = newInput(); h.x = c.x - wide - 14; h.y = c.y; i.aim = aim; i.attack = true; run(w, i, 0.2); return f.hp < hp }
+  all('a sword reaches the side of the body, and not with your back to it', BOSSES, (k) => (!slash(k, 0) ? 'missed' : slash(k, Math.PI) ? 'hit backwards' : ''))
+  all('nobody can stand in its feet', BOSSES.filter((k) => k !== 'moth'), (k) => { const { w, f } = stand(k, 0), h = w.hero, i = newInput(); h.x = f.x - 60; h.y = f.y; i.mx = 1; let least = 99; run(w, i, 0.7, () => { least = Math.min(least, dist(h, f)) }); return least < f.r + h.r - 2 ? `${least.toFixed(0)} px from the middle` : '' })
 }
 // ---------- places ----------
 {

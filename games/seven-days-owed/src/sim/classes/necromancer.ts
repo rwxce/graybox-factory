@@ -1,9 +1,10 @@
 // The necromancer: fights in person, spends the fallen, and points the dead at whatever must die next.
 // Souls (h.fuel, 0-5) come from kills in sim.ts; blows add a fraction, so a lone great monster still feeds them.
 import {
-  TAU, addShot, addZone, angle, dist, emit, enemiesOf, heal, hurtFoe, inZone, sight, walk,
+  TAU, addShot, addZone, angle, dist, emit, enemiesOf, heal, hurtFoe, meets, sight, walk,
   type Foe, type Hero, type Vec, type World,
 } from '../core.ts'
+import { away, bodyCentre } from '../body.ts'
 import { FOES, defCard, defFoe, defSkill, defWeapon, shotEnds } from '../content.ts'
 import { spawn, steer } from '../sim.ts'
 import { act, aimedFoe, aimedSpot, landing, lunge, rate } from './archer.ts'
@@ -32,10 +33,10 @@ defFoe({
     let prey: Foe | null = null
     if (d.order > 0 && d.prey) { prey = w.foes.find((o) => o.id === d.prey && o.hp > 0) ?? null; if (!prey) d.order = 0 }
     const post: Vec = d.order > 0 ? { x: d.px, y: d.py } : h
-    if (!prey) { let bd = Infinity; for (const o of enemiesOf(w, 'hero')) if (o.awake && dist(o, post) < (d.order > 0 ? 70 : 140)) { const n = dist(o, f); if (n < bd) { bd = n; prey = o } } }
+    if (!prey) { let bd = Infinity; for (const o of enemiesOf(w, 'hero')) if (o.awake && away(post, o) < (d.order > 0 ? 70 : 140)) { const n = away(f, o); if (n < bd) { bd = n; prey = o } } }
     if (prey) {
       const a = angle(f, prey)
-      if (dist(f, prey) < 17 + prey.r) { f.aim = a; if (f.t > 0.52 || d.rush) { f.state = 'strike'; f.t = 0; f.n = 0 } }
+      if (away(f, prey) < 17 + prey.r) { f.aim = angle(f, bodyCentre(prey)); if (f.t > 0.52 || d.rush) { f.state = 'strike'; f.t = 0; f.n = 0 } }
       else { f.state = 'walk'; steer(f, a, f.speed * pace * (d.rush ? 2.2 : 1)) }
       return
     }
@@ -67,7 +68,7 @@ defWeapon({
     a.fired = 1
     if (step === 3) { // the reaping: whoever is nearly dead dies now
       const z = addZone(w, { kind: 'reap', team: 'hero', x: h.x, y: h.y, r: 58 * h.mods.area, dmg: 32, knock: -110, live: 0.1, opts: { fuel: 0.35, heavy: true } })
-      for (const f of enemiesOf(w, 'hero')) if (!f.boss && f.hp < f.maxHp * 0.25 && inZone(z, f)) { z.hit.push(f.id); hurtFoe(w, f, f.hp + 20, h, z.opts, 0) }
+      for (const f of enemiesOf(w, 'hero')) if (!f.boss && f.hp < f.maxHp * 0.25 && meets(z, f)) { z.hit.push(f.id); hurtFoe(w, f, f.hp + 20, h, z.opts, 0) }
     } else {
       lunge(w, h, a.aim, 60)
       addZone(w, { kind: 'scythe', team: 'hero', shape: 'cone', x: h.x, y: h.y, r: (step === 2 ? 50 : 44) * h.mods.area, aim: a.aim, arc: step === 2 ? TAU : 2.7, dmg: step === 2 ? 28 : 19, knock: -70, live: 0.07, opts: { fuel: 0.15, heavy: step === 2 } })
@@ -104,8 +105,8 @@ defWeapon({
 })
 shotEnds.wispleap = (w, s) => { // great form: a wisp that has fed leaps to the next one, or circles back for a second bite
   if (!s.hit.length) return
-  const near = enemiesOf(w, 'hero').filter((f) => dist(f, s) < 110).sort((a, b) => dist(a, s) - dist(b, s)), next = near.find((f) => !s.hit.includes(f.id))
-  if (next) wisp(w, landing(w, s), angle(s, next), s.dmg * 0.8, next.id, { hit: [...s.hit], onEnd: s.hit.length < 4 ? 'wispleap' : undefined })
+  const near = enemiesOf(w, 'hero').filter((f) => away(s, f) < 110).sort((a, b) => away(s, a) - away(s, b)), next = near.find((f) => !s.hit.includes(f.id))
+  if (next) wisp(w, landing(w, s), angle(s, bodyCentre(next)), s.dmg * 0.8, next.id, { hit: [...s.hit], onEnd: s.hit.length < 4 ? 'wispleap' : undefined })
   else if (near[0]) wisp(w, landing(w, s), Math.atan2(-s.vy, -s.vx) + 0.6, s.dmg * 0.5, near[0].id)
 }
 
@@ -144,7 +145,7 @@ defWeapon({
     act(h, 'blooddagger' + step, 0.25); lunge(w, h, h.aim, 70)
     if (paid) h.hp -= 1
     const z = addZone(w, { kind: 'bloodstab', team: 'hero', shape: 'cone', x: h.x, y: h.y, r: 30 * h.mods.area, aim: h.aim, arc: 1.4, live: 0.05, dmg: paid ? 8 : 5, knock: 12, opts: { fuel: 0.07 } })
-    for (const f of enemiesOf(w, 'hero')) if (inZone(z, f)) f.data.wound = Math.min(WOUNDS, (f.data.wound ?? 0) + 1)
+    for (const f of enemiesOf(w, 'hero')) if (meets(z, f)) f.data.wound = Math.min(WOUNDS, (f.data.wound ?? 0) + 1)
     emit(w, 'swing', h, { kind: 'blooddagger', n: step })
   },
   tick() {},
@@ -153,7 +154,7 @@ defWeapon({
     act(h, 'blooddagger2', 0.4); lunge(w, h, h.aim, 190)
     const z = addZone(w, { kind: 'bloodrip', team: 'hero', shape: 'cone', x: h.x, y: h.y, r: 44 * h.mods.area, aim: h.aim, arc: 1.7, live: 0.1, dmg: 6, knock: 60, opts: { fuel: 0.1, heavy: true } })
     let drunk = 0
-    for (const f of enemiesOf(w, 'hero')) if (inZone(z, f) && f.data.wound) {
+    for (const f of enemiesOf(w, 'hero')) if (meets(z, f) && f.data.wound) {
       const n = f.data.wound; f.data.wound = 0; drunk += n; z.hit.push(f.id)
       hurtFoe(w, f, 9 + 3.5 * n, h, z.opts, 60)
       if (wp.great && n >= 4) { addZone(w, { kind: 'bloodnova', team: 'hero', x: f.x, y: f.y, r: 40 * h.mods.area, warn: 0.12, dmg: 3 * n, knock: 80 }); emit(w, 'explode', f, { kind: 'blooddagger', n: 40 }) } // great form: the blood bursts out of them
@@ -204,14 +205,14 @@ defSkill({ id: 'boneprison', cls: 'necromancer', cost: 2, cd: 8, cast(w, h) {
   emit(w, 'raise', at, { kind: 'boneprison' }); return true
 } })
 defSkill({ id: 'drain', cls: 'necromancer', cost: 1, cd: 5, cast(w, h) { // a river of life from them to you
-  const f = aimedFoe(w, h, 130), aim = f ? angle(h, f) : h.aim
+  const f = aimedFoe(w, h, 130), aim = f ? angle(h, bodyCentre(f)) : h.aim
   const z = addZone(w, { kind: 'drain', team: 'hero', shape: 'line', x: h.x, y: h.y, aim, r: 135 * h.mods.area, width: 20, live: 0.5, every: 0.1, dmg: 8, knock: -15, opts: { skill: true, frost: cold(h) } })
-  const n = enemiesOf(w, 'hero').filter((o) => inZone(z, o) && sight(w.level, h, o)).length
+  const n = enemiesOf(w, 'hero').filter((o) => meets(z, o) && sight(w.level, h, o)).length
   heal(w, Math.min(24, 8 * n)); emit(w, 'swing', h, { kind: 'drain', n }); return true
 } })
 defSkill({ id: 'plague', cls: 'necromancer', cost: 2, cd: 8, cast(w, h) { // each carrier drags its own cloud, so a crowd rots together
   const f = aimedFoe(w, h, 200, 0.8); if (!f) return false
-  const sick = enemiesOf(w, 'hero').filter((o) => dist(o, f) < 60 * h.mods.area).sort((a, b) => dist(a, f) - dist(b, f)).slice(0, 6)
+  const sick = enemiesOf(w, 'hero').filter((o) => away(f, o) < 60 * h.mods.area).sort((a, b) => away(f, a) - away(f, b)).slice(0, 6)
   for (const o of sick) addZone(w, { kind: 'plague', team: 'hero', x: o.x, y: o.y, r: 24 * h.mods.area, live: 4, every: 0.5, dmg: 4, knock: 0, follow: o.id, opts: { curse: 1, frost: cold(h), skill: true } })
   emit(w, 'explode', f, { kind: 'plague', n: 60 }); return true
 } })
