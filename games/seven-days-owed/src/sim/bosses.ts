@@ -59,7 +59,7 @@ function begin(w: World, f: Foe, t: Body, moves: Move[]) {
 
 // ---------- day 1: a giant and his millstone ----------
 // data.stone: 0 in his hands, 1 flying, 2 lying; data.sx, sy: where it is.
-great({ id: 'miller', hp: 6200, dmg: 19, speed: 38, r: 22, xp: 40, gold: 40 }, {
+great({ id: 'miller', hp: 6200, dmg: 17, speed: 38, r: 22, xp: 40, gold: 40 }, {
   shed: ['crawler', 'crawler', 'crawler'], cap: 3,
   stroll: (w, f, t) => head(w, f, angle(f, t)),
   moves: [
@@ -75,7 +75,7 @@ great({ id: 'miller', hp: 6200, dmg: 19, speed: 38, r: 22, xp: 40, gold: 40 }, {
         const k = f.t < out ? 0 : f.t < back ? Math.min(1, (f.t - out) / fly) : Math.max(0, 1 - (f.t - back) / fly), moving = (f.t > out && f.t < out + fly) || f.t > back
         f.data.stone = f.t < out || k === 0 ? 0 : moving ? 1 : 2
         const p = on(f, f.aim, f.data.far * k); f.data.sx = p.x; f.data.sy = p.y
-        if (moving && k > 0) touch(w, f, p, 15)
+        if (moving && k > 0) touch(w, f, p, 16)
       } },
     { id: 'grind', big: true, phase2: true, time: (w) => W(w, 1.1) + 2.7, rest: 1.8, // the stone on its chain, round and round: get inside or stay out
       begin: (w, f) => put(w, f, { kind: 'grind', shape: 'ring', r: 98, width: 30, warn: W(w, 1.1), live: 2.6, every: 0.6, dmg: f.dmg * 0.9, follow: f.id }),
@@ -115,7 +115,7 @@ great({ id: 'drowned', hp: 5700, dmg: 16, speed: 46, r: 16, xp: 45, gold: 50 }, 
 
 // ---------- day 3: a wall of bones ----------
 // data.shell: how much of each blow the heap turns while it rebuilds itself. Hit it hard enough and it falls open.
-great({ id: 'ossuary', hp: 5900, dmg: 23, speed: 15, r: 28, xp: 50, gold: 60 }, {
+great({ id: 'ossuary', hp: 6700, dmg: 26, speed: 15, r: 28, xp: 50, gold: 60 }, {
   shed: ['crawler', 'crawler', 'bowbones'], cap: 4,
   stroll: (w, f, t) => head(w, f, angle(f, t)),
   moves: [
@@ -147,13 +147,13 @@ great({ id: 'ossuary', hp: 5900, dmg: 23, speed: 15, r: 28, xp: 50, gold: 60 }, 
 // ---------- day 4: the pale moth ----------
 // data.z: how high she flies. A lamp or a fire in the lair (a prop with light) calls her away from you.
 const lamp = (w: World, f: Foe): Vec => w.level.props.filter((p) => p.light && dist(p, home(f)) < 200).sort((a, b) => dist(a, w.hero) - dist(b, w.hero))[0] ?? home(f)
-great({ id: 'moth', hp: 6100, dmg: 18, speed: 66, r: 18, xp: 55, gold: 70 }, {
+great({ id: 'moth', hp: 6800, dmg: 22, speed: 66, r: 18, xp: 55, gold: 70 }, {
   shed: ['crawler', 'crawler', 'wisp'], cap: 3,
   always: (_w, f, dt) => { const high = f.state === 'tired' ? 3 : f.state === 'swoop' ? 6 : 18; f.data.z = (f.data.z ?? 18) + (high - (f.data.z ?? 18)) * Math.min(1, dt * 5) },
   stroll: (w, f, t) => orbit(w, f, t, 68 + Math.sin(w.time * 2.2) * 22),
   moves: [
     { id: 'swoop', near: 45, time: (w) => W(w) + 0.65, rest: 0.9, begin: (w, f) => { f.data.far = reach(w, f, f.aim, 210); put(w, f, { kind: 'swoop', shape: 'line', r: f.data.far, aim: f.aim, width: 40, warn: W(w), live: 0.05, dmg: 0 }) },
-      tick: (w, f) => { if (f.t > W(w) && f.t < W(w) + f.data.far / 380) { rush(f, 380); touch(w, f, f, 18) } } },
+      tick: (w, f) => { if (f.t > W(w) && f.t < W(w) + f.data.far / 380) { rush(f, 380); touch(w, f, f, 20) } } },
     { id: 'dust', time: (w) => W(w) + 0.9, rest: 0.6, begin: () => {}, // clouds that stay: the floor gets smaller
       tick: (w, f, t, dt) => { orbit(w, f, t, 50, 95); for (let i = 0; i < 4; i++) if (at(f, 0.02 + i * 0.25, dt)) put(w, f, { kind: 'dust', ...(i % 2 ? spot(w, t, 60, 6, t) : { x: t.x, y: t.y }), r: 29, warn: W(w), live: 4.5, every: 0.9, dmg: f.dmg * 0.7, knock: 20 }) } },
     { id: 'buffet', far: 60, time: (w) => W(w) + 0.35, rest: 0.8, begin: (w, f) => put(w, f, { kind: 'buffet', r: 60, warn: W(w), knock: 240 }) },
@@ -184,13 +184,13 @@ const towards = (w: World, f: Foe, i: number, p: Vec, speed: number, dt: number)
 // A dash of one brother along data.dash<i>, from second `from`.
 function dash(w: World, f: Foe, i: number, from: number, far: number, dt: number) {
   if (at(f, from, dt)) f.data.touched = 0
-  if (f.t > from && f.t < from + far / 400) { f.data.act = i; shift(w, f, i, f.data['dash' + i], 400, dt); touch(w, f, brother(f, i), 15) }
+  if (f.t > from && f.t < from + far / 400) { f.data.act = i; shift(w, f, i, f.data['dash' + i], 400, dt); touch(w, f, brother(f, i), 16) }
 }
 function mark(w: World, f: Foe, i: number, t: Vec, max: number, warn: number) {
   const b = brother(f, i), aim = angle(b, t); f.data['dash' + i] = aim; face(f, i, aim)
   f.data['far' + i] = reach(w, b, aim, max); put(w, f, { kind: 'dash', shape: 'line', x: b.x, y: b.y, r: f.data['far' + i], aim, width: 32, warn, live: 0.05, dmg: 0 })
 }
-great({ id: 'twins', hp: 6600, dmg: 21, speed: 50, r: 14, xp: 60, gold: 80 }, {
+great({ id: 'twins', hp: 8800, dmg: 25, speed: 50, r: 14, xp: 60, gold: 80 }, {
   shed: ['ghoul', 'hound'], cap: 2,
   always(w, f) {
     const D = f.data
@@ -238,7 +238,7 @@ great({ id: 'twins', hp: 6600, dmg: 21, speed: 50, r: 14, xp: 60, gold: 80 }, {
 })
 
 // ---------- day 6: the empty armour and his court ----------
-great({ id: 'hollowking', hp: 8300, dmg: 21, speed: 42, r: 17, xp: 65, gold: 90 }, {
+great({ id: 'hollowking', hp: 9600, dmg: 24, speed: 42, r: 17, xp: 65, gold: 90 }, {
   shed: ['ghoul', 'ghoul'], cap: 3,
   stroll: (w, f, t) => { if (dist(f, t) > 46) head(w, f, angle(f, t)); else orbit(w, f, t, 48) },
   moves: [
@@ -251,7 +251,7 @@ great({ id: 'hollowking', hp: 8300, dmg: 21, speed: 42, r: 17, xp: 65, gold: 90 
         for (let i = 0; i < 2; i++) if (at(f, i * (W(w) + 0.12) + W(w) - 0.04, dt)) rush(f, 170)
       } },
     { id: 'lunge', time: (w) => W(w) + 0.55, rest: 0.9, begin: (w, f) => { f.data.far = reach(w, f, f.aim, 200); put(w, f, { kind: 'lunge', shape: 'line', r: f.data.far, aim: f.aim, width: 38, warn: W(w), live: 0.05, dmg: 0 }) },
-      tick: (w, f) => { if (f.t > W(w) && f.t < W(w) + f.data.far / 460) { rush(f, 460); touch(w, f, f, 15) } } },
+      tick: (w, f) => { if (f.t > W(w) && f.t < W(w) + f.data.far / 460) { rush(f, 460); touch(w, f, f, 19) } } },
     { id: 'swords', big: true, time: (w) => W(w) + 1.9, rest: 1.5, begin: (w, f) => { f.data.a = w.rnd() * TAU }, // a dance of sword lines through where you stand
       tick: (w, f, t, dt) => { for (let i = 0; i < 7; i++) if (at(f, 0.02 + i * 0.27, dt)) { const aim = f.data.a + i * 1.13; put(w, f, { kind: 'swordline', shape: 'line', ...on(t, aim, -230), r: 460, aim, width: 15, warn: W(w), knock: 40 }) } } },
     { id: 'court', big: true, time: (w) => W(w) * 2 + 0.6, rest: 1.4, begin: (w, f) => { f.data.lances = 0 }, // he lifts a hand: a knight stands up, and lances fall in rings round him
@@ -274,7 +274,7 @@ great({ id: 'hollowking', hp: 8300, dmg: 21, speed: 42, r: 17, xp: 65, gold: 90 
 // ---------- day 7: root and bone ----------
 const NIGHT = 5.6 // fixed: seconds the dark stays shut, long enough for three blows inside it
 const gore = (w: World, f: Foe, t: Vec, arc: number) => { f.aim = angle(f, t); return put(w, f, { kind: 'antler', shape: 'cone', r: 88, aim: f.aim, arc, warn: W(w), knock: 140 }) }
-great({ id: 'stag', hp: 9400, dmg: 21, speed: 54, r: 22, xp: 80, gold: 120 }, {
+great({ id: 'stag', hp: 11000, dmg: 27, speed: 54, r: 22, xp: 80, gold: 120 }, {
   shed: ['hound', 'crawler', 'crawler'], cap: 3,
   stroll: (w, f, t) => orbit(w, f, t, 66),
   moves: [
@@ -287,7 +287,7 @@ great({ id: 'stag', hp: 9400, dmg: 21, speed: 54, r: 22, xp: 80, gold: 120 }, {
         const s = f.t - f.data.from
         if (!f.data.far) { f.aim = angle(f, t); f.data.far = Math.max(40, reach(w, f, f.aim, 300)); f.data.touched = 0; f.data.from = f.t; f.data.wall = f.data.far < 300 ? 1 : 0; put(w, f, { kind: 'charge', shape: 'line', r: f.data.far, aim: f.aim, width: 46, warn: W(w), live: 0.05, dmg: 0 }); return }
         if (s < W(w)) return
-        if (s < W(w) + f.data.far / 430) { rush(f, 430); touch(w, f, f, 21); return }
+        if (s < W(w) + f.data.far / 430) { rush(f, 430); touch(w, f, f, 23); return }
         f.data.runs++; f.data.far = 0
         if (f.data.runs >= f.phase + 1) { if (f.data.wall) emit(w, 'heavy', f, { kind: f.kind }); tired(f, f.data.wall ? 2 : 1.5) }
       } },

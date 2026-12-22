@@ -6,7 +6,7 @@ import {
 } from './core.ts'
 import { away, bodyCentre, facing, feet } from './body.ts'
 import { CARDS, FOES, SKILLS, WEAPONS, shotEnds } from './content.ts'
-import { ambush, answer, arrive, dawn } from './days.ts'
+import { answer, arrive, dawn, further } from './days.ts'
 import { makeLevel } from './levels.ts'
 import './classes/warrior.ts'
 import './classes/mage.ts'
@@ -18,10 +18,10 @@ import './bosses.ts'
 
 export { STEP } from './core.ts'
 export const CLASSES: Record<ClassId, { hp: number; maxFuel: number; start: string; weapons: string[]; skill: string }> = {
-  warrior: { hp: 110, maxFuel: 100, start: 'sword', weapons: ['sword', 'greatsword', 'axes', 'hammer'], skill: 'whirl' },
-  mage: { hp: 86, maxFuel: 100, start: 'firestaff', weapons: ['firestaff', 'frostwand', 'stormorb', 'tome'], skill: 'meteor' },
-  archer: { hp: 105, maxFuel: 100, start: 'longbow', weapons: ['longbow', 'crossbow', 'daggers', 'traplauncher'], skill: 'volley' },
-  necromancer: { hp: 98, maxFuel: 5, start: 'scythe', weapons: ['scythe', 'lantern', 'bell', 'blooddagger'], skill: 'raise' },
+  warrior: { hp: 112, maxFuel: 100, start: 'sword', weapons: ['sword', 'greatsword', 'axes', 'hammer'], skill: 'whirl' },
+  mage: { hp: 76, maxFuel: 100, start: 'firestaff', weapons: ['firestaff', 'frostwand', 'stormorb', 'tome'], skill: 'meteor' },
+  archer: { hp: 106, maxFuel: 100, start: 'longbow', weapons: ['longbow', 'crossbow', 'daggers', 'traplauncher'], skill: 'volley' },
+  necromancer: { hp: 94, maxFuel: 5, start: 'scythe', weapons: ['scythe', 'lantern', 'bell', 'blooddagger'], skill: 'raise' },
 }
 export const newWeapon = (id: string): Weapon => ({ id, forge: 0, traits: [], great: false })
 export const xpFor = (level: number) => tune.xpNeed + tune.xpStep * (level - 1)
@@ -47,8 +47,9 @@ export function createWorld(cls: ClassId, seed = 1): World {
 export function recalc(w: World) {
   const h = w.hero, m = baseMods()
   for (const [id, n] of Object.entries(h.cards)) CARDS[id]?.apply(m, n)
+  if (h.cls === 'archer') { m.speed *= 1.08; m.rollCd *= 0.75 } // fast rather than tough
   const wp = h.weapons[h.slot]
-  m.dmg *= 1 + wp.forge * 0.12 + (wp.great ? 0.15 : 0)
+  m.dmg *= 1 + wp.forge * 0.16 + (wp.great ? 0.22 : 0)
   for (const t of wp.traits) {
     if (t === 'burn') m.burn = Math.max(m.burn, 2)
     if (t === 'frost') m.frost = Math.max(m.frost, 1.5)
@@ -82,14 +83,18 @@ export function enter(w: World) {
   decided(w)
 }
 
+// Every fall on the same map makes its monsters hit a little softer, so nobody stays shut in one for ever.
+const mercy = (w: World) => 1 - 0.125 * clamp(w.stats.deaths - (w.flags.deathsAtDawn ?? 0), 0, w.mode === 'lair' ? 5.6 : 4)
+// You come back to the door of the lair, not to the map where you would have grown: the great monster is worn down instead.
+const worn = (w: World) => 1 - 0.08 * Math.min(w.flags.lairFalls ?? 0, 7)
 export function spawn(w: World, kind: string, at: Vec, opts: { team?: Team; elite?: boolean; awake?: boolean; summoned?: boolean; life?: number; hp?: number } = {}): Foe {
   const base = kind.replace(/\*$/, ''), d = FOES[base]
   if (!d) throw new Error(`no monster called ${base}`)
   const elite = opts.elite ?? kind.endsWith('*'), grow = 1 + tune.dayGrowth * (w.day - 1)
-  const hp = Math.round((opts.hp ?? d.hp) * grow * (d.boss ? tune.bossHealth : tune.foeHealth) * (elite ? 2 : 1))
+  const hp = Math.round((opts.hp ?? d.hp) * grow * (d.boss ? tune.bossHealth * worn(w) : tune.foeHealth) * (elite ? 2 : 1))
   const f: Foe = {
     id: w.nextId++, kind: base, team: opts.team ?? 'foe', x: at.x, y: at.y, vx: 0, vy: 0, r: d.r * (elite ? 1.25 : 1), aim: Math.PI, hp, maxHp: hp,
-    dmg: d.dmg * (1 + (grow - 1) * 0.6) * (elite ? 1.4 : 1), speed: d.speed, elite, boss: !!d.boss, phase: 1, state: 'idle', t: w.rnd() * 0.5, n: 0,
+    dmg: d.dmg * (1 + (grow - 1) * 0.6) * (elite ? 1.4 : 1) * mercy(w), speed: d.speed, elite, boss: !!d.boss, phase: 1, state: 'idle', t: w.rnd() * 0.5, n: 0,
     burn: 0, chill: 0, stun: 0, root: 0, curse: 0, hurtT: 0, awake: opts.awake ?? !!d.boss, summoned: opts.summoned ?? false, life: opts.life ?? Infinity, data: {},
   }
   w.foes.push(f); return f
@@ -164,6 +169,8 @@ function stepHero(w: World, inp: Input, dt: number) {
   }
   w.flags.guard = inp.guard ? 1 : 0
   if (h.vx || h.vy) { walk(w.level, h, h.vx * dt, h.vy * dt); const k = Math.exp(-dt * 9); h.vx *= k; h.vy *= k; if (Math.hypot(h.vx, h.vy) < 2) h.vx = h.vy = 0 }
+  const shut = w.level.things.find((o) => o.kind === 'exit' && !o.open && !o.used) // a shut gate is a wall
+  if (shut) { const at = { x: shut.x, y: shut.y - 6 }, d = dist(at, h), far = GATE + h.r - d, a = d > 0.1 ? angle(at, h) : Math.PI / 2; if (far > 0) walk(w.level, h, Math.cos(a) * far, Math.sin(a) * far) }
 }
 export function castSkill(w: World, i: number) {
   const h = w.hero, id = h.skills[i], s = SKILLS[id]
@@ -215,6 +222,7 @@ function closestTarget(w: World, f: Foe): Vec & { r: number } {
   for (const o of w.foes) if (o.team === 'hero' && o.hp > 0) { const d = dist(f, o) + 12; if (d < bd) { bd = d; best = o } }
   return best
 }
+const GATE = 18 // fixed: half the width of the gate's picture
 // How brains move: push towards an angle. Call every step.
 export function steer(f: Foe, aim: number, speed = f.speed) {
   f.aim = aim; if (f.root > 0) return
@@ -231,7 +239,7 @@ function killed(w: World, f: Foe) {
   if (!f.summoned) {
     gainXp(w, d.xp * (f.elite ? 3 : 1))
     const gold = Math.round(d.gold * tune.goldGain * (1 + 0.3 * (h.cards.greed ?? 0)) * (f.elite ? 3 : 1) * (0.7 + w.rnd() * 0.6)); if (gold > 0) drop(w, 'gold', f, gold)
-    if (f.elite || w.rnd() < 0.015) drop(w, 'ore', f, f.elite ? 2 : 1)
+    if ((f.elite && w.rnd() < 0.6) || w.rnd() < 0.015) drop(w, 'ore', f, 1)
     if (w.rnd() < 0.09) drop(w, 'heart', f, 18)
     if (f.elite && w.rnd() < 0.5) drop(w, 'weapon', f, 1, rollWeapon(w))
   }
@@ -241,7 +249,7 @@ function killed(w: World, f: Foe) {
     drop(w, 'relic', f, 1); gainXp(w, d.xp); w.souls.push(f.kind); w.flags.soul = 1 // days.ts goes on once the relic is picked up
   }
   if (w.cleared || w.foes.some((o) => o.team === 'foe' && o.hp > 0)) return
-  if (w.flags.more > 0) { w.flags.more--; ambush(w) }
+  if (w.flags.more > 0) further(w)
   if (!w.foes.some((o) => o.team === 'foe' && o.hp > 0)) { w.cleared = true; for (const t of w.level.things) t.open = true; emit(w, 'clear', h) }
 }
 // A weapon of the hero's class, better on later days: one trait, then two.
@@ -303,15 +311,17 @@ function stepLoot(w: World, inp: Input, dt: number) {
   for (const p of w.pickups) {
     p.t += dt; const d = dist(p, h)
     if (p.kind === 'weapon') { if (d < 16 && inp.use) { inp.use = false; p.n = 0; takeWeapon(w, p.weapon!); emit(w, 'pickup', p, { kind: p.kind }) } continue }
+    if (p.kind === 'heart' && h.hp >= h.maxHp) continue // it waits where it fell until it is needed
     if (p.t > 0.4 && d < 46) { const a = angle(p, h), v = (60 - d) * 5; p.x += Math.cos(a) * v * dt; p.y += Math.sin(a) * v * dt }
     if (p.t > 0.3 && d < 10) {
-      if (p.kind === 'heart' && h.hp >= h.maxHp) continue
       if (p.kind === 'gold') h.gold += p.n; if (p.kind === 'ore') h.ore += p.n; if (p.kind === 'relic') h.relics += p.n; if (p.kind === 'heart') heal(w, p.n)
       emit(w, 'pickup', p, { kind: p.kind, n: p.n }); p.n = 0
     }
   }
   w.pickups = w.pickups.filter((p) => p.n > 0)
   if (w.flags.soul && !w.pickups.some((p) => p.kind === 'relic')) { delete w.flags.soul; arrive(w, 'soul'); return }
+  const gate = w.level.things.find((o) => o.kind === 'exit' && !o.used)
+  if (gate?.open && dist(gate, h) < 15 && !w.choice) { gate.used = true; decided(w); emit(w, 'use', gate, { kind: 'exit' }); arrive(w, 'exit'); return } // walk through it: nothing to press
   if (inp.use) { const t = w.level.things.find((o) => o.open && !o.used && dist(o, h) < 26); if (t) { t.used = t.kind !== 'smith'; decided(w); emit(w, 'use', t, { kind: t.kind }); arrive(w, t.kind) } }
 }
 export function takeWeapon(w: World, wp: Weapon) {

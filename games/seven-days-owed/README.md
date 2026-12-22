@@ -14,12 +14,12 @@ On the site the game opens in the language of the page you came from (Catalan, S
 | --- | --- | --- |
 | Move | WASD or arrows | Left stick |
 | Aim | Mouse (click to capture it) | Right stick |
-| Strike | Left click, or J | Right stick |
+| Strike | Left click, or J | Attack button (drag it to aim), or the right stick pushed all the way |
 | The weapon's second move | Right click, or K | Button |
 | Dodge | Space or Shift | Button |
 | Skills | 1 to 4 (F is the first one) | Buttons |
 | Swap weapon | Q or wheel | Button |
-| Open, talk, take | E | Button |
+| Open, talk, take | E (walk through an open gate) | Button |
 | Pause | Escape or P | Button |
 
 ## How it works
@@ -28,7 +28,7 @@ On the site the game opens in the language of the page you came from (Catalan, S
 - **Orange ground is danger.** Every blow is drawn on the ground before it lands. Teal is your side.
 - **Classes.** The warrior feeds on blows given and taken, the mage on patience, the archer on distance, and the necromancer raises what it kills.
 - **Weapons.** The blacksmith forges a weapon up to +3. Two relics turn a +3 weapon into its great form, with a new shape and a new attack.
-- **Dying** sends you back to the start of the same map. You keep levels, skills, weapons, gold and ore.
+- **Dying** sends you back to the start of the same map, or to the door of the lair if the great monster killed you. You keep levels, skills, weapons, gold and ore.
 - **Saving.** The week is saved at the start of each map.
 
 ## Build notes

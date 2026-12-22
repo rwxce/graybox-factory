@@ -8,10 +8,11 @@ import { at as camera, screen } from './view/stage.ts'
 
 export const inp: Input = newInput()
 export const pointer = { x: 60, y: 0 } // the aiming mark, in native pixels from the hero
-const keys = new Set<string>()
+export const thumb = { aims: false } // the right stick is held: the view looks where it points
+export const keys = new Set<string>() // what is held down; the menus add to it too, so a key held while a choice closes goes on walking
 let lastSwap = 0
 const EDGE = 7 // fixed: the room the mark needs at the rim of the picture
-const REACH = 170, TOUCH_CONE = 0.6, PAD_CONE = 0.3 // fixed: how far and how wide a thumb is helped towards a monster
+const REACH = 170, TOUCH_CONE = 0.22, WALK_CONE = 0.7, KEEP = 1.2, PAD_CONE = 0.3 // fixed: how far and how wide a thumb is helped towards a monster; seconds the aim stays after the thumb leaves
 type Hooks = { active(): boolean; pause(): void; world(): World }
 
 export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
@@ -21,10 +22,10 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
   const feet = () => { const me = h.world().hero; return { x: clamp(me.x - camera.x, 0, W), y: clamp(me.y - camera.y, 0, H) } } // where the hero stands in the picture
   const point = (x: number, y: number) => { const f = feet(); pointer.x = clamp(x, EDGE - f.x, W - EDGE - f.x); pointer.y = clamp(y, EDGE - f.y, H - EDGE - f.y); if (pointer.x || pointer.y) inp.aim = Math.atan2(pointer.y, pointer.x) }
   // The monster closest to where the thumb points, or the nearest one of all.
-  function help(aim: number | null, cone: number) {
+  function help(aim: number | null, cone: number, far = 70) {
     const w = h.world(), me = w.hero; let best: { x: number; y: number } | null = null, low = Infinity
     for (const f of w.foes) if (f.team === 'foe' && f.hp > 0) { const m = bodyCentre(f), d = away(me, f), off = aim === null ? 0 : Math.abs(turn(aim, angle(me, m))); if (d < REACH && off < cone && d * (1 + off * 2) < low) { low = d * (1 + off * 2); best = m } }
-    if (best) point(best.x - me.x, best.y - me.y); else if (aim !== null) point(Math.cos(aim) * 70, Math.sin(aim) * 70)
+    if (best) point(best.x - me.x, best.y - me.y); else if (aim !== null) point(Math.cos(aim) * far, Math.sin(aim) * far)
   }
   const axes = () => {
     inp.mx = +down('KeyD', 'ArrowRight') - +down('KeyA', 'ArrowLeft'); inp.my = +down('KeyS', 'ArrowDown') - +down('KeyW', 'ArrowUp')
@@ -64,20 +65,22 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
   addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 4) press('swap') }, { passive: true })
 
   // ---------- touch: two sticks that start where the thumb lands, and the buttons of the HUD (data-in) ----------
-  type Stick = { id: number; x: number; y: number; dx: number; dy: number; far: boolean; el: HTMLElement | null }
-  const left: Stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0, far: false, el: null }, right: Stick = { ...left }, THROW = 44 // fixed: css pixels from rest to full
+  type Stick = { id: number; x: number; y: number; dx: number; dy: number; far: boolean; fire: boolean; el: HTMLElement | null }
+  const left: Stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0, far: false, fire: false, el: null }, right: Stick = { ...left }, THROW = 44 // fixed: css pixels from rest to full
   const show = (s: Stick) => { s.el ??= document.querySelector('.stick.' + (s === left ? 'l' : 'r')); s.el?.classList.toggle('held', s.id >= 0); (s.el?.firstElementChild as HTMLElement | null)?.style.setProperty('transform', `translate(${s.dx * THROW}px, ${s.dy * THROW}px)`) }
-  const drop = (s: Stick) => { s.id = -1; s.dx = s.dy = 0; s.far = false; if (s.el) s.el.style.translate = ''; show(s) }
+  const drop = (s: Stick) => { s.id = -1; s.dx = s.dy = 0; s.far = s.fire = false; if (s.el) s.el.style.translate = ''; show(s) }
   let guardId = -1
   if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch')
   addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') { if (e.pointerType === 'mouse') document.body.classList.remove('touch'); return }
     document.body.classList.add('touch'); if (!playing()) return
     const name = (e.target as HTMLElement).closest<HTMLElement>('[data-in]')?.dataset.in
-    if (name) { if (name === 'guard') { guardId = e.pointerId; inp.guard = true } else press(name); return }
+    if (name) { if (name === 'guard') { guardId = e.pointerId; inp.guard = true } else if (name === 'attack') strike(e); else press(name); return }
     if ((e.target as HTMLElement).closest('.prompt')) return press('use')
     start(e)
   })
+  // The attack button is a stick too: press it to strike, drag it to aim while striking.
+  function strike(e: PointerEvent) { if (right.id >= 0) drop(right); right.id = e.pointerId; right.x = e.clientX; right.y = e.clientY; right.fire = inp.attack = true }
   function start(e: PointerEvent) {
     const s = e.clientX < innerWidth / 2 ? left : right; if (s.id >= 0) return
     s.id = e.pointerId; s.x = e.clientX; s.y = e.clientY; show(s)
@@ -95,6 +98,7 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
     if (e.pointerId === right.id) { drop(right); inp.attack = false }
   }
   addEventListener('pointerup', up); addEventListener('pointercancel', up)
+  addEventListener('touchmove', (e) => { if (playing() && e.cancelable) e.preventDefault() }, { passive: false }) // a phone must not take the second thumb for a scroll or a zoom
 
   // ---------- once a frame: what is held rather than pressed ----------
   const was: boolean[] = []; let padHeld = false, nav = ''
@@ -115,12 +119,14 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
     }
     now.forEach((v, i) => { was[i] = v })
   }
+  let went = false, aimedAt = -1e9
   function tick() {
-    requestAnimationFrame(tick); pad(); if (!playing()) { if (left.id >= 0) drop(left); if (right.id >= 0) drop(right); return }
+    requestAnimationFrame(tick); pad(); const goes = playing(); if (goes && !went && !isTouch()) axes(); went = goes
+    if (!goes) { if (left.id >= 0) drop(left); if (right.id >= 0) drop(right); return }
     if (isTouch()) {
-      const pull = Math.hypot(right.dx, right.dy)
-      if (right.id >= 0) { if (pull > 0.25) help(Math.atan2(right.dy, right.dx), TOUCH_CONE); else help(null, Math.PI); inp.attack = pull > 0.55 || !right.far } // a still thumb hits the nearest
-      else if (left.id >= 0 || inp.guard) help(left.id >= 0 && !inp.guard ? Math.atan2(left.dy, left.dx) : null, Math.PI)
+      const pull = Math.hypot(right.dx, right.dy), now = performance.now(); thumb.aims = right.id >= 0 && pull > 0.25
+      if (right.id >= 0) { if (thumb.aims) { aimedAt = now; help(Math.atan2(right.dy, right.dx), TOUCH_CONE, 60 + pull * 60) } else if (right.fire && now - aimedAt > KEEP * 1000) help(null, Math.PI); inp.attack = right.fire || pull > 0.9 } // the button alone hits the nearest; the stick pushed all the way strikes too
+      else if (left.id >= 0 && !inp.guard && now - aimedAt > KEEP * 1000 && Math.hypot(left.dx, left.dy) > 0.18) help(Math.atan2(left.dy, left.dx), WALK_CONE) // walking looks ahead; where the thumb aimed holds a moment longer
     } else if (keyAim) help(inp.mx || inp.my ? Math.atan2(inp.my, inp.mx) : null, Math.PI)
   }
   tick()

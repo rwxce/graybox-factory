@@ -201,10 +201,11 @@ export function hurtHero(w: World, dmg: number, from: Vec, by?: Foe) {
       if (by) { by.stun = Math.max(by.stun, by.boss ? 0.5 : 1.4); by.vx += Math.cos(angle(h, by)) * 120; by.vy += Math.sin(angle(h, by)) * 120 }
       return false
     }
-    emit(w, 'block', h); dmg *= 0.2; gainFuel(w, 6)
+    emit(w, 'block', h); dmg *= 0.3; gainFuel(w, 6)
   }
   const n = Math.max(1, Math.round((dmg * tune.foeDamage) / h.mods.armour))
-  h.hp -= n; h.safe = 0.55; h.hurtT = 0.2; w.stats.taken += n
+  h.safe = h.cls === 'archer' ? 0.9 : 0.55 // light on the feet: time to slip away
+  h.hp -= n; h.hurtT = 0.2; w.stats.taken += n
   const a = angle(from, h); h.vx += Math.cos(a) * 130; h.vy += Math.sin(a) * 130
   if (h.cls === 'warrior') gainFuel(w, n * 0.5)
   if (by && h.mods.thorns) hurtFoe(w, by, h.mods.thorns, h, { skill: true }, 40)

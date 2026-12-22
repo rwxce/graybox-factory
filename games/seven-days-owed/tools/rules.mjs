@@ -1,9 +1,9 @@
 // Every rule in GAME.md, checked straight on the simulation (no browser).   node tools/rules.mjs [part of a name]
-import { BODY, bodyCentre } from '../src/sim/body.ts'
 import { STEP, TILE, addShot, addZone, blocked, dist, drop, hurtFoe, newInput } from '../src/sim/core.ts'
+import { BODY, bodyCentre } from '../src/sim/body.ts'
 import { CARDS, FOES, SKILLS, WEAPONS } from '../src/sim/content.ts'
 import { CLASSES, createWorld, enter, gainXp, newWeapon, recalc, spawn, step, xpFor } from '../src/sim/sim.ts'
-import { makeLevel, reachable } from '../src/sim/levels.ts'
+import { comers, makeLevel, reachable, wayTo } from '../src/sim/levels.ts'
 import { BOSSES, CAPTIVES, ENDINGS, ROADS } from '../src/sim/days.ts'
 import { Bot } from '../src/sim/autopilot.ts'
 import { tune } from '../src/tuning.ts'
@@ -36,7 +36,7 @@ function slay(w) { // the great monster of the lair the hero stands in falls, an
   for (let i = 0; i < 900 && !['skill', 'end'].includes(w.choice?.kind) && w.phase === 'play'; i++) { inp.choose = w.choice ? 0 : -1; w.hero.hp = w.hero.maxHp; const r = w.pickups.find((p) => p.kind === 'relic'); if (r) { w.hero.x = r.x; w.hero.y = r.y } step(w, inp) }
 }
 const walkTo = (w, kind) => { w.step = w.places.findIndex((p) => p.kind === kind); answer(w, 'go'); return w } // from the map, straight to that step
-const clear = (w) => { for (let i = 0; i < 9 && !w.cleared; i++) { for (const f of w.foes) if (f.team === 'foe') f.hp = 0; run(w, newInput(), 0.1); drain(w) } }
+const clear = (w) => { for (let i = 0; i < 9 && !w.cleared; i++) { for (const f of w.foes) if (f.team === 'foe') f.hp = 0; run(w, newInput(), 0.1); drain(w) } w.pickups = [] } // a weapon on the ground would take the key first
 const drain = (w) => { for (let i = 0; i < 9 && w.choice; i++) { const inp = newInput(); inp.choose = w.choice.options.length - 1; step(w, inp) } } // the last option is always the way out
 const leave = (w) => { clear(w); const e = w.level.things.find((t) => t.kind === 'exit'), inp = newInput(); w.pickups = []; w.hero.x = e.x; w.hero.y = e.y + 8; inp.use = true; step(w, inp) }
 const events = (w, type) => w.events.filter((e) => e.type === type)
@@ -53,6 +53,10 @@ const events = (w, type) => w.events.filter((e) => e.type === type)
   check('each way out leads to the next step', seen.join() === ROADS[0].join(), seen.join())
   check('the road stops at the door of the lair', w.choice?.kind === 'place' && w.places[w.step].kind === 'lair' && w.places.filter((p) => p.done).length === 3, `step ${w.step}`)
   w.hero.hp = 1; answer(w, 'go'); check('and leads into it, with a fair share of health', w.mode === 'lair' && w.level.place === 'lair:miller' && w.hero.hp >= w.hero.maxHp * 0.7 - 1)
+  { const v = walkTo(morning(), 'wilds'), n = v.foes.length; for (const f of v.foes) f.hp = 0; run(v, newInput(), 0.1); check('a cleared field is not over yet: more of them come', !v.cleared && v.foes.length >= 6, `${n} then ${v.foes.length}`); clear(v); check('but it does end, and there is a chest in the first one', v.cleared && v.level.things.some((t) => t.kind === 'chest' && t.open)) }
+  { const acts = ['swarm', 'hunters', 'captains', 'champion'].map((a) => comers(a, 1, w.rnd)), strong = (l) => l.flat().filter((k) => k.endsWith('*')).length; check('those who come afterwards come each time another way', acts[0].length === 4 && !strong(acts[0]) && !strong(acts[1]) && strong(acts[2]) === 2 && strong(acts[3]) === 1) }
+  { const v = walkTo(morning(), 'wilds'); clear(v); const s = v.level.things.find((t) => t.kind === 'shrine'), i = newInput(); v.hero.x = s.x; v.hero.y = s.y + 8; i.use = true; step(v, i); answer(v, 'blood'); v.hero.hp = 0; step(v, newInput()); toMap(v); answer(v, 'go'); check('the shrine of the first field gives once, and the chest is still there', v.level.things.find((t) => t.kind === 'shrine').used && !v.level.things.find((t) => t.kind === 'chest').used) }
+  check('the warrior is the toughest of the four', classes.every((c) => c === 'warrior' || CLASSES[c].hp < CLASSES.warrior.hp))
   check('dusk falls at the lair', events(w, 'dusk').length === 1)
   slay(w); check('only the death of the great monster opens the next map', w.day === 1 && w.souls.length === 1); answer(w, w.choice.options[0].id); toMap(w)
   check('and it does', w.day === 2 && w.step === 0 && w.places.at(-1).id === 'lair:drowned', `day ${w.day}`)
@@ -68,9 +72,10 @@ const events = (w, type) => w.events.filter((e) => e.type === type)
   leave(w); const chest = w.level.things.find((t) => t.kind === 'chest'), i = newInput(); clear(w); h.x = chest.x; h.y = chest.y + 8; i.use = true; step(w, i); answer(w, 'gold'); h.hp = 0; step(w, newInput()); toMap(w)
   check('a chest already opened is behind you, the fight is not', w.places.map((p) => +p.done).join() === '0,1,0,0', w.places.map((p) => +p.done).join())
   answer(w, 'go'); leave(w); check('and the road goes round it', w.level.place === 'smith', w.level.place)
-  leave(w); answer(w, 'go'); h.hp = 0; step(w, newInput()); toMap(w); check('after a fall in the lair only the field and the lair are left', w.day === 1 && w.places.filter((p) => !p.done).map((p) => p.kind).join() === 'wilds,lair', w.places.filter((p) => !p.done).map((p) => p.kind).join())
-  answer(w, 'go'); leave(w); check('one straight after the other', w.choice?.kind === 'place' && w.places[w.step].kind === 'lair')
-  const v = morning(); for (let k = 0; k < 40; k++) { toMap(v); walkTo(v, 'lair'); v.hero.hp = 0; step(v, newInput()) } check('no number of deaths ends the week', v.phase === 'play' && v.day === 1 && v.stats.deaths === 40)
+  leave(w); answer(w, 'go'); const foe = w.foes.find((f) => f.boss); foe.hp /= 2; h.hp = 0; step(w, newInput()); toMap(w); check('a fall in the lair leaves you at its door, not at the start of the map', w.day === 1 && w.places[w.step].kind === 'lair' && w.places.filter((p) => !p.done).length === 1, w.places.map((p) => +p.done).join())
+  answer(w, 'go'); const next = w.foes.find((f) => f.boss); check('there the great monster waits, a little worn, and you are whole', w.mode === 'lair' && next.hp === next.maxHp && next.maxHp < foe.maxHp && next.maxHp > foe.maxHp * 0.9 && h.hp === h.maxHp, `${next.maxHp} of ${foe.maxHp}`)
+  { const hit = (falls) => { const x = morning(); x.stats.deaths = falls; return spawn(x, 'ghoul', { x: 99, y: 99 }).dmg }; check('every fall on a map makes its monsters hit softer, down to half', hit(1) < hit(0) && near(hit(9), hit(0) / 2)) }
+  const v = morning(); for (let k = 0; k < 40; k++) { toMap(v); if (k) answer(v, 'go'); else walkTo(v, 'lair'); v.hero.hp = 0; step(v, newInput()) } check('no number of deaths ends the week', v.phase === 'play' && v.day === 1 && v.stats.deaths === 40)
 }
 // ---------- winning ----------
 {
@@ -126,6 +131,23 @@ all('every skill can be cast, costs its fuel and waits', Object.keys(SKILLS), (i
   const n = field('necromancer'), f = spawn(n, 'ghoul', { x: n.hero.x + 60, y: n.hero.y }); hurtFoe(n, f, 999, n.hero); step(n, newInput())
   check('a kill gives the necromancer a soul and a corpse', n.hero.fuel >= 1 && n.corpses.length === 1, `${n.hero.fuel} ${n.corpses.length}`)
 }
+{ // the gate
+  const w = morning(); walkTo(w, 'wilds'); const h = w.hero, e = w.level.things.find((t) => t.kind === 'exit'); w.foes = w.foes.slice(0, 1); w.foes[0].stun = 1e9; w.foes[0].x = 20; const here = w.step
+  const push = (seconds) => { h.x = e.x; h.y = e.y + 34; const i = newInput(); i.my = -1; run(w, i, seconds) }
+  push(1.5); check('a shut gate is a wall', w.step === here && h.y > e.y + 8, `${(h.y - e.y).toFixed(0)} px`)
+  clear(w); check('its opening takes nobody away by itself', !w.choice); push(1.5); check('and once open you walk through it, with nothing to press', e.used && w.step === here + 1 && !w.choice, `step ${w.step}`)
+}
+{ // the raised dead come up together, and nothing on the way keeps them from their master
+  const w = field('necromancer'), h = w.hero, i = newInput(), dead = () => w.foes.filter((f) => f.kind === 'thrall' && f.hp > 0); w.foes = []; h.fuel = 5; i.skill = 0
+  for (let k = 0; k < 4; k++) w.corpses.push({ id: 8000 + k, kind: 'ghoul', x: h.x + 20 + k * 8, y: h.y, t: 0 })
+  step(w, i); check('one press raises every corpse nearby, for one soul, and then it has to wait', dead().length === 4 && h.fuel === 4 && h.cds[0] > 3, `${dead().length} ${h.fuel} ${h.cds[0]}`)
+  const road = createWorld('necromancer', 5); toMap(road); walkTo(road, 'wilds'); road.foes = []; const m = road.hero; for (let k = 0; k < 4; k++) spawn(road, 'thrall', { x: m.x, y: m.y }, { team: 'hero', summoned: true, awake: true })
+  let worst = 0, gone = 0; const way = wayTo(road.level, road.level.things.find((t) => t.kind === 'exit') ?? road.level.waves.at(-1).at, 8)
+  run(road, newInput(), 25, (_w, inp, t) => { const to = way(m), a = to ? Math.atan2(to.y - m.y, to.x - m.x) : 0; inp.mx = to ? Math.cos(a) : 0; inp.my = to ? Math.sin(a) : 0; const least = road.foes.filter((f) => f.kind === 'thrall').map((f) => dist(f, m)); gone = Math.max(...least) > 150 ? gone + STEP : 0; worst = Math.max(worst, gone) })
+  check('the dead keep up with their master round every wall', worst < 3 && road.foes.filter((f) => f.kind === 'thrall').length === 4, `${worst.toFixed(1)} s behind`)
+  const v = field('warrior'), k = v.hero; v.pickups.push({ id: 1, kind: 'heart', x: k.x + 20, y: k.y, n: 18, t: 1 }); run(v, newInput(), 1); const still = v.pickups[0]?.x === k.x + 20; k.hp = 40; run(v, newInput(), 1)
+  check('a heart waits where it fell while you are whole, and comes when you are hurt', still && !v.pickups.length && k.hp > 40)
+}
 { // the raised dead
   const w = field('necromancer'), h = w.hero, inp = newInput(), dead = () => w.foes.filter((f) => f.kind === 'thrall' && f.hp > 0)
   for (let i = 0; i < 9; i++) w.corpses.push({ id: 9000 + i, kind: 'ghoul', x: h.x + 20 + i, y: h.y, t: 0 })
@@ -140,7 +162,7 @@ all('every skill can be cast, costs its fuel and waits', Object.keys(SKILLS), (i
 {
   const blow = (w, inp, prep) => { const h = w.hero, f = post(w, 24); addZone(w, { kind: 'claw', team: 'foe', x: f.x, y: f.y, r: 60, warn: 0.6, dmg: 30, by: 0 }).by = f.id; f.stun = 0; f.data = {}; f.state = 'strike'; f.t = -9; const hp = h.hp; inp.aim = 0; run(w, inp, 0.75, prep); return { lost: hp - h.hp, f } }
   const plain = blow(field(), newInput()); check('a blow hurts', plain.lost > 20, String(plain.lost))
-  const w1 = field(), held = blow(w1, newInput(), (_w, i) => { i.guard = true }); check('a raised shield takes most of it', held.lost > 0 && held.lost < plain.lost * 0.3 && events(w1, 'block').length === 1, `${plain.lost} → ${held.lost}`)
+  const w1 = field(), held = blow(w1, newInput(), (_w, i) => { i.guard = true }); check('a raised shield takes most of it', held.lost > 0 && held.lost < plain.lost * 0.35 && events(w1, 'block').length === 1, `${plain.lost} → ${held.lost}`)
   const w2 = field(), parry = blow(w2, newInput(), (_w, i, t) => { i.guard = t > 0.5 }); check('raised in the last moment it parries: no harm, and the monster is stunned', !parry.lost && events(w2, 'parry').length === 1 && parry.f.stun > 0.5, `${parry.lost} ${parry.f.stun}`)
   const w3 = field(), back = blow(w3, newInput(), (_w, i) => { i.guard = true; i.aim = Math.PI }); check('a shield does nothing for your back', back.lost === plain.lost, `${back.lost}`)
   const w4 = field('mage'), roll = blow(w4, newInput(), (_w, i, t) => { i.my = 0; if (t > 0.45 && t < 0.47) i.roll = true }); check('a dodge goes through a blow', !roll.lost && events(w4, 'dodge').length > 0, `${roll.lost}`)
@@ -194,7 +216,7 @@ const KINDS = Object.keys(FOES).filter((k) => k !== 'thrall')
   const places = [...['wilds', 'cave', 'smith', 'rescue', 'shrine'].flatMap((p) => [1, 2, 3, 4, 5, 6, 7].map((d) => [p, d])), ...BOSSES.map((b, i) => ['lair:' + b, i + 1])]
   all('every place can be crossed to every thing and every pack', places, ([p, d]) => { for (let s = 1; s <= 12; s++) { const w = field('warrior', d, s), l = makeLevel(p, d, w.rnd), to = reachable(l); if (blocked(l, l.start.x, l.start.y, 8)) return `seed ${s}: you start inside a wall`; if (l.things.some((t) => to(t) === Infinity) || l.waves.some((v) => to(v.at) === Infinity)) return `seed ${s}` } return '' })
   const v = walkTo(morning(), 'cave'); check('a door opens only when the last monster falls', v.level.things.every((t) => !t.open))
-  for (const f of v.foes) f.hp = 0; run(v, newInput(), 0.1); drain(v); run(v, newInput(), 0.1); check('and then it does', v.cleared && v.level.things.every((t) => t.open))
+  clear(v); check('and then it does', v.cleared && v.level.things.every((t) => t.open))
   const chest = v.level.things.find((t) => t.kind === 'chest'), use = () => { v.hero.x = chest.x; v.hero.y = chest.y + 8; const i = newInput(); i.use = true; step(v, i) }; v.choice = null; v.queue = []; v.pickups = []; use()
   check('a chest offers a weapon of your class, ore or gold', v.choice?.title === 'chest.title' && ['weapon', 'ore', 'gold'].every((k) => find(v, k) >= 0) && CLASSES.warrior.weapons.includes(v.choice.options[0].id.slice(7).split('.')[0]))
   { const came = v.foes.filter((f) => f.team === 'foe' && f.hp > 0 && f.awake), exit = v.level.things.find((t) => t.kind === 'exit'); check('opening it brings more of them, from afar, and shuts the way out', came.length >= 6 && came.every((f) => dist(f, v.hero) > 110) && !exit.open && !v.cleared, `${came.length} came`) }

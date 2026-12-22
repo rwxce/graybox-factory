@@ -46,3 +46,37 @@ Growth: how much faster the hero takes health off the stag than off the miller. 
 | 14 | 4.89 | 5.24 | 36.2 | 0.8 | 4.1 | 40 | 57.0 | 10.8 |
 
 14. **Waves.** Fewer places in a day, so each holds more: two more waves in the field, one at the smith. Late great monsters 5 to 18 % shorter, because the hero ends the week two levels lower. The warrior's great forms and later skills hit harder. Monsters that cannot see the hero now walk round the walls to reach them, or the last of a wave was left behind a rock and the way out stayed shut.
+
+## Harder, longer, and the body you see (rounds 15 on)
+
+10 weeks per class and per player. Before is the published version (round 14). Four numbers: warrior / mage / archer / necromancer.
+
+| | Before | After | Goal |
+|---|---|---|---|
+| Map 1, min | 4.6 / 5.1 / 4.9 / 4.9 | 6.3 / 6.8 / 6.2 / 6.3 | 6-9 |
+| Week, min | 37.2 / 34.9 / 38.7 / 37.5 | 42.2 / 48.5 / 44.3 / 42.2 | 38-55 |
+| Deaths, decent | 1.1 / 0.3 / 2.1 / 1.1 | 1.1 / 2.5 / 2.7 / 1.2 | 1-4 |
+| Deaths, novice | 4.7 / 7.5 / 15.9 / 12.5 | 5.2 / 11.3 / 15.2 / 7.5 | 5-12 |
+| Weeks finished, decent and novice | 100 % | 100 % | 80-100 % |
+| Damage growth | 3.3 / 4.4 / 5.0 / 5.3 | 4.3 / 4.2 / 4.5 / 4.6 | 4-5 |
+| Longest without a decision, s | 26 / 23 / 29 / 42 | 27 / 26 / 31 / 35 | under 45 |
+
+15. **Numbers.** Monster damage 1.4 to 1.85, a level 70 + 70 to 75 + 88 experience, great monsters from map 3 on 11 to 33 % more health. Smith 60/130/260 gold and 4/8/14 ore. Warrior's first blows softer, late ones harder, so the damage grows with the week. Fixed: letting go of a charged blow threw away the skill cast with it.
+16. **Mercy.** Every fall on the same map makes its monsters hit 12.5 % softer, down to half. Novices were shut in one map for 20 minutes.
+17. **The drawn body.** Shots, swings, zones and skills meet the body in the picture, not a circle at its feet (sim/body.ts). Fights got easier to land, so the great monsters hit harder.
+18. **More waves, tried and dropped.** Six repeats in the first field reached the length but were padding. Now those who come afterwards come as acts: a swarm from four sides, hunters, captains with their guard, or one champion as a duel. Never more than three in a place, never the same twice.
+19. **Map 1.** Its field also has a chest (a second weapon) and a shrine (a bargain), each once.
+20. **Classes.** Balancing by health alone had put the warrior at 74 and the archer at 150. Now warrior 112, archer 106, necromancer 94, mage 76. The archer is 8 % faster, dodges again 25 % sooner and stays untouchable longer after a hit; a shield lets 30 % through, not 20 %.
+
+Not met: the novice archer still falls 15 times, nearly all of them to great monsters from map 3 on.
+
+## A fall in the lair leaves you at its door
+
+5 weeks per class and player. Walking the map again used to give a novice the levels they lacked; without it a novice archer could stay in the king's lair for ever (2 weeks of 5 did). So each fall there takes 8 % of the great monster's health, down to 44 %, and its blows go on softening to 30 %.
+
+| | Warrior | Mage | Archer | Necromancer |
+|---|---|---|---|---|
+| Week, min, decent / novice | 42 / 48 | 45 / 60 | 43 / 56 | 43 / 47 |
+| Deaths, decent / novice | 0.4 / 7.8 | 3.2 / 15.8 | 3.4 / 18.0 | 1.0 / 7.2 |
+
+Every week is finished. Novice deaths went up for the mage and the archer, but each now costs one fight and not a map.

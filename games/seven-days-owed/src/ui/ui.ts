@@ -1,5 +1,5 @@
 // The screens (title, class choice, settings, credits, pause, end), the choice panels and the HUD, and everything the keyboard does in them.
-import { inp } from '../input.ts'
+import { inp, keys } from '../input.ts'
 import { saveSettings, settings } from '../settings.ts'
 import type { Choice, ClassId, World } from '../sim/core.ts'
 import { CLASSES } from '../sim/sim.ts'
@@ -150,7 +150,7 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     if (c === 'KeyM' && !e.repeat) { used(); hooks.mute(); mute.classList.remove('on'); void mute.offsetWidth; mute.classList.add('on'); mute.replaceChildren(pic('mute'), `${t('set.muted')}: ${t(settings.muted ? 'ui.on' : 'ui.off')}`); return }
     if (!open) return
     keyed = true
-    if (c in DIRS) { used(); if (!e.repeat || c.startsWith('Arrow')) move(DIRS[c]); return } // a walk held from before does not run through the options
+    if (c in DIRS) { used(); keys.add(c); if (!e.repeat || c.startsWith('Arrow')) move(DIRS[c]); return } // a walk held from before does not run through the options
     if (c === 'Tab') { used(); const all = items(open), i = all.indexOf(document.activeElement as HTMLElement); return focus(all[i < 0 ? 0 : (i + (e.shiftKey ? all.length - 1 : 1)) % all.length]) }
     if (['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(c)) {
       used(); if (e.repeat || (shown && (age < LOCK || panel?.press?.()))) return

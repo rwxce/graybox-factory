@@ -1,6 +1,6 @@
 // Draws the world, one frame at a time: floor, shadows, light, warnings, bodies in depth order, magic, weather, marks.
 // The pieces are in src/view/. Everything here reads the world and never changes it.
-import { pointer } from './input.ts'
+import { pointer, thumb } from './input.ts'
 import { TILE, clamp, dist, type Foe, type GameEvent, type Pickup, type Prop, type Thing, type World } from './sim/core.ts'
 import * as act from './view/actors.ts'
 import { drift, over, water } from './view/air.ts'
@@ -38,11 +38,13 @@ export function createView(canvas: HTMLCanvasElement): View {
 
   function follow(w: World, real: number, snap: boolean) {
     const h = w.hero, l = w.level, great = w.foes.find((f) => f.boss && f.hp > 0)
-    let x = h.x + clamp(pointer.x * 0.2, -46, 46), y = h.y + (H > W ? 14 : -10) + clamp(pointer.y * 0.2, -28, 28)
+    const see = thumb.aims ? 0.5 : 0.2, sx = thumb.aims ? W * 0.22 : 46, sy = thumb.aims ? H * 0.16 : 28 // a thumb on the right stick turns the view there
+    let x = h.x + clamp(pointer.x * see, -sx, sx), y = h.y + (H > W ? 14 : -10) + clamp(pointer.y * see, -sy, sy)
     if (great && dist(great, h) < 420) { const side = Math.min(70, W * 0.22); x += clamp((great.x - h.x) * (W < 400 ? 0.45 : 0.3), -side, side); y += clamp((great.y - 75 - h.y) * 0.65, H > W ? -72 : -(H / 2 - 36), 45) } // all of it stays in the picture, and the hero too, above the buttons of an upright phone
     const k = snap ? 1 : 1 - Math.exp(-real * 6.5); eye.x += (x - eye.x) * k; eye.y += (y - eye.y) * k
     const lw = l.w * TILE, lh = l.h * TILE
-    cam.x = Math.round(lw < W ? (lw - W) / 2 : clamp(eye.x - W / 2, 0, lw - W)); const over = great ? 64 : 0 // room above a lair for a tall monster's head, clear of its name
+    const beside = W < 400 ? Math.round(W * 0.2) : 0 // a narrow picture may look past the sides, or aiming there would not move it
+    cam.x = Math.round(lw + beside * 2 < W ? (lw - W) / 2 : clamp(eye.x - W / 2, -beside, lw - W + beside)); const over = great ? 64 : 0 // room above a lair for a tall monster's head, clear of its name
     const under = H > W ? Math.round(H * 0.3) : 0 // and below any map on an upright phone, where the thumbs are
     cam.y = Math.round(lh + over + under < H ? (lh - H + under - over) / 2 : clamp(eye.y - H / 2, -over, lh - H + under))
   }
