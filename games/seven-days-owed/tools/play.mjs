@@ -68,6 +68,35 @@ await part('leaving and coming back', { viewport: { width: 1280, height: 720 } }
   await p.evaluate(() => { window.__game.world.hero.gold = 987 }); await p.reload(); check('closing the page in the middle saves too', (await kept()) === 987)
 })
 
+await part('Escape goes back and the menu has a button', { viewport: { width: 1280, height: 720 } }, async (p) => {
+  await p.evaluate(() => localStorage.setItem('seven-days-owed.settings', JSON.stringify({ sensitivity: 2 }))); await p.reload(); await p.waitForFunction(() => window.__game?.state.ready)
+  // No headless browser grants the mouse: this stands in for it. While it is held every event is the canvas's, and Escape arrives as the loss of it, without a key.
+  await p.evaluate(() => { let held = null; const say = () => document.dispatchEvent(new Event('pointerlockchange')); Object.defineProperty(document, 'pointerLockElement', { get: () => held }); document.exitPointerLock = () => { if (held) { held = null; say() } }; HTMLCanvasElement.prototype.requestPointerLock = async function () { held = this; say() }; window.__escape = () => document.exitPointerLock() })
+  const title = () => p.evaluate(() => window.__game.world.choice?.title ?? null), is = (t) => until(p, (t) => (window.__game.world.choice?.title ?? null) === t && !document.querySelector('.over.leave'), t, 3000), screen = async () => (await state(p)).screen
+  const smith = async () => { await p.evaluate(() => { const g = window.__game; g.go('smith', 1); const w = g.world, s = w.level.things.find((t) => t.kind === 'smith'); w.foes = []; w.level.waves = []; w.hero.x = s.x; w.hero.y = s.y + 14; s.open = true }); await p.waitForTimeout(200); await p.keyboard.press('KeyE'); return is('smith.title') }
+  const menu = p.locator('.menu-key')
+  await p.evaluate(() => { window.__game.start('warrior', 7); document.exitPointerLock() }); if ((await screen()) === 'pause') await p.keyboard.press('Escape')
+  check('the smith opens', await smith()); await p.waitForTimeout(500); await shot(p, 'smith'); await p.keyboard.press('Digit1'); check('and shows the forge', await is('smith.forge')); await p.waitForTimeout(300)
+  await p.keyboard.press('Escape'); check('Escape goes a step back', await is('smith.title') && (await screen()) === 'play'); await p.waitForTimeout(300)
+  await p.keyboard.press('Escape'); check('and then out of the smith, without a pause', await is(null) && (await screen()) === 'play'); await p.waitForTimeout(400); await shot(p, 'menu-key')
+  await p.keyboard.press('Escape'); check('with nothing open it pauses', (await screen()) === 'pause'); await p.keyboard.press('Escape')
+  await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape'); await p.evaluate(() => document.exitPointerLock())
+  for (const both of [false, true]) { // some browsers send the key as well
+    const how = both ? ' (and the key comes too)' : ''; await smith(); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('canvas#game').requestPointerLock()); await p.waitForTimeout(500)
+    await p.keyboard.press('Digit1'); await is('smith.forge'); await p.evaluate(() => window.__escape()); if (both) await p.keyboard.press('Escape'); await p.waitForTimeout(500)
+    check('Escape with the mouse held goes one step back, and only one' + how, (await title()) === 'smith.title' && (await screen()) === 'play', `${await title()} ${await screen()}`); await p.keyboard.press('Escape'); await is(null)
+  }
+  await p.evaluate(() => { window.__game.world.choice = { kind: 'card', title: 'levelup', args: { n: 2 }, options: ['might', 'keen', 'swift'].map((i) => ({ id: i, label: 'card.' + i, icon: i })) } }); await p.waitForTimeout(600); await shot(p, 'cards')
+  await p.keyboard.press('Escape'); check('the cards are not left with Escape: it pauses', (await screen()) === 'pause' && (await title()) === 'levelup'); await p.keyboard.press('Escape'); await p.waitForTimeout(600); check('and they are still there after it', (await title()) === 'levelup' && (await screen()) === 'play')
+  await menu.click(); check('the menu button works over a choice', (await screen()) === 'pause' && (await title()) === 'levelup'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); await p.keyboard.press('Digit1'); await is(null)
+  await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape'); await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape')
+  await menu.click(); check('and in the middle of play', (await screen()) === 'pause' && !(await p.evaluate(() => window.__game.world.hero.attack))); await p.keyboard.press('Escape')
+  // Held: the aiming mark presses it. With a sensitivity of 2 the real mouse stays halfway, so only the mark is on the button.
+  await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape'); await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape')
+  const r = await menu.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.mouse.move(640, 360); await p.evaluate(() => document.querySelector('canvas#game').requestPointerLock()); await p.mouse.move(640 + (x - 640) / 2, 360 + (y - 360) / 2)
+  check('the aiming mark lights the button', await p.evaluate(() => document.querySelector('.menu-key').classList.contains('lit'))); await p.mouse.down(); await p.mouse.up(); check('and a click there opens the menu', (await screen()) === 'pause')
+})
+
 await part('title and controls', { viewport: { width: 1280, height: 720 } }, async (p) => {
   await p.waitForTimeout(400); await shot(p, 'title')
   check('the title has Play, Settings and Credits', await button(p, 'Play').isVisible() && await button(p, 'Settings').isVisible() && await button(p, 'Credits').isVisible())
@@ -141,9 +170,9 @@ await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, i
   const sword = await p.locator('[data-in="attack"]').boundingBox(), shots = await p.evaluate(() => window.__game.feel.seen.shoot ?? 0); await touch('touchStart', sword.x + 30, sword.y + 30); await p.waitForTimeout(700); await touch('touchEnd')
   check('the attack button strikes', await until(p, (n) => (window.__game.feel.seen.shoot ?? 0) > n, shots, 4000))
   await p.evaluate(() => { const h = window.__game.world.hero; h.skills = ['volley', 'mark', 'volley', 'mark']; if (h.weapons.length < 2) h.weapons.push({ ...h.weapons[0], id: 'crossbow' }) }) // everything a thumb can have
-  for (const [width, height] of [[360, 640], [844, 390]]) {
+  for (const [width, height] of [[360, 640], [667, 375], [844, 390]]) {
     await p.setViewportSize({ width, height }); await p.waitForTimeout(400); await shot(p, `phone-full-${width}`)
-    const near = await p.$$eval('.stick, [data-in]', (l) => { const c = l.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.in ?? 'stick', x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 } }); return c.flatMap((a, i) => c.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + 8).map((b) => a.n + '+' + b.n)) })
+    const near = await p.$$eval('.stick, [data-in]', (l) => { const c = l.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.in ?? e.className, x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 } }); return c.flatMap((a, i) => c.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + 8).map((b) => a.n + '+' + b.n)) })
     check(`no two buttons touch at ${width} px`, !near.length, near.join(' '))
   }
   for (const id of [-1258183405, -1]) { // some phones number their fingers below zero
@@ -151,7 +180,30 @@ await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, i
     const finger = (type, x) => p.evaluate(([type, x, id]) => document.elementFromPoint(x, 308).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', clientX: x, clientY: 308 })), [type, x, id])
     await finger('pointerdown', 78); await finger('pointermove', 120); check(`finger number ${id} walks`, await until(p, (x) => window.__game.world.hero.x > x + 12, from, 4000)); await finger('pointerup', 120)
   }
-  check('there is one stick', await p.locator('.stick').count() === 1)
+  for (const [width, height] of [[360, 640], [667, 375], [844, 390]]) { // the menu button never lies on a panel
+    await p.setViewportSize({ width, height }); await p.evaluate(() => { const w = window.__game.world; w.choice = { kind: 'smith', title: 'smith.title', speaker: 'smith', text: ['smith.hello'], options: ['forge', 'trait', 'great', 'stash', 'leave'].map((id) => ({ id, label: 'talk.leave', back: id === 'leave' })) } }); await p.waitForTimeout(700)
+    const over = await p.evaluate(() => { const a = document.querySelector('.menu-key').getBoundingClientRect(), b = document.querySelector('.over:not(.leave) .choice').getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top }); check(`the menu button is clear of the smith at ${width} px`, !over)
+    await p.evaluate(() => { window.__game.world.choice = null }); await p.waitForTimeout(300)
+  }
+  check('there are two sticks', await p.locator('.stick').count() === 2)
+  // The right thumb looks while the left one walks, whatever numbers the phone gives them, and the view goes with it, at the edge of the map too.
+  const calm = () => p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = []; w.hero.x = 90 })
+  const thumb = (id, type, x, y) => p.evaluate(([id, type, x, y]) => document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', clientX: x, clientY: y })), [id, type, x, y])
+  const looksAt = (a) => until(p, (a) => Math.cos(window.__game.world.hero.aim - a) > 0.98, a, 4000), knob = await p.locator('.stick.r').boundingBox(), kx = knob.x + 44, ky = knob.y + 44, blade = await p.locator('[data-in="attack"]').boundingBox()
+  for (const [walk, look] of [[1, 0], [0, 1], [-1, -2], [-1258183405, -1]]) {
+    const seen = []
+    for (const dx of [-40, 40]) {
+      await calm(); await thumb(look, 'pointerdown', kx, ky); await thumb(look, 'pointermove', kx + dx, ky); const aims = await looksAt(dx < 0 ? Math.PI : 0); await p.waitForTimeout(900)
+      seen.push(await p.evaluate(() => window.__game.screenAt()[0])); check(`finger ${look} looks ${dx < 0 ? 'left' : 'right'}`, aims)
+      if (dx > 0) { // and now the other thumb walks down, while this one goes on looking to the right
+        const y = await p.evaluate(() => window.__game.world.hero.y); await thumb(walk, 'pointerdown', 78, 308); await thumb(walk, 'pointermove', 78, 350); const moves = await until(p, (y) => Math.abs(window.__game.world.hero.y - y) > 8, y, 4000)
+        check(`finger ${walk} walks while finger ${look} looks elsewhere`, moves && await looksAt(0)); await thumb(look, 'pointerup', kx + dx, ky); check('and goes on walking when the other leaves', await p.evaluate(() => window.__game.world.hero && document.querySelector('.stick.l').classList.contains('held') && !document.querySelector('.stick.r').classList.contains('held'))); await thumb(walk, 'pointerup', 78, 350)
+      } else await thumb(look, 'pointerup', kx + dx, ky)
+    }
+    check(`the view turns with finger ${look} (${seen})`, seen[0] - seen[1] > 55)
+  }
+  await p.waitForTimeout(1300); await calm(); await thumb(-7, 'pointerdown', blade.x + 48, blade.y + 48); await thumb(-7, 'pointermove', blade.x + 4, blade.y + 48); check('sliding from the attack button aims while it strikes', await looksAt(Math.PI) && await p.evaluate(() => window.__game.world.hero.attack !== undefined)); await shot(p, 'phone-aim'); await thumb(-7, 'pointerup', blade.x + 4, blade.y + 48)
+  await p.waitForTimeout(1300) // the aim stays a moment after the thumb leaves
   for (const [way, dx, dy] of [['right', 44, 0], ['down', 0, 44], ['left', -44, 0], ['up', 0, -44]]) { // the hero looks where it walks, and goes on looking there
     await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = [] }); await touch('touchStart', 78, 308); await touch('touchMove', 78 + dx, 308 + dy)
     const looks = () => until(p, (a) => Math.abs(Math.sin(window.__game.world.hero.aim - a)) < 0.1 && Math.cos(window.__game.world.hero.aim - a) > 0, Math.atan2(dy, dx), 4000), walking = await looks()

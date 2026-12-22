@@ -8,10 +8,11 @@ import { at as camera, screen } from './view/stage.ts'
 
 export const inp: Input = newInput()
 export const pointer = { x: 60, y: 0 } // the aiming mark, in native pixels from the hero
+export const thumb = { aims: false } // the right stick is held: the view looks where it points
 export const keys = new Set<string>() // what is held down; the menus add to it too, so a key held while a choice closes goes on walking
 let lastSwap = 0
 const EDGE = 7 // fixed: the room the mark needs at the rim of the picture
-const REACH = 170, WALK_CONE = 0.7, PAD_CONE = 0.3, AID = 250 // fixed: how far and how wide a thumb is helped towards a monster; ms a skill's button goes on helping
+const REACH = 170, TOUCH_CONE = 0.22, WALK_CONE = 0.7, PAD_CONE = 0.3, KEEP = 1200, AID = 250 // fixed: how far and how wide a thumb is helped towards a monster; ms the aim stays after the right thumb leaves; ms a skill's button goes on helping
 type Hooks = { active(): boolean; pause(): void; world(): World }
 
 export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
@@ -26,6 +27,9 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
     for (const f of w.foes) if (f.team === 'foe' && f.hp > 0) { const m = bodyCentre(f), d = away(me, f), off = aim === null ? 0 : Math.abs(turn(aim, angle(me, m))); if (d < REACH && off < cone && d * (1 + off * 2) < low) { low = d * (1 + off * 2); best = m } }
     if (best) point(best.x - me.x, best.y - me.y); else if (aim !== null) point(Math.cos(aim) * far, Math.sin(aim) * far)
   }
+  // The menu button, pressed with the aiming mark: a whole click on it. It sits inside the rim, where a mark thrown to the edge does not stop.
+  let menuDown = false, menuKey: HTMLElement | null = null
+  const onMenu = () => { menuKey ??= document.querySelector('.menu-key'); const r = menuKey?.getBoundingClientRect(), f = feet(), x = (f.x + pointer.x) * screen.k, y = (f.y + pointer.y) * screen.k; return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom }
   const axes = () => {
     inp.mx = +down('KeyD', 'ArrowRight') - +down('KeyA', 'ArrowLeft'); inp.my = +down('KeyS', 'ArrowDown') - +down('KeyW', 'ArrowUp')
   }
@@ -50,49 +54,59 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
 
   addEventListener('mousemove', (e) => {
     if (!playing() || isTouch()) return
-    keyAim = false
+    keyAim = false; aim(e); menuKey?.classList.toggle('lit', onMenu())
+  })
+  function aim(e: MouseEvent) {
     if (document.pointerLockElement === canvas) return point(pointer.x + (e.movementX / screen.k) * settings.sensitivity, pointer.y + (e.movementY / screen.k) * settings.sensitivity)
     const f = feet(); point(e.clientX / screen.k - f.x, e.clientY / screen.k - f.y) // the browser refused the lock
-  })
+  }
   addEventListener('mousedown', (e) => {
     if (!playing() || isTouch()) return
+    menuDown = e.button === 0 && onMenu(); if (menuDown) return
     if (e.button === 0) inp.attack = true; if (e.button === 2) inp.guard = true
   })
   addEventListener('mouseup', (e) => { if (isTouch()) return; if (e.button === 0) inp.attack = false; if (e.button === 2) inp.guard = false })
-  addEventListener('click', (e) => { if (e.isTrusted && h.active() && !isTouch() && document.pointerLockElement !== canvas) grab() }) // also the click that answers a choice
+  addEventListener('click', (e) => { const menu = menuDown; menuDown = false; if (menu && e.isTrusted && playing() && onMenu()) return h.pause(); if (e.isTrusted && h.active() && !isTouch() && document.pointerLockElement !== canvas) grab() }) // also the click that answers a choice
   addEventListener('contextmenu', (e) => e.preventDefault())
   addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 4) press('swap') }, { passive: true })
 
-  // ---------- touch: one stick that starts where the left thumb lands, and the buttons of the HUD (data-in) ----------
+  // ---------- touch: two sticks that start where the thumb lands, the left walks and the right looks, and the buttons of the HUD (data-in) ----------
   // A finger's id can be any number, below zero too (Safari on a phone): null means nobody is there.
-  const stick = { id: null as number | null, x: 0, y: 0, dx: 0, dy: 0 }, THROW = 44 // fixed: css pixels from rest to full
-  let ring: HTMLElement | null = null, guardId: number | null = null, fireId: number | null = null, aidUntil = 0
-  const show = () => { ring ??= document.querySelector('.stick'); ring?.classList.toggle('held', stick.id !== null); (ring?.firstElementChild as HTMLElement | null)?.style.setProperty('transform', `translate(${stick.dx * THROW}px, ${stick.dy * THROW}px)`) }
-  const drop = () => { stick.id = null; stick.dx = stick.dy = 0; if (ring) ring.style.translate = ''; show() }
+  type Stick = { side: string; id: number | null; x: number; y: number; dx: number; dy: number; fire: boolean; calm: boolean; el: HTMLElement | null }
+  const make = (side: string): Stick => ({ side, id: null, x: 0, y: 0, dx: 0, dy: 0, fire: false, calm: false, el: null }), left = make('l'), right = make('r'), THROW = 44 // fixed: css pixels from rest to full
+  let guardId: number | null = null, aidUntil = 0
+  const show = (s: Stick) => { s.el ??= document.querySelector('.stick.' + s.side); s.el?.classList.toggle('held', s.id !== null); (s.el?.firstElementChild as HTMLElement | null)?.style.setProperty('transform', `translate(${s.dx * THROW}px, ${s.dy * THROW}px)`) }
+  const drop = (s: Stick) => { s.id = null; s.dx = s.dy = 0; s.fire = s.calm = false; if (s.el) s.el.style.translate = ''; if (s === right) { inp.attack = false; thumb.aims = false } show(s) }
   if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch')
   addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') { if (e.pointerType === 'mouse') document.body.classList.remove('touch'); return }
     document.body.classList.add('touch'); if (!playing()) return
     const name = (e.target as HTMLElement).closest<HTMLElement>('[data-in]')?.dataset.in
-    if (name) { if (name === 'guard') { guardId = e.pointerId; inp.guard = true } else if (name === 'attack') { fireId = e.pointerId; inp.attack = true } else { if (name.startsWith('skill')) aidUntil = performance.now() + AID; press(name) } return }
+    if (name) { if (name === 'guard') { guardId = e.pointerId; inp.guard = true; hold(e) } else if (name === 'attack') strike(e); else { if (name.startsWith('skill')) aidUntil = performance.now() + AID; press(name); if (name === 'roll' || name.startsWith('skill')) hold(e) } return }
     if ((e.target as HTMLElement).closest('.prompt')) return press('use')
     start(e)
   })
+  // The attack button is a stick too: press it to strike, slide the thumb to aim while striking.
+  function strike(e: PointerEvent) { if (right.id !== null) drop(right); take(right, e); right.fire = inp.attack = true }
+  // So are the others round it: a thumb that lands on one and slides looks there, without striking.
+  function hold(e: PointerEvent) { if (right.id !== null) return; take(right, e); right.calm = true }
+  function take(s: Stick, e: PointerEvent) { s.id = e.pointerId; s.x = e.clientX; s.y = e.clientY }
   function start(e: PointerEvent) {
-    if (stick.id !== null || e.clientX > innerWidth / 2) return
-    stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; show()
-    const b = ring?.getBoundingClientRect(); if (ring && b) ring.style.translate = `${stick.x - b.left - b.width / 2}px ${stick.y - b.top - b.height / 2}px`
+    const s = e.clientX < innerWidth / 2 ? left : right; if (s.calm) drop(s); if (s.id !== null) return
+    take(s, e); show(s)
+    const b = s.el?.getBoundingClientRect(); if (s.el && b) s.el.style.translate = `${s.x - b.left - b.width / 2}px ${s.y - b.top - b.height / 2}px`
   }
   addEventListener('pointermove', (e) => {
-    if (e.pointerId !== stick.id) { if (e.pointerType === 'touch' && e.pointerId !== fireId && e.pointerId !== guardId && playing() && !(e.target as HTMLElement).closest?.('[data-in], .prompt')) start(e); return } // a thumb that stayed down through a choice goes on
-    const dx = (e.clientX - stick.x) / THROW, dy = (e.clientY - stick.y) / THROW, l = Math.max(1, Math.hypot(dx, dy)); stick.dx = dx / l; stick.dy = dy / l; show()
-    const live = walks(); inp.mx = live ? stick.dx : 0; inp.my = live ? stick.dy : 0
+    const s = e.pointerId === left.id ? left : e.pointerId === right.id ? right : null
+    if (!s) { if (e.pointerType === 'touch' && e.pointerId !== guardId && playing() && !(e.target as HTMLElement).closest?.('[data-in], .prompt')) start(e); return } // a thumb that stayed down through a choice goes on
+    const dx = (e.clientX - s.x) / THROW, dy = (e.clientY - s.y) / THROW, l = Math.max(1, Math.hypot(dx, dy)); s.dx = dx / l; s.dy = dy / l; if (!s.fire && !s.calm) show(s)
+    if (s === left) { const live = walks(); inp.mx = live ? s.dx : 0; inp.my = live ? s.dy : 0 }
   })
-  const walks = () => stick.id !== null && Math.hypot(stick.dx, stick.dy) > 0.18
+  const walks = () => left.id !== null && Math.hypot(left.dx, left.dy) > 0.18
   const up = (e: PointerEvent) => {
     if (e.pointerId === guardId) { guardId = null; inp.guard = false }
-    if (e.pointerId === fireId) { fireId = null; inp.attack = false }
-    if (e.pointerId === stick.id) { drop(); inp.mx = inp.my = 0 }
+    if (e.pointerId === left.id) { drop(left); inp.mx = inp.my = 0 }
+    if (e.pointerId === right.id) drop(right)
   }
   addEventListener('pointerup', up); addEventListener('pointercancel', up)
   addEventListener('touchmove', (e) => { if (playing() && e.cancelable) e.preventDefault() }, { passive: false }) // a phone must not take the second thumb for a scroll or a zoom
@@ -116,14 +130,18 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
     }
     now.forEach((v, i) => { was[i] = v })
   }
-  let went = false
+  let went = false, aimedAt = -1e9
   function tick() {
     requestAnimationFrame(tick); pad(); const goes = playing(); if (goes && !went && !isTouch()) axes(); went = goes
-    if (!goes) { if (stick.id !== null) drop(); fireId = null; return }
-    if (isTouch()) { // the hero looks where it walks, and keeps looking there when it stops; only a blow turns it a little, or to the nearest monster when it stands
-      const way = walks() ? Math.atan2(stick.dy, stick.dx) : null
-      if (fireId !== null || performance.now() < aidUntil) help(way, way === null ? Math.PI : WALK_CONE)
-      else if (way !== null) { point(Math.cos(way) * 70, Math.sin(way) * 70); inp.aim = way }
+    if (!goes) { if (left.id !== null) drop(left); if (right.id !== null) drop(right); return }
+    if (isTouch()) { // the right thumb says where to look, and that holds a moment after it leaves. Without it the hero looks where it walks, and a blow turns to the nearest monster
+      const pull = Math.hypot(right.dx, right.dy), now = performance.now(), way = walks() ? Math.atan2(left.dy, left.dx) : null
+      thumb.aims = right.id !== null && pull > 0.25; if (right.id !== null) inp.attack = right.fire || (pull > 0.9 && !right.calm) // the stick pushed all the way strikes too
+      if (thumb.aims) { aimedAt = now; help(Math.atan2(right.dy, right.dx), TOUCH_CONE, 60 + pull * 60) }
+      else if (now - aimedAt > KEEP) {
+        if (right.fire || now < aidUntil) help(way, way === null ? Math.PI : WALK_CONE)
+        else if (way !== null) { point(Math.cos(way) * 70, Math.sin(way) * 70); inp.aim = way }
+      }
     } else if (keyAim) help(inp.mx || inp.my ? Math.atan2(inp.my, inp.mx) : null, Math.PI)
   }
   tick()

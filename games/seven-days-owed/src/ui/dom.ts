@@ -32,7 +32,7 @@ export const PICS = {
   mute: '...kk..k..k/.kkwk.kwkwk/kwwwk..kwk./kwwwk.kwkwk/kwwwk..k.k./.kkwk....../...kk......',
   lock: '..kkkk../.kppppk./.kpkkpk./kkkkkkkk/kpppppDk/kppkkpDk/kpppppDk/kkkkkkkk',
   back: '...k..../..kwk.../.kwwkkkk/kwwwwwwk/.kwwkkkk/..kwk.../...k....',
-  pause: 'kkkk.kkkk/kwbk.kwbk/kwbk.kwbk/kwbk.kwbk/kwbk.kwbk/kwbk.kwbk/kwbk.kwbk/kkkk.kkkk',
+  menu: 'kkkkkkkkk/kwwwwwwwk/kkkkkkkkk/kwwwwwwwk/kkkkkkkkk/kwwwwwwwk/kkkkkkkkk',
   shield: 'kkkkkkkkk/kwwwkbbbk/kwwbkbbsk/kwbbkbssk/kkkkkkkkk/kwbbkbssk/.kbbkbsk./..kbkbk../...kkk...',
   roll: '..kkkkk../.kwwwwwk./kwwkkkwwk/kwk...kwk/kwk.kkkwk/kwk.kwwwk/kwwk.kwk./.kwwk.k../..kkk....',
   swap: '...k....../..kwk...../.kwwkkkkk./kwwwwwwwwk/.kwwkkkkk./..kkkkwk../.kkkkkwwk./kbbbbbbbbk/.kkkkkbbk./.....kbk../......k...',

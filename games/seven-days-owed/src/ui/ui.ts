@@ -13,8 +13,8 @@ import { createHud } from './hud.ts'
 import { first } from './words.ts'
 
 export type Screen = 'title' | 'class' | 'settings' | 'credits' | 'pause' | 'end' | 'play'
-export type UiHooks = { play(cls: ClassId): void; resume(): void; hasSave(): boolean; load(): void; restart(): void; quit(): void; choose(i: number): void; sound(kind: 'move' | 'press' | 'back'): void; mute(): void }
-export type Ui = { readonly screen: Screen; say(key: string): void; update(w: World, real: number): void; pause(): void; end(w: World): void; close(): void }
+export type UiHooks = { play(cls: ClassId): void; resume(): void; hasSave(): boolean; load(): void; restart(): void; quit(): void; choose(i: number): void; menu(): void; sound(kind: 'move' | 'press' | 'back'): void; mute(): void }
+export type Ui = { readonly screen: Screen; say(key: string): void; update(w: World, real: number): void; pause(): void; freed(): boolean; end(w: World): void; close(): void }
 
 const LOCK = 0.4, LEAVE = 0.16 // fixed: seconds before a panel takes an answer, and that it takes to leave
 const DIRS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }
@@ -34,7 +34,9 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
   let world: World | null = null, open: HTMLElement | null = null, openAs = '', age = 0, mouse = false
   let shown: Choice | null = null, sign = '', panel: Panel | null = null, picked = -1, pickedT = 0, asked = false, keyed = false, down: Element | null = null
   const mute = el('div', 'muted', pic('mute')); mute.setAttribute('role', 'status')
-  root.append(hud.root, mute)
+  // The way to the menu for whoever does not know the key, over the game and over the choices. In the middle of play input.ts presses it.
+  const menu = button('menu-key', t('ui.menu'), () => hooks.menu(), pic('menu'), keycap('Esc')); menu.dataset.in = 'pause'; menu.tabIndex = -1
+  root.append(hud.root, menu, mute)
 
   // ---------- showing and leaving ----------
   function leave(e: HTMLElement | null, chosen = false) { if (!e) return; e.classList.add('leave'); if (chosen) e.classList.add('chosen'); e.inert = true; setTimeout(() => e.remove(), settings.reduced ? 0 : LEAVE * 1000) }
@@ -112,12 +114,17 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
   }
 
   // ---------- choices ----------
-  function pick(i: number) {
-    const o = shown?.options[i]; if (!o || picked >= 0 || age < LOCK) return
+  function pick(i: number, now = false) {
+    const o = shown?.options[i]; if (!o || picked >= 0 || (age < LOCK && !now)) return
     const b = open?.querySelector<HTMLElement>(`[data-i="${i}"]`)
     if (o.off) { hooks.sound('back'); b?.classList.remove('no'); void b?.offsetWidth; b?.classList.add('no'); return }
     b?.classList.add('picked'); hooks.sound('press'); picked = i; pickedT = 0; open?.classList.add('leave', 'chosen')
   }
+  // Escape leaves the panel, or goes a step back in it, when it has an answer for that. The cards and the skills have none.
+  function leaveChoice() { const i = shown?.options.findIndex((o) => o.back) ?? -1; if (i >= 0) pick(i, true); return i >= 0 }
+  // One Escape can arrive twice: as a key, and as the browser letting go of the mouse. The second of the two does nothing.
+  let escBy = '', escAt = -1e9
+  function twice(by: 'key' | 'mouse') { const now = performance.now(), same = !!escBy && escBy !== by && now - escAt < 300; escBy = same ? '' : by; escAt = now; return same }
   function choices(w: World, real: number) {
     const c = w.choice, s = c ? JSON.stringify([c.kind, c.title, c.text, c.args, c.options]) : ''
     if (c && (c !== shown || s !== sign)) {
@@ -148,6 +155,7 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     if (e.ctrlKey || e.metaKey || e.altKey) return
     const c = e.code, used = () => { e.preventDefault(); e.stopImmediatePropagation() }
     if (c === 'KeyM' && !e.repeat) { used(); hooks.mute(); mute.classList.remove('on'); void mute.offsetWidth; mute.classList.add('on'); mute.replaceChildren(pic('mute'), `${t('set.muted')}: ${t(settings.muted ? 'ui.on' : 'ui.off')}`); return }
+    if (c === 'Escape' && (e.repeat || twice('key'))) return used()
     if (!open) return
     keyed = true
     if (c in DIRS) { used(); keys.add(c); if (!e.repeat || c.startsWith('Arrow')) move(DIRS[c]); return } // a walk held from before does not run through the options
@@ -163,12 +171,13 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
       const b = open.querySelector<HTMLElement>(shown ? `[data-i="${n - 1}"]` : `.hero:nth-child(${n})`); if (b) { focus(b); b.click() }
       return
     }
+    if (shown && (c === 'Escape' || c === 'Backspace') && !e.repeat && leaveChoice()) return used()
     if (!shown && !e.repeat && (c === 'Escape' || c === 'KeyP' || c === 'Backspace')) { used(); if (openAs === 'pause') { hooks.sound('back'); resume() } else back() }
   }, true)
   // The mouse moves the same focus the keys do: only one thing is ever lit.
   root.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !open) return
-    keyed = false; const b = (e.target as HTMLElement).closest<HTMLElement>('button, input')
+    keyed = false; const b = (e.target as HTMLElement).closest<HTMLElement>('button, input'); menu.classList.toggle('lit', b === menu)
     if (b && open.contains(b) && !(b as HTMLButtonElement).disabled) focus(b); else if (!e.buttons && document.activeElement !== open) hold(open).focus({ preventScroll: true })
   })
   // A choice is a whole click: pressed and let go on the same option, both after the panel was there. Letting go of the attack is not one.
@@ -189,6 +198,8 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
       if (!open.contains(document.activeElement)) hold(open).focus({ preventScroll: true })
     },
     pause() { if (top() !== 'play') return; inp.attack = false; stack.push('pause'); show() },
+    /** The browser let go of the mouse, which is what Escape does while it is held: true when that already did something here. */
+    freed: () => twice('mouse') || (document.hasFocus() && leaveChoice()),
     end(w) { world = w; reset('end') },
     close() { reset('play') },
   }
