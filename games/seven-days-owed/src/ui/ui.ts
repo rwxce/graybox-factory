@@ -7,6 +7,7 @@ import { LANGS, lang, setLang, t } from '../strings.ts'
 import { art, logo } from './art.ts'
 import { choicePanel, keycap, type Panel } from './choice.ts'
 import { button, el, pic, type Kid } from './dom.ts'
+import { zoom } from '../view/pal.ts'
 import { installFont } from './font.ts'
 import { createHud } from './hud.ts'
 import { first } from './words.ts'
@@ -15,33 +16,32 @@ export type Screen = 'title' | 'class' | 'settings' | 'credits' | 'pause' | 'end
 export type UiHooks = { play(cls: ClassId): void; resume(): void; hasSave(): boolean; load(): void; restart(): void; quit(): void; choose(i: number): void; sound(kind: 'move' | 'press' | 'back'): void; mute(): void }
 export type Ui = { readonly screen: Screen; say(key: string): void; update(w: World, real: number): void; pause(): void; end(w: World): void; close(): void }
 
-const LOCK = 0.25, LEAVE = 0.16 // fixed: seconds before a panel takes an answer, and that it takes to leave
+const LOCK = 0.4, LEAVE = 0.16 // fixed: seconds before a panel takes an answer, and that it takes to leave
 const DIRS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }
 
 // One interface unit is one art pixel, held to whole screen pixels so the letters stay sharp, and never too small to read.
 function measure() {
-  const s = document.documentElement.style, vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1, px = Math.min(vw / 480, vh / 270), least = 1.35
+  const s = document.documentElement.style, vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1, px = zoom(vw, vh), least = 1.5
   let u = Math.floor(px * dpr + 0.02) / dpr
-  if (u < least) { const up = Math.ceil(least * dpr) / dpr; u = up <= 1.6 ? up : least }
-  s.setProperty('--px', px + 'px'); s.setProperty('--u', u + 'px')
-  s.setProperty('--sx', Math.max(0, (vw - 480 * px) / 2) + 'px'); s.setProperty('--sy', Math.max(0, (vh - 270 * px) / 2) + 'px')
-  document.body.classList.toggle('narrow', vw / u < 400); document.body.classList.toggle('portrait', vh > vw)
+  if (u < least) { const up = Math.ceil(least * dpr) / dpr; u = up <= 1.7 ? up : least }
+  s.setProperty('--u', u + 'px')
+  document.body.classList.toggle('narrow', vw / u < 400); document.body.classList.toggle('portrait', vh > vw); document.body.classList.toggle('short', vh / u < 236)
 }
 
 export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
   installFont(); measure(); addEventListener('resize', measure); document.documentElement.lang = lang
   const stack: Screen[] = ['title'], hud = createHud(), top = () => stack[stack.length - 1]
   let world: World | null = null, open: HTMLElement | null = null, openAs = '', age = 0, mouse = false
-  let shown: Choice | null = null, sign = '', panel: Panel | null = null, picked = -1, pickedT = 0, aimed = -1
-  const rotate = el('div', 'rotate', pic('phone'), t('ui.rotate')), mute = el('div', 'muted', pic('mute')); mute.setAttribute('role', 'status')
-  root.append(hud.root, rotate, mute)
+  let shown: Choice | null = null, sign = '', panel: Panel | null = null, picked = -1, pickedT = 0, asked = false, keyed = false, down: Element | null = null
+  const mute = el('div', 'muted', pic('mute')); mute.setAttribute('role', 'status')
+  root.append(hud.root, mute)
 
   // ---------- showing and leaving ----------
   function leave(e: HTMLElement | null, chosen = false) { if (!e) return; e.classList.add('leave'); if (chosen) e.classList.add('chosen'); e.inert = true; setTimeout(() => e.remove(), settings.reduced ? 0 : LEAVE * 1000) }
   function mount(e: HTMLElement, focus = '') {
     leave(open); open = e; age = 0; root.append(e)
-    const f = (focus && e.querySelector<HTMLElement>(focus)) || e.querySelector<HTMLElement>('[data-first]') || items(e).find((x) => x.getAttribute('aria-disabled') !== 'true') || items(e)[0] || hold(e)
-    f.focus({ preventScroll: true })
+    // Nothing is lit until the player points at it: the panel itself holds the focus. Only the keyboard finds its place again.
+    const f = (keyed && focus && e.querySelector<HTMLElement>(focus)) || hold(e); asked = false; down = null; f.focus({ preventScroll: true })
   }
   function show() {
     const s = top(); document.body.dataset.screen = s; document.body.classList.toggle('run', stack[0] === 'play'); openAs = s; shown = null; sign = ''; panel = null; picked = -1
@@ -83,7 +83,7 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     title() {
       const name = el('h1', logo ? 'logo' : 'logo drawn')
       if (logo) { const i = el('img'); i.src = logo; i.alt = t('ui.title'); i.onload = () => i.style.setProperty('--w', String(i.naturalWidth)); name.append(i) } else name.append(t('ui.title'))
-      const save = hooks.hasSave(), play = act(t(save ? 'ui.newgame' : 'ui.play'), () => go('class'), 'class'), more = save && act(t('ui.continue'), () => hooks.load()); if (more) more.dataset.first = ''; play.classList.add('main')
+      const save = hooks.hasSave(), play = act(t(save ? 'ui.newgame' : 'ui.play'), () => go('class'), 'class'), more = save && act(t('ui.continue'), () => hooks.load())
       return screen('title', name, el('p', 'tagline', t('ui.tagline')), el('nav', 'menu', more, play, act(t('ui.settings'), () => go('settings'), 'settings'), act(t('ui.credits'), () => go('credits'), 'credits')))
     },
     class() {
@@ -122,7 +122,7 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     const c = w.choice, s = c ? JSON.stringify([c.kind, c.title, c.text, c.args, c.options]) : ''
     if (c && (c !== shown || s !== sign)) {
       const same = shown?.kind === c.kind && c.kind !== 'place' && c.kind !== 'card' && c.kind !== 'skill', keep = same ? `[data-i="${picked}"]` : ''
-      shown = c; sign = s; picked = -1; panel = choicePanel(w, c, pick); mount(el('div', 'over ' + (same ? 'same' : ''), panel.el), keep); aimed = Number((document.activeElement as HTMLElement | null)?.dataset.i ?? -1)
+      shown = c; sign = s; picked = -1; panel = choicePanel(w, c, pick); mount(el('div', 'over ' + (same ? 'same' : ''), panel.el), keep)
     } else if (!c && shown) { shown = null; sign = ''; panel = null; picked = -1; leave(open); open = null }
     panel?.tick?.(real)
     // The answer goes when the panel has left, and again until it is heard: a pause in between clears the input.
@@ -131,7 +131,7 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
 
   // ---------- focus and keys ----------
   const items = (e: HTMLElement) => [...e.querySelectorAll<HTMLElement>('button:not(:disabled), input')].filter((x) => x.offsetParent && getComputedStyle(x).visibility !== 'hidden')
-  const hold = (e: HTMLElement) => { e.tabIndex = -1; return e } // Death is still talking: the panel itself keeps the focus until there is something to press
+  const hold = (e: HTMLElement) => { e.tabIndex = -1; return e }
   function focus(e: HTMLElement | undefined) { if (e && e !== document.activeElement) { e.focus(); e.scrollIntoView({ block: 'nearest' }); hooks.sound('move') } }
   function move([dx, dy]: [number, number]) {
     const all = items(open!), from = document.activeElement as HTMLElement; if (!all.includes(from)) return focus(all[0])
@@ -149,11 +149,12 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     const c = e.code, used = () => { e.preventDefault(); e.stopImmediatePropagation() }
     if (c === 'KeyM' && !e.repeat) { used(); hooks.mute(); mute.classList.remove('on'); void mute.offsetWidth; mute.classList.add('on'); mute.replaceChildren(pic('mute'), `${t('set.muted')}: ${t(settings.muted ? 'ui.on' : 'ui.off')}`); return }
     if (!open) return
+    keyed = true
     if (c in DIRS) { used(); if (!e.repeat || c.startsWith('Arrow')) move(DIRS[c]); return } // a walk held from before does not run through the options
-    if (c === 'Tab') { used(); const all = items(open), i = all.indexOf(document.activeElement as HTMLElement); return focus(all[(i + (e.shiftKey ? all.length - 1 : 1)) % all.length]) }
+    if (c === 'Tab') { used(); const all = items(open), i = all.indexOf(document.activeElement as HTMLElement); return focus(all[i < 0 ? 0 : (i + (e.shiftKey ? all.length - 1 : 1)) % all.length]) }
     if (['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(c)) {
       used(); if (e.repeat || (shown && (age < LOCK || panel?.press?.()))) return
-      const f = document.activeElement; if (f instanceof HTMLButtonElement && open.contains(f)) f.click()
+      const f = document.activeElement, all = open.querySelectorAll<HTMLElement>('button'); if (f instanceof HTMLButtonElement && open.contains(f)) f.click(); else if (all.length === 1) all[0].click() // with nothing lit there is nothing to press, unless there is one answer only
       return
     }
     const n = Number(/^(?:Digit|Numpad)([1-9])$/.exec(c)?.[1] ?? 0)
@@ -165,7 +166,15 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     if (!shown && !e.repeat && (c === 'Escape' || c === 'KeyP' || c === 'Backspace')) { used(); if (openAs === 'pause') { hooks.sound('back'); resume() } else back() }
   }, true)
   // The mouse moves the same focus the keys do: only one thing is ever lit.
-  root.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = (e.target as HTMLElement).closest<HTMLElement>('button, input'); if (b && open?.contains(b) && !(b as HTMLButtonElement).disabled) focus(b) })
+  root.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !open) return
+    keyed = false; const b = (e.target as HTMLElement).closest<HTMLElement>('button, input')
+    if (b && open.contains(b) && !(b as HTMLButtonElement).disabled) focus(b); else if (!e.buttons && document.activeElement !== open) hold(open).focus({ preventScroll: true })
+  })
+  // A choice is a whole click: pressed and let go on the same option, both after the panel was there. Letting go of the attack is not one.
+  const part = (e: Event) => (e.target as HTMLElement).closest('button') ?? open, held = (e: Event) => e.isTrusted && !!document.pointerLockElement // while the mouse is held only the game's own pointer counts
+  root.addEventListener('pointerdown', (e) => { if (held(e)) return; keyed = false; down = shown && age < LOCK ? null : part(e) }, true)
+  root.addEventListener('click', (e) => { if (held(e)) return; if (shown && e.detail > 0 && (!down || part(e) !== down)) { e.stopPropagation(); e.preventDefault() } down = null }, true)
   addEventListener('mousemove', () => { mouse = true }) // somebody plays with a mouse: say so whenever the game does not hold it
   document.body.classList.toggle('reduced', settings.reduced)
   show()
@@ -175,9 +184,9 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     update(w, real) {
       world = w; age += real
       if (top() === 'play') { choices(w, real); hud.update(w, real); hud.lost(mouse && !w.choice && !document.pointerLockElement && !document.body.classList.contains('touch')) }
-      const on = document.activeElement
-      if (open && !open.inert && on === open && items(open).length) age = 0 // the answers have just appeared: the key that hurried the text does not choose one
-      if (open && !open.inert && (!open.contains(on) || (on === open && items(open).length))) (items(open)[0] ?? hold(open)).focus({ preventScroll: true })
+      if (!open || open.inert) return
+      if (!asked && open.querySelector('.asked')) { asked = true; age = 0; down = null } // the answers have just appeared: what hurried the text does not choose one
+      if (!open.contains(document.activeElement)) hold(open).focus({ preventScroll: true })
     },
     pause() { if (top() !== 'play') return; inp.attack = false; stack.push('pause'); show() },
     end(w) { world = w; reset('end') },

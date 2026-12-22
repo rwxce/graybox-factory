@@ -1,9 +1,10 @@
 // The rules of a run: the hero, the monsters, blows, loot, levels and the seven days.
 import { tune } from '../tuning.ts'
 import {
-  STEP, TAU, addShot, addZone, angle, baseMods, clamp, decided, dist, drop, emit, enemiesOf, gainFuel, heal, hurtFoe, hurtHero, inZone, nearest, pick, rng, solidAt, walk,
+  STEP, TAU, addShot, addZone, angle, baseMods, clamp, decided, dist, drop, emit, enemiesOf, gainFuel, heal, hurtFoe, hurtHero, inZone, meets, nearest, pick, rng, solidAt, walk,
   type Choice, type ClassId, type Foe, type Hero, type Input, type Team, type Vec, type Weapon, type World,
 } from './core.ts'
+import { away, bodyCentre, facing, feet } from './body.ts'
 import { CARDS, FOES, SKILLS, WEAPONS, shotEnds } from './content.ts'
 import { ambush, answer, arrive, dawn } from './days.ts'
 import { makeLevel } from './levels.ts'
@@ -169,6 +170,7 @@ export function castSkill(w: World, i: number) {
   if (!s || h.cds[i] > 0) return
   if (h.fuel < s.cost) { emit(w, 'nofuel', h); return }
   if (!s.cast(w, h)) { emit(w, 'nofuel', h); return }
+  if (h.attack) h.guarding = 0 // letting go of a charged blow must not replace the skill
   h.fuel -= s.cost; h.cds[i] = s.cd * h.mods.cdr; emit(w, 'skill', h, { kind: id }); decided(w)
 }
 
@@ -195,12 +197,18 @@ function stepFoes(w: World, dt: number) {
     const slow = f.chill > 0 ? 0.55 : 1
     if (f.vx || f.vy) walk(w.level, f, f.vx * dt * slow, f.vy * dt * slow)
     const k = Math.exp(-dt * 7); f.vx *= k; f.vy *= k
+    facing(f); if (f.boss) shove(w, f)
     if (!f.boss) for (const o of w.foes) if (o !== f && o.hp > 0 && o.team === f.team) { // do not stand on each other
       const d = dist(f, o), min = f.r + o.r
       if (d < min && d > 0.1) walk(w.level, f, ((f.x - o.x) / d) * (min - d) * 0.3, ((f.y - o.y) / d) * (min - d) * 0.3)
     }
   }
   w.foes = w.foes.filter((f) => f.hp > 0 || f.data.dead === undefined)
+}
+// Nobody stands inside a great monster's feet: it shoves the hero aside, unless he is rolling or flying past, or it is in the air or under water.
+function shove(w: World, f: Foe) {
+  const h = w.hero; if (h.roll > 0 || /^(leap|charge)$/.test(h.attack?.move ?? '') || f.data.hidden || f.data.z > 8) return
+  for (const p of feet(f)) { const d = dist(p, h), far = p.r + h.r - d, a = d > 0.1 ? angle(p, h) : f.aim; if (far > 0) walk(w.level, h, Math.cos(a) * far, Math.sin(a) * far) }
 }
 function closestTarget(w: World, f: Foe): Vec & { r: number } {
   const h = w.hero; let best: Vec & { r: number } = h, bd = dist(f, h)
@@ -258,11 +266,11 @@ export function gainXp(w: World, n: number) {
 function stepShots(w: World, dt: number) {
   for (const s of w.shots) {
     s.t += dt; s.life -= dt
-    if (s.home) { const t = w.foes.find((f) => f.id === s.home && f.hp > 0); if (t) { const v = Math.hypot(s.vx, s.vy), a = Math.atan2(s.vy, s.vx), b = angle(s, t), n = a + clamp(Math.atan2(Math.sin(b - a), Math.cos(b - a)), -6 * dt, 6 * dt); s.vx = Math.cos(n) * v; s.vy = Math.sin(n) * v } }
+    if (s.home) { const t = w.foes.find((f) => f.id === s.home && f.hp > 0); if (t) { const v = Math.hypot(s.vx, s.vy), a = Math.atan2(s.vy, s.vx), b = angle(s, bodyCentre(t)), n = a + clamp(Math.atan2(Math.sin(b - a), Math.cos(b - a)), -6 * dt, 6 * dt); s.vx = Math.cos(n) * v; s.vy = Math.sin(n) * v } }
     s.x += s.vx * dt; s.y += s.vy * dt
     if (solidAt(w.level, s.x, s.y)) { s.life = 0; emit(w, 'shotwall', s, { kind: s.kind }) }
     const from = { x: s.x - s.vx * 0.1, y: s.y - s.vy * 0.1 }
-    for (const f of w.foes) if (s.life > 0 && f.hp > 0 && f.team !== s.team && !s.hit.includes(f.id) && dist(s, f) < s.r + f.r) {
+    for (const f of w.foes) if (s.life > 0 && f.hp > 0 && f.team !== s.team && !s.hit.includes(f.id) && (s.team === 'hero' ? away(s, f) : dist(s, f)) < s.r + f.r) {
       s.hit.push(f.id)
       if (s.team === 'hero') hurtFoe(w, f, s.dmg, from, s.opts, s.knock); else { f.hp -= s.dmg; f.hurtT = 0.12; emit(w, 'allyhit', f) }
       if (s.pierce-- <= 0) s.life = 0
@@ -281,7 +289,7 @@ function stepZones(w: World, dt: number) {
     if (was < z.warn || (z.warn === 0 && was === 0)) emit(w, 'blow', z, { kind: z.kind, n: z.r })
     if (z.every > 0) { if (z.t < z.warn + z.next) continue; z.next += z.every; z.hit = [] }
     const from = z.shape === 'line' || z.shape === 'cone' ? { x: z.x - Math.cos(z.aim) * 4, y: z.y - Math.sin(z.aim) * 4 } : z
-    for (const f of w.foes) if (f.hp > 0 && f.team !== z.team && !z.hit.includes(f.id) && inZone(z, f)) { z.hit.push(f.id); if (z.team === 'hero') hurtFoe(w, f, z.dmg, from, z.opts, z.knock); else { f.hp -= z.dmg; f.hurtT = 0.12; emit(w, 'allyhit', f) } }
+    for (const f of w.foes) if (f.hp > 0 && f.team !== z.team && !z.hit.includes(f.id) && (z.team === 'hero' ? meets(z, f) : inZone(z, f))) { z.hit.push(f.id); if (z.team === 'hero') hurtFoe(w, f, z.dmg, from, z.opts, z.knock); else { f.hp -= z.dmg; f.hurtT = 0.12; emit(w, 'allyhit', f) } }
     if (z.team === 'foe' && z.dmg > 0 && !z.hit.includes(0) && inZone(z, w.hero)) { if (hurtHero(w, z.dmg, from, w.foes.find((f) => f.id === z.by)) || w.hero.roll > 0) z.hit.push(0) }
   }
   w.zones = w.zones.filter((z) => z.t < z.warn + z.live)

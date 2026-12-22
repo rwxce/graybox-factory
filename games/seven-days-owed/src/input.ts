@@ -1,27 +1,29 @@
 // Keyboard, mouse, gamepad and touch, all writing one Input. The menus and the choice panels take their keys first, in ui/ui.ts.
-import { angle, clamp, dist, newInput, turn, type Input, type World } from './sim/core.ts'
+import { angle, clamp, newInput, turn, type Input, type World } from './sim/core.ts'
+import { away, bodyCentre } from './sim/body.ts'
 import { grab } from './capture.ts'
 import { settings } from './settings.ts'
-import { at as camera } from './view/stage.ts'
+import { H, W } from './view/pal.ts'
+import { at as camera, screen } from './view/stage.ts'
 
 export const inp: Input = newInput()
 export const pointer = { x: 60, y: 0 } // the aiming mark, in native pixels from the hero
 const keys = new Set<string>()
 let lastSwap = 0
-const W = 480, H = 270, EDGE = 7 // fixed: the picture, and the room the mark needs at its rim
+const EDGE = 7 // fixed: the room the mark needs at the rim of the picture
 const REACH = 170, TOUCH_CONE = 0.6, PAD_CONE = 0.3 // fixed: how far and how wide a thumb is helped towards a monster
 type Hooks = { active(): boolean; pause(): void; world(): World }
 
 export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
   const playing = () => h.active() && !h.world().choice, isTouch = () => document.body.classList.contains('touch')
-  const down = (...c: string[]) => c.some((k) => keys.has(k)), scale = () => Math.min(innerWidth / W, innerHeight / H)
+  const down = (...c: string[]) => c.some((k) => keys.has(k))
   let keyAim = false // attacking with the keyboard alone: the aim finds the nearest monster
   const feet = () => { const me = h.world().hero; return { x: clamp(me.x - camera.x, 0, W), y: clamp(me.y - camera.y, 0, H) } } // where the hero stands in the picture
   const point = (x: number, y: number) => { const f = feet(); pointer.x = clamp(x, EDGE - f.x, W - EDGE - f.x); pointer.y = clamp(y, EDGE - f.y, H - EDGE - f.y); if (pointer.x || pointer.y) inp.aim = Math.atan2(pointer.y, pointer.x) }
   // The monster closest to where the thumb points, or the nearest one of all.
   function help(aim: number | null, cone: number) {
     const w = h.world(), me = w.hero; let best: { x: number; y: number } | null = null, low = Infinity
-    for (const f of w.foes) if (f.team === 'foe' && f.hp > 0) { const d = dist(me, f), off = aim === null ? 0 : Math.abs(turn(aim, angle(me, f))); if (d < REACH && off < cone && d * (1 + off * 2) < low) { low = d * (1 + off * 2); best = f } }
+    for (const f of w.foes) if (f.team === 'foe' && f.hp > 0) { const m = bodyCentre(f), d = away(me, f), off = aim === null ? 0 : Math.abs(turn(aim, angle(me, m))); if (d < REACH && off < cone && d * (1 + off * 2) < low) { low = d * (1 + off * 2); best = m } }
     if (best) point(best.x - me.x, best.y - me.y); else if (aim !== null) point(Math.cos(aim) * 70, Math.sin(aim) * 70)
   }
   const axes = () => {
@@ -49,8 +51,8 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
   addEventListener('mousemove', (e) => {
     if (!playing() || isTouch()) return
     keyAim = false
-    if (document.pointerLockElement === canvas) return point(pointer.x + (e.movementX / scale()) * settings.sensitivity, pointer.y + (e.movementY / scale()) * settings.sensitivity)
-    const b = canvas.getBoundingClientRect(), f = feet(), top = (b.height - H * scale()) / 2; point((e.clientX - b.left - (b.width - W * scale()) / 2) / scale() - f.x, (e.clientY - b.top - top) / scale() - f.y) // the browser refused the lock
+    if (document.pointerLockElement === canvas) return point(pointer.x + (e.movementX / screen.k) * settings.sensitivity, pointer.y + (e.movementY / screen.k) * settings.sensitivity)
+    const f = feet(); point(e.clientX / screen.k - f.x, e.clientY / screen.k - f.y) // the browser refused the lock
   })
   addEventListener('mousedown', (e) => {
     if (!playing() || isTouch()) return
@@ -74,12 +76,16 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
     const name = (e.target as HTMLElement).closest<HTMLElement>('[data-in]')?.dataset.in
     if (name) { if (name === 'guard') { guardId = e.pointerId; inp.guard = true } else press(name); return }
     if ((e.target as HTMLElement).closest('.prompt')) return press('use')
+    start(e)
+  })
+  function start(e: PointerEvent) {
     const s = e.clientX < innerWidth / 2 ? left : right; if (s.id >= 0) return
     s.id = e.pointerId; s.x = e.clientX; s.y = e.clientY; show(s)
     const b = s.el?.getBoundingClientRect(); if (s.el && b) s.el.style.translate = `${s.x - b.left - b.width / 2}px ${s.y - b.top - b.height / 2}px`
-  })
+  }
   addEventListener('pointermove', (e) => {
-    const s = e.pointerId === left.id ? left : e.pointerId === right.id ? right : null; if (!s) return
+    const s = e.pointerId === left.id ? left : e.pointerId === right.id ? right : null
+    if (!s) { if (e.pointerType === 'touch' && playing() && !(e.target as HTMLElement).closest?.('[data-in], .prompt')) start(e); return } // a thumb that stayed down through a choice goes on
     const dx = (e.clientX - s.x) / THROW, dy = (e.clientY - s.y) / THROW, l = Math.max(1, Math.hypot(dx, dy)); s.dx = dx / l; s.dy = dy / l; if (Math.hypot(dx, dy) > 0.3) s.far = true; show(s)
     if (s === left) { const live = Math.hypot(s.dx, s.dy) > 0.18; inp.mx = live ? s.dx : 0; inp.my = live ? s.dy : 0 }
   })

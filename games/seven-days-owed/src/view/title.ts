@@ -1,10 +1,11 @@
 // The title: Death, the hourglass and seven candles. The drawn background when it exists, a plain one until then, and life on top.
-import { TAU } from '../sim/core.ts'
+import { TAU, clamp } from '../sim/core.ts'
 import { look, sheet } from './assets.ts'
 import { gentle } from './fx.ts'
 import { halo, mist } from './light.ts'
-import { C, H, RAMP, W, bayer, hash, hex, keep, noise, paint, type Ctx } from './pal.ts'
+import { C, H as SH, RAMP, TITLE, W as SW, bayer, hash, hex, keep, noise, paint, type Ctx } from './pal.ts'
 
+const [W, H] = TITLE
 // Where the moving things sit in the picture; the sheet's entry may give its own points.
 const points = { glass: [197, 162] as [number, number], candles: [[171, 193], [181, 192], [191, 191], [201, 190], [210, 189], [219, 187], [228, 187]] as [number, number][] }
 
@@ -31,6 +32,7 @@ const plain = () => keep('titlePlain', () => paint(W, H, (put) => {
 
 export function drawTitle(c: Ctx, time: number) {
   const s = sheet('world/title'), glass = (s?.raw.hourglass ? [s.raw.hourglass.x, s.raw.hourglass.y] : points.glass) as [number, number], candles = (s?.raw.flames ?? points.candles) as [number, number][], slow = gentle() ? 0.3 : 1
+  c.setTransform(1, 0, 0, 1, Math.round(clamp(SW / 2 - 184, SW - W, 0)), Math.round((SH - H) * 0.7)) // a screen of another shape cuts the drawing: Death and the hourglass stay
   c.drawImage(s ? look(s, 'base') : plain(), 0, 0)
   for (let i = 0; i < 70; i++) { // stars in the empty half of the sky
     const x = Math.floor(hash(i, 1) * W), y = Math.floor(hash(i, 2) ** 1.5 * 98), k = Math.sin(time * (0.6 + hash(i, 4) * 1.8) * slow + i) * 0.5 + 0.5
@@ -52,4 +54,5 @@ export function drawTitle(c: Ctx, time: number) {
   })
   fog(196, -7, 0.6); fog(222, 11, 0.9)
   for (let i = 0; i < 12; i++) { const k = (time * 0.05 * slow + hash(i, 9)) % 1, x = hash(i, 8) * W + Math.sin(time * 0.5 + i) * 12; c.fillStyle = Math.sin(k * TAU * 3 + i) > 0 ? '#7d76a0' : '#4d4770'; c.fillRect(Math.round(x), Math.round(H - k * 130), 1, 1) }
+  c.setTransform(1, 0, 0, 1, 0, 0)
 }

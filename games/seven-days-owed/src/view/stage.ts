@@ -1,10 +1,11 @@
 // The canvases one frame is built on, and how a sprite is put on them.
 import { blit, look, type Cut, type Look, type Sheet } from './assets.ts'
-import { H, W, bayer, keep, layer, paint } from './pal.ts'
+import { bayer, keep, paint, picture } from './pal.ts'
 
 // body: what the light darkens. shine: the parts that glow, kept apart and laid over the dark; a body in front still hides them.
-export const body = layer(W, H), shine = layer(W, H), shade = layer(W, H), mask = layer(W, H)
+export const body = picture(), shine = picture(), shade = picture(), mask = picture()
 export const at = { x: 0, y: 0, time: 0, dt: 0, sun: 0, wet: false } // the camera, and this frame
+export const screen = { k: 1 } // css pixels to one art pixel
 
 export type Put = { flip?: boolean; sx?: number; sy?: number; look?: Look; alpha?: number; outline?: boolean; bright?: boolean }
 export function put(s: Sheet, k: Cut, x: number, y: number, o: Put = {}) {

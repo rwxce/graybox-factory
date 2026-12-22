@@ -1,7 +1,7 @@
 // The dark of each day and what cuts it. The map is multiplied over the picture: white leaves a pixel as it is, dark hides it.
 import type { World } from '../sim/core.ts'
 import { tune } from '../tuning.ts'
-import { H, W, bayer, keep, layer, noise, paint, type RGB } from './pal.ts'
+import { H, W, bayer, keep, noise, paint, picture, type RGB } from './pal.ts'
 
 // Light with no lamp near, at dawn and at nightfall of each day.
 const days: [RGB, RGB][] = [
@@ -30,7 +30,7 @@ const shafts = () => keep('shafts', () => paint(512, 512, (put) => {
 
 export type Lights = ReturnType<typeof createLights>
 export function createLights() {
-  const c = layer(W, H)
+  const c = picture()
   let cx = 0, cy = 0, dark = 0
   return {
     map: c.canvas,

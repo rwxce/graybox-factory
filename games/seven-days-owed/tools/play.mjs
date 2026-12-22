@@ -36,10 +36,23 @@ async function part(name, options, run) {
 async function talkThrough(p, done, tries = 60) {
   for (let i = 0; i < tries; i++) {
     if (await p.evaluate(done)) return true
-    await p.keyboard.press('Enter'); await p.waitForTimeout(350)
+    if (await p.evaluate(() => !document.activeElement?.matches('button'))) await p.keyboard.press('ArrowDown') // nothing is lit until somebody points at it
+    await p.keyboard.press('Enter'); await p.waitForTimeout(450)
   }
   return false
 }
+
+await part('a choice is a whole click', { viewport: { width: 1280, height: 720 } }, async (p) => {
+  const offer = async () => { await p.evaluate(() => { const g = window.__game; g.world.choice = null; g.world.queue = []; g.go('wilds', 1) }); await p.waitForTimeout(400) }
+  const cards = () => p.evaluate(() => { window.__game.world.choice = { kind: 'card', title: 'x', options: ['might', 'keen', 'swift'].map((i) => ({ id: i, label: 'card.' + i, icon: i })) } })
+  const picked = () => p.evaluate(() => !!document.querySelector('.picked') || !window.__game.world.choice), lit = () => p.evaluate(() => !!document.activeElement?.matches('button'))
+  await p.evaluate(() => window.__game.start('warrior', 7)); await offer(); await p.mouse.move(640, 380); await p.mouse.down(); await cards(); await p.waitForTimeout(700)
+  check('no card is lit when they appear', !(await lit())); await p.mouse.up(); await p.waitForTimeout(400); check('letting go of the attack chooses nothing', !(await picked()))
+  await p.keyboard.press('Enter'); await p.keyboard.press('Space'); await p.waitForTimeout(400); check('nor do Enter and Space with no card lit', !(await picked()))
+  await p.mouse.move(640, 60); await p.mouse.down(); await p.mouse.move(640, 380); await p.mouse.up(); await p.waitForTimeout(400); check('nor a click that began elsewhere', !(await picked()))
+  check('the mouse lights the card under it', await lit()); await p.mouse.move(640, 60); check('and it goes out when the mouse leaves', !(await lit()))
+  await p.mouse.move(640, 380); await p.mouse.down(); await p.mouse.up(); check('pressing and letting go on a card chooses it', await until(p, () => !!document.querySelector('.picked') || !window.__game.world.choice, null, 2000))
+})
 
 await part('title and controls', { viewport: { width: 1280, height: 720 } }, async (p) => {
   await p.waitForTimeout(400); await shot(p, 'title')

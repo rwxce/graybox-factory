@@ -1,9 +1,10 @@
 // The archer: shoots on the move, keeps away, and leaves traps where the monsters will be.
 // Focus (h.fuel) comes from distance, in sim.ts. The bows recover in h.buffs.rest instead of h.attack, so the feet stay free.
 import {
-  STEP, TAU, addShot, addZone, angle, dist, emit, enemiesOf, hurtFoe, inZone, nearest, sight, solidAt, turn, walk,
+  STEP, TAU, addShot, addZone, angle, dist, emit, enemiesOf, hurtFoe, meets, nearest, sight, solidAt, turn, walk,
   type Foe, type Hero, type HitOpts, type Shot, type Vec, type World,
 } from '../core.ts'
+import { away, beside, bodyCentre } from '../body.ts'
 import { defCard, defSkill, defWeapon, shotEnds } from '../content.ts'
 
 // ---------- shared by the two classes that aim from afar ----------
@@ -16,8 +17,8 @@ export function act(h: Hero, move: string, dur: number, rest = 0) {
 export function aimedFoe(w: World, h: Hero, max: number, spread = 0.6): Foe | null {
   let best: Foe | null = null, score = Infinity
   for (const f of enemiesOf(w, 'hero')) {
-    const d = dist(h, f), off = Math.abs(turn(h.aim, angle(h, f)))
-    if (d > max + f.r || off > spread + f.r / Math.max(d, 1) || !sight(w.level, h, f)) continue
+    const d = away(h, f), off = beside(h, h.aim, f)
+    if (d > max + f.r || off > spread || !sight(w.level, h, f)) continue
     const s = d * (1 + off * 3); if (s < score) { score = s; best = f }
   }
   return best
@@ -124,7 +125,7 @@ defWeapon({
     act(h, 'daggers' + step, last ? 0.24 : 0.15); lunge(w, h, h.aim, last ? 130 : 60)
     const opts: HitOpts = { fuel: 1.4, heavy: last }, dmg = last ? 11 : 5
     const z = addZone(w, { kind: 'stab', team: 'hero', shape: 'cone', x: h.x, y: h.y, r: (last ? 32 : 27) * h.mods.area, aim: h.aim, arc: 1.5, live: 0.05, dmg, knock: last ? 70 : 15, opts })
-    for (const f of enemiesOf(w, 'hero')) if (inZone(z, f) && helpless(h, f)) { z.hit.push(f.id); hurtFoe(w, f, dmg, h, { ...opts, crit: 1 }, z.knock) }
+    for (const f of enemiesOf(w, 'hero')) if (meets(z, f) && helpless(h, f)) { z.hit.push(f.id); hurtFoe(w, f, dmg, h, { ...opts, crit: 1 }, z.knock) }
     if (last) extra(w, h, 'knife', 380, 12, { life: 0.4 })
     emit(w, 'swing', h, { kind: 'daggers', n: step })
   },
@@ -221,7 +222,7 @@ defSkill({ id: 'mark', cls: 'archer', cost: 20, cd: 9, cast(w, h) { // the marke
   emit(w, 'shoot', h, { kind: 'mark' }); return true
 } })
 defSkill({ id: 'piercer', cls: 'archer', cost: 45, cd: 6, cast(w, h) {
-  const f = aimedFoe(w, h, 260, 0.25), aim = f ? angle(h, f) : h.aim
+  const f = aimedFoe(w, h, 260, 0.25), aim = f ? angle(h, bodyCentre(f)) : h.aim
   loose(w, h, 'piercer', aim, 660, 72, { r: 9, pierce: 99, knock: 260, life: 0.7, home: 0, opts: { heavy: true, stun: 0.4, skill: true } })
   kick(h, aim, -260); emit(w, 'shoot', h, { kind: 'piercer' }); return true
 } })
@@ -231,10 +232,10 @@ function hawkClimb(w: World, at: Vec, aim: number) { addShot(w, { kind: 'hawk', 
 shotEnds.hawkclimb = (w, s) => { if (w.hero.buffs.hawk) hawkClimb(w, landing(w, s), Math.atan2(s.vy, s.vx) + (w.rnd() - 0.5) * 2) }
 shotEnds.hawkdive = (w, s) => {
   const h = w.hero, at = landing(w, s); if (!h.buffs.hawk) return
-  const near = enemiesOf(w, 'hero').filter((f) => f.awake && dist(f, h) < 200 && sight(w.level, at, f))
-  const f = near.find((o) => h.buffs.mark && o.id === w.flags.mark) ?? near.sort((a, b) => dist(a, at) - dist(b, at))[0]
+  const near = enemiesOf(w, 'hero').filter((f) => f.awake && away(h, f) < 200 && sight(w.level, at, f))
+  const f = near.find((o) => h.buffs.mark && o.id === w.flags.mark) ?? near.sort((a, b) => away(at, a) - away(at, b))[0]
   if (!f) return hawkClimb(w, at, angle(at, h) + 0.9) // nothing to hunt: wheel around its master
-  addShot(w, { kind: 'hawk', team: 'hero', x: at.x, y: at.y, aim: angle(at, f), speed: 300, life: 1, r: 7, dmg: 6, knock: 30, home: f.id, opts: { skill: true, stun: 0.15 }, onEnd: 'hawkclimb' })
+  addShot(w, { kind: 'hawk', team: 'hero', x: at.x, y: at.y, aim: angle(at, bodyCentre(f)), speed: 300, life: 1, r: 7, dmg: 6, knock: 30, home: f.id, opts: { skill: true, stun: 0.15 }, onEnd: 'hawkclimb' })
 }
 
 // ---------- cards (their second half is read above, from h.cards) ----------

@@ -1,9 +1,10 @@
 // The scripted player: plays through inputs only, like a person. Used by the rules check, the measure and the tests.
 // It notices things late, forgets some, aims a little off, and knows nothing the screen does not show.
 import {
-  TAU, angle, blocked, canBlock, clamp, dist, inZone, rng, sight,
+  TAU, angle, blocked, canBlock, dist, inZone, meets, rng, sight,
   type Choice, type Foe, type Hero, type Input, type Level, type Pickup, type Vec, type Weapon, type World, type Zone,
 } from './core.ts'
+import { away, bodyCentre } from './body.ts'
 import { SKILLS, WEAPONS } from './content.ts'
 import { PRICE } from './days.ts'
 import { tune } from '../tuning.ts'
@@ -100,14 +101,14 @@ export class Bot {
     if (h.attack) this.durs[h.weapons[h.slot].id] = h.attack.dur
 
     const target = this.target(w), errand = this.errand(w, target)
-    const def = WEAPONS[h.weapons[h.slot].id], d = target ? dist(h, target) - target.r : 999
+    const def = WEAPONS[h.weapons[h.slot].id], d = target ? Math.max(0, away(h, target) - target.r) : 999
     const s: Scene = {
       target, d, tough: !!target && (target.boss || target.elite || target.kind === 'knight'), calm: this.plan.calm, open: !!target && (target.stun > 0 || ['tired', 'pant', 'spent', 'rage'].includes(target.state)),
       near: this.crowd(w, h, 60), crowd: target ? this.crowd(w, target, 60) : 0,
     }
     if (w.time >= this.next) { this.next = w.time + me.look * (0.7 + this.rnd() * 0.6); this.plan = this.move(w, s, errand); if (this.plan.roll) { inp.roll = true; this.hold = 0 } }
     inp.mx = this.plan.x; inp.my = this.plan.y
-    if (target) { const lead = def.reach > 60 ? d / 420 : 0; inp.aim = Math.atan2(target.y + target.vy * lead - h.y, target.x + target.vx * lead - h.x) + this.off } else if (inp.mx || inp.my) inp.aim = Math.atan2(inp.my, inp.mx)
+    if (target) { const lead = def.reach > 60 ? d / 420 : 0, m = bodyCentre(target); inp.aim = Math.atan2(m.y + target.vy * lead - h.y, m.x + target.vx * lead - h.x) + this.off } else if (inp.mx || inp.my) inp.aim = Math.atan2(inp.my, inp.mx)
 
     if (this.shield(w, inp)) return
     if (w.time > this.flurry + 1.6 + this.lull) { this.flurry = w.time; this.lull = me.rest * (0.5 + this.rnd()) }
@@ -137,7 +138,7 @@ export class Bot {
     for (const s of w.shots) if (s.team === 'foe' && !this.shots.has(s.id)) this.shots.set(s.id, { seen: now + me.react * (0.8 + this.rnd() * 0.5), missed: this.rnd() < me.miss })
     if (this.shots.size > 200) this.shots.clear()
   }
-  crowd(w: World, at: Vec, r: number) { let n = 0; for (const f of w.foes) if (f.team === 'foe' && f.hp > 0 && dist(at, f) < r + f.r) n++; return n }
+  crowd(w: World, at: Vec, r: number) { let n = 0; for (const f of w.foes) if (f.team === 'foe' && f.hp > 0 && away(at, f) < r + f.r) n++; return n }
 
   target(w: World): Foe | null {
     const h = w.hero, reach = WEAPONS[h.weapons[h.slot].id].reach; let best: Foe | null = null, low = Infinity
@@ -218,9 +219,9 @@ export class Bot {
     if (!goal && target) {
       const seen = sight(w.level, h, target)
       if (now > this.sideT) { this.sideT = now + 1.5 + this.rnd() * 2; this.side = this.rnd() < 0.5 ? -1 : 1 }
-      if (!seen || dist(h, target) > Math.max(150, def.reach + 60) || (s.d > def.reach * 1.1 && !g.clear(h, target))) goal = g.next(h, target)
+      if (!seen || s.d > Math.max(140, def.reach + 50) || (s.d > def.reach * 1.1 && !g.clear(h, target))) goal = g.next(h, target)
       else {
-        want = ranged ? def.reach * 0.85 + target.r : def.reach * 0.6 + target.r
+        want = def.reach * (ranged ? 0.85 : 0.6)
         keep = ranged ? 72 : h.hp < h.maxHp * 0.3 ? 40 : 0
         if (target.data.hidden && target.boss) { want = 130; keep = 0 }
         if (target.kind === 'bloat' && !ranged && target.hp < target.maxHp * 0.62) want = 90
@@ -230,8 +231,8 @@ export class Bot {
     const like = (x: number, y: number) => {
       if (goal) return Math.hypot(goal.x - x, goal.y - y) * 0.35
       if (!target) return 0
-      let c = Math.abs(Math.hypot(target.x - x, target.y - y) - want) * (ranged ? 0.2 : 0.35)
-      if (flank) { const b = target.aim + Math.PI; c += Math.hypot(target.x + Math.cos(b) * want - x, target.y + Math.sin(b) * want - y) * 0.25 }
+      let c = Math.abs(away({ x, y }, target) - target.r - want) * (ranged ? 0.2 : 0.35)
+      if (flank) { const b = target.aim + Math.PI; c += Math.hypot(target.x + Math.cos(b) * (want + target.r) - x, target.y + Math.sin(b) * (want + target.r) - y) * 0.25 }
       for (const f of w.foes) if (f.team === 'foe' && f.hp > 0 && f !== target || (ranged && f === target)) { if (f.team !== 'foe') continue; const d = Math.hypot(f.x - x, f.y - y) - f.r; if (d < keep) c += (keep - d) * 0.3; else if (!f.awake && d < 95) c += (95 - d) * 0.06 }
       if (!g.free(x, y)) c += 4
       if (ranged) { let walls = 0; for (let i = 0; i < 8; i++) if (!g.free(x + Math.cos((i * TAU) / 8) * 30, y + Math.sin((i * TAU) / 8) * 30)) walls++; c += walls * 0.9 } // do not get cornered
@@ -311,11 +312,11 @@ export class Bot {
       case 'hammer': if (!h.buffs.slamwait && !h.attack && (close > 1 || (close && s.tough)) && s.calm > 0.35) inp.guard = true; else attack(); break
       case 'firestaff': if (s.d < 50 && h.fuel > (guarded ? 2 : 30) && s.calm > 0.2) inp.guard = true; else attack(); break
       case 'frostwand': if (close && h.fuel > 45 && !h.buffs.novawait && !guarded) inp.guard = true; else attack(); break
-      case 'stormorb': { const orb = w.shots.find((o) => o.kind === 'stormorb'); if (orb && h.fuel > 55 && !guarded && dist(orb, t) < 45 && !h.attack) inp.guard = true; else inp.attack = inReach; break }
-      case 'tome': if (!guarded && !h.attack && w.zones.some((z) => z.team === 'hero' && (z.kind === 'rune' || z.kind === 'sigil') && z.t < z.warn && inZone(z, t))) inp.guard = true; else attack(); break
+      case 'stormorb': { const orb = w.shots.find((o) => o.kind === 'stormorb'); if (orb && h.fuel > 55 && !guarded && away(orb, t) < 45 + t.r && !h.attack) inp.guard = true; else inp.attack = inReach; break }
+      case 'tome': if (!guarded && !h.attack && w.zones.some((z) => z.team === 'hero' && (z.kind === 'rune' || z.kind === 'sigil') && z.t < z.warn && meets(z, t))) inp.guard = true; else attack(); break
       case 'crossbow': if (!h.attack && !h.buffs.rest && s.d < 45 && (w.flags.spent ?? 0) < 2 && !guarded) inp.guard = true; else attack(); break
       case 'daggers': if (!h.buffs.fan && !h.attack && !guarded && s.d < 90 && (s.d > 26 || s.calm < 0.5 || close > 2)) inp.guard = true; else if (s.d > 40 && s.d < 120 && !guarded && !h.attack) inp.guard = true; else attack(); break
-      case 'traplauncher': { const laid = w.shots.filter((o) => o.kind === 'trap'), ripe = laid.filter((o) => dist(o, t) < 36 + t.r).length; if (!guarded && !h.attack && (ripe > 1 || (ripe && t.root <= 0 && !t.boss) || (!laid.length && close && !h.buffs.caltrops))) inp.guard = true; else attack(); break }
+      case 'traplauncher': { const laid = w.shots.filter((o) => o.kind === 'trap'), ripe = laid.filter((o) => away(o, t) < 36 + t.r).length; if (!guarded && !h.attack && (ripe > 1 || (ripe && t.root <= 0 && !t.boss) || (!laid.length && close && !h.buffs.caltrops))) inp.guard = true; else attack(); break }
       case 'lantern': if (s.d < 75 && s.near > 1 && s.calm > 0.3) inp.guard = true; else attack(); break
       case 'blooddagger': if (!h.attack && s.d < 40 && ((t.data.wound ?? 0) >= 6 || (h.hp < h.maxHp * 0.5 && (t.data.wound ?? 0) >= 3))) inp.guard = true; else inp.attack = inReach && time && h.hp > 12; break
       default: attack()
@@ -361,7 +362,7 @@ export class Bot {
       case 'piercer': return d < 220 && (big || pack) ? 5 : 0
       case 'hawk': return big || pack ? 4.5 : 0
       case 'command': return d < 230 && t.awake && (big || pack || w.foes.some((f) => f.kind === 'thrall')) ? 3.5 : 0
-      case 'detonate': { const few = w.foes.filter((f) => f.kind === 'thrall' && f.hp > 0).length < 3; return w.corpses.some((c) => dist(c, t) < 50) && (!few || h.fuel >= 2) && (pack || big) ? 4 : 0 }
+      case 'detonate': { const few = w.foes.filter((f) => f.kind === 'thrall' && f.hp > 0).length < 3; return w.corpses.some((c) => away(c, t) < 50 + t.r) && (!few || h.fuel >= 2) && (pack || big) ? 4 : 0 }
       case 'boneprison': return d < 170 && (s.crowd > 2 || s.tough) && h.fuel >= 3 ? 3 : 0
       case 'drain': return d < 110 && hurt < 0.75 ? 6 : 0
       case 'plague': return d < 190 && (s.crowd > 2 || s.tough) && h.fuel >= 3 ? 3.5 : 0

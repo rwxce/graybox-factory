@@ -30,7 +30,6 @@ export const PICS = {
   stub: '...../...../...../...../...../...../...../.kkk./kwbsk/kbbsk/kkkkk',
   hand: 'kk....../kwk...../kwwk..../kwwwk.../kwwwwk../kwwwwwk./kwwkkkk./kwk...../kk......',
   mute: '...kk..k..k/.kkwk.kwkwk/kwwwk..kwk./kwwwk.kwkwk/kwwwk..k.k./.kkwk....../...kk......',
-  phone: '.kkkkkkkkkkkkkk./kwwwwwwwwwwwwwwk/kwDDDDDDDDDDDDwk/kwDDDDDDDDDDDbwk/kwDDDDDDDDDDDbwk/kwDDDDDDDDDDDDwk/kwwwwwwwwwwwwwwk/.kkkkkkkkkkkkkk.',
   lock: '..kkkk../.kppppk./.kpkkpk./kkkkkkkk/kpppppDk/kppkkpDk/kpppppDk/kkkkkkkk',
   back: '...k..../..kwk.../.kwwkkkk/kwwwwwwk/.kwwkkkk/..kwk.../...k....',
   pause: 'kkkk.kkkk/kwbk.kwbk/kwbk.kwbk/kwbk.kwbk/kwbk.kwbk/kwbk.kwbk/kwbk.kwbk/kkkk.kkkk',

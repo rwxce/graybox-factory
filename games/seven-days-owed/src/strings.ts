@@ -27,7 +27,6 @@ const T: Record<string, [ca: string, es: string, en: string]> = {
   'ui.saved': ['Desat a trenc d’alba', 'Guardado al alba', 'Saved at dawn'],
   'ui.loading': ['Carregant', 'Cargando', 'Loading'],
   'ui.click': ['Fes clic per capturar el ratolí', 'Haz clic para capturar el ratón', 'Click to capture the mouse'],
-  'ui.rotate': ['Gira el mòbil', 'Gira el móvil', 'Turn your phone'],
   'ui.language.note': ['Es pot canviar des de la portada.', 'Se puede cambiar desde la portada.', 'You can change it from the title screen.'],
   'ui.second': ['Mà lliure: et quedes totes dues', 'Mano libre: te quedas las dos', 'Free hand: you keep both'],
   'ui.on': ['Sí', 'Sí', 'On'],

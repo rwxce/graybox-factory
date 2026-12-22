@@ -1,6 +1,7 @@
 // The heart of the simulation: every type, and the helpers that content (weapons, skills, monsters) is built from.
 // Pure: no DOM, no clock, no Math.random. Units are native pixels (the screen is 480x270) and seconds. y grows down.
 import { tune } from '../tuning.ts'
+import { away, some, struck } from './body.ts'
 
 export const STEP = 1 / 60 // fixed: the simulation step everything is timed against
 export const TILE = 16 // fixed: the art is drawn on this grid
@@ -151,17 +152,22 @@ export function drop(w: World, kind: Pickup['kind'], at: Vec, n = 1, weapon?: We
 export const enemiesOf = (w: World, team: Team) => w.foes.filter((f) => f.team !== team && f.hp > 0)
 export function nearest(w: World, at: Vec, team: Team, max = Infinity) {
   let best: Foe | null = null, bd = max
-  for (const f of w.foes) if (f.team !== team && f.hp > 0) { const d = dist(at, f); if (d < bd) { bd = d; best = f } }
+  for (const f of w.foes) if (f.team !== team && f.hp > 0) { const d = away(at, f); if (d < bd) { bd = d; best = f } }
   return best
 }
 export function inZone(z: Zone, b: Vec & { r: number }) {
   const dx = b.x - z.x, dy = b.y - z.y, d = Math.hypot(dx, dy)
   if (z.shape === 'circle') return d < z.r + b.r
   if (z.shape === 'ring') return d < z.r + b.r && d > z.r - z.width - b.r
-  if (z.shape === 'cone') return d < z.r + b.r && (d < b.r + 4 || Math.abs(turn(z.aim, Math.atan2(dy, dx))) < z.arc / 2 + b.r / Math.max(d, 1))
+  if (z.shape === 'cone') { // inside the arc, or touching one of its two sides
+    const side = (a: number) => { const k = clamp(dx * Math.cos(a) + dy * Math.sin(a), 0, z.r); return Math.hypot(dx - Math.cos(a) * k, dy - Math.sin(a) * k) < b.r }
+    return d < z.r + b.r && (Math.abs(turn(z.aim, Math.atan2(dy, dx))) < z.arc / 2 || side(z.aim - z.arc / 2) || side(z.aim + z.arc / 2))
+  }
   const along = dx * Math.cos(z.aim) + dy * Math.sin(z.aim), across = -dx * Math.sin(z.aim) + dy * Math.cos(z.aim)
-  return along > -b.r && along < z.r + b.r && Math.abs(across) < z.width / 2 + b.r
+  return Math.hypot(along - clamp(along, 0, z.r), Math.max(0, Math.abs(across) - z.width / 2)) < b.r
 }
+/** Does a zone of the hero's side reach a monster's drawn body? */
+export const meets = (z: Zone, f: Foe) => away(z, f) < z.r + z.width + f.r && some(f, (c) => inZone(z, c))
 
 // ---------- damage ----------
 // The hero's side hits a foe. dmg is before mods; returns what it took. from: where the blow came from.
@@ -178,9 +184,9 @@ export function hurtFoe(w: World, f: Foe, dmg: number, from: Vec, opts: HitOpts 
   f.stun = Math.max(f.stun, (opts.stun ?? 0) * hold); f.root = Math.max(f.root, (opts.root ?? 0) * hold); f.curse = Math.max(f.curse, opts.curse ?? 0)
   if (m.leech) heal(w, n * m.leech)
   if (opts.fuel) gainFuel(w, opts.fuel)
-  emit(w, crit ? 'crit' : opts.heavy ? 'heavy' : 'hit', f, { n, kind: f.kind })
+  emit(w, crit ? 'crit' : opts.heavy ? 'heavy' : 'hit', struck(f, from), { n, kind: f.kind })
   if (m.chain && !opts.skill && w.rnd() < m.chain) {
-    const next = w.foes.find((o) => o !== f && o.team === 'foe' && o.hp > 0 && dist(o, f) < 70)
+    const next = w.foes.find((o) => o !== f && o.team === 'foe' && o.hp > 0 && away(f, o) < 70)
     if (next) { emit(w, 'chain', f, { n: next.id }); hurtFoe(w, next, dmg * 0.5, f, { ...opts, skill: true, fuel: 0 }, 20) }
   }
   return n
