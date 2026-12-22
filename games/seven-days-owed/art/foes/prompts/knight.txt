@@ -1,0 +1,13 @@
+Draw a pixel art sprite sheet of one monster for a dark top-down three-quarter action RPG, in the style of the attached picture (same pixel size feeling, chunky dark outline, dithered shading, textured surfaces). Use your image generation tool for the drawing; do not build the creature out of shapes with code. Do nothing else.
+
+The monster: a ruined dead knight: massive rusted and split plate armour, great helm with a cracked visor and ember glow inside, broken horn on one side, torn black cape, arrows stuck in the back, a huge chipped two-handed sword (no teal, no shield). It must be frightening and full of character, with real anatomy and texture, never a simple blob. One single design, identical in every frame: same proportions, same colours, same details, same scale.
+
+Exact grid: 4 columns by 3 rows of equal square cells, no grid lines, no text, no numbers. One pose per cell, centred, nothing crossing into another cell, clear empty margin around every pose. Side view with a slight three-quarter angle, ALWAYS FACING RIGHT in every cell. The ground line is at the same height in every cell. Standing size: 60 pixels tall and broad in a 80 pixel cell.
+Row 1: moving to the right, a 4 frame loop, clearly different legs or limbs in each frame.
+Row 2: cell 1 wind-up: greatsword lifted behind the head with both arms, body twisted back. Cell 2 blow: greatsword slammed down in front, body bent low. Cell 3 recovering back to standing. Cell 4 hurt: jolted backwards.
+Row 3: dying in 3 steps in cells 1, 2, 3: falls to one knee on the sword, topples, ends as heaped empty armour. Cell 4 is empty background.
+
+Palette: #14101f outlines, #2f2a4a dusk, #4f6b58 moss, #c9b48a bone, a few darker and lighter steps of those, muted dried-blood brown. Ember #ff8a3d only for eyes, inner glow and magic. The body must have light areas so it stands out on dark ground.
+Background flat pure magenta #ff00ff everywhere, no ground, no shadows, no glow haze over the background, and no pink or magenta in the monster.
+
+Save two files in this folder: raw.png, the generated picture untouched at full size; and knight.png, the same picture as true pixels: exactly 320x240 pixels, one art pixel is one image pixel, nearest neighbour, crisp, no blur, no semi-transparency.

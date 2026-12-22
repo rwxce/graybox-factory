@@ -1,0 +1,73 @@
+import './style.css'
+import { createSound } from './audio.ts'
+import { drawPointer, grab, release, setupCapture } from './capture.ts'
+import { EVENTS } from './events.ts'
+import { inp, releaseInput, setupInput } from './input.ts'
+import { clearSave, hasSave, load, save } from './save.ts'
+import { Bot } from './sim/autopilot.ts'
+import { STEP, type ClassId, type Input, type World } from './sim/core.ts'
+import { createWorld, enter, recalc, snapshot, step } from './sim/sim.ts'
+import { makeLevel } from './sim/levels.ts'
+import { settings } from './settings.ts'
+import { stage } from './stage.ts'
+import { tune } from './tuning.ts'
+import { createUi } from './ui/ui.ts'
+import { createView } from './view.ts'
+
+const canvas = document.getElementById('game') as HTMLCanvasElement
+const view = createView(canvas), sound = createSound()
+let world: World = createWorld('warrior', 7), bot: Bot | null = null, turbo = 1, acc = 0, last = performance.now(), ended = false, frozen = false, inRun = false
+
+const ui = createUi(document.getElementById('ui')!, {
+  play: (cls) => begin(createWorld(cls, (Date.now() & 0xffffff) | 1)),
+  resume: () => lock(),
+  hasSave, load: () => { const w = load(createWorld('warrior', 7)); if (w) { recalc(w); begin(w) } },
+  restart: () => begin(createWorld(world.hero.cls, world.seed + 1)),
+  quit: () => { inRun = false; releaseInput(); release() },
+  choose: (i) => { inp.choose = i },
+  sound: (k) => sound.ui(k), mute: () => { sound.toggle() },
+})
+function begin(w: World) { world = w; inRun = true; ended = false; frozen = false; acc = 0; releaseInput(); ui.close(); lock() }
+const touch = () => document.body.classList.contains('touch')
+function lock() { if (!bot && !touch()) grab() }
+setupInput(canvas, { active: () => ui.screen === 'play', pause: () => { releaseInput(); ui.pause(); release() }, world: () => world })
+// Escape frees the mouse without a key event: that is a pause too.
+setupCapture(canvas, () => { if (ui.screen === 'play' && !bot && !touch()) { releaseInput(); ui.pause() } }, () => ui.screen === 'play' && !!world.choice)
+const away = () => { if (ui.screen === 'play' && !bot && !frozen) { releaseInput(); ui.pause(); release() } }
+addEventListener('blur', away); document.addEventListener('visibilitychange', () => { if (document.hidden) away() })
+
+function frame(now: number) {
+  const real = Math.min(0.1, (now - last) / 1000); last = now
+  const playing = ui.screen === 'play' && !frozen
+  if (playing) {
+    if (!view.holding()) acc += real * turbo // a hit-stop holds the world still for a few frames
+    for (let n = 0; acc >= STEP && n < 600; n++) {
+      if (bot) bot.drive(world, inp)
+      step(world, inp); acc -= STEP
+      for (const e of world.events) { view.event(world, e); sound.event(world, e); if (e.type === 'dawn') save(world); if (e.type === 'parry' && e.kind === 'nina') ui.say('note.nina') }
+      world.events.length = 0
+      if (world.phase !== 'play') break
+    }
+    if (world.phase !== 'play' && !ended) { ended = true; clearSave(); release(); setTimeout(() => ui.end(world), bot ? 50 : 1400) }
+  }
+  view.draw(world, playing || frozen ? real : 0, inRun ? 'play' : 'title')
+  ui.update(world, real); drawPointer(); sound.update(inRun ? world : null, ui.screen, real)
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+
+// ---------- for tests and the control panel ----------
+declare global { interface Window { __game: any } }
+window.__game = {
+  get state() { return { ready: true, screen: ui.screen, ...snapshot(world) } },
+  get world() { return world },
+  start(cls: ClassId = 'warrior', seed = 7) { begin(createWorld(cls, seed)) },
+  setInput: (p: Partial<Input>) => { Object.assign(inp, p) },
+  // Test help: put the hero in a place at once.   go('lair:stag', 7)
+  go(place: string, day = world.day) { world.day = day; world.choice = null; world.queue = []; world.mode = place.startsWith('lair:') ? 'lair' : 'place'; world.level = makeLevel(place, day, world.rnd); enter(world) },
+  autopilot: (on = true) => { bot = on ? new Bot() : null }, turbo: (n: number) => { turbo = n },
+  // The look's target shots (design/look/shots.json): the world stands still in that moment.
+  view: (id: string) => { if (id === 'title') return; begin(stage(id)); frozen = true },
+  feel: { seen: view.counts, heard: sound.counts, missing: () => EVENTS.filter((e) => (view.counts[e] ?? 0) !== (sound.counts[e] ?? 0)) },
+  tuning: tune,
+}

@@ -1,0 +1,42 @@
+# SEVEN DAYS OWED
+
+You died. Death lends you seven days, and wants the souls of seven great monsters in return.
+
+SEVEN DAYS OWED is a single-player action RPG in pixel art, seen from above, for desktop and mobile browsers. There are four classes with four weapons each, and seven maps that you play in order.
+
+## Play
+
+Use a current browser with sound on. From this directory run `npm ci` and `npm run dev -- --host`, then open the URL Vite prints. For a standalone copy run `npm run build` and open `dist/SevenDaysOwed.html`; everything is inside the file.
+
+On the site the game opens in the language of the page you came from (Catalan, Spanish or English). You can change it in the settings.
+
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Move | WASD or arrows | Left stick |
+| Aim | Mouse (click to capture it) | Right stick |
+| Strike | Left click, or J | Right stick |
+| The weapon's second move | Right click, or K | Button |
+| Dodge | Space or Shift | Button |
+| Skills | 1 to 4 (F is the first one) | Buttons |
+| Swap weapon | Q or wheel | Button |
+| Open, talk, take | E | Button |
+| Pause | Escape or P | Button |
+
+## How it works
+
+- **Seven maps, in order.** Each map is a fixed road: a fight, a cave, a rescue or a shrine, usually the blacksmith, and the great monster. The next map opens when that monster is dead.
+- **Orange ground is danger.** Every blow is drawn on the ground before it lands. Teal is your side.
+- **Classes.** The warrior feeds on blows given and taken, the mage on patience, the archer on distance, and the necromancer raises what it kills.
+- **Weapons.** The blacksmith forges a weapon up to +3. Two relics turn a +3 weapon into its great form, with a new shape and a new attack.
+- **Dying** sends you back to the start of the same map. You keep levels, skills, weapons, gold and ore.
+- **Saving.** The week is saved at the start of each map.
+
+## Build notes
+
+The rules are in `src/sim/`, a fixed-step simulation without browser code, so the scripted player (`src/sim/autopilot.ts`) also runs in Node. `src/view/` draws, `src/ui/` holds menus and HUD, `src/audio/` makes the sound. Numbers to tune are in `src/tuning.json`.
+
+- `npm test` checks the tuning values and the rules, then plays in a browser: menus, dying and trying again, a won week and a phone.
+- `npm run measure` plays in Node and measures against `dev/goal.json`.
+- From the root of the repo, `node scripts/film-seven-days-owed.mjs` records the home page film and `node scripts/record-preview-sound.mjs pact` adds its sound.
+
+The design is in `GAME.md`; credits are in `CREDITS.md`.

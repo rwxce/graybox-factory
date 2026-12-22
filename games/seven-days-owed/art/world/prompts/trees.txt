@@ -1,0 +1,13 @@
+start
+Draw one pixel art sprite sheet for a three-quarter view action game seen from above and save it as trees.png in this folder. Style: detailed hand-placed pixel art exactly like the attached picture (dusky violet and moss, dark outline, chunky clean clusters, a little dithering). Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights.
+The sheet is a grid of 4 columns by 2 rows of equal cells. Each cell is 96x112 art pixels, so the whole sheet is 384x224 art pixels; keep every art pixel the same size everywhere. One item per cell, centred, standing on the bottom part of its cell, entirely inside the cell with a clear margin, never touching a neighbour. The heights given are in art pixels and matter: a person in this game is 46 art pixels tall. Items, left to right, top to bottom:
+1. tree: a broad old oak with full dark moss-green crown, 96 tall
+2. tree2: a different leaning leafy tree, 88 tall
+3. tree3: a smaller round leafy tree, 74 tall
+4. deadtree: a bare twisted black-brown tree, 92 tall
+5. deadtree2: another bare dead tree with a broken top, 76 tall
+6. pine: a tall dark pine, 100 tall
+7. pine2: a smaller crooked pine, 78 tall
+8. stump: a cut tree stump with roots, only 20 tall
+High three-quarter view from above, light from the upper left, each item with a one pixel near-black outline. Background flat pure magenta #ff00ff everywhere, also in the gaps between branches; no ground patch, no cast shadow, no glow around things, no magenta or pink inside the items. No orange and no teal anywhere on this sheet.
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

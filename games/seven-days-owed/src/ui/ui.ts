@@ -1,0 +1,186 @@
+// The screens (title, class choice, settings, credits, pause, end), the choice panels and the HUD, and everything the keyboard does in them.
+import { inp } from '../input.ts'
+import { saveSettings, settings } from '../settings.ts'
+import type { Choice, ClassId, World } from '../sim/core.ts'
+import { CLASSES } from '../sim/sim.ts'
+import { LANGS, lang, setLang, t } from '../strings.ts'
+import { art, logo } from './art.ts'
+import { choicePanel, keycap, type Panel } from './choice.ts'
+import { button, el, pic, type Kid } from './dom.ts'
+import { installFont } from './font.ts'
+import { createHud } from './hud.ts'
+import { first } from './words.ts'
+
+export type Screen = 'title' | 'class' | 'settings' | 'credits' | 'pause' | 'end' | 'play'
+export type UiHooks = { play(cls: ClassId): void; resume(): void; hasSave(): boolean; load(): void; restart(): void; quit(): void; choose(i: number): void; sound(kind: 'move' | 'press' | 'back'): void; mute(): void }
+export type Ui = { readonly screen: Screen; say(key: string): void; update(w: World, real: number): void; pause(): void; end(w: World): void; close(): void }
+
+const LOCK = 0.25, LEAVE = 0.16 // fixed: seconds before a panel takes an answer, and that it takes to leave
+const DIRS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }
+
+// One interface unit is one art pixel, held to whole screen pixels so the letters stay sharp, and never too small to read.
+function measure() {
+  const s = document.documentElement.style, vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1, px = Math.min(vw / 480, vh / 270), least = 1.35
+  let u = Math.floor(px * dpr + 0.02) / dpr
+  if (u < least) { const up = Math.ceil(least * dpr) / dpr; u = up <= 1.6 ? up : least }
+  s.setProperty('--px', px + 'px'); s.setProperty('--u', u + 'px')
+  s.setProperty('--sx', Math.max(0, (vw - 480 * px) / 2) + 'px'); s.setProperty('--sy', Math.max(0, (vh - 270 * px) / 2) + 'px')
+  document.body.classList.toggle('narrow', vw / u < 400); document.body.classList.toggle('portrait', vh > vw)
+}
+
+export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
+  installFont(); measure(); addEventListener('resize', measure); document.documentElement.lang = lang
+  const stack: Screen[] = ['title'], hud = createHud(), top = () => stack[stack.length - 1]
+  let world: World | null = null, open: HTMLElement | null = null, openAs = '', age = 0, mouse = false
+  let shown: Choice | null = null, sign = '', panel: Panel | null = null, picked = -1, pickedT = 0, aimed = -1
+  const rotate = el('div', 'rotate', pic('phone'), t('ui.rotate')), mute = el('div', 'muted', pic('mute')); mute.setAttribute('role', 'status')
+  root.append(hud.root, rotate, mute)
+
+  // ---------- showing and leaving ----------
+  function leave(e: HTMLElement | null, chosen = false) { if (!e) return; e.classList.add('leave'); if (chosen) e.classList.add('chosen'); e.inert = true; setTimeout(() => e.remove(), settings.reduced ? 0 : LEAVE * 1000) }
+  function mount(e: HTMLElement, focus = '') {
+    leave(open); open = e; age = 0; root.append(e)
+    const f = (focus && e.querySelector<HTMLElement>(focus)) || e.querySelector<HTMLElement>('[data-first]') || items(e).find((x) => x.getAttribute('aria-disabled') !== 'true') || items(e)[0] || hold(e)
+    f.focus({ preventScroll: true })
+  }
+  function show() {
+    const s = top(); document.body.dataset.screen = s; document.body.classList.toggle('run', stack[0] === 'play'); openAs = s; shown = null; sign = ''; panel = null; picked = -1
+    if (s === 'play') { leave(open); open = null; (document.activeElement as HTMLElement | null)?.blur(); return }
+    mount(SCREENS[s](), opener); opener = ''
+  }
+  let opener = '' // the button that led to the screen on top: it gets the focus back
+  const go = (s: Screen) => { openers.push('[data-id="' + s + '"]'); stack.push(s); show() }, openers: string[] = []
+  const reset = (...s: Screen[]) => { stack.splice(0, stack.length, ...s); openers.length = 0; show() }
+  function back() {
+    if (stack.length < 2) return false
+    hooks.sound('back'); stack.pop(); opener = openers.pop() ?? ''
+    if (top() === 'play') resume(); else show()
+    return true
+  }
+  function resume() { reset('play'); hooks.resume() }
+  function quit() { hooks.sound('back'); hooks.quit(); reset('title') }
+
+  // ---------- parts ----------
+  const act = (label: string, f: () => void, id = '', ...kids: Kid[]) => { const b = button('btn', null, () => { hooks.sound('press'); f() }, ...kids, el('span', '', label)); if (id) b.dataset.id = id; return b }
+  const backButton = () => { const b = button('btn small', null, back, pic('back'), el('span', '', t('ui.back'))); return b }
+  const screen = (cls: string, ...kids: Kid[]) => { const s = el('section', 'screen ' + cls, ...kids); s.setAttribute('role', cls === 'title' ? 'main' : 'dialog'); return s }
+  function slider(key: 'music' | 'sfx' | 'shake' | 'sensitivity', max: number) {
+    const r = el('input'), n = el('output'), put = () => { n.textContent = Math.round(settings[key] * 100) + ''; r.style.setProperty('--v', String(settings[key] / max)) }
+    r.type = 'range'; r.min = key === 'sensitivity' ? '0.2' : '0'; r.max = String(max); r.step = '0.1'; r.value = String(settings[key]); r.setAttribute('aria-label', t('set.' + key))
+    r.oninput = () => { settings[key] = Number(r.value); saveSettings(); put() }; r.onchange = () => hooks.sound('move'); put()
+    return el('label', 'set', el('span', '', t('set.' + key)), r, n)
+  }
+  function toggle(key: 'reduced') {
+    const b = button('switch', t('set.' + key), () => { settings[key] = !settings[key]; saveSettings(); hooks.sound('press'); put() }, el('i')), put = () => { b.setAttribute('aria-checked', String(settings[key])); word.textContent = t(settings[key] ? 'ui.on' : 'ui.off'); document.body.classList.toggle('reduced', settings.reduced) }, word = el('output')
+    b.setAttribute('role', 'switch'); put(); return el('div', 'set', el('span', '', t('set.' + key)), b, word)
+  }
+  function help() {
+    const line = (what: string, ...keys: string[]) => el('div', '', el('span', 'keys', ...keys.map(keycap)), el('span', '', t(what)))
+    return el('div', 'help', line('help.move', 'W', 'A', 'S', 'D'), line('help.aim', t('key.mouse')), line('help.attack', t('key.left')), line('help.guard', t('key.right')), line('help.roll', t('key.space')), line('help.skills', '1', '2', '3', '4'), line('help.swap', 'Q', t('key.wheel')), line('help.use', 'E'), line('help.pause', 'Esc'), line('help.mute', 'M'))
+  }
+
+  const SCREENS: Record<Exclude<Screen, 'play'>, () => HTMLElement> = {
+    title() {
+      const name = el('h1', logo ? 'logo' : 'logo drawn')
+      if (logo) { const i = el('img'); i.src = logo; i.alt = t('ui.title'); i.onload = () => i.style.setProperty('--w', String(i.naturalWidth)); name.append(i) } else name.append(t('ui.title'))
+      const save = hooks.hasSave(), play = act(t(save ? 'ui.newgame' : 'ui.play'), () => go('class'), 'class'), more = save && act(t('ui.continue'), () => hooks.load()); if (more) more.dataset.first = ''; play.classList.add('main')
+      return screen('title', name, el('p', 'tagline', t('ui.tagline')), el('nav', 'menu', more, play, act(t('ui.settings'), () => go('settings'), 'settings'), act(t('ui.credits'), () => go('credits'), 'credits')))
+    },
+    class() {
+      const list = el('div', 'classes'), arms = el('p', 'arsenal') // the four weapons of the class in focus, by name
+      for (const cls of Object.keys(CLASSES) as ClassId[]) list.append(button('opt hero', null, () => { hooks.sound('press'); hooks.play(cls) }, art('portraits', cls, 'face'), el('b', '', t('class.' + cls)), el('span', 'what', t(`class.${cls}.d`)),
+        el('span', 'arms', ...CLASSES[cls].weapons.map((id) => { const f = el('span', 'frame', art('icons', id)); f.title = t('weapon.' + id); return f }))))
+      list.childNodes.forEach((b, i) => b.addEventListener('focus', () => { arms.textContent = CLASSES[(Object.keys(CLASSES) as ClassId[])[i]].weapons.map((id) => t('weapon.' + id)).join(' · ') }))
+      return screen('class', el('header', 'head', el('h2', '', t('ui.class')), el('p', 'say', hooks.hasSave() ? t('ui.warning') : t('ui.class.hint'))), list, arms, backButton())
+    },
+    settings() {
+      const inRun = stack.includes('pause'), langs = el('div', 'langs', ...LANGS.map((l) => { const b = button('btn small', null, () => { hooks.sound('press'); setLang(l); location.reload() }, t('lang.' + l)); b.setAttribute('aria-pressed', String(l === lang)); b.lang = l; b.disabled = inRun; return b }))
+      return screen('settings', el('div', 'panel', el('header', 'head', el('h2', '', t('ui.settings'))), el('div', 'sets', slider('music', 1), slider('sfx', 1), slider('shake', 1.5), slider('sensitivity', 2.5), toggle('reduced'), el('div', 'set', el('span', '', t('set.language')), langs), inRun && el('p', 'say', t('ui.language.note'))), backButton()))
+    },
+    credits: () => screen('credits', el('div', 'panel', el('header', 'head', el('h2', '', t('ui.credits'))), el('p', 'line', t('ui.credits.text')), backButton())),
+    pause() {
+      let sure = false; const over: HTMLButtonElement = act(t('ui.restart'), () => { if (sure) return hooks.restart(); sure = true; over.classList.add('sure'); over.lastElementChild!.textContent = t('ui.restart') + ' · ' + t('ui.warning') })
+      return screen('pause', el('div', 'panel', el('header', 'head', el('h2', '', t('ui.pause')), world && el('p', 'say', t('hud.day', { day: world.day }) + ' · ' + t('hud.souls', { n: world.souls.length }))), el('nav', 'menu', act(t('ui.resume'), resume), act(t('ui.settings'), () => go('settings'), 'settings'), over, act(t('ui.quit'), quit)), help(), el('p', 'say hint', t('help.ember'))))
+    },
+    end() {
+      const w = world!, won = w.phase === 'won', s = Math.round(w.time), row = (k: string, v: Kid) => el('div', '', el('span', '', t(k)), el('b', '', v))
+      const flames = el('div', 'flames', ...Array.from({ length: 7 }, (_, i) => pic('soul', '', i < w.souls.length ? undefined : { t: 'd', T: 'd', w: 'D' }))); flames.setAttribute('role', 'img'); flames.setAttribute('aria-label', t('hud.souls', { n: w.souls.length }))
+      return screen('end ' + (won ? 'won' : 'lost'), el('div', 'panel', el('header', 'head', el('small', '', t(won ? 'end.won' : 'end.lost')), el('h2', '', first([`end.${w.ending}`, won ? 'end.won' : 'end.lost']))), flames, el('p', 'line', first([`end.${w.ending}.d`])),
+        el('div', 'tally', el('span', 'who', art('portraits', w.hero.cls, 'face'), t('class.' + w.hero.cls)), el('div', 'nums', row('end.day', String(w.day)), row('end.souls', w.souls.length + '/7'), row('end.kills', String(w.stats.kills)), row('end.deaths', String(w.stats.deaths)), row('end.level', String(w.hero.level)), row('end.saved', String(Object.keys(w.flags).filter((k) => k.startsWith('saved.')).length)), row('end.time', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`))),
+        el('nav', 'menu row', act(t('ui.again'), () => hooks.restart()), act(t('ui.quit'), quit))))
+    },
+  }
+
+  // ---------- choices ----------
+  function pick(i: number) {
+    const o = shown?.options[i]; if (!o || picked >= 0 || age < LOCK) return
+    const b = open?.querySelector<HTMLElement>(`[data-i="${i}"]`)
+    if (o.off) { hooks.sound('back'); b?.classList.remove('no'); void b?.offsetWidth; b?.classList.add('no'); return }
+    b?.classList.add('picked'); hooks.sound('press'); picked = i; pickedT = 0; open?.classList.add('leave', 'chosen')
+  }
+  function choices(w: World, real: number) {
+    const c = w.choice, s = c ? JSON.stringify([c.kind, c.title, c.text, c.args, c.options]) : ''
+    if (c && (c !== shown || s !== sign)) {
+      const same = shown?.kind === c.kind && c.kind !== 'place' && c.kind !== 'card' && c.kind !== 'skill', keep = same ? `[data-i="${picked}"]` : ''
+      shown = c; sign = s; picked = -1; panel = choicePanel(w, c, pick); mount(el('div', 'over ' + (same ? 'same' : ''), panel.el), keep); aimed = Number((document.activeElement as HTMLElement | null)?.dataset.i ?? -1)
+    } else if (!c && shown) { shown = null; sign = ''; panel = null; picked = -1; leave(open); open = null }
+    panel?.tick?.(real)
+    // The answer goes when the panel has left, and again until it is heard: a pause in between clears the input.
+    if (picked >= 0) { pickedT += real; if (pickedT > 0.6) { picked = -1; open?.classList.remove('leave', 'chosen') } else if (pickedT >= (settings.reduced ? 0 : LEAVE)) hooks.choose(picked) }
+  }
+
+  // ---------- focus and keys ----------
+  const items = (e: HTMLElement) => [...e.querySelectorAll<HTMLElement>('button:not(:disabled), input')].filter((x) => x.offsetParent && getComputedStyle(x).visibility !== 'hidden')
+  const hold = (e: HTMLElement) => { e.tabIndex = -1; return e } // Death is still talking: the panel itself keeps the focus until there is something to press
+  function focus(e: HTMLElement | undefined) { if (e && e !== document.activeElement) { e.focus(); e.scrollIntoView({ block: 'nearest' }); hooks.sound('move') } }
+  function move([dx, dy]: [number, number]) {
+    const all = items(open!), from = document.activeElement as HTMLElement; if (!all.includes(from)) return focus(all[0])
+    if (dx && from instanceof HTMLInputElement) { const v = from.value; if (dx > 0) from.stepUp(); else from.stepDown(); if (v !== from.value) { from.dispatchEvent(new Event('input')); hooks.sound('move') } return }
+    const a = from.getBoundingClientRect(); let best: HTMLElement | undefined, low = Infinity
+    for (const e of all) if (e !== from) {
+      const b = e.getBoundingClientRect(), x = (b.left + b.right - a.left - a.right) / 2, y = (b.top + b.bottom - a.top - a.bottom) / 2, along = x * dx + y * dy
+      const gap = dx ? Math.max(0, b.top - a.bottom, a.top - b.bottom) : Math.max(0, b.left - a.right, a.left - b.right), score = along + (gap && 1e4 + gap * 5) + Math.abs(dx ? y : x) * 0.1 // a neighbour in line beats a nearer one to the side
+      if (along > 4 && score < low && along > gap * 0.25) { low = score; best = e }
+    }
+    focus(best ?? all[(all.indexOf(from) + (dx + dy > 0 ? 1 : all.length - 1)) % all.length])
+  }
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    const c = e.code, used = () => { e.preventDefault(); e.stopImmediatePropagation() }
+    if (c === 'KeyM' && !e.repeat) { used(); hooks.mute(); mute.classList.remove('on'); void mute.offsetWidth; mute.classList.add('on'); mute.replaceChildren(pic('mute'), `${t('set.muted')}: ${t(settings.muted ? 'ui.on' : 'ui.off')}`); return }
+    if (!open) return
+    if (c in DIRS) { used(); if (!e.repeat || c.startsWith('Arrow')) move(DIRS[c]); return } // a walk held from before does not run through the options
+    if (c === 'Tab') { used(); const all = items(open), i = all.indexOf(document.activeElement as HTMLElement); return focus(all[(i + (e.shiftKey ? all.length - 1 : 1)) % all.length]) }
+    if (['Enter', 'NumpadEnter', 'Space', 'KeyE'].includes(c)) {
+      used(); if (e.repeat || (shown && (age < LOCK || panel?.press?.()))) return
+      const f = document.activeElement; if (f instanceof HTMLButtonElement && open.contains(f)) f.click()
+      return
+    }
+    const n = Number(/^(?:Digit|Numpad)([1-9])$/.exec(c)?.[1] ?? 0)
+    if (n) {
+      used(); if (e.repeat || (shown && panel?.press?.())) return
+      const b = open.querySelector<HTMLElement>(shown ? `[data-i="${n - 1}"]` : `.hero:nth-child(${n})`); if (b) { focus(b); b.click() }
+      return
+    }
+    if (!shown && !e.repeat && (c === 'Escape' || c === 'KeyP' || c === 'Backspace')) { used(); if (openAs === 'pause') { hooks.sound('back'); resume() } else back() }
+  }, true)
+  // The mouse moves the same focus the keys do: only one thing is ever lit.
+  root.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = (e.target as HTMLElement).closest<HTMLElement>('button, input'); if (b && open?.contains(b) && !(b as HTMLButtonElement).disabled) focus(b) })
+  addEventListener('mousemove', () => { mouse = true }) // somebody plays with a mouse: say so whenever the game does not hold it
+  document.body.classList.toggle('reduced', settings.reduced)
+  show()
+
+  return {
+    get screen() { return top() }, say: hud.say,
+    update(w, real) {
+      world = w; age += real
+      if (top() === 'play') { choices(w, real); hud.update(w, real); hud.lost(mouse && !w.choice && !document.pointerLockElement && !document.body.classList.contains('touch')) }
+      const on = document.activeElement
+      if (open && !open.inert && on === open && items(open).length) age = 0 // the answers have just appeared: the key that hurried the text does not choose one
+      if (open && !open.inert && (!open.contains(on) || (on === open && items(open).length))) (items(open)[0] ?? hold(open)).focus({ preventScroll: true })
+    },
+    pause() { if (top() !== 'play') return; inp.attack = false; stack.push('pause'); show() },
+    end(w) { world = w; reset('end') },
+    close() { reset('play') },
+  }
+}

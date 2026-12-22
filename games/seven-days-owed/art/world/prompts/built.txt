@@ -1,0 +1,11 @@
+start
+Draw one pixel art sprite sheet for a three-quarter view action game seen from above and save it as built.png in this folder. Style: detailed hand-placed pixel art exactly like the attached picture (dusky violet and moss, dark outline, chunky clean clusters, a little dithering). Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights.
+The sheet is a grid of 3 columns by 2 rows of equal cells. Each cell is 128x112 art pixels, so the whole sheet is 384x224 art pixels; keep every art pixel the same size everywhere. One item per cell, centred, standing on the bottom part of its cell, entirely inside the cell with a clear margin, never touching a neighbour. The heights given are in art pixels and matter: a person in this game is 46 art pixels tall. Items, left to right, top to bottom:
+1. ruin: a broken stone wall corner with an empty window, 64 tall, 80 wide
+2. ruin2: a crumbled stone arch, 72 tall, 64 wide
+3. ruin3: a low heap of fallen masonry, 34 tall, 64 wide
+4. well: a round stone well with a small wooden roof and bucket, 54 tall
+5. house: a small abandoned village house, stone walls, sagging muted red-brown tiled roof, dark door and window, seen from the front, 100 tall, 104 wide
+6. cart: a broken wooden cart with one wheel off, 36 tall, 56 wide
+High three-quarter view from above, light from the upper left, each item with a one pixel near-black outline. Background flat pure magenta #ff00ff everywhere, also in the gaps between branches; no ground patch, no cast shadow, no glow around things, no magenta or pink inside the items. No orange and no teal anywhere on this sheet.
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

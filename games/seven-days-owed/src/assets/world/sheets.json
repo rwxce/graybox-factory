@@ -1,0 +1,967 @@
+{
+ "tiles": {
+  "file": "tiles.png",
+  "cell": [
+   16,
+   16
+  ],
+  "rows": [
+   "village",
+   "graveyard",
+   "marsh",
+   "wood",
+   "crypt",
+   "moor",
+   "court"
+  ],
+  "cols": {
+   "ground": [
+    0,
+    5
+   ],
+   "path": [
+    6,
+    7
+   ],
+   "walltop": [
+    8,
+    11
+   ],
+   "wallfront": [
+    12,
+    15
+   ]
+  }
+ },
+ "ground.village": {
+  "file": "ground-village.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "path.village": {
+  "file": "path-village.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "walltop.village": {
+  "file": "walltop-village.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "wallfront.village": {
+  "file": "wallfront-village.png",
+  "cell": [
+   128,
+   32
+  ]
+ },
+ "ground.graveyard": {
+  "file": "ground-graveyard.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "path.graveyard": {
+  "file": "path-graveyard.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "walltop.graveyard": {
+  "file": "walltop-graveyard.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "wallfront.graveyard": {
+  "file": "wallfront-graveyard.png",
+  "cell": [
+   128,
+   32
+  ]
+ },
+ "ground.marsh": {
+  "file": "ground-marsh.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "path.marsh": {
+  "file": "path-marsh.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "walltop.marsh": {
+  "file": "walltop-marsh.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "wallfront.marsh": {
+  "file": "wallfront-marsh.png",
+  "cell": [
+   128,
+   32
+  ]
+ },
+ "ground.wood": {
+  "file": "ground-wood.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "path.wood": {
+  "file": "path-wood.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "walltop.wood": {
+  "file": "walltop-wood.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "wallfront.wood": {
+  "file": "wallfront-wood.png",
+  "cell": [
+   128,
+   32
+  ]
+ },
+ "ground.crypt": {
+  "file": "ground-crypt.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "path.crypt": {
+  "file": "path-crypt.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "walltop.crypt": {
+  "file": "walltop-crypt.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "wallfront.crypt": {
+  "file": "wallfront-crypt.png",
+  "cell": [
+   128,
+   32
+  ]
+ },
+ "ground.moor": {
+  "file": "ground-moor.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "path.moor": {
+  "file": "path-moor.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "walltop.moor": {
+  "file": "walltop-moor.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "wallfront.moor": {
+  "file": "wallfront-moor.png",
+  "cell": [
+   128,
+   32
+  ]
+ },
+ "ground.court": {
+  "file": "ground-court.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "path.court": {
+  "file": "path-court.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "walltop.court": {
+  "file": "walltop-court.png",
+  "cell": [
+   128,
+   128
+  ]
+ },
+ "wallfront.court": {
+  "file": "wallfront-court.png",
+  "cell": [
+   128,
+   32
+  ]
+ },
+ "edges": {
+  "file": "edges.png",
+  "cell": [
+   16,
+   16
+  ],
+  "bits": [
+   "up",
+   "right",
+   "down",
+   "left"
+  ]
+ },
+ "props": {
+  "file": "props.png",
+  "index": {
+   "tree": {
+    "x": 187,
+    "y": 0,
+    "w": 93,
+    "h": 94,
+    "foot": [
+     46,
+     91
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "tree2": {
+    "x": 367,
+    "y": 0,
+    "w": 83,
+    "h": 90,
+    "foot": [
+     28,
+     87
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "tree3": {
+    "x": 145,
+    "y": 106,
+    "w": 66,
+    "h": 74,
+    "foot": [
+     33,
+     71
+    ],
+    "solid": 7,
+    "light": 0
+   },
+   "deadtree": {
+    "x": 281,
+    "y": 0,
+    "w": 85,
+    "h": 93,
+    "foot": [
+     38,
+     90
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "deadtree2": {
+    "x": 65,
+    "y": 106,
+    "w": 79,
+    "h": 80,
+    "foot": [
+     39,
+     77
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "pine": {
+    "x": 0,
+    "y": 0,
+    "w": 81,
+    "h": 105,
+    "foot": [
+     40,
+     102
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "pine2": {
+    "x": 0,
+    "y": 106,
+    "w": 64,
+    "h": 84,
+    "foot": [
+     30,
+     81
+    ],
+    "solid": 8,
+    "light": 0
+   },
+   "stump": {
+    "x": 153,
+    "y": 246,
+    "w": 44,
+    "h": 22,
+    "foot": [
+     22,
+     19
+    ],
+    "solid": 8,
+    "light": 0
+   },
+   "rock": {
+    "x": 427,
+    "y": 191,
+    "w": 34,
+    "h": 26,
+    "foot": [
+     16,
+     23
+    ],
+    "solid": 12,
+    "light": 0
+   },
+   "rock2": {
+    "x": 360,
+    "y": 246,
+    "w": 35,
+    "h": 16,
+    "foot": [
+     17,
+     13
+    ],
+    "solid": 11,
+    "light": 0
+   },
+   "rock3": {
+    "x": 269,
+    "y": 246,
+    "w": 30,
+    "h": 18,
+    "foot": [
+     14,
+     15
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "grave": {
+    "x": 325,
+    "y": 191,
+    "w": 31,
+    "h": 32,
+    "foot": [
+     15,
+     29
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "grave2": {
+    "x": 357,
+    "y": 191,
+    "w": 34,
+    "h": 31,
+    "foot": [
+     16,
+     28
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "grave3": {
+    "x": 392,
+    "y": 191,
+    "w": 34,
+    "h": 31,
+    "foot": [
+     16,
+     28
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "cross": {
+    "x": 116,
+    "y": 191,
+    "w": 32,
+    "h": 46,
+    "foot": [
+     16,
+     43
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "cross2": {
+    "x": 81,
+    "y": 191,
+    "w": 34,
+    "h": 48,
+    "foot": [
+     18,
+     45
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "statue": {
+    "x": 212,
+    "y": 106,
+    "w": 40,
+    "h": 72,
+    "foot": [
+     21,
+     69
+    ],
+    "solid": 12,
+    "light": 0
+   },
+   "pillar": {
+    "x": 318,
+    "y": 106,
+    "w": 35,
+    "h": 70,
+    "foot": [
+     18,
+     67
+    ],
+    "solid": 10,
+    "light": 0
+   },
+   "pillar2": {
+    "x": 45,
+    "y": 191,
+    "w": 35,
+    "h": 49,
+    "foot": [
+     17,
+     46
+    ],
+    "solid": 10,
+    "light": 0
+   },
+   "bones": {
+    "x": 300,
+    "y": 246,
+    "w": 34,
+    "h": 18,
+    "foot": [
+     16,
+     15
+    ],
+    "solid": 0,
+    "light": 0
+   },
+   "ruin": {
+    "x": 354,
+    "y": 106,
+    "w": 80,
+    "h": 64,
+    "foot": [
+     40,
+     61
+    ],
+    "solid": 24,
+    "light": 0
+   },
+   "ruin2": {
+    "x": 253,
+    "y": 106,
+    "w": 64,
+    "h": 72,
+    "foot": [
+     31,
+     69
+    ],
+    "solid": 14,
+    "light": 0
+   },
+   "ruin3": {
+    "x": 227,
+    "y": 191,
+    "w": 64,
+    "h": 34,
+    "foot": [
+     32,
+     31
+    ],
+    "solid": 18,
+    "light": 0
+   },
+   "well": {
+    "x": 0,
+    "y": 191,
+    "w": 44,
+    "h": 54,
+    "foot": [
+     21,
+     51
+    ],
+    "solid": 13,
+    "light": 0
+   },
+   "house": {
+    "x": 82,
+    "y": 0,
+    "w": 104,
+    "h": 100,
+    "foot": [
+     50,
+     97
+    ],
+    "solid": 30,
+    "light": 0
+   },
+   "cart": {
+    "x": 149,
+    "y": 191,
+    "w": 56,
+    "h": 36,
+    "foot": [
+     26,
+     33
+    ],
+    "solid": 15,
+    "light": 0
+   },
+   "brazier": {
+    "x": 206,
+    "y": 191,
+    "w": 20,
+    "h": 35,
+    "foot": [
+     10,
+     32
+    ],
+    "solid": 7,
+    "light": 80
+   },
+   "lamp": {
+    "x": 435,
+    "y": 106,
+    "w": 27,
+    "h": 55,
+    "foot": [
+     8,
+     52
+    ],
+    "solid": 6,
+    "light": 70
+   },
+   "candle": {
+    "x": 246,
+    "y": 246,
+    "w": 22,
+    "h": 19,
+    "foot": [
+     10,
+     16
+    ],
+    "solid": 0,
+    "light": 34
+   },
+   "mushroom": {
+    "x": 335,
+    "y": 246,
+    "w": 24,
+    "h": 17,
+    "foot": [
+     12,
+     14
+    ],
+    "solid": 0,
+    "light": 26
+   },
+   "barrel": {
+    "x": 462,
+    "y": 191,
+    "w": 22,
+    "h": 26,
+    "foot": [
+     11,
+     23
+    ],
+    "solid": 7,
+    "light": 0
+   },
+   "fence": {
+    "x": 0,
+    "y": 246,
+    "w": 47,
+    "h": 25,
+    "foot": [
+     23,
+     22
+    ],
+    "solid": 12,
+    "light": 0
+   },
+   "fence2": {
+    "x": 48,
+    "y": 246,
+    "w": 49,
+    "h": 25,
+    "foot": [
+     24,
+     22
+    ],
+    "solid": 12,
+    "light": 0
+   },
+   "banner": {
+    "x": 463,
+    "y": 106,
+    "w": 26,
+    "h": 55,
+    "foot": [
+     6,
+     52
+    ],
+    "solid": 5,
+    "light": 0
+   },
+   "reed": {
+    "x": 292,
+    "y": 191,
+    "w": 32,
+    "h": 33,
+    "foot": [
+     16,
+     30
+    ],
+    "solid": 0,
+    "light": 0
+   },
+   "reed2": {
+    "x": 98,
+    "y": 246,
+    "w": 21,
+    "h": 23,
+    "foot": [
+     8,
+     20
+    ],
+    "solid": 0,
+    "light": 0
+   },
+   "bush": {
+    "x": 120,
+    "y": 246,
+    "w": 32,
+    "h": 23,
+    "foot": [
+     16,
+     20
+    ],
+    "solid": 0,
+    "light": 0
+   },
+   "bush2": {
+    "x": 198,
+    "y": 246,
+    "w": 47,
+    "h": 21,
+    "foot": [
+     23,
+     18
+    ],
+    "solid": 0,
+    "light": 0
+   }
+  }
+ },
+ "things": {
+  "file": "things.png",
+  "index": {
+   "chest": {
+    "x": 163,
+    "y": 84,
+    "w": 28,
+    "h": 25,
+    "foot": [
+     14,
+     22
+    ],
+    "solid": 9,
+    "light": 0
+   },
+   "chest.open": {
+    "x": 132,
+    "y": 84,
+    "w": 30,
+    "h": 33,
+    "foot": [
+     15,
+     30
+    ],
+    "solid": 9,
+    "light": 30
+   },
+   "exit": {
+    "x": 79,
+    "y": 0,
+    "w": 70,
+    "h": 78,
+    "foot": [
+     34,
+     75
+    ],
+    "solid": 0,
+    "light": 0
+   },
+   "exit.open": {
+    "x": 150,
+    "y": 0,
+    "w": 70,
+    "h": 78,
+    "foot": [
+     34,
+     75
+    ],
+    "solid": 0,
+    "light": 80
+   },
+   "smith": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 83,
+    "foot": [
+     42,
+     80
+    ],
+    "solid": 26,
+    "light": 80
+   },
+   "captive": {
+    "x": 59,
+    "y": 84,
+    "w": 38,
+    "h": 65,
+    "foot": [
+     12,
+     62
+    ],
+    "solid": 8,
+    "light": 0
+   },
+   "captive.free": {
+    "x": 98,
+    "y": 84,
+    "w": 33,
+    "h": 62,
+    "foot": [
+     14,
+     59
+    ],
+    "solid": 0,
+    "light": 0
+   },
+   "shrine": {
+    "x": 0,
+    "y": 84,
+    "w": 58,
+    "h": 73,
+    "foot": [
+     30,
+     70
+    ],
+    "solid": 12,
+    "light": 60
+   }
+  }
+ },
+ "pickups": {
+  "file": "pickups.png",
+  "cell": [
+   24,
+   24
+  ],
+  "foot": [
+   12,
+   20
+  ],
+  "index": {
+   "gold": [
+    0,
+    0
+   ],
+   "ore": [
+    1,
+    0
+   ],
+   "heart": [
+    2,
+    0
+   ],
+   "weapon": [
+    3,
+    0
+   ],
+   "relic": [
+    4,
+    0
+   ]
+  },
+  "anims": {
+   "gold": {
+    "row": 0,
+    "from": 0,
+    "n": 1,
+    "fps": 1
+   },
+   "ore": {
+    "row": 0,
+    "from": 1,
+    "n": 1,
+    "fps": 1
+   },
+   "heart": {
+    "row": 0,
+    "from": 2,
+    "n": 1,
+    "fps": 1
+   },
+   "weapon": {
+    "row": 0,
+    "from": 3,
+    "n": 1,
+    "fps": 1
+   },
+   "relic": {
+    "row": 0,
+    "from": 4,
+    "n": 4,
+    "fps": 6
+   }
+  }
+ },
+ "icons": {
+  "file": "icons.png",
+  "cell": [
+   24,
+   24
+  ],
+  "index": {
+   "wilds": [
+    0,
+    0
+   ],
+   "cave": [
+    1,
+    0
+   ],
+   "smith": [
+    2,
+    0
+   ],
+   "rescue": [
+    3,
+    0
+   ],
+   "shrine": [
+    4,
+    0
+   ],
+   "lair": [
+    5,
+    0
+   ],
+   "hourglass": [
+    6,
+    0
+   ],
+   "candle": [
+    7,
+    0
+   ],
+   "candle.lit": [
+    8,
+    0
+   ]
+  }
+ },
+ "title": {
+  "file": "title.png",
+  "cell": [
+   480,
+   270
+  ],
+  "flames": [
+   [
+    171,
+    194
+   ],
+   [
+    181,
+    193
+   ],
+   [
+    191,
+    191
+   ],
+   [
+    201,
+    190
+   ],
+   [
+    210,
+    189
+   ],
+   [
+    219,
+    188
+   ],
+   [
+    228,
+    187
+   ]
+  ],
+  "hourglass": {
+   "x": 198,
+   "y": 162,
+   "w": 14,
+   "h": 22
+  }
+ },
+ "logo": {
+  "file": "logo.png",
+  "cell": [
+   295,
+   97
+  ]
+ }
+}

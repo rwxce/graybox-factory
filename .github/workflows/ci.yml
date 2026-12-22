@@ -30,6 +30,7 @@ jobs:
       - run: npm ci --prefix games/fosca
       - run: npm ci --prefix games/night-hex
       - run: npm ci --prefix games/open-channel
+      - run: npm ci --prefix games/seven-days-owed
       - run: node --experimental-strip-types games/brisa/tools/geometry.mjs
       - run: pnpm check:vendor
       - run: pnpm sim

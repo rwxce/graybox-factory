@@ -1,0 +1,13 @@
+boss
+Draw one pixel art sprite sheet for a three-quarter view action game seen from above and save it as things.png in this folder. Style: detailed hand-placed pixel art exactly like the attached picture (dusky violet and moss, dark outline, chunky clean clusters, a little dithering). Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights.
+The sheet is a grid of 4 columns by 2 rows of equal cells. Each cell is 96x96 art pixels, so the whole sheet is 384x192 art pixels; keep every art pixel the same size everywhere. One item per cell, centred, standing on the bottom part of its cell, entirely inside the cell with a clear margin, never touching a neighbour. The heights given are in art pixels and matter: a person in this game is 46 art pixels tall. Items, left to right, top to bottom:
+1. chest closed: an old iron-bound wooden chest, 24 tall
+2. the same chest, same place and size, open, with a soft teal shimmer inside, 30 tall
+3. exit gate shut: a free-standing stone archway with closed iron-bound doors, 76 tall, 60 wide, dark
+4. the very same archway, same place and size, open, its opening filled with glowing teal light
+5. blacksmith's forge: a stone hearth with a burning orange fire and chimney, an iron anvil on a stump in front, 60 tall, 80 wide
+6. captive: a villager in plain bone-brown clothes tied with rope to a wooden post, 50 tall
+7. the same villager, freed, standing with one arm raised, no post, no rope, 46 tall
+8. shrine: a small stone altar with a hooded figure relief and a teal flame in a bowl, 52 tall
+High three-quarter view from above, light from the upper left, each item with a one pixel near-black outline. Background flat pure magenta #ff00ff everywhere, also in the gaps between branches; no ground patch, no cast shadow, no glow around things, no magenta or pink inside the items. Orange only in the forge fire, teal only where said.
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

@@ -1,0 +1,4 @@
+title
+Draw a square app icon in pixel art and save it as icon.png in this folder. 64x64 art pixels, all the same size, big and crisp, filling the picture to the edges, no rounded corners, no frame, no text.
+Death's bony hand coming out of a bone-white sleeve from the lower left, holding up a large hourglass with a wooden frame and glowing teal #6ff2d6 sand, on a flat dark night violet #14101f background with a slightly lighter dusk violet #2f2a4a disc behind the hourglass. Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights. No orange. The hourglass is big and centred, readable at 32 pixels.
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

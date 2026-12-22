@@ -1,0 +1,17 @@
+fight
+Draw one pixel art sprite sheet for a three-quarter view action game seen from above and save it as stones.png in this folder. Style: detailed hand-placed pixel art exactly like the attached picture (dusky violet and moss, dark outline, chunky clean clusters, a little dithering). Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights.
+The sheet is a grid of 4 columns by 3 rows of equal cells. Each cell is 64x72 art pixels, so the whole sheet is 256x216 art pixels; keep every art pixel the same size everywhere. One item per cell, centred, standing on the bottom part of its cell, entirely inside the cell with a clear margin, never touching a neighbour. The heights given are in art pixels and matter: a person in this game is 46 art pixels tall. Items, left to right, top to bottom:
+1. rock: a violet boulder with moss, 24 tall
+2. rock2: a flat wide rock, 16 tall
+3. rock3: a cluster of three small rocks, 18 tall
+4. grave: a rounded gravestone with moss, 28 tall
+5. grave2: a leaning cracked square gravestone, 26 tall
+6. grave3: a broken gravestone, 24 tall
+7. cross: a stone cross on a base, 40 tall
+8. cross2: a ringed stone cross, leaning, 38 tall
+9. statue: a hooded praying stone figure on a plinth, 58 tall
+10. pillar: a standing stone column with base and capital, 62 tall
+11. pillar2: a broken column, 36 tall
+12. bones: a small heap of bones and a skull, bone-coloured, 14 tall
+High three-quarter view from above, light from the upper left, each item with a one pixel near-black outline. Background flat pure magenta #ff00ff everywhere, also in the gaps between branches; no ground patch, no cast shadow, no glow around things, no magenta or pink inside the items. No orange and no teal anywhere on this sheet.
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

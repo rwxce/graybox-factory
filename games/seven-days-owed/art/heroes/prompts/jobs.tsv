@@ -1,0 +1,28 @@
+mage	trial
+archer	trial archer
+necromancer	trial necromancer
+w-sword	trial
+w-greatsword	trial
+w-axes	trial
+w-hammer	trial
+w-firestaff	trial
+w-frostwand	trial
+w-stormorb	trial
+w-tome	trial
+w-longbow	trial
+w-crossbow	trial
+w-daggers	trial
+w-traplauncher	trial
+w-scythe	trial
+w-lantern	trial
+w-bell	trial
+w-blooddagger	trial
+w-shield	trial
+i-weapons	trial
+i-skills	trial
+i-common	trial
+i-cards	trial
+p-death	trial death
+p-classes	trial mage-sheet archer-sheet necromancer-sheet
+p-living	trial
+i-chain	trial

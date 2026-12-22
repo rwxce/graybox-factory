@@ -1,0 +1,13 @@
+Draw a pixel art sprite sheet of one monster for a dark top-down three-quarter action RPG, in the style of the attached picture (same pixel size feeling, chunky dark outline, dithered shading, textured surfaces). Use your image generation tool for the drawing; do not build the creature out of shapes with code. Do nothing else.
+
+The monster: a giant dead miller: flour-white cracked skin caked with dust, colossal hunched shoulders, small flour-sack hood with stitched mouth and two ember eyes burning through it, blood-dark leather apron, thick arms wrapped in a rusted chain that ends in ONE huge round grooved millstone, as wide as his chest, which he drags behind him; there is exactly one millstone in every cell, never two. It must be frightening and full of character, with real anatomy and texture, never a simple blob. One single design, identical in every frame: same proportions, same colours, same details, same scale.
+
+Exact grid: 4 columns by 4 rows of equal square cells, no grid lines, no text, no numbers. One pose per cell, centred, nothing crossing into another cell, clear empty margin around every pose. Side view with a slight three-quarter angle, ALWAYS FACING RIGHT in every cell. The ground line is at the same height in every cell. Standing size: 140 pixels tall and very broad in a 192 pixel cell.
+Row 1: moving to the right, a 4 frame loop, clearly different legs or limbs in each frame.
+Row 2: cell 1 wind-up: millstone hauled up above the head on the chain, whole body leaning back. Cell 2 blow: millstone smashed on the ground in front, body bent over it, no dust cloud. Cell 3 recovering back to standing. Cell 4 hurt: jolted backwards.
+Row 3: dying in 3 steps in cells 1, 2, 3: drops the chain, falls on his knees, ends face down under the millstone. Cell 4 is empty background.
+Row 4: only cells 1 and 2 are used, its enraged form: sack torn open showing a huge toothed maw, cracks in the skin glowing ember, chain wound round the fists, 2 frames of it moving; cells 3 and 4 are empty background. 
+Palette: #14101f outlines, #2f2a4a dusk, #4f6b58 moss, #c9b48a bone, a few darker and lighter steps of those, muted dried-blood brown. Ember #ff8a3d only for eyes, inner glow and magic. The body must have light areas so it stands out on dark ground.
+Background flat pure magenta #ff00ff everywhere, no ground, no shadows, no glow haze over the background, and no pink or magenta in the monster.
+
+Save two files in this folder: raw.png, the generated picture untouched at full size; and miller.png, the same picture as true pixels: exactly 768x768 pixels, one art pixel is one image pixel, nearest neighbour, crisp, no blur, no semi-transparency.
