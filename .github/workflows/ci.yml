@@ -13,9 +13,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # What needs no built site: the rules, the copied skills and the template.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm ci --prefix games/brisa
+      - run: node --experimental-strip-types games/brisa/tools/geometry.mjs
+      - run: pnpm check:vendor
+      - run: pnpm check:tuning
+      - run: pnpm sim
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check:template
+
+  # The browser tests, shared out: together they no longer fit in half an hour. A new test file goes to "rest" by itself.
   playtest:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: race
+            files: tests/playtest.spec.js
+          - part: site
+            files: tests/home.spec.js tests/audio.spec.js
+          - part: rest
+            files: --grep-invert "(playtest|home|audio)\.spec\.js"
+    name: playtest (${{ matrix.part }})
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -31,15 +65,11 @@ jobs:
       - run: npm ci --prefix games/night-hex
       - run: npm ci --prefix games/open-channel
       - run: npm ci --prefix games/seven-days-owed
-      - run: node --experimental-strip-types games/brisa/tools/geometry.mjs
-      - run: pnpm check:vendor
-      - run: pnpm sim
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm playtest
-      - run: pnpm check:template
+      - run: pnpm exec playwright test ${{ matrix.files }}
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: playtest-results
+          name: playtest-results-${{ matrix.part }}
           path: test-results
           retention-days: 7
