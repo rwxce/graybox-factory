@@ -7,6 +7,8 @@
   "games.5": "Hex the paintings so they terrify the guards, then steal them in the dark.",
   "games.openChannel": "Open Channel · A night shift on tape",
   "games.6": "One night alone at a mountain radio relay. On channel 7, someone knows you.",
+  "games.sevenDays": "Seven Days Owed · Seven days on loan from Death",
+  "games.7": "Death lends you seven days and wants seven great monsters back. An action RPG with four classes and sixteen weapons.",
   "games.0": "Choose a game",
   "games.1": "Drift around a sunset island and race the clock.",
   "games.2": "Explore three decks and follow a seventh heartbeat.",
@@ -38,7 +40,9 @@
     "heist": "Rob the museum",
     "heistHint": "WASD and mouse · R to hex a piece · E to steal it · F for your finger light",
     "radio": "Take the night shift",
-    "radioHint": "WASD and mouse · E to use · F for the torch · Headphones are better"
+    "radioHint": "WASD and mouse · E to use · F for the torch · Headphones are better",
+    "pact": "Accept the pact",
+    "pactHint": "WASD and mouse · Click to strike · Space to dodge · 1 to 4 for skills"
   },
   "method": {
     "title": "From one sentence to a finished game.",
@@ -87,7 +91,7 @@
   "play": {
     "description": "Race a brick car three laps round an island. A demo built with the Graybox Factory starter.",
     "title": "Made here. <em>Play them now.</em>",
-    "lede": "A race round an island, a ship with something else aboard, a dive into a trench with no light, a witch robbing a dark museum, and a night shift at a radio relay. Nothing to install."
+    "lede": "A race round an island, a ship with something else aboard, a dive into a trench with no light, a witch robbing a dark museum, a night shift at a radio relay, and seven days on loan from Death. Nothing to install."
   },
   "say": {
     "title": "Say what you want. It opens the right guide.",

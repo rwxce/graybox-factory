@@ -1,0 +1,12 @@
+boss
+Draw one pixel art picture for a top-down action game and save it as floors3.png in this folder: six separate square textures in a grid of 3 columns by 2 rows, edge to edge, no gaps. 1536x1024 pixels; each texture is 512x512 and holds 128x128 art pixels of 4x4 real pixels. Style: detailed hand-placed pixel art exactly like the attached picture (dusky violet and moss, dark outline, chunky clean clusters, a little dithering). Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights.
+Each texture is a flat piece of floor seen straight from above, evenly lit, and continues past its edges like a tile. Nothing stands on it: no graves, bones, pillars, plants with height, circles, emblems or stairs. No perspective, no shadow cast from outside, no vignette. No orange, no teal, no glow.
+Top row, the calm ground, VERY low contrast, dark, neighbouring colours close, no bright pixels, because light characters fight on top of it:
+1. big worn crypt floor slabs seen from above, dark violet stone #2f2a4a, thin cracks, a little dust
+2. windswept moor, dry dull heather in grey-violet and olive, low grass, small flat stones
+3. the floor of Death's court, polished very dark violet-black stone slabs with faint worn inlay lines, calm
+Bottom row, the path through the ground above it, only slightly lighter, low contrast:
+4. finer crypt paving, slightly lighter violet tiles in a regular pattern, worn
+5. a pale dusty moor track, dull grey-brown earth with pebbles
+6. ceremonial paving, slightly lighter violet stone with thin bone-coloured inlay, worn
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

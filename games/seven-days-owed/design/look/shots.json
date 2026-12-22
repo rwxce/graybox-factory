@@ -1,0 +1,29 @@
+{
+  "size": [
+    1280,
+    720
+  ],
+  "pass": 4,
+  "shots": [
+    {
+      "id": "start",
+      "ref": "design/look/refs/start.png",
+      "see": "day one: the hero by the open grave, the road ahead is clear"
+    },
+    {
+      "id": "fight",
+      "ref": "design/look/refs/fight.png",
+      "see": "day four: necromancer and raised dead against beasts, the danger circle reads at once"
+    },
+    {
+      "id": "boss",
+      "ref": "design/look/refs/boss.png",
+      "see": "day seven: tiny archer, enormous stag, the ember cone and the way out are clear"
+    },
+    {
+      "id": "title",
+      "ref": "design/look/refs/title.png",
+      "see": "Death offers the hourglass; seven candles; room for the logo above"
+    }
+  ]
+}

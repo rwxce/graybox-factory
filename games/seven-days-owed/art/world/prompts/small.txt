@@ -1,0 +1,17 @@
+start
+Draw one pixel art sprite sheet for a three-quarter view action game seen from above and save it as small.png in this folder. Style: detailed hand-placed pixel art exactly like the attached picture (dusky violet and moss, dark outline, chunky clean clusters, a little dithering). Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights.
+The sheet is a grid of 4 columns by 3 rows of equal cells. Each cell is 64x72 art pixels, so the whole sheet is 256x216 art pixels; keep every art pixel the same size everywhere. One item per cell, centred, standing on the bottom part of its cell, entirely inside the cell with a clear margin, never touching a neighbour. The heights given are in art pixels and matter: a person in this game is 46 art pixels tall. Items, left to right, top to bottom:
+1. brazier: an iron basket on three legs with a burning orange fire, 40 tall
+2. lamp: an iron lamp post with a small warm pale-yellow light in the lantern, 60 tall
+3. candle: three melted bone-coloured candles on the ground with small pale-yellow flames, 14 tall
+4. mushroom: a clump of small mushrooms with a faint teal light, 14 tall
+5. barrel: a wooden barrel, 24 tall
+6. fence: a straight front-on piece of wooden fence, two posts and two rails, exactly 48 wide and 24 tall
+7. fence2: the same fence, broken, one rail hanging, 48 wide
+8. banner: a torn muted dark-red banner on a wooden pole, 58 tall
+9. reed: a clump of marsh reeds, 32 tall
+10. reed2: a thinner clump of reeds, 24 tall
+11. bush: a round dark green bush, 24 tall
+12. bush2: a wide low thorny bush, 20 tall
+High three-quarter view from above, light from the upper left, each item with a one pixel near-black outline. Background flat pure magenta #ff00ff everywhere, also in the gaps between branches; no ground patch, no cast shadow, no glow around things, no magenta or pink inside the items. Orange only in the brazier fire, teal only in the mushrooms.
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

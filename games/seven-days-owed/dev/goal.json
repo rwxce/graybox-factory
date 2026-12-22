@@ -1,0 +1,7 @@
+{
+  "goal": { "dayOne": [6, 9] },
+  "limits": { "won": [0.8, 1], "maxIdle": [0, 60], "errors": [0, 0] },
+  "measure": "node dev/measure.mjs all 3 decent",
+  "runs": 1,
+  "passes": 12
+}

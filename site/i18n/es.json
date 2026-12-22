@@ -7,6 +7,8 @@
   "games.5": "Embruja los cuadros para que asusten a los guardias, y luego róbalos a oscuras.",
   "games.openChannel": "Open Channel · Un turno de noche grabado en cinta",
   "games.6": "Una noche solo en un repetidor de radio del Pirineo. En el canal 7 alguien te conoce.",
+  "games.sevenDays": "Seven Days Owed · Siete días que te presta la Muerte",
+  "games.7": "La Muerte te presta siete días y a cambio quiere siete grandes monstruos. Un RPG de acción con cuatro clases y dieciséis armas.",
   "games.0": "Elige un juego",
   "games.1": "Derrapa por una isla al atardecer y corre contra el reloj.",
   "games.2": "Explora tres cubiertas y sigue un séptimo latido.",
@@ -38,7 +40,9 @@
     "heist": "Roba el museo",
     "heistHint": "WASD y ratón · R para embrujar una obra · E para robarla · F para la luz del dedo",
     "radio": "Haz el turno de noche",
-    "radioHint": "WASD y ratón · E para usar · F para la linterna · Mejor con auriculares"
+    "radioHint": "WASD y ratón · E para usar · F para la linterna · Mejor con auriculares",
+    "pact": "Acepta el pacto",
+    "pactHint": "WASD y ratón · Clic para atacar · Espacio para esquivar · Del 1 al 4, habilidades"
   },
   "method": {
     "title": "De una frase a un juego terminado.",
@@ -87,7 +91,7 @@
   "play": {
     "description": "Da tres vueltas a una isla con un coche de ladrillos. Una demo hecha con la plantilla de Graybox Factory.",
     "title": "Hechos aquí. <em>Juega ahora.</em>",
-    "lede": "Una carrera por una isla, una nave donde viaja algo más, una inmersión en una fosa sin luz, una bruja que roba un museo a oscuras, y un turno de noche en un repetidor de radio. Sin instalar nada."
+    "lede": "Una carrera por una isla, una nave donde viaja algo más, una inmersión en una fosa sin luz, una bruja que roba un museo a oscuras, un turno de noche en un repetidor de radio y siete días que te presta la Muerte. Sin instalar nada."
   },
   "say": {
     "title": "Di lo que quieres y se abre la guía que toca.",

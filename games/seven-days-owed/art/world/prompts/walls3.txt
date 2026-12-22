@@ -1,0 +1,8 @@
+boss
+Draw one pixel art picture for a top-down action game and save it as walls3.png in this folder: three wall textures side by side, edge to edge, no gaps. 1536x1024 pixels, art pixels of 4x4 real pixels; each column is 512 wide and 1024 high. Style: detailed hand-placed pixel art exactly like the attached picture (dusky violet and moss, dark outline, chunky clean clusters, a little dithering). Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights.
+Each column is split in two equal squares of 512x512 real pixels (128x128 art pixels). The upper square is the TOP of the wall seen from straight above, flat, very dark, low contrast. The lower square is its FRONT seen straight from the front: four identical storeys stacked, each exactly 32 art pixels high, each beginning with a lighter edge at its top and ending in a dark shadow at its foot, the pattern repeating every 32 art pixels sideways. No perspective, no orange, no teal, no glow, no objects in front.
+Columns, left to right:
+1. a crypt wall of large dark violet blocks with narrow blind arches and carved skull niches
+2. a low cliff of cracked grey-violet rock with dry grass on it
+3. a tall court wall of black-violet stone with slim pilasters, bone-coloured trim, no lights
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

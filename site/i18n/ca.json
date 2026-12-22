@@ -7,6 +7,8 @@
   "games.5": "Embruixa els quadres perquè espantin els guàrdies, i després roba’ls a les fosques.",
   "games.openChannel": "Open Channel · Un torn de nit gravat en cinta",
   "games.6": "Una nit sol en un repetidor de ràdio del Pirineu. Al canal 7 algú et coneix.",
+  "games.sevenDays": "Seven Days Owed · Set dies que et deixa la Mort",
+  "games.7": "La Mort et deixa set dies i a canvi vol set grans monstres. Un RPG d’acció amb quatre classes i setze armes.",
   "games.0": "Tria un joc",
   "games.1": "Derrapa per una illa al capvespre i corre contra el rellotge.",
   "games.2": "Explora tres cobertes i segueix el rastre d’un setè pols.",
@@ -38,7 +40,9 @@
     "heist": "Roba el museu",
     "heistHint": "WASD i ratolí · R per embruixar una obra · E per robar-la · F per a la llum del dit",
     "radio": "Fes el torn de nit",
-    "radioHint": "WASD i ratolí · E per fer servir · F per a la llanterna · Millor amb auriculars"
+    "radioHint": "WASD i ratolí · E per fer servir · F per a la llanterna · Millor amb auriculars",
+    "pact": "Accepta el pacte",
+    "pactHint": "WASD i ratolí · Clic per atacar · Espai per esquivar · De l’1 al 4, habilitats"
   },
   "method": {
     "title": "D'una frase a un joc acabat.",
@@ -87,7 +91,7 @@
   "play": {
     "description": "Fes tres voltes a una illa amb un cotxe de maons. Una demo feta amb la plantilla de Graybox Factory.",
     "title": "Fets aquí. <em>Juga-hi ara.</em>",
-    "lede": "Una cursa per una illa, una nau on viatja alguna cosa més, una immersió en una fossa sense llum, una bruixa que roba un museu a les fosques, i un torn de nit en un repetidor de ràdio. Sense instal·lar res."
+    "lede": "Una cursa per una illa, una nau on viatja alguna cosa més, una immersió en una fossa sense llum, una bruixa que roba un museu a les fosques, un torn de nit en un repetidor de ràdio i set dies que et deixa la Mort. Sense instal·lar res."
   },
   "say": {
     "title": "Digues què vols i s'obre la guia que toca.",

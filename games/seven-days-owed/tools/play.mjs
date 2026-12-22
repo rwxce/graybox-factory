@@ -1,0 +1,119 @@
+// The browser playtest. Builds and serves dist/ (unless GAME_URL is set; NO_BUILD keeps the last build), then:
+//  1. the title by its accessible names, settings and back, the class choice, moving and hitting with real keys and mouse, pause;
+//  2. falls on purpose in the first lair, wakes on the same map, and only the soul opens the next one;
+//  3. lets the scripted player win a week, fast-forwarded, through inputs only, up to the end screen;
+//  4. a phone on its side: touch buttons, sticks, and everything inside the screen.
+// Screenshots go to shots/. Fails on any page error, and if a sound or a picture is missing for something that happened.
+import { chromium } from '@playwright/test'
+import { execSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { preview } from 'vite'
+
+const root = resolve(import.meta.dirname, '..'), shots = join(root, 'shots')
+mkdirSync(shots, { recursive: true })
+let url = process.env.GAME_URL, server
+if (!url) {
+  if (!process.env.NO_BUILD) execSync('npm run build', { cwd: root, stdio: 'inherit' })
+  server = await preview({ root, preview: { port: 0 }, logLevel: 'error' })
+  url = server.resolvedUrls.local[0]
+}
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+let failed = 0
+const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : '  ' + extra}`); if (!ok) failed++ }
+const state = (p) => p.evaluate(() => window.__game.state)
+const until = (p, f, arg, timeout = 15000) => p.waitForFunction(f, arg, { timeout }).then(() => true, () => false)
+const button = (p, name) => p.getByRole('button', { name })
+const shot = (p, name) => p.screenshot({ path: join(shots, name + '.png') })
+async function part(name, options, run) {
+  const ctx = await b.newContext({ locale: 'en-GB', ...options }), p = await ctx.newPage(), errors = []
+  p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  p.setDefaultTimeout(10000)
+  try { await p.goto(url); await p.waitForFunction(() => window.__game?.state.ready, null, { timeout: 30000 }); await run(p, ctx) } catch (e) { check(`${name} runs to its end`, false, e.message.split('\n').slice(0, 4).join(' ')); await shot(p, 'failed-' + name.replace(/\W+/g, '-')).catch(() => {}) }
+  check(`no page errors: ${name}`, !errors.length, [...new Set(errors)].join(' | ')); await ctx.close()
+}
+// Reads what is open the way a person does: a key hurries the words, then the first answer that can be chosen.
+async function talkThrough(p, done, tries = 60) {
+  for (let i = 0; i < tries; i++) {
+    if (await p.evaluate(done)) return true
+    await p.keyboard.press('Enter'); await p.waitForTimeout(350)
+  }
+  return false
+}
+
+await part('title and controls', { viewport: { width: 1280, height: 720 } }, async (p) => {
+  await p.waitForTimeout(400); await shot(p, 'title')
+  check('the title has Play, Settings and Credits', await button(p, 'Play').isVisible() && await button(p, 'Settings').isVisible() && await button(p, 'Credits').isVisible())
+  await button(p, 'Settings').click(); const music = p.getByRole('slider', { name: 'Music' }); check('settings open', await music.isVisible()); await shot(p, 'settings')
+  await music.fill('0.3'); check('and a change is kept', (await p.evaluate(() => JSON.parse(localStorage.getItem('seven-days-owed.settings')).music)) === 0.3)
+  await button(p, 'Back').click(); check('Back returns to the title', (await state(p)).screen === 'title')
+  await button(p, 'Play').click(); await p.waitForTimeout(300); await shot(p, 'class')
+  for (const c of ['Warrior', 'Mage', 'Archer', 'Necromancer']) check(`the ${c} can be chosen`, await button(p, new RegExp('^' + c)).isVisible())
+  await button(p, /^Warrior/).click(); check('and the week begins', await until(p, () => window.__game.state.screen === 'play' && window.__game.state.class === 'warrior'))
+  await p.waitForTimeout(500); await shot(p, 'pact')
+  check('Death can be answered with the keyboard, up to the map', await talkThrough(p, () => window.__game.state.choice === 'place')); await p.waitForTimeout(400); await shot(p, 'map')
+  check('the map has one button, and it is not a choice of places', await p.locator('.choice button').count() === 1)
+  await button(p, /Let’s go/).click(); check('and it leads to the first place', await until(p, () => window.__game.state.choice === null && window.__game.state.place === 'wilds'))
+  const at = () => p.evaluate(() => ({ x: window.__game.world.hero.x, y: window.__game.world.hero.y })), from = await at()
+  await p.keyboard.down('KeyD'); const walked = await until(p, (x) => window.__game.world.hero.x > x + 12, from.x); await p.keyboard.up('KeyD'); check('D walks to the right', walked, JSON.stringify([from, await at()]))
+  await p.keyboard.down('KeyS'); await p.keyboard.press('Space'); await p.keyboard.up('KeyS'); check('Space dodges', await until(p, () => window.__game.feel.seen.roll > 0))
+  await p.mouse.move(900, 360); await p.mouse.move(1000, 380, { steps: 5 })
+  check('the mouse aims', await until(p, () => Math.abs(window.__game.world.hero.aim) < 1), String(await p.evaluate(() => window.__game.world.hero.aim)))
+  await p.mouse.down(); const swung = await until(p, () => window.__game.feel.seen.swing > 0); await p.mouse.up(); check('the left button strikes', swung)
+  await p.mouse.down({ button: 'right' }); const up = await until(p, () => window.__game.world.hero.guarding > 0); await p.mouse.up({ button: 'right' }); check('the right button raises the shield', up)
+  await shot(p, 'play')
+  await p.keyboard.press('Escape'); check('Escape pauses', await until(p, () => window.__game.state.screen === 'pause')); const t = (await state(p)).elapsed; await p.waitForTimeout(500); await shot(p, 'pause')
+  check('and the world stands still', (await state(p)).elapsed === t); await button(p, 'Resume').click(); check('Resume goes on', await until(p, (e) => window.__game.state.screen === 'play' && window.__game.state.elapsed > e, t))
+})
+
+await part('falling on purpose', { viewport: { width: 960, height: 540 } }, async (p) => {
+  const map = () => window.__game.state.choice === 'place', lair = () => window.__game.state.mode === 'lair' && !window.__game.state.choice
+  const toLair = () => p.evaluate(() => { const w = window.__game.world; w.step = w.places.length - 1 }) // the road there is walked in the next part
+  await p.evaluate(() => window.__game.start('mage', 5)); await talkThrough(p, map); await toLair(); await p.waitForTimeout(400); await button(p, /Let’s go/).click(); check('the road ends in the lair', await until(p, lair))
+  await p.evaluate(() => { window.__game.world.hero.maxHp = window.__game.world.hero.hp = 1; window.__game.turbo(4) }); await p.waitForTimeout(600); await shot(p, 'lair')
+  check('standing still before a great monster kills you', await until(p, () => window.__game.state.deaths > 0, null, 90000)); await p.evaluate(() => window.__game.turbo(1))
+  await talkThrough(p, map); const s = await state(p); await p.waitForTimeout(400); await shot(p, 'fallen'); check('and you wake where the same map begins', s.day === 1 && s.step === 0 && s.souls === 0 && !s.over, JSON.stringify(s))
+  check('with nowhere to skip to', await p.locator('.choice button').count() === 1)
+  await toLair(); await button(p, /Let’s go/).click(); await until(p, lair)
+  await p.evaluate(() => { const w = window.__game.world; w.hero.hp = w.hero.maxHp; w.foes.find((f) => f.boss).hp = 0 })
+  for (let i = 0; i < 40 && (await state(p)).choice !== 'skill'; i++) { if ((await state(p)).choice === 'card') await p.keyboard.press('Digit1'); await p.evaluate(() => { const w = window.__game.world, r = w.pickups.find((o) => o.kind === 'relic'); w.hero.hp = w.hero.maxHp; if (r) { w.hero.x = r.x; w.hero.y = r.y } }); await p.waitForTimeout(200) }
+  check('the first soul still waits for your answer on the first day', (await state(p)).day === 1 && (await state(p)).souls === 1); await talkThrough(p, () => window.__game.state.choice === 'place')
+  check('and then the second map opens', (await state(p)).day === 2 && (await state(p)).step === 0, JSON.stringify(await state(p))); await shot(p, 'map2')
+})
+
+await part('a week won', { viewport: { width: 640, height: 360 } }, async (p) => {
+  const began = Date.now(), days = new Set(); let boss = false
+  await p.evaluate(() => { window.__game.start('necromancer', 3); window.__game.autopilot(true); window.__game.turbo(30) })
+  for (;;) {
+    await p.waitForTimeout(300); const s = await state(p)
+    if (!days.has(s.day)) { days.add(s.day); await shot(p, 'day' + s.day) }
+    if (!boss && s.boss > 0 && s.boss < 0.6) { boss = true; await shot(p, 'boss') }
+    if (s.screen === 'end' || Date.now() - began > 600000) break
+  }
+  const s = await state(p); await p.waitForTimeout(500); await shot(p, 'won')
+  check('the scripted player wins the week', s.won && s.souls === 7, JSON.stringify(s)); check('the end screen shows it', await button(p, 'Another week').isVisible() && (await p.locator('.screen.end').innerText()).includes('7/7'))
+  check('never 60 s without a decision', s.maxIdle < 60, String(s.maxIdle))
+  const feel = await p.evaluate(() => { const f = window.__game.feel; return { missing: f.missing(), unseen: Object.keys(f.seen).length } })
+  check('everything that happened was seen and heard', !feel.missing.length && feel.unseen > 20, JSON.stringify(feel))
+  console.log(JSON.stringify({ minutes: +(s.elapsed / 60).toFixed(1), level: s.level, deaths: s.deaths, realSeconds: Math.round((Date.now() - began) / 1000) }))
+  await p.evaluate(() => { window.__game.autopilot(false); window.__game.turbo(1) }); await button(p, 'Quit to title').click(); check('and leads back to the title', await until(p, () => window.__game.state.screen === 'title'))
+})
+
+await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'es-ES' }, async (p, ctx) => {
+  await p.waitForTimeout(400); await shot(p, 'phone-title'); check('Spanish on a Spanish phone', await button(p, 'Jugar').isVisible())
+  const inside = async (what, sel) => { const out = await p.$$eval(sel, (l) => l.filter((e) => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') ?? e.textContent).slice(0, 24), x: r.left, y: r.top, r: r.right, b: r.bottom } }).filter((r) => r.x < -1 || r.y < -1 || r.r > innerWidth + 1 || r.b > innerHeight + 1)); check(`${what} fits on the screen`, !out.length, JSON.stringify(out)) }
+  await inside('the title', '.screen button'); await button(p, 'Jugar').tap(); await p.waitForTimeout(400); await shot(p, 'phone-class'); await button(p, /^Arquero/).tap(); await until(p, () => window.__game.state.screen === 'play')
+  for (let i = 0; i < 40 && (await state(p)).choice !== 'place'; i++) { const o = p.locator('.choice .answers button').first(); if (await o.isVisible().catch(() => false)) await o.tap({ timeout: 1500 }).catch(() => {}); else await p.locator('.choice').first().tap({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(350) }
+  check('Death can be answered with a thumb', (await state(p)).choice === 'place'); await p.waitForTimeout(500); await shot(p, 'phone-map'); await inside('the map', '.choice button')
+  const nameless = await p.$$eval('.choice .spot', (l) => l.filter((e) => ![...e.querySelectorAll('.tag b')].some((b) => getComputedStyle(b).visibility !== 'hidden' && getComputedStyle(b).display !== 'none') && !e.getAttribute('aria-label')).length); check('every place on the map has a name to be read', !nameless, `${nameless} have none until they are pointed at`)
+  await p.locator('.choice button').first().tap(); check('a place opens', await until(p, () => !window.__game.state.choice && window.__game.state.place === 'wilds')); await p.waitForTimeout(500)
+  const pads = p.locator('[data-in]'); check('the touch buttons show', await pads.count() >= 5 && await p.locator('[data-in="roll"]').isVisible()); await inside('every touch button', '[data-in]')
+  const cdp = await ctx.newCDPSession(p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] }), x0 = await p.evaluate(() => window.__game.world.hero.x)
+  await touch('touchStart', 150, 260); await touch('touchMove', 175, 260); await touch('touchMove', 200, 260); const went = await until(p, (x) => window.__game.world.hero.x > x + 12, x0); await shot(p, 'phone-play'); await touch('touchEnd'); check('the left thumb walks', went)
+  await p.locator('[data-in="roll"]').tap(); check('the dodge button dodges', await until(p, () => window.__game.feel.seen.roll > 0))
+  await touch('touchStart', 640, 200); await touch('touchMove', 600, 180); await touch('touchMove', 580, 170); const hit = await until(p, () => window.__game.feel.seen.shoot > 0); await touch('touchEnd'); check('the right thumb shoots', hit)
+})
+
+await b.close(); await server?.close()
+console.log(failed ? `\n${failed} check(s) failed, see shots/` : '\nplaytest passed')
+process.exit(failed ? 1 : 0)

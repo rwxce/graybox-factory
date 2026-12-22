@@ -1,0 +1,15 @@
+The attached picture is a finished sprite sheet. Redraw that whole sheet with the SAME poses, same grid, same body, same clothes, same axe, same scale and same places, changing only the head: instead of the black hood and barred iron muzzle he wears a pale bone-coloured mask made of a horned goat skull tied on with rope, with ember eyes in its sockets, so his brother can be told apart at a glance. The full description of the sheet follows; where it speaks of a hood or a muzzle mask, draw the goat skull mask.
+
+Draw a pixel art sprite sheet of one monster for a dark top-down three-quarter action RPG, in the style of the attached picture (same pixel size feeling, chunky dark outline, dithered shading, textured surfaces). Use your image generation tool for the drawing; do not build the creature out of shapes with code. Do nothing else.
+
+The monster: ONE single giant executioner, alone: bare scarred corpse-grey torso and heavy arms, a horned goat skull mask of bone with ember eyes, blood-dark apron skirt, thick iron collar with a short broken length of chain hanging from the wrist, a monstrous wide headsman axe (no teal, no second person). It must be frightening and full of character, with real anatomy and texture, never a simple blob. One single design, identical in every frame: same proportions, same colours, same details, same scale.
+
+Exact grid: 4 columns by 4 rows of equal square cells, no grid lines, no text, no numbers. One pose per cell, centred, nothing crossing into another cell, clear empty margin around every pose. Side view with a slight three-quarter angle, ALWAYS FACING RIGHT in every cell. The ground line is at the same height in every cell. Standing size: 125 pixels tall and broad in a 192 pixel cell.
+Row 1: moving to the right, a 4 frame loop, clearly different legs or limbs in each frame.
+Row 2: cell 1 wind-up: axe raised high behind the head with both hands. Cell 2 blow: axe buried in the ground in front, body bent over. Cell 3 recovering back to standing. Cell 4 hurt: jolted backwards.
+Row 3: dying in 3 steps in cells 1, 2, 3: drops to the knees, axe falls, ends face down over the axe. Cell 4 is empty background.
+Row 4: only cells 1 and 2 are used, its enraged form: goat skull mask cracked with ember glow inside, veins glowing ember, chain whipping from the wrist, axe held one-handed, 2 frames of it moving; cells 3 and 4 are empty background. 
+Palette: #14101f outlines, #2f2a4a dusk, #4f6b58 moss, #c9b48a bone, a few darker and lighter steps of those, muted dried-blood brown. Ember #ff8a3d only for eyes, inner glow and magic. The body must have light areas so it stands out on dark ground.
+Background flat pure magenta #ff00ff everywhere, no ground, no shadows, no glow haze over the background, and no pink or magenta in the monster.
+
+Save two files in this folder: raw.png, the generated picture untouched at full size; and twins2.png, the same picture as true pixels: exactly 768x768 pixels, one art pixel is one image pixel, nearest neighbour, crisp, no blur, no semi-transparency.

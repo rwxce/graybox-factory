@@ -1,13 +1,14 @@
 // Gives each game film on the home page its own sound. The films are silent, and the games make their sound
 // live in Web Audio, so this plays each game the same way its clip tool did, records what reaches the speakers
 // for the same stretch, and puts that sound into the film. The picture is copied untouched.
-// Usage: node scripts/record-preview-sound.mjs [radio heist dive ship]     (needs ffmpeg)
+// Usage: node scripts/record-preview-sound.mjs [pact radio heist dive ship]     (needs ffmpeg)
 import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
+import { ready, roll } from "./film-seven-days-owed.mjs";
 
 const root = join(import.meta.dirname, "..");
 const films = join(root, "site/public/games");
@@ -73,6 +74,15 @@ function tap() {
 // Each one plays its game like games/<game>/tools/clip(s).mjs did, starts the recorder just before the filmed
 // stretch, and returns when (Date.now) the filmed stretch begins.
 const PREVIEWS = {
+  pact: {
+    game: "seven-days-owed",
+    query: "?panel=0",
+    async play(p, url) {
+      await ready(p, url);
+      await p.evaluate(() => window.__sound.start());
+      return roll(p); // the same cuts as the film
+    },
+  },
   dive: {
     game: "fosca",
     async play(p, url) {

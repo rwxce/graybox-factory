@@ -1,0 +1,23 @@
+{
+  "name": "seven-days-owed",
+  "version": "1.0.0",
+  "description": "A pixel-art action RPG: Death lends you seven days and wants seven great monsters' souls in return.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "vite",
+    "test": "node dev/check.mjs && node tools/rules.mjs && node tools/play.mjs",
+    "rules": "node tools/rules.mjs",
+    "build": "tsc --noEmit && vite build && node tools/portable.mjs",
+    "check:tuning": "node dev/check.mjs",
+    "measure": "node dev/measure.mjs",
+    "tune": "node dev/tune.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "tweakpane": "4.0.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

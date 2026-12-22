@@ -53,10 +53,10 @@ Both pictures are the same instant of the same race. Only the art changes; the p
 
 ## Made with it
 
-| [Brick Rally](https://rwxce.github.io/graybox-factory/play.html) | [Brisa](https://rwxce.github.io/graybox-factory/brisa/) | [Fosca](https://rwxce.github.io/graybox-factory/fosca/) | [Night Hex](https://rwxce.github.io/graybox-factory/night-hex/) | [Open Channel](https://rwxce.github.io/graybox-factory/open-channel/) |
-|---|---|---|---|---|
-| <a href="https://rwxce.github.io/graybox-factory/play.html"><img src="site/public/games/rally.jpg" alt="Brick Rally: a brick car racing round a sunset island"></a> | <a href="https://rwxce.github.io/graybox-factory/brisa/"><img src="site/public/games/brisa.jpg" alt="Brisa: an astronaut hunted through a dark research ship"></a> | <a href="https://rwxce.github.io/graybox-factory/fosca/"><img src="site/public/games/fosca.jpg" alt="Fosca: a small yellow submarine among jellyfish and kelp under a stone arch"></a> | <a href="https://rwxce.github.io/graybox-factory/night-hex/"><img src="site/public/games/night-hex.jpg" alt="Night Hex: a uniformed museum guard with a torch walks away down a dark gallery, past a statue, under a green emergency light"></a> | <a href="https://rwxce.github.io/graybox-factory/open-channel/"><img src="site/public/games/open-channel.jpg" alt="Open Channel: an old radio dial on channel 7, seen through videotape grain"></a> |
-| Three laps against three rivals round an island. [Source](demo/src) | Three decks, a seventh heartbeat and something that follows you. [Source](games/brisa) | Carry light down a trench, past lantern eels, to what sleeps at the bottom. [Source](games/fosca) | A witch-thief hexes paintings to terrify the guards, then steals them in the dark. [Source](games/night-hex) | A night shift alone at a mountain radio relay, where channel 7 knows you. [Source](games/open-channel) |
+| [Brick Rally](https://rwxce.github.io/graybox-factory/play.html) | [Brisa](https://rwxce.github.io/graybox-factory/brisa/) | [Fosca](https://rwxce.github.io/graybox-factory/fosca/) | [Night Hex](https://rwxce.github.io/graybox-factory/night-hex/) | [Open Channel](https://rwxce.github.io/graybox-factory/open-channel/) | [Seven Days Owed](https://rwxce.github.io/graybox-factory/seven-days-owed/) |
+|---|---|---|---|---|---|
+| <a href="https://rwxce.github.io/graybox-factory/play.html"><img src="site/public/games/rally.jpg" alt="Brick Rally: a brick car racing round a sunset island"></a> | <a href="https://rwxce.github.io/graybox-factory/brisa/"><img src="site/public/games/brisa.jpg" alt="Brisa: an astronaut hunted through a dark research ship"></a> | <a href="https://rwxce.github.io/graybox-factory/fosca/"><img src="site/public/games/fosca.jpg" alt="Fosca: a small yellow submarine among jellyfish and kelp under a stone arch"></a> | <a href="https://rwxce.github.io/graybox-factory/night-hex/"><img src="site/public/games/night-hex.jpg" alt="Night Hex: a uniformed museum guard with a torch walks away down a dark gallery, past a statue, under a green emergency light"></a> | <a href="https://rwxce.github.io/graybox-factory/open-channel/"><img src="site/public/games/open-channel.jpg" alt="Open Channel: an old radio dial on channel 7, seen through videotape grain"></a> | <a href="https://rwxce.github.io/graybox-factory/seven-days-owed/"><img src="site/public/games/seven-days-owed.jpg" alt="Seven Days Owed: a pixel-art archer rolls away from a huge antlered stag in a ruined court"></a> |
+| Three laps against three rivals round an island. [Source](demo/src) | Three decks, a seventh heartbeat and something that follows you. [Source](games/brisa) | Carry light down a trench, past lantern eels, to what sleeps at the bottom. [Source](games/fosca) | A witch-thief hexes paintings to terrify the guards, then steals them in the dark. [Source](games/night-hex) | A night shift alone at a mountain radio relay, where channel 7 knows you. [Source](games/open-channel) | Death lends you seven days and wants seven great monsters back. Four classes, sixteen weapons. [Source](games/seven-days-owed) |
 
 <details>
 <summary>What's inside Brick Rally</summary>
@@ -163,6 +163,7 @@ npm ci --prefix games/brisa
 npm ci --prefix games/fosca
 npm ci --prefix games/night-hex
 npm ci --prefix games/open-channel
+npm ci --prefix games/seven-days-owed
 pnpm dev               # site + demo with hot reload; /en/play.html has the control panel
 pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo
@@ -171,7 +172,7 @@ pnpm check:vendor      # the copied skills are exactly what their authors publis
 pnpm media             # after pnpm build:site: redraw the icons and the pictures in this README
 ```
 
-`pnpm build:fosca`, `pnpm build:night-hex` and `pnpm build:open-channel` refresh only that game; their controls and test commands are in their READMEs ([Fosca](games/fosca/README.md), [Night Hex](games/night-hex/README.md), [Open Channel](games/open-channel/README.md)). `pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
+`pnpm build:fosca`, `pnpm build:night-hex`, `pnpm build:open-channel` and `pnpm build:seven-days-owed` refresh only that game; their controls and test commands are in their READMEs ([Fosca](games/fosca/README.md), [Night Hex](games/night-hex/README.md), [Open Channel](games/open-channel/README.md), [Seven Days Owed](games/seven-days-owed/README.md)). `pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
 
 CI runs the simulation, the playtests and the template check on every pull request; merging to `main` publishes the site.
 

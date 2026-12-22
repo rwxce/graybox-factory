@@ -1,0 +1,14 @@
+title
+Draw one pixel art sprite sheet for a three-quarter view action game seen from above and save it as icons.png in this folder. Style: detailed hand-placed pixel art exactly like the attached picture (dusky violet and moss, dark outline, chunky clean clusters, a little dithering). Palette: near-black violet #14101f for outlines, dusk violet stone #2f2a4a and its lighter steps, moss green #4f6b58 and its darker steps, muted brown wood, bone #c9b48a for highlights.
+The sheet is a grid of 3 columns by 3 rows of equal cells. Each cell is 24x24 art pixels, so the whole sheet is 72x72 art pixels; keep every art pixel the same size everywhere. One item per cell, centred, standing on the bottom part of its cell, entirely inside the cell with a clear margin, never touching a neighbour. The heights given are in art pixels and matter: a person in this game is 46 art pixels tall. Items, left to right, top to bottom:
+1. wilds: a bare tree on a small hill
+2. cave: a dark cave mouth in violet rock
+3. smith: an anvil with a hammer
+4. rescue: two bound hands or a rope knot, bone-coloured
+5. shrine: a small altar with a teal flame
+6. lair: a horned beast skull, bone-coloured
+7. hourglass: an hourglass with teal sand
+8. candle unlit: one bone-coloured candle with a wick, no flame, on a small dish
+9. candle lit: the very same candle, with a pale-yellow flame
+High three-quarter view from above, light from the upper left, each item with a one pixel near-black outline. Background flat pure magenta #ff00ff everywhere, also in the gaps between branches; no ground patch, no cast shadow, no glow around things, no magenta or pink inside the items. These are map icons: only 72x72 art pixels in total, so very few, very big square pixels, each icon about 20 art pixels, simple bold shapes, readable at a glance. No orange.
+Use your image generation tool and save its picture. Do not draw it with code, do not add text, labels, grid lines or frames. Do nothing else.

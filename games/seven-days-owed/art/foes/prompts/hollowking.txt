@@ -1,0 +1,13 @@
+Draw a pixel art sprite sheet of one monster for a dark top-down three-quarter action RPG, in the style of the attached picture (same pixel size feeling, chunky dark outline, dithered shading, textured surfaces). Use your image generation tool for the drawing; do not build the creature out of shapes with code. Do nothing else.
+
+The monster: an EMPTY suit of royal armour that walks: tall ornate tarnished plate with nobody inside, black void at the neck where a head should be with ember fire deep in it, a jagged bone crown floating above the void, long torn royal cape with fur collar, gauntlets not joined to the arms, a long thin royal greatsword (no teal, no face). It must be frightening and full of character, with real anatomy and texture, never a simple blob. One single design, identical in every frame: same proportions, same colours, same details, same scale.
+
+Exact grid: 4 columns by 4 rows of equal square cells, no grid lines, no text, no numbers. One pose per cell, centred, nothing crossing into another cell, clear empty margin around every pose. Side view with a slight three-quarter angle, ALWAYS FACING RIGHT in every cell. The ground line is at the same height in every cell. Standing size: 150 pixels tall in a 192 pixel cell.
+Row 1: moving to the right, a 4 frame loop, clearly different legs or limbs in each frame.
+Row 2: cell 1 wind-up: sword lifted straight up in both gauntlets, crown rising, ember flaring from the neck. Cell 2 blow: sword swept low forward across the front, cape flying. Cell 3 recovering back to standing. Cell 4 hurt: jolted backwards.
+Row 3: dying in 3 steps in cells 1, 2, 3: plates come apart, crown falls, ends as a heap of armour with the crown on top. Cell 4 is empty background.
+Row 4: only cells 1 and 2 are used, its enraged form: armour split open along the chest with ember fire pouring out, crown burning, cape in flames at the hem, 2 frames of it moving; cells 3 and 4 are empty background. 
+Palette: #14101f outlines, #2f2a4a dusk, #4f6b58 moss, #c9b48a bone, a few darker and lighter steps of those, muted dried-blood brown. Ember #ff8a3d only for eyes, inner glow and magic. The body must have light areas so it stands out on dark ground.
+Background flat pure magenta #ff00ff everywhere, no ground, no shadows, no glow haze over the background, and no pink or magenta in the monster.
+
+Save two files in this folder: raw.png, the generated picture untouched at full size; and hollowking.png, the same picture as true pixels: exactly 768x768 pixels, one art pixel is one image pixel, nearest neighbour, crisp, no blur, no semi-transparency.
