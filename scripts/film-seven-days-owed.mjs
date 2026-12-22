@@ -1,4 +1,4 @@
-// The home page film of Seven Days Owed: the title, a fight, a weapon's great form and a great monster, 11 seconds.
+// The home page film of Seven Days Owed: a fight, a weapon's great form and a great monster, 11 seconds.
 // Usage: node scripts/film-seven-days-owed.mjs                  (needs ffmpeg) writes site/public/games/pact.mp4 and pact.jpg, silent
 //        node scripts/record-preview-sound.mjs pact             then gives it the game's own sound, playing the same scene
 //        node scripts/film-seven-days-owed.mjs --still          redraws only the picture of the preview, seven-days-owed.jpg
@@ -11,10 +11,9 @@ import { createServer } from "vite";
 
 // The cuts, in seconds. To change the film, change these and nothing else: the sound script plays the same list.
 const SHOTS = [
-  { for: 1.8, title: true },
-  { for: 3, cls: "mage", weapon: "stormorb", forge: 2, place: "wilds", day: 2, near: 100 },
-  { for: 2.8, cls: "warrior", weapon: "hammer", forge: 3, great: true, place: "wilds", day: 3, near: 80 },
-  { for: 3.4, cls: "archer", weapon: "longbow", forge: 3, great: true, place: "lair:stag", day: 7, near: 130 },
+  { for: 3.6, cls: "mage", weapon: "stormorb", forge: 2, place: "wilds", day: 2, near: 100 },
+  { for: 3.4, cls: "warrior", weapon: "hammer", forge: 3, great: true, place: "wilds", day: 3, near: 80 },
+  { for: 4, cls: "archer", weapon: "longbow", forge: 3, great: true, place: "lair:stag", day: 7, near: 130 },
 ];
 export const LENGTH = SHOTS.reduce((sum, shot) => sum + shot.for, 0);
 
@@ -25,13 +24,12 @@ export async function ready(page, url) {
   await page.waitForTimeout(1500);
 }
 
-// Plays the film in the page, from the title. Resolves to when (Date.now) it began; the page goes on by itself.
+// Plays the film in the page. Resolves to when (Date.now) it began; the page goes on by itself.
 export const roll = async (page) => {
-  await page.addStyleTag({ content: ".banner { display: none }" }); // no "Day 4" over the cuts
-  return page.evaluate((shots) => {
+  await page.addStyleTag({ content: ".banner, .screen { display: none !important }" }); // no "Map 4" over the cuts, and no menu
+  return page.evaluate(async (shots) => {
   const g = window.__game;
   function cut(shot) {
-    if (shot.title) return;
     g.start(shot.cls, 7);
     g.go(shot.place, shot.day);
     const w = g.world, h = w.hero;
@@ -55,8 +53,11 @@ export const roll = async (page) => {
     w.events.length = 0; // no dawn flash over the cut
     g.autopilot(true);
   }
+  // The film starts on the fight: the menu is gone from the picture before the clock starts.
+  cut(shots[0]);
+  await new Promise((done) => setTimeout(done, 600));
   const began = performance.now();
-  let next = 0, at = 0;
+  let next = 1, at = shots[0].for;
   const tick = () => {
     if (next < shots.length && performance.now() - began >= at * 1000) { cut(shots[next]); at += shots[next].for; next++; }
     if (next < shots.length) requestAnimationFrame(tick);
@@ -105,7 +106,7 @@ if (import.meta.main) {
       writeFileSync(join(work, "list.txt"), `${list}\nfile '${used.at(-1).file}'\n`);
       const film = join(out, "pact.mp4");
       ffmpeg("-f", "concat", "-safe", "0", "-i", join(work, "list.txt"), "-t", String(LENGTH), "-an", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709", "-r", "24", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "34", "-preset", "slow", "-movflags", "+faststart", film);
-      // The poster is a moment of the fight: the title alone does not say what you do.
+      // The poster is a moment of the fight: the first frame says little.
       ffmpeg("-ss", String(SHOTS[0].for + 1.5), "-i", film, "-frames:v", "1", "-q:v", "4", join(out, "pact.jpg"));
       console.log(`pact.mp4: ${LENGTH.toFixed(1)} s from ${used.length} frames`);
     }
