@@ -125,7 +125,13 @@ await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, i
   const cdp = await ctx.newCDPSession(p), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] }), x0 = await p.evaluate(() => window.__game.world.hero.x)
   await touch('touchStart', 150, 260); await touch('touchMove', 175, 260); await touch('touchMove', 200, 260); const went = await until(p, (x) => window.__game.world.hero.x > x + 12, x0); await shot(p, 'phone-play'); await touch('touchEnd'); check('the left thumb walks', went)
   await p.locator('[data-in="roll"]').tap(); check('the dodge button dodges', await until(p, () => window.__game.feel.seen.roll > 0))
-  await touch('touchStart', 640, 200); await touch('touchMove', 600, 180); await touch('touchMove', 580, 170); const hit = await until(p, () => window.__game.feel.seen.shoot > 0); await touch('touchEnd'); check('the right thumb shoots', hit)
+  await touch('touchStart', 766, 308); await touch('touchMove', 740, 290); await touch('touchMove', 700, 270); const hit = await until(p, () => window.__game.feel.seen.shoot > 0); await touch('touchEnd'); check('the right thumb shoots', hit)
+  const sword = await p.locator('[data-in="attack"]').boundingBox(), shots = await p.evaluate(() => window.__game.feel.seen.shoot); await touch('touchStart', sword.x + 30, sword.y + 30); await p.waitForTimeout(700); await touch('touchEnd')
+  check('the attack button strikes', await until(p, (n) => window.__game.feel.seen.shoot > n, shots, 4000))
+  for (const [way, dx, dy] of [['right', 44, 0], ['down', 0, 44], ['left', -44, 0], ['up', 0, -44]]) { // the right thumb says where to look
+    await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = [] }); await touch('touchStart', 766, 308); await touch('touchMove', 766 + dx, 308 + dy)
+    check(`the right thumb aims ${way}`, await until(p, (a) => Math.abs(Math.sin(window.__game.world.hero.aim - a)) < 0.1 && Math.cos(window.__game.world.hero.aim - a) > 0, Math.atan2(dy, dx), 4000)); await touch('touchEnd')
+  }
 })
 
 await b.close(); await server?.close()

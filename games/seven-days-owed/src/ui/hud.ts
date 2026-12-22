@@ -20,8 +20,8 @@ export function createHud() {
   const bossName = el('b'), bossFill = el('i'), bossTrail = el('u'), boss = el('div', 'boss', bossName, el('div', 'bar', bossTrail, bossFill))
   const weapons = el('div', 'weapons'), skills = el('div', 'skills'), prompt = el('div', 'prompt'), banner = el('div', 'banner'), note = el('div', 'note')
   banner.setAttribute('role', 'status')
-  const swapIcon = el('span', 'ic'), use = control('use', t('touch.use'), pic('hand')), swap = control('swap', t('touch.swap'), swapIcon)
-  const touch = el('div', 'touchpad', el('div', 'stick l', el('i')), el('div', 'stick r', el('i')), control('roll', t('touch.roll'), pic('roll')), control('guard', t('touch.guard'), pic('shield')), swap, use, control('pause', t('help.pause'), pic('pause')))
+  const swapIcon = el('span', 'ic'), blade = el('span', 'ic'), strike = control('attack', t('touch.attack'), blade), use = control('use', t('touch.use'), pic('hand')), swap = control('swap', t('touch.swap'), swapIcon)
+  const touch = el('div', 'touchpad', el('div', 'stick l', el('i')), el('div', 'stick r', el('i')), strike, control('roll', t('touch.roll'), pic('roll')), control('guard', t('touch.guard'), pic('shield')), swap, use, control('pause', t('help.pause'), pic('pause')))
   const root = el('div', 'hud', el('div', 'tl', hp, fuel, xp), el('div', 'tr', el('div', 'clock', candles, el('div', 'sun', sky, hour)), el('div', 'purse', pic('gold'), gold, pic('ore'), ore, pic('relic'), relics)), boss, weapons, skills, prompt, banner, note, touch)
 
   let seen: Record<string, unknown> = {}, bannerT = 0, fresh = 0, last: World | null = null
@@ -58,7 +58,7 @@ export function createHud() {
 
       on('weapons', h.slot + h.weapons.map((x) => x.id + x.forge + x.great + x.traits).join(), () => {
         weapons.replaceChildren(...h.weapons.map((x, i) => weaponLine(x, i === h.slot, i !== h.slot && keycap('Q'))))
-        const other = h.weapons[h.slot ? 0 : 1]; swap.classList.toggle('gone', !other); if (other) swapIcon.replaceChildren(art('icons', other.id))
+        blade.replaceChildren(art('icons', h.weapons[h.slot].id)); const other = h.weapons[h.slot ? 0 : 1]; swap.classList.toggle('gone', !other); if (other) swapIcon.replaceChildren(art('icons', other.id))
       })
       on('skills', h.skills.join(), () => skills.replaceChildren(...[0, 1, 2, 3].map((i) => {
         const id = h.skills[i]; if (!id) return el('div', 'slot none', keycap(String(i + 1)))
@@ -80,7 +80,7 @@ export function createHud() {
       })
       if (bannerT > 0 && (bannerT -= real) <= 0) banner.className = 'banner'
       // The keys, once, at the start of a week.
-      if (!w.choice && w.day === 1 && fresh < 9) { fresh += real; on('note', fresh < 9, () => { note.replaceChildren(el('span', '', keycap('W'), keycap('A'), keycap('S'), keycap('D'), t('help.move')), el('span', '', keycap(t('key.left')), t('help.attack')), el('span', '', keycap(t('key.space')), t('help.roll'))); note.classList.toggle('on', fresh < 9) }) }
+      if (!w.choice && w.day === 1 && fresh < 9) { fresh += real; on('note', fresh < 9, () => { note.replaceChildren(el('span', '', keycap('W'), keycap('A'), keycap('S'), keycap('D'), t('help.move')), el('span', '', keycap(t('key.left')), t('help.attack')), el('span', '', keycap(t('key.space')), t('help.roll')), h.skills[0] && el('span', '', keycap('1'), t('skill.' + h.skills[0]))); note.classList.toggle('on', fresh < 9) }) }
     },
     say: (key: string) => say2(t(key)),
     lost(free: boolean) { on('free', free, () => { root.classList.toggle('free', free); root.dataset.click = t('ui.click') }) },

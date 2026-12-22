@@ -68,6 +68,7 @@ window.__game = {
   autopilot: (on = true) => { bot = on ? new Bot() : null }, turbo: (n: number) => { turbo = n },
   // The look's target shots (design/look/shots.json): the world stands still in that moment.
   view: (id: string) => { if (id === 'title') return; begin(stage(id)); frozen = true },
+  screenAt: () => [Math.round(world.hero.x - view.cam.x), Math.round(world.hero.y - view.cam.y)], // where the hero stands in the picture
   feel: { seen: view.counts, heard: sound.counts, missing: () => EVENTS.filter((e) => (view.counts[e] ?? 0) !== (sound.counts[e] ?? 0)) },
   tuning: tune,
 }

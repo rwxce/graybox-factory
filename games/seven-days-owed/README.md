@@ -14,7 +14,7 @@ On the site the game opens in the language of the page you came from (Catalan, S
 | --- | --- | --- |
 | Move | WASD or arrows | Left stick |
 | Aim | Mouse (click to capture it) | Right stick |
-| Strike | Left click, or J | Right stick |
+| Strike | Left click, or J | Attack button (drag it to aim), or the right stick pushed all the way |
 | The weapon's second move | Right click, or K | Button |
 | Dodge | Space or Shift | Button |
 | Skills | 1 to 4 (F is the first one) | Buttons |
