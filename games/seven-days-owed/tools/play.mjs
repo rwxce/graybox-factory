@@ -146,6 +146,11 @@ await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, i
     const near = await p.$$eval('.stick, [data-in]', (l) => { const c = l.filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return { n: e.dataset.in ?? 'stick', x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 } }); return c.flatMap((a, i) => c.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + 8).map((b) => a.n + '+' + b.n)) })
     check(`no two buttons touch at ${width} px`, !near.length, near.join(' '))
   }
+  for (const id of [-1258183405, -1]) { // some phones number their fingers below zero
+    const from = await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = []; w.hero.x = w.level.start.x; return w.hero.x })
+    const finger = (type, x) => p.evaluate(([type, x, id]) => document.elementFromPoint(x, 308).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', clientX: x, clientY: 308 })), [type, x, id])
+    await finger('pointerdown', 78); await finger('pointermove', 120); check(`finger number ${id} walks`, await until(p, (x) => window.__game.world.hero.x > x + 12, from, 4000)); await finger('pointerup', 120)
+  }
   check('there is one stick', await p.locator('.stick').count() === 1)
   for (const [way, dx, dy] of [['right', 44, 0], ['down', 0, 44], ['left', -44, 0], ['up', 0, -44]]) { // the hero looks where it walks, and goes on looking there
     await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.choice = null; w.queue = [] }); await touch('touchStart', 78, 308); await touch('touchMove', 78 + dx, 308 + dy)

@@ -64,10 +64,11 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
   addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > 4) press('swap') }, { passive: true })
 
   // ---------- touch: one stick that starts where the left thumb lands, and the buttons of the HUD (data-in) ----------
-  const stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0 }, THROW = 44 // fixed: css pixels from rest to full
-  let ring: HTMLElement | null = null, guardId = -1, fireId = -1, aidUntil = 0
-  const show = () => { ring ??= document.querySelector('.stick'); ring?.classList.toggle('held', stick.id >= 0); (ring?.firstElementChild as HTMLElement | null)?.style.setProperty('transform', `translate(${stick.dx * THROW}px, ${stick.dy * THROW}px)`) }
-  const drop = () => { stick.id = -1; stick.dx = stick.dy = 0; if (ring) ring.style.translate = ''; show() }
+  // A finger's id can be any number, below zero too (Safari on a phone): null means nobody is there.
+  const stick = { id: null as number | null, x: 0, y: 0, dx: 0, dy: 0 }, THROW = 44 // fixed: css pixels from rest to full
+  let ring: HTMLElement | null = null, guardId: number | null = null, fireId: number | null = null, aidUntil = 0
+  const show = () => { ring ??= document.querySelector('.stick'); ring?.classList.toggle('held', stick.id !== null); (ring?.firstElementChild as HTMLElement | null)?.style.setProperty('transform', `translate(${stick.dx * THROW}px, ${stick.dy * THROW}px)`) }
+  const drop = () => { stick.id = null; stick.dx = stick.dy = 0; if (ring) ring.style.translate = ''; show() }
   if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch')
   addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') { if (e.pointerType === 'mouse') document.body.classList.remove('touch'); return }
@@ -78,7 +79,7 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
     start(e)
   })
   function start(e: PointerEvent) {
-    if (stick.id >= 0 || e.clientX > innerWidth / 2) return
+    if (stick.id !== null || e.clientX > innerWidth / 2) return
     stick.id = e.pointerId; stick.x = e.clientX; stick.y = e.clientY; show()
     const b = ring?.getBoundingClientRect(); if (ring && b) ring.style.translate = `${stick.x - b.left - b.width / 2}px ${stick.y - b.top - b.height / 2}px`
   }
@@ -87,10 +88,10 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
     const dx = (e.clientX - stick.x) / THROW, dy = (e.clientY - stick.y) / THROW, l = Math.max(1, Math.hypot(dx, dy)); stick.dx = dx / l; stick.dy = dy / l; show()
     const live = walks(); inp.mx = live ? stick.dx : 0; inp.my = live ? stick.dy : 0
   })
-  const walks = () => stick.id >= 0 && Math.hypot(stick.dx, stick.dy) > 0.18
+  const walks = () => stick.id !== null && Math.hypot(stick.dx, stick.dy) > 0.18
   const up = (e: PointerEvent) => {
-    if (e.pointerId === guardId) { guardId = -1; inp.guard = false }
-    if (e.pointerId === fireId) { fireId = -1; inp.attack = false }
+    if (e.pointerId === guardId) { guardId = null; inp.guard = false }
+    if (e.pointerId === fireId) { fireId = null; inp.attack = false }
     if (e.pointerId === stick.id) { drop(); inp.mx = inp.my = 0 }
   }
   addEventListener('pointerup', up); addEventListener('pointercancel', up)
@@ -118,10 +119,10 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
   let went = false
   function tick() {
     requestAnimationFrame(tick); pad(); const goes = playing(); if (goes && !went && !isTouch()) axes(); went = goes
-    if (!goes) { if (stick.id >= 0) drop(); fireId = -1; return }
+    if (!goes) { if (stick.id !== null) drop(); fireId = null; return }
     if (isTouch()) { // the hero looks where it walks, and keeps looking there when it stops; only a blow turns it a little, or to the nearest monster when it stands
       const way = walks() ? Math.atan2(stick.dy, stick.dx) : null
-      if (fireId >= 0 || performance.now() < aidUntil) help(way, way === null ? Math.PI : WALK_CONE)
+      if (fireId !== null || performance.now() < aidUntil) help(way, way === null ? Math.PI : WALK_CONE)
       else if (way !== null) { point(Math.cos(way) * 70, Math.sin(way) * 70); inp.aim = way }
     } else if (keyAim) help(inp.mx || inp.my ? Math.atan2(inp.my, inp.mx) : null, Math.PI)
   }
