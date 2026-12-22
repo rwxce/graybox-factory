@@ -72,7 +72,7 @@ export function createHud() {
         on('poor' + i, poor, () => s.classList.toggle('poor', poor))
       })
 
-      const loot = w.choice ? undefined : w.pickups.find((p) => p.kind === 'weapon' && p.weapon && dist(p, h) < 16), thing = w.choice || loot ? undefined : w.level.things.filter((x) => !x.used && dist(x, h) < 26).sort((p, q) => +q.open - +p.open)[0]
+      const loot = w.choice ? undefined : w.pickups.find((p) => p.kind === 'weapon' && p.weapon && dist(p, h) < 16), thing = w.choice || loot ? undefined : w.level.things.filter((x) => !x.used && !(x.kind === 'exit' && x.open) && dist(x, h) < (x.kind === 'exit' ? 36 : 26)).sort((p, q) => +q.open - +p.open)[0]
       on('prompt', loot ? 'w' + loot.id + h.slot + h.weapons.length : thing ? thing.kind + thing.open : '', () => {
         prompt.classList.toggle('on', !!(loot || thing)); prompt.classList.toggle('big', !!loot); use.classList.toggle('ready', !!(loot || thing?.open))
         if (loot) prompt.replaceChildren(el('span', 'do', keycap('E'), t('prompt.weapon', { weapon: weaponName(loot.weapon!) })), el('span', 'versus', h.weapons.length > 1 ? compare(h.weapons[h.slot]) : el('span', 'side free', t('ui.second')), h.weapons.length > 1 && el('span', 'arrow', '→'), compare(loot.weapon!, true)))

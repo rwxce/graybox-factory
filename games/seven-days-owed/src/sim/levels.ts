@@ -31,7 +31,14 @@ function pack(day: number, size: number, elite: boolean, rnd: Rnd): string[] {
   return out
 }
 
-export const ambushers = (day: number, rnd: Rnd) => pack(day, 6 + (day > 2 ? 1 : 0) + (day > 4 ? 1 : 0), false, rnd)
+// Those who come afterwards, never twice the same way: a swarm of small ones from every side, hunters in two packs, captains with their guard, or one champion to fight as a duel.
+export type Act = 'swarm' | 'hunters' | 'captains' | 'champion'
+export function comers(act: Act, day: number, rnd: Rnd): string[][] { // one list for each way they come
+  const more = (day > 2 ? 1 : 0) + (day > 4 ? 1 : 0)
+  if (act === 'swarm') return Array.from({ length: 4 }, () => [...Array<string>(4 + more).fill('crawler'), day > 1 && rnd() < 0.5 ? 'hound' : 'ghoul'])
+  if (act === 'champion') return [pack(day, 1, true, rnd), Array<string>(5 + more).fill('crawler')]
+  return Array.from({ length: 2 }, () => pack(day, (act === 'captains' ? 5 : 6) + more, act === 'captains', rnd))
+}
 
 // ---------- plans ----------
 function wilds(day: number, rnd: Rnd): Plan {
@@ -48,14 +55,15 @@ function wilds(day: number, rnd: Rnd): Plan {
     () => [[at(0.06, 0.24, 4.5), at(0.15, 0.73, 6.5, { pack: n(4) }), at(0.32, 0.77, 6.5, { pack: n(5) }), at(0.33, 0.27, 7, { pack: n(6), mark: true }), at(0.5, 0.28, 6.5, { pack: n(5) }), at(0.56, 0.75, 7, { pack: n(5) }), at(0.74, 0.74, 6.5, { pack: n(5) }), at(0.77, 0.26, 7, { pack: n(5), elite: e }), at(0.94, 0.42, 4.5, { thing: 'exit' })], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [2, 5]]],
   ]
   const [rooms, paths] = plans[Math.floor(rnd() * plans.length)]()
+  if (day === 1) { rooms[rooms.length - 2].thing = 'chest'; rooms.find((r) => r.mark)!.thing = 'shrine' } // a second weapon and a bargain before the first lair
   return { w, h, rooms, paths }
 }
 function plan(kind: string, day: number, rnd: Rnd): Plan {
   const e = day > 1, n = (k: number) => k + (day === 1 ? 3 : 1) + (day > 3 ? 1 : 0) + (day > 5 ? 1 : 0)
   const road = (k: number): [number, number][] => Array.from({ length: k - 1 }, (_, i) => [i, i + 1])
   if (kind === 'cave') return rnd() < 0.5
-    ? { w: 78, h: 44, rooms: [{ x: 6, y: 34, r: 4 }, { x: 11, y: 14, r: 5.5, pack: n(5) }, { x: 25, y: 31, r: 6, pack: n(5) }, { x: 31, y: 11, r: 5.5, pack: n(5) }, { x: 45, y: 31, r: 6, pack: n(5) }, { x: 51, y: 11, r: 6, pack: n(5) }, { x: 67, y: 12, r: 6.5, pack: n(4), elite: e, thing: 'chest', mark: true }, { x: 69, y: 33, r: 4, thing: 'exit' }], paths: [...road(8), [2, 4]] }
-    : { w: 78, h: 44, rooms: [{ x: 7, y: 10, r: 4 }, { x: 22, y: 11, r: 5.5, pack: n(5) }, { x: 12, y: 32, r: 5.5, pack: n(5) }, { x: 31, y: 32, r: 6, pack: n(5) }, { x: 41, y: 12, r: 5.5, pack: n(5) }, { x: 50, y: 32, r: 6, pack: n(5) }, { x: 67, y: 31, r: 6.5, pack: n(4), elite: e, thing: 'chest', mark: true }, { x: 66, y: 11, r: 4, thing: 'exit' }], paths: [...road(8), [1, 4]] }
+    ? { w: 78, h: 44, rooms: [{ x: 6, y: 34, r: 4 }, { x: 11, y: 14, r: 5.5, pack: n(5) }, { x: 25, y: 31, r: 6, pack: n(5) }, { x: 31, y: 11, r: 5.5, pack: n(5) }, { x: 45, y: 31, r: 6, pack: n(5) }, { x: 51, y: 11, r: 6, pack: n(5) }, { x: 67, y: 12, r: 6.5, pack: n(4), elite: true, thing: 'chest', mark: true }, { x: 69, y: 33, r: 4, thing: 'exit' }], paths: [...road(8), [2, 4]] }
+    : { w: 78, h: 44, rooms: [{ x: 7, y: 10, r: 4 }, { x: 22, y: 11, r: 5.5, pack: n(5) }, { x: 12, y: 32, r: 5.5, pack: n(5) }, { x: 31, y: 32, r: 6, pack: n(5) }, { x: 41, y: 12, r: 5.5, pack: n(5) }, { x: 50, y: 32, r: 6, pack: n(5) }, { x: 67, y: 31, r: 6.5, pack: n(4), elite: true, thing: 'chest', mark: true }, { x: 66, y: 11, r: 4, thing: 'exit' }], paths: [...road(8), [1, 4]] }
   if (kind === 'smith') return { w: 60, h: 32, rooms: [{ x: 6, y: 22, r: 4 }, { x: 15, y: 10, r: 5.5, pack: n(5) }, { x: 26, y: 22, r: 5.5, pack: n(5) }, { x: 38, y: 11, r: 5.5, pack: n(5) }, { x: 51, y: 15, r: 6.5, thing: 'smith', mark: true }, { x: 54, y: 25, r: 3.5, thing: 'exit' }], paths: road(6) }
   if (kind === 'rescue') return { w: 80, h: 42, rooms: [{ x: 6, y: 10, r: 4.5 }, { x: 14, y: 29, r: 6, pack: n(5) }, { x: 31, y: 30, r: 6, pack: n(5) }, { x: 34, y: 11, r: 6, pack: n(5) }, { x: 51, y: 13, r: 6, pack: n(5) }, { x: 66, y: 19, r: 7.5, pack: n(5), elite: true, thing: 'captive', mark: true }, { x: 70, y: 34, r: 4, thing: 'exit' }], paths: [...road(7), [2, 4]] }
   if (kind === 'shrine') return { w: 74, h: 40, rooms: [{ x: 6, y: 30, r: 4.5 }, { x: 14, y: 11, r: 6, pack: n(5) }, { x: 28, y: 28, r: 6, pack: n(5) }, { x: 44, y: 17, r: 7.5, pack: n(5), thing: 'shrine', mark: true }, { x: 49, y: 32, r: 5.5, pack: n(4) }, { x: 64, y: 28, r: 6, pack: n(5), elite: e }, { x: 65, y: 10, r: 4, thing: 'exit' }], paths: [...road(7), [3, 5]] }

@@ -192,7 +192,7 @@ const T: Record<string, [ca: string, es: string, en: string]> = {
   'skill.hawk': ['Falcó', 'Halcón', 'Hawk'],
   'skill.hawk.d': ['Durant sis segons, un falcó cau un cop i un altre sobre els teus enemics.', 'Durante seis segundos, un halcón cae una y otra vez sobre tus enemigos.', 'For six seconds, a hawk dives on your enemies again and again.'],
   'skill.raise': ['Aixeca', 'Levantar', 'Raise'],
-  'skill.raise.d': ['Aixeca un cadàver perquè lluiti amb tu. Si ja no te’n caben més, refà els que tens.', 'Levanta un cadáver para que luche contigo. Si ya no te caben más, repara a los que tienes.', 'Raise a corpse to fight for you. With no room left, it mends the ones you have.'],
+  'skill.raise.d': ['Aixeca de cop tots els cadàvers de prop perquè lluitin amb tu. Si ja no te’n caben més, refà els que tens.', 'Levanta de golpe todos los cadáveres cercanos para que luchen contigo. Si ya no te caben más, repara a los que tienes.', 'Raise every corpse nearby at once to fight for you. With no room left, it mends the ones you have.'],
   'skill.detonate': ['Esclat', 'Estallido', 'Detonate'],
   'skill.detonate.d': ['Fa esclatar un cadàver. Si no n’hi ha cap, un dels teus morts.', 'Hace estallar un cadáver. Si no hay ninguno, a uno de tus muertos.', 'Blow up a corpse. With none about, one of your own dead.'],
   'skill.command': ['Ordre', 'Orden', 'Command'],
@@ -260,7 +260,7 @@ const T: Record<string, [ca: string, es: string, en: string]> = {
   'card.bloodpact': ['Pacte de sang', 'Pacto de sangre', 'Blood pact'],
   'card.bloodpact.d': ['+10 % de mal i et cures un 1 % del que fas, per 8 de vida màxima.', '+10 % de daño y te curas un 1 % del que haces, por 8 de vida máxima.', '+10% damage and 1% of it heals you, for 8 maximum health.'],
   'card.exhume': ['Exhumació', 'Exhumación', 'Exhume'],
-  'card.exhume.d': ['Pots aixecar morts sense cadàver, i un més cada vegada si n’hi ha.', 'Puedes levantar muertos sin cadáver, y uno más cada vez si los hay.', 'Raise the dead from bare ground, and one more at a time where corpses lie.'],
+  'card.exhume.d': ['Cada cop que aixeques morts, en surt un més del terra, encara que no hi hagi cadàvers.', 'Cada vez que levantas muertos, sale uno más de la tierra, aunque no haya cadáveres.', 'Each time you raise the dead, one more climbs out of the ground, even with no corpses about.'],
 
   // ---------- monsters ----------
   'foe.ghoul': ['Necròfag', 'Necrófago', 'Ghoul'],

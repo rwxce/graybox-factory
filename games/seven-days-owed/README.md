@@ -19,7 +19,7 @@ On the site the game opens in the language of the page you came from (Catalan, S
 | Dodge | Space or Shift | Button |
 | Skills | 1 to 4 (F is the first one) | Buttons |
 | Swap weapon | Q or wheel | Button |
-| Open, talk, take | E | Button |
+| Open, talk, take | E (walk through an open gate) | Button |
 | Pause | Escape or P | Button |
 
 ## How it works

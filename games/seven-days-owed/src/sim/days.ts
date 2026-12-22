@@ -2,7 +2,7 @@
 // Every answer to a choice lands in answer(). Option ids read as `verb:detail:detail`; labels are keys of strings.ts.
 import { TAU, blocked, dist, decided, emit, heal, rng, type Choice, type Option, type PlaceOffer, type TraitId, type Weapon, type World } from './core.ts'
 import { CARDS, SKILLS } from './content.ts'
-import { ambushers, makeLevel } from './levels.ts'
+import { comers, makeLevel, type Act } from './levels.ts'
 import { ask, enter, recalc, rollWeapon, spawn, takeWeapon } from './sim.ts'
 
 export const BOSSES = ['miller', 'drowned', 'ossuary', 'moth', 'twins', 'hollowking', 'stag'] // one for each day, in order
@@ -13,10 +13,11 @@ export const ROADS: PlaceOffer['kind'][][] = [
   ['wilds', 'cave', 'smith'], ['wilds', 'rescue', 'smith'], ['wilds', 'shrine', 'smith'], ['wilds', 'rescue', 'smith'],
   ['wilds', 'cave', 'smith'], ['wilds', 'rescue', 'shrine'], ['wilds', 'cave', 'smith'],
 ]
-const WAVES: Partial<Record<PlaceOffer['kind'], number>> = { wilds: 2, smith: 1 } // how many times more of them come when you think it is over
+// Who else comes when you think it is over, in this order.
+const ACTS: Record<PlaceOffer['kind'], Act[]> = { wilds: ['swarm', 'hunters', 'captains'], cave: ['swarm', 'champion'], rescue: ['hunters', 'champion'], smith: ['hunters', 'champion'], shrine: ['captains'], lair: [] }
 const TRAITS: TraitId[] = ['burn', 'chain', 'leech', 'swift', 'keen', 'heavy', 'frost', 'fuel']
 const REASONS = ['someone', 'amends', 'morning'] // what the hero wanted the week for: w.flags.why, 1 to 3
-export const PRICE = { forge: [{ gold: 50, ore: 3 }, { gold: 110, ore: 6 }, { gold: 220, ore: 10 }], trait: { gold: 80, ore: 3 }, relics: 2 }
+export const PRICE = { forge: [{ gold: 60, ore: 4 }, { gold: 130, ore: 8 }, { gold: 260, ore: 14 }], trait: { gold: 90, ore: 4 }, relics: 2 }
 const STASH = 6 // fixed: as many weapons as a list on screen can hold
 
 const saved = (w: World, who: string) => w.flags['saved.' + who] > 0
@@ -55,8 +56,9 @@ export function map(w: World) { ask(w, { kind: 'place', title: 'map.title', args
 function travel(w: World) {
   const h = w.hero, p = w.places[w.step], lair = p.kind === 'lair'
   w.mode = lair ? 'lair' : 'place'
-  w.flags.more = WAVES[p.kind] ?? 0
+  w.flags.more = ACTS[p.kind].length
   w.level = makeLevel(lair ? p.id : p.kind, w.day, rng(w.seed * 101 + w.day * 11 + w.step)); enter(w) // the same ground every time you walk it
+  for (const t of w.level.things) if (t.kind === 'chest' || t.kind === 'shrine') t.used = given(w, slot(w, t.kind)) // what the field gave once stays given
   if (saved(w, 'berta')) heal(w, h.maxHp * 0.12)
   if (!lair) return
   emit(w, 'dusk', h)
@@ -70,7 +72,7 @@ function onward(w: World) {
 }
 // Awake again where the map begins. What was given once is behind you; the fights are not.
 function again(w: World) {
-  w.places.forEach((p, i) => { p.done = p.kind !== 'wilds' && p.kind !== 'lair' && (p.done || w.flags.gift === i) })
+  w.places.forEach((p, i) => { p.done = p.kind !== 'wilds' && p.kind !== 'lair' && (p.done || given(w, i)) })
   w.step = 0; w.mode = 'place'; map(w)
 }
 function finish(w: World, ending: string) { w.ending = ending; w.phase = 'won'; emit(w, 'won', w.hero, { kind: ending }) }
@@ -88,13 +90,18 @@ export function arrive(w: World, why: string) {
   if (why === 'death') return death(w)
   onward(w)
 }
-const gift = (w: World) => { w.flags.gift = w.step } // given once on each map, even if you fall before the way out
-// Somebody heard the lid, the ropes, the prayer or the noise of the fight. Two packs come down the ways you came, never on top of you, and the gate shuts until they are dealt with.
-export function ambush(w: World) {
-  const h = w.hero, l = w.level, ways = l.waves.filter((v) => dist(v.at, h) > 170).sort((a, b) => dist(a.at, h) - dist(b.at, h)).slice(0, 2)
+const given = (w: World, step: number) => ((w.flags.gift ?? 0) & (1 << step)) > 0 // one bit for each step
+const slot = (w: World, thing: string) => (thing === 'shrine' && w.places[w.step].kind !== 'shrine' ? 7 : w.step) // fixed: a road has fewer steps, so 7 is free for a second gift on the same ground
+const gift = (w: World, thing = '') => { w.flags.gift = (w.flags.gift ?? 0) | (1 << slot(w, thing)) } // given once on each map, even if you fall before the way out
+const CHAMPION = 600 // fixed: health before the day and the elite double it; about a quarter of a minute alone
+/** The next of those who come after a fight. */
+export function further(w: World) { const acts = ACTS[w.places[w.step].kind]; ambush(w, acts[acts.length - w.flags.more--]) }
+// Somebody heard the lid, the ropes, the prayer or the noise of the fight. They come down the ways you came, never on top of you, and the gate shuts until they are dealt with.
+export function ambush(w: World, act: Act = 'hunters') {
+  const h = w.hero, l = w.level, packs = comers(act, w.day, w.rnd), ways = l.waves.filter((v) => dist(v.at, h) > 170).sort((a, b) => dist(a.at, h) - dist(b.at, h)).slice(0, packs.length)
   if (!ways.length) return
-  for (const { at } of ways) for (const kind of ambushers(w.day, w.rnd)) {
-    const a = w.rnd() * TAU, d = w.rnd() * 36, f = spawn(w, kind, { x: at.x + Math.cos(a) * d, y: at.y + Math.sin(a) * d }, { awake: true })
+  for (const [i, { at }] of ways.entries()) for (const kind of packs[i]) {
+    const a = w.rnd() * TAU, d = w.rnd() * 36, f = spawn(w, kind, { x: at.x + Math.cos(a) * d, y: at.y + Math.sin(a) * d }, { awake: true, hp: act === 'champion' && kind.endsWith('*') ? CHAMPION : undefined })
     if (blocked(l, f.x, f.y, f.r)) { f.x = at.x; f.y = at.y }
     emit(w, 'notice', f, { kind: f.kind })
   }
@@ -239,7 +246,7 @@ function shrine(w: World) {
 function shrineAnswer(w: World, c: Choice, id: string) {
   const h = w.hero, [price, card] = id.split(':')
   if (price === 'unused') { for (const t of w.level.things) if (t.kind === 'shrine') t.used = false; return }
-  gift(w); ambush(w)
+  gift(w, 'shrine'); ambush(w)
   if (price === 'blood') h.hp -= Number(c.args!.hp)
   if (price === 'gold') h.gold -= Number(c.args!.gold)
   h.cards[card] = (h.cards[card] ?? 0) + 2; recalc(w); emit(w, 'levelup', h, { n: h.level, kind: card })

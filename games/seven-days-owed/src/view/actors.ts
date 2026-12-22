@@ -79,7 +79,7 @@ export function hero(w: World, fx: Fx, lights: Lights) {
   }
   if (at.wet) mirror(shade, s, k, x, Y(h.y), flip)
   arms(false)
-  const blink = h.safe > 0.05 && h.safe < 0.56 && !rolling && h.hurtT <= 0 && Math.floor(at.time * 20) % 2 === 0
+  const blink = h.safe > 0.05 && h.safe < 0.95 && !rolling && h.hurtT <= 0 && Math.floor(at.time * 20) % 2 === 0
   put(s, k, x, y, { flip, sx, sy, look: white ? 'white' : 'base', bright: white, alpha: blink ? 0.65 : 1 })
   arms(true)
   const wp = h.weapons[h.slot], tip = { x: h.x + Math.cos(p.ang) * 22 + ax * 8, y: h.y + Math.sin(p.ang) * 18 }

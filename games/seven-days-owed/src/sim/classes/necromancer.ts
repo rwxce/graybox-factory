@@ -6,7 +6,8 @@ import {
 } from '../core.ts'
 import { away, bodyCentre } from '../body.ts'
 import { FOES, defCard, defFoe, defSkill, defWeapon, shotEnds } from '../content.ts'
-import { spawn, steer } from '../sim.ts'
+import { head } from '../foes.ts'
+import { spawn } from '../sim.ts'
 import { act, aimedFoe, aimedSpot, landing, lunge, rate } from './archer.ts'
 
 const times = (h: Hero, card: string) => h.cards[card] ?? 0
@@ -30,20 +31,22 @@ defFoe({
       return
     }
     // The order first, then whoever threatens the master. Sleeping packs are left alone.
+    // One that falls behind, or that a wall keeps from its master, climbs out of the ground beside them.
+    const far = dist(f, h); d.lost = d.order > 0 || (far < 150 && sight(w.level, f, h)) ? 0 : (d.lost ?? 0) + dt
+    if (far > 260 && d.order <= 0 || d.lost > 2.5) { f.x = h.x; f.y = h.y; f.vx = f.vy = 0; f.state = 'walk'; f.t = 0; d.lost = d.order = 0; emit(w, 'raise', f, { kind: 'raise' }); return }
     let prey: Foe | null = null
     if (d.order > 0 && d.prey) { prey = w.foes.find((o) => o.id === d.prey && o.hp > 0) ?? null; if (!prey) d.order = 0 }
     const post: Vec = d.order > 0 ? { x: d.px, y: d.py } : h
-    if (!prey) { let bd = Infinity; for (const o of enemiesOf(w, 'hero')) if (o.awake && away(post, o) < (d.order > 0 ? 70 : 140)) { const n = away(f, o); if (n < bd) { bd = n; prey = o } } }
+    if (!prey) { let bd = Infinity; for (const o of enemiesOf(w, 'hero')) if (o.awake && away(post, o) < (d.order > 0 ? 70 : 140) && sight(w.level, f, o)) { const n = away(f, o); if (n < bd) { bd = n; prey = o } } }
     if (prey) {
       const a = angle(f, prey)
       if (away(f, prey) < 17 + prey.r) { f.aim = angle(f, bodyCentre(prey)); if (f.t > 0.52 || d.rush) { f.state = 'strike'; f.t = 0; f.n = 0 } }
-      else { f.state = 'walk'; steer(f, a, f.speed * pace * (d.rush ? 2.2 : 1)) }
+      else { f.state = 'walk'; head(w, f, a, f.speed * pace * (d.rush ? 2.2 : 1)) }
       return
     }
     const slot = f.id * 2.4, to = d.order > 0 ? { x: post.x + Math.cos(slot) * 14, y: post.y + Math.sin(slot) * 14 } : { x: h.x - Math.cos(h.aim) * 16 + Math.cos(slot) * 22, y: h.y - Math.sin(h.aim) * 16 + Math.sin(slot) * 22 }
     const gap = dist(f, to)
-    if (gap > 260 && d.order <= 0) { f.x = h.x; f.y = h.y } // left behind a wall: it climbs out beside its master
-    else if (gap > 10) { f.state = 'walk'; steer(f, angle(f, to), Math.min(f.speed * 1.35, gap * 5)) } else f.state = 'idle'
+    if (gap > 10) { f.state = 'walk'; head(w, f, angle(f, to), Math.min(f.speed * 1.35, gap * 5)) } else f.state = 'idle'
   },
 })
 function rise(w: World, at: Vec, kind = '') {
@@ -165,7 +168,7 @@ defWeapon({
 })
 
 // ---------- skills ----------
-defSkill({ id: 'raise', cls: 'necromancer', cost: 1, cd: 0.6, cast(w, h) {
+defSkill({ id: 'raise', cls: 'necromancer', cost: 1, cd: 5, cast(w, h) { // one press for all of them
   const near = w.corpses.filter((c) => dist(c, h) < 150).sort((a, b) => dist(a, h) - dist(b, h)), mine = thralls(w)
   const room = most(h) - mine.length, dig = times(h, 'exhume')
   if (room <= 0) { // no room: the corpse feeds the ones already standing
@@ -173,8 +176,9 @@ defSkill({ id: 'raise', cls: 'necromancer', cost: 1, cd: 0.6, cast(w, h) {
     w.corpses = w.corpses.filter((c) => c !== near[0]); for (const f of mine) f.hp = f.maxHp
     emit(w, 'raise', near[0], { kind: 'raise' }); return true
   }
-  const used = near.slice(0, Math.min(room, 1 + dig))
-  if (!used.length) { if (!dig) return false; const at = { x: h.x, y: h.y, r: 6 }; walk(w.level, at, Math.cos(h.aim) * 26, Math.sin(h.aim) * 26); rise(w, at); return true }
+  const used = near.slice(0, room), bare = Math.min(room - used.length, dig)
+  if (!used.length && !bare) return false
+  for (let i = 0; i < bare; i++) { const at = { x: h.x, y: h.y, r: 6 }, a = h.aim + (i ? 0.7 : 0); walk(w.level, at, Math.cos(a) * 26, Math.sin(a) * 26); rise(w, at) }
   w.corpses = w.corpses.filter((c) => !used.includes(c))
   for (const c of used) rise(w, c, c.kind)
   return true
@@ -222,4 +226,4 @@ defCard({ id: 'legion', cls: 'necromancer', max: 3, apply: (m, n) => { m.maxMini
 defCard({ id: 'bonelord', cls: 'necromancer', max: 4, apply: (m, n) => { m.minion *= 1 + 0.15 * n } }) // and thralls rise with 25% more health
 defCard({ id: 'gravecold', cls: 'necromancer', max: 2, apply: (m, n) => { m.area *= 1 + 0.06 * n } }) // and thralls and skills chill
 defCard({ id: 'bloodpact', cls: 'necromancer', max: 3, apply: (m, n) => { m.dmg *= 1 + 0.1 * n; m.leech += 0.01 * n; m.maxHp -= 8 * n } })
-defCard({ id: 'exhume', cls: 'necromancer', max: 2, apply: () => {} }) // raise works on bare ground, and takes one more corpse at a time
+defCard({ id: 'exhume', cls: 'necromancer', max: 2, apply: () => {} }) // raise brings one more out of the bare ground

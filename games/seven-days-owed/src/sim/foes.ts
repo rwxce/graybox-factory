@@ -23,7 +23,7 @@ function way(w: World, f: Foe) {
 // Walks towards an angle and feels its way round walls and trees. One that cannot see the hero comes the long way round.
 export function head(w: World, f: Foe, aim: number, speed = f.speed) {
   const open = (a: number) => free(w, f.x + Math.cos(a) * (f.r + 8), f.y + Math.sin(a) * (f.r + 8), f.r * 0.8)
-  const round = f.team === 'foe' && !f.boss && !sight(w.level, f, w.hero) ? way(w, f) : null
+  const round = (f.team === 'foe' ? !f.boss : f.kind === 'thrall' && !(f.data.order > 0)) && !sight(w.level, f, w.hero) ? way(w, f) : null
   let a = round ? angle(f, round) : aim
   if (!round && !open(a)) {
     const side = (f.data.side ||= f.id % 2 ? 1 : -1)
@@ -102,7 +102,7 @@ function common(d: FoeDef & { block?: (f: Foe, from: number) => number; fuse?: b
 
 // ---------- the ten ----------
 common({ // walks at you, arms up, lunges
-  id: 'ghoul', hp: 34, dmg: 13, speed: 58, r: 7, xp: 5, gold: 3,
+  id: 'ghoul', hp: 34, dmg: 11, speed: 58, r: 7, xp: 5, gold: 3,
   think(w, f, target, dt) {
     const d = dist(f, target), a = angle(f, target), blow = warn(0.5)
     if (f.state === 'strike') {
@@ -120,7 +120,7 @@ common({ // walks at you, arms up, lunges
 })
 
 common({ // tiny: bold in a swarm, shy alone. Answer: wide blows
-  id: 'crawler', hp: 11, dmg: 11, speed: 88, r: 4, xp: 2, gold: 1,
+  id: 'crawler', hp: 11, dmg: 9, speed: 88, r: 4, xp: 2, gold: 1,
   think(w, f, target, dt) {
     const d = dist(f, target), a = angle(f, target), blow = warn(0.42)
     if (f.state === 'bite') {

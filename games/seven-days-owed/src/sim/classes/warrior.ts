@@ -69,8 +69,8 @@ weapon({
     const last = a.move === 'sword2'
     if (!release(a, last ? 0.15 : 0.07)) return
     lunge(w, h, last ? 150 : 70)
-    cut(w, h, 'slash', last ? 38 : 32, last ? 2.4 : 1.9, last ? 26 : 16, last ? 190 : 70, { fuel: last ? 9 : 6, heavy: last })
-    if (last && wp.great) { addShot(w, { kind: 'swordwave', team: 'hero', ...inFront(h, 14, a.aim), aim: a.aim, speed: 300, r: 13, life: 0.6, pierce: 99, dmg: 26, knock: 90, opts: { heavy: true } }); emit(w, 'shoot', h, { kind: 'swordwave' }) }
+    cut(w, h, 'slash', last ? 38 : 32, last ? 2.4 : 1.9, last ? 21 : 13, last ? 190 : 70, { fuel: last ? 9 : 6, heavy: last })
+    if (last && wp.great) { addShot(w, { kind: 'swordwave', team: 'hero', ...inFront(h, 14, a.aim), aim: a.aim, speed: 300, r: 13, life: 0.6, pierce: 99, dmg: 32, knock: 90, opts: { heavy: true } }); emit(w, 'shoot', h, { kind: 'swordwave' }) }
   },
   guard(w, h) { // block and parry are in hurtHero, which leaves exactly this mark after a parry
     if (w.slow > 0 && h.safe > 0.2 && h.safe <= 0.3 && h.hurtT <= 0) h.buffs.riposte = 1.2
@@ -92,8 +92,8 @@ weapon({
     if (step === 2) { lunge(w, h, 90); cut(w, h, 'pommel', 26, 1.2, 10, 120, { fuel: 6, stun: 0.7 }); return }
     const full = step === 4, big = step >= 3
     lunge(w, h, full ? 260 : 120)
-    const z = big ? cut(w, h, 'greatcleave', full ? 62 : 50, full ? 3.6 : 2.8, full ? 88 : 50, full ? 320 : 220, { fuel: full ? 16 : 11, heavy: true, stun: full ? 0.5 : 0 }, { live: 0.1 })
-      : cut(w, h, 'cleave', 46, 2.7, 37, 170, { fuel: 11, heavy: true })
+    const z = big ? cut(w, h, 'greatcleave', full ? 62 : 50, full ? 3.6 : 2.8, full ? 80 : 45, full ? 320 : 220, { fuel: full ? 16 : 11, heavy: true, stun: full ? 0.5 : 0 }, { live: 0.1 })
+      : cut(w, h, 'cleave', 46, 2.7, 33, 170, { fuel: 11, heavy: true })
     if (wp.great) addZone(w, { ...z, id: w.nextId++, kind: 'ghostcleave', warn: 0.28, dmg: z.dmg * 0.6, knock: 40, hit: [], opts: {} })
   },
   guard(w, h, _wp, released) {
@@ -115,12 +115,12 @@ weapon({
     const a = h.attack!, step = +a.move.slice(-1)
     if (!release(a, step === 4 ? 0.08 : 0.05)) return
     if (step === 4) {
-      for (const off of wp.great ? [-0.22, 0.22] : [0]) addShot(w, { kind: 'axe', team: 'hero', ...inFront(h, 8, a.aim), aim: a.aim + off, speed: 330, r: 8, life: 0.36, pierce: 99, dmg: 10 * fury(h), knock: 40, opts: { fuel: 4 }, onEnd: 'axeback' })
+      for (const off of wp.great ? [-0.22, 0.22] : [0]) addShot(w, { kind: 'axe', team: 'hero', ...inFront(h, 8, a.aim), aim: a.aim + off, speed: 330, r: 8, life: 0.36, pierce: 99, dmg: 8 * fury(h), knock: 40, opts: { fuel: 4 }, onEnd: 'axeback' })
       emit(w, 'shoot', h, { kind: 'axe' }); return
     }
     lunge(w, h, step === 2 ? 90 : 55)
     if (step === 3) cut(w, h, 'axespin', 40, 6.2, 46, 130, { fuel: 8, heavy: true })
-    else cut(w, h, 'chop', 28, step === 2 ? 1.8 : 1.3, step === 2 ? 17 : 10, step === 2 ? 110 : 25, { fuel: step === 2 ? 5 : 3 })
+    else cut(w, h, 'chop', 28, step === 2 ? 1.8 : 1.3, step === 2 ? 14 : 8, step === 2 ? 110 : 25, { fuel: step === 2 ? 5 : 3 })
   },
   guard(w, h, _wp, released) {
     if (released || h.buffs.axeout) return
@@ -149,11 +149,11 @@ weapon({
   },
   tick(w, h, wp) {
     const a = h.attack!
-    if (a.move === 'hammer2') { if (release(a, 0.28)) thud(w, h, 'hammerslam', h, 60, 37, 200, { fuel: 6, heavy: true, stun: 1.1 }, { live: 0.14 }); return }
+    if (a.move === 'hammer2') { if (release(a, 0.28)) thud(w, h, 'hammerslam', h, 60, 33, 200, { fuel: 6, heavy: true, stun: 1.1 }, { live: 0.14 }); return }
     if (!release(a, 0.33)) return
     lunge(w, h, 110)
     emit(w, 'explode', inFront(h, 26, a.aim), { kind: 'hammer', n: 25 })
-    cut(w, h, 'hammer', 46, 1.3, 54, 130, { fuel: 14, heavy: true, stun: 0.35 }, { live: 0.1 }) // a cone from the hero: a circle at the impact would knock near foes back into him
+    cut(w, h, 'hammer', 46, 1.3, 48, 130, { fuel: 14, heavy: true, stun: 0.35 }, { live: 0.1 }) // a cone from the hero: a circle at the impact would knock near foes back into him
     if (wp.great) { const hit: number[] = []; for (let i = 1; i <= 4; i++) addZone(w, { kind: 'quake', team: 'hero', shape: 'line', ...inFront(h, i * 28 - 14, a.aim), aim: a.aim, r: 28, width: 34 * h.mods.area, warn: 0.08 * i, dmg: 32 * fury(h), knock: 60, live: 0.1, hit, opts: { heavy: true, stun: 0.2 } }) }
   },
   guard(w, h, _wp, released) {
@@ -171,7 +171,7 @@ const skill = (id: string, cost: number, cd: number, cast: SkillDef['cast']) => 
 })
 
 skill('whirl', 30, 4, (w, h) => { begin(h, 'whirl', 0.85); h.buffs.speed = Math.max(h.buffs.speed ?? 0, 0.85); emit(w, 'swing', h, { kind: 'whirl' }); return true })
-MOVES.whirl = (w, h) => hold(w, { kind: 'whirl', x: h.x, y: h.y, r: 46 * h.mods.area, dmg: 19, every: 0.16, knock: 20, opts: { skill: true } })
+MOVES.whirl = (w, h) => hold(w, { kind: 'whirl', x: h.x, y: h.y, r: 46 * h.mods.area, dmg: 16, every: 0.16, knock: 20, opts: { skill: true } })
 
 const LEAP = 270 // fixed: px/s in the air
 skill('leap', 25, 6, (w, h) => {
