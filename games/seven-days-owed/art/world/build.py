@@ -17,7 +17,7 @@ problems = []
 TINT = {'moor': (1., 1.1, .8), 'crypt': (.86, .98, 1.1), 'graveyard': (.97, 1.05, .95)}   # keeps the violet places apart
 
 # Take used of each raw picture; change the number to pick another one.
-TAKE = {'logo': 2}
+TAKE = {'logo': 2, 'pickups': 2, 'icons': 2}
 def raw(n):
     f = f'{RAW}{n}-{TAKE.get(n, 1)}.png'
     return np.asarray(Image.open(f).convert('RGB')).astype(float) if os.path.exists(f) else None
