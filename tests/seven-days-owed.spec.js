@@ -21,6 +21,7 @@ test("the home page offers Seven Days Owed and its preview leads to the game", a
 });
 
 test("Seven Days Owed opens in the visitor's language, starts a week and pauses", async ({ browser }, info) => {
+  test.setTimeout(240_000); // GitHub's machine draws without a graphics card, next to the heavier games
   const context = await browser.newContext({ locale: "es-ES" });
   const page = await context.newPage();
   const errors = errorsOf(page);
@@ -28,17 +29,17 @@ test("Seven Days Owed opens in the visitor's language, starts a week and pauses"
   await expect(page).toHaveURL(/\/es\/seven-days-owed\/$/);
   await page.getByRole("button", { name: "Jugar" }).click({ timeout: 60_000 });
   await page.getByRole("button", { name: /^Guerrero/ }).click();
-  await expect.poll(() => page.evaluate(() => window.__game.state.screen)).toBe("play");
+  await expect.poll(() => page.evaluate(() => window.__game.state.screen), { timeout: 60_000 }).toBe("play");
   expect(await page.evaluate(() => window.__game.state.class)).toBe("warrior");
   // Past Death's talk and the map, straight to a place where you can walk.
   await page.evaluate(() => window.__game.go("wilds", 1));
   const x = () => page.evaluate(() => window.__game.world.hero.x);
   const from = await x();
   await page.keyboard.down("KeyD");
-  await expect.poll(x, { timeout: 30_000 }).toBeGreaterThan(from + 8);
+  await expect.poll(x, { timeout: 90_000 }).toBeGreaterThan(from + 8);
   await page.keyboard.up("KeyD");
   await page.keyboard.press("KeyP");
-  await expect.poll(() => page.evaluate(() => window.__game.state.screen)).toBe("pause");
+  await expect.poll(() => page.evaluate(() => window.__game.state.screen), { timeout: 60_000 }).toBe("pause");
   await page.screenshot({ path: info.outputPath("seven-days-owed.png") });
   expect(errors).toEqual([]);
   await context.close();
