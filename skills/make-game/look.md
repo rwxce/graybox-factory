@@ -107,4 +107,15 @@ A fault is serious when a player would notice it in the first ten seconds.
 node dev/look.mjs gate
 ```
 
-Passes only when every shot scores at least `pass` (4 by default) on every criterion, no serious fault is left, and the scores are newer than the pictures. Fix the worst fault first, take the pictures again, ask a new critic. Stop after eight rounds and tell the user what is left.
+Passes only when every shot scores at least `pass` (4 by default) on every criterion, no serious fault is left, and the scores are newer than the pictures.
+
+### The rounds
+
+Critics give opinions, each with a clean context. One reader, the lead or whoever runs the look, keeps the opinions together in `design/look/faults.md`: for each fault, where it is, the words of each critic, and what was changed. The critics never see that file.
+
+- **Before a repair, look there for the same place.** "A sticker", "a stuck-on stone" and "paper" on one corner are one fault in the words of three critics.
+- **A fault named twice is not retouched on the surface again.** Another tone, border or size will come back a third time. Open what draws it and make it another way, or do without it, and look at it in the running game before anyone judges it.
+- **After a repair, the same critic looks again**, only at the `<shot>.side.png` of the shots that failed, and changes only their scores. It is not told what you did. If your tool cannot wake it, a new one gets those shots alone.
+- **When all of them pass, one critic with a clean context judges everything, once**, and writes `score.json` from nothing: that is the score that counts. What it fails is repaired and goes back to it alone, not to another new one. If only its taste is left, stop there: note it in `faults.md` and leave its scores as they are.
+
+Repair the worst first, and several shots in one round when you can. Stop after eight rounds, counting every time a critic looks. If the gate is still red, tell the user what is left.

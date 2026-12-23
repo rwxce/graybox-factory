@@ -75,7 +75,8 @@ rm -rf "$tmp"
 - `<destination>/make-game/SKILL.md` exists and starts with a `---` frontmatter block whose
   `name` is `make-game`.
 - `<destination>/make-game/template/package.json` and `<destination>/make-game/kit/scale-fit.js`
-  exist, and so do `<destination>/plan-codex-art/kit/draw.mjs` and `<destination>/orchestrate-work/kit/chats.mjs`.
+  exist, and so do `<destination>/plan-codex-art/kit/draw.mjs`, `<destination>/orchestrate-work/kit/chats.mjs`
+  and `<destination>/orchestrate-work/kit/brief.mjs`.
 - `SKILL.md` exists in `<destination>/rig-modular-characters`, `<destination>/genre-research`, `<destination>/plan-codex-art`, `<destination>/fix-reported-bug`, `<destination>/orchestrate-work`, `<destination>/learn-from-games`, `<destination>/build-exploration-game`,
   `<destination>/game-music`, `<destination>/talking-characters`, `<destination>/game-cinematics` and `<destination>/game-library`.
 

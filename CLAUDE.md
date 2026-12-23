@@ -21,7 +21,7 @@ The repository itself has to get better with each game, and the person chooses h
 - Start the mouse, the touch controls and the menus from the code that works, and change what the game needs.
 - "Fixed" means you saw it fail and now it does not. Otherwise say it is a guess. An emulated phone is not a phone.
 - When a game is wrong, look for the same mistake in the other games, the template and the guides. Fix the games; what the guides need goes in the report.
-- Workers do not see the memory or the chat: copy into their brief every preference that touches their task.
+- Workers do not see the memory or the chat: make their brief with `skills/orchestrate-work/kit/brief.mjs`, which carries every preference whole.
 - Fixes are published alone, without waiting for tuning or pictures. Say when it is live without being asked.
 - Checks run here, not on GitHub: push, open the pull request, then `pnpm ci:local --merge` merges it only if everything passes. Never merge without a green `ci-local`.
 - Changing a shared control or menu: run `pnpm check:tuning`, `pnpm check:template` and `tests/controls-kit.spec.js`.

@@ -63,7 +63,7 @@ Judge the art with fresh eyes, because whoever made it sees what they meant and 
 
 1. Take screenshots of the same moments every time, through `window.__game.view(id)`, on the real graphics card (`kit/look.mjs`).
 2. Put each one next to its reference: the user's drawing, the style picture, or the words in `GAME.md`.
-3. Start a new critic agent each round and give it only the pictures, the art rules and the scoring in `look.md`, never your own opinion. If your tool cannot start agents, write the faults down before you fix any.
+3. Give a critic agent only the pictures, the art rules and the scoring in `look.md`, never your own opinion. Who looks again after a repair, and what to do with a fault that comes back, is in `look.md`, "The rounds". If your tool cannot start agents, write the faults down before you fix any.
 4. Ask for the three worst faults, each with where it is. Fix the first, take the picture again, and compare with the previous one. Keep it only if it is better.
 5. Stop when only matters of taste are left, or after eight rounds.
 

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
@@ -53,4 +54,50 @@ test("the chats of a job come out whole: the person, the helpers, the failures a
   expect(gap.stderr).toContain("no chats for");
   expect(readFileSync(join(out, "index.md"), "utf8")).toContain("No Claude Code chats found");
   expect(run("--since", "2026-12-24", tree).status).toBe(1);
+});
+
+test("a brief carries every preference whole, says what is struck out, and stays out of git", () => {
+  const dir = mkdtempSync(join(tmpdir(), "brief-")); // not info.outputPath: that is inside this repository
+  try {
+    const memory = join(dir, "memory"), out = join(dir, "new/brief.md"), task = join(dir, "task.md"), rules = join(dir, "CLAUDE.md");
+    mkdirSync(memory);
+    const write = (name, text) => writeFileSync(join(memory, `${name}.md`), text);
+    write("MEMORY", "- [Tea](tea.md) the index");
+    write("tea", '---\nname: tea\ndescription: "Tea: always green"\nmetadata:\n  node_type: memory\n  type: feedback\n---\n\nFirst line.\n\n---\n\nLast line about tea.\n');
+    write("who", "---\r\nname: who\r\ntype: user\r\n---\r\nPaints boats.\r\n");
+    write("harbour", "---\nname: harbour\ndescription: the type: feedback of a sentence\nmetadata:\n  type: project\n---\nOpens in May.\n");
+    writeFileSync(task, "Goal: a boat that floats.");
+    writeFileSync(rules, "# X\n\n## The way we work\n\n- Row together.\n- Rest.\n\n## Other\n\nnot this\n");
+    const KIT_BRIEF = join(import.meta.dirname, "../skills/orchestrate-work/kit/brief.mjs");
+    const run = (to, ...more) => spawnSync(process.execPath, [KIT_BRIEF, "--task", task, "--memory", memory, "--rules", rules, "--out", to, ...more], { encoding: "utf8" });
+    const brief = () => readFileSync(out, "utf8");
+
+    const plain = run(out);
+    expect(plain).toMatchObject({ status: 0, stderr: "" });
+    expect(plain.stdout).toContain("2 of 3 memories");
+    expect(plain.stdout).toContain("harbour (project)");
+    for (const text of ["Goal: a boat that floats.", "Tea: always green\n\nFirst line.\n\n---\n\nLast line about tea.", "Paints boats.", "- Row together.\n- Rest."]) expect(brief()).toContain(text);
+    for (const text of ["Opens in May", "the index", "not this"]) expect(brief()).not.toContain(text);
+
+    expect(run(out, "--strike", "tea: nobody drinks here", "--add", "harbour").status).toBe(0);
+    for (const text of ["**Struck out for this task:** nobody drinks here", "Last line about tea.", "Opens in May."]) expect(brief()).toContain(text);
+    for (const wrong of ["tea", "tea: ", "coffee: not here"]) expect(run(out, "--strike", wrong).status).toBe(1);
+
+    // One that cannot be read is said out loud, and is there.
+    write("torn", "---\nname: torn\nHates fog.");
+    const torn = run(out);
+    expect(torn.status).toBe(1);
+    expect(torn.stderr).toContain("torn");
+    expect(brief()).toContain("Hates fog.");
+
+    // Never in a working tree: this one, a linked one (.git is a file), or through a link.
+    const inside = join(import.meta.dirname, "private-brief.md"), tree = join(dir, "tree");
+    mkdirSync(tree);
+    writeFileSync(join(tree, ".git"), "gitdir: elsewhere");
+    symlinkSync(tree, join(dir, "link"));
+    for (const to of [inside, join(tree, "a/b.md"), join(dir, "link/b.md")]) {
+      expect(run(to).stderr).toContain("inside the git working tree");
+      expect(existsSync(to)).toBe(false);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
