@@ -1,0 +1,140 @@
+{
+  "shots": {
+    "trick": {
+      "reads": 4,
+      "palette": 3,
+      "light": 4,
+      "depth": 4,
+      "finish": 3,
+      "faults": [
+        {
+          "what": "the speech bubble is a flat, clean cream box, lighter than the dice, laid across Dolores's chest; it hides the apron and breaks the painted finish",
+          "where": "centre, computer and phone",
+          "serious": true
+        },
+        {
+          "what": "the finger points from below without touching the die, so the tipping does not look like a push",
+          "where": "die at the right, computer and phone",
+          "serious": false
+        },
+        {
+          "what": "the shelf jars and the big jar are bright green, competing with the green kept for cheating",
+          "where": "right half, computer",
+          "serious": false
+        },
+        {
+          "what": "the green ring runs off the edge of the screen",
+          "where": "right edge, phone",
+          "serious": false
+        },
+        {
+          "what": "the sleeve ends in a straight cut above the buttons, with table visible below it",
+          "where": "lower right, phone",
+          "serious": false
+        }
+      ]
+    },
+    "caught": {
+      "reads": 3,
+      "palette": 3,
+      "light": 3,
+      "depth": 3,
+      "finish": 2,
+      "faults": [
+        {
+          "what": "rectangular bites are missing from both shoulders beside the neck; the dark background shows through with hard square corners",
+          "where": "Madame Odile's shoulders, computer and phone",
+          "serious": true
+        },
+        {
+          "what": "the camera has not leaned in: the face is about a quarter of the screen height, not the top half, so being caught looks like an ordinary turn",
+          "where": "rival, computer; milder on phone",
+          "serious": true
+        },
+        {
+          "what": "a flat red wash lifts the darks and turns room, table and dice pink instead of closing in from the edges round a dying lamp",
+          "where": "whole picture, strongest at the sides, computer and phone",
+          "serious": true
+        },
+        {
+          "what": "a marker covers the start of the score 28 x 4",
+          "where": "above the second die, phone",
+          "serious": false
+        },
+        {
+          "what": "the seventh pip is a tiny red dot squeezed between two others; without the marker nobody would see it",
+          "where": "second and fourth dice",
+          "serious": false
+        },
+        {
+          "what": "only cut-off fingertips of the hands are visible",
+          "where": "bottom edge, computer",
+          "serious": false
+        }
+      ]
+    },
+    "workshop": {
+      "reads": 3,
+      "palette": 3,
+      "light": 3,
+      "depth": 3,
+      "finish": 2,
+      "faults": [
+        {
+          "what": "the jars look like faint see-through ghosts: the shelf edge shows straight through glass and pickles, and no strange part can be made out",
+          "where": "back shelf, computer and phone",
+          "serious": true
+        },
+        {
+          "what": "table, shelf and pot are smooth orange 3D with drawn-on grain, a different brush from the painted reference",
+          "where": "whole background, computer and phone",
+          "serious": true
+        },
+        {
+          "what": "the rumour text runs over the red jar lids with nothing behind it",
+          "where": "top left, computer; jar lid under the button on phone",
+          "serious": true
+        },
+        {
+          "what": "the filed corner, the point of the job, is hard to find; the die looks whole",
+          "where": "lower right corner of the big die",
+          "serious": false
+        },
+        {
+          "what": "the vice handle crosses the candlestick and the two merge into one object",
+          "where": "right of the die, computer and phone",
+          "serious": false
+        }
+      ]
+    },
+    "title": {
+      "reads": 3,
+      "palette": 3,
+      "light": 3,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "your five dice are sunk under a grey-purple veil when they should be the lightest thing; the eye goes to the jars instead",
+          "where": "lower centre, computer; milder on phone",
+          "serious": true
+        },
+        {
+          "what": "the shelf jars are the brightest, most saturated thing in the room and pull away from the rival's eyes",
+          "where": "upper right, computer",
+          "serious": true
+        },
+        {
+          "what": "the lamp is lit but hardly lights the table or the rival, so the warm key light of the reference is lost",
+          "where": "left and centre, computer",
+          "serious": false
+        },
+        {
+          "what": "body and face are evenly visible, so it is not somebody in the dark with only the eyes clear",
+          "where": "rival, computer and phone",
+          "serious": false
+        }
+      ]
+    }
+  }
+}

@@ -66,3 +66,6 @@
   .mn-settings .mn-board { width: min(100%, 700px) } .mn-rows { grid-template-columns: 1fr 1fr }
 }
 @media (min-width: 900px) and (min-height: 560px) { .mn-play { width: 150px; height: 150px; font-size: 31px } .mn-nav { right: 40px; bottom: 40px; width: 420px } .mn-logo { left: 48px; top: 48px } }
+
+/* sideways the name stands beside whoever sits there: their eyes are the first thing to see */
+@media (orientation: landscape) { .mn-title .mn-logo { width: min(32vw, 560px); left: calc(2.5vw + var(--l, 0px)); right: auto; margin-left: 0; transform: none } }

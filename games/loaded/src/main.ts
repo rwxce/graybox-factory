@@ -92,7 +92,7 @@ setupTouch(() => (menus.current || road.open ? null : live()), send)
 dice.onHit = (f, on, heavy, x, z) => { audio.hit(f, on, heavy, x); fx.dust(x, z, f); if (f > 0.5) shake(f * 0.1) }
 // Nobody talks over a decision, so the frequent ones are only said now and then.
 const SAYS: Partial<Record<EventName, [Moment, number]>> = { seen: ['seen', 1], nearly: ['nearly', 1], handsUp: ['handsUp', 1], sorry: ['sorry', 1], caught: ['caught', 1], swallow: ['swallow', 1], right: ['accused', 1], wrong: ['innocent', 1], distract: ['distract', 1], pleased: ['pleased', 1], offended: ['offended', 1], cheat: ['cheat', 1], away: ['away', 0.3], turn: ['suspicious', 0.35], winHand: ['loseHand', 0.7], loseHand: ['winHand', 0.7], double: ['double', 1], fold: ['fold', 1], win: ['lost', 1], lose: ['won', 1] }
-let last = -9
+let last = -9, still = false
 function speak(m: Moment, always: boolean) { if (!always && time - last < 3) return; const id = RIVALS[run.table].id, s = line(id, m); if (!s) return; last = time; hud.say(s); audio.voice(id, s.length) }
 function events(d: Duel) {
   for (const e of d.events.splice(0)) {
@@ -116,7 +116,7 @@ function frame(now: number) {
   const d = live(), playing = d && !menus.current && !road.open
   if (d && playing) {
     const n = Math.max(1, Math.round(speed)) * (hand.hurry ? 3 : 1)
-    for (let i = 0; i < n; i++) { bot?.drive(d, dt); step(d, dt); events(d); dice.update(d, dt) }
+    for (let i = 0; i < n; i++) { if (!still) { bot?.drive(d, dt); step(d, dt) } events(d); dice.update(d, dt) }
     if ((d.phase === 'won' || d.phase === 'lost') && (over += dt * Math.max(1, speed / 4)) > 2.4) { over = -1e9; void finish() }
   } else if (d && screen === 'play') { events(d); dice.update(d, dt) }
   if (run.duel && screen !== 'title') { rival.update(run.duel, dt, time); hud.update(run.duel, playing ? dt : 0); hud.hint(run.duel, hand.die, hand.dir) } else if (screen === 'title') lobby.update(dt)
@@ -127,11 +127,24 @@ function frame(now: number) {
 addEventListener('resize', () => { resize(); bench.resize(innerWidth, innerHeight) }); bench.resize(innerWidth, innerHeight)
 go('title'); menus.open('title'); lobby.start(); requestAnimationFrame(frame)
 
+/** The moments the look is judged by (design/look/shots.json), each one held still. */
+async function view(id: string) {
+  still = false; hand.die = hand.dir = null; menus.close(); if (bench.isOpen) bench.close(); hud.recall(['throw', 'keep', 'tip', 'stop', 'sleeve', 'distract', 'double', 'accuse', 'letgo'])
+  const six = (n: number) => ({ ...run.dice[0], id: 50 + n, pips: [0, 6, 2, 3, 4, 6, 6], paint: [1, 5] as (1 | 5)[], lead: 0 as const, file: [], part: undefined, gold: false })
+  if (id === 'title') { go('title'); menus.open('title'); lobby.start(); lobby.who = 2; await wait(3600); return }
+  run = newRun(7); run.table = id === 'caught' ? 1 : id === 'workshop' ? 4 : 3
+  if (id === 'workshop') { run.duel = null; run.stage = 'bench'; run.jobs = 2; run.offer = ['twin', 'mirror', 'cat']; run.dice[0] = { ...run.dice[0], file: [6], paint: [5], pips: [0, 1, 2, 3, 4, 6, 6] }; void enter(); await wait(2200); return }
+  run.duel = null; sit(run); const d = duel(); seat(); still = true; d.phase = 'mine'; d.wait = 0; d.cheat = null; d.me.thrown = d.him.thrown = true; d.me.left = 1; d.me.dice = [0, 1, 2, 3, 4].map((n) => (n === 1 || n === 3 ? six(n) : { ...d.me.dice[n]! })); d.him.lies = [6, 6, 4, 6, 2].map((top) => ({ top, front: top === 2 ? 1 : 2 })) as typeof d.him.lies
+  d.me.lies = [6, 6, 6, 6, 4].map((top) => ({ top, front: top === 4 ? 6 : 3 })) as typeof d.me.lies; Object.assign(d.eyes, { on: false, warned: false, left: 9 })
+  if (id === 'trick') { d.push = { i: 4, dir: 'up', p: 0.55 } as typeof d.push; hand.die = 4; hand.dir = 'up'; d.suspicion = 30; hud.say(line('dolores', 'cheat')) }
+  if (id === 'caught') { d.suspicion = 100; d.phase = 'hands'; d.wait = 3; Object.assign(d.eyes, { on: true, at: 3, to: 3 }); leanIn(1); hud.say(line('odile', 'handsUp')) }
+  await wait(1300)
+}
 const state = () => { const d = run.duel; return { ready: true, screen, menu: menus.current, talking: road.open, stage: run.stage, table: run.table, lost: run.lost, jobs: run.jobs, tries: run.tries[run.table], hand: d?.hand ?? 0, phase: d?.phase ?? '', turn: d && (d.phase === 'mine' || d.phase === 'roll') ? 'me' : 'him', throwsLeft: d?.me.left ?? 0, score: d ? myCount(d).total : 0, rivalScore: d?.told ?? 0, matches: d?.matches[0] ?? 0, rivalMatches: d?.matches[1] ?? 0, suspicion: s0(d), eyes: d?.eyes.on ?? false, eyesAt: d?.eyes.at ?? 0, tricksLeft: d?.tricks ?? 0, distractions: d?.distractions ?? 0, guilty: d ? guilty(d) : 0, caught: d?.caught ?? false, won: run.stage === 'end', frames } }
 const s0 = (d: Duel | null) => d?.suspicion ?? 0
 Object.assign(window, { __game: {
   get state() { return state() }, get run() { return run }, get duel() { return run.duel }, log, shown, sounds: audio.counts, tune: null, t,
-  act: send, can: (w: Act['do']) => !!run.duel && can(run.duel, w), start: (table = 0) => { menus.close(); run = newRun(7); run.table = table; run.duel = null; sit(run); hud.recall([]); seat() }, sit: (r: Run) => { run = r; menus.close(); return enter() },
+  act: send, can: (w: Act['do']) => !!run.duel && can(run.duel, w), view, start: (table = 0) => { still = false; menus.close(); run = newRun(7); run.table = table; run.duel = null; sit(run); hud.recall([]); seat() }, sit: (r: Run) => { run = r; menus.close(); return enter() },
   setBot: (k: Kind | null) => { bot = k && new Bot(k, Math.random) }, workshop: (k: Kind) => { new Bot(k, Math.random).bench(run) }, speed: (n: number) => { speed = n },
   where: (i: number, his = false) => { const s = spot(i, his); return onPage(s.x, s.y, s.z + (!his && run.duel?.me.kept[i] ? 0.5 : 0)) }, face: () => rival.box(),
 } })

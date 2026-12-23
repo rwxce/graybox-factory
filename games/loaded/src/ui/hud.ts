@@ -95,7 +95,7 @@ export class Hud {
     if (this.saying > 0 && (this.saying -= dt) <= 0) this.bubble.classList.remove('on')
     const chin = this.chin(); this.bubble.style.top = chin.y + 10 + 'px'; this.bubble.style.left = chin.x + 'px'
     // sums, on the table beside the dice they belong to
-    const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling, a = onPage(0, 0.1, 0.1), b = onPage(0, 0.1, -1.35)
+    const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling, a = onPage(0, 0.1, -0.55), b = onPage(3.05, 1.15, -2.4)
     show(this.score, mineOn); if (mineOn) { const s = c.rats >= 3 || d.spoilt ? `<b>0</b> <small>${d.spoilt ? t('hud.spoilt') : t('hud.rat3')}</small>` : `<span>${c.sum} × ${c.match}</span> <b>${c.total}</b>${c.rats ? `<small>${RAT.repeat(c.rats)}</small>` : ''}`; if (this.score.innerHTML !== s) this.score.innerHTML = s; this.score.style.left = a.x + 'px'; this.score.style.top = a.y + 'px'; this.score.classList.toggle('win', d.phase === 'score' && !d.spoilt && c.total > d.told); this.score.classList.toggle('dead', c.rats >= 3 || d.spoilt) }
     const hisOn = d.him.thrown && d.phase !== 'hisroll'; show(this.hisScore, hisOn); if (hisOn) { const n = d.him.done ? d.told : h.total, s = h.rats >= 3 ? `<b>0</b> <small>${RAT.repeat(3)}</small>` : `<span>${h.sum} × ${h.match}</span> <b>${n}</b>`; if (this.hisScore.innerHTML !== s) this.hisScore.innerHTML = s; this.hisScore.style.left = b.x + 'px'; this.hisScore.style.top = b.y + 'px' }
     const text = this.lesson(d); show(this.teach, !!text); if (text) { put(this.teach, text); const q = onPage(0, 0, 4.1); this.teach.style.top = q.y + 'px' }

@@ -36,3 +36,17 @@ If heads over bodies fail twice on Dolores: change to whole figures, 6 poses on 
 ## In every prompt
 
 Use the image tool, not code · `refs/style.png` with `-i` · size on screen and what must read there · exact grid with wide margins · palette in hex · flat key colour `#00c2ff` (in none of our pieces) · light from the lower left · same head size and eye line in every cell · no text, shadows on the background, scenery, extra hands or repeated parts · no blood, clean clothes, buttoned collar.
+
+
+## Added on the way (2026-12-23)
+
+The plan was 18 drawings and 5 calls for repeats. Nothing needed repeating, so 4 of those 5 went to what the first complete build showed: everything between tables was flat cartoon drawn in code, and beside the painted rivals it looked like another game.
+
+| Piece | Why it was added | Calls |
+|---|---|---|
+| Story, 4 pictures on a sheet | the first ten seconds of the game | 1 |
+| Finale, 4 pictures on a sheet | the last joke deserves the same Grandma | 1 |
+| Hero in six states of undress | after the painted story, the man on the stairs was someone else | 1 |
+| Stairwell wall | the painted man needs a painted place; the steps are code with the table's wood | 1 |
+
+The title stays without a drawing: instead of seven silhouettes, one rival at a time sits in the dark and only the eyes are clear, so that the last one stays a secret. Total: **22 of 23**.

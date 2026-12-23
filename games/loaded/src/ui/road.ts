@@ -55,8 +55,8 @@ const person = (lost: number, size = 172) => cell('hero', 3, 2, Math.min(lost, C
 const die3 = (x: number, y: number, s: number, f: [number, number, number], r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s / 60})" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M-30-14C-30-18-27-20-24-21L-4-33C-1-34 2-34 5-33L27-21C30-20 31-17 31-14L31 14C31 17 30 19 27 21L5 33C2 35-1 35-4 33L-24 21C-28 19-30 17-30 14Z" fill="#cbb48d"/>
   <path d="M-28-19L0-33 29-19 1-4Z" fill="#fff3d6" stroke="none"/><path d="M-29-17L0-3V34L-29 19Z" fill="${BONE}" stroke="none"/><g stroke="none"><g transform="matrix(.48 .25 -.48 .25 0.5 -33.5)">${face(f[0])}</g><g transform="matrix(.47 .24 0 .58 -28.5 -15.5)">${face(f[1])}</g><g transform="matrix(.47 -.24 0 .58 1.5 -1.5)">${face(f[2])}</g></g><path d="M-29-17L0-3 30-18M0-3V34" fill="none" stroke="#8a6540" stroke-width="1.5"/></g>`
 const glow = (x: number, y: number, r: number, k = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#rd-glow)" opacity="${k}"/>`
-/** Home in a barrel: the one ending that is not painted, because few will see it. */
-const BARREL = () => `<svg viewBox="0 0 360 240" aria-hidden="true"><image href="${file('well')}" x="-20" y="-190" width="400" height="600"/>${cell('things', 4, 3, 6, 34, 96, 96)}<g transform="translate(204 232)">${person(CLOTHES.length, 236)}</g></svg>`
+/** The way home with what is left on: put together from the painted pieces, so that picture and words agree. */
+const HOME = (lost: number) => `<svg viewBox="0 0 360 240" aria-hidden="true"><image href="${file('well')}" x="-20" y="-190" width="400" height="600"/>${cell('things', 4, 3, 6, 34, 96, 96)}<g transform="translate(204 232)">${person(lost, 236)}</g></svg>`
 
 // ---------- the stairs ----------
 const RISE = 17, TURN = Math.PI / 8, OUT = 150, WAY = 104, FLAT = 0.32 // fixed: the shape of the spiral, sixteen steps a turn, in drawing units
@@ -206,7 +206,7 @@ export class Road {
   async end(run: Run): Promise<void> {
     const l = this.start('rd-story'), lost = run.lost, s = run.stats, how = lost === 0 ? 'end.full' : lost >= CLOTHES.length ? 'end.barrel' : 'end.some'
     await this.panels(l, [0, 0, 1, 2].map((n, i) => ({ art: () => painted('finale', n), words: () => t(`end.${i + 1}`) })), 0, null)
-    l.replaceChildren(); l.focus({ preventScroll: true }); this.say = []; l.classList.add('rd-last'); const p = el('figure', 'rd-panel', '', el('div', 'rd-stage', '', l)), pic = el('div', 'rd-pic', '', p); pic.innerHTML = lost >= CLOTHES.length ? BARREL() : painted('finale', 3); this.text(el('figcaption', '', '', p), () => t(how)); audio.ui('prize')
+    l.replaceChildren(); l.focus({ preventScroll: true }); this.say = []; l.classList.add('rd-last'); const p = el('figure', 'rd-panel', '', el('div', 'rd-stage', '', l)), pic = el('div', 'rd-pic', '', p); pic.innerHTML = lost ? HOME(lost) : painted('finale', 3); this.text(el('figcaption', '', '', p), () => t(how)); audio.ui('prize')
     const list = el('ul', 'rd-stats', '', l), sec = Math.round(s.seconds), two = (n: number) => String(n).padStart(2, '0'), time = sec >= 3600 ? `${Math.floor(sec / 3600)}:${two(Math.floor(sec / 60) % 60)}:${two(sec % 60)}` : `${Math.floor(sec / 60)}:${two(sec % 60)}`
     for (const [key, n] of [['hands', s.hands], ['best', s.best], ['tricks', s.tricks], ['seen', s.seen], ['swallowed', s.swallowed]] as const) this.text(el('li', '', '', list), () => t(`end.${key}`, { n })); this.text(el('li', '', '', list), () => t('end.time', { time }))
     await new Promise<void>((done) => { const b = button('rd-tab rd-home', '', () => done(), el('div', 'rd-foot', '', l)); this.text(b, () => t('pause.quit')) }); this.finish(true)
