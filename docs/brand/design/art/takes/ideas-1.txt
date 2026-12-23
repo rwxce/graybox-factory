@@ -1,0 +1,17 @@
+Make one picture with your image generation tool. One picture, then stop; only if the tool answers with an error about how it was called, correct the call and try once more. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.
+
+The picture: A contact sheet of six different square logo proposals, in a grid of three columns and two rows, equal cells touching with no gaps and no lines between them. The background of EVERY cell is the same bright orange, #ff5a1f, going slightly darker to the lower right, plain, with nothing on it: the orange must stay bright and cover at least a third of each cell. Each cell holds one big centred object that does not touch the cell edges, with a soft shadow on the orange, readable at 32 pixels. The attached picture is today's logo, for its idea and colours: dark grey-violet boxes below, coloured boxes above. Top row, left to right: (1) today's stack of cubes, repainted as real solid toy blocks: four dark grey cubes below, four cubes in violet, yellow, teal and cream above. (2) one single cube seen from a corner, its left half plain dark grey and unfinished, its right half painted in bright violet, yellow and teal, with a clean diagonal border between the halves. (3) a small factory building made of dark grey boxes with a saw-tooth roof and one chimney, and three small coloured cubes, violet, yellow and teal, rising from the chimney instead of smoke. Bottom row, left to right: (4) a game controller put together from dark grey boxes, with four bright buttons in violet, yellow, teal and cream. (5) an open dark grey box seen from above in front, with a bright glow inside and a tiny game world coming out of it: one green hill, one pine tree and one yellow flag. (6) a dark grey cube with a friendly face, two round glowing cream eyes, wearing a yellow builder's helmet. No text, no letters, no numbers in any cell, no frames, no rounded corners.
+
+What it is for: six proposals for the logo of Graybox Factory, a workshop that turns plain grey boxes into finished browser games; the person picks one
+
+Attached: image 1 is a reference for this piece.
+
+Style: painted game icons with real light and texture, bold simple shapes, warm light from the upper left, soft deep shadows
+
+Palette, with darker and lighter steps of the same colours: #ff5a1f background orange #e0440f background orange, darker #352a58 dark violet grey of unfinished boxes #9b5cff violet #ffc53d yellow #22d3ae teal #fff6ec cream.
+
+Shape of the whole picture: 768:512, at the largest size the tool gives. In the game it is only 768x512 pixels, so it must read at that size: a strong silhouette, big shapes, no tiny details.
+
+No text, letters or numbers.
+
+No watermark, no logos of others, no real people, no characters from other games.

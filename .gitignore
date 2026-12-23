@@ -44,3 +44,5 @@ site/catalog.json
 # the big pictures as they came out of the generator; build.py packs them into src/assets
 games/seven-days-owed/art/*/raw/
 games/seven-days-owed/art/*/check/
+# the pictures as they came out of Codex; the finished logo is docs/media/logo.png
+docs/brand/design/art/takes/*.png

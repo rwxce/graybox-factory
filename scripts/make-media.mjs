@@ -1,5 +1,6 @@
 // Redraws every brand image from the logo and the real demo: icons, the share card, and the README pictures.
-// Usage: pnpm build:site && pnpm media        (pnpm media --scan saves one split frame per second to pick from)
+// Usage: pnpm build:site && pnpm media        (pnpm media --scan saves one split frame per second to pick from,
+//                                              pnpm media --icons redraws only the icons; it needs no build)
 import { mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,11 +13,12 @@ const PORT = 4179;
 const PAIR_AT = 12;
 const HERO_AT = 30;
 const scan = process.argv.includes("--scan");
+const onlyIcons = process.argv.includes("--icons");
 
 const data = (buffer, type) => `data:${type};base64,${buffer.toString("base64")}`;
-const logo = data(readFileSync(join(root, "site/public/logo.svg")), "image/svg+xml");
+const logo = data(readFileSync(join(root, "docs/media/logo.png")), "image/png"); // square corners, 1024 px
 
-const server = await preview({ configFile: join(root, "vite.config.js"), preview: { port: PORT, strictPort: true } });
+const server = onlyIcons ? null : await preview({ configFile: join(root, "vite.config.js"), preview: { port: PORT, strictPort: true } });
 const browser = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
 const HIDE = `.topbar, footer, #demo .hud, #demo .gates, #demo .minimap, #demo .speedo, #demo .mode, #demo .attract,
@@ -75,14 +77,28 @@ const colours = ["#ff5a1f", "#ffc53d", "#22d3ae", "#3d8bff", "#9b5cff", "#ff4d6d
 const card = (pictures, s) => `${split(pictures)}
   <div style="position:absolute;inset:0;clip-path:polygon(0 0,56% 0,44% 100%,0 100%);background:linear-gradient(90deg,#170d26eb,#170d2699 50%,#170d2600 92%)"></div>
   <div style="position:absolute;left:${64 * s}px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center">
-    <img src="${logo}" style="width:${132 * s}px">
+    <img src="${logo}" style="width:${132 * s}px;border-radius:22%">
     <h1 style="font-size:${84 * s}px;line-height:.95;letter-spacing:-.04em;margin-top:${26 * s}px"><span style="color:#cfc9db">Graybox</span><br>${[..."Factory"].map((c, i) => `<span style="color:${colours[i]}">${c}</span>`).join("")}</h1>
     <p style="font-weight:500;font-size:${29 * s}px;line-height:1.3;margin-top:${24 * s}px">Grey boxes in.<br>Finished games out.</p>
   </div>`;
 
+// Under 40 px the whole logo turns to mush, so the small ones come closer to the hero and leave most of the box out.
+const icon = (size, { close = false, round = false } = {}) => `<style>html,body{background:transparent}</style>
+  <div style="width:${size}px;height:${size}px;border-radius:${round ? "22%" : 0};background:url(${logo}) ${close ? "48% 3%/145%" : "0 0/100%"}"></div>`;
+async function icons() {
+  const save = (size, path, options) => render(icon(size, options), size, size, join(root, "site/public", path), { omitBackground: true });
+  await save(136, "logo.png", { close: true, round: true }); // the header shows it at 34 px
+  await save(32, "favicon-32.png", { close: true, round: true });
+  await save(64, "favicon-64.png", { close: true, round: true });
+  await save(180, "apple-touch-icon.png"); // iOS rounds the corners itself
+}
+
 try {
-  const race = await openRace();
-  if (scan) {
+  await icons();
+  const race = onlyIcons ? null : await openRace();
+  if (onlyIcons) {
+    // done
+  } else if (scan) {
     const dir = join(tmpdir(), "graybox-media");
     mkdirSync(dir, { recursive: true });
     for (let s = 3; s <= 60; s++) await render(split(await shoot(race, s)), 800, 400, join(dir, `${String(s).padStart(2, "0")}.png`));
@@ -97,11 +113,6 @@ try {
     for (const mode of ["greybox", "art"]) {
       await render(`<img src="${pair[mode]}" style="width:100%;height:100%;object-fit:cover">`, 1000, 562, join(root, `docs/media/${mode}.jpg`), jpeg);
     }
-    const square = (size) => `<style>html,body{background:transparent}</style><img src="${logo}" style="display:block;width:${size}px">`;
-    await render(square(32), 32, 32, join(root, "site/public/favicon-32.png"), { omitBackground: true });
-    // iOS rounds the corners itself, so fill them.
-    await render(`<body style="background:linear-gradient(135deg,#ff5a1f,#e0440f)">${square(180).replace("transparent", "none")}`, 180, 180, join(root, "site/public/apple-touch-icon.png"));
-
     const site = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await site.goto(`http://localhost:${PORT}/en/`);
     await site.waitForSelector("#factory.is-ready");
@@ -115,5 +126,5 @@ try {
   }
 } finally {
   await browser.close();
-  await server.close();
+  await server?.close();
 }
