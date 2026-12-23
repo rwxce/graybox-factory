@@ -28,7 +28,7 @@ export const INTRO: Record<number, readonly Line[]> = {
   ],
   4: [
     page('Última nit. Totes les ordres valen alhora.', 'Última noche. Todas las órdenes valen a la vez.', 'Last night. All the orders count at once.', 'calm'),
-    page('Es contradiuen. Ja els ho he dit. Ara raspallo camells.', 'Se contradicen. Ya se lo he dicho. Ahora cepillo camellos.', 'They contradict each other. I said so. Now I brush camels.', 'sulk'),
+    page('No se les ha llegides ningú. Ho vaig dir. Ara raspallo camells.', 'No se las ha leído nadie. Lo dije. Ahora cepillo camellos.', 'Nobody has read them all. I said so. Now I brush camels.', 'sulk'),
   ],
 }
 export interface Order { night: number; picture: readonly string[]; text: T; note?: true }
@@ -46,6 +46,7 @@ export const BACK_AGAIN: T = ['Hola. Soc jo un altre cop.', 'Hola. Soy yo otra v
 export const W = {
   tagline: ['En Fumera ho sap', 'Fumera lo sabe', 'The chimney knows'], night: ['Nit', 'Noche', 'Night'], start: ['Que passi el primer', 'Que pase el primero', 'First one, please'], understood: ['Entesos', 'Entendido', 'Understood'],
   nightDone: ['Nit tancada', 'Noche terminada', 'Night over'], toNext: ['A la nit següent', 'A la noche siguiente', 'To the next night'], toMorning: ['Es fa de dia', 'Se hace de día', 'Morning comes'],
+  goOn: ['Continua', 'Seguir', 'Go on'],
   gold: ['Segell d’or: cap error.', 'Sello de oro: ni un error.', 'Gold seal: not one mistake.'], silver: ['Segell de plata: un error.', 'Sello de plata: un error.', 'Silver seal: one mistake.'], wax: ['Segell de cera. Fa olor de torró.', 'Sello de cera. Huele a turrón.', 'Wax seal. It smells of nougat.'], waxPlain: ['Segell de cera. Aguanta.', 'Sello de cera. Aguanta.', 'Wax seal. It holds.'],
   newGame: ['Comença de nou', 'Empezar de nuevo', 'Start over'], sure: ['Hi ha una partida a mitges. Si comences de nou, es perd.', 'Hay una partida a medias. Si empiezas de nuevo, se pierde.', 'You have a game in progress. Start over and you lose it.'],
   morning: ['El matí de Reis', 'La mañana de Reyes', 'Three Kings’ Morning'], end: ['Fi', 'Fin', 'The end'], thanks: ['Gràcies per mirar-hi de prop.', 'Gracias por mirar de cerca.', 'Thank you for looking closely.'], skip: ['Toca per seguir', 'Toca para seguir', 'Tap to go on'],

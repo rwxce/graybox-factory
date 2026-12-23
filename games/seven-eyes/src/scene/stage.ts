@@ -184,9 +184,16 @@ export class Stage {
   /** What the finger is on: inside a box, the smallest wins; otherwise the nearest within reach. */
   pick(x: number, y: number, reachX: number, reachY: number): string | null {
     let best: string | null = null, score = Infinity
+    // A face hides what is behind it: a tap on it is never for a small thing at the back.
+    const front = this.actors.filter((a) => a.root.visible && a.thing.kind === 'puppet' && a.thing.tap !== false).map((a) => {
+      let skull: THREE.Mesh | null = null; a.root.traverse((o) => { if (o.name === 'head') skull = o as THREE.Mesh }); if (!skull) return null
+      const q = skull as THREE.Mesh; q.geometry.computeBoundingBox(); const b = q.geometry.boundingBox!, m = b.getCenter(new THREE.Vector3()), r = (b.max.x - b.min.x) * 0.25, p = q.localToWorld(m.clone()), z = p.z, e = q.localToWorld(m.clone().add(new THREE.Vector3(r, 0, 0))).project(this.camera), u = q.localToWorld(m.clone().add(new THREE.Vector3(0, r, 0))).project(this.camera); p.project(this.camera)
+      const d = Math.hypot((x - (p.x + 1) / 2) / Math.max(1e-4, Math.hypot(e.x - p.x, (e.y - p.y)) / 2), (y - (1 - p.y) / 2) / Math.max(1e-4, Math.hypot(u.x - p.x, u.y - p.y) / 2)); return d < 1 ? { id: a.thing.id, z } : null
+    }).filter((f) => f !== null)
     for (const b of this.boxes()) {
       const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h)
       if (dx > reachX || dy > reachY) continue
+      if (front.some((f) => f.id !== b.id.split(':')[0] && f.z > b.z + 0.3)) continue
       const s = (dx / reachX + dy / reachY) * 4 + Math.sqrt(b.w * b.h) - b.z * 0.01
       if (s < score) { score = s; best = b.id }
     }

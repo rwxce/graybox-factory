@@ -22,7 +22,7 @@ const relabel = () => { $('#orders').setAttribute('aria-label', tr(S.orders)); $
 relabel()
 $('#menu').addEventListener('click', () => { emit('press'); road.pause() }); $('#orders').addEventListener('click', () => { if (covered() || road.phase !== 'case') return; table.paused = true; road.orders(() => { table.paused = false }) })
 let last = 0
-const frame = (now: number) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (topScreen() !== 'title') table.update(dt); drawFx(dt) }
+const frame = (now: number) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!['title', 'glasses', 'end'].includes(topScreen() ?? '')) table.update(dt); drawFx(dt) }
 const resize = () => { sizeFx(); paintWall($('#wall')); table.resize(); table.draw(1) }
 addEventListener('resize', resize); addEventListener('orientationchange', resize)
 addEventListener('keydown', (e) => {

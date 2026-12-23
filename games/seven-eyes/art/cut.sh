@@ -35,6 +35,30 @@ CATS
 BOX=775,876,324,193 $k art/raw/cat.png $p/cat@sleep.webp 324 &
 BOX=30,83,802,705 $k art/raw/tio.png $p/bruna-tio@davant.webp 802 &
 BOX=930,62,802,705 $k art/raw/tio.png $p/bruna-tio@paret.webp 802 &
+while read n b; do BOX=$b $k art/raw/props.png $p/$n.webp 400 & done <<'PROPS'
+gatpastor@a 10,0,384,372
+gatpastor@a-vola 387,0,384,372
+gatpastor@b 763,0,384,372
+gatpastor@b-vola 1142,0,384,372
+gatpastor@a-dorm 0,385,384,372
+gatbugadera 395,418,348,330
+gatpalmera 786,393,310,358
+gatportal@dret 1122,407,406,332
+gatportal@caigut -7,795,406,332
+bruna-besavia 1184,772,288,363
+PROPS
+BOX=0,0,768,768 $k art/raw/caganer.png $p/gatcaganer@pau.webp 400 &
+BOX=768,0,768,768 $k art/raw/caganer.png $p/gatcaganer@mira.webp 400 &
+# The wig stands over the top of a head: empty paper above it, so its middle is where the head's top goes.
+python3 - <<'P'
+from PIL import Image
+i = Image.open('art/raw/props.png').convert('RGB')
+for n, x in (('dues', 574), ('una', 961)): o = Image.new('RGB', (362, 537), i.getpixel((6, 6))); o.paste(i.crop((x - 178, 770, x + 178, 1130)), (3, 176)); o.save(f'/tmp/seven-eyes-wig-{n}.png')
+# The plait that came off, lying down.
+q = i.crop((632, 940, 712, 1124)).rotate(90, expand=True); o = Image.new('RGB', (q.width + 8, q.height + 8), i.getpixel((6, 6))); o.paste(q, (4, 4)); o.save('/tmp/seven-eyes-trena.png')
+P
+TRIM=1 $k /tmp/seven-eyes-trena.png $p/bruna-trena.webp 300 &
+for n in dues una; do $k /tmp/seven-eyes-wig-$n.png $p/bruna-trenes@$n.webp 537 & done
 i=0; for n in cable knit pyjamas suit coat dress skirt gown arm-cable arm fore-cable fore hand thigh shin boot; do
   c=$((i % 4)); r=$((i / 4)); TRIM=1 TINT=1.13,1.13,1.13 CONTRAST=1.35 $k art/raw/clothes.png src/assets/clothes/$n.webp 320 $(echo "$c $r" | awk '{split("0 .252 .506 .75 1",y," "); print $1/4, y[$2+1], ($1+1)/4, y[$2+2]}') &
   i=$((i + 1)); done

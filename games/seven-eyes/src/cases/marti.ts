@@ -62,7 +62,9 @@ export default {
     ],
     rungs: [
       { claim: ['Soc el Martí', 'Soy Martí', 'I’m Martí'], picture: ['marti', 'mar_gorra'],
-        proofs: [{ thing: 'mirror', from: 0, to: 16 }, { thing: 'martina', room: 'bedroom', from: 0, to: 4.8 }, { thing: 'martina:hand', from: 1.05, to: 1.55 }, { thing: 'martina:hat', room: 'bedroom', from: 0.8, to: 4.8 }, { thing: 'trunk', from: 0, to: 16, answer: [{ who: 'marti', mood: 'excuse', wait: 0.4, text: ['Això és el meu equipatge. Hi porto una corona.', 'Eso es mi equipaje. Llevo una corona.', 'That’s my luggage. I travel with a crown.'] }, ...family.slice(2)] }],
+        proofs: [{ thing: 'mirror', from: 0, to: 16 }, { thing: 'martina', room: 'bedroom', from: 0, to: 4.8 }, { thing: 'martina:hand', from: 1.05, to: 1.55 }, { thing: 'martina:hat', room: 'bedroom', from: 0.8, to: 4.8 }, { thing: 'trunk', from: 0, to: 16, answer: [{ who: 'marti', mood: 'excuse', wait: 0.4, text: ['Això és el meu equipatge. Hi porto una corona.', 'Eso es mi equipaje. Llevo una corona.', 'That’s my luggage. I travel with a crown.'] }, ...family.slice(2)] },
+          // No cap and no moustache any more, at the biscuits.
+          { thing: 'martina', room: 'pantry', from: 12.05, to: 15.6, answer: [{ who: 'marti', mood: 'shock', wait: 0.6, text: ['Aquesta és la Martina.', 'Esa es Martina.', 'That’s Martina.'] }, { who: 'marti', mood: 'smug', wait: 0.4, text: ['Es nota perquè no té bigoti.', 'Se nota porque no tiene bigote.', 'You can tell. No moustache.'] }, ...family.slice(2)] }],
         answer: family },
       { claim: ['Aquest bigoti és de família', 'Este bigote es de familia', 'This moustache runs in the family'], picture: ['marti', 'mar_bigoti'],
         proofs: [{ thing: 'moustache', from: 7.5, to: 9.35 }, { thing: 'martina', room: 'kitchen', from: 7.5, to: 9.35 }, { thing: 'martina:hat', room: 'kitchen', from: 7.5, to: 9.35 }, { thing: 'martina:hand', from: 1.05, to: 1.55 }], answer: swim },

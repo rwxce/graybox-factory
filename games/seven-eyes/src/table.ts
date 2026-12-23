@@ -55,7 +55,7 @@ export class Table {
     const life = ++this.alive; this.def = null; this.mode = 'idle'; this.bubble(null); this.lids(true); $('#views').replaceChildren(); this.claim(); this.refresh()
     await Promise.all([this.stage.load(def), this.hearth.seat(faces)]); if (life !== this.alive) return
     this.glass.off(true); this.def = def; this.room = def.rooms[0].id; this.t = 0; this.mode = 'film'; this.looped = loop; for (const f of faces) this.hearth.mood(f, mood)
-    this.lids(false); emit('eyeopen'); this.refresh(); if (text) this.bubble(text, 'off')
+    this.lids(false); emit('eyeopen'); this.refresh(); if (faces.includes('marti')) this.hearth.who('marti')!.marks = 'falsemo'; if (text) this.bubble(text, 'tale')
     if (loop) return
     await this.sleep(Math.max(def.seconds * 1000, text ? (tune.readBase + text.length * tune.readMs) * settings.pace : 0) + (settings.wait ? 1e9 : 0), true); if (life !== this.alive) return
     this.bubble(null); this.lids(true); this.hearth.leave(); await this.sleep(350)
@@ -86,8 +86,9 @@ export class Table {
   }
   private sleep(ms: number, skippable = false) {
     return new Promise<void>((ok) => {
-      let left = ms; const life = this.alive, step = 40
-      const id = setInterval(() => { if (!this.paused) left -= step * this.speed; if (left <= 0 || life !== this.alive) end() }, step)
+      let left = ms, was = performance.now(); const life = this.alive
+      const id = setInterval(() => { // By the clock, not by the tick: a slow screen must not make anybody wait longer.
+        const now = performance.now(), step = Math.min(250, now - was); was = now; if (!this.paused) left -= step * this.speed; if (left <= 0 || life !== this.alive) end() }, 40)
       const end = () => { clearInterval(id); if (this.skip === end) this.skip = null; ok() }
       if (skippable) this.skip = end
     })
@@ -222,7 +223,7 @@ export class Table {
   }
   toggle() { if (this.mode !== 'look') return; this.playing = !this.playing; if (this.playing) this.chosen = null; this.refresh() }
   private lids(shut: boolean) { $('#eye').classList.toggle('shut', shut) }
-  private bubble(text: string | null, who?: string) { const b = $('#bubble'); b.hidden = text === null; if (text !== null) { b.textContent = text; b.className = (who === 'off' ? 'off' : '') + (settings.wait ? ' wait' : ''); const g = who ? this.hearth.guests.findIndex((q) => q.id === who) : 0; b.style.setProperty('--from', String(g >= 0 ? (g + 0.5) / Math.max(1, this.hearth.guests.length) : 0.92)) } }
+  private bubble(text: string | null, who?: string) { const b = $('#bubble'); b.hidden = text === null; if (text !== null) { b.textContent = text; b.className = (who === 'off' ? 'off' : who === 'tale' ? 'off tale' : '') + (settings.wait ? ' wait' : ''); const g = who ? this.hearth.guests.findIndex((q) => q.id === who) : 0; b.style.setProperty('--from', String(g >= 0 ? (g + 0.5) / Math.max(1, this.hearth.guests.length) : 0.92)) } }
   private claim() { const c = $('#claim'), r = this.game && this.def ? rungNow(this.game, this.def) : null; c.hidden = this.mode !== 'look' || (!r && !!this.def?.free); if (c.hidden || !this.def) return; c.classList.toggle('done', !r); $('#claim p').textContent = r ? quote(tr(r.claim)) : tr(S.done); void paintClaim($('#claim canvas'), r?.picture ?? []) }
   private views() {
     const box = $('#views'); box.replaceChildren(); if (this.def!.rooms.length < 2) return

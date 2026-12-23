@@ -32,7 +32,7 @@ export interface Room {
   /** The eye looks this much higher: for roofs. */
   lift?: number
   /** Time on the wall clock at t = 0, in minutes since midnight, and how many of its minutes pass in the scene. Only sets with a clock. */
-  clock?: { from: number; to: number }
+  clock?: { from: number; to: number; /** The case hangs its own clock; this one only sets the watch on the strip of time. */ own?: true }
 }
 
 /** Something in a room. x 0-16 left to right, y 0-10 up from the floor, z 0 back wall to 6 front. A child is 5 tall. */
@@ -84,7 +84,7 @@ export interface Line {
 }
 
 /** A thing, in a room, between two seconds. What a puppet holds is a thing of its own: 'martina:hand', 'dad:back', 'marti:hat'. Its own answer replaces the rung's when this is the one pointed at. */
-export interface Proof { thing: string; room?: RoomId; from: number; to: number; answer?: readonly Line[] }
+export interface Proof { thing: string; room?: RoomId; from: number; to: number; answer?: readonly Line[]; /** Only counts if this very thing has not been shown before. */ fresh?: true }
 
 /** One step of the case: something claimed, and what breaks it or backs it up. */
 export interface Rung {

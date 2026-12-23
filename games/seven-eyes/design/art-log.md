@@ -23,4 +23,7 @@
 | 12:35 | en Fumera's pointing hand, three states of an eyelid, a béchamel moustache, `art/prompts/14-hand.txt` (1536x1024) | gpt-6.3-astra | 1 | yes | kept. Named fault: the look critic gave the coded hand and lids 2 of 5 | the sleeve ends at the cuff: `tools/sleeve.py` carries it on with its own cloth |
 | 13:13 | en Fumera's mouth, sulking and smiling, under a moustache, `art/prompts/15-mouth.txt` (1024x1024) | gpt-6.3-astra | 1 | yes | kept. Named fault: two look critics gave the coded mouth of the title as its clearest primitive shape | none |
 
-**15 calls used of 18 planned. No repeat was needed.**
+| 13:27 | nativity figures (two shepherds in five states, washerwoman, palm), the stable standing and fallen, the wig of plaits in two states, grandma's portrait: `art/prompts/16-props.txt` | gpt-6.3-astra | 1 | yes | kept. Named fault: a look critic gave "finish 3" to the nativity, the wig and the flat portrait | none |
+| 13:36 | the caganer, eyes shut and looking sideways, `art/prompts/17-caganer.txt` (1536x768) | gpt-6.3-astra | 1 | yes | kept. Named fault: once his neighbours were painted he was the simplest shape in the picture | none |
+
+**17 calls used of 18 planned. No repeat was needed.**

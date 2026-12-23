@@ -18,6 +18,8 @@ const $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!
 const plan = (n: number) => NIGHTS[n - 1]
 const NAME: Record<Lang, string> = { ca: 'Català', es: 'Castellano', en: 'English' }
 
+/** Who opens it in the morning. Coal sent to Martí is opened by Martina. */
+const who = (d: Case, v: Verdict): HeadId[] => d.who.map((w) => (w === 'marti' && v === 'coal' ? 'martina' : w)).filter((w) => w === 'marti' || w in cast)
 export class Road {
   game: Game | null = null; phase: 'title' | 'intro' | 'case' | 'result' | 'bucket' | 'night' | 'morning' | 'end' = 'title'
   private turn = 0; private table: Table
@@ -124,25 +126,27 @@ export class Road {
   /** The parcel: everything near is a blur, until it is not. */
   private async glasses(v: Verdict) {
     const el = h('div', 'glasses'), pic = h('div', 'pic'), k = await card('dibuix'), c = document.createElement('canvas'); c.width = k.width; c.height = k.height; c.getContext('2d')!.drawImage(k, 0, 0); pic.append(c)
-    el.append(pic, sprite('ulleres', '', 'lens'), h('p', '', '')); void v; emit('ending'); setMusic('kings'); open('glasses', el); await this.table.hold(1800); el.classList.add('on'); await this.table.hold(6200); close('glasses')
+    el.append(pic, sprite('ulleres', '', 'lens'), h('p', '', '')); void v; emit('ending'); setMusic('kings'); open('glasses', el); await this.table.hold(1800); el.classList.add('on'); await this.table.hold(3200)
+    // Nobody is hurried away from it.
+    await new Promise<void>((ok) => { const b = button(W.goOn, () => ok(), 'main'); el.append(b); el.classList.add('rest') }); close('glasses')
   }
   async morning() {
     this.turn++; const live = this.live, g = this.game!; this.phase = 'morning'; setMusic('morning'); emit('ending'); this.smoke()
     const sign = h('div', 'sign', h('b', '', tr(W.morning)), h('span', '', tr(W.skip))); $('#game').append(sign); setTimeout(() => sign.remove(), 2900); await this.table.hold(1500); if (!live()) return
     for (const id of NIGHTS.flatMap((n) => n.cases)) {
       const c = g.closed[id]; if (!c || id === 'reis') continue
-      const d = FILES[id].make(c.variant); this.smoke(); await this.table.film(this.house(d, c.verdict), { faces: d.who.filter((w) => w in cast).slice(0, 2), mood: c.verdict === 'present' ? 'smile' : c.right ? 'smug' : 'sweet', text: tr(d.ending[c.verdict]) }); if (!live()) return
+      const d = FILES[id].make(c.variant); this.smoke(); await this.table.film(this.house(d, c.verdict), { faces: who(d, c.verdict).slice(0, 2), mood: c.verdict === 'present' ? 'smile' : c.right ? 'smug' : 'sweet', text: tr(d.ending[c.verdict]) }); if (!live()) return
     }
     const r = g.closed.reis?.verdict ?? 'present'; this.smoke(); await this.table.film(this.own(), { text: tr(FILES.reis.make(0).ending[r]) }); if (!live()) return
     g.finished = true; this.keep(); this.end()
   }
   private house(d: Case, v: Verdict): Case {
-    const none = ['', '', ''] as const, room = d.rooms.find((r) => ['living', 'bedroom', 'kitchen'].includes(r.set)) ?? d.rooms[0], kids = d.who.filter((w) => w in cast), hold = v === 'coal' ? 'carbo' : 'regal'
-    return { ...d, seconds: 5, rooms: [{ id: 'r', set: room.set, name: none, wall: room.wall, light: 'day' }], things: kids.slice(0, 2).map((id, i): Thing => ({ id, look: id === 'marti' ? 'martina' : id, kind: 'puppet', name: none, room: 'r', tap: false, clothes: (cast as unknown as Record<string, Thing['clothes']>)[id], x: [[0, 0.4 - i * 2], [1.6, 7 + i * 3 - (kids.length - 1) * 1.5]], z: 3, flip: false, pose: [[0, 'stand'], [1.6, 'crouch'], [2.4, 'hold']], hand: [[0, null], [2.4, i ? null : hold]], mood: [[0, 'calm'], [2.4, v === 'coal' ? 'think' : 'smile'], [3.6, v === 'coal' ? 'eat' : 'proud']] })).concat([{ id: 'box', look: hold, kind: 'prop', name: none, room: [[0, 'r'], [2.4, null]], tap: false, x: 8.6, z: 3.2 } as Thing]) }
+    const none = ['', '', ''] as const, room = d.rooms.find((r) => r.id === 'balcony') ?? d.rooms.find((r) => ['living', 'bedroom', 'kitchen'].includes(r.set)) ?? d.rooms[0], kids = who(d, v), hold = v === 'coal' ? 'carbo' : 'regal'
+    return { ...d, seconds: 5, rooms: [{ id: 'r', set: room.set, name: none, wall: room.wall, light: 'day' }], things: kids.slice(0, 2).map((id, i): Thing => ({ id, look: id === 'marti' ? 'martina' : id, kind: 'puppet', name: none, room: 'r', tap: false, clothes: (cast as unknown as Record<string, Thing['clothes']>)[id === 'marti' ? 'martina' : id], marks: id === 'marti' ? 'falsemo' : null, x: [[0, 0.4 - i * 2], [1.6, 7 + i * 3 - (kids.length - 1) * 1.5]], z: 3, flip: false, pose: [[0, 'stand'], [1.6, 'crouch'], [2.4, 'hold']], hand: [[0, null], [2.4, i ? null : hold]], mood: [[0, 'calm'], [2.4, v === 'coal' ? 'think' : 'smile'], [3.6, v === 'coal' ? 'eat' : 'proud']] })).concat([{ id: 'box', look: hold, kind: 'prop', name: none, room: [[0, 'r'], [2.4, null]], tap: false, x: 8.6, z: 3.2 } as Thing]) }
   }
   private own(): Case { const none = ['', '', ''] as const, l = this.letter(); return { ...l, seconds: 7, rooms: [{ id: 'r', set: 'hearth', name: none, light: 'day' }], things: [{ id: 'dib', look: 'dibuix', kind: 'prop', name: none, room: 'r', x: 5.2, y: 3.6, z: 1, rot: -3, tap: false }, { id: 'ull', look: 'ulleres', kind: 'prop', name: none, room: 'r', x: 11, y: 4, z: 1.4, rot: [[0, -4], [1.5, 4], [3, -3], [4.5, 2], [7, 0]], tap: false }] } }
   private end() {
-    this.turn++; this.phase = 'end'; const el = h('div', 'title fin'); el.append(h('div', 'sky day'), h('div', 'flue'), fumera('soft'), h('div', 'head', h('h1', 'logo small', tr(W.end)), h('p', 'tag', tr(W.thanks))), h('div', 'choices', button(S.nights, () => this.nights(this.game!)), button(S.quit, () => this.title(), 'main'))); open('end', el)
+    this.turn++; this.phase = 'end'; const glad = fumera('soft'); glad.append(sprite('ulleres-posades', '', 'worn')); const el = h('div', 'title fin'); el.append(h('div', 'sky day'), h('div', 'flue'), glad, h('div', 'head', h('h1', 'logo small', tr(W.end)), h('p', 'tag', tr(W.thanks))), h('div', 'choices', button(S.nights, () => this.nights(this.game!)), button(S.quit, () => this.title(), 'main'))); open('end', el)
   }
   // ---- For tools
   /** Straight into a case with everybody's words said: its room, its second, how many excuses have already fallen. */

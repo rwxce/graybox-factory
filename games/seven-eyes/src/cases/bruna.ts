@@ -35,7 +35,7 @@ export default {
         x: [[2.7, 5.9], [3.5, 5.9], [4.2, 4.4], [5.9, 4.4], [7.4, 0.2], [7.6, 0.4], [8.5, 2.7], [9.5, 2.7], [10.4, 8.4], [13.9, 8.4], [14.3, 9.2], [16, 15]],
         y: [[2.7, 0.3], [2.9, 0], [3.1, 0.5], [3.3, 0], [10.3, 0], [10.7, 1.5], [13.9, 1.5], [14.2, 0]], z: [[2.7, 2.2], [3.5, 2.2], [4.2, 4.3], [9.5, 4.3], [10.4, 3]],
         flip: [[0, false], [3.5, true], [4.3, false], [5.9, true], [7.5, true], [9.45, false], [11.7, true], [12.15, false]],
-        pose: [[2.7, 'reach'], [3.5, 'stand'], [4.6, 'climb'], [5.1, 'stand'], [5.5, 'shrug'], [5.9, 'tiptoe'], [8.5, 'push'], [9.5, 'tiptoe'], [10.7, 'reach'], [13.2, 'hide'], [13.9, 'tiptoe']],
+        pose: [[2.7, 'reach'], [3.5, 'stand'], [4.6, 'climb'], [5.1, 'stand'], [5.5, 'shrug'], [5.9, 'tiptoe'], [8.5, 'push'], [9.5, 'tiptoe'], [10.7, 'reach'], [13.2, 'stand'], [13.9, 'tiptoe']],
         mood: [[0, 'smug'], [4.6, 'think'], [5.1, 'sweet'], [5.9, 'smug'], [8.5, 'nervous'], [9.5, 'smug'], [10.7, 'think'], [11.7, 'nervous'], [12.15, 'think'], [13.2, 'proud'], [13.9, 'nervous']],
         hat: [[0, null], [4.8, 'bruna-trenes'], [12, 'bruna-trenes:una']], hand: [[0, null], [9.5, 'bruna-pinzell'], [14.2, null]] },
       { id: 'falsebiel', name: ['el «Biel»', 'el «Biel»', '“Biel”'], kind: 'puppet', look: 'bruna', clothes: biel, room: [[0, null], [2.7, 'bedroom']], x: [[2.7, 9.7], [3.5, 9.7], [4.2, 11.2]], y: [[2.7, 0.4], [2.9, 0], [3.15, 0.5], [3.4, 0], [6.4, 0], [6.8, 0]], z: [[2.7, 2.2], [3.5, 2.2], [4.2, 4.3]], flip: [[2.7, true], [3.5, false], [4.3, true]],

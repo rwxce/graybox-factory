@@ -18,7 +18,7 @@ export default {
   id: 'raim', variants: 1,
   make: () => ({
     id: 'raim', title: ['Dotze grans de raïm', 'Doce uvas', 'Twelve grapes'], who: ['jan'], seconds: 16, order: 'expired', tell: 0.7,
-    rooms: [{ id: 'dining', set: 'living', name: ['el menjador', 'el comedor', 'the dining room'], light: 'evening', wall: '#6f6a86' }],
+    rooms: [{ id: 'dining', set: 'living', name: ['el menjador', 'el comedor', 'the dining room'], light: 'evening', wall: '#6f6a86', clock: { from: 1437, to: 1442.6, own: true } }],
     things: [
       { id: 'clock', name: ['el rellotge', 'el reloj', 'the clock'], kind: 'prop', look: 'raim-rellotge', room: 'dining', x: 8, y: 5, z: 0.5, state: ticking, rot: ringing },
       { id: 'calendar', name: ['el calendari', 'el calendario', 'the calendar'], kind: 'prop', look: 'raim-calendari', room: 'dining', x: 10.4, y: 5.7, z: 0.3, state: [[0, '31'], [MIDNIGHT, '1']] },
@@ -69,7 +69,8 @@ export default {
           { who: 'jan', mood: 'swear', text: ['Però de raïm, dotze. Ni un més.', 'Pero uvas, doce. Ni una más.', 'But grapes? Twelve. Not one more.'] },
         ] },
       { claim: ['Dotze. Ni un més.', 'Doce. Ni una más.', 'Twelve. Not one more.'], picture: ['raim-plat:ple'],
-        proofs: [{ thing: 'crate', from: 6.5, to: 16 }],
+        // Somebody else's grapes are more than twelve too, if they were not the first thing shown.
+        proofs: [{ thing: 'crate', from: 6.5, to: 16 }, { thing: 'jan:hand', from: 2.95, to: 5.4, fresh: true }, { thing: 'platedad', from: 3, to: 13.8, fresh: true }, { thing: 'platemum', from: 4.5, to: 16, fresh: true }],
         answer: [
           { who: 'jan', mood: 'collapse', wait: 0.9, text: ['Dotze.', 'Doce.', 'Twelve.'] },
           { who: 'jan', mood: 'excuse', wait: 0.7, text: ['N’hi havia de repetits.', 'Las había repetidas.', 'Some of them were repeats.'] },

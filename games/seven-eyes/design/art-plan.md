@@ -49,7 +49,7 @@ Before the slug change one call was interrupted with no picture; it is in the lo
 5. Then two calls at a time, with the prompt corrected.
 **If blank faces fail twice:** draw whole faces and cover eyes and mouth with painted paper patches, which suits the paper theatre.
 
-## What changed while building (15 calls used, 3 left)
+## What changed while building (17 calls used, 1 left)
 - The sheet of eyes and mouths became code; its call went to painted **clothes and limbs**, because coded bodies looked poor beside a painted head.
 - The man of the noses went with the grown-ups (call 9), as father and mother needed faces too. The cat and the Tió were first coded; painted ones came at the end, when the poses the scenes really use were known, so none was wasted.
 - Two of the five left went to faults the critics named twice: the hand and eyelids, then his mouth. Three were not used.

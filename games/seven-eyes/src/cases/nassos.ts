@@ -63,6 +63,8 @@ function truth(): Case {
     rungs: [
       { ...claim, backs: true, proofs: [
         { thing: 'cal', from: 0.6, to: 11.9 },
+        // One man, one nose: exactly what was sworn.
+        ...(['nassos', 'nassos:hat'] as const).map((thing) => ({ thing, from: 0.6, to: thing === 'nassos' ? 12.9 : 5.1, answer: [...one, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] as const })),
         { thing: 'poster', from: 0, to: 16, answer: [{ who: 'nil', mood: 'proud', text: ['Dos dies, dos nassos. Un dia, un nas.', 'Dos días, dos narices. Un día, una nariz.', 'Two days, two noses. One day, one nose.'] }, { who: 'nil', mood: 'smug', text: ['Ho posa la paret. I la paret no té germans.', 'Lo pone la pared. Y la pared no tiene hermanos.', 'It’s on the wall. And walls don’t have brothers.'] }, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
         { thing: 'nil', room: 'square', from: 0.6, to: 7, answer: [...counting, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
         { thing: 'nil:hat', from: 6, to: 16, answer: [{ who: 'nil', mood: 'proud', text: ['M’ha deixat el barret.', 'Me ha dejado el sombrero.', 'He let me have the hat.'] }, { who: 'nil', mood: 'think', wait: 0.4, text: ['El nas, no.', 'La nariz, no.', 'Not the nose.'] }, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
@@ -78,7 +80,7 @@ function truth(): Case {
           { who: 'nil', mood: 'collapse', wait: 0.8, text: ['Pobre home, quan es constipi.', 'Pobre hombre, cuando se resfríe.', 'Poor man, when he catches a cold.'] },
         ] },
     ],
-    decoys: [{ thing: 'nassos', from: 0, to: 12.9, answer: one }, { thing: 'nassos:hat', from: 0, to: 5.1, answer: one }, { thing: 'jan', from: 0, to: 16, answer: brother }, { thing: 'nil', room: 'house', from: 8, to: 16, answer: telling }],
+    decoys: [{ thing: 'jan', from: 0, to: 16, answer: brother }, { thing: 'nil', room: 'house', from: 8, to: 16, answer: telling }],
     so, right: 'present',
     present: [{ who: 'nil', mood: 'shock', wait: 0.5, text: ['És un mocador!', '¡Es un pañuelo!', 'It’s a hanky!'] }, { who: 'nil', mood: 'sweet', wait: 0.6, text: ['L’hi guardaré. En necessitarà molts.', 'Se lo guardaré. Va a necesitar muchos.', 'I’ll save it for him. He’s going to need lots.'] }],
     coal: [{ who: 'nil', mood: 'sulk', wait: 1, text: ['…No l’hi digui, al meu germà.', '…No se lo diga a mi hermano.', '…Don’t tell my brother.'] }],

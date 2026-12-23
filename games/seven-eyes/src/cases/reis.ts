@@ -69,7 +69,8 @@ export default {
       { id: 'cel', name: ['la nit', 'la noche', 'the night'], kind: 'prop', look: 'cel', room: 'sostre', x: 8, y: -0.6, z: 0.88, glow: 0.28, glowColour: '#ffe9b8', tap: false },
       { id: 'teulat', name: ['la teulada', 'el tejado', 'the roof'], kind: 'prop', look: 'teulat', room: 'sostre', x: 11.4, y: -0.7, z: 2.5, tap: false },
       { id: 'xemeneia', name: ['la xemeneia', 'la chimenea', 'the chimney'], kind: 'prop', look: 'xemeneia', room: 'sostre', x: 11.6, y: 2.3, z: 3.35, size: 0.9, rot: shake([2.3, 3.3, 4.4], 1.5), tap: false },
-      { id: 'corda', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'corda', room: [[0, 'sostre'], [4.6, null]], x: CORDA.x, y: CORDA.y, z: 3.726, size: CORDA.size, state: [[0, 'taut'], [2.38, 'lligat'], [2.72, 'taut']], rot: shake([0.3, 0.9, 1.5, 2.3, 3.3], 0.7) },
+      { id: 'corda', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'corda', room: [[0, 'sostre'], [4.6, null]], x: CORDA.x, y: CORDA.y, z: 3.726, size: CORDA.size, state: 'taut', rot: shake([0.3, 0.9, 1.5, 2.3, 3.3], 0.7) },
+      { id: 'llac', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'llac', room: [[0, null], [2.4, 'sostre'], [2.72, null]], x: 11.2, y: 6.28, z: 3.74, size: 0.66, tap: false },
       // He was only asked to hold the rope. Nobody told him it was not dinner.
       { id: 'camell', name: ['el camell', 'el camello', 'the camel'], kind: 'prop', look: 'camell-guardia', room: 'sostre', z: 3.05, size: 0.8, x: 3.2, y: 0.15,
         rot: glide([[0, 0], [4.55, 0], [4.7, -5], [5, 1], [5.2, 0], [14.7, 0], [15, -2]]),
@@ -127,7 +128,7 @@ export default {
           ] })),
         ],
         answer: PILLOW },
-      { claim: ['Estar-nos quiets no ho sabem fer', 'Estarnos quietos no lo sabemos hacer', 'We don’t know how to keep still'], picture: ['no', 'melcior', 'gaspar', 'baltasar'],
+      { claim: ['Estar-nos quiets no ho sabem fer', 'Estarnos quietos no lo sabemos hacer', 'We don’t know how to keep still'], picture: ['melcior', 'gaspar', 'baltasar'],
         proofs: (['melcior', 'gaspar', 'baltasar'] as const).map((thing) => ({ thing, room: 'llar', from: STILL[0], to: STILL[1] })),
         answer: [
           L('gaspar', 'excuse', 'Assajàvem.', 'Ensayábamos.', 'We were rehearsing.', 0.8),
