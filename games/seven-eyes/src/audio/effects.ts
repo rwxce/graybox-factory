@@ -31,6 +31,8 @@ const RECIPES = {
   back: (d, t) => { knock(d, { at: t, f: 620, gain: 0.18, len: 0.05 }); knock(d, { at: t + 0.06, f: 400, gain: 0.22, len: 0.07 }) },
   room: (d, t) => { moist(d, t, false, 0.7); moist(d, t + 0.11, true, 0.75); hiss(d, { at: t, f: 700, to: 1500, q: 1.2, len: 0.2, gain: 0.2, attack: 0.05 }) },
   point: (d, t) => { hiss(d, { at: t, f: 1100, to: 2300, q: 1.4, len: 0.06, gain: 0.2, attack: 0.04 }); knock(d, { at: t + 0.05, f: 360, gain: 0.5, len: 0.11 }); hiss(d, { at: t + 0.055, f: 1300, q: 0.9, len: 0.05, gain: 0.4 }); tone(d, { at: t + 0.055, f: 170, to: 120, len: 0.13, gain: 0.35 }) },
+  // A glass taken from a pocket, and put back lower.
+  zoom: (d, t, x) => { const f = x < 0 ? 0.75 : 1; hiss(d, { at: t, f: 900 * f, to: (x < 0 ? 600 : 1900), q: 1.2, len: 0.14, gain: 0.22, attack: 0.03 }); bell(d, { at: t + 0.07, f: 1760 * f, len: 0.25, gain: 0.05 }); knock(d, { at: t + 0.06, f: 640 * f, gain: 0.16, len: 0.04 }) },
   letgo: (d, t) => { hiss(d, { at: t, f: 1500, to: 800, q: 1.3, len: 0.11, gain: 0.45, attack: 0.02 }); knock(d, { at: t, f: 470, gain: 0.1, len: 0.04 }) },
   // ---- Time under the hand: x is seconds of story per second of hand, minus when it runs back
   scrub: (d, t, x) => {

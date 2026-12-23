@@ -37,10 +37,10 @@ const load = (url: string) => new Promise<HTMLImageElement>((ok, no) => { const 
 const picture = (svg: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('a sprite does not draw: ' + svg.slice(0, 300))); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) })
 
 /** Grain over whatever is already drawn, without touching what is empty. */
-export function addPaint(g: CanvasRenderingContext2D, w: number, h: number, strength = 0.85) {
+export function addPaint(g: CanvasRenderingContext2D, w: number, h: number, strength = 0.85, grain = 1) {
   g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = strength
   const t = document.createElement('canvas'); t.width = w; t.height = h; const q = t.getContext('2d')!
-  q.drawImage(g.canvas, 0, 0); q.globalCompositeOperation = 'overlay'; q.fillStyle = q.createPattern(paint(), 'repeat')!; q.fillRect(0, 0, w, h)
+  q.drawImage(g.canvas, 0, 0); q.globalCompositeOperation = 'overlay'; q.fillStyle = q.createPattern(paint(), 'repeat')!; q.save(); q.scale(grain, grain); q.fillRect(0, 0, w / grain, h / grain); q.restore()
   q.globalCompositeOperation = 'destination-in'; q.drawImage(g.canvas, 0, 0)
   g.drawImage(t, 0, 0); g.restore()
 }
@@ -51,17 +51,17 @@ export function cutOut(src: CanvasImageSource, w: number, h: number, edge: numbe
   g.globalCompositeOperation = 'source-in'; g.fillStyle = CARD; g.fillRect(0, 0, w, h)
   g.globalCompositeOperation = 'source-over'; g.drawImage(src, 0, 0); return c
 }
-/** The finished card, with a margin for its edge. */
-export function card(name: string, state = ''): Promise<HTMLCanvasElement> {
-  const key = name + '|' + state, was = cache.get(key); if (was) return was
-  const s = get(name), m = s.bare ? 0 : EDGE * PX + 2, w = Math.ceil(s.w * PX + m * 2), h = Math.ceil(s.h * PX + m * 2)
-  const url = paintedUrl(name, s.painted ? s.painted(state) : state), svg = (inside: string) => picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.w * PX}" height="${s.h * PX}" viewBox="0 0 ${s.w * 100} ${s.h * 100}">${inside}</svg>`)
+/** The finished card, with a margin for its edge. fine = how many times sharper than usual, for the magnifying glass; those are not kept. */
+export function card(name: string, state = '', fine = 1): Promise<HTMLCanvasElement> {
+  const key = name + '|' + state, was = fine === 1 && cache.get(key), P = PX * fine; if (was) return was
+  const s = get(name), m = s.bare ? 0 : EDGE * P + 2 * fine, w = Math.ceil(s.w * P + m * 2), h = Math.ceil(s.h * P + m * 2)
+  const url = paintedUrl(name, s.painted ? s.painted(state) : state), svg = (inside: string) => picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.w * P}" height="${s.h * P}" viewBox="0 0 ${s.w * 100} ${s.h * 100}">${inside}</svg>`)
   const made = (url ? load(url) : svg(s.draw(state))).then(async (img) => {
     const over = url && s.over ? await svg(s.over(state)) : null
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!
-    if (url) { const k = Math.min(s.w * PX / img.width, s.h * PX / img.height), iw = img.width * k, ih = img.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(img, m + (s.w * PX - iw) / 2, m + s.h * PX - ih, iw, ih); if (over) g.drawImage(over, m, m, s.w * PX, s.h * PX) } else { g.drawImage(img, m, m, s.w * PX, s.h * PX); addPaint(g, w, h) }
-    return s.bare ? c : cutOut(c, w, h, EDGE * PX)
+    if (url) { const k = Math.min(s.w * P / img.width, s.h * P / img.height), iw = img.width * k, ih = img.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(img, m + (s.w * P - iw) / 2, m + s.h * P - ih, iw, ih); if (over) g.drawImage(over, m, m, s.w * P, s.h * P) } else { g.drawImage(img, m, m, s.w * P, s.h * P); addPaint(g, w, h, 0.85, 1 + (fine - 1) * 0.6) }
+    return s.bare ? c : cutOut(c, w, h, EDGE * P)
   })
-  cache.set(key, made); return made
+  if (fine === 1) cache.set(key, made); return made
 }
 export const margin = (name: string) => get(name).bare ? 0 : EDGE + 2 / PX

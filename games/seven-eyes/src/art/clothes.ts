@@ -13,9 +13,9 @@ const piece = (n: string) => { let p = loaded.get(n); if (!p) loaded.set(n, (p =
 
 type Dye = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => void
 /** One painted piece, dyed. The pattern goes under the painted folds, so it is part of the cloth. */
-async function dyed(n: string, w: number, h: number, colour: string, pattern?: Dye) {
+async function dyed(n: string, w: number, h: number, colour: string, pattern?: Dye, fine = 1) {
   const img = await piece(n), c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); const g = c.getContext('2d')!
-  g.fillStyle = colour; g.fillRect(0, 0, w, h); pattern?.(g, 0, 0, w, h)
+  g.fillStyle = colour; g.fillRect(0, 0, w, h); if (pattern) { g.save(); g.scale(fine, fine); pattern(g, 0, 0, w / fine, h / fine); g.restore() }
   g.globalCompositeOperation = 'multiply'; g.drawImage(img, 0, 0, w, h)
   g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0, w, h); return c
 }
@@ -25,17 +25,17 @@ const PATTERN: Partial<Record<NonNullable<Clothes['pattern']>, Dye>> = {
   dots: (g, x, y, w, h) => { g.fillStyle = 'rgba(255,244,216,.85)'; for (let r = 0, j = 0; j < h; j += 19, r++) for (let i = (r % 2) * 13 + 6; i < w; i += 26) { g.beginPath(); g.arc(x + i, y + j + 8, 4.6, 0, 7); g.fill() } },
   check: (g, x, y, w, h) => { g.fillStyle = 'rgba(30,18,20,.2)'; for (let i = 6; i < w; i += 30) g.fillRect(x + i, y, 11, h); for (let j = 6; j < h; j += 30) g.fillRect(x, y + j, w, 11) },
 }
-export async function limbs(c: Clothes, skin: string, _adult: boolean) {
-  const out = {} as Record<Part, HTMLCanvasElement>, u = PX / 100, gown = c.kind === 'nightdress' || c.kind === 'robe', tights = c.kind === 'dress' || c.kind === 'nightdress'
+export async function limbs(c: Clothes, skin: string, _adult: boolean, fine = 1) {
+  const out = {} as Record<Part, HTMLCanvasElement>, u = PX / 100 * fine, gown = c.kind === 'nightdress' || c.kind === 'robe', tights = c.kind === 'dress' || c.kind === 'nightdress'
   const pattern = c.kind === 'pyjamas' && c.pattern === 'stripes' ? bands(true, 17, 4) : c.pattern && PATTERN[c.pattern], cable = c.pattern === 'cable', shoe = c.shoes ?? '#5a3a26'
   const trunk = c.kind === 'jumper' ? (cable ? 'cable' : 'knit') : c.kind === 'pyjamas' ? (c.pattern === 'check' ? 'pyjamas' : 'knit') : c.kind === 'suit' ? 'suit' : c.kind === 'coat' || c.kind === 'robe' ? 'coat' : 'dress'
   const leg = tights ? '#cdb596' : c.bottom, legs = c.kind === 'pyjamas' ? pattern : undefined
   const make = async (n: Part, list: readonly (readonly [string, number, number, number, number, string, Dye?])[], pin?: [number, number], over?: (g: CanvasRenderingContext2D) => void) => {
-    const L = LIMB[n], q = document.createElement('canvas'); q.width = Math.ceil(L.w * PX); q.height = Math.ceil(L.h * PX); const g = q.getContext('2d')!
-    for (const [p, x, y, w, h, colour, pat] of list) g.drawImage(await dyed(p, w * u, h * u, colour, pat), x * u, y * u)
+    const L = LIMB[n], q = document.createElement('canvas'); q.width = Math.ceil(L.w * PX * fine); q.height = Math.ceil(L.h * PX * fine); const g = q.getContext('2d')!
+    for (const [p, x, y, w, h, colour, pat] of list) g.drawImage(await dyed(p, w * u, h * u, colour, pat, fine), x * u, y * u)
     g.scale(u, u); over?.(g)
     if (pin) { const [x, y] = pin; g.fillStyle = '#c99a3a'; g.strokeStyle = '#6b4a1c'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff0c0'; g.beginPath(); g.arc(x - 1.6, y - 1.6, 1.7, 0, 7); g.fill() }
-    out[n] = cutOut(q, q.width, q.height, 3)
+    out[n] = cutOut(q, q.width, q.height, 3 * fine)
   }
   await Promise.all([
     make('thigh', [['thigh', 7, 4, 48, 98, leg, legs]], [31, 20]),

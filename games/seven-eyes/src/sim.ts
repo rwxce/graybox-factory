@@ -23,7 +23,7 @@ export interface Game {
   finished?: boolean
   over: null | 'won' | 'lost'
 }
-export interface Run { rung: number; bribed: boolean; misses: number; judged: null | Verdict }
+export interface Run { rung: number; bribed: boolean; misses: number; judged: null | Verdict; /** Moments whose excuse has fallen, to be marked on the strip of time. */ marks?: { t: number; room: string }[] }
 export interface NightPlan { n: number; cases: readonly string[] }
 
 const fresh = (): Run => ({ rung: 0, bribed: false, misses: 0, judged: null })

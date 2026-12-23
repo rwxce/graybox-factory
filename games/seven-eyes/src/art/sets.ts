@@ -56,7 +56,7 @@ const weave = () => tooth ??= tile(256, (g) => {
 })
 const pat = (g: G, t: HTMLCanvasElement, deg: number, s: number) => { const p = g.createPattern(t, 'repeat')!; p.setTransform(new DOMMatrix().translate(r() * 400, r() * 400).rotate(deg).scale(s)); return p }
 /** Last: the painting over itself, which deepens darks and colours as a second coat does, and the weave of the card. */
-export const finish = (g: G, w: number, h: number) => { g.save(); g.resetTransform(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = 0.62; g.drawImage(g.canvas, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-atop'; g.fillStyle = g.createPattern(weave(), 'repeat')!; g.fillRect(0, 0, w, h); g.restore() }
+export const finish = (g: G, w: number, h: number, grain = 1) => { g.save(); g.resetTransform(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = 0.62; g.drawImage(g.canvas, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-atop'; g.fillStyle = g.createPattern(weave(), 'repeat')!; g.scale(grain, grain); g.fillRect(0, 0, w / grain, h / grain); g.restore() }
 
 interface Shape { p: Path2D; b: [number, number, number, number] }
 /** A path in absolute M L Q C Z whose straight lines shake a little, as cut by hand. */

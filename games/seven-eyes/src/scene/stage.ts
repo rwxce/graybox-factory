@@ -8,10 +8,12 @@ import { MOODS, drawFace } from './face.ts'
 import { HEADS, head, skullOf } from './heads.ts'
 import { POSES, mix, walk } from './pose.ts'
 import { limbs, LIMB } from '../art/clothes.ts'
+import type { Zoom } from './zoom.ts'
 import { buildRoom, type RoomView } from './rooms.ts'
 
 export const ASPECT = 1.6 // fixed: the rooms are painted for it
 const rad = Math.PI / 180
+const FINE = 2.3 // fixed: how much sharper people and things are drawn under the magnifying glass
 const texture = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
 export const paper = (map: THREE.Texture | null) => new THREE.MeshStandardMaterial({ map, alphaTest: 0.4, roughness: 1, metalness: 0, side: THREE.DoubleSide })
 
@@ -25,18 +27,20 @@ async function puppet(thing: Thing): Promise<Actor> {
   const adult = ADULTS.has(id), k = (id === 'remei' ? 1.18 : adult ? 1.36 : id === 'nil' ? 0.84 : id === 'pol' || id === 'queralt' ? 0.92 : 1) * 1.12
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body)
   const parts = await limbs(clothes, spec.skin, adult), tex = Object.fromEntries(Object.entries(parts).map(([n, c]) => [n, texture(c)])) as unknown as Record<keyof typeof parts, THREE.Texture>
-  const joint = (parent: THREE.Object3D, x: number, y: number, z: number, part: keyof typeof LIMB) => { const p = new THREE.Group(); p.position.set(x, y, z); const L = LIMB[part]; p.add(limb(tex[part], L.w, L.h, L.top)); parent.add(p); return p }
+  let sharp: ReturnType<typeof limbs> | null = null; const fine = (m: THREE.Mesh, part: keyof typeof parts) => { m.userData.fine = async () => (await (sharp ??= limbs(clothes, spec.skin, adult, FINE)))[part]; return m }
+  const joint = (parent: THREE.Object3D, x: number, y: number, z: number, part: keyof typeof LIMB) => { const p = new THREE.Group(); p.position.set(x, y, z); const L = LIMB[part]; p.add(fine(limb(tex[part], L.w, L.h, L.top), part)); parent.add(p); return p }
   const legLen = LIMB.thigh.len + LIMB.shin.len, hips = new THREE.Group(); hips.position.y = legLen; body.add(hips)
   const legB = joint(hips, -0.2, 0, -0.06, 'thigh'), shinB = joint(legB, 0, -LIMB.thigh.len, -0.01, 'shin'), legF = joint(hips, 0.2, 0, -0.02, 'thigh'), shinF = joint(legF, 0, -LIMB.thigh.len, 0.01, 'shin')
-  const torso = new THREE.Group(); hips.add(torso); const chest = limb(tex.torso, LIMB.torso.w, LIMB.torso.h, LIMB.torso.top); chest.position.z = 0.014; torso.add(chest)
+  const torso = new THREE.Group(); hips.add(torso); const chest = fine(limb(tex.torso, LIMB.torso.w, LIMB.torso.h, LIMB.torso.top), 'torso'); chest.position.z = 0.014; torso.add(chest)
   const armB = joint(torso, -0.42, 1.05, -0.09, 'arm'), foreB = joint(armB, 0, -LIMB.arm.len, 0.01, 'fore'), armF = joint(torso, 0.42, 1.05, 0.1, 'arm'), foreF = joint(armF, 0, -LIMB.arm.len, 0.02, 'fore')
-  if (clothes.kind === 'nightdress' || clothes.kind === 'dress' || clothes.kind === 'robe') { const s = limb(tex.skirt, LIMB.skirt.w, clothes.kind === 'dress' ? LIMB.skirt.h * 0.62 : LIMB.skirt.h, LIMB.skirt.top); s.position.z = 0.006; hips.add(s) }
+  if (clothes.kind === 'nightdress' || clothes.kind === 'dress' || clothes.kind === 'robe') { const s = limb(tex.skirt, LIMB.skirt.w, clothes.kind === 'dress' ? LIMB.skirt.h * 0.62 : LIMB.skirt.h, LIMB.skirt.top); s.position.z = 0.006; hips.add(fine(s, 'skirt')) }
   // The same head as at the hearth, small. The face is drawn again whenever it changes.
-  const drawing = await head(id), px = 320, neck = new THREE.Group(); neck.position.set(0, 1.35, 0.05); torso.add(neck)
+  const drawing = await head(id), neck = new THREE.Group(); neck.position.set(0, 1.35, 0.05); torso.add(neck)
+  let px = 320 // fixed: enough for the whole room; the glass asks for more
   const face = document.createElement('canvas'); face.width = face.height = px; const g = face.getContext('2d')!, faceTex = texture(face), size = adult ? 2.1 : 2.5
   const cut = cutOut(skullOf(drawing, spec, true), 1024, 1024, 16)
   const skull = new THREE.Mesh(new THREE.PlaneGeometry(size, size).translate((0.5 - spec.hx) * size, (spec.chin - 0.5) * size - 0.12, 0), paper(faceTex)); skull.castShadow = skull.receiveShadow = true; neck.add(skull)
-  let drawn = ''
+  let drawn = ''; skull.userData.fine = () => { px = 840; faceTex.dispose(); face.width = face.height = px; drawn = ''; return null }
   const drawHead = (mood: Mood, eating: boolean, t: number, marks: string | null) => {
     const chew = eating ? Math.max(0, Math.sin(t * 14)) : 0, blink = (t * 0.31 + size) % 1 > 0.965 ? 1 : 0, key = `${mood}${Math.round(chew * 3)}${blink}${marks}`
     if (key === drawn) return
@@ -75,7 +79,7 @@ async function holder(track: Step<string | null> | undefined, parent: THREE.Obje
 }
 export async function flatCard(name: string, state: string) {
   const c = await card(name, state), s = get(name), m = margin(name) * 2, mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w + m, s.h + m).translate(0, s.h / 2, 0), paper(texture(c)))
-  mesh.castShadow = mesh.receiveShadow = true; return mesh
+  mesh.userData.fine = () => card(name, state, FINE); mesh.castShadow = mesh.receiveShadow = true; return mesh
 }
 
 async function prop(thing: Thing): Promise<Actor> {
@@ -114,7 +118,7 @@ export class Stage {
     return true
   }
   clear() {
-    for (const o of [...this.actors.map((a) => a.root), ...[...this.rooms.values()].map((r) => r.root)]) { this.scene.remove(o); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); const mat = m.material as THREE.MeshStandardMaterial; mat.map?.dispose(); mat.dispose() } }) }
+    for (const o of [...this.actors.map((a) => a.root), ...[...this.rooms.values()].map((r) => r.root)]) { this.scene.remove(o); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); const mat = m.material as THREE.MeshStandardMaterial; mat.map?.dispose(); (m.userData.plain as THREE.Texture | undefined)?.dispose(); mat.dispose() } }) }
     this.actors = []; this.rooms.clear()
   }
   /** Puts everything where it was at that second of that room. */
@@ -126,10 +130,23 @@ export class Stage {
     const light = step(r.light, t, 'evening'), [l, f] = { day: [1.15, 1.35], evening: [1, 1], dim: [0.6, 0.95], night: [0.24, 0.95] }[light]
     this.lamp.intensity = tune.lamp * 22 * l; this.fill.intensity = tune.fill * f; this.fill.color.set(light === 'night' || light === 'dim' ? '#8fa6d8' : '#ffe9c8'); this.own.intensity = glow * 26
   }
-  aim(focus: Actor | null, k: number, width: number, height: number) {
-    const cam = this.camera, want = new THREE.Vector3(8, 3.9, 0), eye = new THREE.Vector3(8 + this.hover.x * tune.depth, 5 + this.hover.y * tune.depth * 0.4, 22)
-    if (focus) { const c = focus.centre(); want.lerp(c, 0.85); eye.lerp(new THREE.Vector3(c.x, c.y + 0.6, c.z + 14), tune.pushIn) }
-    this.look.lerp(want, k); this.from.lerp(eye, k); cam.position.copy(this.from); cam.aspect = width / height; cam.lookAt(this.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
+  /** Under the glass, whatever is in view is drawn again, sharper: people and things first, then the room. One at a time, so no frame waits long. */
+  refine(room: string) {
+    if (this.busy) return
+    // Only one room is kept sharp: a phone has little memory.
+    for (const [id, v] of this.rooms) if (id !== room) v.root.traverse((o) => { const m = o as THREE.Mesh, plain = m.userData.plain as THREE.Texture | undefined; if (plain) { const mat = m.material as THREE.MeshStandardMaterial; mat.map?.dispose(); if (mat.emissiveMap) mat.emissiveMap = plain; mat.map = plain; m.userData.plain = undefined; m.userData.done = false } })
+    const seen = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)), own = this.rooms.get(room)?.root, found: [THREE.Mesh | null, THREE.Mesh | null] = [null, null]
+    for (const [i, top] of [[0, this.actors.map((a) => a.root)], [1, own ? [own] : []]] as const) for (const r of top) if (!found[i] && r.visible) r.traverseVisible((o) => { if (!found[i] && o.userData.fine && !o.userData.done && seen.intersectsObject(o)) found[i] = o as THREE.Mesh })
+    const m = found[0] ?? found[1], inRoom = !found[0]; if (!m) return
+    this.busy = true; m.userData.done = true; const born = this.def
+    void Promise.resolve(m.userData.fine() as HTMLCanvasElement | null).then((c) => { if (!c || this.def !== born) return; const mat = m.material as THREE.MeshStandardMaterial, was = mat.map; mat.map = texture(c); if (mat.emissiveMap) mat.emissiveMap = mat.map; if (inRoom) m.userData.plain = was; else was?.dispose() }).finally(() => setTimeout(() => { this.busy = false }, 24))
+  }
+  private busy = false
+  aim(focus: Actor | null, k: number, width: number, height: number, glass: Zoom | null = null) {
+    const cam = this.camera, want = new THREE.Vector3(8, 3.9, 0), near = glass ? 1 / glass.k : 1, eye = new THREE.Vector3(8 + this.hover.x * tune.depth * near, 5 + this.hover.y * tune.depth * 0.4 * near, 22)
+    // Pointing leans in by itself, unless the player already did with the glass: the more glass, the less lean.
+    if (focus) { const c = focus.centre(), lean = Math.max(0, 1 - ((glass?.k ?? 1) - 1) / 0.8); want.lerp(c, 0.85 * lean); eye.lerp(new THREE.Vector3(c.x, c.y + 0.6, c.z + 14), tune.pushIn * lean) }
+    this.look.lerp(want, k); this.from.lerp(eye, k); cam.position.copy(this.from); cam.aspect = width / height; cam.lookAt(this.look); if (glass && glass.k > 1.0005) cam.setViewOffset(width, height, glass.x * width, glass.y * height, width / glass.k, height / glass.k); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
   }
   size(w: number, h: number, dpr: number) { this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false) }
   draw() { this.renderer.render(this.scene, this.camera) }

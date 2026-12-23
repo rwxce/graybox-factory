@@ -57,6 +57,7 @@ function answer(e: EventName, data?: any) {
   else if (e === 'shut') { shutAt = Math.max(t, shutAt + 0.17); EFFECTS.shut(d, shutAt, 0) } // two eyes never close as one
   else if (e === 'bribe') { bribeAt = t; EFFECTS.bribe(d, t, 0) } else if (e === 'wash') EFFECTS.wash(d, t - bribeAt < 0.2 ? t + 0.45 : t, 0) // the bite first, then the eye it buys
   else if (e === 'seal') EFFECTS.seal(d, t, data === 'gold' ? 2 : data === 'silver' ? 1 : 0)
+  else if (e === 'zoom') EFFECTS.zoom(d, t, Number(data ?? 1))
   else if (e === 'scrub') {
     const now = performance.now() / 1000; if (now - scrubAt < 0.045) return
     const s = Number(document.querySelector<HTMLElement>('#rail')?.style.getPropertyValue('--t')) * Number(document.querySelector('#rail')?.getAttribute('aria-valuemax') ?? 14), gap = now - scrubAt, v = gap < 0.4 ? (s - scrubT) / gap : 1; scrubAt = now; scrubT = s; EFFECTS.scrub(d, t, Number.isFinite(v) ? v : 1)
