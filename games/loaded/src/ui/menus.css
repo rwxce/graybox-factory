@@ -28,7 +28,7 @@
 .mn-rest .mn-tab:nth-child(odd), .mn-list .mn-tab:nth-child(odd) { rotate: -.8deg } .mn-rest .mn-tab:nth-child(even), .mn-list .mn-tab:nth-child(even) { rotate: .6deg }
 .mn-page button:focus, .mn-page input:focus { outline: 0 }
 .mn button:focus-visible, .mn input:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px }
-.mn button.down, .rd button.down { transform: translateY(4px); box-shadow: 0 1px 0 #2b1711 }
+.mn button.down, .rd button.down { translate: 0 4px; box-shadow: 0 1px 0 #2b1711 }
 @media (hover: hover) { .mn-page:not(.mn-fresh) button:hover { filter: brightness(1.18) } .mn-page:not(.mn-fresh) .mn-tab:hover, .mn-page:not(.mn-fresh) .mn-lang:hover { outline: 2px solid var(--lamp); outline-offset: 1px } }
 
 /* boards: a sheet of dark leather, stitched, nailed over the table */

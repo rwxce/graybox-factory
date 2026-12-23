@@ -14,7 +14,7 @@
 .bn-moves { position: absolute; left: 2px; top: 4px; display: flex; flex-direction: column; gap: 8px; width: 92px }
 .bn-tab { min-height: 46px; padding: 5px 10px; border-radius: 12px; background: linear-gradient(#7a4a35, var(--wood)); border: 2px solid var(--line); box-shadow: 0 3px 0 #2b1711, 0 5px 10px #0007; font-size: 15px; line-height: 1.12 } .bn-moves .bn-tab { font-size: 13px; padding: 4px 6px; background: linear-gradient(#5a3853, var(--leather)); border-color: #efe3c855 }
 .bn-tab.main { background: linear-gradient(#ffd68a, var(--lamp) 55%, #d98d28); color: #2a1408; border-color: #6b3d12; font-weight: 800 }
-.bn button.down { transform: translateY(2px); box-shadow: 0 1px 0 #2b1711 } .bn button:disabled { opacity: .42; filter: saturate(.4); cursor: default } .bn button:focus { outline: 0 } .bn button:focus-visible { outline: 3px solid var(--lamp); outline-offset: 1px }
+.bn button.down { translate: 0 2px; box-shadow: 0 1px 0 #2b1711 } .bn button:disabled { opacity: .42; filter: saturate(.4); cursor: default } .bn button:focus { outline: 0 } .bn button:focus-visible { outline: 3px solid var(--lamp); outline-offset: 1px }
 .bn-pad { grid-area: pad; display: flex; flex-direction: column; gap: 7px; padding: 10px; min-width: 0 }
 .bn-odds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px }
 .bn-face { position: relative; height: 56px; min-width: 0; padding: 0 0 2px; border-radius: 10px; border: 2px solid #efe3c826; background: linear-gradient(0deg, #ffb64866 var(--h), #0000 0), #1d142099; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; transition: border-color .15s } .bn-face svg { width: 28px } .bn-face b { font-size: 13px; line-height: 1.1; text-shadow: 0 1px 2px #000 }

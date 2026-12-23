@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "test": "node dev/check.mjs && node tools/rules.mjs && node tools/throws.mjs 2 && node tools/play.mjs",
+    "test:webkit": "node tools/play.mjs accuse sizes --webkit && node tools/play.mjs screens lose --webkit && node tools/play.mjs road fingers --webkit",
     "rules": "node tools/rules.mjs",
     "build": "tsc --noEmit && vite build && node tools/portable.mjs",
     "check:tuning": "node dev/check.mjs",

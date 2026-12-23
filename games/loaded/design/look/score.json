@@ -1,43 +1,43 @@
 {
  "shots": {
   "title": {
-   "reads": 5,
-   "palette": 4,
+   "reads": 4,
+   "palette": 5,
    "light": 4,
    "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "Eye whites are pure flat white with a hard edge, so they look slightly pasted on the dim face",
-     "where": "rival's eyes, computer and phone",
-     "fix": "Tint the whites warm and shade them under the upper lid; keep them the brightest part of the face",
+     "what": "Logo sits on the top of the hat and crowds the head",
+     "where": "phone, top centre",
+     "fix": "Lower the rival or raise/shrink the logo so the hat is clear",
      "serious": false
     },
     {
-     "what": "Juga is a smooth flat disc beside carved wooden plaques",
-     "where": "bottom right, computer and phone",
-     "fix": "Give it a bone, brass or wax surface with a worn edge",
+     "what": "Play button is a plain flat disc beside carved wooden planks",
+     "where": "both, bottom right",
+     "fix": "Give it a material: brass, wax or bone, with an edge and wear",
      "serious": false
     }
    ]
   },
   "trick": {
    "reads": 4,
-   "palette": 4,
+   "palette": 5,
    "light": 4,
    "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "The floating face hint touches the rival's last die and crowds the 72 score",
-     "where": "phone, right side above the tipped die",
-     "fix": "Move the hint clear of the rival's row, or shrink it",
+     "what": "Fingertip only touches the die's lower edge; the die seems to hover rather than be pushed",
+     "where": "both, fifth die",
+     "fix": "Overlap the fingertip on the die face and add a small contact shadow",
      "serious": false
     },
     {
-     "what": "Green paint is a smooth raised bead sitting between pips, more like a sticker than a painted pip",
-     "where": "second and fourth player dice",
-     "fix": "Flatten it, give it a brushed edge and centre it on the pip",
+     "what": "Preview six overlaps the rival's last die and crowds the rival's score",
+     "where": "phone, right of rival's dice",
+     "fix": "Move the preview clear of the rival's row",
      "serious": false
     }
    ]
@@ -46,19 +46,19 @@
    "reads": 4,
    "palette": 4,
    "light": 4,
-   "depth": 4,
+   "depth": 3,
    "finish": 4,
    "faults": [
     {
-     "what": "The speech bubble covers the crystal ball and the wrists",
-     "where": "phone, centre",
-     "fix": "Place it above the head or beside it, clear of the hands",
+     "what": "Player's hands are bright orange with almost no contact shadow, so they float like cutouts in the dim red scene",
+     "where": "both, lower left and right",
+     "fix": "Tint and darken them with the lamp, add contact shadows under palm and fingers",
      "serious": false
     },
     {
-     "what": "The hands are small and cut off at the wrist by the frame, weakly connected to the player",
-     "where": "computer, bottom left and right",
-     "fix": "Enlarge them and show more sleeve",
+     "what": "Score label covers the rival's ringed hand",
+     "where": "both, right hand",
+     "fix": "Move it onto the mat or free table",
      "serious": false
     }
    ]
@@ -67,37 +67,31 @@
    "reads": 4,
    "palette": 4,
    "light": 4,
-   "depth": 3,
+   "depth": 4,
    "finish": 3,
    "faults": [
     {
-     "what": "The filed corner reads as a thin pale plate stuck on the die: an even light outline all round, a flat tone unrelated to the candle, and an edge that seems to stand proud of the die",
-     "where": "left front corner of the big die, computer and phone",
-     "fix": "Remove the uniform outline, cut the silhouette inward, shade the facet as one plane facing away from the candle, and roughen its edge",
+     "what": "Filed corner looks like broken geometry: several flat wedges meeting at a point, scalloped outlines, texture streaks fanning out",
+     "where": "both, front corner of the big die",
+     "fix": "One clean planar cut with a crisp worn rim, paler bone and parallel file strokes",
      "serious": true
     },
     {
-     "what": "The jars do not sit convincingly: their bases overlap the front of the beam with almost no contact shadow",
-     "where": "back shelf, computer and phone",
-     "fix": "Set the bases on the shelf top and add dark contact shadows",
+     "what": "Jars and fish are smooth, flat-coloured plastic, simpler than the painted reference",
+     "where": "both, back shelf",
+     "fix": "Paint glass thickness, reflections, murky liquid and varied tones on the contents",
      "serious": false
     },
     {
-     "what": "Molten lead is a flat grey-lilac disc with faint vertical banding",
-     "where": "ladle, lower left",
-     "fix": "Add a candle reflection, a darker rim and remove the banding",
+     "what": "Candle top burns to plain white and loses its form",
+     "where": "both, candle",
+     "fix": "Lower emission near the wick and keep warm tone in the wax",
      "serious": false
     },
     {
-     "what": "The vice handle crosses the candlestick, so the two brass objects merge",
-     "where": "right of the vice, computer and phone",
-     "fix": "Move the candle right or back, or turn the handle",
-     "serious": false
-    },
-    {
-     "what": "Text boxes of different widths overlap in steps, and the swap button covers a jar",
-     "where": "top left and the Feines tag at the bottom, computer and phone",
-     "fix": "Use one aligned panel per message and keep the button off the jars",
+     "what": "Tip box and swap button cover the jars and clutter the corner",
+     "where": "both, top left",
+     "fix": "Move the swap button to the panel or clear the shelf behind it",
      "serious": false
     }
    ]

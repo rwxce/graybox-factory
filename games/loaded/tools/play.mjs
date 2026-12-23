@@ -119,6 +119,9 @@ const PARTS = {
   // Saying they cheat, with a finger: the button, then the thing that is wrong. Each of the three can be touched, on a phone held both ways.
   async accuse() {
     const g = await open('accuse'), { G, ok, p, press, until } = g
+    // A pressed target must not slip from under the finger: a transform for "pressed" once replaced the one that centres it, and WebKit gave the release to somebody else.
+    { await g.table(3); await G(() => window.__game.act({ do: 'throw' })); await until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown); await g.blind(); await G(() => { const d = window.__game.duel; d.him.thrown = d.him.done = true; d.told = 40; window.__game.act({ do: 'accuse' }) }); await p.waitForTimeout(150)
+      const far = await G(() => Math.max(...[...document.querySelectorAll('.point button, .buttons button')].map((b) => { const a = b.getBoundingClientRect(); b.classList.add('down'); const c = b.getBoundingClientRect(); b.classList.remove('down'); return Math.hypot(a.x - c.x, a.y - c.y) }))); ok('no button jumps when it is pressed', far < 6, far.toFixed(1) + ' px') }
     for (const [w, h] of [[390, 844], [667, 375]]) { await p.setViewportSize({ width: w, height: h })
       for (const [kind, sel] of [['thump', '.mark.die:nth-of-type(3)'], ['sum', '.mark.sum'], ['sleeve', '.mark.hands']]) {
         await g.table(3); await G(() => window.__game.act({ do: 'throw' })); await until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown); await g.blind()
