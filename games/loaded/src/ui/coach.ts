@@ -91,7 +91,7 @@ export class Coach {
     const at = s.at(d); let x: number, y: number, w: number, h: number
     if (typeof at === 'number') { const q = spot(at), p = onPage(q.x, q.y, q.z + (d.me.kept[at] ? 0.5 : 0)); x = p.x; y = p.y; w = h = Math.abs(onPage(1.3, 0.5, 2.2).x - onPage(0, 0.5, 2.2).x) * 1.12 } else { const r = hud.querySelector(at)!.getBoundingClientRect(); x = r.x + r.width / 2; y = r.y + r.height / 2; w = r.width + 16; h = r.height + 16 }
     this.hole.style.cssText = `left:${(x - w / 2).toFixed(1)}px;top:${(y - h / 2).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`
-    this.hole.classList.toggle('low', y - h / 2 < 60); this.hole.classList.toggle('drag', !!s.drag); this.hole.classList.toggle('round', at === THROW); this.box.classList.toggle('wide', frame.wide)
+    this.hole.classList.toggle('low', y - h / 2 < 60); this.hole.classList.toggle('drag', !!s.drag); this.hole.classList.toggle('co-round', at === THROW); this.box.classList.toggle('wide', frame.wide)
     // The card keeps its place, unless what it points at is there: then it goes under it, arrow and all, or beside it on a wide page.
     this.card.style.top = this.card.style.left = ''; const c0 = this.card.getBoundingClientRect(), l = x - w / 2, b = y + h / 2 + (y - h / 2 < 60 ? 50 : 14)
     if (l < c0.right + 6 && x + w / 2 > c0.left - 6 && y - h / 2 < c0.bottom && b > c0.top) { if (frame.wide && x < frame.w / 2) this.card.style.left = x + w / 2 + 14 + 'px'; else if (!frame.wide) this.card.style.top = Math.min(b, innerHeight - c0.height - 6) + 'px' }
