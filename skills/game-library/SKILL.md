@@ -38,7 +38,7 @@ Some guides here, and the repositories they come from, call cloud services. In G
 
 | A guide says | Use |
 |---|---|
-| Gemini, `imagegen` or another image API | Codex CLI image generation (`make-game/look.md`, `make-game/generate.md`) |
+| Gemini, `imagegen` or another image API | Codex CLI, planned and drawn with `plan-codex-art` |
 | Tripo, Meshy, Hyper3D, Hunyuan3D or another image-to-3D service | TRELLIS.2 or Pixal3D, then Blender to clean and fit it, or Blender alone (`make-game/generate.md`, `make-game/model-from-images.md`) |
 | ElevenLabs or another music or ambience service | ACE-Step 1.5 (`game-music`) |
 | A sound-effects service | Web Audio synthesis (`make-game/feel.md`) |

@@ -11,8 +11,8 @@ Use this whenever your tool can start other agents: subagents (Claude Code's Age
 | **Lead** (you) | `GAME.md`, the roadmap, contracts, the core loop, wiring modules into `main.js`, running gates, merging | hand a task without a done-when; merge without the playtest |
 | **Coder** workers | one module or feature, in its own files and its own git worktree | edit files another worker owns, or `main.js` |
 | **Research** workers | `genre-research` for three or four hits each, with sources | design the game |
-| **Look** worker | reference pictures with Codex CLI, `design/look/look.md` (`look.md`) | write game code |
-| **Asset** workers | one model each, as a Blender script (`model-from-images.md`), or a texture, or a sound patch | touch the collider or the rules |
+| **Artist**, one per game | the style picture and `design/look/look.md` (`look.md`), then every Codex picture: it owns the art plan, the log and the quota (`plan-codex-art`) | write game code; draw what the plan does not have |
+| **Asset** workers | one model each, as a Blender script (`model-from-images.md`), or a sound patch | touch the collider or the rules; call Codex on their own |
 | **Critics** | judge with fresh eyes: one model, the look, the fun, the code | see how it was made, or the maker's opinion |
 
 Codex CLI only draws pictures in this skill; the coding agents write the code.
@@ -29,6 +29,9 @@ Right after the yes, write `design/roadmap.md`: every task from the yes to the h
 | G2 | AI player and edge-case tests | coder | C1 | tests/ | runs against a stub | ready |
 | G3 | level layout from GAME.md | coder | C1 | src/level.js | every goal reachable (test) | ready |
 | F1 | events table and answers | coder | G1 | src/feel.js, design/feel.md | missing() empty | waiting |
+| P1 | art plan, sizes tried with grey boxes | artist | G1 | design/art-plan.json, design/art-log.md | `draw.mjs plan` says it is ready | waiting |
+| P2 | one sample per family | artist | P1, the fun goal reached | design/art/ | approved in the running game | waiting |
+| P3 | the rest of the pictures | artist | P2 | design/art/, public/art/ | nothing left to draw, or stand-ins and the list | waiting |
 | A1 | hero model | asset | G1 | assets-src/hero.build.py, public/models/hero.glb | model critic: taste only | waiting |
 | S1 | ambience and music | coder | C1 | src/audio/ | plays after first input, M mutes | ready |
 | M1 | title screen and menus to the look | coder | C1 | src/menu.js, index.html styles | playtest clicks through; title shot in the look gate | ready |
@@ -61,10 +64,10 @@ Game: <path>. Read GAME.md, design/look/look.md, src/contract.md first.
 You own: <files>. Read-only: everything else. Do not edit main.js.
 Contract: <the exports or window.__game fields you must provide or may use>
 Done when: <the command that passes, e.g. npm run playtest, node dev/look.mjs gate>
-Skills: <the guides to read, e.g. make-game/feel.md, game-library game-feel; always controls.md for input, menus or a HUD; with each library guide, its game-library/ours/ note>
+Skills: <the guides to read, e.g. make-game/feel.md, game-library game-feel; plan-codex-art if the task needs pictures, with who owns the plan; always controls.md for input, menus or a HUD; with each library guide, its game-library/ours/ note>
 The user has said: <every preference and past complaint that touches this task, copied from memory and CLAUDE.md; the worker cannot see them>
 Start from: <the code that already does this well: copy how it works, and say in the report where you left it and why>
-Do not: <what is out of scope>; anything that costs money or uploads the user's files: stop and report.
+Do not: <what is out of scope>; call `codex` directly, or draw pictures that are not in the plan; anything that costs money or uploads the user's files: stop and report.
 Report: at most ten lines: what you did, the files, the command output, what is weak.
 ```
 
@@ -84,14 +87,14 @@ A critic gets the result, the reference and the rules, and nothing about how it 
 
 | Stage | Lead | Workers at the same time |
 |---|---|---|
-| Creative | questions to the user, `GAME.md` | research ×2–3, look (one Codex call per shot) |
-| Grey boxes | contract, core loop | AI player and tests, level layout, sound and ambience, feel answers once events exist |
+| Creative | questions to the user, `GAME.md` | research ×2–3, artist (one style picture) |
+| Grey boxes | contract, core loop | artist: the art plan and stand-ins at their real size; AI player and tests, level layout, sound and ambience, feel answers once events exist |
 | Fun | one tuning goal (`auto.md`) | fun critic on each build, edge-case tests |
-| Art | joins, scale, colliders | one asset worker per model, textures, effects, title screen and menus; generated assets one worker each, only if asked (`generate.md`) |
+| Art | joins, scale, colliders | one asset worker per model, effects, title screen and menus; the artist: samples, then the rest; generated 3D and audio one worker each, only if asked (`generate.md`) |
 | Polish | merges, frame time | look critic rounds, code critic, the stranger on a computer and on a phone |
 | Film | — | clips, cinematics shot list |
 
-Tell the user, with the yes, roughly how many agent runs the plan needs. Paid services still wait for their own yes (`auto.md`).
+Tell the user, with the yes, roughly how many agent runs the plan needs, and how many Codex drawings if it has any. Paid services still wait for their own yes (`auto.md`).
 
 ## Gotchas
 

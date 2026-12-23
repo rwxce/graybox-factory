@@ -17,7 +17,7 @@
   "ogLocale": "en_US",
   "meta": {
     "title": "Graybox Factory · browser games with your coding agent",
-    "description": "Describe a game and your coding agent builds it in the browser: grey boxes first, then fun, then the art. Free skills for Claude Code, Codex, Cursor and OpenCode, with 93 game development guides.",
+    "description": "Describe a game and your coding agent builds it in the browser: grey boxes first, then fun, then the art. Free skills for Claude Code, Codex, Cursor and OpenCode, with 94 game development guides.",
     "ogDescription": "Grey boxes go in. Games come out."
   },
   "nav": {
@@ -80,7 +80,7 @@
   },
   "install": {
     "title": "One prompt, any agent.",
-    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies seven skill folders, nothing else. No plugin, and no script from this repo runs.",
+    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies eleven skill folders, nothing else. No plugin, and no script from this repo runs.",
     "anyAgent": "and any agent that reads <code>SKILL.md</code> folders",
     "agentsLabel": "Works with"
   },
@@ -128,8 +128,8 @@
     "note": "No trick: it plays the course again and again with new numbers and keeps the best."
   },
   "skills": {
-    "title": "93 guides, and your agent knows which one to open.",
-    "sub": "Ten are ours. The other 83 come from authors we trust, and we look for updates every week.",
+    "title": "94 guides, and your agent knows which one to open.",
+    "sub": "Eleven are ours. The other 83 come from authors we trust, and we look for updates every week.",
     "search": "Search the guides",
     "placeholder": "Search: jump, enemies, Unity, music…",
     "also": "{\"jump\":\"platformer\",\"enemies\":\"enemy\",\"music\":\"audio\",\"cars\":\"physics\",\"drawing\":\"blender\",\"publish\":\"steam itch\",\"mobile\":\"touch\"}",

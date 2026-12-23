@@ -1,6 +1,6 @@
 ---
 name: make-game
-description: Build a browser game with the user, the way studios do. A lead agent plans a roadmap and hands tasks to parallel workers and fresh-eyed critics. Grey boxes first, fun before pretty, the look decided up front with reference pictures drawn by Codex CLI, every event answered with sound and effects, an AI that playtests every build with Playwright, a look gate scored on the real GPU, then free art scaled to fit, Blender MCP for missing models, and clips filmed by the playtest. Use when the user wants to make, prototype or polish a game ("make me a game where…", "build the game in this PDF", "turn my grey boxes into real art", "playtest my game", "record a clip of my game"). Also covers the Godot route (Jolt physics, navmesh enemies, Terrain3D worlds, Voxel Tools destructible ground, Effekseer effects, headless GDScript playtests) and the Unreal Engine route through Unreal's built-in MCP server.
+description: Build a browser game with the user, the way studios do. A lead agent plans a roadmap and hands tasks to parallel workers and fresh-eyed critics. Grey boxes first, fun before pretty, the look decided up front with one style picture drawn by Codex CLI, every event answered with sound and effects, an AI that playtests every build with Playwright, a look gate scored on the real GPU, then free art scaled to fit, Blender MCP for missing models, and clips filmed by the playtest. Use when the user wants to make, prototype or polish a game ("make me a game where…", "build the game in this PDF", "turn my grey boxes into real art", "playtest my game", "record a clip of my game"). Also covers the Godot route (Jolt physics, navmesh enemies, Terrain3D worlds, Voxel Tools destructible ground, Effekseer effects, headless GDScript playtests) and the Unreal Engine route through Unreal's built-in MCP server.
 ---
 
 # make-game
@@ -18,6 +18,7 @@ The user decides what the game is and how it looks at the start. Then you build 
 - **Lead a team** whenever your tool can start other agents: read `team.md`. You plan, write the contracts, hand out tasks, judge with critics and merge.
 - **Working is not finished.** A build is ready only when it passes the feel gate (`feel.md`) and the look gate (`look.md`) as well as the playtest. Sound, effects, the look and a real start screen (`menus.md`) are part of every game, not extras. Generated assets and cinematics are extras: only when the user asks (`generate.md`, `game-cinematics`).
 - **Controls start from the code that works** (`controls.md`): the mouse, the thumbs and the choices are where players find most faults.
+- **Pictures from Codex are planned, never improvised.** Load the sibling skill `plan-codex-art` before the first one and before repeating any; its script makes the calls. They spend the user's quota.
 - **When the user reports a fault**, load the sibling skill `fix-reported-bug` before the first edit. Never say "fixed" for something you did not see fail.
 - **Auto mode is the default** once the user says yes to `GAME.md`: read `auto.md`. If they ask to go step by step, end each step with a screenshot, what changed, the playtest result and the question for the next one, and wait.
 
@@ -30,9 +31,9 @@ Read `intake.md` and follow it. There are two ways in, and both end in the same 
 
 Before you show the page, load the sibling skill `genre-research`: find the hits of the same kind, what the player does in them every 10 to 60 seconds, and check our design against them. A game with mood but no decision, rule or way to lose is boring however good it looks; this step is not optional.
 
-Then decide the look with `look.md`, part 1: three target shots, a reference picture for each (Codex CLI draws them), the palette, the light and the effects. A game whose look was never decided looks like a pile of assets; this step is not optional either. Research and pictures run as parallel workers (`team.md`).
+Then decide the look with `look.md`, part 1: three target shots, one style picture (drawn through the sibling skill `plan-codex-art`), the palette, the light and the effects. A game whose look was never decided looks like a pile of assets; this step is not optional either. Research and the picture run as parallel workers (`team.md`).
 
-Show the page and the pictures and get a clear yes before you build anything. Then read `auto.md` and `team.md`: write the roadmap, and from here on you build without check-ins.
+Show the page and the picture and get a clear yes before you build anything. Then read `auto.md` and `team.md`: write the roadmap, and from here on you build without check-ins.
 
 ## Step 2. Grey boxes
 
@@ -58,7 +59,7 @@ If the user says it is boring, slow or not scary, do not start with numbers: loa
 
 Read `assets.md` and `design/look/look.md` first: every piece is chosen or built for the palette, the light and the materials written there, and the effects follow `feel.md`, part 3. In short: find a pack on Kenney (CC0) or Quaternius (Quaternius Asset License: free in games, no reselling the models), download it into `public/models/` of the user's game, load with `GLTFLoader`, and scale every model with `kit/scale-fit.js` relative to the player (`fitToReference`), so nothing arrives the size of a house. Keep the grey-box mesh as the physics collider; the art is only a visual child.
 
-If the user asked for generated assets (painted skies, PBR textures, hero models from pictures, real sound effects), follow `generate.md`; it is off unless they ask, and it asks before anything is paid.
+If the user asked for generated assets (sprites, painted skies, PBR textures, hero models from pictures, real sound effects), follow `generate.md`, with `plan-codex-art` for the pictures; it is off unless they ask, and it asks before anything is paid.
 
 If no pack has the piece, offer Blender MCP (`blender-mcp.md`) or a blocky in-code model. For the pieces everyone will look at, or when the user brings pictures, follow `model-from-images.md`: every part listed, built and checked against the pictures.
 
@@ -105,7 +106,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `greybox.md` | building the first level |
 | `auto.md` | building without check-ins: gates, one goal, the critic, when to ask |
 | `team.md` | leading workers and critics: the roadmap, contracts, briefs, the loop |
-| `look.md` | deciding the look with reference pictures, and the look gate |
+| `look.md` | deciding the look with one style picture, and the look gate |
 | `feel.md` | events that answer, effects, sound by default, and the feel gate |
 | `controls.md` | before any input code: the mouse, phones, and choices nobody takes by accident |
 | `menus.md` | the title screen and the menus: what every game has, designing it, references |
@@ -128,6 +129,10 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 ## Research before design
 
 The sibling skill `genre-research` finds the successful games of the same kind, takes their gameplay apart, and turns what they share into checks for `GAME.md` and the playtest. Run it in the creative phase and whenever a build is called boring.
+
+## Pictures
+
+The sibling skill `plan-codex-art` decides which pictures the game needs, their size and who makes them, and draws them with few calls to Codex CLI.
 
 ## Music, talking faces and cinematics
 

@@ -24,7 +24,7 @@ Then ask for a game: *"Make me a rally game round an island."*
 
 <br>
 
-[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the seven skill folders and nothing else, and never runs a script from this repo.
+[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the eleven skill folders and nothing else, and never runs a script from this repo.
 
 You need Node 22+ and pnpm (or npm). The first playtest installs Playwright's Chromium, about 150 MB, once. Blender MCP and godot-mcp are optional; `INSTALL.md` shows how to connect them to each agent, with the security warning first.
 
@@ -38,7 +38,7 @@ You decide what the game is and how it looks, and say yes once. Then your agent 
 
 | | Step | What happens |
 |---|---|---|
-| 1 | **Describe it** | An idea and a few questions, or a full design sheet in PDF with its drawings. Research into the hits of the same kind, and three reference pictures of the look drawn with Codex CLI. All of it becomes one page, `GAME.md`, and you say yes before anything is built. |
+| 1 | **Describe it** | An idea and a few questions, or a full design sheet in PDF with its drawings. Research into the hits of the same kind, and one style picture of the look drawn with Codex CLI. All of it becomes one page, `GAME.md`, and you say yes before anything is built. |
 | 2 | **Grey boxes** | A roadmap, then a playable level with plain shapes from a Three.js + Rapier + Vite starter, built by parallel workers. Every event already answers with sound, particles and shake. |
 | 3 | **Make it fun** | Drag sliders in the control panel while you play: speed, timing, camera. Or your agent works towards one measurable goal: one change, play, keep it or undo it. |
 | 4 | **An AI plays it** | Playwright drives the controls through `window.__game`, checks the score and saves screenshots and video. A broken build never reaches you. |
@@ -69,12 +69,13 @@ It is a three-lap rally against three rivals round a 1.16 km island track: Rapie
 
 ## The skills
 
-Ten [Agent Skills](https://agentskills.io/), plain folders any agent can read:
+Eleven [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 
 | Skill | Use it for |
 |---|---|
 | [`make-game`](skills/make-game/SKILL.md) | The whole method: a lead agent with parallel workers and critics, the starter, the playtests, the feel and look gates, and the clips |
 | [`genre-research`](skills/genre-research/SKILL.md) | Before designing, and when a game is boring: the hits of the same kind, what players do in them every minute, and checks our game must pass |
+| [`plan-codex-art`](skills/plan-codex-art/SKILL.md) | Before any picture from Codex CLI: which ones the game needs, at what size and who makes them, one sample approved in the game, and a script that checks and logs every call |
 | [`fix-reported-bug`](skills/fix-reported-bug/SKILL.md) | When someone who plays says it does not work: see it fail, compare, ask their device, and leave a check behind |
 | [`learn-from-games`](skills/learn-from-games/SKILL.md) | At the end of a game: what it taught becomes a reminder, a check or better starter code for the next one |
 | [`build-exploration-game`](skills/build-exploration-game/SKILL.md) | Adventures: rooms, pursuit, hiding and mobile controls |
@@ -140,6 +141,8 @@ skills/make-game/
   kit/            mouse.js, scale-fit.js, record-clip.mjs, read-sheet.mjs
 skills/genre-research/
                   research the hits of the same kind and check the design against them
+skills/plan-codex-art/
+                  few Codex drawings that stay: the plan, the samples, and the kit that draws and logs
 skills/fix-reported-bug/
                   from "it doesn't work" to a fix that stays fixed
 skills/learn-from-games/

@@ -6,7 +6,7 @@ Start once the grey-box version works. The grey box already fixed the size, the 
 
 ## 1. Gather the pictures
 
-Ask for what exists: a drawing, a photo, a screenshot. One picture shows one side, so ask for or make the others: front, side, back, three quarters. If an image or video model draws the missing views, show them to the user first and check that the count of wheels, windows and fingers agrees between views. Throw away the view that disagrees.
+Ask for what exists: a drawing, a photo, a screenshot. One picture shows one side, so ask for or make the others: front, side, back, three quarters. Codex can draw the missing views as one sheet, a single call, so they agree with each other (`plan-codex-art`). Show them to the user first and check that the count of wheels, windows and fingers agrees between views. Throw away the view that disagrees.
 
 Keep them in `design/references/<piece>/` with a line saying where each came from and whether the game may use it. If there are no pictures, describe the piece in writing and get a yes on the description.
 

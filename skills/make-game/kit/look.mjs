@@ -1,4 +1,4 @@
-// The look check: the game's target shots next to their reference pictures, on the real graphics card,
+// The look check: the game's target shots next to their references, on the real graphics card,
 // and a gate on the critic's scores. Run it from the game's folder (it uses the game's @playwright/test).
 //
 //   node dev/look.mjs shots <url> [design/look/shots.json]   pictures and side-by-sides in design/look/check/
@@ -16,7 +16,7 @@ const CRITERIA = ["reads", "palette", "light", "depth", "finish"];
 function load(file) {
   const plan = JSON.parse(readFileSync(file, "utf8"));
   if (!Array.isArray(plan.shots) || plan.shots.length === 0) throw new Error(`${file}: needs a "shots" list`);
-  for (const shot of plan.shots) if (!shot.id || !shot.ref) throw new Error(`${file}: every shot needs an "id" and a "ref" picture`);
+  for (const shot of plan.shots) if (!shot.id || !(shot.ref || shot.see)) throw new Error(`${file}: every shot needs an "id", and a "ref" picture or the words in "see"`);
   return plan;
 }
 
@@ -65,9 +65,14 @@ async function shots(url, file) {
   }
 
   // One side-by-side per shot, reference on the left, and one sheet with all of them.
+  // A shot written only in words is shown next to the style picture, if there is one.
+  const reference = (shot) => {
+    const picture = shot.ref ?? plan.style;
+    return picture ? `<figure><img src="${dataUrl(resolve(picture))}"><figcaption>${shot.ref ? "reference" : "style of the game, another moment: compare light and colour, and the scene with the words above"}</figcaption></figure>` : "";
+  };
   const row = (shot) => `
     <section><h2>${shot.id}</h2><p>${shot.see ?? ""}</p>
-      <div><figure><img src="${dataUrl(resolve(shot.ref))}"><figcaption>reference</figcaption></figure>
+      <div>${reference(shot)}
       <figure><img src="${dataUrl(join(out, `${shot.id}.game.png`))}"><figcaption>game</figcaption></figure></div>
     </section>`;
   const style = `<style>body{margin:0;padding:24px;background:#1b1b1b;color:#eee;font:15px system-ui}

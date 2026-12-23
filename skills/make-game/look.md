@@ -10,27 +10,18 @@ Do this after `genre-research` and before you show `GAME.md`. The user approves 
 
 Pick the three moments a player will remember and a stranger will see first: usually the opening view, the busiest moment of play, and the climax or the ending. Add a fourth, the **title screen**, designed with `menus.md`. For each, write one line: where the camera is, what is in frame, what is happening.
 
-### 2. Reference pictures with Codex CLI
+### 2. One style picture
 
-Make one picture per target shot. If [Codex CLI](https://github.com/openai/codex) is installed (`codex --version`), it draws them with its image tool. Run it in the folder the pictures go in, one shot per call, so calls can run in parallel:
+Draw **one** picture before the yes: the target shot that decides most, usually the busiest moment of play. Describe the other shots in words, in the same `look.md`: light, colours, what is in frame. One picture is enough to say "yes, like this" or "no", and the others would repeat its answer. Draw a second only when it settles something the first cannot, such as a second world with another light, and say which.
 
-```bash
-mkdir -p design/look/refs
-codex exec --skip-git-repo-check -s workspace-write -C design/look/refs \
-  "Draw a 16:9 concept art frame for a browser game and save it as start.png in this folder. Do nothing else.
-   Shot: third-person camera behind a small yellow submarine entering a dark sea trench.
-   Light: one cold key light from the sub's lamp, deep blue fog, bioluminescent cyan accents.
-   Palette: #0b1a2e #12385a #1fd1c9 #ffd23f #f25f5c. Style: stylised low-poly, soft bevels, no outlines.
-   Must read at a glance: the sub, the path down. No text, no logos, no real people, no other games' characters."
-```
+Load the sibling skill `plan-codex-art` first. It starts the game's art plan with this picture and draws it with its script, on [Codex CLI](https://github.com/openai/codex)'s default model.
 
-- Use Codex's default model. Do not ask it to write game code; it only draws.
-- Write the prompt from `GAME.md`: shot, light, palette, style, what must read. Never name a living artist, a film or another game.
-- With the user's own drawings, pass them with `-i drawing.png` only after they say yes to sending them (`auto.md`, "When to stop and ask").
-- Make two or three takes of each and keep the one that fits best. Throw away any with wrong counts (wheels, fingers, windows) or text.
-- No Codex? Use any image tool the user has, or paint over a grey-box screenshot in Blender, or skip the pictures and write the shot in words. Say which.
+- Write it from `GAME.md`: shot, light, palette, style, what must read. Say where the camera is and how big the player is in the frame. Never name a living artist, a film or another game.
+- Attach the user's own drawings only after they say yes to sending them (`auto.md`, "When to stop and ask").
+- If the user does not like it, ask what is wrong in one line and edit the same picture.
+- No Codex? Use any image tool the user has, or paint over a grey-box screenshot in Blender, or write the shot in words. Say which.
 
-These pictures are targets, not assets. Nothing from them ships in the game unless the user says so.
+Copy the take you keep to `design/look/refs/<shot>.png`. It is a target, not an asset, unless the page the user approves gives it a second use, such as the background or the title picture.
 
 ### 3. Write the look in `design/look/look.md`
 
@@ -48,22 +39,23 @@ Put the palette into `src/tuning.json` as colour entries (`"#1fd1c9"`) so the pa
 
 ### 4. The target shots file
 
-`design/look/shots.json` names each shot and its picture. The `look.mjs` check reads it:
+`design/look/shots.json` names each shot. The `look.mjs` check reads it. A shot without `ref` is judged by its words in `see`, next to the `style` picture:
 
 ```json
 {
   "size": [1280, 720],
   "pass": 4,
+  "style": "design/look/refs/chase.png",
   "shots": [
-    { "id": "start", "ref": "design/look/refs/start.png", "see": "the sub enters the trench, the path down is clear" },
+    { "id": "start", "see": "the sub enters the trench, the path down is clear" },
     { "id": "chase", "ref": "design/look/refs/chase.png", "see": "eels close in, the lamp flickers" },
-    { "id": "end", "ref": "design/look/refs/end.png", "see": "the leviathan's eye opens in the dark" },
-    { "id": "title", "ref": "design/look/refs/title.png", "see": "the logo over the trench, Play is the first thing the eye finds" }
+    { "id": "end", "see": "the leviathan's eye opens in the dark" },
+    { "id": "title", "see": "the logo over the trench, Play is the first thing the eye finds" }
   ]
 }
 ```
 
-Show the pictures with `GAME.md`, under **Looks and sounds like**.
+Show the picture with `GAME.md`, under **Looks and sounds like**.
 
 ## Part 2. Check the look, before hand-over
 
