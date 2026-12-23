@@ -14,5 +14,9 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 | Three critics each found different things | one looked at pictures, one at words, one at the screen without context | keep them apart: a critic with one job finds more |
 | Repeated complaints from the critic on what code drew over painted art | a flat shape shows only when it lies on paint | anything that touches painted art gets painted, or grain and a shaded edge. One drawing with several small parts (hand, lids, sauce) fixed four faults |
 | Fairness was never argued about | `tools/rules.mjs` proves for every case, version and language that a proof is visible, big enough and long enough | copy the idea to any game where the player must find things |
+| 122 green checks, and the phone held sideways hid its own "Got it" button | the check looked at the playing screen only, not at the papers on top of it, and asked "do they overlap", not "can I see all of it" | the layout check opens **every** paper at every size: last button on screen, no text cut, nothing over a face |
+| Sliding off a hold-to-confirm button still fired | written new instead of taken from the shared button, which does let go | hold buttons belong in the shared menu kit |
+| Escape did nothing for three seconds | an "is something chosen?" test that did not ask which state the game was in | press Escape in every state of the game, not in one |
+| Both strangers clicked the sleeping boy's face and nothing happened | the fairness proof used our box, not the place where a person looks | the test clicks on the **face** of whoever must be pointed at |
 
 **Worth repeating:** a pure function of time for every scene (running back is free, tests can jump anywhere); one blank head per character with the face in code; `window.__game.at(...)` straight into any moment, which served tests, critics, pictures and the film.
