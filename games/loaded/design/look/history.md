@@ -1,11 +1,8 @@
-# Where the look check stands: RED after ten rounds
+# Where the look check stands: RED after eleven rounds
 
-`score.json` is the tenth round, untouched. Title and trick pass. **Two shots do not:**
+`score.json` is the eleventh round, untouched. Title, trick and caught pass with 4 or more on everything. **One thing is red: workshop, 3 on finish, one serious fault, the filed corner.**
 
-- **workshop: 3 on finish, one serious fault.** The filed corner reads as broken geometry: "flat wedges meeting at a point, scalloped outlines and fanned texture streaks". The critic asks for one clean cut, crisp rim, paler bone, parallel file strokes.
-- **caught: 3 on depth, nothing serious.** The player's two hands are bright orange and have almost no contact shadow. (Rounds 6 to 9 gave this shot 4; the hands had not changed.)
-
-**Why ten rounds.** `skills/make-game/look.md` allows eight. The coordinator authorised the ninth and then the tenth, each after a real change of the picture, each with a fresh critic who saw only `shots.json`, the reference and the pictures. Nothing in the picture was changed after round ten.
+**Why eleven rounds.** `skills/make-game/look.md` allows eight. The coordinator authorised the ninth, tenth and eleventh one by one, each after a real change of the picture and each with a fresh critic who saw only `shots.json`, the reference and the pictures. Round eleven was for two changes: the cut as one single plane, and the player's hands in "caught" (darker, with a contact shadow, and the rival's sum moved off the rings), which went from 3 to 4 on depth. Nothing in the picture was changed after it.
 
 | Round | The cut | What the critic said |
 |---|---|---|
@@ -14,7 +11,8 @@
 | 8 | pale shell, darker bone inside | torn paper |
 | 9 | bigger, flat, on the outline of the die, pale edge | a plate stuck on |
 | 10 | small, off the pips, four file strokes, no edge, toned by the lamp | broken geometry |
+| 11 | one flat plane, a rounded triangle, parallel marks | a wood-grain patch, too close in tone to the faces beside it, touching a pip |
 
-"Stuck on" is gone since the edge, the painted slope and the sliced pips went. What is left is the shape: four strokes are too many. The untried middle: the cut of round ten with ONE plane (`filedOff`, keep only the first stroke) and the file marks all in one direction.
+What the critics asked for pulls both ways: round 8 wanted a clean rim and round 11 broken edges; round 10 parallel strokes and round 11 crossed ones; round 9 a darker facet and round 10 a paler one. What they agree on: clear of the pips, and a light value of its own. The cut has the same value as its neighbours in rounds 10 and 11.
 
 Changed from the targets on purpose: "caught" keeps the whole rival and the hands in the picture, the clock is a bar in the panel and not a ring, and the dice show fresh paint and not a seventh pip.

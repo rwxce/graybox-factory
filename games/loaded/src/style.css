@@ -86,3 +86,5 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 /* The die to try the first trick on. */
 .aim { position: absolute; left: 0; top: 0; pointer-events: none } .aim::before { content: ''; position: absolute; left: -11px; top: -26px; width: 16px; height: 16px; border: solid #9cc53b; border-width: 0 5px 5px 0; transform: rotate(45deg); filter: drop-shadow(0 2px 2px #000a); animation: aim .7s ease-in-out infinite alternate } @keyframes aim { to { translate: 0 -8px } }
 .pop.tie { white-space: nowrap; font-size: 20px }
+/* Hands flat on the wood, in the dim red light of a search: darker, and with a shadow that touches them. */
+.hand[data-on=open] { filter: brightness(.62) saturate(1.45) hue-rotate(-9deg) drop-shadow(0 1px 1px #000) drop-shadow(0 4px 4px #000) drop-shadow(0 7px 9px #000c) }

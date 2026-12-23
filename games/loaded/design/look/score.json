@@ -8,36 +8,36 @@
    "finish": 4,
    "faults": [
     {
-     "what": "Logo sits on the top of the hat and crowds the head",
-     "where": "phone, top centre",
-     "fix": "Lower the rival or raise/shrink the logo so the hat is clear",
+     "what": "Eye whites far brighter than the dim face, so they look slightly pasted on",
+     "where": "Dolores, computer and phone",
+     "fix": "Tint the whites warm and shade them under the lids, keeping the glint",
      "serious": false
     },
     {
-     "what": "Play button is a plain flat disc beside carved wooden planks",
-     "where": "both, bottom right",
-     "fix": "Give it a material: brass, wax or bone, with an edge and wear",
+     "what": "Play button is a flat plain disc beside textured wooden plaques",
+     "where": "bottom right, computer and phone",
+     "fix": "Give it a rim, wear and material, such as brass or bone",
      "serious": false
     }
    ]
   },
   "trick": {
-   "reads": 4,
+   "reads": 5,
    "palette": 5,
    "light": 4,
    "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "Fingertip only touches the die's lower edge; the die seems to hover rather than be pushed",
-     "where": "both, fifth die",
-     "fix": "Overlap the fingertip on the die face and add a small contact shadow",
+     "what": "Player dice have rough, nibbled bottom edges and weak contact shadow, so they sit slightly loose on the leather",
+     "where": "front row, computer and phone",
+     "fix": "Clean the lower silhouette and add a tight dark contact shadow",
      "serious": false
     },
     {
-     "what": "Preview six overlaps the rival's last die and crowds the rival's score",
-     "where": "phone, right of rival's dice",
-     "fix": "Move the preview clear of the rival's row",
+     "what": "Target-face badge touches the rival's last die and crowds the score plate",
+     "where": "right of the rival row, phone",
+     "fix": "Move the badge clear of the rival dice",
      "serious": false
     }
    ]
@@ -46,19 +46,19 @@
    "reads": 4,
    "palette": 4,
    "light": 4,
-   "depth": 3,
+   "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "Player's hands are bright orange with almost no contact shadow, so they float like cutouts in the dim red scene",
-     "where": "both, lower left and right",
-     "fix": "Tint and darken them with the lamp, add contact shadows under palm and fingers",
+     "what": "Player hands are small, cropped at the wrist and have a soft dark halo, so they feel cut out",
+     "where": "bottom corners, mostly computer",
+     "fix": "Bring in more sleeve and replace the halo with a contact shadow from the lamp",
      "serious": false
     },
     {
-     "what": "Score label covers the rival's ringed hand",
-     "where": "both, right hand",
-     "fix": "Move it onto the mat or free table",
+     "what": "Speech bubble covers the top of the crystal ball and the chest",
+     "where": "centre, phone",
+     "fix": "Raise or shift the bubble to clear the ball",
      "serious": false
     }
    ]
@@ -71,27 +71,27 @@
    "finish": 3,
    "faults": [
     {
-     "what": "Filed corner looks like broken geometry: several flat wedges meeting at a point, scalloped outlines, texture streaks fanning out",
-     "where": "both, front corner of the big die",
-     "fix": "One clean planar cut with a crisp worn rim, paler bone and parallel file strokes",
+     "what": "Filed corner reads as a wood-grain patch stuck on: rounded triangular outline, straight plank-like stripes, nearly the same tone as the faces round it, and it touches a pip",
+     "where": "near corner of the big die, computer and phone",
+     "fix": "Make it a plane with its own light value, crisp broken edges, fine crossed scratches instead of grain, clear of the pip",
      "serious": true
     },
     {
-     "what": "Jars and fish are smooth, flat-coloured plastic, simpler than the painted reference",
-     "where": "both, back shelf",
-     "fix": "Paint glass thickness, reflections, murky liquid and varied tones on the contents",
+     "what": "Jars and contents are smooth and toy-like: plain goldfish, blobby pickles, one hard white streak; below the painted reference",
+     "where": "back shelf, computer and phone",
+     "fix": "Paint in skin texture, murky liquid, softer reflections and lid cloth folds",
      "serious": false
     },
     {
-     "what": "Candle top burns to plain white and loses its form",
-     "where": "both, candle",
-     "fix": "Lower emission near the wick and keep warm tone in the wax",
+     "what": "Candle top and upper wax burn to plain white",
+     "where": "candle, computer and phone",
+     "fix": "Lower the exposure there and keep warm wax tone",
      "serious": false
     },
     {
-     "what": "Tip box and swap button cover the jars and clutter the corner",
-     "where": "both, top left",
-     "fix": "Move the swap button to the panel or clear the shelf behind it",
+     "what": "Tip panel and swap button cover the left jars",
+     "where": "top left, computer and phone",
+     "fix": "Move those jars or leave the shelf empty behind the text",
      "serious": false
     }
    ]
