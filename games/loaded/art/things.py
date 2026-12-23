@@ -16,6 +16,7 @@ def sleeves():  # the arm goes on past the drawing: the plain knit above the str
     a = Image.open(OUT / 'hand.webp').convert('RGB').crop((95, 281, 225, 303)).resize((240, 40), Image.LANCZOS); page = Image.new('RGB', (240, 80)); page.paste(a, (0, 0)); page.paste(a.transpose(Image.FLIP_TOP_BOTTOM), (0, 40))
     page.save(OUT / 'sleeve.webp', quality=88, method=6)
 sleeves()
+Image.fromarray(cut(Image.open(RAW / 'arm-1.png'))).resize((576, 864), Image.LANCZOS).save(OUT / 'arm.webp', quality=88, method=6)  # the finger that tips a die, with its whole arm
 def split(n, m=14):  # the lines between the pictures go: each one is cut a little inside
     im = Image.open(RAW / f'{n}-1.png').convert('RGB'); W, H = im.size; o = Image.new('RGB', (1536, 1024))
     for i in range(4): c, r = i % 2, i // 2; o.paste(im.crop((c * W // 2 + m, r * H // 2 + m * 2 // 3, (c + 1) * W // 2 - m, (r + 1) * H // 2 - m * 2 // 3)).resize((768, 512), Image.LANCZOS), (c * 768, r * 512))

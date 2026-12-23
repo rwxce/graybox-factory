@@ -1,142 +1,124 @@
 {
- "shots": {
-  "trick": {
-   "reads": 4,
-   "palette": 4,
-   "light": 4,
-   "depth": 3,
-   "finish": 3,
-   "faults": [
-    {
-     "what": "the forearm is a flat, ruler-straight strip of repeated knit; a hard seam cuts across the painted striped cuff and it shows through the faded buttons",
-     "where": "phone, lower right, from the wrist to the bottom edge",
-     "fix": "one painted tapering sleeve with folds and stripes as in the reference, leaving the frame at an angle; or fade it out below the cuff",
-     "serious": true
+  "shots": {
+    "trick": {
+      "reads": 4,
+      "palette": 4,
+      "light": 3,
+      "depth": 3,
+      "finish": 2,
+      "faults": [
+        {
+          "what": "the player's forearm is a flat straight tube with a mirrored, repeating smeared texture; it meets the painted striped cuff in a hard horizontal cut",
+          "where": "phone, bottom right, from the wrist to the bottom edge",
+          "fix": "paint hand and sleeve as one picture long enough to leave the screen, with knit stripes and folds as in the reference",
+          "serious": true
+        },
+        {
+          "what": "the head is lit from the wrong side: amber rim on the right cheek and green on the left, while the lamp stands on the left and lights the left shoulder",
+          "where": "Dolores's head, computer and phone",
+          "fix": "keep the amber rim on the lamp side when the head turns",
+          "serious": false
+        },
+        {
+          "what": "a lit strip of mat separates each near die from its own shadow, so the dice hover slightly",
+          "where": "under the front row of dice, clearest on the left three",
+          "fix": "start the shadow at the die's base (lower shadow bias, or a dark contact patch flush with the base)",
+          "serious": false
+        },
+        {
+          "what": "the promised thump is missing: both hands rest still, nothing jumps",
+          "where": "Dolores's hands",
+          "fix": "a raised or landing fist, and a hop of the rival's dice",
+          "serious": false
+        }
+      ]
     },
-    {
-     "what": "a lit strip of mat shows between the dice and their shadows, so they float slightly",
-     "where": "under the front edge of your dice",
-     "fix": "reduce the shadow bias or add a contact shadow",
-     "serious": false
+    "caught": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 3,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "the rival's dice are pushed into the fingers and the crystal ball's foot, one flat layer over another",
+          "where": "far edge of the mat, computer and phone",
+          "fix": "move the rival's dice toward the player or the hands back, and add contact shadow between them",
+          "serious": false
+        },
+        {
+          "what": "a lit strip of mat separates each near die from its own shadow, so the dice hover slightly",
+          "where": "under the front row of dice, clearest on the left three",
+          "fix": "start the shadow at the die's base (lower shadow bias, or a dark contact patch flush with the base)",
+          "serious": false
+        },
+        {
+          "what": "the rival's score is printed over the forearm and rings",
+          "where": "right of the rival's dice",
+          "fix": "put it on the mat or table beside the dice",
+          "serious": false
+        },
+        {
+          "what": "the promised seven-pip die is not to be seen; the marked dice look like the honest ones",
+          "where": "front row, second and fourth dice",
+          "fix": "show the seventh pip or the filed corner",
+          "serious": false
+        }
+      ]
     },
-    {
-     "what": "the big pickle jar has no contact shadow and seems to hover",
-     "where": "computer, on the table right of the rival",
-     "fix": "dark soft contact shadow under the jar, plus a cast shadow away from the lamp",
-     "serious": false
+    "workshop": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 3,
+      "faults": [
+        {
+          "what": "the jars and what is in them are smooth, single-colour toy shapes (cartoon goldfish, plain pickles, flat green glass) beside a detailed bone die and wood",
+          "where": "back shelf, computer and phone",
+          "fix": "painted textures, murky liquid, softer and dimmer glass as in the reference",
+          "serious": false
+        },
+        {
+          "what": "the molten lead is a flat grey disc with no shine",
+          "where": "ladle, lower left",
+          "fix": "a metallic surface that reflects the candle",
+          "serious": false
+        },
+        {
+          "what": "gossip box and swap button lie over the jars, and the gossip heading's backing is a separate stepped box",
+          "where": "top left",
+          "fix": "one panel for heading and text, clear of the jars",
+          "serious": false
+        }
+      ]
     },
-    {
-     "what": "Dolores's hands lie still: no thump, no hopping dice, though her line is about the table",
-     "where": "rival's hands",
-     "fix": "fist-down pose, dust and a hop of her dice",
-     "serious": false
+    "title": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 3,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "the left third is almost black with unexplained blue smears; the look forbids empty black",
+          "where": "computer, behind and below the logo",
+          "fix": "lift the cellar wall to dark aubergine and let the lamp pick out the barrels",
+          "serious": false
+        },
+        {
+          "what": "a lit strip of mat separates each near die from its own shadow, so the dice hover slightly",
+          "where": "under the front row of dice, clearest on the left three",
+          "fix": "start the shadow at the die's base (lower shadow bias, or a dark contact patch flush with the base)",
+          "serious": false
+        },
+        {
+          "what": "the logo is cleaner and flatter than the painted scene, with the same zigzag crack repeated on the letters",
+          "where": "LOADED, computer and phone",
+          "fix": "bone grain, wear and a different crack per letter",
+          "serious": false
+        }
+      ]
     }
-   ]
-  },
-  "caught": {
-   "reads": 4,
-   "palette": 4,
-   "light": 4,
-   "depth": 3,
-   "finish": 3,
-   "faults": [
-    {
-     "what": "your hands are no wider than one die and cut at the wrist by the screen edge, so they look like doll's hands",
-     "where": "computer, bottom edge below the dice",
-     "fix": "about twice the size, further apart, with cuffs in frame",
-     "serious": false
-    },
-    {
-     "what": "the big pickle jar has no contact shadow and seems to hover",
-     "where": "computer, on the table right of the rival",
-     "fix": "dark soft contact shadow under the jar, plus a cast shadow away from the lamp",
-     "serious": false
-    },
-    {
-     "what": "a lit strip of mat shows between the dice and their shadows, so they float slightly",
-     "where": "under the front edge of your dice",
-     "fix": "reduce the shadow bias or add a contact shadow",
-     "serious": false
-    },
-    {
-     "what": "one eye squints and the pupils point apart, not at your dice; the look promises both eyes wide open",
-     "where": "Madame Odile's face",
-     "fix": "open both eyes and aim the pupils at the dice",
-     "serious": false
-    },
-    {
-     "what": "one marker is filled and the other hollow with no visible reason",
-     "where": "green pins over dice 2 and 4",
-     "fix": "one style, or a clear difference",
-     "serious": false
-    }
-   ]
-  },
-  "workshop": {
-   "reads": 4,
-   "palette": 4,
-   "light": 4,
-   "depth": 3,
-   "finish": 3,
-   "faults": [
-    {
-     "what": "the filed corner looks like a pale pine triangle stuck on the die: straight wood grain, hard outline, cutting through a pip",
-     "where": "front corner of the big die",
-     "fix": "bone-coloured cut with short crossed file scratches, a rough chipped edge and a little shading",
-     "serious": true
-    },
-    {
-     "what": "a plain navy band with no texture shows between the shelf and the bench, like a hole in the set",
-     "where": "behind the die and the candle",
-     "fix": "carry the plank wall down to the bench, with a shadow under the shelf",
-     "serious": false
-    },
-    {
-     "what": "a pickle pokes out through the glass of the goldfish jar",
-     "where": "fish jar, left side",
-     "fix": "move or shrink the pickle inside the glass",
-     "serious": false
-    },
-    {
-     "what": "the jars and fish are smooth, plain toy shapes beside the detailed die and wood",
-     "where": "jars on the back shelf",
-     "fix": "painted texture on pickles, fish and cloth; dimmer green",
-     "serious": false
-    }
-   ]
-  },
-  "title": {
-   "reads": 4,
-   "palette": 4,
-   "light": 4,
-   "depth": 3,
-   "finish": 4,
-   "faults": [
-    {
-     "what": "the big pickle jar has no contact shadow and seems to hover",
-     "where": "computer, on the table right of the rival",
-     "fix": "dark soft contact shadow under the jar, plus a cast shadow away from the lamp",
-     "serious": false
-    },
-    {
-     "what": "a lit strip of mat shows between the dice and their shadows, so they float slightly",
-     "where": "under the front edge of your dice",
-     "fix": "reduce the shadow bias or add a contact shadow",
-     "serious": false
-    },
-    {
-     "what": "the logo covers the top of the hat",
-     "where": "phone, under the A and D",
-     "fix": "lower the rival or raise the logo a little",
-     "serious": false
-    },
-    {
-     "what": "the shelf jars glow a strong green although green is kept for cheating",
-     "where": "computer, upper right",
-     "fix": "dim and desaturate them by about a third",
-     "serious": false
-    }
-   ]
   }
- }
 }

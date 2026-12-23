@@ -72,7 +72,7 @@ const PARTS = {
     for (let n = 0; n < 7; n++) {
       await g.table(n); await G(() => window.__game.act({ do: 'throw' })); await g.until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown); await g.blind(2)
       for (const [w, h] of list) {
-        await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(110); const where = `${n + 1}@${w}x${h}`
+        await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(190); const where = `${n + 1}@${w}x${h}`
         const f = await G(() => { const f = window.__game.face(), b = document.querySelector('.bubble').getBoundingClientRect(), d = [0, 1, 2, 3, 4].map((i) => window.__game.where(i)), m = document.querySelector('.buttons'), low = [...m.querySelectorAll('button')].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect()); const beside = document.querySelector('.bubble').classList.contains('side'); return { top: f.top, eyes: f.eyes, chin: f.chin, bubble: !b.height ? null : beside ? (b.left > f.eyes.x + (f.chin.y - f.top.y) * 0.3 && b.right < innerWidth ? null : -1) : b.top, dice: d, low: low.map((r) => [r.left, r.top, r.right, r.bottom]) } })
         if (f.top.y < 0 || f.eyes.y < h * 0.05 || f.eyes.x < w * 0.1 || f.eyes.x > w * 0.9 || f.chin.y > h) bad.face.push(`${where} hat ${Math.round(f.top.y)} eyes ${Math.round(f.eyes.y)}`); if (f.bubble !== null && f.bubble < f.eyes.y + 4) bad.bubble.push(where)
         for (const d of f.dice) { if (d.x < 12 || d.x > w - 12 || d.y > h - 10) bad.dice.push(`${where} outside`); if (f.low.some(([l, t, r, b]) => d.x > l - 6 && d.x < r + 6 && d.y > t - 6 && d.y < b + 6)) bad.dice.push(`${where} under a button`) }

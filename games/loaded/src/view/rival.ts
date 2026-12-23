@@ -31,7 +31,7 @@ void main() { vec2 p = vec2(u.x, 1. - u.y); vec4 c = texture2D(map, vec2((cell.x
 
 export class RivalView {
   root = new THREE.Group(); private body: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; private head: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; private pivot = new THREE.Group(); private gaze: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
-  private id: RivalId | null = null; private entry: Entry | null = null; private mood: Face | null = null; private hold = 0; private side = 1; private aim = new THREE.Vector2(); private jump = 0; private lunge = 0; private grow = 1; private face: Face = 'watching'; private pop = 0
+  private id: RivalId | null = null; private entry: Entry | null = null; private mood: Face | null = null; private hold = 0; private side = -1; private aim = new THREE.Vector2(); private jump = 0; private lunge = 0; private grow = 1; private face: Face = 'watching'; private pop = 0
   constructor() {
     this.body = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, fog: false, depthWrite: false }))
     this.head = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, toneMapped: false, uniforms: { map: { value: null }, cell: { value: new THREE.Vector2() }, eyeA: { value: new THREE.Vector4() }, eyeB: { value: new THREE.Vector4() }, gaze: { value: new THREE.Vector2() }, iris: { value: new THREE.Color('#5a3b1e') }, lamp: { value: 1 }, wide: { value: 0.78 }, blink: { value: 0 }, dusk: { value: 0 }, fade: { value: 1 } } }))
@@ -49,7 +49,7 @@ export class RivalView {
   box() { const a = this.entry, p = new THREE.Vector3(), h = a ? a.head : 3; const at = (y: number) => { p.set(0, y, 0); this.pivot.localToWorld(p); return onPage(p.x, p.y, p.z) }; this.root.updateWorldMatrix(true, true); const top = at(h * 0.9), chin = at(h * 0.1); return { top, eyes: at(h * 0.5), chin: { ...chin, w: chin.y - top.y } } }
   private feel(f: Face, seconds: number) { this.mood = f; this.hold = seconds; this.pop = 1 }
   event(e: Ev, d: Duel) {
-    if (e.type === 'away') this.side = Math.random() < 0.5 ? -1 : 1
+    if (e.type === 'away') this.side = -1 // always the way they are painted: turned round, the lamp would light the wrong cheek
     if (e.type === 'seen' || e.type === 'caught') { this.feel(e.type === 'seen' ? 'shocked' : 'laughing', 1.8); this.jump = 1 }
     if (e.type === 'nearly' || e.type === 'turn' || e.type === 'wrong') this.feel('suspicious', 1.4)
     if (e.type === 'handsUp') { this.feel('suspicious', 9); this.lunge = 1 } if (e.type === 'sorry') this.lunge = 0; if (e.type === 'swallow' || e.type === 'right' || e.type === 'sorry') this.feel('shocked', 2.2)

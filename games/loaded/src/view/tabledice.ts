@@ -5,22 +5,26 @@ import { eggFace, type Duel } from '../sim/duel.ts'
 import { tune } from '../tuning.ts'
 import { DieMesh, quatFor } from './dice.ts'
 import { planThrow, type Plan, type ThrowOptions } from './throw.ts'
-import { contact } from './set/kit.ts'
 import { scene } from './stage.ts'
-export const spot = (i: number, his = false) => (his ? new THREE.Vector3((i - 2) * 0.95, 0.35, -2.4) : new THREE.Vector3((i - 2) * 1.3, 0.5, 2.2))
+export const spot = (i: number, his = false) => (his ? new THREE.Vector3((i - 2) * 0.95, 0.35, -2.2) : new THREE.Vector3((i - 2) * 1.3, 0.5, 2.2))
 /** Where each one throws. His reaches well in front of his row: the dice he keeps lie in the middle of it, and the others need a whole die of free table. */
 export const tray = (his: boolean): Pick<ThrowOptions, 'from' | 'box' | 'size'> => (his ? { from: [1.4, 2.2, -4.2], box: { x: 2.6, z0: -3.4, z1: -0.75 }, size: 0.7 } : { from: [1.2, 2.4, 4.6], box: { x: 3.1, z0: -0.6, z1: 3.2 }, size: 1 })
 type Piece = { mesh: DieMesh; id: number; p: THREE.Vector3; q: THREE.Quaternion; hop: number; hopH: number; gone: number }
 type Flight = { plan: Plan; dice: number[]; t: number; seconds: number; hit: number; his: boolean }
 const SIDE: Record<Dir, { axis: [number, number, number]; turn: number; pivot: [number, number, number] }> = { up: { axis: [1, 0, 0], turn: -1, pivot: [0, -0.5, -0.5] }, down: { axis: [1, 0, 0], turn: 1, pivot: [0, -0.5, 0.5] }, left: { axis: [0, 0, 1], turn: 1, pivot: [-0.5, -0.5, 0] }, right: { axis: [0, 0, 1], turn: -1, pivot: [0.5, -0.5, 0] } }
+/** The dark a die leaves on the mat: full under it, gone a third of a die further. */
+const footprint = () => {
+  const n = 64, px = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const x = Math.abs((i % n) / (n - 1) - 0.5) * 1.8, y = Math.abs(Math.floor(i / n) / (n - 1) - 0.5) * 1.8, far = Math.hypot(Math.max(0, x - 0.44), Math.max(0, y - 0.44)); px[i * 4 + 3] = 255 * Math.max(0, 1 - far / 0.4) ** 1.7 }
+  const t = new THREE.DataTexture(px, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t
+}
 export class TableDice {
   mine: (Piece | null)[] = [null, null, null, null, null]; his: (Piece | null)[] = [null, null, null, null, null]
   flights: Flight[] = []; onHit: (force: number, on: 'table' | 'die', heavy: boolean, x: number, z: number) => void = () => {}
   root = new THREE.Group(); lost: { mesh: DieMesh; t: number; kind: 'sleeve' | 'up' }[] = []
   /** The dark line where a die touches the mat. The lamp's shadow alone leaves a lit gap under it, and the die floats. */
-  private feet = Array.from({ length: 10 }, (_, i) => { const m = contact(i < 5 ? 1.62 : 1.14, i < 5 ? 1.62 : 1.14, 0.95); m.visible = false; return m })
+  private dark = footprint(); private feet = Array.from({ length: 10 }, (_, i) => { const w = i < 5 ? 1.8 : 1.26, m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: this.dark, color: '#0f0710', transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; return m })
   constructor() { scene.add(this.root, ...this.feet) }
-  private stand() { [...this.mine, ...this.his].forEach((x, i) => { const f = this.feet[i], h = i < 5 ? 0.5 : 0.35; f.visible = !!x && x.p.y < h * 2.4; if (!x) return; const g = x.mesh.group.position; f.position.set(g.x, 0.012 + i * 0.0004, g.z); (f.material as THREE.MeshBasicMaterial).opacity = 0.95 * Math.max(0, 1 - Math.abs(g.y - h) / h) }) }
+  private stand() { [...this.mine, ...this.his].forEach((x, i) => { const f = this.feet[i], h = i < 5 ? 0.5 : 0.35; f.visible = !!x && x.p.y < h * 2.4; if (!x) return; const g = x.mesh.group.position; f.position.set(g.x, 0.012 + i * 0.0004, g.z); f.material.opacity = 0.98 * Math.max(0, 1 - Math.abs(g.y - h) / h) }) }
   clear() { for (const s of [this.mine, this.his]) s.forEach((x, i) => { if (x) { this.root.remove(x.mesh.group); x.mesh.dispose() } s[i] = null }); this.flights = []; for (const l of this.lost) { this.root.remove(l.mesh.group); l.mesh.dispose() } this.lost = [] }
   private sync(row: (Piece | null)[], dice: (Die | null)[], lies: Lie[], his: boolean) {
     dice.forEach((d, i) => {

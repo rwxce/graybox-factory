@@ -26,6 +26,7 @@
 | 12-23 12:03-12:06 | finale, **not in the plan** | gpt-6.3-astra | 1 | yes | kept. Four pictures on one sheet. Added because the last joke (it was Grandma) was told by a flat cartoon Grandma right after the painted one | - |
 | 12-23 12:08-12:10 | hero, **not in the plan** | gpt-6.3-astra | 1 | yes | kept. The player in six states of undress. Added because, once the prologue was painted, the man on the stairs between tables was a different man | - |
 | 12-23 12:08-12:09 | well, **not in the plan** | gpt-6.3-astra | 1 | yes | kept. The wall behind the stairs, mirrored in code so that it never ends. Added with the hero: painted man, painted wall | - |
+| 12-23 12:43-12:44 | arm, **the last one kept for repeats** | gpt-6.3-astra | 1 | yes | kept. The tipping finger with its whole arm. Named fault: on a phone the sleeve ended in the middle of the screen, on every trick; two critics called it serious, and a sleeve made from a strip of the cuff looked like a tube | - |
 
-Calls used: **22 of 23** (18 planned, 4 added from the 5 kept for repeats, because nothing had to be repeated). Twelve prompts come from `art/prompts/make.py`, which says the same things in the same order for everyone.
+Calls used: **23 of 23** (18 planned, 5 added from the 5 kept for repeats, because nothing had to be repeated). Twelve prompts come from `art/prompts/make.py`, which says the same things in the same order for everyone.
 Quota as the coordinator saw it at 12:20: short window 65%, week 72%. No more drawings unless a player would notice a named fault.

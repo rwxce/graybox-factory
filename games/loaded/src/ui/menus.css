@@ -56,7 +56,7 @@
 .mn-lang::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #150c16 } .mn-lang[aria-pressed=true] { color: var(--bone) } .mn-lang[aria-pressed=true]::after { background: var(--bone) }
 
 @media (orientation: landscape) {
-  .mn-title { background: radial-gradient(ellipse 42% 60% at 100% 100%, #1d1420e0, #1d142000), linear-gradient(120deg, #1d1420b0, #1d142000 38%) }
+  .mn-title { background: radial-gradient(ellipse 42% 60% at 100% 100%, #1d1420e0, #1d142000), linear-gradient(120deg, #1d142080, #1d142000 34%) }
   .mn-logo { right: auto; left: calc(28px + var(--l)); width: min(48vw, 680px) } .mn-logo svg { width: 100% }
   .mn-nav { left: auto; width: 380px }
 }

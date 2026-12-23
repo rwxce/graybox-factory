@@ -24,7 +24,7 @@ export function dress(table: number) { back.dress(table); fill.color.set('#6a567
 /** The lamp shrinks and reddens as they grow suspicious. */
 export function moveSet(t: number, suspicion: number, calm: boolean, lobby = false) {
   const s = suspicion / 100, size = 1 - s * 0.45, k = calm ? 1 : 1 + Math.sin(t * 11) * 0.02 + Math.sin(t * 27) * 0.015 + Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 4.1)) * -0.03
-  lamp.intensity = 90 * size * k; lamp.color.copy(warm).lerp(ember, s * 0.7); brass.light(t, size, s, calm ? 0 : 1, k, camera); back.update(camera, t, size * k * (lobby ? 0.3 : 1), s)
+  lamp.intensity = 90 * size * k; lamp.color.copy(warm).lerp(ember, s * 0.7); brass.light(t, size, s, calm ? 0 : 1, k, camera); back.update(camera, t, size * k * (lobby ? 0.38 : 1), s)
 }
 /** For the tools: what the set costs. */
 export const setCost = () => ({ painted: back.triangles })

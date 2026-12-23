@@ -10,7 +10,7 @@ export const DEEP = '#1d1420'
 /** Each table is further down: what is there, the colour of the air, and of the light at the end of the vault. */
 type Look = { air: string; fill: string; end: string; far: number; odd: 'duck' | 'fish' | 'teeth' | 'moustache' | 'die'; warm: number }
 const LOOKS: Look[] = [
-  { air: '#1f1624', fill: '#75608a', end: '#8d8fc0', far: 1.2, odd: 'duck', warm: 1 }, { air: '#20122a', fill: '#7d4f94', end: '#c05a9a', far: 0.9, odd: 'fish', warm: 1 }, { air: '#161a2a', fill: '#54689a', end: '#e0a050', far: 1.1, odd: 'die', warm: 0.9 },
+  { air: '#1f1624', fill: '#75608a', end: '#a07fa8', far: 0.8, odd: 'duck', warm: 1 }, { air: '#20122a', fill: '#7d4f94', end: '#c05a9a', far: 0.9, odd: 'fish', warm: 1 }, { air: '#161a2a', fill: '#54689a', end: '#e0a050', far: 1.1, odd: 'die', warm: 0.9 },
   { air: '#241318', fill: '#8a5058', end: '#d0563a', far: 0.8, odd: 'duck', warm: 1.1 }, { air: '#14201f', fill: '#4d8078', end: '#7fb89a', far: 0.9, odd: 'teeth', warm: 0.9 }, { air: '#1a1b22', fill: '#6b6f86', end: '#a8a48c', far: 0.7, odd: 'moustache', warm: 0.85 }, { air: '#2a1620', fill: '#a06a78', end: '#ffb060', far: 1, odd: 'fish', warm: 1.5 },
 ]
 export const lookOf = (table: number) => LOOKS[Math.max(0, Math.min(6, table))]
