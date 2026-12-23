@@ -53,6 +53,8 @@ export interface HeadSpec {
   rest?: number; curl?: number
   /** Half the width of the neck under the chin. */
   neck?: number
+  /** One corner of the mouth always a little higher. */
+  crook?: number
   /** Little ones stand lower at the fire. */
   small?: number
   /** Where shoulders and collar start, if it is not just under the chin. */
@@ -111,7 +113,7 @@ export function drawFace(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: n
   g.restore()
 }
 function mouth(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, talk: number, t: number, ink: string, line: number) {
-  const w = h.mw * s * f.mw * (1 - talk * 0.14), x = h.mx * s, y = (h.my + f.my * 0.05) * s, open = Math.max(0, Math.max(f.mo, talk * 0.75)) * h.mw * s * 0.95, c = f.mc * h.mw * s * 0.55, a = f.ma * h.mw * s * 0.3
+  const w = h.mw * s * f.mw * (1 - talk * 0.14), x = h.mx * s, y = (h.my + f.my * 0.05) * s, open = Math.max(0, Math.max(f.mo, talk * 0.75)) * h.mw * s * 0.95, c = f.mc * h.mw * s * 0.55, a = (f.ma + (h.crook ?? 0)) * h.mw * s * 0.3
   const L: [number, number] = [x - w, y - c * 0.55 + a * 0.5], R: [number, number] = [x + w, y - c * 0.55 - a]
   g.strokeStyle = ink; g.lineWidth = line * 1.5
   const upper = () => g.bezierCurveTo(x - w * 0.4, y + c * 0.5, x + w * 0.4, y + c * 0.5, R[0], R[1])
@@ -124,8 +126,9 @@ function mouth(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, tal
   } else { // A brush stroke: thin at the ends, thickest a little off the middle.
     const m = line * 1.15; g.beginPath(); g.moveTo(L[0], L[1]); g.bezierCurveTo(x - w * 0.4, y + c * 0.5 - m, x + w * 0.4, y + c * 0.5 - m * 0.6, R[0], R[1]); g.bezierCurveTo(x + w * 0.5, y + c * 0.5 + m, x - w * 0.35, y + c * 0.5 + m * 1.5, L[0], L[1]); g.closePath(); g.fillStyle = ink; g.fill(); g.lineWidth = line * 0.5; g.stroke()
   }
-  // Corners, and the lower lip as a shadow.
-  const curl = line * 1.3 * (h.curl ?? 1); g.lineWidth = line * 0.75; if (curl > line * 0.4) { g.beginPath(); g.arc(L[0], L[1], curl, 0.6, 3.6); g.stroke(); g.beginPath(); g.arc(R[0], R[1], curl, -0.6, 2.4); g.stroke() }
+  // A little colour under the line, so a closed mouth has a lip. Corners only when the mouth means something.
+  if (open <= line * 1.6) { g.fillStyle = 'rgba(178,74,58,.34)'; g.beginPath(); g.moveTo(x - w * 0.62, y + c * 0.35 + line * 0.7); g.quadraticCurveTo(x, y + c * 0.5 + line * 1.2, x + w * 0.62, y + c * 0.35 - a * 0.4 + line * 0.7); g.quadraticCurveTo(x, y + c * 0.5 + line * 5.4, x - w * 0.62, y + c * 0.35 + line * 0.7); g.fill() }
+  const curl = line * 1.3 * (h.curl ?? 1) * (open > line * 1.6 ? 1 : Math.min(1, Math.abs(f.mc) * 1.6 - 0.2)); g.lineWidth = line * 0.75; if (curl > line * 0.4) { g.beginPath(); g.arc(L[0], L[1], curl, 0.6, 3.6); g.stroke(); g.beginPath(); g.arc(R[0], R[1], curl, -0.6, 2.4); g.stroke() }
   g.globalAlpha = 0.35; g.beginPath(); g.ellipse(x, y + c * 0.45 + open * 0.98 + h.mw * s * 0.2, w * 0.3, h.mw * s * 0.07, 0, 0.2, Math.PI - 0.2); g.stroke(); g.globalAlpha = 1
 }
 function teeth(g: CanvasRenderingContext2D, kind: HeadSpec['teeth'], x: number, top: number, w: number, d: number, line: number, ink: string) {
