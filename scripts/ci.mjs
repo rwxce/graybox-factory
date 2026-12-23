@@ -1,0 +1,81 @@
+// Every check of the repository, on this computer. `--changed` leaves out what the branch cannot have broken.
+//   pnpm ci:all                     everything
+//   node scripts/ci.mjs --changed   what differs from origin/main (what `pnpm ci:local` runs)
+//   … --list                        only say what would run
+import { execFileSync, spawn } from "node:child_process";
+import { readdirSync } from "node:fs";
+import { createServer } from "node:net";
+import { cpus } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = join(import.meta.dirname, "..");
+const ls = (dir) => readdirSync(join(root, dir), { withFileTypes: true });
+const GAMES = ls("games").filter((x) => x.isDirectory()).map((x) => x.name);
+const SPECS = ls("tests").filter((x) => x.name.endsWith(".spec.js")).map((x) => x.name.slice(0, -8));
+// The tests that use the skills' files and not the site.
+const KITS = ["cinematics", "control-panel", "controls-kit", "orchestrate-work", "plan-codex-art", "read-sheet", "skill-kits", "tune", "vendor"];
+
+/** What to run for these changed files. A path no rule knows runs everything: a new folder is never left out in silence. */
+export function plan(files) {
+  const all = { specs: [...SPECS], template: true, sim: true, brisa: true };
+  const specs = new Set(), out = { template: false, sim: false, brisa: false };
+  const add = (...names) => { for (const n of names) if (SPECS.includes(n)) specs.add(n); };
+  for (const f of files) {
+    const game = f.match(/^games\/([^/]+)\//)?.[1] ?? f.match(/^scripts\/(?:build|film)-(.+)\.mjs$/)?.[1];
+    const spec = f.match(/^tests\/([^/]+)\.spec\.js$/)?.[1];
+    if (spec) add(spec); // one that was deleted has nothing to run
+    else if (GAMES.includes(game)) {
+      if (/^games\/[^/]+\/design\/|\.md$/.test(f)) continue; // not in the page. art/ can be: open-channel takes its icon from there
+      add(game, "home", "game-icons");
+      if (game === "brisa") out.brisa = true;
+    } else if (/^skills\/make-game\/template\//.test(f)) { out.template = true; add(...KITS); }
+    else if (/^skills\/|^vendor\.json$|^scripts\/vendor\.mjs$/.test(f)) add("home", ...KITS); // the home page lists the skills
+    else if (f === "scripts/check-template.mjs") out.template = true;
+    else if (/^scripts\/sim-/.test(f)) out.sim = true;
+    else if (/^(scripts\/ci(-local)?\.mjs|scripts\/make-media\.mjs|scripts\/film\.mjs|scripts\/record-preview-sound\.mjs|LICENSE|\.gitignore)$|^docs\/|^\.github\/|^[^/]+\.md$/.test(f)) {
+      if (f.startsWith("scripts/ci")) add("ci");
+    } else return all;
+  }
+  return { specs: SPECS.filter((s) => specs.has(s)), ...out };
+}
+
+const freePort = () => new Promise((ok) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+
+/** One command. Its output comes whole when it ends, so that those running together do not mix; `live`, as it goes. */
+function run(name, cmd, args, { env = {}, live = false } = {}) {
+  const from = Date.now();
+  return new Promise((ok) => {
+    const child = spawn(cmd, args, { cwd: root, env: { ...process.env, ...env } });
+    let text = "";
+    for (const s of [child.stdout, child.stderr]) s.on("data", (d) => { if (live) process.stdout.write(d); else text += d; });
+    const end = (code) => { const good = code === 0; console.log(`${good ? "ok  " : "FAIL"} ${name}  ${Math.round((Date.now() - from) / 1000)} s`); if (!good) console.log(text.slice(-20_000)); ok(good); };
+    child.on("error", (e) => { text += e.message; end(1); });
+    child.on("close", end);
+  });
+}
+const every = async (list) => (await Promise.all(list)).every(Boolean);
+
+async function main() {
+  const changed = process.argv.includes("--changed");
+  const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).trim();
+  const todo = plan(changed ? git("diff", "--name-only", "--no-renames", "origin/main...HEAD").split("\n").filter(Boolean) : ["everything"]);
+  console.log(`tests: ${todo.specs.join(", ") || "none"}${todo.template ? "; template" : ""}${todo.sim ? "; simulation" : ""}`);
+  if (process.argv.includes("--list")) return true;
+
+  const quick = [run("vendored skills", "pnpm", ["check:vendor"]), run("tuning", "pnpm", ["check:tuning"])];
+  if (todo.sim) quick.push(run("simulation", "pnpm", ["sim"]));
+  if (todo.specs.length || todo.brisa) quick.push(...GAMES.map((g) => run(`install ${g}`, "npm", ["ci", "--prefix", `games/${g}`, "--prefer-offline", "--no-audit", "--no-fund"])));
+  if (!(await every(quick))) return false;
+  if (todo.brisa && !(await run("geometry of brisa", "node", ["--experimental-strip-types", "games/brisa/tools/geometry.mjs"]))) return false;
+  if (!todo.specs.length && !todo.template) return true;
+  if (!(await run("browser", "pnpm", ["exec", "playwright", "install", "chromium"]))) return false;
+  // The tests draw without the graphics card, so they are the ones that fill the computer: half of it, and the template after them.
+  const files = todo.specs.map((s) => `tests/${s.replaceAll("-", "\\-")}\\.spec\\.js$`);
+  const workers = Math.max(2, Math.floor(cpus().length / 2));
+  const tests = !todo.specs.length || (await run("browser tests", "pnpm", ["exec", "playwright", "test", `--workers=${workers}`, ...files], { live: true, env: { CI: "1", PORT: String(await freePort()) } }));
+  const template = !todo.template || (await run("template", "pnpm", ["check:template"], { live: true }));
+  return tests && template;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit((await main()) ? 0 : 1);

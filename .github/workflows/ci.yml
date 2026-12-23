@@ -1,9 +1,9 @@
 name: CI
 
+# Only by hand: pull requests are checked on the author's computer (`pnpm ci:local`), which marks the commit "ci-local".
+# This one is for a pull request from outside, or to see everything on a clean machine: gh workflow run ci.yml --ref <branch>
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
