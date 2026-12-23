@@ -18,8 +18,8 @@ const G = 48 // fixed: dice this big would fall slower; they have to feel small 
 const ROUND = 0.12 // fixed: the radius of the worn edge the dice rock on
 const SKIN = 0.018 // fixed: dice are played this much bigger than drawn, so two that touch never cut into each other
 const STEPS = 216 // fixed: a throw still moving after this is thrown away
-const TRIES = 14 // fixed: seeds tried before drawing the throw by hand
-const GOOD = 4 // fixed: after this many, any throw that ends well will do
+const ENOUGH = 330 // fixed: steps played, over all the seeds, after which any throw that ends well will do. Counted in steps and not in ms: the same seed gives the same throw on every machine
+const BUDGET = 620 // fixed: steps played before drawing the throw by hand. About 25 ms on a laptop
 const UP = new THREE.Vector3(0, 1, 0)
 
 let ready: Promise<void> | null = null
@@ -91,8 +91,8 @@ function roll(p: THREE.Vector3, q: THREE.Quaternion, dx: number, dz: number, a: 
 const STRIDE = 2 * (0.5 - ROUND) + (ROUND * Math.PI) / 2 // how far a die gets by going over once
 
 // ---------- the recording ----------
-type Tape = { n: number; steps: number; P: Float32Array; Q: Float32Array; hits: { step: number; i: number; force: number; on: 'table' | 'die' }[] }
-const tape = (n: number): Tape => ({ n, steps: 0, P: new Float32Array(n * (STEPS + 1) * 3), Q: new Float32Array(n * (STEPS + 1) * 4), hits: [] })
+type Tape = { n: number; steps: number; done: boolean; P: Float32Array; Q: Float32Array; hits: { step: number; i: number; force: number; on: 'table' | 'die' }[] }
+const tape = (n: number): Tape => ({ n, steps: 0, done: false, P: new Float32Array(n * (STEPS + 1) * 3), Q: new Float32Array(n * (STEPS + 1) * 4), hits: [] })
 function read(m: Tape, i: number, at: number, p: THREE.Vector3, q: THREE.Quaternion) {
   const s = clamp(at, 0, m.steps), a = Math.min(Math.floor(s), Math.max(0, m.steps - 1)), b = Math.min(a + 1, m.steps), k = s - a, x = (a * m.n + i) * 3, y = (b * m.n + i) * 3
   p.set(m.P[x] + (m.P[y] - m.P[x]) * k, m.P[x + 1] + (m.P[y + 1] - m.P[x + 1]) * k, m.P[x + 2] + (m.P[y + 2] - m.P[x + 2]) * k)
@@ -103,9 +103,9 @@ const TABLE = 1, DIE = 2, WALL = [4, 8, 16, 32]
 const groups = (is: number, meets: number) => ((is << 16) | meets) >>> 0
 type Setting = { n: number; heavy: boolean[]; from: number[]; box: ThrowOptions['box']; keep: [number, number][] }
 
-function simulate(o: Setting, rnd: () => number): Tape | null {
+function simulate(o: Setting, rnd: () => number): Tape {
   const world = new RAPIER.World({ x: 0, y: -G, z: 0 }), events = new RAPIER.EventQueue(true), m = tape(o.n), { box } = o
-  world.timestep = DT; world.integrationParameters.contact_natural_frequency = 60
+  world.timestep = DT; world.integrationParameters.contact_natural_frequency = 60; world.integrationParameters.numSolverIterations = 2
   const fixed = (hx: number, hy: number, hz: number, x: number, y: number, z: number, group: number) =>
     world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setRestitution(0.3).setFriction(0.8).setCollisionGroups(groups(group, DIE)))
   fixed(40, 1, 40, 0, -1, 0, TABLE)
@@ -144,19 +144,32 @@ function simulate(o: Setting, rnd: () => number): Tape | null {
       b.v = s
       const die = met.has(i) && !told
       if (jolt > 1.1 && m.steps - b.heard > 5 && (die || (!met.has(i) && p.y < 0.95))) { b.heard = m.steps; if (die) told = true; m.hits.push({ step: m.steps, i, force: clamp(jolt / 20, 0.05, 1), on: die ? 'die' : 'table' }) }
+      // On top of another die: slide off it, as if the bone were slipperier than it is.
+      if (p.y > 0.64 && p.y < 1.7 && Math.abs(s.y) < 2 && m.steps > 45 && m.steps < 170) {
+        const under = [...bodies.filter((_, j) => j !== i).map((x) => x.body.translation()), ...o.keep.map(([x, z]) => ({ x, y: 0.5, z }))].filter((c) => c.y < p.y - 0.2)
+        if (under.some((c) => Math.hypot(c.x - p.x, c.z - p.z) < 1.4)) {
+          let gx = 0, gz = 0, d = 99
+          for (let x = 0.62 - box.x; x < box.x - 0.6; x += 0.35) for (let z = box.z0 + 0.62; z < box.z1 - 0.6; z += 0.35) { const k = Math.hypot(x - p.x, z - p.z); if (k < d && under.every((c) => Math.hypot(c.x - x, c.z - z) > 1.25)) { d = k; gx = x; gz = z } }
+          if (d < 99) { const k = 0.45 / (d || 1); b.v = { x: s.x + (gx - p.x) * k, y: s.y, z: s.z + (gz - p.z) * k }; b.body.setLinvel(b.v, true); calm = false }
+        }
+      }
       if (Math.hypot(s.x, s.y, s.z) > 0.25 || Math.hypot(t.x, t.y, t.z) > 0.5) calm = false
       // A side of the box only exists for a die that is already in: the hand is outside it.
       if (b.walls !== 60) {
         const e = b.body.rotation(), rx = ROUND + (0.5 - ROUND) * (Math.abs(1 - 2 * (e.y * e.y + e.z * e.z)) + Math.abs(2 * (e.x * e.y - e.w * e.z)) + Math.abs(2 * (e.x * e.z + e.w * e.y))), rz = ROUND + (0.5 - ROUND) * (Math.abs(2 * (e.x * e.z - e.w * e.y)) + Math.abs(2 * (e.y * e.z + e.w * e.x)) + Math.abs(1 - 2 * (e.x * e.x + e.y * e.y)))
         const now = (p.x > rx - box.x ? 4 : 0) | (p.x < box.x - rx ? 8 : 0) | (p.z > box.z0 + rz ? 16 : 0) | (p.z < box.z1 - rz ? 32 : 0), all = b.walls | now
         if (all !== b.walls) { b.walls = all; b.col.setCollisionGroups(groups(DIE, TABLE | DIE | all)) }
-        if (all !== 60) { calm = false; if (m.steps > 90) lost = true }
+        if (all !== 60) {
+          calm = false; if (m.steps > 110) lost = true
+          // Fell short: the table leans a little its way.
+          if (m.steps > 30) { b.v = { x: s.x + (all & 4 ? 0 : 0.35) - (all & 8 ? 0 : 0.35), y: s.y, z: s.z + (all & 16 ? 0 : 0.35) - (all & 32 ? 0 : 0.35) }; b.body.setLinvel(b.v, true) }
+        }
       }
     })
     still = calm ? still + 1 : 0
   }
   events.free(); world.free()
-  return still >= 5 ? m : null
+  m.done = still >= 5; return m
 }
 
 /** When nothing thrown ends well: each die hops to a free place of its own, drawn by hand. Always works. */
@@ -224,7 +237,7 @@ function ending(m: Tape, o: Setting, rnd: () => number, seconds: number, drawnBy
     t.long = rocking(s, pull, 1, 0.66); t.cross = rocking(s * 0.55, pull * 0.9, rnd() < 0.5 ? 1 : -1, 0.6); t.end = Math.max(last(t.long, pull), last(t.cross, pull * 0.9))
   })
   // The whole recording runs a little faster or slower so that the last die is quiet just in time. Same as another gravity.
-  const speed = Math.min(...tails.map((t) => (seconds * 0.97 - Math.max(t.end, 0.08)) / (t.at * DT)))
+  const speed = Math.min((seconds * 0.98) / ((m.steps - 4) * DT), ...tails.map((t) => (seconds * 0.97 - Math.max(t.end, 0.08)) / (t.at * DT)))
   if (speed < 0.62) return null
   return { tails, speed: Math.min(speed, 1.2), good: good && speed > 0.75 && speed < 1.4 }
 }
@@ -233,9 +246,10 @@ export function planThrow(opts: ThrowOptions): Plan {
   const n = opts.lies.length, k = opts.size
   const o: Setting = { n, heavy: opts.heavy, from: opts.from.map((x) => x / k), box: { x: opts.box.x / k, z0: opts.box.z0 / k, z1: opts.box.z1 / k }, keep: (opts.keep ?? []).map(([x, z]) => [x / k, z / k]) }
   let best: { m: Tape; e: Ending } | null = null, tries = 0
-  for (const most = opts.tries ?? TRIES; tries < most && !best?.e.good && !(best && tries >= GOOD); tries++) {
-    const rnd = rng(opts.seed + tries * 7919), m = simulate(o, rnd), e = m && ending(m, o, rnd, opts.seconds, false)
-    if (e && (!best || e.good)) best = { m: m!, e }
+  for (let played = 0; tries < (opts.tries ?? 99) && !best?.e.good && played < (best ? ENOUGH : BUDGET); tries++) {
+    const rnd = rng(opts.seed + tries * 7919), m = simulate(o, rnd); played += m.steps
+    const e = m.done ? ending(m, o, rnd, opts.seconds, false) : null
+    if (e && (!best || e.good)) best = { m, e }
   }
   if (!best) {
     const rnd = rng(opts.seed), m = drawn(o, rnd, opts.seconds), e = ending(m, o, rnd, opts.seconds, true)

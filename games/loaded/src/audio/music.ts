@@ -27,10 +27,10 @@ const STRAINS: Record<string, { tune: Note[][]; chords: Chord[] }> = {
 }
 const FORM: Record<Mode, string> = { duel: 'AABCADBC', title: 'ABAD', bench: 'DBAC', end: 'ADAB' }
 type Lead = 'clarinet' | 'reed' | 'pluck' | 'box' | 'saw' | 'organ' | 'tuba' | 'mute'
-// Who carries the tune, strain by strain; three or five against a form of eight, so it takes long to come round. sour: how badly the accordion is kept.
-const TABLES: { bpm: number; sour: number; leads: Lead[]; dark: number }[] = [
-  { bpm: 124, sour: 0, leads: ['clarinet', 'pluck', 'reed', 'clarinet', 'box'], dark: 6500 }, { bpm: 116, sour: 3, leads: ['saw', 'clarinet', 'box', 'saw', 'reed'], dark: 5600 }, { bpm: 112, sour: 5, leads: ['organ', 'clarinet', 'pluck', 'organ', 'reed'], dark: 4600 },
-  { bpm: 122, sour: 7, leads: ['tuba', 'reed', 'clarinet', 'tuba', 'pluck'], dark: 4800 }, { bpm: 108, sour: 10, leads: ['mute', 'pluck', 'clarinet', 'mute', 'saw'], dark: 3600 }, { bpm: 118, sour: 9, leads: ['pluck', 'mute', 'pluck', 'tuba', 'reed'], dark: 4200 }, { bpm: 104, sour: 14, leads: ['box', 'clarinet', 'saw', 'box', 'organ'], dark: 4000 },
+// Who carries the tune, strain by strain; three or five against a form of eight, so it takes long to come round. sour: how badly the accordion is kept. gain: set by measuring.
+const TABLES: { bpm: number; sour: number; leads: Lead[]; dark: number; gain: number }[] = [
+  { bpm: 124, sour: 0, leads: ['clarinet', 'pluck', 'reed', 'clarinet', 'box'], dark: 6500, gain: 1.1 }, { bpm: 116, sour: 3, leads: ['saw', 'clarinet', 'box', 'saw', 'reed'], dark: 5600, gain: 0.8 }, { bpm: 112, sour: 5, leads: ['organ', 'clarinet', 'pluck', 'organ', 'reed'], dark: 4600, gain: 1.1 },
+  { bpm: 122, sour: 7, leads: ['tuba', 'reed', 'clarinet', 'tuba', 'pluck'], dark: 4800, gain: 1.35 }, { bpm: 108, sour: 10, leads: ['mute', 'pluck', 'clarinet', 'mute', 'saw'], dark: 3600, gain: 0.85 }, { bpm: 118, sour: 9, leads: ['pluck', 'mute', 'pluck', 'tuba', 'reed'], dark: 4200, gain: 1 }, { bpm: 104, sour: 14, leads: ['box', 'clarinet', 'saw', 'box', 'organ'], dark: 4000, gain: 1.2 },
 ]
 const LEADS: Record<Exclude<Mode, 'duel'>, Lead[]> = { title: ['reed', 'clarinet', 'pluck', 'saw', 'clarinet'], bench: ['box'], end: ['clarinet', 'reed', 'saw'] }
 const TEMPO: Record<Exclude<Mode, 'duel'>, number> = { title: 104, bench: 84, end: 112 }
@@ -44,7 +44,7 @@ const past = (x: number, from: number, to: number) => Math.min(1, Math.max(0, (x
 export class Deck {
   m: Mixer; mood: Mood; out: GainNode; dark: BiquadFilterNode; step = 0; bar: number; beat: number; stop = Infinity
   constructor(m: Mixer, mood: Mood, at: number, fadeIn: number) {
-    const c = m.ctx, l = LEVEL[mood.mode]; this.m = m; this.mood = mood; this.bar = at; this.beat = this.pace()
+    const c = m.ctx, l = LEVEL[mood.mode] * (mood.mode === 'duel' ? TABLES[mood.table].gain : 1); this.m = m; this.mood = mood; this.bar = at; this.beat = this.pace()
     this.out = c.createGain(); this.out.gain.setValueAtTime(0, at); this.out.gain.linearRampToValueAtTime(l, at + Math.max(0.01, fadeIn))
     this.dark = c.createBiquadFilter(); this.dark.frequency.value = mood.mode === 'duel' ? TABLES[mood.table].dark : mood.mode === 'bench' ? 4200 : 6000; this.dark.Q.value = 0.3; this.dark.connect(this.out)
     this.out.connect(m.music); const send = c.createGain(); send.gain.value = mood.mode === 'bench' ? 0.35 : 0.2; this.out.connect(send).connect(m.hall)

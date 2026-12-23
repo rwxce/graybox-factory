@@ -12,7 +12,7 @@ type Flight = { plan: Plan; dice: number[]; t: number; seconds: number; hit: num
 const SIDE: Record<Dir, { axis: [number, number, number]; turn: number; pivot: [number, number, number] }> = { up: { axis: [1, 0, 0], turn: -1, pivot: [0, -0.5, -0.5] }, down: { axis: [1, 0, 0], turn: 1, pivot: [0, -0.5, 0.5] }, left: { axis: [0, 0, 1], turn: 1, pivot: [-0.5, -0.5, 0] }, right: { axis: [0, 0, 1], turn: -1, pivot: [0.5, -0.5, 0] } }
 export class TableDice {
   mine: (Piece | null)[] = [null, null, null, null, null]; his: (Piece | null)[] = [null, null, null, null, null]
-  flights: Flight[] = []; onHit: (force: number, on: 'table' | 'die', heavy: boolean) => void = () => {}
+  flights: Flight[] = []; onHit: (force: number, on: 'table' | 'die', heavy: boolean, x: number, z: number) => void = () => {}
   root = new THREE.Group(); lost: { mesh: DieMesh; t: number; kind: 'sleeve' | 'up' }[] = []
   constructor() { scene.add(this.root) }
   clear() { for (const s of [this.mine, this.his]) s.forEach((x, i) => { if (x) { this.root.remove(x.mesh.group); x.mesh.dispose() } s[i] = null }); this.flights = []; for (const l of this.lost) { this.root.remove(l.mesh.group); l.mesh.dispose() } this.lost = [] }
@@ -34,7 +34,7 @@ export class TableDice {
     const flying = new Set<Piece>()
     for (const f of this.flights) {
       f.t += dt; const s = f.his ? d.him : d.me
-      while (f.hit < f.plan.hits.length && f.plan.hits[f.hit].t <= f.t) { const h = f.plan.hits[f.hit++]; this.onHit(h.force * (f.his ? 0.6 : 1), h.on, !!s.dice[f.dice[h.i]]?.lead) }
+      while (f.hit < f.plan.hits.length && f.plan.hits[f.hit].t <= f.t) { const h = f.plan.hits[f.hit++]; const at = (f.his ? this.his : this.mine)[f.dice[h.i]]?.p; this.onHit(h.force * (f.his ? 0.6 : 1), h.on, !!s.dice[f.dice[h.i]]?.lead, at?.x ?? 0, at?.z ?? 0) }
       f.dice.forEach((i, k) => { const x = (f.his ? this.his : this.mine)[i]; if (!x) return; flying.add(x); f.plan.pose(k, Math.min(f.t, f.seconds), x.p, x.q); x.mesh.group.position.copy(x.p); x.mesh.group.quaternion.copy(x.q) })
     }
     this.flights = this.flights.filter((f) => f.t < f.seconds)

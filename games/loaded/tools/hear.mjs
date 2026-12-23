@@ -9,7 +9,7 @@ import { createServer } from 'vite'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), out = resolve(root, 'shots/audio'), only = process.argv[2]
 const RATE = 48000 // fixed: the rate of the offline renders
-const SIZES = { tiny: [-44, -31], small: [-36, -25], mid: [-30, -20], big: [-26, -16] } // fixed: loudest 0.4 s in LUFS at the default sliders, agreed by measuring
+const SIZES = { tiny: [-44, -31], small: [-36, -24], mid: [-30, -20], big: [-24, -14] } // fixed: loudest 0.4 s in LUFS at the default sliders, agreed by measuring
 mkdirSync(out, { recursive: true })
 
 const db = (x) => 20 * Math.log10(Math.max(x, 1e-9)), pad = (s, n) => String(s).padEnd(n), num = (x) => (x < -150 ? '-inf' : x.toFixed(1)).padStart(7)
@@ -69,6 +69,10 @@ try {
     const r = await render({ seconds: 4, cues: Array.from({ length: 8 }, (_, i) => ({ at: 0.1 + i * 0.45, hit: [f, on, heavy] })) }); wav(name, r.mix); const each = Array.from({ length: 8 }, (_, i) => db(peak(r.mix.map((c) => c.subarray((0.09 + i * 0.45) * RATE, (0.5 + i * 0.45) * RATE)))))
     single.push([name, each]); console.log(`${pad(name, 16)}${num(Math.max(...each))}${num(lufs(r.mix, true))}  spread ${(Math.max(...each) - Math.min(...each)).toFixed(1)} dB  ${bands(r.mix[0]).join(' ')}`)
   }
+  if (want('hit-hard')) { // the pitch of eight equal knocks: crossings of zero in the first 15 ms
+    const r = await render({ seconds: 4, cues: Array.from({ length: 8 }, (_, i) => ({ at: 0.1 + i * 0.45, hit: [0.6, 'die', false] })) }), tones = Array.from({ length: 8 }, (_, i) => { const c = r.mix[0].subarray((0.1 + i * 0.45) * RATE, (0.4 + i * 0.45) * RATE); let s = c.findIndex((x) => Math.abs(x) > 0.02), n = 0; for (let j = s; j < s + 0.015 * RATE; j++) if (c[j] * c[j + 1] < 0) n++; return Math.round(n / 0.03) })
+    say(new Set(tones).size > 4, `eight equal knocks, bone on bone, pitches ${tones.join(' ')} Hz`)
+  }
   const pile = Array.from({ length: 30 }, (_, i) => { const t = (i / 30) ** 1.25 * 1.5; return { at: 0.1 + t, hit: [Math.max(0.04, (1 - t / 1.6) ** 1.3 * (0.6 + rnd() * 0.4)), rnd() < 0.3 ? 'die' : 'table', i % 5 === 0] } })
   const throwOf = (at, scale = 1) => pile.map((c) => ({ at: c.at + at - 0.1, hit: [c.hit[0] * scale, c.hit[1], c.hit[2]] }))
   if (want('pile')) {
@@ -85,7 +89,7 @@ try {
   const score = async (name, job) => { if (!want(name)) return; const r = await render(job); wav(name, r.mix); levels[name] = lufs(r.mix); console.log(`${pad(name, 16)}${num(db(peak(r.mix)))}${num(levels[name])}  ${bands(r.mix[0]).join(' ')}`) }
   for (const mode of ['title', 'bench', 'end']) await score(`music-${mode}`, { seconds: 44, mode })
   for (let table = 0; table < 7; table++) await score(`music-table-${table + 1}`, { seconds: 36, mode: 'duel', table })
-  await score('music-nervous', { seconds: 60, mode: 'duel', table: 2, suspicion: [0, 100] }); await score('air', { seconds: 20, air: 'duel', table: 3 })
+  await score('music-nervous', { seconds: 60, mode: 'duel', table: 2, suspicion: [0, 100] }); if (want('music-nervous')) { const cost = await page.evaluate(async () => (await import('/src/audio/offline.ts')).render.cost); say(cost < 0.1, `the busiest music takes ${(cost * 100).toFixed(1)}% of one core`) }; await score('air', { seconds: 20, air: 'duel', table: 3 })
   if (want('table')) {
     const e = (at, type, more = {}) => ({ at, e: { ...like, type, ...more } })
     const cues = [e(1, 'hand', { n: 1 }), e(2, 'throw'), ...throwOf(2.3), e(3.9, 'land'), e(3.9, 'rat', { n: 1 }), { at: 4.6, voice: ['dolores', 0.9] }, e(5.4, 'keep'), e(5.7, 'keep'), e(6.1, 'away'), e(6.4, 'push'), e(7.1, 'tip'), e(7.6, 'flick'), e(8, 'look'), e(8.6, 'throw'), ...throwOf(8.9, 0.8), e(10.4, 'land'), e(11, 'stop'),
@@ -112,7 +116,7 @@ try {
       }
       return { before, early }
     })
-    await page.evaluate(() => { document.body.addEventListener('click', () => { window.__done = window.__go() }) }); await page.mouse.click(50, 50); const after = await page.evaluate(() => window.__done)
+    await page.evaluate(() => { document.addEventListener('click', () => { window.__done = window.__go() }) }); await page.mouse.click(50, 50); const after = await page.evaluate(() => window.__done)
     say(live.before === 0 && live.early === 0, 'silent before unlock(): no AudioContext exists'); say(after.made === 1 && after.state === 'running', `unlock() six times: ${after.made} context, ${after.state}, ready in ${after.cost.toFixed(0)} ms`)
     say(after.hidden === 'suspended' && after.back === 'running', `tab hidden: ${after.hidden}, and back: ${after.back}`); say(!after.silent.length, `every event counted ${after.silent.join(' ')}`)
   }

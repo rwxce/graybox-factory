@@ -49,6 +49,10 @@ export class Hud {
     if (d.table === 3 && first('accuse') && d.cheat?.done && can(d, 'accuse')) return t('teach.accuse')
     return ''
   }
+  /** A new table: nothing left from the last one. */
+  reset() { this.pops.replaceChildren(); this.bubble.classList.remove('on'); this.saying = 0; this.panelFor = ''; show(this.panel, false) }
+  /** The language changed: what was written is written again. */
+  words() { this.panelFor = '-'; this.point.dataset.key = '-'; this.bubble.classList.remove('on') }
   learn(what: string) { this.taught.add(what) }
   known() { return [...this.taught] }
   recall(l: string[]) { this.taught = new Set(l) }
@@ -89,7 +93,7 @@ export class Hud {
     show(this.sleeve, has('sleeve', d.table)); show(this.distract, has('distract', d.table)); show(this.accuse, has('accuse', d.table)); show(this.double, has('double', d.table))
     set(this.sleeve, can(d, 'sleeve') || !!d.pull, t('btn.sleeve')); set(this.distract, can(d, 'distract'), `${t('btn.distract')} ${d.distractions}`); set(this.accuse, can(d, 'accuse'), t('btn.accuse')); set(this.double, can(d, 'double'), t('btn.double'))
     this.sleeve.style.setProperty('--p', String(d.pull?.p ?? 0)); this.root.classList.toggle('safe', m && d.me.thrown && d.tricks > 0 && !d.eyes.on && !d.eyes.warned)
-    this.root.classList.toggle('pointing', d.pointing); this.pointers(d); this.ask(d)
+    this.root.classList.toggle('pointing', d.pointing); this.root.classList.toggle('asking', !!this.panelFor); this.pointers(d); this.ask(d)
   }
   private pointers(d: Duel) { // touch what is wrong
     const key = d.pointing ? 'on' : ''; if (this.point.dataset.key === key) return; this.point.dataset.key = key; this.point.replaceChildren(); if (!d.pointing) return

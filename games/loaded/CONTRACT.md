@@ -25,3 +25,11 @@ A die's body faces are in `AXIS` (sim/dice.ts): 1 up, 2 front, 3 right when untu
 | `src/lines.ts` | `line(rival: RivalId, moment: Moment): string` (never the same twice running), `small(rival, turn): { ask: string; replies: [string, string] }` |
 
 `settings` is in `src/settings.ts`.
+
+## Screens (lead wires them in `src/main.ts`)
+`src/ui/dom.ts` has `button` (a whole press, from when it is there) and `holder`: use them for every control. Palette in CSS variables at the top of `src/style.css` (lead's file). Each screen module imports its own css file, `src/ui/<name>.css`, all classes prefixed.
+| File | Gives |
+|---|---|
+| `src/ui/menus.ts` | `class Menus { constructor(root: Element, hooks: { play(): void; continue(): void; hasSave(): boolean; resume(): void; restart(): void; quit(): void; changed(): void }); open(s: 'title' \| 'pause' \| 'settings' \| 'credits'): void; close(): void; back(): boolean; readonly current: string }` |
+| `src/ui/road.ts` | `class Road { constructor(root: Element); intro(): Promise<void>; stairs(table: number, news: { won?: string; lost?: string; back?: string; caught?: boolean }): Promise<void>; gift(): Promise<void>; end(run: Run): Promise<void>; readonly open: boolean }`. Each promise ends when the player has gone through it. `stairs` is the animated passage between tables and after a loss: never a plain cut |
+| `src/ui/bench.ts`, `src/view/bench3d.ts` | `class Bench { scene: THREE.Scene; camera: THREE.PerspectiveCamera; constructor(root: Element); open(run: Run, done: () => void, saved: () => void): void; close(): void; update(dt: number, t: number): void; resize(w: number, h: number): void; readonly isOpen: boolean }`. The lead's loop renders `bench.scene` with the shared renderer while it is open |

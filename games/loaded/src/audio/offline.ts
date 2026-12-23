@@ -18,10 +18,13 @@ export async function render(job: Job): Promise<Float32Array[]> {
   m.levels(settings.music, settings.sfx, false, 0); m.key = job.mode ? sink(job.mode, table) : 0
   if (job.mode) {
     const [a, b] = Array.isArray(job.suspicion) ? job.suspicion : [job.suspicion ?? 0, job.suspicion ?? 0], mood = { mode: job.mode, table, suspicion: a }, d = new Deck(m, mood, 0.05, 0); d.step = (job.bar ?? 0) * 6
-    while (d.next < job.seconds) { mood.suspicion = a + (b - a) * (d.next / job.seconds); d.tick() }
+    // Written a little ahead of the clock, as it is live: thousands of notes waiting at once would cost what no player pays.
+    const write = (until: number) => { while (d.next < until) { mood.suspicion = a + (b - a) * (d.next / job.seconds); d.tick() } }; write(0.6)
+    for (let t = 0.25; t < job.seconds; t += 0.25) ctx.suspend(t).then(() => { write(Math.min(job.seconds, t + 0.6)); ctx.resume() })
   }
   if (job.air) { const a = new Ambience(m); a.set(job.air, table, 0); a.update(job.seconds) }
   const p = new Player(m)
-  for (const c of job.cues ?? []) { if ('e' in c) p.event(c.e, c.at); else if ('ui' in c) p.ui(c.ui, c.at); else if ('hit' in c) p.hit(...c.hit, c.at); else if ('voice' in c) p.voice(...c.voice, c.at); else p.his = c.his }
-  const b = await ctx.startRendering(); return Array.from({ length: 10 }, (_, i) => b.getChannelData(i))
+  for (const c of job.cues ?? []) { if ('e' in c) p.event(c.e, c.at); else if ('ui' in c) p.ui(c.ui, c.at); else if ('hit' in c) p.hit(...c.hit, undefined, c.at); else if ('voice' in c) p.voice(...c.voice, c.at); else p.his = c.his }
+  const from = performance.now(), b = await ctx.startRendering(); render.cost = (performance.now() - from) / 1000 / job.seconds; return Array.from({ length: 10 }, (_, i) => b.getChannelData(i))
 }
+render.cost = 0 // seconds of work for each second of sound

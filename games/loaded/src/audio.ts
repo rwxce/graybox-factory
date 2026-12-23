@@ -11,6 +11,7 @@ import { createMixer, type Mixer } from './audio/synth.ts'
 type Rig = { ctx: AudioContext; mixer: Mixer; player: Player; score: Score; air: Ambience; born: number }
 const WAKING = 1500 // fixed: ms in which a new context may still be starting, so the first press is not lost
 const PULSE = 50 // fixed: ms between looks at the score; a sixth of what it plans ahead
+const SAY = 0.3, LETTER = 0.016 // fixed: seconds of mumbling for any line, and for each letter; 55 letters reach the longest
 let rig: Rig | null = null, place: Place = 'none', table = 0, nerves = 0
 const counts: Record<string, number> = {}
 
@@ -44,10 +45,10 @@ export const audio = {
     if (settings.muted) { live.player.still(); return }
     live.player.event(e)
   },
-  /** force: 0 to 1. Dice thrown by the rival sound from across the table: the last 'throw' says whose they are. */
-  hit(force: number, on: 'table' | 'die', heavy: boolean) { audible()?.player.hit(force, on, heavy) },
-  /** seconds: 0.4 to 1.2, held inside that. A new line hushes the one before. */
-  voice(rival: RivalId, seconds: number) { audible()?.player.voice(rival, seconds) },
+  /** force: 0 to 1. x: where on the table, if known. The last 'throw' says whose dice they are: the rival's sound from across the table. */
+  hit(force: number, on: 'table' | 'die', heavy: boolean, x?: number) { audible()?.player.hit(force, on, heavy, x) },
+  /** letters: the length of the line on screen, which becomes 0.4 to 1.2 seconds. A new line hushes the one before. */
+  voice(rival: RivalId, letters: number) { audible()?.player.voice(rival, SAY + letters * LETTER) },
   ui(kind: UiKind) { audible()?.player.ui(kind) },
   /** May be called every frame. 'none' is silence: music, air and heartbeat. */
   scene(s: Place, t = 0) {
@@ -55,6 +56,6 @@ export const audio = {
     place = s; table = t; if (s !== 'duel') nerves = 0
     if (rig) { rig.player.still(); rig.player.hiccups = false; rig.score.scene(s, t); rig.air.set(s, t) }
   },
-  tick(suspicion: number) { nerves = suspicion },
+  tick(suspicion: number) { nerves = suspicion; rig?.player.listen(suspicion > 0) }, // nobody accuses a suspicion of 0: with "hands up" on, it means the game is paused
   levels,
 }

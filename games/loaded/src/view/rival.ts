@@ -1,32 +1,81 @@
-// The person across the table. A box with two eyes until the drawings come.
+// The person across the table: a painted body, one of six painted heads, and pupils made here, so that they can look at any die.
 import * as THREE from 'three'
+import type { Ev } from '../events.ts'
 import type { Duel } from '../sim/duel.ts'
+import type { RivalId } from '../sim/rivals.ts'
+import { settings } from '../settings.ts'
+import art from '../assets/rivals/rivals.json' with { type: 'json' }
+import { camera, onPage, scene } from './stage.ts'
 import { spot } from './tabledice.ts'
-import { onPage, scene } from './stage.ts'
-const grey = new THREE.MeshStandardMaterial({ color: '#8a7c80', roughness: 0.9 }), white = new THREE.MeshStandardMaterial({ color: '#f4ecdc', roughness: 0.4, emissive: '#5a4a40' }), black = new THREE.MeshBasicMaterial({ color: '#120c14' })
+
+const files = import.meta.glob<string>('../assets/rivals/*.webp', { eager: true, query: '?url', import: 'default' })
+export type Face = 'watching' | 'away' | 'suspicious' | 'laughing' | 'sly' | 'shocked'
+const FACES: Face[] = ['watching', 'away', 'suspicious', 'laughing', 'sly', 'shocked']
+// neck: where the head sits on the body, as a share of its picture. eyes: for each head two ellipses [x, y, rx, ry] as a share of the cell.
+type Entry = { size: number; neck: [number, number]; head: number; eyes: ([number, number, number, number] | null)[][]; iris: string }
+const ART = art as unknown as Record<string, Entry>
+const loader = new THREE.TextureLoader(), cache = new Map<string, THREE.Texture>()
+const texture = (name: string) => { let x = cache.get(name); if (!x) { x = loader.load(files[`../assets/rivals/${name}.webp`]); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; cache.set(name, x) } return x }
+
+const VERT = 'varying vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }'
+// The white of the eye is painted; the pupil is only drawn where the paint is white, so eyelids and lashes stay in front of it.
+const FRAG = `uniform sampler2D map; uniform vec2 cell; uniform vec4 eyeA, eyeB; uniform vec2 gaze; uniform vec3 iris; uniform float lamp, wide, blink; varying vec2 u;
+vec4 eye(vec4 c, vec2 p, vec4 e) { if (e.z <= 0.) return c; vec2 q = (p - e.xy) / e.zw; if (abs(q.x) > 1.3 || abs(q.y) > 1.35) return c;
+  float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), white = smoothstep(.17, .34, lo) * smoothstep(.62, .42, (hi - lo) / max(hi, .01));
+  float r = min(e.z, e.w * 1.25) * wide; vec2 at = e.xy + gaze * vec2(max(.0, e.z - r * .55), max(.0, e.w - r * .5)); float d = length(p - at) / r;
+  vec3 k = mix(iris, iris * .35, smoothstep(.55, .95, d)); k = mix(vec3(.012, .008, .014), k, smoothstep(.46, .54, d)); k += vec3(1., .86, .62) * smoothstep(.2, .1, length(p - at + r * vec2(.32, -.34)) / r) * .9;
+  c.rgb = mix(c.rgb, k * (.55 + .5 * hi), white * smoothstep(1.02, .93, d)); return c; }
+void main() { vec2 p = vec2(u.x, 1. - u.y); vec4 c = texture2D(map, vec2((cell.x + u.x) / 3., (1. - cell.y + u.y) / 2.)); c = eye(c, p, eyeA); c = eye(c, p, eyeB); if (c.a < .02) discard; gl_FragColor = vec4(c.rgb * lamp, c.a);
+  #include <colorspace_fragment>
+}`
+
 export class RivalView {
-  root = new THREE.Group(); head = new THREE.Group(); eyes: THREE.Group[] = []; brow: THREE.Mesh; gaze: THREE.Mesh; side = 1; aim = new THREE.Vector2(); jump = 0
+  root = new THREE.Group(); private body: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; private head: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; private pivot = new THREE.Group(); private gaze: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+  private id: RivalId | null = null; private entry: Entry | null = null; private mood: Face | null = null; private hold = 0; private side = 1; private aim = new THREE.Vector2(); private jump = 0; private lunge = 0; private face: Face = 'watching'; private pop = 0; private blink = 2
   constructor() {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.6, 1.4), grey); body.position.set(0, 0.9, -5.4)
-    const skull = new THREE.Mesh(new THREE.BoxGeometry(2, 2.2, 1.6), grey); this.head.add(skull); this.head.position.set(0, 3.3, -5.1)
-    for (const s of [-1, 1]) { const e = new THREE.Group(); e.position.set(s * 0.48, 0.25, 0.82); e.add(new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 16), white)); const p = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), black); p.position.z = 0.26; e.add(p); this.head.add(e); this.eyes.push(e) }
-    this.brow = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.16, 0.2), black); this.brow.position.set(0, 0.8, 0.9); this.head.add(this.brow)
-    this.root.add(body, this.head); this.root.scale.setScalar(1.45); this.root.position.set(0, -0.3, 1.9); scene.add(this.root)
-    // Where they are looking falls on the table as a pool of light: the danger is seen without leaving the dice.
-    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, 'rgba(224,69,47,.85)'); r.addColorStop(0.65, 'rgba(224,69,47,.45)'); r.addColorStop(1, 'rgba(224,69,47,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128)
-    this.gaze = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0.6, blending: THREE.AdditiveBlending })); this.gaze.rotation.x = -Math.PI / 2; this.gaze.position.y = 0.012; scene.add(this.gaze)
+    this.body = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, fog: false, depthWrite: false }))
+    this.head = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, toneMapped: false, uniforms: { map: { value: null }, cell: { value: new THREE.Vector2() }, eyeA: { value: new THREE.Vector4() }, eyeB: { value: new THREE.Vector4() }, gaze: { value: new THREE.Vector2() }, iris: { value: new THREE.Color('#5a3b1e') }, lamp: { value: 1 }, wide: { value: 0.78 }, blink: { value: 0 } } }))
+    this.body.renderOrder = 1; this.head.renderOrder = 2; this.pivot.add(this.head); this.root.add(this.body, this.pivot); this.root.position.set(0, 0, -3.75); this.root.visible = false; scene.add(this.root)
+    // Where they look falls on the table as a pool of light: the danger is seen without leaving the dice.
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 6, 64, 64, 63); r.addColorStop(0, 'rgba(255,196,150,.75)'); r.addColorStop(0.72, 'rgba(238,96,58,.75)'); r.addColorStop(0.86, 'rgba(255,120,70,.95)'); r.addColorStop(1, 'rgba(224,69,47,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128)
+    this.gaze = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, fog: false })); this.gaze.rotation.x = -Math.PI / 2; this.gaze.position.set(0, 0.015, 2.35); scene.add(this.gaze)
   }
-  /** Where the head is on the page, hat and all: it must never leave the picture. */
-  box() { const p = new THREE.Vector3(); this.head.getWorldPosition(p); return { top: onPage(p.x, p.y + 2, p.z), eyes: onPage(p.x, p.y + 0.4, p.z + 1.2) } }
-  away() { this.side = Math.random() < 0.5 ? -1 : 1 }
+  show(id: RivalId | null) {
+    this.root.visible = !!id; this.id = id; if (!id) { this.gaze.material.opacity = 0; return }
+    const a = (this.entry = ART[id] ?? ART.dolores), name = ART[id] ? id : 'dolores'; this.body.material.map = texture(name); this.body.material.needsUpdate = true; this.head.material.uniforms.map.value = texture(name + '-heads'); this.head.material.uniforms.iris.value.set(a.iris)
+    const h = a.size / 1.5; this.body.scale.set(a.size, h, 1); this.body.position.set(0, h / 2, 0); this.pivot.position.set((a.neck[0] - 0.5) * a.size, (1 - a.neck[1]) * h, 0.02); this.head.scale.set(a.head, a.head, 1); this.head.position.set(0, a.head * 0.5, 0); this.mood = null; this.jump = this.lunge = 0
+  }
+  /** Where the hat and the eyes are on the page: they must never leave the picture. */
+  box() { const a = this.entry, p = new THREE.Vector3(), h = a ? a.head : 3; const at = (y: number) => { p.set(0, y, 0); this.pivot.localToWorld(p); return onPage(p.x, p.y, p.z) }; this.root.updateWorldMatrix(true, true); return { top: at(h * 0.9), eyes: at(h * 0.5), chin: at(h * 0.1) } }
+  private feel(f: Face, seconds: number) { this.mood = f; this.hold = seconds; this.pop = 1 }
+  event(e: Ev, d: Duel) {
+    if (e.type === 'away') this.side = Math.random() < 0.5 ? -1 : 1
+    if (e.type === 'seen' || e.type === 'caught') { this.feel(e.type === 'seen' ? 'shocked' : 'laughing', 1.8); this.jump = 1 }
+    if (e.type === 'nearly' || e.type === 'turn' || e.type === 'wrong') this.feel('suspicious', 1.4)
+    if (e.type === 'handsUp') { this.feel('suspicious', 9); this.lunge = 1 } if (e.type === 'swallow' || e.type === 'right' || e.type === 'sorry') this.feel('shocked', 2.2)
+    if (e.type === 'cheat') { this.feel('sly', 2); if (e.kind === 'thump') this.lunge = 1 }
+    if (e.type === 'loseHand' || e.type === 'lose' || e.type === 'pleased') this.feel('laughing', 1.8); if (e.type === 'winHand') this.feel((e.n ?? 0) >= 100 ? 'shocked' : 'suspicious', 1.6); if (e.type === 'win') this.feel('shocked', 4)
+    if (e.type === 'offended' || (e.type === 'bust' && e.who === 'him')) this.feel('suspicious', 1.6); if (e.type === 'bust' && e.who === 'me') this.feel('laughing', 1.8); if (e.type === 'hand') { this.lunge = 0; if (d.hand === 0) this.feel('sly', 1.6) }
+  }
+  idle(dt: number, t: number) { if (this.id) this.pose(dt, t, 1, 0) }
   update(d: Duel, dt: number, t: number) {
-    const e = d.eyes, on = e.on, peek = !on && e.warned, k = 1 - Math.exp(-dt * 16), mine = d.phase === 'mine' || d.phase === 'roll'
-    const place = (e.at - 2) / 2; if (!on && !peek) this.side = this.side || 1
-    this.aim.x += ((on || peek ? place * 0.62 : this.side * 1.15) - this.aim.x) * k; this.aim.y += ((on ? 1 : peek ? 0.4 : -0.5) - this.aim.y) * k
-    for (const x of this.eyes) x.rotation.set(this.aim.y * 0.62, this.aim.x * 0.8 + (peek ? Math.sin(t * 50) * 0.08 : 0), 0)
-    this.head.rotation.set(on ? 0.16 : 0, this.aim.x * 0.42, this.aim.x * -0.08); this.brow.rotation.z = -d.suspicion / 100 * 0.35; this.brow.position.y = 0.8 + d.suspicion / 100 * 0.3
-    this.jump = Math.max(0, this.jump - dt * 3); this.head.position.y = 3.3 + Math.sin(t * 1.7) * 0.03 + Math.sin(this.jump * Math.PI) * 0.35
-    const m = this.gaze.material as THREE.MeshBasicMaterial; m.opacity += ((mine ? (on ? 0.62 : peek ? 0.3 : 0) : 0) - m.opacity) * k
-    this.gaze.position.x = spot(0).x + e.at * 1.3; this.gaze.position.z = 2.35; this.gaze.scale.set(3.7, 3.4, 1)
+    const e = d.eyes, mine = d.phase === 'mine' || d.phase === 'roll', off = !e.on && !e.warned, k = 1 - Math.exp(-dt * 16), m = this.gaze.material
+    const x = off ? this.side : (e.at - 2) / 2, y = off ? -0.35 : e.warned && !e.on ? 0.3 : 0.95; this.aim.x += (x - this.aim.x) * k; this.aim.y += (y - this.aim.y) * k
+    m.opacity += ((mine ? (e.on ? 0.85 : e.warned ? 0.3 + Math.sin(t * 30) * 0.12 : 0) : 0) - m.opacity) * k; this.gaze.position.x = spot(0).x + e.at * 1.3
+    this.pose(dt, t, 1 - d.suspicion / 100 * 0.25, d.suspicion, off, mine)
+  }
+  private pose(dt: number, t: number, lamp: number, suspicion: number, off = false, mine = false) {
+    const a = this.entry; if (!a) return
+    if ((this.hold -= dt) <= 0) this.mood = null
+    let f: Face = this.mood ?? (off ? 'away' : suspicion > 55 ? 'suspicious' : 'watching'); if (mine && off) f = 'away'; if (mine && !off && (f === 'laughing' || f === 'away')) f = 'watching' // in your turn the face always tells the truth about the eyes
+    if (f !== this.face) { this.face = f; this.pop = 1 }
+    const calm = settings.reduced ? 0 : 1, i = FACES.indexOf(f), u = this.head.material.uniforms, eyes = a.eyes[i] ?? [], flip = f === 'away' && this.side > 0 ? -1 : 1
+    u.cell.value.set(i % 3, Math.floor(i / 3)); for (const [n, s] of [['eyeA', 0], ['eyeB', 1]] as const) { const q = eyes[s]; u[n].value.set(...(q ?? [0, 0, 0, 0])) }
+    u.gaze.value.set(f === 'away' ? -0.8 : Math.max(-1, Math.min(1, this.aim.x)), Math.max(-1, Math.min(1, this.aim.y))); u.lamp.value = lamp * (1 + Math.sin(t * 11) * 0.015 * calm); this.body.material.color.setScalar(u.lamp.value)
+    this.pop = Math.max(0, this.pop - dt * 5); this.jump = Math.max(0, this.jump - dt * 2.5); const j = Math.sin(this.jump * Math.PI) * calm, z = this.lunge
+    const laugh = f === 'laughing' ? Math.abs(Math.sin(t * 13)) * 0.09 * calm : 0
+    this.head.scale.set(a.head * flip * (1 + this.pop * 0.05), a.head * (1 - this.pop * 0.05), 1); this.pivot.rotation.z = (f === 'away' ? -flip * 0.05 : -this.aim.x * 0.09) + Math.sin(t * 0.9) * 0.012 * calm
+    this.pivot.position.x = (a.neck[0] - 0.5) * a.size + this.aim.x * 0.07; this.pivot.position.y = (1 - a.neck[1]) * a.size / 1.5 + Math.sin(t * 1.6) * 0.02 * calm + laugh + j * 0.25
+    this.body.scale.y = a.size / 1.5 * (1 + Math.sin(t * 1.6) * 0.004 * calm + j * 0.02); this.root.quaternion.copy(camera.quaternion); this.root.position.z += ((-3.75 + z * 0.7) - this.root.position.z) * Math.min(1, dt * 7)
   }
 }

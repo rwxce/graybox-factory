@@ -1,0 +1,10 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as nana-body.png in the current folder and do nothing else.
+style-reference.png shows the painting style of the game, ref-dolores-body.png is ANOTHER character of the same game: copy her framing, light, brushwork, background and base line, but paint a different person with a clearly different silhouette.
+
+WHAT: a character cut-out for a game: a tiny sweet grandmother of eighty: round apple cheeks, a thousand friendly wrinkles, small pointed chin, dimples, a very clever face. Wears a hand-knitted lilac cardigan buttoned to a white lace collar, a small round brooch. On the head: white hair in a big round bun with two wooden knitting needles stuck through it. Alone, from the waist up, facing us, seated behind a table that is NOT drawn. Landscape 3:2 (1536x1024).
+POSE: small hands resting on a ball of pickle-green wool in the middle. Forearms and hands rest on an invisible table: their lower edges form ONE straight horizontal line near the bottom of the picture. Exactly two arms and two hands, five fingers each. The figure is centred and fills about 58% of the width, with free margin left and right.
+HEAD: a little large for the body, centred, looking straight at us, mouth closed, the neck and collar clearly visible. Big expressive eyes. The whole head and what is on it stay inside the picture with margin at the top.
+LIGHT: one warm amber oil lamp (#ffb648) from the lower LEFT: the left side brightly lit, the right side falling into deep aubergine shadow (#1d1420) but still readable, a thin faint green rim light on the right edge.
+BACKGROUND: one single flat colour, pure cyan #00c2ff, everywhere, no gradient, no shadow on it, no cyan or light blue on the character.
+STYLE: painterly caricature, thick confident brushwork, real skin texture (soft, rosy), funny and full of personality, a little menacing. Seen at 390 px wide on a phone: big clear shapes.
+MUST NOT APPEAR: table, dice, lamp, text, letters, numbers, frame, other people, extra hands, blood, stains, real people or known characters.

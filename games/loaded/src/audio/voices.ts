@@ -9,13 +9,13 @@ type Throat = {
   gate: number; size?: number; lp?: number; wob?: [number, number]; breath?: number; fall?: number; slide?: number; crack?: number // gate: how much of a syllable sounds; size: of the mouth; fall: semitones down each syllable; slide: seconds to reach the next note
 }
 const THROATS: Record<RivalId, Throat> = {
-  pim: { f: 330, rate: 7.4, range: 4, vowels: ['i', 'e', 'a', 'i', 'u'], g: 0.8, gate: 0.6, size: 1.2, crack: 0.3, slide: 0.012 }, // his voice is breaking
-  odile: { f: 236, rate: 3.6, range: 5, vowels: ['o', 'u', 'a', 'o', 'e'], g: 1, gate: 0.92, wob: [5.6, 13], slide: 0.09, breath: 0.12 },
-  anselm: { f: 112, rate: 9.6, range: 1.6, vowels: ['e', 'o', 'u', 'm', 'a', 'i'], g: 0.75, gate: 0.72, breath: 0.6, lp: 2100, slide: 0.015 }, // he has a vow to break before anyone notices
-  dolores: { f: 142, rate: 4.8, range: 3, vowels: ['a', 'o', 'a', 'a'], g: 1.05, gate: 0.66, size: 0.9, fall: 4, breath: 0.1, slide: 0.02 }, // every line is half a laugh
-  quill: { f: 124, rate: 4.6, range: 2.4, vowels: ['m', 'u', 'm', 'o', 'm'], g: 1.7, gate: 0.85, lp: 620, slide: 0.05 }, // there is a die in there
-  bray: { f: 128, rate: 6.2, range: 0.9, vowels: ['a', 'e', 'a', 'o'], g: 0.9, gate: 0.42, slide: 0.006, fall: 1 },
-  nana: { f: 262, rate: 3.1, range: 3.4, vowels: ['o', 'a', 'u', 'e', 'o'], g: 0.95, gate: 0.88, wob: [4.8, 5], slide: 0.07, breath: 0.16, lp: 2600 },
+  pim: { f: 330, rate: 7.4, range: 4, vowels: ['i', 'e', 'a', 'i', 'u'], g: 0.38, gate: 0.6, size: 1.2, crack: 0.3, slide: 0.012 }, // his voice is breaking
+  odile: { f: 236, rate: 3.6, range: 5, vowels: ['o', 'u', 'a', 'o', 'e'], g: 0.55, gate: 0.92, wob: [5.6, 13], slide: 0.09, breath: 0.12 },
+  anselm: { f: 112, rate: 9.6, range: 1.6, vowels: ['e', 'o', 'u', 'm', 'a', 'i'], g: 0.79, gate: 0.72, breath: 0.6, lp: 2100, slide: 0.015 }, // he has a vow to break before anyone notices
+  dolores: { f: 142, rate: 4.8, range: 3, vowels: ['a', 'o', 'a', 'a'], g: 0.85, gate: 0.66, size: 0.9, fall: 4, breath: 0.1, slide: 0.02 }, // every line is half a laugh
+  quill: { f: 124, rate: 4.6, range: 2.4, vowels: ['m', 'u', 'm', 'o', 'm'], g: 0.5, gate: 0.85, lp: 620, slide: 0.05 }, // there is a die in there
+  bray: { f: 128, rate: 6.2, range: 0.9, vowels: ['a', 'e', 'a', 'o'], g: 1.05, gate: 0.42, slide: 0.006, fall: 1 },
+  nana: { f: 262, rate: 3.1, range: 3.4, vowels: ['o', 'a', 'u', 'e', 'o'], g: 0.56, gate: 0.88, wob: [4.8, 5], slide: 0.07, breath: 0.16, lp: 2600 },
 }
 /** Mumbles for about `seconds` (0.4 to 1.2) and returns the way to hush it. */
 export function mumble(m: Mixer, id: RivalId, seconds: number, at = m.ctx.currentTime + 0.01) {

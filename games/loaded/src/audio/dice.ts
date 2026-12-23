@@ -28,14 +28,14 @@ export class Dice {
     this.m = m; this.parts = { bone: set(BONE, 0.08, 0.0004, 0.9, 2.5), clack: set(CLACK, 0.11, 0.0003, 0.6, 1.2), board: set(BOARD, 0.3, 0.0015, 0.5, 9), lead: set(LEAD, 0.36, 0.001, 0.35, 5) }
   }
   // force: 0 to 1. far: across the table, so quieter, duller and more of the room.
-  hit(force: number, on: 'table' | 'die', heavy: boolean, far = false, at = this.m.ctx.currentTime + 0.003) {
+  hit(force: number, on: 'table' | 'die', heavy: boolean, far = false, x?: number, at = this.m.ctx.currentTime + 0.003) {
     const { m } = this, { ctx, rng } = m, f = Math.min(1, Math.max(0, force || 0)); if (f < 0.004) return
     const t = at + rng() * 0.007 // several come from one frame: apart by a hair they are dice, together they are one loud click
     this.heat = this.heat * Math.exp(-Math.max(0, t - this.last) / 0.11) + f; this.last = Math.max(this.last, t)
     const crowd = 1 / (1 + Math.max(0, this.heat - f) * 0.55), out = ctx.createGain(), pan = ctx.createStereoPanner(), tone = ctx.createBiquadFilter(), wet = ctx.createGain()
     // The harder, the brighter; a die tapping itself to rest is a small dry tick that still has to be heard.
     tone.frequency.value = (900 + 11000 * f ** 0.8) * (0.8 + rng() * 0.4) * (heavy ? 0.36 : 1) * (far ? 0.5 : 1); tone.Q.value = 0.4
-    out.gain.value = far ? 0.42 : 1; pan.pan.value = (rng() * 2 - 1) * (far ? 0.2 : 0.38); wet.gain.value = (far ? 0.34 : 0.13) * (0.6 + 0.4 * f)
+    out.gain.value = far ? 0.55 : 1; pan.pan.value = Math.max(-0.6, Math.min(0.6, (x === undefined ? (rng() * 2 - 1) * 0.38 : (x / 3.1) * 0.5) * (far ? 0.6 : 1))); wet.gain.value = (far ? 0.34 : 0.13) * (0.6 + 0.4 * f)
     out.connect(pan); pan.connect(m.dice); pan.connect(wet).connect(m.cellar)
     const speed = 2 ** (((rng() * 2 - 1) * 2.4) / 12), size = heavy ? 0.74 : far ? 1.18 : 1, live: AudioBufferSourceNode[] = []
     const part = (kind: AudioBuffer[], g: number, rate: number, to: AudioNode, late = 0) => {
