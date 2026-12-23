@@ -1,59 +1,134 @@
 {
-  "shots": {
-    "caught": {
-      "reads": 4, "palette": 4, "light": 3, "depth": 3, "finish": 2,
-      "faults": [
-        {"what": "The pointing hand is a flat vector shape with a grey squiggle for knuckles and a wrist sawn off square at about x=958, y=525, in the middle of the picture. Everything around it is painted", "serious": true},
-        {"what": "The fingertip glows on her chest, not on the cannelloni in her raised hand, and the hand hides the dish that is the other half of the evidence", "serious": false},
-        {"what": "The tablecloth is a blank beige slab with no legs, pattern or folds", "serious": false},
-        {"what": "The closed eye at the top is a grey blob that slips out of its socket and leaves a white crescent", "serious": false},
-        {"what": "The hearth gives no firelight: the portrait stands in near-black with no warm edge", "serious": false}
-      ]
+ "shots": {
+  "caught": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Fingertip at (790,355) lands on the sweater under the cannelloni, and its red glow blends forearm and chest into one orange patch. Move the tip up-right to the cannelloni at (800,325) and halve the glow over the sleeve.",
+     "serious": false
     },
-    "collapse": {
-      "reads": 4, "palette": 4, "light": 3, "depth": 3, "finish": 2,
-      "faults": [
-        {"what": "The right hair bun is cut by a straight vertical line at x=413", "serious": true},
-        {"what": "The same flat hand with a sawn-off wrist stays in the middle of the theatre", "serious": true},
-        {"what": "The bechamel moustache is a flat cream shape with no shading, so the punchline is the least painted thing on the face; the drop on the chin is two circles", "serious": false},
-        {"what": "The two lower sweat drops with their pale trails sit on the cheeks and, with the turned-down mouth, come close to tears", "serious": false}
-      ]
+    {
+     "what": "Portrait mouth (165-258,445-462) is one flat dark stroke, much plainer than the reference grin. Add lip colour and a glimpse of the gap teeth.",
+     "serious": false
     },
-    "bethlehem": {
-      "reads": 3, "palette": 4, "light": 4, "depth": 4, "finish": 3,
-      "faults": [
-        {"what": "The claim card cuts off the head of the shepherd flying at the top (x=915, y=135), so it looks like a mistake and not a joke", "serious": true},
-        {"what": "Cat, star, flying shepherd and leaping boy all have the same outline and weight: the eye does not know where to go first", "serious": false},
-        {"what": "The boy hangs in the air with his boot over the face of the seated figure, with nothing to show a jump or a fall", "serious": false},
-        {"what": "A sweat drop sits on the pyjama collar, off the skin", "serious": false}
-      ]
-    },
-    "twins": {
-      "reads": 3, "palette": 4, "light": 4, "depth": 3, "finish": 3,
-      "faults": [
-        {"what": "The wig is a hollow yellow arch floating round the head with wallpaper showing through: it reads as a basket handle or headphones, not as hair", "serious": true},
-        {"what": "The brush lies across the arm instead of in the fist, and its bristles point away from both the portrait and the open hand", "serious": false},
-        {"what": "Both portraits are cut straight at the sides (x=8 and x=413) and leave a large dead dark area above them", "serious": false}
-      ]
-    },
-    "kings": {
-      "reads": 3, "palette": 4, "light": 3, "depth": 4, "finish": 3,
-      "faults": [
-        {"what": "The claim card covers the head and crown of the King on the chimney, who is the proof against the claim", "serious": true},
-        {"what": "The drop of the middle King hangs on his cheek beside the nose at the end of a pale trail: it reads as a tear", "serious": true},
-        {"what": "The raised hand of the King in blue covers the eye of the King in green; the two become one knot of arms", "serious": false},
-        {"what": "The outer Kings are cut straight at x=8 and x=413, through crown, hair and cloak", "serious": false},
-        {"what": "The huge moon lights nothing: no cold edge on the Kings, the camel or the chimney", "serious": false}
-      ]
-    },
-    "title": {
-      "reads": 4, "palette": 4, "light": 4, "depth": 3, "finish": 3,
-      "faults": [
-        {"what": "The seven eyes, the whole idea of the game, are flat stickers with even black rings and plain grey lids on a richly painted furry face", "serious": true},
-        {"what": "The closed eye is a grey egg that spills below its ring and shows a white crescent above", "serious": true},
-        {"what": "The menu buttons cover his left arm and part of the hand, and the brick wall ends in the air at x=357 and x=1025", "serious": false},
-        {"what": "The mouth is one even black stroke over the painted beard", "serious": false}
-      ]
+    {
+     "what": "Cutout edges in the scene are stair-stepped when enlarged (boots 730-805,485-520; window 1010-1025,190-360). Use smooth alpha or supersample the scene layer.",
+     "serious": false
     }
+   ]
+  },
+  "collapse": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Down-turned mouth (178-270,468-492) with raised inner brows leans towards worried; the squint, bechamel and line keep it comic, not frightened. Lift one mouth corner for a sheepish look.",
+     "serious": false
+    },
+    {
+     "what": "Bubble (20-400,538-590) hides the neck and sweater, so the head seems to sit on the card. Lower it about 25 px.",
+     "serious": false
+    },
+    {
+     "what": "Same stair-stepped edges, seen on the window side (1010-1025,190-360). Smooth the alpha.",
+     "serious": false
+    }
+   ]
+  },
+  "bethlehem": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The cat (760-840,345-455) covers Saint Joseph: only a slice of halo and face shows at (757,395). Move the cat about 25 px right or Joseph left.",
+     "serious": false
+    },
+    {
+     "what": "A cream blob sticks out left of the cat's muzzle (756-766,358-370): whiskers filled in by the paper border. Trim the mask.",
+     "serious": false
+    },
+    {
+     "what": "Village houses (820-945,372-450) are plain and pale beside the painted figures. Add roof snow, lit windows and brush texture.",
+     "serious": false
+    },
+    {
+     "what": "Nil's pyjamas are olive in the portrait (105-320,525-610) and mint in the scene (900-1060,180-350). Match the hue.",
+     "serious": false
+    }
+   ]
+  },
+  "twins": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The brush (825-870,322-447) lies along the forearm with its head on the sleeve, so it looks stuck on and unrelated to the painted glasses. Turn it about 40 degrees towards the portrait at (880,260).",
+     "serious": false
+    },
+    {
+     "what": "The loose plait (655-768,490-542) covers the log's front leg and crowds the stool. Move it about 30 px left and down.",
+     "serious": false
+    },
+    {
+     "what": "Stair-stepped edges on stool and brush (770-870,340-525). Smooth the alpha.",
+     "serious": false
+    }
+   ]
+  },
+  "kings": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The robes and skirts (787-925,340-475) are still flat and plain beside the embroidered portraits. Add gold leaf trim and fold shading.",
+     "serious": false
+    },
+    {
+     "what": "The green King's second shoe (862-870,440-462) is a thin slice behind the blue robe: enough to read as a step, but small. Move it about 8 px right.",
+     "serious": false
+    },
+    {
+     "what": "Tiny loose outline scraps hang at the green skirt's right side (915-921,402-420). Trim the mask.",
+     "serious": false
+    },
+    {
+     "what": "Stair-stepped edges on the small figures when enlarged (crown and beard 932-974,165-232). Smooth the alpha.",
+     "serious": false
+    }
+   ]
+  },
+  "title": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 5,
+   "faults": [
+    {
+     "what": "He rests on a wall in front of a plain blue ray backdrop, so coming down a flue is not clear. Put soot-dark flue bricks at both sides with the night sky above.",
+     "serious": false
+    },
+    {
+     "what": "The logo's N and S (385-465,70-325) overlap the hair and ear; still legible. Shift the logo about 20 px left or him right.",
+     "serious": false
+    }
+   ]
   }
+ }
 }

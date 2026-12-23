@@ -74,7 +74,7 @@ async function puppet(thing: Thing): Promise<Actor> {
       drawHead(step<Mood>(thing.mood, t, 'calm'), pose === 'eat', t, step<string | null>(thing.marks, t, null)); held(t); hat(t); back(t)
       const grip = !!held.now(); open.visible = !grip || broad(held.now()!.name); sleeve.visible = fist.visible = !open.visible
       const rope = pose === 'haul' && !!thing.rope; openB.visible = !rope; sleeveB.visible = fistB.visible = rope
-      if (rope) { open.visible = false; sleeve.visible = fist.visible = true; root.updateWorldMatrix(true, true); const s = root.scale.x, m = Math.sin(t * 6) * 0.1; grab(armF, foreF, x + (0.72 + m) * s); grab(armB, foreB, x + (0.22 - m) * s) }
+      if (rope) { open.visible = false; sleeve.visible = fist.visible = true; root.updateWorldMatrix(true, true); const s = root.scale.x, m = Math.sin(t * 6) * 0.1; grab(armF, foreF, x + (1.08 + m) * s); grab(armB, foreB, x + (0.52 - m) * s) }
     },
     centre: () => { const v = new THREE.Vector3(); neck.getWorldPosition(v); if (flat) v.lerp(chest.getWorldPosition(new THREE.Vector3()), 0.2); return v.add(new THREE.Vector3(0, flat ? 0 : 0.1, 0)) },
     parts: () => ([['hand', held], ['hat', hat], ['back', back]] as const).flatMap(([n, f]) => { const m = f.now(); if (!m) return []; const s = get(m.name.split(':')[0]), z = root.scale.x; return [{ id: `${thing.id}:${n}`, sprite: m.name, at: m.localToWorld(new THREE.Vector3(0, s.h / 2, 0)), w: s.w * z, h: s.h * z }] }),
