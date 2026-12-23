@@ -17,7 +17,7 @@
   "ogLocale": "en_US",
   "meta": {
     "title": "Graybox Factory · browser games with your coding agent",
-    "description": "Describe a game and your coding agent builds it in the browser: grey boxes first, then fun, then the art. Free skills for Claude Code, Codex, Cursor and OpenCode, with 91 game development guides.",
+    "description": "Describe a game and your coding agent builds it in the browser: grey boxes first, then fun, then the art. Free skills for Claude Code, Codex, Cursor and OpenCode, with 93 game development guides.",
     "ogDescription": "Grey boxes go in. Games come out."
   },
   "nav": {
@@ -128,8 +128,8 @@
     "note": "No trick: it plays the course again and again with new numbers and keeps the best."
   },
   "skills": {
-    "title": "91 guides, and your agent knows which one to open.",
-    "sub": "Seven are ours. The other 83 come from authors we trust, and we look for updates every week.",
+    "title": "93 guides, and your agent knows which one to open.",
+    "sub": "Ten are ours. The other 83 come from authors we trust, and we look for updates every week.",
     "search": "Search the guides",
     "placeholder": "Search: jump, enemies, Unity, music…",
     "also": "{\"jump\":\"platformer\",\"enemies\":\"enemy\",\"music\":\"audio\",\"cars\":\"physics\",\"drawing\":\"blender\",\"publish\":\"steam itch\",\"mobile\":\"touch\"}",
