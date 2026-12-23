@@ -1,0 +1,10 @@
+import type { T } from './types.ts'
+export const S = {
+  play: ['Comença', 'Empezar', 'Play'], resume: ['Continua', 'Continuar', 'Continue'], settings: ['Opcions', 'Opciones', 'Settings'], credits: ['Crèdits', 'Créditos', 'Credits'], back: ['Enrere', 'Atrás', 'Back'],
+  nights: ['Nits', 'Noches', 'Nights'], pause: ['Pausa', 'Pausa', 'Pause'], toGame: ['Torna-hi', 'Volver', 'Resume'], again: ['Repeteix la nit', 'Repetir la noche', 'Restart the night'], quit: ['Surt al títol', 'Salir al título', 'Quit to title'],
+  music: ['Música', 'Música', 'Music'], sfx: ['Sons', 'Sonidos', 'Sounds'], mute: ['Silenci', 'Silencio', 'Mute'], reduced: ['Menys moviment', 'Menos movimiento', 'Reduced motion'], wait: ['El text espera que toqui', 'El texto espera a que toque', 'Text waits for me'], pace: ['Temps per llegir', 'Tiempo para leer', 'Reading time'], lang: ['Llengua', 'Idioma', 'Language'],
+  show: ['Mira això', 'Mira esto', 'Look at this'], point: ['Assenyala una cosa', 'Señala algo', 'Point at something'], present: ['Regal', 'Regalo', 'Present'], coal: ['Carbó', 'Carbón', 'Coal'], hold: ['mantén premut', 'mantén pulsado', 'hold'],
+  orders: ['Ordres reials', 'Órdenes reales', 'Royal orders'], eyes: ['ulls oberts', 'ojos abiertos', 'eyes open'], eyeTo: ['Ull a', 'Ojo en', 'Eye on'], time: ['El temps', 'El tiempo', 'Time'], run: ['Endavant', 'Adelante', 'Play the scene'], stop: ['Atura', 'Parar', 'Stop the scene'],
+  early: ['D’això encara no n’hem parlat.', 'De eso aún no hemos hablado.', 'We hadn’t got to that yet.'], again2: ['Això ja m’ho ha ensenyat.', 'Eso ya me lo ha enseñado.', 'You already showed me that.'],
+  done: ['Ja no li queden excuses.', 'Ya no le quedan excusas.', 'No excuses left.'], says: ['Diu:', 'Dice:', 'Claim:'],
+} satisfies Record<string, T>

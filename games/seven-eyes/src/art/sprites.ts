@@ -1,0 +1,61 @@
+// Painted cards. A sprite is a drawing in SVG, in units of the theatre (a child is 5 tall); here it gets its grain, its brush strokes and its cream edge.
+export interface Sprite { w: number; h: number; draw: (state: string) => string; /** no cream edge: cloth, light, smoke */ bare?: true }
+const all = new Map<string, Sprite>()
+export const def = (name: string, s: Sprite) => { all.set(name, s) }
+export const has = (name: string) => all.has(name)
+export const spriteNames = () => [...all.keys()]
+/** What is missing is a grey box with its name on it, so nobody waits. */
+export const get = (name: string): Sprite => all.get(name) ?? { w: 1.6, h: 1.6, draw: () => `<rect x="4" y="4" width="152" height="152" fill="#8b8790"/><text x="80" y="86" font-size="26" text-anchor="middle" fill="#1d1a22">${name}</text>` }
+
+export const PX = 96 // fixed: pixels per unit; a phone at 3x shows about 80
+const EDGE = 0.055 // fixed: the cream edge of every card, in units
+const CARD = '#f4e6c8'
+const cache = new Map<string, Promise<HTMLCanvasElement>>()
+
+let grain: HTMLCanvasElement | null = null
+/** Brush strokes and paper tooth, one tile for everything. */
+function paint(): HTMLCanvasElement {
+  if (grain) return grain
+  const c = document.createElement('canvas'); c.width = c.height = 512
+  const g = c.getContext('2d')!; let s = 7
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512); g.lineCap = 'round'
+  for (let i = 0; i < 2600; i++) {
+    const x = r() * 512, y = r() * 512, a = -0.5 + r() * 0.5, l = 14 + r() * 60, v = r() < 0.5 ? 255 : 0
+    g.strokeStyle = `rgba(${v},${v},${v},${0.03 + r() * 0.06})`; g.lineWidth = 1 + r() * 7
+    for (const [ox, oy] of [[0, 0], [-512, 0], [0, -512], [512, 0], [0, 512]]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke() }
+  }
+  const d = g.getImageData(0, 0, 512, 512)
+  for (let i = 0; i < d.data.length; i += 4) { const n = (r() - 0.5) * 26; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n }
+  g.putImageData(d, 0, 0); return (grain = c)
+}
+
+const picture = (svg: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('a sprite does not draw: ' + svg.slice(0, 300))); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) })
+
+/** Grain over whatever is already drawn, without touching what is empty. */
+export function addPaint(g: CanvasRenderingContext2D, w: number, h: number, strength = 0.85) {
+  g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = strength
+  const t = document.createElement('canvas'); t.width = w; t.height = h; const q = t.getContext('2d')!
+  q.drawImage(g.canvas, 0, 0); q.globalCompositeOperation = 'overlay'; q.fillStyle = q.createPattern(paint(), 'repeat')!; q.fillRect(0, 0, w, h)
+  q.globalCompositeOperation = 'destination-in'; q.drawImage(g.canvas, 0, 0)
+  g.drawImage(t, 0, 0); g.restore()
+}
+/** The card the thing was cut from: its own shape, a little bigger, in cream. */
+export function cutOut(src: CanvasImageSource, w: number, h: number, edge: number): HTMLCanvasElement {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!
+  for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2, e = edge * (0.8 + 0.25 * Math.sin(i * 2.3)); g.drawImage(src, Math.cos(a) * e, Math.sin(a) * e) }
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = CARD; g.fillRect(0, 0, w, h)
+  g.globalCompositeOperation = 'source-over'; g.drawImage(src, 0, 0); return c
+}
+/** The finished card, with a margin for its edge. */
+export function card(name: string, state = ''): Promise<HTMLCanvasElement> {
+  const key = name + '|' + state, was = cache.get(key); if (was) return was
+  const s = get(name), m = s.bare ? 0 : EDGE * PX + 2, w = Math.ceil(s.w * PX + m * 2), h = Math.ceil(s.h * PX + m * 2)
+  const made = picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.w * PX}" height="${s.h * PX}" viewBox="0 0 ${s.w * 100} ${s.h * 100}">${s.draw(state)}</svg>`).then((img) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!
+    g.drawImage(img, m, m, s.w * PX, s.h * PX); addPaint(g, w, h)
+    return s.bare ? c : cutOut(c, w, h, EDGE * PX)
+  })
+  cache.set(key, made); return made
+}
+export const margin = (name: string) => get(name).bare ? 0 : EDGE + 2 / PX

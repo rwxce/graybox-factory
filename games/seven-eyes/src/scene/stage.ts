@@ -1,0 +1,158 @@
+// The paper theatre inside the eye: cards and jointed people in real depth, lit by a lamp. It draws any second of any room, forwards or back.
+import * as THREE from 'three'
+import type { Case, Clothes, HeadId, Mood, Pose, Room, Step, Thing } from '../types.ts'
+import { num, since, step, stepValues } from '../track.ts'
+import { tune } from '../tuning.ts'
+import { card, get, margin } from '../art/sprites.ts'
+import { MOODS, drawFace } from './face.ts'
+import { HEADS, head, skullOf } from './heads.ts'
+import { POSES, mix, walk } from './pose.ts'
+import { limbs, LIMB } from '../art/clothes.ts'
+import { buildRoom, type RoomView } from './rooms.ts'
+
+export const ASPECT = 1.6 // fixed: the rooms are painted for it
+const rad = Math.PI / 180
+const texture = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
+export const paper = (map: THREE.Texture | null) => new THREE.MeshStandardMaterial({ map, alphaTest: 0.4, roughness: 1, metalness: 0, side: THREE.DoubleSide })
+
+interface Actor { thing: Thing; root: THREE.Group; update: (t: number, room: string) => void; centre: () => THREE.Vector3; half: () => [number, number] }
+
+/** A card that hangs from a point: x to the right, y down from the joint. */
+function limb(map: THREE.Texture, w: number, h: number, top: number) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, top - h / 2, 0), paper(map)); m.castShadow = m.receiveShadow = true; return m }
+
+async function puppet(thing: Thing): Promise<Actor> {
+  const id = thing.look as HeadId, spec = HEADS[id], clothes: Clothes = thing.clothes ?? { top: '#8b8790', bottom: '#5c5963', kind: 'jumper' }
+  const adult = ADULTS.has(id), k = (adult ? 1.36 : id === 'nil' ? 0.84 : id === 'pol' || id === 'queralt' ? 0.92 : 1) * 1.12
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body)
+  const parts = await limbs(clothes, spec.skin, adult), tex = Object.fromEntries(Object.entries(parts).map(([n, c]) => [n, texture(c)])) as unknown as Record<keyof typeof parts, THREE.Texture>
+  const joint = (parent: THREE.Object3D, x: number, y: number, z: number, part: keyof typeof LIMB) => { const p = new THREE.Group(); p.position.set(x, y, z); const L = LIMB[part]; p.add(limb(tex[part], L.w, L.h, L.top)); parent.add(p); return p }
+  const legLen = LIMB.thigh.len + LIMB.shin.len, hips = new THREE.Group(); hips.position.y = legLen; body.add(hips)
+  const legB = joint(hips, -0.2, 0, -0.06, 'thigh'), shinB = joint(legB, 0, -LIMB.thigh.len, -0.01, 'shin'), legF = joint(hips, 0.2, 0, -0.02, 'thigh'), shinF = joint(legF, 0, -LIMB.thigh.len, 0.01, 'shin')
+  const torso = new THREE.Group(); hips.add(torso); const chest = limb(tex.torso, LIMB.torso.w, LIMB.torso.h, LIMB.torso.top); torso.add(chest)
+  const armB = joint(torso, -0.42, 1.05, -0.09, 'arm'), foreB = joint(armB, 0, -LIMB.arm.len, 0.01, 'fore'), armF = joint(torso, 0.42, 1.05, 0.1, 'arm'), foreF = joint(armF, 0, -LIMB.arm.len, 0.02, 'fore')
+  if (clothes.kind === 'nightdress' || clothes.kind === 'dress' || clothes.kind === 'robe') { const s = limb(tex.skirt, LIMB.skirt.w, clothes.kind === 'dress' ? LIMB.skirt.h * 0.62 : LIMB.skirt.h, LIMB.skirt.top); s.position.z = 0.02; hips.add(s) }
+  // The same head as at the hearth, small. The face is drawn again whenever it changes.
+  const drawing = await head(id), px = 320, neck = new THREE.Group(); neck.position.set(0, 1.35, 0.05); torso.add(neck)
+  const face = document.createElement('canvas'); face.width = face.height = px; const g = face.getContext('2d')!, faceTex = texture(face), size = 2.5
+  const cut = skullOf(drawing, spec)
+  const skull = new THREE.Mesh(new THREE.PlaneGeometry(size, size).translate((0.5 - spec.hx) * size, (spec.chin - 0.5) * size - 0.12, 0), paper(faceTex)); skull.castShadow = skull.receiveShadow = true; neck.add(skull)
+  let drawn = ''
+  const drawHead = (mood: Mood, eating: boolean, t: number, marks: string | null) => {
+    const chew = eating ? Math.max(0, Math.sin(t * 14)) : 0, blink = (t * 0.31 + size) % 1 > 0.965 ? 1 : 0, key = `${mood}${Math.round(chew * 3)}${blink}${marks}`
+    if (key === drawn) return
+    drawn = key; g.clearRect(0, 0, px, px); g.drawImage(cut, 0, 0, px, px)
+    drawFace(g, { ...spec, er: spec.er * 1.14, browW: spec.browW * 1.25 }, { ...MOODS[mood], sweat: 0, tear: 0 }, px, t, blink, chew, marks); faceTex.needsUpdate = true
+  }
+  const held = await holder(thing.hand, foreF, [0, -LIMB.fore.len - 0.05, 0.05]), hat = await holder(thing.hat, neck, [0, size * (spec.chin - 0.14) - 0.12, 0.05]), back = await holder(thing.back, torso, [0, 0.7, 0.16])
+  root.scale.setScalar(k)
+  let flat = false
+  return {
+    thing, root,
+    update(t) {
+      const x = num(thing.x, t), pose = step<Pose>(thing.pose, t, 'stand'), was = step<Pose>(thing.pose, Math.max(0, t - since(thing.pose, t) - 0.01), pose), b = Math.min(1, since(thing.pose, t) / 0.28)
+      let j = POSES[pose](t); if (b < 1 && was !== pose) j = mix(POSES[was](t), j, b * b * (3 - 2 * b))
+      const speed = (num(thing.x, t + 0.05) - num(thing.x, t - 0.05)) / 0.1; if (pose !== 'lie') j = walk(j, x, pose === 'run' ? speed * 2 : speed)
+      const flip = step(thing.flip, t, speed < -0.2 ? true : false)
+      root.position.set(x, num(thing.y, t), num(thing.z, t, 2.5)); body.position.y = j.lift; body.rotation.z = -j.turn * rad; flat = j.turn > 45; body.scale.x = flip ? -1 : 1; root.rotation.z = num(thing.rot, t) * rad
+      root.scale.setScalar(k * num(thing.size, t, 1))
+      torso.rotation.z = -j.lean * rad; neck.rotation.z = -j.head * rad
+      armF.rotation.z = j.armF * rad; foreF.rotation.z = j.foreF * rad; armB.rotation.z = j.armB * rad; foreB.rotation.z = j.foreB * rad
+      legF.rotation.z = j.legF * rad; shinF.rotation.z = j.shinF * rad; legB.rotation.z = j.legB * rad; shinB.rotation.z = j.shinB * rad
+      drawHead(step<Mood>(thing.mood, t, 'calm'), pose === 'eat', t, step<string | null>(thing.marks, t, null)); held(t); hat(t); back(t)
+    },
+    centre: () => { const v = new THREE.Vector3(); (flat ? chest : neck).getWorldPosition(v); return v.add(new THREE.Vector3(0, flat ? 0 : 0.1, 0)) },
+    half: () => flat ? [2.1 * k, 0.9 * k] : [1.05 * k, 2.2 * k],
+  }
+}
+const ADULTS = new Set<HeadId>(['remei', 'page', 'melcior', 'gaspar', 'baltasar', 'dad', 'mum', 'nassos', 'fumera'])
+
+async function holder(track: Step<string | null> | undefined, parent: THREE.Object3D, at: [number, number, number]) {
+  const names = [...new Set(stepValues(track))].filter((n): n is string => !!n), cards: Record<string, THREE.Object3D> = {}
+  for (const n of names) { const [name, state] = n.split(':'), m = await flatCard(name, state ?? ''); m.position.set(...at); m.position.y -= get(name).h / 2; m.visible = false; parent.add(m); cards[n] = m }
+  return (t: number) => { const now = step<string | null>(track, t, null); for (const n in cards) cards[n].visible = n === now }
+}
+export async function flatCard(name: string, state: string) {
+  const c = await card(name, state), s = get(name), m = margin(name) * 2, mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w + m, s.h + m).translate(0, s.h / 2, 0), paper(texture(c)))
+  mesh.castShadow = mesh.receiveShadow = true; return mesh
+}
+
+async function prop(thing: Thing): Promise<Actor> {
+  const root = new THREE.Group(), s = get(thing.look), states = [...new Set(stepValues(thing.state))], cards: Record<string, THREE.Mesh> = {}
+  for (const st of states.length ? states : ['']) { const m = await flatCard(thing.look, st); root.add(m); cards[st] = m }
+  return {
+    thing, root,
+    update(t) {
+      root.position.set(num(thing.x, t), num(thing.y, t), num(thing.z, t, 1.5)); root.rotation.z = -num(thing.rot, t) * rad; const z = num(thing.size, t, 1); root.scale.set(step(thing.flip, t, false) ? -z : z, z, z)
+      const now = step(thing.state, t, ''); for (const n in cards) cards[n].visible = n === now
+    },
+    centre: () => root.localToWorld(new THREE.Vector3(0, s.h / 2, 0)), half: () => [(s.w / 2) * root.scale.y, (s.h / 2) * root.scale.y],
+  }
+}
+
+export class Stage {
+  renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(27, ASPECT, 0.5, 80)
+  actors: Actor[] = []; rooms = new Map<string, RoomView>(); def: Case | null = null
+  lamp = new THREE.SpotLight('#ffd9a0', 0, 60, 0.75, 0.6, 1); fill = new THREE.HemisphereLight('#ffe9c8', '#5a4a58', 1); own = new THREE.PointLight('#ffd27a', 0, 14, 1.4)
+  look = new THREE.Vector3(8, 3.9, 0); from = new THREE.Vector3(8, 5, 22); zoom = 1; hover = { x: 0, y: 0 }
+  canvas: HTMLCanvasElement
+  private wanted = 0
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap
+    this.renderer.toneMapping = THREE.NoToneMapping; this.scene.background = new THREE.Color('#1d1a22')
+    this.lamp.position.set(5, 13, 17); this.lamp.target.position.set(8, 3.4, 1); this.lamp.castShadow = true; this.lamp.shadow.mapSize.set(1536, 1536); this.lamp.shadow.bias = -0.0008; this.lamp.shadow.radius = 5; this.lamp.shadow.camera.near = 6; this.lamp.shadow.camera.far = 34
+    this.scene.add(this.lamp, this.lamp.target, this.fill, this.own)
+  }
+  async load(def: Case) {
+    const ticket = ++this.wanted, rooms = new Map<string, RoomView>()
+    const [actors] = await Promise.all([Promise.all(def.things.map((th) => th.kind === 'puppet' ? puppet(th) : prop(th))), ...def.rooms.map(async (r) => { rooms.set(r.id, await buildRoom(r)) })])
+    if (ticket !== this.wanted) return false
+    this.clear(); this.def = def; this.actors = actors; this.rooms = rooms
+    for (const a of actors) this.scene.add(a.root); for (const r of rooms.values()) this.scene.add(r.root)
+    return true
+  }
+  clear() {
+    for (const o of [...this.actors.map((a) => a.root), ...[...this.rooms.values()].map((r) => r.root)]) { this.scene.remove(o); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); const mat = m.material as THREE.MeshStandardMaterial; mat.map?.dispose(); mat.dispose() } }) }
+    this.actors = []; this.rooms.clear()
+  }
+  /** Puts everything where it was at that second of that room. */
+  pose(room: string, t: number) {
+    const def = this.def!, r = def.rooms.find((x) => x.id === room)!
+    for (const [id, v] of this.rooms) { v.root.visible = id === room; if (id === room) v.update(t, def.seconds) }
+    let glow = 0
+    for (const a of this.actors) { a.root.visible = step(a.thing.room, t, null) === room; if (!a.root.visible) continue; a.update(t, room); const g = step(a.thing.glow, t, 0); if (g > glow) { glow = g; this.own.color.set(a.thing.glowColour ?? '#ffd27a'); this.own.position.copy(a.root.position).add(new THREE.Vector3(0, 3.2, 2.4)) } }
+    const light = step(r.light, t, 'evening'), [l, f] = { day: [1.15, 1.35], evening: [1, 1], dim: [0.5, 0.75], night: [0.12, 0.55] }[light]
+    this.lamp.intensity = tune.lamp * 22 * l; this.fill.intensity = tune.fill * f; this.fill.color.set(light === 'night' || light === 'dim' ? '#8fa6d8' : '#ffe9c8'); this.own.intensity = glow * 26
+  }
+  aim(focus: Actor | null, k: number, width: number, height: number) {
+    const cam = this.camera, want = new THREE.Vector3(8, 3.9, 0), eye = new THREE.Vector3(8 + this.hover.x * tune.depth, 5 + this.hover.y * tune.depth * 0.4, 22)
+    if (focus) { const c = focus.centre(); want.lerp(c, 0.85); eye.lerp(new THREE.Vector3(c.x, c.y + 0.6, c.z + 14), tune.pushIn) }
+    this.look.lerp(want, k); this.from.lerp(eye, k); cam.position.copy(this.from); cam.aspect = width / height; cam.lookAt(this.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
+  }
+  size(w: number, h: number, dpr: number) { this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false) }
+  draw() { this.renderer.render(this.scene, this.camera) }
+  /** Boxes on screen, 0-1, nearest to the player first. The finger and the fairness test read the same ones. */
+  boxes(all = false) {
+    const out: { id: string; x: number; y: number; w: number; h: number; z: number }[] = []
+    for (const a of this.actors) {
+      if (!a.root.visible || (a.thing.tap === false && !all)) continue
+      a.root.updateWorldMatrix(true, true); const c = a.centre(), [hw, hh] = a.half(), at = (x: number, y: number) => new THREE.Vector3(x, y, c.z).project(this.camera)
+      const cy = a.thing.kind === 'puppet' && hh > 1.5 ? c.y - hh * 0.45 : c.y, lo = at(c.x - hw, cy - hh), hi = at(c.x + hw, cy + hh)
+      out.push({ id: a.thing.id, x: (lo.x + 1) / 2, y: (1 - hi.y) / 2, w: (hi.x - lo.x) / 2, h: (hi.y - lo.y) / 2, z: c.z })
+    }
+    return out.sort((p, q) => q.z - p.z)
+  }
+  /** What the finger is on: inside a box, the smallest wins; otherwise the nearest within reach. */
+  pick(x: number, y: number, reachX: number, reachY: number): string | null {
+    let best: string | null = null, score = Infinity
+    for (const b of this.boxes()) {
+      const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h)
+      if (dx > reachX || dy > reachY) continue
+      const s = (dx / reachX + dy / reachY) * 4 + Math.sqrt(b.w * b.h) - b.z * 0.01
+      if (s < score) { score = s; best = b.id }
+    }
+    return best
+  }
+  actor(id: string | null) { return this.actors.find((a) => a.thing.id === id) ?? null }
+}
+export type { Room }

@@ -1,0 +1,15 @@
+{
+  "missCost": { "group": "Rules", "label": "Eyes lost pointing at nothing", "value": 1, "min": 0, "max": 3, "step": 1 },
+  "wrongCost": { "group": "Rules", "label": "Eyes lost by a wrong verdict", "value": 2, "min": 0, "max": 7, "step": 1 },
+  "grace": { "group": "Rules", "label": "Forgiveness round a moment", "value": 0.4, "min": 0, "max": 2, "step": 0.1, "unit": "s" },
+  "heatSpread": { "group": "Face", "label": "How early the face warms up", "value": 1.6, "min": 0.2, "max": 5, "step": 0.2, "unit": "s" },
+  "heatNoFinger": { "group": "Face", "label": "Heat before pointing", "value": 0.6, "min": 0, "max": 1, "step": 0.1 },
+  "readMs": { "group": "Pace", "label": "Reading time per letter", "value": 46, "min": 10, "max": 120, "step": 2, "unit": "ms" },
+  "readBase": { "group": "Pace", "label": "Reading time of any line", "value": 900, "min": 200, "max": 3000, "step": 100, "unit": "ms" },
+  "typeMs": { "group": "Pace", "label": "Speed of the voice, per letter", "value": 24, "min": 5, "max": 80, "step": 1, "unit": "ms" },
+  "holdMs": { "group": "Pace", "label": "How long to hold a lever", "value": 500, "min": 100, "max": 1500, "step": 50, "unit": "ms" },
+  "pushIn": { "group": "Camera", "label": "How far it pushes in", "value": 0.45, "min": 0, "max": 0.8, "step": 0.05 },
+  "depth": { "group": "Camera", "label": "Depth when the finger moves", "value": 0.5, "min": 0, "max": 2, "step": 0.1 },
+  "lamp": { "group": "Light", "label": "Lamp", "value": 2.6, "min": 0, "max": 8, "step": 0.1 },
+  "fill": { "group": "Light", "label": "Fill", "value": 1.5, "min": 0, "max": 4, "step": 0.1 }
+}
