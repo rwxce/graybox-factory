@@ -1,0 +1,15 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as nana-heads.png in the current folder and do nothing else.
+ref-nana-body.png is the character: same person, same thing on the head (white hair in a big round bun with two wooden knitting needles stuck through it), same skin, same light, same brushwork. ref-dolores-heads.png is the sheet of ANOTHER character of the game: copy its layout, its head size, its empty eyes and its background exactly.
+
+WHAT: a sheet of 6 heads of this ONE character, landscape 3:2 (1536x1024), a strict grid of 3 columns by 2 rows, each cell 512x512, no lines between cells. In every cell only the head with what it wears on it and the short upper neck, no shoulders, no hands. Same head size in all six (about 420 px high with what is on the head), centred in its cell, chin at the same height, at least 40 px of free background on every side; nothing touches a neighbour or the edge.
+EYES, very important: the eyes are BIG, each about one sixth of the width of the face, and wherever they are open the eyeballs are PLAIN OFF-WHITE and EMPTY: no iris, no pupil, no dot, no reflection, nothing in front of them. The game draws the pupils later. Eyelids clearly painted around them.
+CELLS, left to right, top row then bottom row:
+1 WATCHING: facing us, eyes well open, the sweetest smile in the world.
+2 TURNED AWAY: head turned three quarters towards the LEFT side of the picture, eyes open, looking away, humming, lips pursed.
+3 SUSPICIOUS: facing us, one eye narrowed but still visibly open, one eyebrow raised, lips thin: she knows exactly what you did.
+4 LAUGHING: facing us, eyes squeezed shut, giggling with joy, eyes shut, few teeth.
+5 SLY: facing us, eyes open, wicked little smile, chin down, terribly pleased with herself.
+6 SHOCKED: facing us, eyes huge, delighted surprise, mouth a round O, eyebrows up.
+LIGHT: one warm amber oil lamp (#ffb648) from the lower LEFT: the left side brightly lit, the right side falling into deep aubergine shadow (#1d1420) but still readable, a thin faint green rim light on the right edge.
+BACKGROUND: one single flat colour, pure cyan #00c2ff, everywhere, no gradient, no shadow on it, no cyan or light blue on the character.
+MUST NOT APPEAR: text, numbers, lines, bodies, hands, extra heads, pupils, spectacles in front of the eyes, blood.

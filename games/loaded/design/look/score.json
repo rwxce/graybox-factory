@@ -1,0 +1,100 @@
+{
+ "shots": {
+  "title": {
+   "reads": 4,
+   "palette": 5,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Eye whites far brighter than the dim face, so they look slightly pasted on",
+     "where": "Dolores, computer and phone",
+     "fix": "Tint the whites warm and shade them under the lids, keeping the glint",
+     "serious": false
+    },
+    {
+     "what": "Play button is a flat plain disc beside textured wooden plaques",
+     "where": "bottom right, computer and phone",
+     "fix": "Give it a rim, wear and material, such as brass or bone",
+     "serious": false
+    }
+   ]
+  },
+  "trick": {
+   "reads": 5,
+   "palette": 5,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Player dice have rough, nibbled bottom edges and weak contact shadow, so they sit slightly loose on the leather",
+     "where": "front row, computer and phone",
+     "fix": "Clean the lower silhouette and add a tight dark contact shadow",
+     "serious": false
+    },
+    {
+     "what": "Target-face badge touches the rival's last die and crowds the score plate",
+     "where": "right of the rival row, phone",
+     "fix": "Move the badge clear of the rival dice",
+     "serious": false
+    }
+   ]
+  },
+  "caught": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Player hands are small, cropped at the wrist and have a soft dark halo, so they feel cut out",
+     "where": "bottom corners, mostly computer",
+     "fix": "Bring in more sleeve and replace the halo with a contact shadow from the lamp",
+     "serious": false
+    },
+    {
+     "what": "Speech bubble covers the top of the crystal ball and the chest",
+     "where": "centre, phone",
+     "fix": "Raise or shift the bubble to clear the ball",
+     "serious": false
+    }
+   ]
+  },
+  "workshop": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "Filed corner reads as a wood-grain patch stuck on: rounded triangular outline, straight plank-like stripes, nearly the same tone as the faces round it, and it touches a pip",
+     "where": "near corner of the big die, computer and phone",
+     "fix": "Make it a plane with its own light value, crisp broken edges, fine crossed scratches instead of grain, clear of the pip",
+     "serious": true
+    },
+    {
+     "what": "Jars and contents are smooth and toy-like: plain goldfish, blobby pickles, one hard white streak; below the painted reference",
+     "where": "back shelf, computer and phone",
+     "fix": "Paint in skin texture, murky liquid, softer reflections and lid cloth folds",
+     "serious": false
+    },
+    {
+     "what": "Candle top and upper wax burn to plain white",
+     "where": "candle, computer and phone",
+     "fix": "Lower the exposure there and keep warm wax tone",
+     "serious": false
+    },
+    {
+     "what": "Tip panel and swap button cover the left jars",
+     "where": "top left, computer and phone",
+     "fix": "Move those jars or leave the shelf empty behind the text",
+     "serious": false
+    }
+   ]
+  }
+ }
+}
