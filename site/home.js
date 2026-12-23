@@ -85,6 +85,7 @@ function stage(strings, assets) {
   const showName = $(".showcase-name", showcase);
   const DWELL = 7000;
   showcase.style.setProperty("--dwell", DWELL + "ms");
+  showcase.style.setProperty("--games", previews.length);
   let timer, game, loading;
   // Each film carries its own game's sound. It plays only for the film on show, once the stage has had a tap or
   // a key (browsers want one), while the stage is on screen, and when the speaker (the race's) is on.
@@ -93,7 +94,7 @@ function stage(strings, assets) {
     const audio = game?.audio?.state;
     const on = touched && onScreen && !document.hidden && audio?.available && !audio.muted;
     for (const movie of movies) {
-      const heard = on && movie.dataset.movie === current();
+      const heard = on && movie.dataset.game === current();
       if (heard) movie.volume = Math.min(1, Math.max(audio.music, audio.sfx));
       if (movie.muted === !heard) continue;
       movie.muted = !heard;
@@ -111,15 +112,19 @@ function stage(strings, assets) {
   // The race weighs a few megabytes, so it waits until you get here.
   const load = () => (loading ??= import("../demo/src/mount.js").then(async ({ mountGame }) => {
     game = await mountGame($("#demo"), { attract: true, strings, assets });
-    game.setPreviewPaused(current() !== "race");
+    game.setPreviewPaused(current() !== RACE);
     return game;
   }));
-  // Eight previews: seven films (Loaded, Seven Eyes, Seven Days Owed, Open Channel, Night Hex, Fosca, Brisa) and the race, which drives itself.
-  const ORDER = ["dice", "eyes", "pact", "radio", "heist", "dive", "ship", "race"];
-  const current = () => ORDER.find((name) => stage.classList.contains("show-" + name)) ?? "race";
+  // A preview for each card of site/cards, newest first: films, and the race, which drives itself.
+  const ORDER = previews.map((b) => b.dataset.preview);
+  const RACE = ORDER.find((name) => !movies.some((m) => m.dataset.game === name));
+  const parts = $$(".orbit, .stage-copy [data-game]", stage);
+  const current = () => stage.dataset.show ?? RACE;
   function preview(which, automatic = true) {
     clearTimeout(timer);
-    for (const name of ORDER) stage.classList.toggle("show-" + name, name === which);
+    stage.dataset.show = which;
+    stage.classList.toggle("on-film", which !== RACE);
+    for (const part of parts) part.classList.toggle("is-on", part.dataset.game === which);
     for (const b of previews) {
       const on = b.dataset.preview === which;
       b.setAttribute("aria-pressed", String(on));
@@ -134,9 +139,9 @@ function stage(strings, assets) {
     showcase.classList.remove("timing");
     void showcase.offsetWidth;
     showcase.classList.toggle("timing", automatic && !reduced.matches);
-    game?.setPreviewPaused(which !== "race");
+    game?.setPreviewPaused(which !== RACE);
     for (const movie of movies) {
-      if (movie.dataset.movie === which && !reduced.matches) {
+      if (movie.dataset.game === which && !reduced.matches) {
         movie.currentTime = 0;
         movie.play().catch(() => {});
       } else movie.pause();

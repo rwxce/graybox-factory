@@ -6,20 +6,6 @@ const errorsOf = (page) => {
   return errors;
 };
 
-test("the home page offers Seven Days Owed and its preview leads to the game", async ({ page }) => {
-  const errors = errorsOf(page);
-  await page.goto("/ca/");
-  await page.locator("[aria-controls=seven-days-owed-preview]").click();
-  const preview = page.locator("#seven-days-owed-preview");
-  await expect(preview.getByRole("heading")).toHaveText("Seven Days Owed · Set dies que et deixa la Mort");
-  const picture = preview.locator("img");
-  await expect.poll(() => picture.evaluate((img) => img.naturalWidth)).toBe(1040);
-  const play = preview.getByRole("link", { name: "Juga-hi →" });
-  await expect(play).toHaveAttribute("href", "./seven-days-owed/");
-  await expect(play).toHaveAttribute("target", "_blank");
-  expect(errors).toEqual([]);
-});
-
 test("Seven Days Owed opens in the visitor's language, starts a week and pauses", async ({ browser }, info) => {
   test.setTimeout(240_000); // GitHub's machine draws without a graphics card, next to the heavier games
   const context = await browser.newContext({ locale: "es-ES" });

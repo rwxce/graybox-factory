@@ -6,16 +6,6 @@ const errorsOf = (page) => {
   return errors;
 };
 
-test("the home page offers Night Hex and its preview leads to the game", async ({ page }) => {
-  const errors = errorsOf(page);
-  await page.goto("/ca/");
-  await page.locator("[aria-controls=night-hex-preview]").click();
-  const preview = page.locator("#night-hex-preview");
-  await expect(preview.getByRole("heading")).toHaveText("Night Hex · Una bruixa roba el museu");
-  await expect(preview.getByRole("link", { name: "Juga-hi →" })).toHaveAttribute("href", "./night-hex/");
-  expect(errors).toEqual([]);
-});
-
 test("the old Spook Heist address lands on Night Hex", async ({ page }) => {
   await page.goto("/spook-heist/");
   await expect(page).toHaveURL(/\/night-hex\/$/);

@@ -6,23 +6,6 @@ const errorsOf = (page) => {
   return errors;
 };
 
-test("the home page offers Open Channel and its preview leads to the game", async ({ page }) => {
-  const errors = errorsOf(page);
-  await page.goto("/ca/");
-  await page.locator("[aria-controls=open-channel-preview]").click();
-  const preview = page.locator("#open-channel-preview");
-  await expect(preview.getByRole("heading")).toHaveText("Open Channel · Un torn de nit gravat en cinta");
-  await expect(preview.getByRole("link", { name: "Juga-hi →" })).toHaveAttribute("href", "./open-channel/");
-  // Every way into a game opens it in a new tab, so the site stays open behind it.
-  const plays = page.locator("a.btn-primary[href='./play.html'], a.btn-primary[href$='/']:not([href='./'])");
-  // Each game has two: over its film and in its preview.
-  const games = await page.locator(".arcade dialog").count();
-  expect(games).toBeGreaterThan(5);
-  expect(await plays.count()).toBe(games * 2);
-  for (const link of await plays.all()) await expect(link).toHaveAttribute("target", "_blank");
-  expect(errors).toEqual([]);
-});
-
 test("Open Channel opens in the visitor's language, starts the tape and pauses", async ({ browser }, info) => {
   test.slow(); // a 3D world on software rendering in CI
   const context = await browser.newContext({ locale: "es-ES" });

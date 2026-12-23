@@ -53,10 +53,14 @@ Both pictures are the same instant of the same race. Only the art changes; the p
 
 ## Made with it
 
+<!-- games: written by pnpm add-game from site/cards -->
+
 | [Brick Rally](https://rwxce.github.io/graybox-factory/play.html) | [Brisa](https://rwxce.github.io/graybox-factory/brisa/) | [Fosca](https://rwxce.github.io/graybox-factory/fosca/) | [Night Hex](https://rwxce.github.io/graybox-factory/night-hex/) | [Open Channel](https://rwxce.github.io/graybox-factory/open-channel/) | [Seven Days Owed](https://rwxce.github.io/graybox-factory/seven-days-owed/) | [Seven Eyes](https://rwxce.github.io/graybox-factory/seven-eyes/) | [Loaded](https://rwxce.github.io/graybox-factory/loaded/) |
 |---|---|---|---|---|---|---|---|
 | <a href="https://rwxce.github.io/graybox-factory/play.html"><img src="site/public/games/rally.jpg" alt="Brick Rally: a brick car racing round a sunset island"></a> | <a href="https://rwxce.github.io/graybox-factory/brisa/"><img src="site/public/games/brisa.jpg" alt="Brisa: an astronaut hunted through a dark research ship"></a> | <a href="https://rwxce.github.io/graybox-factory/fosca/"><img src="site/public/games/fosca.jpg" alt="Fosca: a small yellow submarine among jellyfish and kelp under a stone arch"></a> | <a href="https://rwxce.github.io/graybox-factory/night-hex/"><img src="site/public/games/night-hex.jpg" alt="Night Hex: a uniformed museum guard with a torch walks away down a dark gallery, past a statue, under a green emergency light"></a> | <a href="https://rwxce.github.io/graybox-factory/open-channel/"><img src="site/public/games/open-channel.jpg" alt="Open Channel: an old radio dial on channel 7, seen through videotape grain"></a> | <a href="https://rwxce.github.io/graybox-factory/seven-days-owed/"><img src="site/public/games/seven-days-owed.jpg" alt="Seven Days Owed: a pixel-art archer rolls away from a huge antlered stag in a ruined court"></a> | <a href="https://rwxce.github.io/graybox-factory/seven-eyes/"><img src="site/public/games/seven-eyes.jpg" alt="Seven Eyes: a sooty spirit with seven eyes leans over a brick chimney"></a> | <a href="https://rwxce.github.io/graybox-factory/loaded/"><img src="site/public/games/loaded.jpg" alt="Loaded: a broad woman looks away from a table of bone dice in a cellar lit by an oil lamp"></a> |
 | Three laps against three rivals round an island. [Source](demo/src) | Three decks, a seventh heartbeat and something that follows you. [Source](games/brisa) | Carry light down a trench, past lantern eels, to what sleeps at the bottom. [Source](games/fosca) | A witch-thief hexes paintings to terrify the guards, then steals them in the dark. [Source](games/night-hex) | A night shift alone at a mountain radio relay, where channel 7 knows you. [Source](games/open-channel) | Death lends you seven days and wants seven great monsters back. Four classes, sixteen weapons. [Source](games/seven-days-owed) | Children swear they were good. You saw everything from the chimney. [Source](games/seven-eyes) | Dice in a cellar where everybody cheats, you too. [Source](games/loaded) |
+
+<!-- /games -->
 
 <details>
 <summary>What's inside Brick Rally</summary>
@@ -166,6 +170,7 @@ demo/             Brick Rally, the demo on the site
 scripts/sim-lap.mjs  three laps of the demo's physics, headless, in about a second
 site/             the GitHub Pages site: the factory, the panel you can touch, the games and the list
                   of every skill, which scripts/build-catalog.mjs writes from the skills themselves
+site/cards/       one card for each public game: its place, texts in three languages, film and icons
 tests/            the demo's playtests
 ```
 
@@ -173,13 +178,7 @@ tests/            the demo's playtests
 
 ```bash
 pnpm install
-npm ci --prefix games/brisa
-npm ci --prefix games/fosca
-npm ci --prefix games/night-hex
-npm ci --prefix games/open-channel
-npm ci --prefix games/seven-days-owed
-npm ci --prefix games/seven-eyes
-npm ci --prefix games/loaded
+pnpm install:games     # the libraries of the games on the site
 pnpm dev               # site + demo with hot reload; /en/play.html has the control panel
 pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo
@@ -188,7 +187,7 @@ pnpm check:vendor      # the copied skills are exactly what their authors publis
 pnpm media             # after pnpm build:site: redraw the icons, the logo on the banner and the site's pictures (--race: the race too)
 ```
 
-`pnpm build:fosca`, `pnpm build:night-hex`, `pnpm build:open-channel`, `pnpm build:seven-days-owed`, `pnpm build:seven-eyes` and `pnpm build:loaded` refresh only that game; their controls and test commands are in their READMEs ([Fosca](games/fosca/README.md), [Night Hex](games/night-hex/README.md), [Open Channel](games/open-channel/README.md), [Seven Days Owed](games/seven-days-owed/README.md), [Seven Eyes](games/seven-eyes/README.md), [Loaded](games/loaded/README.md)). `pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
+`pnpm build:game <slug>` refreshes only that game; its controls and test commands are in `games/<slug>/README.md`. `pnpm add-game <slug>` puts a public game on the site and says what is missing. A folder in `games/` without a card in `site/cards/` never reaches the site.
 
 Checks run on your computer, not on GitHub: commit, push, and `pnpm ci:local` runs what the branch can have broken and marks the commit `ci-local` (`--merge` also merges its pull request if all passes; `pnpm ci:all` runs everything). It needs `gh`, signed in, and `ffmpeg`. Merging to `main` publishes the site.
 

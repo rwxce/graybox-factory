@@ -8,26 +8,32 @@ import { createServer } from "node:net";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { cards, folders, published, unpublished } from "./games.mjs";
 
 const root = join(import.meta.dirname, "..");
 const ls = (dir) => readdirSync(join(root, dir), { withFileTypes: true });
-const GAMES = ls("games").filter((x) => x.isDirectory()).map((x) => x.name);
+const GAMES = folders(), PUBLIC = published(), PRIVATE = unpublished(), CARDS = cards();
 const SPECS = ls("tests").filter((x) => x.name.endsWith(".spec.js")).map((x) => x.name.slice(0, -8));
 // The tests that use the skills' files and not the site.
 const KITS = ["cinematics", "control-panel", "controls-kit", "orchestrate-work", "plan-codex-art", "play-tool", "read-sheet", "skill-kits", "tune", "vendor"];
 
 /** What to run for these changed files. A path no rule knows runs everything: a new folder is never left out in silence. */
 export function plan(files) {
-  const all = { specs: [...SPECS], template: true, sim: true, brisa: true };
-  const specs = new Set(), out = { template: false, sim: false, brisa: false };
+  const all = { specs: [...SPECS], template: true, sim: true, brisa: true, games: PRIVATE };
+  const specs = new Set(), games = new Set(), out = { template: false, sim: false, brisa: false };
   const add = (...names) => { for (const n of names) if (SPECS.includes(n)) specs.add(n); };
   for (const f of files) {
-    const game = f.match(/^games\/([^/]+)\//)?.[1] ?? f.match(/^scripts\/(?:build|film)-(.+)\.mjs$/)?.[1];
+    const game = f.match(/^games\/([^/]+)\//)?.[1] ?? f.match(/^scripts\/film-(.+)\.mjs$/)?.[1];
+    // Its card, pictures and film: they change the home page, also when the card has gone.
+    const shown = f.match(/^site\/(?:cards|public\/games)\/([^/]+)\.(?:json|png|jpg|mp4)$/)?.[1];
+    const owner = CARDS.find((c) => c.film?.file === shown)?.slug ?? shown;
     const spec = f.match(/^tests\/([^/]+)\.spec\.js$/)?.[1];
     if (spec) add(spec); // one that was deleted has nothing to run
+    else if (GAMES.includes(owner)) add(owner, "games", "home");
     else if (GAMES.includes(game)) {
       if (/^games\/[^/]+\/design\/|\.md$/.test(f)) continue; // not in the page. art/ can be: open-channel takes its icon from there
-      add(game, "home", "game-icons");
+      if (PRIVATE.includes(game)) { games.add(game); continue; } // not on the site: tested in its own folder
+      add(game, "games", "home");
       if (game === "brisa") out.brisa = true;
     } else if (/^skills\/make-game\/template\//.test(f)) { out.template = true; add(...KITS); }
     else if (/^skills\/|^vendor\.json$|^scripts\/vendor\.mjs$/.test(f)) add("home", ...KITS); // the home page lists the skills
@@ -37,7 +43,7 @@ export function plan(files) {
       if (f.startsWith("scripts/ci")) add("ci");
     } else return all;
   }
-  return { specs: SPECS.filter((s) => specs.has(s)), ...out };
+  return { specs: SPECS.filter((s) => specs.has(s)), ...out, games: [...games] };
 }
 
 const freePort = () => new Promise((ok) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => ok(port)); }); });
@@ -60,22 +66,23 @@ async function main() {
   const changed = process.argv.includes("--changed");
   const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).trim();
   const todo = plan(changed ? git("diff", "--name-only", "--no-renames", "origin/main...HEAD").split("\n").filter(Boolean) : ["everything"]);
-  console.log(`tests: ${todo.specs.join(", ") || "none"}${todo.template ? "; template" : ""}${todo.sim ? "; simulation" : ""}`);
+  console.log(`tests: ${todo.specs.join(", ") || "none"}${todo.template ? "; template" : ""}${todo.sim ? "; simulation" : ""}${todo.games.length ? `; not on the site: ${todo.games.join(", ")}` : ""}`);
   if (process.argv.includes("--list")) return true;
 
   const quick = [run("vendored skills", "pnpm", ["check:vendor"]), run("tuning", "pnpm", ["check:tuning"])];
   if (todo.sim) quick.push(run("simulation", "pnpm", ["sim"]));
-  if (todo.specs.length || todo.brisa) quick.push(...GAMES.map((g) => run(`install ${g}`, "npm", ["ci", "--prefix", `games/${g}`, "--prefer-offline", "--no-audit", "--no-fund"])));
+  if (todo.specs.length || todo.brisa) quick.push(...PUBLIC.map((g) => run(`install ${g}`, "npm", ["ci", "--prefix", `games/${g}`, "--prefer-offline", "--no-audit", "--no-fund"])));
   if (!(await every(quick))) return false;
   if (todo.brisa && !(await run("geometry of brisa", "node", ["--experimental-strip-types", "games/brisa/tools/geometry.mjs"]))) return false;
-  if (!todo.specs.length && !todo.template) return true;
+  if (!todo.specs.length && !todo.template && !todo.games.length) return true;
   if (!(await run("browser", "pnpm", ["exec", "playwright", "install", "chromium"]))) return false;
   // The tests draw without the graphics card, so they are the ones that fill the computer: half of it, and the template after them.
   const files = todo.specs.map((s) => `tests/${s.replaceAll("-", "\\-")}\\.spec\\.js$`);
   const workers = Math.max(2, Math.floor(cpus().length / 2));
   const tests = !todo.specs.length || (await run("browser tests", "pnpm", ["exec", "playwright", "test", `--workers=${workers}`, ...files], { live: true, env: { CI: "1", PORT: String(await freePort()) } }));
   const template = !todo.template || (await run("template", "pnpm", ["check:template"], { live: true }));
-  return tests && template;
+  const games = !todo.games.length || (await run(`games not on the site: ${todo.games.join(", ")}`, "node", ["scripts/games.mjs", "check", ...todo.games], { live: true, env: { CI: "1" } }));
+  return tests && template && games;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit((await main()) ? 0 : 1);

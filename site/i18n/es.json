@@ -1,22 +1,7 @@
 {
   "games.close": "Cerrar vista previa",
-  "games.brisa": "Brisa · El séptimo pulso",
-  "games.fosca": "Fosca · La luz de abajo",
-  "games.4": "Baja luz por una fosa y despierta lo que duerme en el fondo.",
-  "games.nightHex": "Night Hex · Una bruja roba el museo",
-  "games.5": "Embruja los cuadros para que asusten a los guardias, y luego róbalos a oscuras.",
-  "games.openChannel": "Open Channel · Un turno de noche grabado en cinta",
-  "games.6": "Una noche solo en un repetidor de radio del Pirineo. En el canal 7 alguien te conoce.",
-  "games.sevenDays": "Seven Days Owed · Siete días que te presta la Muerte",
-  "games.7": "La Muerte te presta siete días y a cambio quiere siete grandes monstruos. Un RPG de acción con cuatro clases y dieciséis armas.",
-  "games.sevenEyes": "Seven Eyes · En Fumera lo sabe",
-  "games.8": "Los niños juran que se han portado bien. Tú lo has visto todo desde la chimenea. Píllalos y escucha una excusa aún peor.",
-  "games.loaded": "Loaded · En esta mesa todos hacen trampas",
-  "games.9": "Cinco dados, tres tiradas y un sótano lleno de tramposos. Lima una esquina, vuelca un dado cuando no miran y trágate las pruebas.",
-  "games.0": "Elige un juego",
-  "games.1": "Derrapa por una isla al atardecer y corre contra el reloj.",
-  "games.2": "Explora tres cubiertas y sigue un séptimo latido.",
-  "games.3": "Jugar →",
+  "games.title": "Elige un juego",
+  "games.play": "Jugar →",
   "lang": "es",
   "ogLocale": "es_ES",
   "meta": {
@@ -34,23 +19,7 @@
   "hero": {
     "label": "Vistas previas de los juegos",
     "title": "Entran cajas grises. <em>Salen juegos.</em>",
-    "lede": "Describe un juego en una frase. Tu agente de programación lo construye paso a paso: primero cajas, luego que sea divertido y al final el arte. Gratis y de código abierto.",
-    "drive": "Ponte al volante",
-    "hint": "WASD o flechas · Espacio para derrapar · R para volver a pista · Mueve el joystick hacia arriba para acelerar",
-    "board": "Entra en BRISA",
-    "shipHint": "WASD o flechas · E para interactuar · Toca la misión para obtener una pista",
-    "dive": "Baja a FOSCA",
-    "diveHint": "WASD o flechas · Espacio y C para subir y bajar · L para el foco",
-    "heist": "Roba el museo",
-    "heistHint": "WASD y ratón · R para embrujar una obra · E para robarla · F para la luz del dedo",
-    "radio": "Haz el turno de noche",
-    "radioHint": "WASD y ratón · E para usar · F para la linterna · Mejor con auriculares",
-    "pact": "Acepta el pacto",
-    "pactHint": "WASD y ratón · Clic para atacar · Espacio para esquivar · Del 1 al 4, habilidades",
-    "eyes": "Mira por la chimenea",
-    "eyesHint": "Arrastra para moverte en el tiempo · Clic en lo que los delata · Mantén pulsado para dar regalo o carbón",
-    "dice": "Siéntate a la mesa",
-    "diceHint": "Clic en un dado para guardarlo · Deslízalo hacia arriba y aguanta para volcarlo cuando no miran"
+    "lede": "Describe un juego en una frase. Tu agente de programación lo construye paso a paso: primero cajas, luego que sea divertido y al final el arte. Gratis y de código abierto."
   },
   "method": {
     "title": "De una frase a un juego terminado.",
@@ -99,7 +68,7 @@
   "play": {
     "description": "Da tres vueltas a una isla con un coche de ladrillos. Una demo hecha con la plantilla de Graybox Factory.",
     "title": "Hechos aquí. <em>Juega ahora.</em>",
-    "lede": "Una carrera por una isla, una nave donde viaja algo más, una inmersión en una fosa sin luz, una bruja que roba un museo a oscuras, un turno de noche en un repetidor de radio, siete días que te presta la Muerte, En Fumera, a quien ningún niño puede engañar, y un sótano donde todos juegan con dados trucados. Sin instalar nada."
+    "lede": "{games}. Sin instalar nada."
   },
   "say": {
     "title": "Di lo que quieres y se abre la guía que toca.",

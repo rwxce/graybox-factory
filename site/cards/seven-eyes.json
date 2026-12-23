@@ -1,0 +1,39 @@
+{
+  "order": 7,
+  "name": "Seven Eyes",
+  "language": {
+    "key": "seven-eyes.settings",
+    "field": "lang"
+  },
+  "film": {
+    "file": "eyes",
+    "phone": "100% 50%"
+  },
+  "texts": {
+    "en": {
+      "tagline": "The children swear they were good",
+      "about": "Children swear they were good. You saw everything from the chimney. Catch them out, and hear an even worse excuse.",
+      "button": "Look down the chimney",
+      "controls": "Drag to move through time · Click what gives them away · Hold to give a present or coal",
+      "inList": "a chimney spirit whom no child can fool"
+    },
+    "ca": {
+      "tagline": "En Fumera ho sap",
+      "about": "Els nens juren que s’han portat bé. Tu ho has vist tot des de la xemeneia. Enxampa’ls i escolta una excusa encara pitjor.",
+      "button": "Mira per la xemeneia",
+      "controls": "Arrossega per moure’t en el temps · Clic en el que els delata · Mantén premut per donar regal o carbó",
+      "inList": "en Fumera, a qui cap nen pot enganyar"
+    },
+    "es": {
+      "tagline": "En Fumera lo sabe",
+      "about": "Los niños juran que se han portado bien. Tú lo has visto todo desde la chimenea. Píllalos y escucha una excusa aún peor.",
+      "button": "Mira por la chimenea",
+      "controls": "Arrastra para moverte en el tiempo · Clic en lo que los delata · Mantén pulsado para dar regalo o carbón",
+      "inList": "En Fumera, a quien ningún niño puede engañar"
+    }
+  },
+  "readme": {
+    "about": "Children swear they were good. You saw everything from the chimney.",
+    "picture": "a sooty spirit with seven eyes leans over a brick chimney"
+  }
+}

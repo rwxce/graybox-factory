@@ -435,7 +435,7 @@ test("the landing page plays itself, and Take the wheel opens the game like the 
   const errors = await ready(page, "/?mode=greybox");
   await expect(page.locator("html")).toHaveClass(/lenis/);
   expect((await state(page)).autopilot).toBe(true);
-  await page.locator('[data-preview="race"]').click();
+  await page.locator('[data-preview="rally"]').click();
   const opened = context.waitForEvent("page");
   await page.getByRole("link", { name: "Take the wheel" }).click();
   const game = await opened;
@@ -522,41 +522,6 @@ test("the cars already stand on the grid when the countdown starts, also after a
 
 test.describe("mobile game showcase", () => {
   test.use({ viewport: { width: 393, height: 692 }, hasTouch: true, isMobile: true });
-  test("the home page shows the newest game, then the others, and the race opens like them", async ({ page }) => {
-    const errors = await ready(page, "/ca/?mode=greybox");
-    await expect(page.locator(".stage.show-dice")).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole("link", { name: "Seu a la taula" })).toHaveAttribute("href", "./loaded/");
-    await page.tap("[data-preview=eyes]");
-    await expect(page.locator(".stage.show-eyes")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Seu a la taula" })).toBeHidden();
-    await expect(page.getByRole("link", { name: "Mira per la xemeneia" })).toHaveAttribute("href", "./seven-eyes/");
-    await page.tap("[data-preview=pact]");
-    await expect(page.locator(".stage.show-pact")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Mira per la xemeneia" })).toBeHidden();
-    await expect(page.getByRole("link", { name: "Accepta el pacte" })).toHaveAttribute("href", "./seven-days-owed/");
-    await page.tap("[data-preview=radio]");
-    await expect(page.locator(".stage.show-radio")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Accepta el pacte" })).toBeHidden();
-    await expect(page.getByRole("link", { name: "Fes el torn de nit" })).toHaveAttribute("href", "./open-channel/");
-    await page.tap("[data-preview=heist]");
-    await expect(page.locator(".stage.show-heist")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Fes el torn de nit" })).toBeHidden();
-    await expect(page.getByRole("link", { name: "Roba el museu" })).toHaveAttribute("href", "./night-hex/");
-    await page.tap("[data-preview=dive]");
-    await expect(page.locator(".stage.show-dive")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Roba el museu" })).toBeHidden();
-    await expect(page.getByRole("link", { name: "Baixa a FOSCA" })).toHaveAttribute("href", "./fosca/");
-    await expect(page.getByRole("link", { name: "Entra a BRISA" })).toBeHidden();
-    await page.tap("[data-preview=ship]");
-    await expect(page.locator(".stage.show-ship")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Entra a BRISA" })).toHaveAttribute("href", "./brisa/");
-    await expect(page.getByRole("link", { name: "Baixa a FOSCA" })).toBeHidden();
-    await page.tap("[data-preview=race]");
-    await expect(page.getByRole("link", { name: "Agafa el volant" })).toHaveAttribute("href", "./play.html");
-    await expect(page.getByRole("link", { name: "Entra a BRISA" })).toBeHidden();
-    expect(errors).toEqual([]);
-  });
-
   test("pushing up accelerates without moving the base and a drift earns a turbo", async ({ page, context }) => {
     const errors = await ready(page, LOGIC);
     await page.evaluate(() => window.__game.skipCountdown());

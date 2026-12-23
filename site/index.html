@@ -206,149 +206,27 @@
 
   <section class="stage" id="play" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
     <div id="demo"></div>
-    <video class="orbit" data-movie="dice" muted playsinline loop preload="none" poster="./games/dice.jpg" src="./games/dice.mp4" aria-hidden="true"></video>
-    <video class="orbit" data-movie="eyes" muted playsinline loop preload="none" poster="./games/eyes.jpg" src="./games/eyes.mp4" aria-hidden="true"></video>
-    <video class="orbit" data-movie="pact" muted playsinline loop preload="none" poster="./games/pact.jpg" src="./games/pact.mp4" aria-hidden="true"></video>
-    <video class="orbit" data-movie="radio" muted playsinline loop preload="none" poster="./games/radio.jpg" src="./games/radio.mp4" aria-hidden="true"></video>
-    <video class="orbit" data-movie="heist" muted playsinline loop preload="none" poster="./games/heist.jpg" src="./games/heist.mp4" aria-hidden="true"></video>
-    <video class="orbit" data-movie="dive" muted playsinline loop preload="none" poster="./games/dive.jpg" src="./games/dive.mp4" aria-hidden="true"></video>
-    <video class="orbit" data-movie="ship" muted playsinline preload="none" poster="./games/orbit.jpg" src="./games/orbit.mp4" aria-hidden="true"></video>
+    <!-- games:films -->
     <div class="showcase" role="group" aria-label="Game previews" data-i18n-attr="aria-label:hero.label">
-      <span class="showcase-name" aria-hidden="true">LOADED</span>
+      <!-- games:name -->
       <span class="showcase-dots">
-        <button type="button" data-preview="dice" aria-pressed="true" aria-label="LOADED" data-name="LOADED"><i></i></button>
-        <button type="button" data-preview="eyes" aria-pressed="false" aria-label="SEVEN EYES" data-name="SEVEN EYES"><i></i></button>
-        <button type="button" data-preview="pact" aria-pressed="false" aria-label="SEVEN DAYS OWED" data-name="SEVEN DAYS OWED"><i></i></button>
-        <button type="button" data-preview="radio" aria-pressed="false" aria-label="OPEN CHANNEL" data-name="OPEN CHANNEL"><i></i></button>
-        <button type="button" data-preview="heist" aria-pressed="false" aria-label="NIGHT HEX" data-name="NIGHT HEX"><i></i></button>
-        <button type="button" data-preview="dive" aria-pressed="false" aria-label="FOSCA" data-name="FOSCA"><i></i></button>
-        <button type="button" data-preview="ship" aria-pressed="false" aria-label="BRISA" data-name="BRISA"><i></i></button>
-        <button type="button" data-preview="race" aria-pressed="false" aria-label="Brick Rally" data-name="Brick Rally"><i></i></button>
+        <!-- games:dots -->
       </span>
     </div>
     <div class="stage-copy">
       <h2 data-i18n="play.title">Made here. <em>Play them now.</em></h2>
-      <p class="lede" data-i18n="play.lede">A race round an island, a ship with something else aboard, a dive into a trench with no light, a witch robbing a dark museum, a night shift at a radio relay, seven days on loan from Death, a chimney spirit whom no child can fool, and a cellar where everybody plays with crooked dice. Nothing to install.</p>
+      <p class="lede" data-i18n="play.lede">{games}. Nothing to install.</p>
       <div class="cta-row">
-        <a class="btn btn-primary race-copy" href="./play.html" target="_blank" rel="noopener" data-i18n="hero.drive">Take the wheel</a>
-        <a class="btn btn-primary ship-copy" href="./brisa/" target="_blank" rel="noopener" data-i18n="hero.board">Board Brisa</a>
-        <a class="btn btn-primary dive-copy" href="./fosca/" target="_blank" rel="noopener" data-i18n="hero.dive">Dive into Fosca</a>
-        <a class="btn btn-primary dice-copy" href="./loaded/" target="_blank" rel="noopener" data-i18n="hero.dice">Sit at the table</a>
-        <a class="btn btn-primary eyes-copy" href="./seven-eyes/" target="_blank" rel="noopener" data-i18n="hero.eyes">Look down the chimney</a>
-        <a class="btn btn-primary pact-copy" href="./seven-days-owed/" target="_blank" rel="noopener" data-i18n="hero.pact">Accept the pact</a>
-        <a class="btn btn-primary radio-copy" href="./open-channel/" target="_blank" rel="noopener" data-i18n="hero.radio">Take the night shift</a>
-        <a class="btn btn-primary heist-copy" href="./night-hex/" target="_blank" rel="noopener" data-i18n="hero.heist">Rob the museum</a>
+        <!-- games:buttons -->
       </div>
-      <p class="game-hint ship-copy" data-i18n="hero.shipHint">WASD or arrows · E to interact · Tap the mission for a hint</p>
-      <p class="game-hint dice-copy" data-i18n="hero.diceHint">Click a die to keep it · Slide it up and hold to tip it while they look away</p>
-      <p class="game-hint eyes-copy" data-i18n="hero.eyesHint">Drag to move through time · Click what gives them away · Hold to give a present or coal</p>
-      <p class="game-hint pact-copy" data-i18n="hero.pactHint">WASD and mouse · Click to strike · Space to dodge · 1 to 4 for skills</p>
-      <p class="game-hint radio-copy" data-i18n="hero.radioHint">WASD and mouse · E to use · F for the torch · Headphones are better</p>
-      <p class="game-hint heist-copy" data-i18n="hero.heistHint">WASD and mouse · R to hex a piece · E to steal it · F for your finger light</p>
-      <p class="game-hint dive-copy" data-i18n="hero.diveHint">WASD or arrows · Space and C to rise and sink · L for the lamp</p>
-      <p class="game-hint" data-i18n="hero.hint">WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate</p>
+      <!-- games:controls -->
     </div>
   </section>
 
   <section id="games"><div class="wrap">
-    <h2 data-i18n="games.0">Choose a game</h2>
+    <h2 data-i18n="games.title">Choose a game</h2>
     <div class="arcade">
-      <button type="button" aria-haspopup="dialog" aria-controls="loaded-preview">
-        <img src="./games/loaded.png" width="112" height="112" alt="">Loaded
-      </button>
-      <dialog id="loaded-preview" aria-labelledby="loaded-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/loaded.jpg" alt="">
-        <div>
-          <h3 id="loaded-title" data-i18n="games.loaded">Loaded · Everybody at this table cheats</h3>
-          <p data-i18n="games.9">Five dice, three throws and a cellar full of cheats. File a corner, tip a die while they look away, and swallow the evidence.</p>
-          <a class="btn btn-primary" href="./loaded/" target="_blank" rel="noopener" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
-      <button type="button" aria-haspopup="dialog" aria-controls="seven-eyes-preview">
-        <img src="./games/seven-eyes.png" width="112" height="112" alt="">Seven Eyes
-      </button>
-      <dialog id="seven-eyes-preview" aria-labelledby="seven-eyes-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/seven-eyes.jpg" alt="">
-        <div>
-          <h3 id="seven-eyes-title" data-i18n="games.sevenEyes">Seven Eyes · The children swear they were good</h3>
-          <p data-i18n="games.8">Children swear they were good. You saw everything from the chimney. Catch them out, and hear an even worse excuse.</p>
-          <a class="btn btn-primary" href="./seven-eyes/" target="_blank" rel="noopener" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
-      <button type="button" aria-haspopup="dialog" aria-controls="seven-days-owed-preview">
-        <img src="./games/seven-days-owed.png" width="112" height="112" alt="">Seven Days Owed
-      </button>
-      <dialog id="seven-days-owed-preview" aria-labelledby="seven-days-owed-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/seven-days-owed.jpg" alt="">
-        <div>
-          <h3 id="seven-days-owed-title" data-i18n="games.sevenDays">Seven Days Owed · Seven days on loan from Death</h3>
-          <p data-i18n="games.7">Death lends you seven days and wants seven great monsters back. An action RPG with four classes and sixteen weapons.</p>
-          <a class="btn btn-primary" href="./seven-days-owed/" target="_blank" rel="noopener" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
-      <button type="button" aria-haspopup="dialog" aria-controls="open-channel-preview">
-        <img src="./games/open-channel.png" width="112" height="112" alt="">Open Channel
-      </button>
-      <dialog id="open-channel-preview" aria-labelledby="open-channel-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/open-channel.jpg" alt="">
-        <div>
-          <h3 id="open-channel-title" data-i18n="games.openChannel">Open Channel · A night shift on tape</h3>
-          <p data-i18n="games.6">One night alone at a mountain radio relay. On channel 7, someone knows you.</p>
-          <a class="btn btn-primary" href="./open-channel/" target="_blank" rel="noopener" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
-      <button type="button" aria-haspopup="dialog" aria-controls="night-hex-preview">
-        <img src="./games/night-hex.png" width="112" height="112" alt="">Night Hex
-      </button>
-      <dialog id="night-hex-preview" aria-labelledby="night-hex-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/night-hex.jpg" alt="">
-        <div>
-          <h3 id="night-hex-title" data-i18n="games.nightHex">Night Hex · A witch robs the museum</h3>
-          <p data-i18n="games.5">Hex the paintings so they terrify the guards, then steal them in the dark.</p>
-          <a class="btn btn-primary" href="./night-hex/" target="_blank" rel="noopener" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
-      <button type="button" aria-haspopup="dialog" aria-controls="fosca-preview">
-        <img src="./games/fosca.png" width="112" height="112" alt="">Fosca
-      </button>
-      <dialog id="fosca-preview" aria-labelledby="fosca-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/fosca.jpg" alt="">
-        <div>
-          <h3 id="fosca-title" data-i18n="games.fosca">Fosca · The Light Below</h3>
-          <p data-i18n="games.4">Carry light down a trench and wake what sleeps at the bottom.</p>
-          <a class="btn btn-primary" href="./fosca/" target="_blank" rel="noopener" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
-      <button type="button" aria-haspopup="dialog" aria-controls="brisa-preview">
-        <img src="./games/brisa.png" width="112" height="112" alt="">Brisa
-      </button>
-      <dialog id="brisa-preview" aria-labelledby="brisa-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/brisa.jpg" alt="">
-        <div>
-          <h3 id="brisa-title" data-i18n="games.brisa">Brisa · The Seventh Pulse</h3>
-          <p data-i18n="games.2">Explore three decks and follow a seventh heartbeat.</p>
-          <a class="btn btn-primary" href="./brisa/" target="_blank" rel="noopener" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
-      <button type="button" aria-haspopup="dialog" aria-controls="rally-preview">
-        <img src="./games/rally.png" width="112" height="112" alt="">Brick Rally
-      </button>
-      <dialog id="rally-preview" aria-labelledby="rally-title" data-lenis-prevent>
-        <form method="dialog"><button autofocus aria-label="Close preview" data-i18n-attr="aria-label:games.close">×</button></form>
-        <img src="./games/rally.jpg" alt="">
-        <div>
-          <h3 id="rally-title">Brick Rally</h3>
-          <p data-i18n="games.1">Drift around a sunset island and race the clock.</p>
-          <a class="btn btn-primary" href="./play.html" target="_blank" rel="noopener" data-i18n="games.3">Play now →</a>
-        </div>
-      </dialog>
+      <!-- games:tiles -->
     </div>
   </div></section>
 

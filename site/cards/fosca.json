@@ -1,0 +1,35 @@
+{
+  "order": 3,
+  "name": "Fosca",
+  "language": "address",
+  "film": {
+    "file": "dive"
+  },
+  "texts": {
+    "en": {
+      "tagline": "The Light Below",
+      "about": "Carry light down a trench and wake what sleeps at the bottom.",
+      "button": "Dive into Fosca",
+      "controls": "WASD or arrows · Space and C to rise and sink · L for the lamp",
+      "inList": "a dive into a trench with no light"
+    },
+    "ca": {
+      "tagline": "La llum de sota",
+      "about": "Baixa llum per una fossa i desperta el que dorm al fons.",
+      "button": "Baixa a FOSCA",
+      "controls": "WASD o fletxes · Espai i C per pujar i baixar · L per al focus",
+      "inList": "una immersió en una fossa sense llum"
+    },
+    "es": {
+      "tagline": "La luz de abajo",
+      "about": "Baja luz por una fosa y despierta lo que duerme en el fondo.",
+      "button": "Baja a FOSCA",
+      "controls": "WASD o flechas · Espacio y C para subir y bajar · L para el foco",
+      "inList": "una inmersión en una fosa sin luz"
+    }
+  },
+  "readme": {
+    "about": "Carry light down a trench, past lantern eels, to what sleeps at the bottom.",
+    "picture": "a small yellow submarine among jellyfish and kelp under a stone arch"
+  }
+}

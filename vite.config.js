@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
+import { gamesPage } from "./scripts/games-page.mjs";
 import { controlPanel } from "./skills/make-game/template/dev/plugin.js";
 
 export default defineConfig({
@@ -24,8 +25,8 @@ export default defineConfig({
       },
     },
   },
-  // The skill's control panel, on Brick Rally's own page in `pnpm dev`. It cannot get into a build.
-  plugins: [controlPanel({ tuning: resolve(import.meta.dirname, "demo/src/tuning.json"), page: "play.html", graphs: { kmh: [0, 150], slip: [0, 20] } })],
+  // gamesPage: the games of the home page, from site/cards. The skill's control panel, on Brick Rally's own page in `pnpm dev`. It cannot get into a build.
+  plugins: [gamesPage(), controlPanel({ tuning: resolve(import.meta.dirname, "demo/src/tuning.json"), page: "play.html", graphs: { kmh: [0, 150], slip: [0, 20] } })],
   server: { port: 5173 },
   resolve: {
     // recast-navigation's init() falls back to the inlined (base64) wasm build; point that import at the
