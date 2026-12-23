@@ -21,7 +21,7 @@ Load the sibling skill `plan-codex-art` first. It starts the game's art plan wit
 - If the user does not like it, ask what is wrong in one line and edit the same picture.
 - No Codex? Use any image tool the user has, or paint over a grey-box screenshot in Blender, or write the shot in words. Say which.
 
-Copy the take you keep to `design/look/refs/<shot>.png`. It is a target, not an asset. Nothing from it ships in the game unless the user says so.
+Copy the take you keep to `design/look/refs/<shot>.png`. It is a target, not an asset, unless the page the user approves gives it a second use, such as the background or the title picture.
 
 ### 3. Write the look in `design/look/look.md`
 

@@ -20,7 +20,7 @@ Copy `kit/draw.mjs` from this skill into the game's `dev/` folder, and write `de
     "palette": ["#14101f night", "#c9b48a bone", "#6ff2d6 magic"],
     "picture": "design/look/refs/start.png"
   },
-  "sizesSeen": "grey boxes in the first map at the game's zoom, on a computer and a phone",
+  "sizesSeen": "design/art/seen/sizes.png",
   "families": { "foes": { "sample": "ghoul" } },
   "reserve": { "calls": 2, "why": "the boss changes shape, which often needs an edit" },
   "changes": [],
@@ -34,7 +34,7 @@ Copy `kit/draw.mjs` from this skill into the game's `dev/` folder, and write `de
 
 | Field | |
 |---|---|
-| `size` | width and height **on screen**, in pixels, of one cell |
+| `size` | width and height **on screen**, in pixels, of one cell. The picture arrives much larger: cut it at double for dense screens |
 | `frames` | columns and rows of a sheet; `empty` lists the cells left blank. No picture can be longer than 3:1 |
 | `background` | `scene` (a full picture, the default), `transparent`, or a flat `#rrggbb` that code removes |
 | `role` | `style`, `icon` and `title` use Codex's default model; `game`, what ships in play, uses `gameModel` (`gpt-6.3-astra` unless the plan names another) |
@@ -42,15 +42,17 @@ Copy `kit/draw.mjs` from this skill into the game's `dev/` folder, and write `de
 
 **Who makes it.** Take the first that gives the look: **code** (shapes, particles, gradients, plain icons, bars, recolours, mirrored or turned copies), a **CC0 pack** (`make-game/assets.md`), **Blender** (anything seen from several angles, or many frames of one thing), and then **Codex**, for what needs a hand: characters, painted surfaces, key art. In 3D, Codex usually draws only the style picture and a concept or two.
 
-**The estimate** is the planned calls plus a reserve with its reason. `node dev/draw.mjs plan` adds it up and lists what is not ready. When the game grows, add the pieces and a line in `changes`.
+A background or a title picture can also be the style picture, if the page the user approves says so: one call, two uses.
+
+**The estimate** is the planned calls plus a reserve with its reason. Tell it to the user with the page they approve; when they asked for drawn art, that is the yes, and nobody waits for another. `node dev/draw.mjs plan` adds it up and lists what is not ready. When the game grows, add the pieces and a line in `changes`.
 
 ## 2. Size first
 
-One style picture may come before anything is built (`make-game/look.md`). Everything else waits for the grey box: put a flat stand-in of the planned size in the running game, at the real camera and on the smallest screen, and look. Is it found at a glance? Does it collide as it looks? Change the number now, when it is free. Write where you saw it in `sizesSeen`.
+One style picture may come before anything is built (`make-game/look.md`). Everything else waits for the grey box: put a flat stand-in of the planned size in the running game, at the real camera and on the smallest screen, and look. Is it found at a glance? Does it collide as it looks? Change the number now, when it is free. `sizesSeen` is the screenshot where you looked.
 
 ## 3. One sample per family
 
-Pieces that share a hand (the monsters, the weapon icons, the grounds) are a family. Draw **one**, the most demanding of the usual ones, take it all the way into the game, and look at it moving, at its real size, over the real ground. If the size, the outline or the prompt was wrong, it was wrong once.
+Pieces that share a hand (the monsters, the weapon icons, the grounds) are a family. Draw **one** (a piece, or a whole sheet if that is how it is drawn), the most demanding of the usual ones, take it all the way into the game, and look at it moving, at its real size, over the real ground. If the size, the outline or the prompt was wrong, it was wrong once.
 
 ```bash
 node dev/draw.mjs draw ghoul --dry-run     # read the prompt; free
@@ -75,7 +77,7 @@ You write `draw`; the script adds the style, palette, sheet, size, background an
 
 `node dev/draw.mjs draw <id> <id>…` draws in order. It keeps every take in `design/art/takes/` with its prompt, looks at shape, background and cells, and says whether the image tool was really used.
 
-When something is wrong, first try code: crop, scale, recolour, remove the background, move a cell, mirror, take a good cell from an older take. If it cannot, repeat naming **the fault**, one that can be pointed at:
+When something is wrong, first try code: crop, scale, recolour, remove the background, move a cell, mirror, take a good cell from an older take. If it cannot, repeat naming **the fault**, one that can be pointed at or measured:
 
 ```bash
 node dev/draw.mjs draw ghoul --fault "two lanterns in the blow frame; there must be one, in the left hand"
@@ -101,7 +103,7 @@ One worker owns the plan, the log and the calls of a game (`make-game/team.md`);
 
 ## At the end
 
-Read `design/art-log.md`: calls against the estimate, each repeat and its fault, each override. What would have avoided the repeats in another game goes through `learn-from-games`. The takes are heavy: keep `design/art/takes/*.png` out of git, and commit the plan, the log, the prompts and the finished files, with their line in `CREDITS.md`.
+Read `design/art-log.md`: calls against the estimate, each repeat and its fault, each override. What would have avoided the repeats in another game goes through `learn-from-games`. The takes are heavy: keep `design/art/takes/*.png` out of git except the approved samples, which later drawings start from. Commit the plan, the log (it is what remembers what is drawn), the prompts and the finished files, with their line in `CREDITS.md`.
 
 ## Gotchas
 

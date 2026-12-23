@@ -30,7 +30,7 @@ Right after the yes, write `design/roadmap.md`: every task from the yes to the h
 | G3 | level layout from GAME.md | coder | C1 | src/level.js | every goal reachable (test) | ready |
 | F1 | events table and answers | coder | G1 | src/feel.js, design/feel.md | missing() empty | waiting |
 | P1 | art plan, sizes tried with grey boxes | artist | G1 | design/art-plan.json, design/art-log.md | `draw.mjs plan` says it is ready | waiting |
-| P2 | one sample per family | artist | P1 | design/art/ | approved in the running game | waiting |
+| P2 | one sample per family | artist | P1, the fun goal reached | design/art/ | approved in the running game | waiting |
 | P3 | the rest of the pictures | artist | P2 | design/art/, public/art/ | nothing left to draw, or stand-ins and the list | waiting |
 | A1 | hero model | asset | G1 | assets-src/hero.build.py, public/models/hero.glb | model critic: taste only | waiting |
 | S1 | ambience and music | coder | C1 | src/audio/ | plays after first input, M mutes | ready |

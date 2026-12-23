@@ -11,7 +11,7 @@
 // Codex's own session file says whether the image tool was used and how much quota is left. Its format is not
 // documented: anything missing there is reported as unknown and never stops a drawing.
 import { spawn } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, extname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -58,16 +58,22 @@ const isCodex = (piece) => piece.maker === "codex";
 const pair = (value) => (Array.isArray(value) && value.length === 2 && value.every((n) => n > 0) ? value : null);
 const family = (piece) => (piece.family && Object.hasOwn(plan.families ?? {}, piece.family) ? plan.families[piece.family] : null);
 const takeFile = (id, n) => join(takesDir, `${id}-${n}.png`);
-const takes = (id) =>
-  (existsSync(takesDir) ? readdirSync(takesDir) : [])
-    .map((name) => (name.startsWith(`${id}-`) ? name.slice(id.length + 1).match(/^(\d+)\.png$/)?.[1] : null))
-    .filter(Boolean).map(Number).sort((a, b) => a - b);
+const logText = () => (existsSync(logFile) ? readFileSync(logFile, "utf8") : "");
+// From the folder and from the log: the takes are too heavy for git, and a fresh copy must not draw them all again.
+const takes = (id) => {
+  const files = (existsSync(takesDir) ? readdirSync(takesDir) : []).map((name) => (name.startsWith(`${id}-`) ? name.slice(id.length + 1).match(/^(\d+)\.png$/)?.[1] : null));
+  const logged = logText().split("\n").map((line) => (line.split(" | ")[1] === "draw" && line.split(" | ")[2] === id ? line.match(/ \| take (\d+) \| /)?.[1] : null));
+  return [...new Set([...files, ...logged].filter(Boolean).map(Number))].sort((a, b) => a - b);
+};
 // The whole picture is as many cells as the sheet has.
 const shape = (piece) => {
   const size = pair(piece.size);
   const [cols, rows] = pair(piece.frames) ?? [1, 1];
   return size && [size[0] * cols, size[1] * rows];
 };
+
+const UNSEEN = 'the sizes have not been seen in the game: "sizesSeen" must be a screenshot of the running game with flat stand-ins of these sizes';
+const sizesSeen = () => typeof plan.sizesSeen === "string" && plan.sizesSeen !== "" && existsSync(join(game, plan.sizesSeen));
 
 function refusals(piece) {
   const no = [];
@@ -78,12 +84,15 @@ function refusals(piece) {
   const whole = shape(piece);
   if (!whole) no.push('its "size" on screen is missing: [width, height] in pixels, tried in the game with a grey box');
   else if (Math.max(whole[0] / whole[1], whole[1] / whole[0]) > WIDEST * 1.04) no.push(`${whole.join("x")} is longer than ${WIDEST}:1, which the image tool cannot draw: lay the frames out in more rows, or split it`);
-  if (whole && piece.role === "game" && !plan.sizesSeen) no.push('the plan has no "sizesSeen": say where the sizes were tried in the running game');
+  if (whole && piece.role === "game" && !sizesSeen()) no.push(UNSEEN);
   const group = family(piece);
   if (piece.family && !group) no.push(`the plan has no family "${piece.family}"`);
   else if (group && group.sample !== piece.id && !group.approved) no.push(`its family has no approved sample: draw "${group.sample}", see it in the running game, then: approve ${piece.family} --shot <screenshot>`);
   if (last && !flags.fault) no.push(`take ${last} exists, and a repeat needs a named fault that code cannot fix: --fault "…"`);
   if (takes(piece.id).length > REPEATS) no.push(`it was repeated ${REPEATS} times already: change the approach (simpler piece, another maker, a new sample) instead of asking again`);
+  const away = (file) => !existsSync(file) && no.push(`${file.slice(game.length + 1)} is not in this copy of the game: bring it from where it was drawn, because this drawing starts from it`);
+  if (last && flags.fault) away(takeFile(piece.id, last));
+  if (group?.approved && group.sample !== piece.id) away(takeFile(group.sample, group.approved.take));
   for (const ref of piece.refs ?? []) if (!existsSync(join(game, ref))) no.push(`its reference ${ref} is not there`);
   return no;
 }
@@ -97,7 +106,6 @@ function find(id) {
 
 const planned = () => plan.pieces.filter(isCodex).reduce((sum, p) => sum + (p.calls ?? 1), 0);
 const reserve = () => plan.reserve?.calls ?? 0;
-const logText = () => (existsSync(logFile) ? readFileSync(logFile, "utf8") : "");
 const used = () => logText().split("\n").filter((line) => /^\| [^|]+ \| draw \|/.test(line)).length;
 const left = () => plan.pieces.filter((p) => isCodex(p) && !takes(p.id).length).map((p) => p.id);
 function estimate() {
@@ -122,14 +130,14 @@ function prompt(piece, refs) {
   const [cols, rows] = pair(piece.frames) ?? [1, 1];
   const back = piece.background ?? "scene";
   return [
-    "Make one picture with your image generation tool. Call the tool once and then stop. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.",
-    refs.length && flags.fault && refs[0][1] === "the picture to edit" && `This is an edit of image 1, not a new drawing. Change only this: ${flags.fault}. Keep everything else as it is: the design, proportions, colours, positions and scale.`,
+    "Make one picture with your image generation tool. One picture, then stop; only if the tool answers with an error about how it was called, correct the call and try once more. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.",
+    refs.length && flags.fault && refs[0][1] === "the picture to edit" && `This is an edit of image 1, not a new drawing. Image 1 has a fault: ${flags.fault}. Correct it so that the difference is plain to see, and keep everything else exactly as it is in image 1.`,
     `The picture: ${piece.draw ?? "(nothing written yet)"}`,
     piece.for && `What it is for: ${piece.for}`,
     refs.length && `Attached: ${refs.map(([, what], i) => `image ${i + 1} is ${what}`).join("; ")}.`,
     plan.style?.words && `Style: ${plan.style.words}`,
     plan.style?.palette?.length && `Palette, with darker and lighter steps of the same colours: ${plan.style.palette.join(" ")}.`,
-    cols * rows > 1 && `It is a sheet: an exact grid of ${cols} columns by ${rows} rows of equal cells, one drawing per cell, centred, with a clear empty margin on every side. Nothing crosses into another cell. No grid lines. When cells show the same character or object, its design, scale and ground line are identical in all of them.${piece.empty?.length ? ` Leave empty, only background: cell ${piece.empty.join(", ")}, counting from the top left along each row.` : ""}`,
+    cols * rows > 1 && `It is a sheet: an exact grid of ${cols} columns by ${rows} rows of equal cells, one drawing per cell, centred, with a clear empty margin on every side. Nothing crosses into another cell. No grid lines. Scale and ground line are the same in all of them. When cells show the same character or object, so is its design, except for what the description says changes.${piece.empty?.length ? ` Leave empty, only background: cell ${piece.empty.join(", ")}, counting from the top left along each row.` : ""}`,
     whole && `Shape of the whole picture: ${whole[0]}:${whole[1]}, at the largest size the tool gives.${piece.role === "style" ? "" : ` In the game ${cols * rows > 1 ? "each cell" : "it"} is only ${piece.size.join("x")} pixels, so it must read at that size: a strong silhouette, big shapes, no tiny details.`}`,
     back === "transparent" ? "Background: really transparent, with an alpha channel. Never a painted checkerboard. No ground, no shadow, no haze."
       : back !== "scene" && `Background: flat pure ${back} everywhere, edge to edge. No ground, no shadow, no haze over it, and none of that colour in the drawing.`,
@@ -178,13 +186,17 @@ function quotaLine(quota) {
   return `Quota, as Codex last reported it: short window ${percent(quota.primary)} used${at(quota.primary)}; week ${percent(quota.secondary)} used${at(quota.secondary)}.`;
 }
 
+// The image tool takes a picture by its full path, and fails on a relative one.
+const paths = (refs, dir) => (refs.length ? `\n\nThe attached pictures as files, for the image tool: ${refs.map(([file], i) => `image ${i + 1} is ${join(dir, refName(file, i))}`).join("; ")}.` : "");
+const refName = (file, i) => `ref-${i + 1}${/^\.\w+$/.test(extname(file)) ? extname(file) : ".png"}`;
+
 function ask(piece, refs, text) {
-  const dir = mkdtempSync(join(tmpdir(), "codex-art-"));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "codex-art-")));
   const list = ["exec"];
   refs.forEach(([file], i) => {
-    const name = `ref-${i + 1}${/^\.\w+$/.test(extname(file)) ? extname(file) : ".png"}`;
-    copyFileSync(file, join(dir, name));
-    list.push("-i", name);
+    const copy = join(dir, refName(file, i));
+    copyFileSync(file, copy);
+    list.push("-i", copy);
   });
   if (model(piece)) list.push("-m", model(piece));
   list.push("--json", "--skip-git-repo-check", "-s", "workspace-write", "-C", dir, "-");
@@ -198,7 +210,7 @@ function ask(piece, refs, text) {
     child.stdin.on("error", () => {});
     child.on("error", (error) => done({ dir, refs, start, out, err: error.code === "ENOENT" ? "missing" : error.message, code: 1 }));
     child.on("close", (code) => done({ dir, refs, start, out, err, code }));
-    child.stdin.end(text);
+    child.stdin.end(text + paths(refs, dir));
   });
 }
 
@@ -226,7 +238,7 @@ function collect({ dir, start, out, err }) {
     pictures: pictures.length ? pictures : loose,
     limit: Boolean(seen?.limit) || /usage[_ ]limit|rate[_ ]limit|spend cap|429 too many/i.test(errors),
     quota: seen?.quota.at(-1),
-    errors,
+    errors: [errors.trim().slice(-600), events.findLast((event) => event?.item?.type === "agent_message")?.item.text].filter(Boolean).join("\nCodex says: "),
   };
 }
 
@@ -335,9 +347,9 @@ async function draw(id) {
   const refs = references(piece);
   const text = prompt(piece, refs);
   if (flags["dry-run"]) {
-    console.log(`--- ${id} · ${model(piece) ?? "Codex's default model"} · ${refs.length ? refs.map(([file], i) => `image ${i + 1}: ${file.slice(game.length + 1)}`).join(", ") : "no references"}\n${text}\n---`);
-    console.log(no.length ? `Would be refused: ${no.join("; ")}` : "Ready to draw. Nothing was spent.");
-    return no.length ? 1 : 0;
+    console.log(`--- ${id} · ${model(piece) ?? "Codex's default model"} · ${refs.length ? refs.map(([file], i) => `image ${i + 1}: ${file.slice(game.length + 1)}`).join(", ") : "no references"}\n${text}${paths(refs, "<temporary folder>")}\n---`);
+    console.log(no.length ? `Not yet: ${no.join("; ")}` : "Ready to draw. Nothing was spent.");
+    return 0;
   }
   if (no.length && !flags.because) die(`"${id}" was not drawn:\n  - ${no.join("\n  - ")}\nIf the game has a good reason, go ahead with --because "the reason".`);
   if (!piece.draw) die(`"${id}" has nothing to draw: write "draw" in the plan, or add --text "…"`);
@@ -378,7 +390,7 @@ async function draw(id) {
   if (faults.length) console.log(`Look at this before anything else, and try to mend it with code first:\n  - ${faults.join("\n  - ")}`);
   if (got.quota) console.log(quotaLine(got.quota));
   if (got.limit) stop("Codex has no quota left. Nothing else was asked.", 3);
-  if (!got.pictures.length) stop(`Codex gave no picture for "${id}" (exit ${answer.code}). What it left is in ${answer.dir}\n${got.errors.trim().slice(-600)}`, 2);
+  if (!got.pictures.length) stop(`Codex gave no picture for "${id}" (exit ${answer.code}). What it left is in ${answer.dir}\n${got.errors}`, 2);
   return 0;
 }
 
@@ -396,9 +408,10 @@ if (command === "plan") {
   estimate();
   for (const change of plan.changes ?? []) console.log(`Changed: ${typeof change === "string" ? change : JSON.stringify(change)}`);
   const open = [];
+  if (!sizesSeen() && plan.pieces.some((p) => isCodex(p) && p.role === "game")) open.push(`  ${UNSEEN}. Until then only the style picture can be drawn`);
   for (const piece of plan.pieces.filter((p) => isCodex(p) && !takes(p.id).length)) {
     // The sample's turn comes by itself; it is not something to put right in the plan.
-    const no = refusals({ ...piece, planned: true }).filter((why) => !why.startsWith("its family has no approved"));
+    const no = refusals({ ...piece, planned: true }).filter((why) => why !== UNSEEN && !why.startsWith("its family has no approved"));
     if (!piece.why) no.push('say in "why" what code, a free pack or Blender cannot give here');
     if (!piece.for) no.push('say in "for" what the player uses it for');
     if (no.length) open.push(`  ${piece.id}: ${no.join("; ")}`);

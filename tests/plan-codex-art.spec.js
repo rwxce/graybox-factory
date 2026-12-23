@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { delimiter, isAbsolute, join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
@@ -56,7 +56,7 @@ process.exit(mode === "quota" ? 1 : 0);
 
 const PLAN = {
   style: { words: "chunky", palette: ["#123456"] },
-  sizesSeen: "grey boxes in level 1",
+  sizesSeen: "seen.png",
   families: { foes: { sample: "ghoul" } },
   reserve: { calls: 1, why: "one edit" },
   pieces: [
@@ -75,6 +75,7 @@ function setUp(info, plan = PLAN) {
   const bin = info.outputPath("bin");
   for (const dir of [join(game, "design"), home, bin]) mkdirSync(dir, { recursive: true });
   writeFileSync(join(bin, "codex"), FAKE);
+  writeFileSync(join(bin, "package.json"), '{"type":"commonjs"}');
   chmodSync(join(bin, "codex"), 0o755);
   writeFileSync(join(game, "design/art-plan.json"), JSON.stringify(plan));
   writeFileSync(join(game, "seen.png"), "");
@@ -110,8 +111,8 @@ test("art plan: every refusal says why and calls nobody", ({}, info) => {
   expect(t.calls()).toEqual([]);
   expect(t.log()).toBe("");
 
-  writeFileSync(join(t.game, "design/art-plan.json"), JSON.stringify({ ...PLAN, sizesSeen: undefined }));
-  refused("sizesSeen", "ghoul");
+  writeFileSync(join(t.game, "design/art-plan.json"), JSON.stringify({ ...PLAN, sizesSeen: "I looked and it is fine" }));
+  refused("must be a screenshot", "ghoul");
   const plan = t.run("image", "plan").text;
   expect(plan).toContain("0 used of an estimate of 5 + 1 in reserve (one edit)");
   expect(plan).toContain("sizeless");
@@ -141,18 +142,27 @@ test("art plan: a sample is drawn, approved in the game, and leads its family; a
   expect(t.run("image", "draw", "bat").status).toBe(0);
   expect(t.calls()[1].files).toEqual(["ref-1.png"]);
   expect(t.calls()[1].prompt).toContain("approved piece of the same family");
+  // Seen with the real one: its image tool fails on a relative path.
+  const sent = t.calls()[1].args[t.calls()[1].args.indexOf("-i") + 1];
+  expect(isAbsolute(sent)).toBe(true);
+  expect(t.calls()[1].prompt).toContain(`image 1 is ${sent}`);
 
   t.picture(sheet(80, 40, 2, 1));
   for (const n of [2, 3]) {
     expect(t.run("image", "draw", "ghoul", "--fault", "two lanterns").status).toBe(0);
     expect(t.takes()).toContain(`ghoul-${n}.png`);
   }
-  expect(t.calls().at(-1).prompt).toContain("Change only this: two lanterns");
+  expect(t.calls().at(-1).prompt).toContain("Image 1 has a fault: two lanterns");
   expect(t.run("image", "draw", "ghoul", "--fault", "three lanterns").text).toContain("change the approach");
   expect(t.run("image", "status").text).toContain("Codex calls: 4 used");
   expect(t.run("image", "draw", "logo").status).toBe(0);
   expect(t.calls().at(-1).args).not.toContain("-m");
   expect(t.calls().at(-1).prompt).toContain("spelled exactly: BATS");
+
+  // A fresh copy of the repository, without the heavy takes, does not want to draw everything again.
+  rmSync(join(t.game, "design/art/takes"), { recursive: true });
+  expect(t.run("image", "status").text).toContain("most valuable first: sizeless strip");
+  expect(t.run("image", "draw", "bat", "--fault", "three wings").text).toContain("ghoul-1.png is not in this copy");
 });
 
 test("art plan: --because goes ahead and the log keeps the reason", ({}, info) => {
@@ -241,6 +251,8 @@ test("art plan: a copied skill folder works, and the guides that send there find
   }
   // The plan in the guide is a plan the script takes.
   writeFileSync(join(t.game, "design/art-plan.json"), read("skills/plan-codex-art/SKILL.md").match(/```json\n([\s\S]+?)```/)[1]);
+  mkdirSync(join(t.game, "design/art/seen"), { recursive: true });
+  writeFileSync(join(t.game, "design/art/seen/sizes.png"), "");
   const example = spawnSync(process.execPath, ["dev/draw.mjs", "plan"], { cwd: t.game, encoding: "utf8" });
   expect(example.stdout).toContain("The plan is ready");
 });

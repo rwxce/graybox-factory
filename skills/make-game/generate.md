@@ -33,7 +33,7 @@ Leave out what the game does not need. Five well-chosen assets beat forty. The p
 
 ## 2. Ask once, with what it takes
 
-Show the list, the tool for each line, the Codex calls the art plan expects (they spend the user's quota), roughly how long it takes, what has to be downloaded (ACE-Step's models are about 11 GB) and anything paid (only video) with its price from the service's page that day, retries included. Only a yes to that counts. Keys for a paid service go in environment variables, never in the chat, the code or the repository.
+Show the list, the tool for each line, the Codex calls the art plan expects (they spend the user's quota), roughly how long it takes, what has to be downloaded (ACE-Step's models are about 11 GB) and anything paid (only video) with its price from the service's page that day, retries included. Only a yes to that counts. If the user already asked for drawn pictures, the yes to `GAME.md`, with the number of drawings in it, is enough for those. Keys for a paid service go in environment variables, never in the chat, the code or the repository.
 
 ## 3. Generate
 
