@@ -1,94 +1,124 @@
 {
- "shots": {
-  "trick": {
-   "reads": 4,
-   "palette": 4,
-   "light": 4,
-   "depth": 4,
-   "finish": 4,
-   "faults": [
-    {
-     "what": "the pointing hand is a left hand (thumb right of the index, back showing) on an arm that comes in from the right",
-     "where": "under the fifth die, computer and phone",
-     "fix": "mirror the hand so the thumb is on the left, as in the reference; keep the warm edge on the lamp side",
-     "serious": false
+  "shots": {
+    "trick": {
+      "reads": 4,
+      "palette": 5,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "Dolores sits still with folded hands and looks away: no thump, no jumping dice, so the promised energy of the moment is missing",
+          "where": "rival, both sizes",
+          "fix": "a fist-down pose with dust and her dice hopping, or write the calmer beat into look.md",
+          "serious": false
+        },
+        {
+          "what": "the target-face tile sits against the rival's last die and just under the score tag, a small cluster of overlapping information",
+          "where": "phone, right side above the lifted die",
+          "fix": "move the tile clear of the rival's row, or move the score tag to the left",
+          "serious": false
+        },
+        {
+          "what": "the arm is cut by the screen edge at the knuckles, so no sleeve shows and the hand looks loose",
+          "where": "computer, bottom centre-right",
+          "fix": "raise the hand or bring it in at an angle so the cuff shows",
+          "serious": false
+        }
+      ]
     },
-    {
-     "what": "she says PAM! but both hands rest quietly on the table; the thump of the reference is missing",
-     "where": "Dolores's hands",
-     "fix": "a raised or landed fist, with dust and hopping dice",
-     "serious": false
+    "caught": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "the camera is not low and close: the same framing as normal play, and the face fills about a third of the height instead of the top half",
+          "where": "computer, whole frame",
+          "fix": "push in and lower the camera when the rival calls hands on the table",
+          "serious": false
+        },
+        {
+          "what": "no die shows seven pips and no ring closes round Swallow; a plain amber bar does the timing",
+          "where": "dice row and panel, both sizes",
+          "fix": "add the promised seven-pip die and ring, or write the change into look.md",
+          "serious": false
+        },
+        {
+          "what": "the speech bubble covers the top of the crystal ball and the score tag covers the rival's ringed hand",
+          "where": "phone, middle; the tag on computer too",
+          "fix": "put the bubble beside or above the head and the tag off the hands",
+          "serious": false
+        },
+        {
+          "what": "the rival's dice turn brick red in the danger light and sink towards the wood and mat",
+          "where": "rival's row, both sizes",
+          "fix": "keep a little amber on them under the red",
+          "serious": false
+        }
+      ]
     },
-    {
-     "what": "the big pickle jar has no dark contact line on the table and its green glow sits detached to the right",
-     "where": "computer, right of the table (also in caught and title)",
-     "fix": "add a contact shadow under the jar and start the glow at its base",
-     "serious": false
+    "workshop": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 3,
+      "faults": [
+        {
+          "what": "the filed corner looks like a torn grey-beige patch stuck on the die: jagged outline, flat hatching, hardly any change in the silhouette, pips cut off at its edge",
+          "where": "centre, lower right corner of the big die, both sizes",
+          "fix": "a true flat cut with a clean bevelled rim, lit as its own plane and in the same bone colour",
+          "serious": true
+        },
+        {
+          "what": "the vice handle crosses the candlestick, brass on brass, and the two read as one object",
+          "where": "computer, right of the die",
+          "fix": "move the candle right and back, or turn the handle",
+          "serious": false
+        },
+        {
+          "what": "the rumour text and the swap button sit on top of the jars and hide the one with the teeth",
+          "where": "top left, both sizes",
+          "fix": "move the jars clear of the text, or give the text one solid plate",
+          "serious": false
+        },
+        {
+          "what": "the disabled Fes-ho button is dark text on grey-brown and hard to read",
+          "where": "tool row, right end, both sizes",
+          "fix": "lighter text on the disabled state",
+          "serious": false
+        }
+      ]
+    },
+    "title": {
+      "reads": 5,
+      "palette": 5,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "the left of the room falls to almost black, with a few unexplained pale and red scraps floating in it",
+          "where": "computer, under the logo",
+          "fix": "lift the wall to aubergine so the barrels and hanging food read",
+          "serious": false
+        },
+        {
+          "what": "a thin dark ledge shows under the dice, so they seem to stand on a plate instead of the leather",
+          "where": "player's row, both sizes",
+          "fix": "soften the contact shadow and bring it up to the base",
+          "serious": false
+        },
+        {
+          "what": "Play is a smooth plain disc beside worn wooden tabs with brass pins",
+          "where": "bottom right, both sizes",
+          "fix": "give it a brass rim or some wear",
+          "serious": false
+        }
+      ]
     }
-   ]
-  },
-  "caught": {
-   "reads": 4,
-   "palette": 4,
-   "light": 4,
-   "depth": 4,
-   "finish": 3,
-   "faults": [
-    {
-     "what": "your two hands are swapped: backs, nails and tendons show, yet both thumbs point outwards",
-     "where": "both sides of the dice, computer and phone",
-     "fix": "swap or mirror the two hands so the thumbs point inwards, then check the warm edge still faces the lamp",
-     "serious": true
-    },
-    {
-     "what": "the camera stays far: the rival's face is about a quarter of the height, not the top half promised",
-     "where": "computer",
-     "fix": "lean the camera in further",
-     "serious": false
-    }
-   ]
-  },
-  "workshop": {
-   "reads": 4,
-   "palette": 4,
-   "light": 4,
-   "depth": 4,
-   "finish": 3,
-   "faults": [
-    {
-     "what": "the filed corner looks like a pale sticker laid on the die: one even tone, a hard rounded outline, no worn edge, and it slices flat across a pip",
-     "where": "front corner of the big die, computer and phone",
-     "fix": "shade the cut by its own angle to the candle, give it a chipped, darker, irregular edge and show the depth of the cut pip",
-     "serious": true
-    },
-    {
-     "what": "the molten lead is a flat lilac-grey disc",
-     "where": "ladle, lower left of the vice",
-     "fix": "add a bright candle reflection and a darker rim",
-     "serious": false
-    },
-    {
-     "what": "the note covers the bone dust and the foot of the vice, and the jobs label touches its corner",
-     "where": "bottom centre, computer",
-     "fix": "move the note lower or beside the vice and leave a gap to the label",
-     "serious": false
-    }
-   ]
-  },
-  "title": {
-   "reads": 5,
-   "palette": 4,
-   "light": 4,
-   "depth": 4,
-   "finish": 4,
-   "faults": [
-    {
-     "what": "her eyes look off to the right, not down at your dice",
-     "where": "Dolores's eyes, computer and phone",
-     "fix": "lower the pupils towards the front row",
-     "serious": false
-    }
-   ]
   }
- }
 }

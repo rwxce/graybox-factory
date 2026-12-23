@@ -222,11 +222,11 @@ export class BenchView {
 
   // ---------- the die in the vice ----------
   hold(d: Die, start: Lie, from: Rect | null) {
-    this.drop(); this.die = new DieMesh(d, false, true); this.die.group.traverse((o) => { o.castShadow = o.receiveShadow = true }); this.cradle.add(this.die.group); this.q.copy(quatFor(start)); this.to = null; this.spin.set(0, 0, 0); this.face(start.top); this.grip = 0
+    this.drop(); this.filed = [...d.file]; this.die = new DieMesh(d, false, true); this.die.group.traverse((o) => { o.castShadow = o.receiveShadow = true }); this.cradle.add(this.die.group); this.q.copy(quatFor(start)); this.to = null; this.spin.set(0, 0, 0); this.face(start.top); this.grip = 0
     if (from) { this.fly = 0; this.lens(); const k = this.scaleAt(NEAR); this.camera.updateMatrixWorld(); this.from.set((from.x - this.view.at.x) * k, -(from.y - this.view.at.y) * k, -NEAR).applyMatrix4(this.camera.matrixWorld); this.head.updateMatrixWorld(); this.head.worldToLocal(this.from); this.fromSize = 34 * k } else { this.fly = 1; this.grip = 1 }
   }
   drop() { if (this.die) { this.cradle.remove(this.die.group); this.die.dispose(); this.die = null } this.held = false; this.work = this.back = null; this.blob.visible = this.stream.visible = this.hammer.visible = false }
-  changed(d: Die) { this.die?.refresh(d); this.die?.group.traverse((o) => { o.castShadow = o.receiveShadow = true }); this.bump = 1 }
+  changed(d: Die) { this.filed = [...d.file]; this.die?.refresh(d); this.die?.group.traverse((o) => { o.castShadow = o.receiveShadow = true }); this.bump = 1 }
   private face(f: Face) { if (f !== this.top) { this.top = f; this.onFace(f) } }
   private nearest(top?: Face) { let best = ORDER[0], far = -1; for (const o of ORDER) { if (top && o.top !== top) continue; const k = Math.abs(o.q.dot(this.q)); if (k > far) { far = k; best = o } } return best }
   grab() { if (!this.die || this.work) return false; this.back = null; this.held = true; this.to = null; this.spin.set(0, 0, 0); return true }
@@ -240,7 +240,10 @@ export class BenchView {
   /** One quarter turn, from the keyboard. */
   nudge(x: number, y: number) { this.held = false; this.to = null; const w = v3(y, x, 0); this.turn.setFromAxisAngle(w, Math.PI / 2); const q = this.nearest().q.clone().premultiply(this.turn), o = ORDER.reduce((a, b) => (Math.abs(b.q.dot(q)) > Math.abs(a.q.dot(q)) ? b : a)); this.to = o.q; this.face(o.top) }
   release(still: boolean) { if (!this.held) return; this.held = false; if (still) this.spin.set(0, 0, 0) }
-  show(f: Face) { if (!this.die || this.work) return; this.held = false; this.spin.set(0, 0, 0); this.to = this.nearest(f).q; this.face(f) }
+  show(f: Face) { if (!this.die || this.work) return; this.held = false; this.spin.set(0, 0, 0); this.to = this.seatOf(f).q; this.face(f) }
+  /** A filed face is shown with its lost corner on the left edge, where the die is seen to be short of a piece. */
+  private filed: Face[] = []
+  private seatOf(f: Face) { if (!this.filed.includes(f)) return this.nearest(f); const c = v3(...CORNER[f]); return ORDER.find((o) => { if (o.top !== f) return false; const q = c.clone().applyQuaternion(o.q); return q.x < 0 && q.z > 0 }) ?? this.nearest(f) }
   /** The face of the big die under a point of the page. */
   faceAt(x: number, y: number): Face | null {
     if (!this.die) return null; const k = this.scaleAt(1), o = this.camera.position.clone(), d = v3((x - this.view.at.x) * k, -(y - this.view.at.y) * k, -1).applyQuaternion(this.camera.quaternion), inv = this.die.group.matrixWorld.clone().invert(); o.applyMatrix4(inv); d.transformDirection(inv)

@@ -82,3 +82,4 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 .worth { position: absolute; left: -22px; top: -12px; width: 44px; text-align: center; font-size: 16px; line-height: 24px; border-radius: 9px; color: #d9efff; background: #1d1420d0; pointer-events: none }
 
 .panel > button:only-of-type { grid-column: 1 / -1 }
+.plate.his { background: #1d1420c8; border-radius: 10px; padding: 1px 8px }

@@ -28,3 +28,9 @@
 4. **title** (words): the table from the player's chair. Behind it one rival at a time sits down in the dark: only the eyes are clear, and they follow your dice, which fall too well to be true. LOADED in bone letters made of pips, where the D will not stay flat, never over the eyes. Play under the thumb. (It was seven silhouettes; one with eyes is stronger, and the last rival stays a secret.)
 
 Sideways and on a computer: the same table made wider, rival centred, buttons at the right edge.
+
+## Where the check stands
+
+Eight rounds, the most `skills/make-game/look.md` allows. **The gate is red**: title, trick and caught have 4 or more on everything; the workshop has 3 on finish, for one serious fault (the filed corner looked like paper stuck on the die). After round eight the cut was made flat and clean in the same bone and the die now shows it on its edge, where the outline is short of a piece. No critic has judged that last change.
+
+Changed from the targets on purpose: "caught" keeps the whole rival and the hands in the picture instead of a face filling the top half, because the crooked dice, the panel and the reaction all have to be read in four seconds; the clock is a bar in the panel, not a ring; the dice show their fresh paint instead of a seventh pip, which is a strange part most players will not have yet.

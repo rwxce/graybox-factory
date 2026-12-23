@@ -120,12 +120,12 @@ export class Hud {
   /** Hands on the table: which of yours are crooked, and which one you would swallow. */
   private mark(d: Duel) {
     const on = d.phase === 'hands', worst = on && can(d, 'swallow') ? smelliest(d) : -1
-    for (let i = 0; i < 5; i++) { const x = d.me.dice[i], yes = on && !!x && x.id < LENT && crooked(x); let m = this.marks[i]; if (!m) { if (!yes) continue; m = this.marks[i] = el('i', 'tell', '', this.root); el('b', '', '', m) } show(m, yes); if (yes) { const p = onPage(spot(i).x, 0.9, spot(i).z + (d.me.kept[i] ? 0.5 : 0)); m.style.transform = `translate(${p.x.toFixed(1)}px,${(p.y - (frame.wide ? 27 : 0)).toFixed(1)}px)`; m.classList.toggle('eat', i === worst) } }
+    for (let i = 0; i < 5; i++) { const x = d.me.dice[i], yes = on && !!x && x.id < LENT && crooked(x); let m = this.marks[i]; if (!m) { if (!yes) continue; m = this.marks[i] = el('i', 'tell', '', this.root); el('b', '', '', m) } show(m, yes); if (yes) { const p = onPage(spot(i).x, 0.9, spot(i).z + (d.me.kept[i] ? 0.5 : 0)); m.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; m.classList.toggle('eat', i === worst) } }
   }
   private tags: HTMLElement[] = []
   /** A die that counts as something else than it shows (a mirror, a twin) says as what. */
   private tag(d: Duel, values: number[], on: boolean) {
-    for (let i = 0; i < 5; i++) { const x = d.me.dice[i], yes = on && !!x && (x.part === 'twin' || x.part === 'mirror') && values[i] !== x.pips[d.me.lies[i].top]; let m = this.tags[i]; if (!m) { if (!yes) continue; m = this.tags[i] = el('b', 'worth', '', this.root) } show(m, yes); if (yes) { put(m, '= ' + values[i]); const p = onPage(spot(i).x, 0, 2.8 + (d.me.kept[i] ? 0.5 : 0)); m.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)` } }
+    for (let i = 0; i < 5; i++) { const x = d.me.dice[i], yes = on && !!x && (x.part === 'twin' || x.part === 'mirror') && values[i] !== x.pips[d.me.lies[i].top]; let m = this.tags[i]; if (!m) { if (!yes) continue; m = this.tags[i] = el('b', 'worth', '', this.root) } show(m, yes); if (yes) { put(m, '= ' + values[i]); const p = onPage(spot(i).x, 0, 2.8 + (d.me.kept[i] ? 0.5 : 0)); m.style.transform = `translate(${p.x.toFixed(1)}px,${(p.y - (frame.wide ? 27 : 0)).toFixed(1)}px)` } }
   }
   private pointers(d: Duel) { // touch what is wrong
     const key = d.pointing ? `${frame.w} ${frame.h}` : ''; if (this.point.dataset.key === key) return; this.point.dataset.key = key; this.point.replaceChildren(); if (!d.pointing) return

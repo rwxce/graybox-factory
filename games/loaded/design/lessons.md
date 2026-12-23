@@ -14,6 +14,10 @@ For `skills/learn-from-games`. Each line: what happened, why our guides or start
 8. **Critics and strangers need a build that stands still.** Vite 8 refuses a second preview of the same project. Build to another folder and serve it with any static server; the lead can go on working.
 9. **Ask for more sleeve than you need.** A drawn hand that ends at the edge of its picture looks cut off as soon as it moves up the screen. *Where:* art briefs: anything that comes in from the edge of the screen is drawn long.
 10. **Emoji in the HUD** change with every system. The rat is a drawing now.
+11. **Every refusal says why.** Both strangers met a button or a slide that did nothing (one trick a hand, a tap where a hold is needed) and thought the game was broken. *Where:* `controls.md`: a dead press answers with three words, in the place where hints already appear.
+12. **Jumping to a level has to arrive like a player does.** `start(5)` gave table six with new dice and an empty sleeve, so nobody who jumped there saw the game as it is. *Where:* the starter's `start(n)`: play the earlier levels with a script first; a bare start is an option for tests.
+13. **`finish.mjs` does not fit the repository.** It deletes `dev/`, which `npm test` needs, and expects a script called `playtest`. The normal build already leaves the panel out (searched: 0 files). *Where:* `auto.md`, last gate: check that the build has no panel, and keep `dev/`.
+14. **Tests with fixed waits fail when nine run at once.** Wait for the picture to stand still for six frames, not for 190 ms.
 
 ## What went well
 

@@ -135,7 +135,7 @@ async function view(id: string) {
   run = newRun(7); run.table = id === 'caught' ? 1 : id === 'workshop' ? 4 : 3
   if (id === 'workshop') { run.duel = null; run.stage = 'bench'; run.jobs = 2; run.offer = ['twin', 'mirror', 'cat']; run.dice[0] = { ...run.dice[0], file: [6], paint: [5], pips: [0, 1, 2, 3, 4, 6, 6] }; void enter(); await wait(1200); document.querySelectorAll<HTMLElement>('.bn-face')[5]?.click(); await wait(1200); return }
   run.duel = null; sit(run); const d = duel(); seat(); still = true; d.events.length = 0; d.phase = 'mine'; d.wait = 0; d.cheat = null; d.me.thrown = d.him.thrown = true; d.me.left = 1; d.me.dice = [0, 1, 2, 3, 4].map((n) => (n === 1 || n === 3 ? six(n) : { ...d.me.dice[n]! })); d.him.lies = [6, 6, 4, 6, 2].map((top) => ({ top, front: top === 2 ? 1 : 2 })) as typeof d.him.lies
-  d.me.lies = [6, 6, 6, 6, 4].map((top) => ({ top, front: top === 4 ? 6 : 3 })) as typeof d.me.lies; Object.assign(d.eyes, { on: false, warned: false, left: 9 })
+  d.me.lies = [6, 6, 6, 6, 4].map((top, n) => ({ top, front: top === 4 ? 6 : n % 2 ? 5 : 3 })) as typeof d.me.lies; Object.assign(d.eyes, { on: false, warned: false, left: 9 })
   if (id === 'trick') { d.push = { i: 4, dir: 'up', p: 0.55 } as typeof d.push; hand.die = 4; hand.dir = 'up'; d.suspicion = 30; hud.say(line('dolores', 'cheat')) }
   if (id === 'caught') { d.suspicion = 100; d.phase = 'hands'; d.wait = 3; Object.assign(d.eyes, { on: true, at: 3, to: 3 }); leanIn(1); rival.event({ type: 'handsUp' } as Duel['events'][0], d); hud.say(line('odile', 'handsUp')) }
   await wait(1300)

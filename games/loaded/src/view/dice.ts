@@ -165,7 +165,7 @@ function smoothNormals({ v, t }: Mesh) {
 }
 
 /** Cuts the shape with a plane: what stays, what comes off, and the fresh flat face between them. */
-function saw(m: Mesh, n: THREE.Vector3, d: number): { keep: Mesh; off: Mesh; cap: Mesh } {
+function saw(m: Mesh, n: THREE.Vector3, d: number, pit: (a: number[]) => number = () => 0): { keep: Mesh; off: Mesh; cap: Mesh } {
   const side = m.v.map((a) => a[0] * n.x + a[1] * n.y + a[2] * n.z - d), keep: Mesh = { v: [...m.v], t: [] }, off: Mesh = { v: [...m.v], t: [] }, rim: number[][] = []
   const between = (a: number, b: number) => { const k = side[a] / (side[a] - side[b]); return m.v[a].map((x, i) => x + (m.v[b][i] - x) * k) }
   for (const tri of m.t) {
@@ -179,11 +179,15 @@ function saw(m: Mesh, n: THREE.Vector3, d: number): { keep: Mesh; off: Mesh; cap
   if (rim.length) {
     const u = new THREE.Vector3(n.y, n.z, n.x).cross(n).normalize(), w = new THREE.Vector3().crossVectors(n, u), mid = rim.reduce((s, a) => [s[0] + a[0], s[1] + a[1], s[2] + a[2]], [0, 0, 0]).map((x) => x / rim.length)
     const at = (a: number[]) => { const q = [a[0] - mid[0], a[1] - mid[1], a[2] - mid[2]]; return [q[0] * u.x + q[1] * u.y + q[2] * u.z, q[0] * w.x + q[1] * w.y + q[2] * w.z] }
-    const ring = rim.map((a) => ({ a, k: at(a) })).sort((p, q) => Math.atan2(p.k[1], p.k[0]) - Math.atan2(q.k[1], q.k[0]))
-    // Pale in the middle, then the worn lip: darker, rounded over, and chipped unevenly by the file.
-    const push = (a: number[], k: number[], part: number, tone: number, lean: number) => { const p = [0, 1, 2].map((i) => mid[i] + (a[i] - mid[i]) * part), l = Math.hypot(k[0], k[1]) || 1, o = u.clone().multiplyScalar(k[0] / l).addScaledVector(w, k[1] / l).multiplyScalar(lean).add(n).normalize(); return cap.v.push([p[0], p[1], p[2], o.x, o.y, o.z, k[0] * part * 1.6 + 0.5, k[1] * part * 1.6 + 0.5, tone, tone * (0.86 + tone * 0.14), tone * (0.7 + tone * 0.3)]) - 1 }
-    const c = push(mid, [0, 0], 0, 1, 0), at3 = ring.map((x) => { const j = Math.sin(x.k[0] * 41 + x.k[1] * 23) * 0.5 + Math.sin(x.k[0] * 97 - x.k[1] * 71) * 0.5; return [push(x.a, x.k, 0.78 + j * 0.07, 0.9, 0.12), push(x.a, x.k, 0.91 + j * 0.05, 0.62, 0.55), push(x.a, x.k, 1, 0.26, 0.95)] })
-    at3.forEach((p, j) => { const q = at3[(j + 1) % at3.length]; cap.t.push([c, p[0], q[0]]); for (const k of [0, 1]) cap.t.push([p[k], p[k + 1], q[k]], [q[k], p[k + 1], q[k + 1]]) })
+    const few = rim.map((a) => ({ a, k: at(a) })).sort((p, q) => Math.atan2(p.k[1], p.k[0]) - Math.atan2(q.k[1], q.k[0]))
+    // The flat of the die has few points: add some between, or a round hollow comes out as a wedge.
+    const ring = few.flatMap((p, i) => { const q = few[(i + 1) % few.length], same = Math.hypot(p.a[6] - q.a[6], p.a[7] - q.a[7]) < 0.12; return same && Math.hypot(p.k[0] - q.k[0], p.k[1] - q.k[1]) > 0.02 ? [0, 1, 2, 3, 4, 5].map((n) => { const a = p.a.map((x, m) => x + (q.a[m] - x) * n / 6); return { a, k: at(a) } }) : [p] })
+    // Flat and crisp to the edge, so that it reads as bone taken away and not as something stuck on. A pip on the edge shows its hollow, cut in half.
+    const push = (a: number[], k: number[], part: number, tone: number, lean: number) => { const p = [0, 1, 2].map((i) => mid[i] + (a[i] - mid[i]) * part), l = Math.hypot(k[0], k[1]) || 1, o = u.clone().multiplyScalar(k[0] / l).addScaledVector(w, k[1] / l).multiplyScalar(lean).add(n).normalize(); return cap.v.push([p[0], p[1], p[2], o.x, o.y, o.z, k[0] * part * 1.6 + 0.5, k[1] * part * 1.6 + 0.5, tone, tone * 0.91, tone * 0.74]) - 1 }
+    // The same bone, a little deeper in colour, darker towards the floor, with a thin worn edge.
+    const slope = (a: number[], part: number) => 0.8 + Math.max(-0.2, Math.min(0.2, (a[1] - mid[1]) * part)) // fixed: a slope lit from above
+    const c = push(mid, [0, 0], 0, 0.8, 0), at4 = ring.map((x) => { const j = Math.sin(x.k[0] * 61 + x.k[1] * 43) * 0.5 + Math.sin(x.k[0] * 137 - x.k[1] * 111) * 0.5, q = pit(x.a), deep = 0.93 + j * 0.012 - 0.27 * q; return [push(x.a, x.k, deep * 0.6, slope(x.a, deep * 0.6), 0), push(x.a, x.k, deep, slope(x.a, deep) * 0.88, -0.15), push(x.a, x.k, deep + 0.03, q ? 0.05 : 1.12, q ? 0 : 0.12), push(x.a, x.k, 1, q ? 0.03 : 0.95, 0.12)] })
+    at4.forEach((p, j) => { const q = at4[(j + 1) % at4.length]; cap.t.push([c, p[0], q[0]]); for (const k of [0, 1, 2]) cap.t.push([p[k], p[k + 1], q[k]], [q[k], p[k + 1], q[k + 1]]) })
   }
   return { keep, off, cap }
 }
@@ -200,12 +204,20 @@ function toGeometry(parts: Mesh[]): THREE.BufferGeometry {
 const cornerPlane = (c: V3, leg: number, tilt = 0) => { const n = new THREE.Vector3(c[0] * (1 + tilt), c[1], c[2] * (1 - tilt)).normalize(); return { n, d: n.dot(new THREE.Vector3(c[0] * (0.5 - leg / 3), c[1] * (0.5 - leg / 3), c[2] * (0.5 - leg / 3))) } }
 
 /** 0 bone, 1 a fresh cut, 2 gold, 3 the hole a spring sits in. */
+/** How far inside a pip a point of the skin is: 0 out of it, 1 in its middle. Read back from where the point falls on the drawn sheet. */
+function pitOf(die: Die) {
+  return (a: number[]) => {
+    const cx = Math.floor(a[6] * 3), cy = Math.floor(a[7] * 2), f = FACES.find((x) => cells[x][0] === cx && cells[x][1] === cy); if (!f) return 0
+    const x = (a[6] * 3 - cx - 0.5) / 0.985, y = (a[7] * 2 - cy - 0.5) / 0.985
+    return Math.max(0, ...pipsOf(die, f).filter((p) => !p.green).map((p) => { const k = Math.hypot(x - p.x, y - p.y) / p.r; return k < 1 ? Math.sqrt(1 - k * k) : 0 }))
+  }
+}
 function makeBody(die: Die, look: number): THREE.BufferGeometry {
   const soft = die.part === 'soap', egg = die.part === 'egg', ice = die.part === 'ice'
   let m = body(egg ? () => 0.37 : soft ? () => 0.25 : ice ? () => 0.17 : () => 0.115, soft || egg || ice ? 0 : 1, look)
   const cut: Mesh = { v: [], t: [] }, gold: Mesh = { v: [], t: [] }, hole: Mesh = { v: [], t: [] }, add = (to: Mesh, x: Mesh) => { const k = to.v.length; to.v.push(...x.v); to.t.push(...x.t.map((t) => t.map((i) => i + k))) }
   die.file.forEach((f, k) => {
-    const again = die.file.slice(0, k).filter((x) => x === f).length, { n, d } = cornerPlane(CORNER[f], (egg ? 0.95 : soft ? 0.66 : 0.45) + again * 0.08, 0.06), s = saw(m, n, d); m = s.keep; add(cut, s.cap)
+    const again = die.file.slice(0, k).filter((x) => x === f).length, { n, d } = cornerPlane(CORNER[f], (egg ? 0.95 : soft ? 0.66 : 0.45) + again * 0.08, 0.06), s = saw(m, n, d, pitOf(die)); m = s.keep; add(cut, s.cap)
   })
   if (die.gold) { const { n, d } = cornerPlane(FREE, 0.46, -0.06), s = saw(m, n, d); m = s.keep; add(gold, { v: s.off.v.map((a) => a.map((x, i) => (i < 3 ? x + [n.x, n.y, n.z][i] * 0.012 : i > 7 ? 1 : x))), t: s.off.t }) }
   if (die.part === 'hiccup') for (const c of [FREE, FREE2]) { const { n, d } = cornerPlane(c, 0.47), s = saw(m, n, d); m = s.keep; add(hole, s.cap) }
@@ -332,12 +344,12 @@ function boneMaterial(maps: Maps, skin: Skin): THREE.Material {
 function cutMaterial() {
   return mat('cut', () => {
     // Bone, not wood: the file went one way and then the other, and the inside is full of pores.
-    const c = canvas(256, 256), x = c.getContext('2d')!, rnd = rng(3); x.fillStyle = '#efdfbd'; x.fillRect(0, 0, 256, 256)
-    for (let i = 0; i < 26; i++) { const px = rnd() * 256, py = rnd() * 256, r = 20 + rnd() * 50, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, alpha(rnd() < 0.5 ? '#c79f68' : '#fff8e8', 0.28)); q.addColorStop(1, '#efdfbd00'); x.fillStyle = q; x.fillRect(px - r, py - r, r * 2, r * 2) }
-    for (const [turn, n] of [[0.62, 120], [-0.5, 70]]) for (let i = 0; i < n; i++) { const px = rnd() * 256, py = rnd() * 256, l = 12 + rnd() * 60, dx = Math.cos(turn + rnd() * 0.12) * l, dy = Math.sin(turn + rnd() * 0.12) * l; x.strokeStyle = alpha(rnd() < 0.55 ? '#7a5228' : '#fffaf0', 0.16 + rnd() * 0.34); x.lineWidth = 0.6 + rnd() * 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + dx, py + dy); x.stroke() }
+    const c = canvas(256, 256), x = c.getContext('2d')!, rnd = rng(3); x.fillStyle = '#fff2d4'; x.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 26; i++) { const px = rnd() * 256, py = rnd() * 256, r = 20 + rnd() * 50, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, alpha(rnd() < 0.5 ? '#e2bd84' : '#fffaf0', 0.24)); q.addColorStop(1, '#fff2d400'); x.fillStyle = q; x.fillRect(px - r, py - r, r * 2, r * 2) }
+    for (const [turn, n] of [[0.62, 130], [0.5, 40]]) for (let i = 0; i < n; i++) { const px = rnd() * 256, py = rnd() * 256, l = 12 + rnd() * 60, dx = Math.cos(turn + rnd() * 0.12) * l, dy = Math.sin(turn + rnd() * 0.12) * l; x.strokeStyle = alpha(rnd() < 0.6 ? '#8a5c2c' : '#ffffff', 0.16 + rnd() * 0.34); x.lineWidth = 0.6 + rnd() * 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + dx, py + dy); x.stroke() }
     for (let i = 0; i < 90; i++) { x.fillStyle = alpha('#5d3a1c', 0.25 + rnd() * 0.4); x.beginPath(); x.ellipse(rnd() * 256, rnd() * 256, 0.8 + rnd() * 1.8, 0.6 + rnd(), rnd() * 3, 0, 7); x.fill() }
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping
-    return new THREE.MeshStandardMaterial({ map, bumpMap: map, vertexColors: true, bumpScale: 1.4, roughness: 0.9 })
+    return new THREE.MeshStandardMaterial({ map, bumpMap: map, vertexColors: true, bumpScale: 2, roughness: 0.85 })
   })
 }
 const goldMaterial = () => mat('gold', () => new THREE.MeshStandardMaterial({ color: '#ffc24a', metalness: 1, roughness: 0.24, envMap: cellar(), envMapIntensity: 2.2 }))
@@ -401,7 +413,7 @@ export class DieMesh {
     const key = JSON.stringify([die.id, die.pips, die.paint, die.file, die.lead, die.part, die.part === 'ice' ? die.hands : 0, die.gold]); if (key === this.made) return
     const old = this.back; this.made = key; this.back = []; this.core.clear()
     const look = (((die.id % LOOKS) + LOOKS) % LOOKS) + (this.his ? LOOKS : 0), skin = skinOf(die, this.his), bare = die.part === 'soap' || die.part === 'egg' || die.part === 'ice' ? die.part : ''
-    const shape = `${bare || look}/${die.file.join('')}/${die.gold ? 'g' : ''}/${die.part === 'hiccup' ? 'h' : ''}`
+    const shape = `${bare || look}/${die.file.length ? die.file.join('') + ':' + die.pips.join('') + die.paint.join('') : ''}/${die.gold ? 'g' : ''}/${die.part === 'hiccup' ? 'h' : ''}`
     // Green paint is crooked in its own way on each die; plain bone is shared.
     const paint = `${skin.key}/${look}/${this.cell}/${die.pips.join('')}/${die.paint.join('')}/${die.paint.length || die.part === 'seven' ? die.id : ''}/${die.part === 'seven'}`
     const geometry = bodies.take(shape, () => makeBody(die, look)), bone = skins.take(paint, () => boneMaterial(paintMaps(die, skin, look, this.cell), skin)); this.back.push(() => bodies.give(shape), () => skins.give(paint))
