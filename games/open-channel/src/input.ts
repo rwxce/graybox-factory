@@ -44,15 +44,16 @@ export function setupInput(canvas: HTMLElement, onPause: () => void, active: () 
 
   // touch: left half is a stick, right half drags to look; a short tap on the right uses
   const stick = document.getElementById('stick')!, nub = stick.querySelector('i') as HTMLElement
-  let stickId = -1, sx = 0, sy = 0, lookId = -1, lx = 0, ly = 0, tapAt = 0, moved = 0
+  // A finger's id can be any number, below zero too: null means nobody is there.
+  let stickId: number | null = null, sx = 0, sy = 0, lookId: number | null = null, lx = 0, ly = 0, tapAt = 0, moved = 0
   const touchOn = () => { if (!input.touched) { input.touched = true; document.body.classList.add('touch') } }
   if (matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0) touchOn()
   addEventListener('touchstart', (e) => {
     touchOn()
     for (const t of Array.from(e.changedTouches)) {
       if ((t.target as HTMLElement).closest('button, #choices, #phone, #page, #title, #end, #pause-menu')) continue
-      if (t.clientX < innerWidth * 0.42 && stickId < 0) { stickId = t.identifier; sx = t.clientX; sy = t.clientY; stick.style.left = sx + 'px'; stick.style.top = sy + 'px'; stick.classList.add('on') }
-      else if (lookId < 0) { lookId = t.identifier; lx = t.clientX; ly = t.clientY; tapAt = performance.now(); moved = 0 }
+      if (t.clientX < innerWidth * 0.42 && stickId === null) { stickId = t.identifier; sx = t.clientX; sy = t.clientY; stick.style.left = sx + 'px'; stick.style.top = sy + 'px'; stick.classList.add('on') }
+      else if (lookId === null) { lookId = t.identifier; lx = t.clientX; ly = t.clientY; tapAt = performance.now(); moved = 0 }
     }
   }, { passive: true })
   addEventListener('touchmove', (e) => {
@@ -70,8 +71,8 @@ export function setupInput(canvas: HTMLElement, onPause: () => void, active: () 
   }, { passive: true })
   const end = (e: TouchEvent) => {
     for (const t of Array.from(e.changedTouches)) {
-      if (t.identifier === stickId) { stickId = -1; input.mx = 0; input.mz = 0; input.run = false; nub.style.transform = ''; stick.classList.remove('on') }
-      if (t.identifier === lookId) { lookId = -1; if (moved < 12 && performance.now() - tapAt < 300) { input.use = true } }
+      if (t.identifier === stickId) { stickId = null; input.mx = 0; input.mz = 0; input.run = false; nub.style.transform = ''; stick.classList.remove('on') }
+      if (t.identifier === lookId) { lookId = null; if (moved < 12 && performance.now() - tapAt < 300) { input.use = true } }
     }
   }
   addEventListener('touchend', end); addEventListener('touchcancel', end)

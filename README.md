@@ -69,12 +69,14 @@ It is a three-lap rally against three rivals round a 1.16 km island track: Rapie
 
 ## The skills
 
-Six [Agent Skills](https://agentskills.io/), plain folders any agent can read:
+Ten [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 
 | Skill | Use it for |
 |---|---|
 | [`make-game`](skills/make-game/SKILL.md) | The whole method: a lead agent with parallel workers and critics, the starter, the playtests, the feel and look gates, and the clips |
 | [`genre-research`](skills/genre-research/SKILL.md) | Before designing, and when a game is boring: the hits of the same kind, what players do in them every minute, and checks our game must pass |
+| [`fix-reported-bug`](skills/fix-reported-bug/SKILL.md) | When someone who plays says it does not work: see it fail, compare, ask their device, and leave a check behind |
+| [`learn-from-games`](skills/learn-from-games/SKILL.md) | At the end of a game: what it taught becomes a reminder, a check or better starter code for the next one |
 | [`build-exploration-game`](skills/build-exploration-game/SKILL.md) | Adventures: rooms, pursuit, hiding and mobile controls |
 | [`rig-modular-characters`](skills/rig-modular-characters/SKILL.md) | Full character production (by Meng To, MIT) |
 | [`game-music`](skills/game-music/SKILL.md) | Original music loops, made on your own computer |
@@ -127,6 +129,7 @@ skills/make-game/
   auto.md         building without check-ins: gates, one goal, the critic
   panel.md        the control panel: what goes in it, and how to remove it
   playtest.md     AI playtests and clip recording
+  controls.md     mouse, phones and choices: the rules players taught us
   assets.md       Kenney / Quaternius licenses, Material Maker textures, scaling models
   blender-mcp.md  missing models with Blender's official MCP server
   model-from-images.md  detailed models from pictures, part by part, with a critic
@@ -134,9 +137,13 @@ skills/make-game/
   godot.md        the Godot route: tools by feature, headless playtests
   unreal.md       the Unreal Engine route through Unreal's MCP server
   template/       the starter the agent copies (passes its own playtest)
-  kit/            scale-fit.js, record-clip.mjs, read-sheet.mjs
+  kit/            mouse.js, scale-fit.js, record-clip.mjs, read-sheet.mjs
 skills/genre-research/
                   research the hits of the same kind and check the design against them
+skills/fix-reported-bug/
+                  from "it doesn't work" to a fix that stays fixed
+skills/learn-from-games/
+                  each game improves the way the next one is made
 skills/game-music/  music loops: kit to generate, cut on the bar and play without a gap
 skills/talking-characters/
                   lip-sync: kit to bake a voice and play it on morph targets
@@ -145,7 +152,8 @@ skills/game-cinematics/
 skills/rig-modular-characters/
                   full character production (Meng To, MIT, vendored unchanged)
 skills/game-library/
-                  83 guides from two other collections, vendored unchanged
+                  83 guides from two other collections, vendored unchanged;
+                  ours/ adds what our own games taught about a guide
 vendor.json       where they come from, and the exact version
 .claude-plugin/   optional Claude Code plugin manifest (points at skills/)
 demo/             Brick Rally, the demo on the site

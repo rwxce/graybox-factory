@@ -33,7 +33,7 @@ The MCP server is built into the editor and works with any MCP client. Epic's co
 
 Every game gets the screens in `menus.md`: title (Play, Continue, Settings, Credits, Quit), settings, pause and end. In Unreal:
 
-- **Common UI** (Edit → Plugins → Common UI) for the stack and focus: a root widget with a `CommonActivatableWidgetStack`, each screen a `CommonActivatableWidget` with `CommonButtonBase` buttons. Pushing a screen focuses its primary button; Back pops it. Keyboard, mouse and gamepad then work the same, with the platform's button icons. Epic's Lyra sample builds its front end this way.
+- **Common UI** (Edit → Plugins → Common UI) for the stack and focus: a root widget with a `CommonActivatableWidgetStack`, each screen a `CommonActivatableWidget` with `CommonButtonBase` buttons. Pushing a screen focuses the screen, not a button, so nothing looks chosen until the player moves (`controls.md`, "Choices"); Back pops it. Keyboard, mouse and gamepad then work the same, with the platform's button icons. Epic's Lyra sample builds its front end this way.
 - **A front-end level** for the title: the game's world or a composed set, with a Level Sequence or a slow `CineCameraActor` move behind the menu, and the title music started there. Play opens the first level.
 - **Pause**: `SetGamePaused(true)` from an Enhanced Input action (Escape, Start), with the pause widget set to tick when paused. Unpause on Resume.
 - **Settings**: graphics with `UGameUserSettings` (resolution, quality, frame rate), the rest in a `USaveGame` slot; volumes through Sound Classes and a Sound Mix (`SetSoundMixClassOverride`). Continue shows only when `DoesSaveGameExist` finds the slot.

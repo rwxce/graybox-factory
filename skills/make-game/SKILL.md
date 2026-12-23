@@ -17,6 +17,8 @@ The user decides what the game is and how it looks at the start. Then you build 
 - **Never serve a stale build to a test.** The Playwright config builds and starts its own server (`reuseExistingServer: false`). If a test result does not change after a fix, check for an old server on the port before you debug the game.
 - **Lead a team** whenever your tool can start other agents: read `team.md`. You plan, write the contracts, hand out tasks, judge with critics and merge.
 - **Working is not finished.** A build is ready only when it passes the feel gate (`feel.md`) and the look gate (`look.md`) as well as the playtest. Sound, effects, the look and a real start screen (`menus.md`) are part of every game, not extras. Generated assets and cinematics are extras: only when the user asks (`generate.md`, `game-cinematics`).
+- **Controls start from the code that works** (`controls.md`): the mouse, the thumbs and the choices are where players find most faults.
+- **When the user reports a fault**, load the sibling skill `fix-reported-bug` before the first edit. Never say "fixed" for something you did not see fail.
 - **Auto mode is the default** once the user says yes to `GAME.md`: read `auto.md`. If they ask to go step by step, end each step with a screenshot, what changed, the playtest result and the question for the next one, and wait.
 
 ## Step 1. The creative phase
@@ -46,7 +48,7 @@ Read `greybox.md` and `panel.md` before writing the level.
 
 ## Step 3. Make it fun
 
-Tune while changes are cheap: speed, acceleration, jump height, timers, spawn rates, camera distance. In auto mode, set one goal and work towards it with `npm run tune` (`auto.md`). With the user, they drag the sliders in the control panel (`npm run dev`) and press Save; you change the same values with `window.__game.tuning` (`panel.md`). Re-run the playtest after each round of tuning; add an assertion for every bug the user reports so it stays fixed.
+Tune while changes are cheap: speed, acceleration, jump height, timers, spawn rates, camera distance. In auto mode, set one goal and work towards it with `npm run tune` (`auto.md`). With the user, they drag the sliders in the control panel (`npm run dev`) and press Save; you change the same values with `window.__game.tuning` (`panel.md`). Re-run the playtest after each round of tuning; add an assertion for every bug the user reports so it stays fixed (`fix-reported-bug`).
 
 Stop when the goal is reached, or when the user says it is fun if they are tuning with you.
 
@@ -72,7 +74,7 @@ Read the `game-visuals` and `game-feel` guides in `game-library` (`gamedev/skill
 - Sound is on by default: effects on every event, an ambience loop, music (`feel.md`, part 4; the sibling skill `game-music` for a generated loop). Only leave it out if the user says so.
 - Shrink heavy models with `gltfpack` from meshoptimizer (`stack.md`).
 - Pass the feel gate (`feel.md`, part 5), then the look gate (`look.md`, part 2): target shots on the real graphics card, scored by a fresh critic, every criterion 4 of 5 or more.
-- Re-run the playtest, then check the game on a phone-sized viewport (375 px wide) if phones are in scope.
+- Re-run the playtest, then have a new agent play the first ten minutes like a stranger, on a computer and, if phones are in scope, on a phone both ways up (`playtest.md`).
 
 ## Step 6. Film it
 
@@ -105,6 +107,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `team.md` | leading workers and critics: the roadmap, contracts, briefs, the loop |
 | `look.md` | deciding the look with reference pictures, and the look gate |
 | `feel.md` | events that answer, effects, sound by default, and the feel gate |
+| `controls.md` | before any input code: the mouse, phones, and choices nobody takes by accident |
 | `menus.md` | the title screen and the menus: what every game has, designing it, references |
 | `generate.md` | only when the user asks: generated images, 3D, audio and video, priced first |
 | `panel.md` | adding, using or removing the control panel |
@@ -117,6 +120,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `unreal.md` | the user chooses Unreal |
 | `template/` | starting a new game (copy it) |
 | `kit/scale-fit.js` | fitting any model next to the player |
+| `kit/mouse.js` | holding the mouse inside the game, Safari included |
 | `kit/record-clip.mjs` | recording a clip |
 | `kit/look.mjs` | target shots on the real GPU, side by side with the references, and the look gate |
 | `kit/read-sheet.mjs` | turning a PDF game sheet into text and named drawings |
@@ -131,7 +135,7 @@ Sound is part of every game (`feel.md`); `game-music` makes an original loop on 
 
 ## When you need more depth
 
-The sibling skill `game-library` holds 83 specialist guides: other engines, genres, game feel, level design, enemy AI, saving, shaders, publishing. `game-feel` and `game-visuals` are required reading in steps 2 and 5; for the rest, open its `INDEX.md`, read the one guide you need, and come back. Give workers the guide their task needs in their brief. You still lead: the order of work and the gates are the ones here.
+The sibling skill `game-library` holds 83 specialist guides: other engines, genres, game feel, level design, enemy AI, saving, shaders, publishing. `game-feel` and `game-visuals` are required reading in steps 2 and 5; for the rest, open its `INDEX.md`, read the one guide you need with its `ours/` note if it has one (what went wrong in our own games), and come back. Gotchas, there and at the end of the files here, are reminders: do otherwise when the game has a reason. Give workers the guide their task needs in their brief. You still lead: the order of work and the gates are the ones here.
 
 ## Room-based adventures
 

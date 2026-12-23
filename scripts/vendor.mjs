@@ -12,6 +12,7 @@ const root = join(import.meta.dirname, "..");
 const manifest = join(root, "vendor.json");
 const vendor = JSON.parse(readFileSync(manifest, "utf8"));
 const INDEX = join(root, "skills/game-library/INDEX.md");
+const OURS = join(dirname(INDEX), "ours"); // our own gotchas, one file per guide, next to the copies and never inside them
 const TEXT = new Set([".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".html", ".css", ""]);
 const CODE = new Set([".py", ".js", ".mjs", ".ts", ".go", ".gd", ".lua", ".luau", ".cs", ".rs", ".glsl", ".gdshader"]);
 const RISKY = [
@@ -46,17 +47,19 @@ function describe(text) {
 function index() {
   let out = "# Index\n\nWritten by `scripts/vendor.mjs`. Open only the `SKILL.md` you need.\n";
   let total = 0;
+  const ours = new Set(existsSync(OURS) ? files(OURS) : []);
   for (const source of vendor.copied) {
     const groups = new Map();
     for (const path of files(join(root, source.to)).filter((f) => f.endsWith("/SKILL.md") && f.startsWith("skills/"))) {
       const group = path.split("/").length > 3 ? path.split("/")[1] : source.name;
       const { name, text } = describe(readFileSync(join(root, source.to, path), "utf8"));
       if (!name || !text) throw new Error(`${source.to}/${path} has no name or description`);
-      groups.set(group, [...(groups.get(group) ?? []), `- [${name}](${source.name}/${path}): ${text}`]);
+      groups.set(group, [...(groups.get(group) ?? []), `- [${name}](${source.name}/${path}): ${text}${ours.delete(`${name}.md`) ? ` **Read also [our gotchas](ours/${name}.md).**` : ""}`]);
       total += 1;
     }
     for (const [group, lines] of groups) out += `\n## ${group}\n\n${lines.join("\n")}\n`;
   }
+  if (ours.size) throw new Error(`skills/game-library/ours/${[...ours][0]} is named after no guide: was the guide renamed or removed?`);
   return { out, total };
 }
 

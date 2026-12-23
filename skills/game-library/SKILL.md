@@ -10,7 +10,7 @@ Other people's guides, copied unchanged. You look one up, use it, and come back 
 ## How to use it
 
 1. Open `INDEX.md` and pick the guide that fits the problem in front of you. Usually one, at most two: the engine's guide and the technique's.
-2. Read only that `SKILL.md`, and the files it points to when you need them. Never load the whole library.
+2. Read only that `SKILL.md`, and the files it points to when you need them. Never load the whole library. If there is an `ours/<guide>.md`, read it too: a few lines on what went wrong with that subject in our own games.
 3. Apply it to the game. `GAME.md` decides what the game is, and the user's words beat any guide.
 
 | You need | Start with |
@@ -47,7 +47,7 @@ Generated assets are only made when the user asks for them (`make-game/generate.
 
 ## Care
 
-- Do not edit the copies. They are compared with the original, and an update would erase your change. Our own advice goes in our own skills.
+- Do not edit the copies. They are compared with the original, and an update would erase your change. What we learn about a guide's subject goes in `ours/<guide>.md`, which updates never touch; then run `node scripts/vendor.mjs index`.
 - Read a script before you run it. Never run one that asks for a key, a password or an upload without the user's yes.
 - Version numbers in a guide may be old: check the project's own.
 

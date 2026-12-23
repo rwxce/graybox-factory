@@ -65,7 +65,7 @@ Answer each line with yes, or with what is missing. Every "no" becomes a change 
 |---|---|
 | What does the player **decide** every 10 to 60 seconds? (Walking somewhere and pressing a button is not a decision.) | |
 | Which **rule** do they learn, and how does the game test it? | |
-| How can they **lose**, and what does it cost? | |
+| How can they **lose**, and what does it cost? If the game is meant to be gentle: what is **at stake** instead? | |
 | What **runs out**? | |
 | How does it **escalate** from the first five minutes to the last? | |
 | What is **different** on a second run? | |
