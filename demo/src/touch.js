@@ -31,9 +31,6 @@ export const touchMarkup = (t, attr) => `
       <button type="button" class="gas" data-pedal="1" aria-label="${attr(t.accelerate)}">▲</button>
     </div>
   </div>
-  <div class="fs-cta" data-fs-cta hidden>
-    <button type="button" class="fs-go" data-fs-enter>${t.fullscreen}</button>
-  </div>
   <div class="fs-rotate" data-fs-rotate hidden>
     <span class="fs-phone" aria-hidden="true"></span>
     <p class="fs-rotate-title">${t.rotate}</p>
@@ -45,15 +42,16 @@ export const touchMarkup = (t, attr) => `
     <button type="button" data-fs-tip-ok>${t.gotIt}</button>
   </div>`;
 
-export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen = true }) {
+export function setupTouch(root, game, t, { onTouchStart, fill = false }) {
   const $ = (sel) => root.querySelector(sel);
   const setInput = (next) => game.setInput(next);
   const portrait = window.matchMedia("(orientation: portrait)");
-  // Upright and not full screen, the game is part of a page that scrolls: until the player commits
-  // (a pedal, Drift or full screen) the stick zone lets vertical swipes scroll the page.
-  // Sideways or full screen, the stick is live straight away.
+  // The stick is live straight away when the game is the whole page or full screen. As a preview in a page
+  // that scrolls, held upright, it waits for a pedal or Drift and lets vertical swipes scroll the page.
   const arm = () => root.classList.add("is-armed");
   const stickLive = () => root.classList.contains("is-fs") || root.classList.contains("is-armed") || !portrait.matches;
+
+  if (fill) arm();
 
   // The base stays anchored. A swipe elsewhere on the left still works as
   // a relative input so the player can keep looking at the track.
@@ -173,12 +171,11 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
   document.addEventListener("visibilitychange", () => { if (document.hidden) clearControls(); });
   portrait.addEventListener("change", clearControls);
 
-  // ---- Swipes scroll the page unless they start on a control or the game is full screen ----------
-  // A touch that began on the pedals, Drift or a live stick never scrolls; anywhere else on the game
-  // (the canvas, the "Play full screen" overlay) the page scrolls as usual. No pinch or double-tap zoom.
+  // ---- Swipes scroll the page unless they start on a control or the game is all there is ----------
+  // No pinch or double-tap zoom either.
   root.addEventListener("touchmove", (e) => {
     if (e.target.closest(".help, .fs-tip")) return;
-    if (root.classList.contains("is-fs") || e.target.closest(".pedals") || (stick && e.target.closest("[data-stick]"))) e.preventDefault();
+    if (fill || root.classList.contains("is-fs") || e.target.closest(".pedals") || (stick && e.target.closest("[data-stick]"))) e.preventDefault();
   }, { passive: false });
   for (const ev of ["gesturestart", "gesturechange", "dblclick"]) root.addEventListener(ev, (e) => e.preventDefault());
 
@@ -203,7 +200,6 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
   });
 
   // ---- Full screen and landscape -----------------------------------------------------------------
-  const cta = $("[data-fs-cta]");
   const rotate = $("[data-fs-rotate]");
   const ios = $("[data-fs-ios]");
   const fsButton = $("[data-fs]");
@@ -239,7 +235,6 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
     root.classList.toggle("is-fs", on);
     root.classList.toggle("is-pseudo-fs", pseudo);
     document.documentElement.classList.toggle("game-fs", on);
-    cta.hidden = !(offerFullscreen && touch && portrait.matches && !on && !standalone);
     rotate.hidden = !(on && portrait.matches && !rotateDismissed);
     ios.hidden = !pseudo || standalone;
     // Sideways in the fallback, say once (until dismissed) how to get real full screen on an iPhone.
@@ -282,7 +277,6 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
     sync();
   }
 
-  $("[data-fs-enter]").addEventListener("click", enter);
   $("[data-fs-tip-ok]").addEventListener("click", () => {
     tipSeen = true;
     try {
@@ -305,5 +299,5 @@ export function setupTouch(root, game, t, { onTouchStart, cta: offerFullscreen =
     if (e.key === "Escape" && pseudo && $(".help").hidden) exit();
   });
 
-  return { sync, enter, exit };
+  return { sync };
 }

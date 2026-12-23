@@ -16,7 +16,7 @@ export function setupHUD() {
   $('hullName').textContent = copy.hull; $('powerName').textContent = copy.power
   $('pause').setAttribute('aria-label', copy.pause)
   $('sound').setAttribute('aria-label', copy.sound)
-  for (const [id, text] of [['t-boost', copy.boost], ['t-lamp', copy.lamp], ['t-flare', copy.flare], ['t-sonar', copy.sonar], ['t-act', copy.touchLight]]) $(id).textContent = text
+  for (const [id, text] of [['t-boost', copy.boost], ['t-lamp', copy.lamp], ['t-flare', copy.flare], ['t-sonar', copy.sonar]]) $(id).textContent = text
   $('t-up').setAttribute('aria-label', copy.up); $('t-down').setAttribute('aria-label', copy.down)
   soundIcon()
 }
@@ -30,6 +30,8 @@ export function setGoal(title: string, detail: string) {
   $('goal').firstElementChild!.textContent = title
   $('goal').lastElementChild!.textContent = detail
 }
+// On a phone the beacon lights by itself, and the goal fills up while it does.
+export const goalProgress = (progress: number) => $('goal').style.setProperty('--p', String(progress))
 const DEEPEST = 1060
 let tools = -1
 export function setGauges(y: number, limit: number, hull: number, power: number, pearls: number, combo: number, flares: number, zone: number, beacons: number) {
@@ -49,12 +51,11 @@ export function setGauges(y: number, limit: number, hull: number, power: number,
   $('zone').textContent = copy.zones[zone]
 }
 
-export function prompt(html: string | null, progress = 0, action = false) {
+export function prompt(html: string | null, progress = 0) {
   const p = $('prompt')
   p.hidden = !html
   if (html && p.dataset.html !== html) { p.innerHTML = html; p.dataset.html = html }
   p.style.setProperty('--p', String(progress))
-  $('t-act').hidden = !action
 }
 export function alert(text: string | null) {
   const a = $('alert')
@@ -87,6 +88,7 @@ let cardTimer = 0, titleTimer = 0
 export function card(kicker: string, title: string, text: string) {
   const c = $('card')
   c.children[0].textContent = kicker; c.children[1].textContent = title; c.children[2].textContent = text
+  c.classList.toggle('long', text.length > 36) // a phone shows only the title of a long one; the journal keeps the text
   c.hidden = true; void c.offsetWidth; c.hidden = false
   clearTimeout(cardTimer)
   cardTimer = window.setTimeout(() => { c.hidden = true }, 6500)

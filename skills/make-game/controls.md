@@ -53,3 +53,5 @@ An emulated phone is not a phone. When you hand over, say which real devices nob
 - **The mouse and the sticks written again from zero** broke, with a working version in the game next door.
 - **The phone looked at last:** buttons on top of each other and no attack button.
 - **All green in the emulator, dead on the phone.** Ask what the real device does that the test does not.
+- **An action button that only shows up in the right place** was never found. If there is just one thing to do there and no reason to wait, let it happen on getting close; if not, keep the button always in sight, dimmed.
+- **Two "play" buttons in a row**, the second on the game's own page. One press on the site has to leave the player in the game or at its title, with nothing of the site round it, the same way for every game.

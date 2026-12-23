@@ -283,14 +283,16 @@ function play(dt: number, time: number) {
     if (d > 17) { if (run.hold) run.hold = 0; return }
     const cost = BEACON_COST[i]
     if (save.pearls < cost) {
-      hud.prompt(copy.need.replace('{n}', String(cost - save.pearls)))
+      if (!touch) hud.prompt(copy.need.replace('{n}', String(cost - save.pearls))) // on a phone the goal already counts them
       say('need')
       run.hold = -1
       return
     }
-    run.hold = Math.max(0, run.hold) + (held.act ? dt / 1.3 : -run.hold * Math.min(1, dt * 4))
-    hud.prompt(copy.hold.replace('{k}', touch ? `<kbd>${copy.touchLight}</kbd>` : '<kbd>E</kbd>'), clamp(run.hold), true)
-    if (held.act && Math.floor(run.hold * 12) !== Math.floor((run.hold - dt / 1.3) * 12)) sfx.scanTick(run.hold)
+    // under a thumb there is no button for it: being close with enough pearls is enough
+    const lighting = touch || held.act
+    run.hold = Math.max(0, run.hold) + (lighting ? dt / 1.3 : -run.hold * Math.min(1, dt * 4))
+    if (!touch) hud.prompt(copy.hold.replace('{k}', '<kbd>E</kbd>'), clamp(run.hold))
+    if (lighting && Math.floor(run.hold * 12) !== Math.floor((run.hold - dt / 1.3) * 12)) sfx.scanTick(run.hold)
     if (run.hold < 1) return
     b.lit = true
     save.pearls -= cost; save.beacons++
@@ -303,9 +305,10 @@ function play(dt: number, time: number) {
     if (i < 3) hud.titleCard(`${copy.limit} ${metres(LIMITS[i + 1])} m`, copy.goalBeacon.replace('{n}', String(i + 1)) + ' ✓')
     if (i === 0) hud.card(copy.radioName, copy.unlockBoost, touch ? copy.boost : `${copy.keys[3][0]} · ${copy.keys[3][1]}`)
     if (i === 1) hud.card(copy.radioName, copy.unlockFlares, touch ? copy.flare : `${copy.keys[5][0]} · ${copy.keys[5][1]}`)
-    else { run.finale = 1; run.finaleAt = time }
+    if (i === 3) { run.finale = 1; run.finaleAt = time }
   })
   if (run.hold === 0 || items.beacons[Math.min(save.beacons, 3)].pos.distanceTo(p) > 17 || save.beacons > 3) hud.prompt(null)
+  hud.goalProgress(touch ? clamp(run.hold) : 0)
   if (healing && !run.healing) hud.card(copy.radioName, copy.saved, `${copy.hull} · ${copy.power} · ${copy.flares}`)
   run.healing = healing
 

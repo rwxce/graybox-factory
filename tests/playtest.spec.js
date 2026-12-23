@@ -185,7 +185,6 @@ test.describe("on a tablet", () => {
     const gameHeight = await page.locator(".game").evaluate((el) => el.getBoundingClientRect().height);
     expect(gameHeight, "the play page fills the screen even with Lenis loaded").toBeGreaterThan(810 - 120);
     expect((await state(page)).racers, "two rivals on touch devices").toBe(3);
-    await expect(page.locator("[data-fs-cta]"), "no full screen prompt in landscape").toBeHidden();
     await page.waitForFunction(() => window.__game.state.countdown === 0, null, { timeout: 30_000 });
     await recordInput(page);
 
@@ -253,7 +252,7 @@ test.describe("on a tablet", () => {
 test.describe("on a phone held upright", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
 
-  test("the home page: the words sit on the game, a swipe scrolls past it, Take the wheel plays full screen", async ({ page, context }, info) => {
+  test("the home page: the words sit on the game, a swipe scrolls past it, Take the wheel opens the game", async ({ page, context }, info) => {
     const errors = await ready(page, "/ca/?mode=greybox");
     // The stage opens on FOSCA and rotates; picking a game by hand keeps it there.
     await page.locator(".showcase").getByRole("button", { name: "Brick Rally" }).click();
@@ -261,9 +260,8 @@ test.describe("on a phone held upright", () => {
     const title = await page.locator(".stage h2").boundingBox();
     expect(title.y, "the title is on the game, not under it").toBeGreaterThan(game.y);
     expect(title.y + title.height).toBeLessThan(game.y + game.height);
-    const drive = page.getByRole("button", { name: "Agafa el volant" });
+    const drive = page.getByRole("link", { name: "Agafa el volant" });
     await expect(drive).toBeInViewport();
-    await expect(page.locator("[data-fs-cta]"), "no Play full screen overlay on the home page").toBeHidden();
     await page.screenshot({ path: info.outputPath("ca-home-phone-hero.png") });
 
     // A swipe on the game above the hero scrolls the page and leaves the demo lap running.
@@ -277,124 +275,65 @@ test.describe("on a phone held upright", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY), { message: "the swipe scrolls" }).toBeGreaterThan(before + 30);
     expect((await state(page)).autopilot, "scrolling does not start the race").toBe(true);
 
-    await drive.click();
-    await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains("game") ?? false), { message: "Take the wheel goes full screen" }).toBe(true);
-    expect((await state(page)).autopilot).toBe(false);
+    // Like every other game: its own page, in a new tab.
+    await expect(drive).toHaveAttribute("href", "./play.html");
+    await expect(drive).toHaveAttribute("target", "_blank");
     expect(errors).toEqual([]);
   });
 
-  test("Play full screen uses the Fullscreen API and asks to turn the phone", async ({ page }, info) => {
+  test("the game is the whole page and starts by itself: nothing to press before driving", async ({ page, context }, info) => {
+    const errors = await ready(page, LOGIC);
+    expect(await page.locator(".game").boundingBox()).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), "nothing below the game").toBe(844);
+    expect((await state(page)).autopilot).toBe(false);
+    await page.screenshot({ path: info.outputPath("phone-portrait.png") });
+    // The first thing a thumb does is steer, and it moves the car, not the page.
+    await recordInput(page);
+    const base = centre(await page.locator(".stick-base").boundingBox());
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await touch("touchStart", [{ ...base, id: 1 }]);
+    await touch("touchMove", [{ x: base.x + 50, y: base.y - 40, id: 1 }]);
+    await expect.poll(async () => (await lastInput(page)).steer, { message: "a push right steers right" }).toBeLessThan(-0.3);
+    await touch("touchEnd", []);
+    await page.waitForFunction(() => window.__game.state.countdown === 0, null, { timeout: 30_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test("the full screen button uses the Fullscreen API and asks to turn the phone", async ({ page }) => {
     const errors = await ready(page, LOGIC);
     await page.evaluate(() => {
       window.__locks = [];
       screen.orientation.lock = (o) => (window.__locks.push(o), Promise.reject(new Error("not supported here")));
     });
-    const go = page.getByRole("button", { name: "Play full screen" });
-    await expect(go).toBeVisible();
-    await page.screenshot({ path: info.outputPath("phone-portrait-cta.png") });
-    await go.click();
+    await page.locator("[data-fs]").click();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains("game") ?? false)).toBe(true);
     expect(await page.evaluate(() => window.__locks), "asks for landscape").toEqual(["landscape"]);
-    await expect(go).toBeHidden();
     await expect(page.getByText("Turn your phone sideways"), "the lock failed, so the hint stays").toBeVisible();
     await expect(page.locator("[data-fs-rotate]").getByText("Add to Home Screen"), "the iPhone hint is only for the fallback").toBeHidden();
     await page.getByRole("button", { name: "Got it" }).click();
-    const exit = page.getByRole("button", { name: "Exit full screen" });
-    await expect(exit).toBeVisible();
-    await exit.click();
+    await page.getByRole("button", { name: "Exit full screen" }).click();
     await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull();
     await expect(page.locator(".game")).not.toHaveClass(/is-fs/);
-    await expect(go, "back in the page, the only offer is full screen again").toBeVisible();
-    await expect(page.getByRole("button", { name: "Play here" })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
-  test("without a Fullscreen API (iPhone Safari) the game fills the screen anyway", async ({ page }, info) => {
+  test("without a Fullscreen API (iPhone Safari) the full screen button says how to get it", async ({ page }) => {
     await page.addInitScript(() => {
       delete Element.prototype.requestFullscreen;
       delete Element.prototype.webkitRequestFullscreen;
     });
     const errors = await ready(page, "/ca/play.html?mode=greybox");
-    await page.getByRole("button", { name: "Juga a pantalla completa" }).click();
+    await page.locator("[data-fs]").click();
     const game = page.locator(".game");
     await expect(game).toHaveClass(/is-pseudo-fs/);
-    await expect(page.locator(".topbar")).toBeHidden();
-    const box = await game.boundingBox();
-    expect(box).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+    expect(await game.boundingBox()).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
     await expect(page.getByText("Gira el telèfon de costat")).toBeVisible();
     await expect(page.locator("[data-fs-rotate]").getByText("Afegeix a la pantalla d'inici")).toBeVisible();
     await expect(page.getByRole("note"), "upright, the hint lives in the turn-your-phone card").toBeHidden();
-    await page.screenshot({ path: info.outputPath("ca-phone-pseudo-fullscreen.png") });
     await page.getByRole("button", { name: "Surt de la pantalla completa" }).click();
     await expect(game).not.toHaveClass(/is-pseudo-fs/);
-    await expect(page.locator(".topbar")).toBeVisible();
     expect(errors).toEqual([]);
-  });
-
-  test("the page still scrolls: swipes on the overlay or the game scroll it, only the controls capture touches", async ({ page, context }, info) => {
-    const errors = await ready(page, LOGIC);
-    await recordInput(page);
-    const cdp = await context.newCDPSession(page);
-    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
-    const swipeUp = async (x, y, id) => {
-      await touch("touchStart", [{ x, y, id }]);
-      for (let i = 1; i <= 10; i++) await touch("touchMove", [{ x, y: y - i * 22, id }]);
-      await touch("touchEnd", []);
-    };
-    const scrollY = () => page.evaluate(() => window.scrollY);
-    const toTop = async () => {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await expect.poll(scrollY).toBe(0);
-    };
-    await expect(page.locator(".site-footer, body > footer")).toBeAttached();
-    expect(await page.evaluate(() => document.documentElement.scrollHeight), "there is page below the game").toBeGreaterThan(844 + 40);
-
-    // The "Play full screen" overlay is up: a swipe on it, or on its stick-zone half, scrolls the page.
-    await expect(page.getByRole("button", { name: "Play full screen" })).toBeVisible();
-    await swipeUp(300, 560, 1);
-    await expect.poll(scrollY, { message: "a swipe on the overlay scrolls" }).toBeGreaterThan(30);
-    await toTop();
-    await swipeUp(90, 700, 2);
-    await expect.poll(scrollY, { message: "a swipe on the left half scrolls too" }).toBeGreaterThan(30);
-    await page.screenshot({ path: info.outputPath("phone-portrait-scrolled.png") });
-    await toTop();
-
-    expect(errors).toEqual([]);
-  });
-
-  test("with no overlay (Add to Home Screen) the stick zone scrolls until a pedal arms it, then steers", async ({ page, context }) => {
-    // Standalone (Add to Home Screen) never shows the overlay; a pedal press arms the stick.
-    await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
-    await ready(page, LOGIC);
-    await recordInput(page);
-    await expect(page.locator("[data-fs-cta]")).toBeHidden();
-    const cdp = await context.newCDPSession(page);
-    const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
-    const zone = await page.locator("[data-stick]").boundingBox();
-    const s = { x: zone.x + 70, y: zone.y + zone.height - 140, id: 1 };
-    await touch("touchStart", [s]);
-    for (let i = 1; i <= 10; i++) await touch("touchMove", [{ ...s, y: s.y - i * 22 }]);
-    await touch("touchEnd", []);
-    await expect.poll(() => page.evaluate(() => window.scrollY), { message: "not driving yet, so the page scrolls" }).toBeGreaterThan(30);
-    expect((await lastInput(page)).steer ?? 0).toBe(0);
-
-    // A pedal press arms the stick: now it steers and does not scroll, while the rest of the game still does.
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-    const gas = await page.locator("[data-pedal='1']").boundingBox();
-    const g = { x: gas.x + gas.width / 2, y: gas.y + gas.height / 2, id: 2 };
-    await touch("touchStart", [g]);
-    await touch("touchEnd", []);
-    await expect(page.locator(".game")).toHaveClass(/is-armed/);
-    const z2 = await page.locator("[data-stick]").boundingBox();
-    const st = { x: z2.x + 70, y: z2.y + z2.height - 120, id: 3 };
-    await touch("touchStart", [st]);
-    for (let i = 1; i <= 6; i++) await touch("touchMove", [{ ...st, x: st.x + i * 12, y: st.y - i * 8 }]);
-    await expect.poll(async () => (await lastInput(page)).steer, { message: "a push right steers right" }).toBeLessThan(-0.3);
-    const base = await page.locator(".stick-base").boundingBox();
-    expect(base.width, "held upright the stick is thumb-sized, not half the screen").toBeLessThan(390 * 0.4);
-    await touch("touchEnd", []);
-    expect(await page.evaluate(() => window.scrollY), "steering never scrolls").toBe(0);
   });
 });
 
@@ -404,8 +343,7 @@ test.describe("on a phone held sideways", () => {
   test("swipes and pinches on the game neither scroll nor zoom the page", async ({ page, context }) => {
     await ready(page, LOGIC);
     const view = () => page.evaluate(() => ({ scale: visualViewport.scale, x: scrollX, y: scrollY, top: visualViewport.offsetTop }));
-    await expect(page.locator("[data-fs-cta]")).toBeHidden();
-    expect((await page.locator(".game").boundingBox()).height, "no site header in the way when sideways").toBeGreaterThan(390 - 30);
+    expect((await page.locator(".game").boundingBox()).height, "the game is the whole screen").toBe(390);
     const cdp = await context.newCDPSession(page);
     const touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
     // Pinch out in the middle of the screen, then swipe up on the stick.
@@ -488,13 +426,18 @@ test.describe("on an iPhone held sideways (no Fullscreen API)", () => {
   });
 });
 
-test("the landing page plays itself until you take the wheel", async ({ page }) => {
+test("the landing page plays itself, and Take the wheel opens the game like the others", async ({ page, context }) => {
   const errors = await ready(page, "/");
   await expect(page.locator("html")).toHaveClass(/lenis/);
   expect((await state(page)).autopilot).toBe(true);
-  await page.getByRole("button", { name: "Take the wheel" }).click();
-  await expect.poll(async () => (await state(page)).autopilot).toBe(false);
-  expect((await state(page)).lap).toBe(1);
+  await page.locator('[data-preview="race"]').click();
+  const opened = context.waitForEvent("page");
+  await page.getByRole("link", { name: "Take the wheel" }).click();
+  const game = await opened;
+  await game.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60_000 });
+  expect(new URL(game.url()).pathname).toBe("/en/play.html");
+  expect((await state(game)).autopilot, "you are driving, with nothing else to press").toBe(false);
+  expect((await state(page)).autopilot, "the home page stays as it was").toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -510,7 +453,6 @@ test("the Catalan play page translates the HUD and still loads the car", async (
   await expect(page.getByText(strings("ca").keyDrift)).toBeVisible();
   await page.screenshot({ path: info.outputPath("ca-help.png") });
   await expect(page.locator("[data-lang]")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Tria un joc" })).toHaveAttribute("href", "./#games");
   expect(errors).toEqual([]);
 });
 
@@ -574,7 +516,7 @@ test("the cars already stand on the grid when the countdown starts, also after a
 
 test.describe("mobile game showcase", () => {
   test.use({ viewport: { width: 393, height: 692 }, hasTouch: true, isMobile: true });
-  test("the home page shows the newest game, then the others, and returns to a playable race", async ({ page }) => {
+  test("the home page shows the newest game, then the others, and the race opens like them", async ({ page }) => {
     const errors = await ready(page, "/ca/?mode=greybox");
     await expect(page.locator(".stage.show-pact")).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole("link", { name: "Accepta el pacte" })).toHaveAttribute("href", "./seven-days-owed/");
@@ -596,16 +538,13 @@ test.describe("mobile game showcase", () => {
     await expect(page.getByRole("link", { name: "Entra a BRISA" })).toHaveAttribute("href", "./brisa/");
     await expect(page.getByRole("link", { name: "Baixa a FOSCA" })).toBeHidden();
     await page.tap("[data-preview=race]");
-    await page.tap("[data-drive]");
-    await expect(page.locator(".showcase")).toBeHidden();
-    expect((await state(page)).autopilot).toBe(false);
+    await expect(page.getByRole("link", { name: "Agafa el volant" })).toHaveAttribute("href", "./play.html");
+    await expect(page.getByRole("link", { name: "Entra a BRISA" })).toBeHidden();
     expect(errors).toEqual([]);
   });
 
   test("pushing up accelerates without moving the base and a drift earns a turbo", async ({ page, context }) => {
     const errors = await ready(page, LOGIC);
-    await page.tap("[data-fs-enter]");
-    await page.tap("[data-fs-rotate-ok]");
     await page.evaluate(() => window.__game.skipCountdown());
     const base = page.locator(".stick-base");
     const box = await base.boundingBox();

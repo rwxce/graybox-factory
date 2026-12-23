@@ -110,12 +110,11 @@ function stage(strings, assets) {
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; voices(); }).observe(stage);
   // The race weighs a few megabytes, so it waits until you get here.
   const load = () => (loading ??= import("../demo/src/mount.js").then(async ({ mountGame }) => {
-    game = await mountGame($("#demo"), { attract: true, fullscreenCta: false, clickToDrive: false, strings, assets });
+    game = await mountGame($("#demo"), { attract: true, strings, assets });
     game.setPreviewPaused(current() !== "race");
-    game.onUpdate((s) => stage.classList.toggle("is-driving", !s.autopilot));
     return game;
   }));
-  // Six previews: five films (Seven Days Owed, Open Channel, Night Hex, Fosca, Brisa) and the race, played live.
+  // Six previews: five films (Seven Days Owed, Open Channel, Night Hex, Fosca, Brisa) and the race, which drives itself.
   const ORDER = ["pact", "radio", "heist", "dive", "ship", "race"];
   const current = () => ORDER.find((name) => stage.classList.contains("show-" + name)) ?? "race";
   function preview(which, automatic = true) {
@@ -146,7 +145,7 @@ function stage(strings, assets) {
     if (automatic && !reduced.matches) timer = setTimeout(rotate, DWELL);
   }
   function rotate() {
-    if (reduced.matches || (game && !game.state.autopilot)) return;
+    if (reduced.matches) return;
     const box = stage.getBoundingClientRect();
     if (!game || document.hidden || box.bottom < 100 || box.top > innerHeight - 100 || $(".help:not([hidden]), .sound-menu:not([hidden]), :focus-visible, .cta-row:hover", stage)) {
       timer = setTimeout(rotate, 1200);
@@ -158,16 +157,6 @@ function stage(strings, assets) {
   whenNear(stage, 500, () => {
     load();
     preview(ORDER[0]); // newest game first, Brick Rally last
-  });
-  $("[data-drive]").addEventListener("click", async () => {
-    preview("race", false);
-    stage.classList.add("is-driving");
-    await load();
-    // On a phone or tablet the race goes full screen (and asks for landscape), like play.html's big button.
-    if ($(".game").classList.contains("has-touch")) return game.enterFullscreen();
-    game.setAutopilot(false);
-    game.restart();
-    $(".game-canvas").focus();
   });
   for (const tile of $$(".arcade > button")) {
     const dialog = document.getElementById(tile.getAttribute("aria-controls"));

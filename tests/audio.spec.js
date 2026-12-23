@@ -52,10 +52,10 @@ test("sound starts on the first gesture, and the choice (M or the button) surviv
   expect(errors).toEqual([]);
 });
 
-test("on the home page, Take the wheel (outside the game itself) starts the sound", async ({ page }) => {
+test("on the home page, picking the race (outside the game itself) starts its sound", async ({ page }) => {
   const errors = await ready(page, "/?mode=greybox");
   expect((await audioState(page)).context).toBe("none");
-  await page.locator("[data-drive]").click();
+  await page.locator('[data-preview="race"]').click();
   await expect.poll(async () => (await audioState(page)).context, { message: "the button is a gesture on the stage" }).toBe("running");
   expect(errors).toEqual([]);
 });

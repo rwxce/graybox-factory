@@ -145,9 +145,10 @@ footer { border-top: 1px solid var(--line); padding: 34px 0 48px; color: var(--m
 footer .wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
 footer .brand { color: var(--paper); }
 
-.play-page, html.lenis body.play-page { height: 100dvh; display: flex; flex-direction: column; }
-.play-page main { flex: 1; display: flex; padding: 12px 16px 16px; min-height: 0; }
-.play-page .game { flex: 1; aspect-ratio: auto; }
+/* The game's own page: nothing but the game, edge to edge, like the other games. */
+.play-page { overflow: hidden; }
+.play-page main { position: fixed; inset: 0; }
+.play-page .game { width: 100%; height: 100%; aspect-ratio: auto; }
 
 @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
 
@@ -161,8 +162,7 @@ footer .brand { color: var(--paper); }
 .stage-copy h1 { font-size: clamp(38px, 5.4vw, 74px); text-wrap: balance; }
 .stage-copy .lede { color: #e4d8f5; }
 /* The help panel and the volume menu live inside the game's stacking context, under the copy: hide the copy while one is open. */
-.stage.is-driving .stage-copy, .stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy { opacity: 0; transform: translateY(24px); }
-.stage.is-driving .stage-copy a, .stage.is-driving .stage-copy button,
+.stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy { opacity: 0; transform: translateY(24px); }
 .stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy a, .stage:has(:is(.help, .sound-menu):not([hidden])) .stage-copy button { pointer-events: none; }
 .stage .attract { display: none; }
 .stage .is-attract :is(.gates, .speedo, .touch) { opacity: 0; pointer-events: none; }
@@ -302,15 +302,11 @@ button.btn-primary { background: var(--accent); color: #1e0f08; }
 .help-swap[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
 
 /* Full screen: the real Fullscreen API, or a fixed overlay where the browser has none (iPhone Safari). */
-.game.is-fs { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px); border-radius: 0; border: 0; box-shadow: none; touch-action: none; }
+.game.is-fs, .play-page .game { --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px); --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px); border-radius: 0; border: 0; box-shadow: none; touch-action: none; }
 .game:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; }
 .game.is-pseudo-fs { position: fixed !important; inset: 0 auto auto 0 !important; z-index: 1000; width: 100vw; width: var(--vvw, 100dvw); height: 100vh; height: var(--vvh, 100dvh); margin: 0 !important; aspect-ratio: auto; transform: none !important; }
 html.game-fs, html.game-fs body { overflow: hidden; overscroll-behavior: none; }
-html.game-fs .topbar { display: none; }
-.fs-cta { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(23, 13, 38, 0.55); backdrop-filter: blur(2px); }
-.fs-cta[hidden], .fs-rotate[hidden] { display: none; }
-.fs-go { min-height: 56px; padding: 16px 26px; border-radius: 999px; border: 0; background: var(--accent); color: #1e0f08; font: 700 18px/1 var(--display); box-shadow: 0 14px 40px -12px rgba(255, 90, 31, 0.8); cursor: pointer; }
-.fs-go::before { content: "⤢"; margin-right: 10px; }
+.fs-rotate[hidden] { display: none; }
 .fs-rotate { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 7; width: min(320px, calc(100% - 32px)); display: grid; justify-items: center; gap: 10px; text-align: center; padding: 22px 20px; border-radius: 18px; background: rgba(23, 13, 38, 0.94); border: 1px solid var(--line); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6); }
 .fs-rotate p { margin: 0; }
 .fs-rotate-title { font-weight: 700; font-size: 19px; }
@@ -320,32 +316,19 @@ html.game-fs .topbar { display: none; }
 @keyframes fs-turn { 0%, 25% { rotate: 0deg; } 55%, 100% { rotate: -90deg; } }
 @media (prefers-reduced-motion: reduce) { .fs-phone { animation: none; rotate: -90deg; } }
 html:has(body.play-page) { overscroll-behavior: none; }
-/* Upright, the play page scrolls like any page: the game fits under the bar and the footer sits below.
-   Only the controls capture touches (demo/src/touch.js); until the player commits, the stick zone pans too. */
-@media (orientation: portrait) {
-  .play-page, html.lenis body.play-page { height: auto; min-height: 100dvh; }
-  .play-page main { flex: none; }
-  .play-page .game:not(.is-fs) { height: calc(100svh - 104px); min-height: 420px; }
-  .game:not(.is-armed):not(.is-fs) .stick-zone { touch-action: pan-y; }
-}
-@media (orientation: landscape) { .play-page > footer { display: none; } }
+@media (orientation: portrait) { .game:not(.is-armed):not(.is-fs) .stick-zone { touch-action: pan-y; } }
 .fs-tip { position: absolute; top: calc(66px + var(--sa-t)); left: calc(256px + var(--sa-l)); right: calc(128px + var(--sa-r)); z-index: 7; width: fit-content; max-width: 440px; margin-inline: auto; display: flex; gap: 10px; align-items: center; padding: 8px 8px 8px 14px; border-radius: 14px; background: rgba(23, 13, 38, 0.9); border: 1px solid var(--line); font-size: 13px; line-height: 1.35; color: var(--muted); }
 .fs-tip[hidden] { display: none; }
 .fs-tip p { margin: 0; }
 .fs-tip button { flex: none; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--accent); color: #1e0f08; font: 700 13px/1 var(--display); cursor: pointer; }
-.play-page main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-.play-page .topbar .wrap { width: auto; margin-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
-/* Phones held sideways: the game takes the whole height even before full screen. */
+/* Phones held sideways. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .play-page .topbar { display: none; }
-  .play-page main { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .touch { --key: 56px; }
   .pedals .gas { height: calc(var(--key) * 1.65); }
   /* Real iPhone Safari leaves ~340px sideways: the map shrinks so it never reaches the pedals or the speedo. */
   .minimap { width: clamp(72px, calc(var(--vvh, 100dvh) - 226px - var(--sa-t) - var(--sa-b)), 104px); }
 }
 @media (orientation: landscape) and (max-height: 280px) { .has-touch .minimap { display: none; } }
-.is-attract .fs-cta { background: none; backdrop-filter: none; align-content: end; padding-bottom: 28px; }
 
 #games { scroll-margin-top: 60px; padding-block: clamp(36px,6vw,78px); }
 .arcade { display:flex; gap:clamp(20px,4vw,48px); margin-top:32px; }
@@ -396,7 +379,7 @@ html:has(body.play-page) { overscroll-behavior: none; }
 /* The speaker stays over the films (the hidden game is lifted above them): it turns their sound on and off too. */
 .stage:is(.show-ship,.show-dive,.show-heist,.show-radio,.show-pact) .game{z-index:1}
 .stage:is(.show-ship,.show-dive,.show-heist,.show-radio,.show-pact) .game .sound{visibility:visible}
-.stage:not(.show-ship) .ship-copy,.stage:not(.show-dive) .dive-copy,.stage:not(.show-heist) .heist-copy,.stage:not(.show-radio) .radio-copy,.stage:not(.show-pact) .pact-copy,.stage.show-ship .stage-copy :is(.game-hint,[data-drive],.btn):not(.ship-copy),.stage.show-dive .stage-copy :is(.game-hint,[data-drive],.btn):not(.dive-copy),.stage.show-heist .stage-copy :is(.game-hint,[data-drive],.btn):not(.heist-copy),.stage.show-radio .stage-copy :is(.game-hint,[data-drive],.btn):not(.radio-copy),.stage.show-pact .stage-copy :is(.game-hint,[data-drive],.btn):not(.pact-copy),.stage.is-driving .showcase{display:none}
+.stage:not(.show-ship) .ship-copy,.stage:not(.show-dive) .dive-copy,.stage:not(.show-heist) .heist-copy,.stage:not(.show-radio) .radio-copy,.stage:not(.show-pact) .pact-copy,.stage.show-ship .stage-copy :is(.game-hint,.btn):not(.ship-copy),.stage.show-dive .stage-copy :is(.game-hint,.btn):not(.dive-copy),.stage.show-heist .stage-copy :is(.game-hint,.btn):not(.heist-copy),.stage.show-radio .stage-copy :is(.game-hint,.btn):not(.radio-copy),.stage.show-pact .stage-copy :is(.game-hint,.btn):not(.pact-copy){display:none}
 .showcase{position:absolute;top:15px;left:50%;translate:-50% 0;z-index:3;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;background:#170d26ce;border:1px solid #fff3;border-radius:28px;backdrop-filter:blur(6px)}
 .showcase-name{display:block;min-width:6.6em;font:700 14px var(--display);letter-spacing:.04em;color:var(--paper);white-space:nowrap}
 .showcase-name.swap{animation:show-name .55s cubic-bezier(.2,.8,.2,1)}
@@ -415,7 +398,7 @@ html:has(body.play-page) { overscroll-behavior: none; }
  .showcase{gap:8px;padding:4px 6px 4px 13px}
  .showcase-name{font-size:12px}
  .showcase button{padding:0 4px}
- .stage:not(.is-driving) .game.is-attract .hud{display:none}
+ .stage .game.is-attract .hud{display:none}
 }
 @media(prefers-reduced-motion:reduce){.stage .orbit,.showcase button i{transition:none}.showcase-name.swap{animation:none}}
 

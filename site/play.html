@@ -24,29 +24,11 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="play-page">
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="./logo.svg" alt="" width="34" height="34">Graybox Factory</a>
-    <nav>
-      <a href="./#install" data-i18n="nav.install">Install</a>
-      <a href="https://github.com/rwxce/graybox-factory">GitHub</a>
-      <a href="./#games" data-i18n="games.0">Choose a game</a>
-    </nav>
-  </div>
-</header>
 <main><div id="demo"></div></main>
-<footer>
-  <div class="wrap">
-    <a class="brand" href="./"><img src="./logo.svg" alt="" width="28" height="28">Graybox Factory</a>
-    <span data-i18n="footer.text">MIT. Part of <a href="https://rwxce.github.io/rwxce/">rwxce</a>.</span>
-  </div>
-</footer>
 <script type="module">
-  import "./scroll.js";
-
   import { mountGame } from "../demo/src/mount.js";
   import { game as strings } from "./i18n/en.json";
-  mountGame(document.getElementById("demo"), { strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
+  mountGame(document.getElementById("demo"), { fill: true, strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
 </script>
 </body>
 </html>
