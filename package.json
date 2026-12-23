@@ -18,6 +18,8 @@
     "build:locales": "node scripts/build-locales.mjs",
     "build:site": "node scripts/build-brisa.mjs && node scripts/build-fosca.mjs && node scripts/build-night-hex.mjs && node scripts/build-open-channel.mjs && node scripts/build-seven-days-owed.mjs && node scripts/build-seven-eyes.mjs && node scripts/build-loaded.mjs && node scripts/build-catalog.mjs && node scripts/build-locales.mjs && vite build",
     "preview": "vite preview --port ${PORT:-4173} --strictPort",
+    "ci:local": "node scripts/ci-local.mjs",
+    "ci:all": "node scripts/ci.mjs",
     "playtest": "pnpm check:tuning && playwright test",
     "check:tuning": "node skills/make-game/template/dev/check.mjs && node skills/make-game/template/dev/check.mjs demo/src && node skills/make-game/template/dev/check-fingers.mjs skills/make-game/template/src demo/src games/*/src",
     "check:template": "node scripts/check-template.mjs",

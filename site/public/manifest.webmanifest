@@ -10,7 +10,7 @@
   "background_color": "#170d26",
   "theme_color": "#170d26",
   "icons": [
-    { "src": "./games/rally.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "./games/rally.png", "sizes": "512x512", "type": "image/png" },
     { "src": "./games/rally-180.png", "sizes": "180x180", "type": "image/png" }
   ]
 }
