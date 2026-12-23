@@ -21,7 +21,7 @@ const VERT = 'varying vec2 u; void main() { u = uv; gl_Position = projectionMatr
 // The white of the eye is painted; the pupil is only drawn where the paint is white, so eyelids and lashes stay in front of it.
 const FRAG = `uniform sampler2D map; uniform vec2 cell; uniform vec4 eyeA, eyeB; uniform vec2 gaze; uniform vec3 iris; uniform float lamp, wide, blink; varying vec2 u;
 vec4 eye(vec4 c, vec2 p, vec4 e) { if (e.z <= 0.) return c; vec2 q = (p - e.xy) / e.zw; if (abs(q.x) > 1.3 || abs(q.y) > 1.35) return c;
-  float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), white = smoothstep(.17, .34, lo) * smoothstep(.62, .42, (hi - lo) / max(hi, .01));
+  float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), white = smoothstep(.1, .19, lo) * smoothstep(.8, .66, (hi - lo) / max(hi, .01)) * smoothstep(1.3, 1.1, length(q));
   float r = min(e.z, e.w * 1.25) * wide; vec2 at = e.xy + gaze * vec2(max(.0, e.z - r * .55), max(.0, e.w - r * .5)); float d = length(p - at) / r;
   vec3 k = mix(iris, iris * .35, smoothstep(.55, .95, d)); k = mix(vec3(.012, .008, .014), k, smoothstep(.46, .54, d)); k += vec3(1., .86, .62) * smoothstep(.2, .1, length(p - at + r * vec2(.32, -.34)) / r) * .9;
   c.rgb = mix(c.rgb, k * (.55 + .5 * hi), white * smoothstep(1.02, .93, d)); return c; }

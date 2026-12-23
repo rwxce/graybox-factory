@@ -7,7 +7,7 @@ import { t } from '../strings.ts'
 import { small } from '../lines.ts'
 import { onPage } from '../view/stage.ts'
 import { spot, TableDice } from '../view/tabledice.ts'
-import { button, el, holder, put, show } from './dom.ts'
+import { button, el, holder, put, show, RAT } from './dom.ts'
 
 const ARROW: Record<Dir, string> = { up: '↑', down: '↓', left: '←', right: '→' }
 const pips = (n: number) => { // a tiny face of a die, for the hints
@@ -34,7 +34,7 @@ export class Hud {
     this.panel = el('div', 'panel', '', r); this.panel.hidden = true
   }
   say(text: string) { if (!text) return; put(this.bubble, text); this.bubble.classList.remove('on'); void this.bubble.offsetWidth; this.bubble.classList.add('on'); this.saying = 1.2 + text.length * 0.055 }
-  pop(text: string, x: number, y: number, cls = '') { const e = el('b', 'pop ' + cls, text, this.pops); e.style.left = x + 'px'; e.style.top = y + 'px'; setTimeout(() => e.remove(), 1500) }
+  pop(text: string, x: number, y: number, cls = '') { const e = el('b', 'pop ' + cls, text, this.pops); e.style.left = x + 'px'; e.style.top = y + 'px'; setTimeout(() => e.remove(), 1500); return e }
   /** One short prompt at the moment it is of use, until it has been done. */
   private lesson(d: Duel): string {
     const T = this.taught, m = d.phase === 'mine' && !d.pointing, first = (id: string) => !T.has(id)
@@ -58,7 +58,7 @@ export class Hud {
   recall(l: string[]) { this.taught = new Set(l) }
   event(e: Ev, d: Duel) {
     const at = (i: number, his = false) => { const s = spot(i, his); return onPage(s.x, s.y + 0.9, s.z) }
-    if (e.type === 'rat' && e.who === 'me') { const p = at(e.i!); this.pop('🐀', p.x, p.y, 'rat') }
+    if (e.type === 'rat' && e.who === 'me') { const p = at(e.i!); this.pop('', p.x, p.y + 46, 'rat').innerHTML = RAT }
     if (e.type === 'keep' || e.type === 'throw' && d.me.left < 2) this.learn('keep')
     if (e.type === 'throw' && e.who === 'me') this.learn('throw'); if (e.type === 'tip') { this.learn('tip'); this.learn('letgo'); const p = at(e.i!); this.pop(String(myCount(d).values[e.i!]), p.x, p.y, 'green') }
     if (e.type === 'stop') this.learn('stop'); if (e.type === 'sleeve') this.learn('sleeve'); if (e.type === 'distract') this.learn('distract'); if (e.type === 'double') this.learn('double'); if (e.type === 'accuse') this.learn('accuse')
@@ -83,8 +83,8 @@ export class Hud {
     const face = onPage(0, 1.5, -3.9); this.bubble.style.top = Math.max(60, face.y) + 'px'
     // sums, on the table beside the dice they belong to
     const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling, a = onPage(0, 0.1, 0.1), b = onPage(0, 0.1, -1.35)
-    show(this.score, mineOn); if (mineOn) { const s = c.rats >= 3 || d.spoilt ? `<b>0</b> <small>${d.spoilt ? t('hud.spoilt') : t('hud.rat3')}</small>` : `<span>${c.sum} × ${c.match}</span> <b>${c.total}</b>${c.rats ? `<small>${'🐀'.repeat(c.rats)}</small>` : ''}`; if (this.score.innerHTML !== s) this.score.innerHTML = s; this.score.style.left = a.x + 'px'; this.score.style.top = a.y + 'px'; this.score.classList.toggle('win', d.phase === 'score' && !d.spoilt && c.total > d.told); this.score.classList.toggle('dead', c.rats >= 3 || d.spoilt) }
-    const hisOn = d.him.thrown && d.phase !== 'hisroll'; show(this.hisScore, hisOn); if (hisOn) { const n = d.him.done ? d.told : h.total, s = h.rats >= 3 ? '<b>0</b> <small>🐀🐀🐀</small>' : `<span>${h.sum} × ${h.match}</span> <b>${n}</b>`; if (this.hisScore.innerHTML !== s) this.hisScore.innerHTML = s; this.hisScore.style.left = b.x + 'px'; this.hisScore.style.top = b.y + 'px' }
+    show(this.score, mineOn); if (mineOn) { const s = c.rats >= 3 || d.spoilt ? `<b>0</b> <small>${d.spoilt ? t('hud.spoilt') : t('hud.rat3')}</small>` : `<span>${c.sum} × ${c.match}</span> <b>${c.total}</b>${c.rats ? `<small>${RAT.repeat(c.rats)}</small>` : ''}`; if (this.score.innerHTML !== s) this.score.innerHTML = s; this.score.style.left = a.x + 'px'; this.score.style.top = a.y + 'px'; this.score.classList.toggle('win', d.phase === 'score' && !d.spoilt && c.total > d.told); this.score.classList.toggle('dead', c.rats >= 3 || d.spoilt) }
+    const hisOn = d.him.thrown && d.phase !== 'hisroll'; show(this.hisScore, hisOn); if (hisOn) { const n = d.him.done ? d.told : h.total, s = h.rats >= 3 ? `<b>0</b> <small>${RAT.repeat(3)}</small>` : `<span>${h.sum} × ${h.match}</span> <b>${n}</b>`; if (this.hisScore.innerHTML !== s) this.hisScore.innerHTML = s; this.hisScore.style.left = b.x + 'px'; this.hisScore.style.top = b.y + 'px' }
     const text = this.lesson(d); show(this.teach, !!text); if (text) { put(this.teach, text); const q = onPage(0, 0, 4.1); this.teach.style.top = q.y + 'px' }
     // buttons
     const set = (x: HTMLButtonElement, on: boolean, label: string) => { if (x.disabled === on) x.disabled = !on; put(x, label) }

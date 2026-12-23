@@ -23,3 +23,5 @@ export function holder(cls: string, label: string, start: () => void, end: () =>
   b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('contextmenu', (e) => e.preventDefault())
   return b
 }
+/** The rat that a 1 is: drawn here, because the little pictures of a font change from phone to phone. */
+export const RAT = '<svg class="ratty" viewBox="0 0 44 24" aria-hidden="true"><path fill="none" stroke="#b56a5a" stroke-width="2.4" stroke-linecap="round" d="M9 18C1 19 0 11 6 9"/><path fill="#8d7a80" stroke="#1d1420" stroke-width="1.6" d="M8 20C6 10 14 5 23 7c2-4 7-4 8 0 4 1 9 6 11 10-1 3-6 4-11 4z"/><circle cx="28" cy="7.4" r="3" fill="#d99a8c"/><circle cx="35" cy="13" r="1.5" fill="#1d1420"/><circle cx="41.6" cy="17" r="1.7" fill="#e0452f"/></svg>'

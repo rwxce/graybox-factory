@@ -25,7 +25,7 @@ export class TableDice {
   }
   thrown(d: Duel, his: boolean, places: number[]) {
     const s = his ? d.him : d.me, seconds = his ? tune.hisRoll : tune.rollTime; this.sync(his ? this.his : this.mine, s.dice, s.lies, his)
-    const plan = planThrow({ lies: places.map((i) => s.lies[i]), heavy: places.map((i) => !!s.dice[i]?.lead), from: his ? [1.4, 2.2, -4.2] : [1.2, 2.4, 4.6], box: his ? { x: 2.6, z0: -3.4, z1: -1.4 } : { x: 3.1, z0: -0.6, z1: 3.2 }, size: his ? 0.7 : 1, seconds, seed: d.seed })
+    const plan = planThrow({ lies: places.map((i) => s.lies[i]), heavy: places.map((i) => !!s.dice[i]?.lead), from: his ? [1.4, 2.2, -4.2] : [1.2, 2.4, 4.6], box: his ? { x: 2.6, z0: -3.4, z1: -1.4 } : { x: 3.1, z0: -0.6, z1: 3.2 }, size: his ? 0.7 : 1, seconds, seed: d.seed, keep: s.dice.flatMap((x, i) => { if (!x || places.includes(i)) return []; const to = spot(i, his); return [[to.x, to.z + (!his && s.kept[i] ? 0.5 : 0)] as [number, number]] }) })
     this.flights = this.flights.filter((f) => f.his !== his); this.flights.push({ plan, dice: places, t: 0, seconds, hit: 0, his })
   }
   hop(i: number, h: number, his = false) { const x = (his ? this.his : this.mine)[i]; if (x) { x.hop = 0.45; x.hopH = h } }

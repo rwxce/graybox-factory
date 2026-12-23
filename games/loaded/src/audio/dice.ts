@@ -34,7 +34,7 @@ export class Dice {
     this.heat = this.heat * Math.exp(-Math.max(0, t - this.last) / 0.11) + f; this.last = Math.max(this.last, t)
     const crowd = 1 / (1 + Math.max(0, this.heat - f) * 0.55), out = ctx.createGain(), pan = ctx.createStereoPanner(), tone = ctx.createBiquadFilter(), wet = ctx.createGain()
     // The harder, the brighter; a die tapping itself to rest is a small dry tick that still has to be heard.
-    tone.frequency.value = (900 + 11000 * f ** 0.8) * (0.8 + rng() * 0.4) * (heavy ? 0.36 : 1) * (far ? 0.5 : 1); tone.Q.value = 0.4
+    tone.frequency.value = (1900 + 10000 * f ** 0.8) * (0.8 + rng() * 0.4) * (heavy ? 0.36 : 1) * (far ? 0.5 : 1); tone.Q.value = 0.4
     out.gain.value = far ? 0.55 : 1; pan.pan.value = Math.max(-0.6, Math.min(0.6, (x === undefined ? (rng() * 2 - 1) * 0.38 : (x / 3.1) * 0.5) * (far ? 0.6 : 1))); wet.gain.value = (far ? 0.34 : 0.13) * (0.6 + 0.4 * f)
     out.connect(pan); pan.connect(m.dice); pan.connect(wet).connect(m.cellar)
     const speed = 2 ** (((rng() * 2 - 1) * 2.4) / 12), size = heavy ? 0.74 : far ? 1.18 : 1, live: AudioBufferSourceNode[] = []
@@ -43,7 +43,7 @@ export class Dice {
     }
     this.turn++
     tone.connect(out)
-    const skin = 0.62 * f ** 0.72 * (0.8 + rng() * 0.4) * (heavy ? 0.7 : 1), body = f ** 1.15 * crowd
+    const skin = 0.6 * f ** 0.52 * (0.8 + rng() * 0.4) * (heavy ? 0.7 : 1), body = f ** 1.15 * crowd
     if (on === 'die') { part(this.parts.clack, skin * 1.05, speed * size, tone); if (f > 0.25) part(this.parts.bone, skin * 0.4, speed * size * 1.2, tone, 0.002 + rng() * 0.004); if (heavy) part(this.parts.lead, 0.5 * body, speed * 1.25, out) }
     else { part(this.parts.bone, skin, speed * size, tone); part(this.parts.board, (heavy ? 0.6 : 0.78) * body, (1.22 - 0.24 * f) * (0.94 + rng() * 0.12) * (heavy ? 0.86 : 1), out); if (heavy) part(this.parts.lead, 0.85 * Math.max(body, 0.3 * f), (1.06 - 0.1 * f) * (0.95 + rng() * 0.1), out, 0.0015) }
     let left = live.length; for (const s of live) s.onended = () => { s.disconnect(); if (!--left) { out.disconnect(); pan.disconnect(); wet.disconnect(); tone.disconnect() } }

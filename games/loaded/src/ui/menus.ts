@@ -23,7 +23,7 @@ const TILT = [-3, 2, -1.5, 2.5, -2, 0] // fixed: degrees, thrown down and not ty
 function logo() {
   const letter = ({ d, pips }: (typeof LETTERS)[0], i: number) => `<g transform="translate(${8 + i * 63} ${i % 2 ? 12 : 9}) rotate(${TILT[i]} 31 40)"><g class="${i === 5 ? 'mn-loose' : ''}">
     <path d="${d}" class="mn-ink" transform="translate(0 4)"/><path d="${d}" class="mn-side" transform="translate(1 7)"/><path d="${d}" class="mn-bone"/><path d="${d}" class="mn-shine" transform="translate(-1.5 -5.5)"/>
-    ${pips.map(([x, y], j) => `<circle cx="${x}" cy="${y + 0.9}" r="4.1" fill="#fff6df"/><circle cx="${x}" cy="${y}" r="3.9" fill="${i === 5 && j === 4 ? '#6f9427' : '#2a1a22'}"/><path d="M${x - 2.6} ${y - 1.5}a3 3 0 0 1 5 0" fill="none" stroke="#0006" stroke-width="1.4"/>`).join('')}
+    ${pips.map(([x, y], j) => `<circle cx="${x}" cy="${y + 0.9}" r="4.9" fill="#fff6df"/><circle cx="${x}" cy="${y}" r="4.6" fill="${i === 5 && j === 4 ? '#6f9427' : '#2a1a22'}"/><path d="M${x - 2.6} ${y - 1.5}a3 3 0 0 1 5 0" fill="none" stroke="#0006" stroke-width="1.4"/>`).join('')}
     <path d="M${i % 2 ? '8 26l5 3-2 6' : '16 57l-5 3 3 5'}" fill="none" stroke="#8d7450" stroke-width="1" stroke-linecap="round" opacity=".8"/></g></g>`
   const h = el('h1', 'mn-logo'); h.setAttribute('aria-label', 'LOADED')
   h.innerHTML = `<svg viewBox="0 0 396 104" aria-hidden="true"><defs><linearGradient id="mn-lit" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="14" y2="80"><stop offset="0" stop-color="#fff3d6"/><stop offset=".5" stop-color="#efe3c8"/><stop offset="1" stop-color="#cfae7c"/></linearGradient></defs>${LETTERS.map(letter).join('')}</svg>`

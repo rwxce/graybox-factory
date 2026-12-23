@@ -18,8 +18,8 @@ const G = 48 // fixed: dice this big would fall slower; they have to feel small 
 const ROUND = 0.12 // fixed: the radius of the worn edge the dice rock on
 const SKIN = 0.018 // fixed: dice are played this much bigger than drawn, so two that touch never cut into each other
 const STEPS = 216 // fixed: a throw still moving after this is thrown away
-const ENOUGH = 330 // fixed: steps played, over all the seeds, after which any throw that ends well will do. Counted in steps and not in ms: the same seed gives the same throw on every machine
-const BUDGET = 620 // fixed: steps played before drawing the throw by hand. About 25 ms on a laptop
+const ENOUGH = 240 // fixed: steps played, over all the seeds, after which any throw that ends well will do. Counted in steps and not in ms: the same seed gives the same throw on every machine
+const BUDGET = 500 // fixed: steps played before drawing the throw by hand. About 25 ms on a laptop
 const UP = new THREE.Vector3(0, 1, 0)
 
 let ready: Promise<void> | null = null
@@ -74,7 +74,7 @@ const last = (arcs: Arc[], pull: number) => (arcs.length ? arcs[arcs.length - 1]
 const angle = (arcs: Arc[], pull: number, t: number) => { for (const a of arcs) { const s = t - a.t; if (s >= 0 && s < (2 * a.w) / pull) return a.sign * (a.w * s - (pull * s * s) / 2) } return 0 }
 /** Lead: it climbs onto its edge, hangs there, and drops over. Angle against time, both from 0 to 1. */
 const OVER = (() => {
-  const top = 0.72, out = [0]; let a = 0, s = Math.sqrt(2 * (1 - Math.cos(top)) * 1.012)
+  const top = 0.72, out = [0]; let a = 0, s = Math.sqrt(2 * (1 - Math.cos(top)) * 1.07)
   while (a < Math.PI / 2) { s += Math.sin(a - top) * 0.01; a += s * 0.01; out.push(Math.min(1, a / (Math.PI / 2))) }
   return out
 })()
@@ -88,7 +88,7 @@ function roll(p: THREE.Vector3, q: THREE.Quaternion, dx: number, dz: number, a: 
   w.set(p.x - cx, p.y - ROUND, p.z - cz).applyQuaternion(qc)
   p.set(cx + dx * ROUND * a + w.x, ROUND + w.y, cz + dz * ROUND * a + w.z); q.premultiply(qc)
 }
-const STRIDE = 2 * (0.5 - ROUND) + (ROUND * Math.PI) / 2 // how far a die gets by going over once
+const STRIDE = 2 * (0.5 - ROUND) + (ROUND * Math.PI) / 2 // fixed: how far a die gets by going over once
 
 // ---------- the recording ----------
 type Tape = { n: number; steps: number; done: boolean; P: Float32Array; Q: Float32Array; hits: { step: number; i: number; force: number; on: 'table' | 'die' }[] }
@@ -99,7 +99,7 @@ function read(m: Tape, i: number, at: number, p: THREE.Vector3, q: THREE.Quatern
   q.fromArray(m.Q, (a * m.n + i) * 4).slerp(qb.fromArray(m.Q, (b * m.n + i) * 4), k)
 }
 
-const TABLE = 1, DIE = 2, WALL = [4, 8, 16, 32]
+const TABLE = 1, DIE = 2, WALL = [4, 8, 16, 32] // fixed: one bit each, for who meets whom
 const groups = (is: number, meets: number) => ((is << 16) | meets) >>> 0
 type Setting = { n: number; heavy: boolean[]; from: number[]; box: ThrowOptions['box']; keep: [number, number][] }
 
@@ -206,7 +206,7 @@ function ending(m: Tape, o: Setting, rnd: () => number, seconds: number, drawnBy
     read(m, i, m.steps, p, q); const r = reading(q)
     if (r.lean > 0.03 || Math.abs(p.y - 0.5) > 0.03) return null
     rest.push(square(p.x, p.z, r.yaw))
-    let s = m.steps; while (s > 1) { read(m, i, s - 1, p, q); if (reading(q).lean > 0.05 || p.y > 0.56) break; s-- }
+    let s = m.steps; while (s > 1) { read(m, i, s - 1, p, q); if (reading(q).lean > (o.heavy[i] ? 0.16 : 0.05) || p.y > (o.heavy[i] ? 0.62 : 0.56)) break; s-- }
     at.push(s)
     // The way it was turning as it fell, from the last few steps.
     read(m, i, s, p, q); read(m, i, Math.max(0, s - 4), p, f); f.invert().premultiply(q); if (f.w < 0) f.set(-f.x, -f.y, -f.z, -f.w)

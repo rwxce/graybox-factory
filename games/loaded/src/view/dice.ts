@@ -38,13 +38,13 @@ const FREE: V3 = [-1, 1, 1], FREE2: V3 = [-1, -1, -1] // no file ever comes here
 
 // ---------- drawing the bone ----------
 type Skin = { key: string; base: string; stain: string; crack: string; ink: string; stains: number; cracks: number; grain: number; gloss: number }
-const BONE: Skin = { key: 'bone', base: '#efe3c8', stain: '#7a4f24', crack: '#5b3a1c', ink: '#120d0c', stains: 1, cracks: 5, grain: 1, gloss: 0.42 }
+const BONE: Skin = { key: 'bone', base: '#efe3c8', stain: '#7a4f24', crack: '#5b3a1c', ink: '#120d0c', stains: 1, cracks: 8, grain: 1, gloss: 0.42 }
 const SKINS: Record<string, Skin> = {
   bone: BONE,
-  his: { ...BONE, key: 'his', base: '#a5794a', stain: '#3d210f', crack: '#2c170b', stains: 1.5, gloss: 0.5 },
+  his: { ...BONE, key: 'his', base: '#8f7355', stain: '#3d210f', crack: '#2c170b', stains: 1.5, gloss: 0.5 },
   gold: { ...BONE, key: 'gold', base: '#ecd08a', stain: '#94601a', crack: '#7a4a18', cracks: 3, grain: 0.5, gloss: 0.24 },
   soap: { ...BONE, key: 'soap', base: '#f7e3e6', stain: '#d79bb0', crack: '#e9b9c8', ink: '#4b2f3a', stains: 0.35, cracks: 0, grain: 0, gloss: 0.16 },
-  ice: { ...BONE, key: 'ice', base: '#bfe2f2', stain: '#6fb2d8', crack: '#ffffff', ink: '#0c1a2a', stains: 0.4, cracks: 7, grain: 0, gloss: 0.08 },
+  ice: { ...BONE, key: 'ice', base: '#8fd0f5', stain: '#3f93cf', crack: '#ffffff', ink: '#0c1a2a', stains: 0.4, cracks: 7, grain: 0, gloss: 0.08 },
   egg: { ...BONE, key: 'egg', base: '#e2b98c', stain: '#a9713f', crack: '#6b4426', stains: 0.25, cracks: 0, grain: 0, gloss: 0.55 },
 }
 const skinOf = (die: Die, his: boolean) => (die.part === 'soap' || die.part === 'ice' || die.part === 'egg' ? SKINS[die.part] : die.gold ? SKINS.gold : his ? SKINS.his : BONE)
@@ -69,10 +69,10 @@ function paintMaps(die: Die, skin: Skin, look: number, cell: number): Maps {
     const lean = (rnd() - 0.5) * 0.7
     for (let i = 0; i < 110 * skin.grain; i++) {
       const x = rnd() * 1.4 - 0.7, y = rnd() * 1.2 - 0.6, l = 0.05 + rnd() * 0.22, b = (rnd() - 0.5) * 0.03
-      for (const [ctx, s] of [[c, alpha(rnd() < 0.7 ? skin.stain : '#fff8e8', 0.1 + rnd() * 0.2)], [h, grey(0.45, 0.35)]] as const) { ctx.strokeStyle = s; ctx.lineWidth = 0.003 + rnd() * 0.004; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + l * 0.5 * lean + b, y + l * 0.5, x + l * lean, y + l); ctx.stroke() }
+      for (const [ctx, s] of [[c, alpha(rnd() < 0.7 ? skin.stain : '#fff8e8', 0.1 + rnd() * 0.2)], [h, grey(0.5, 0.25)]] as const) { ctx.strokeStyle = s; ctx.lineWidth = 0.003 + rnd() * 0.004; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + l * 0.5 * lean + b, y + l * 0.5, x + l * lean, y + l); ctx.stroke() }
     }
     // Pores.
-    for (let i = 0; i < 60 * skin.grain; i++) { const x = rnd() - 0.5, y = rnd() - 0.5, r = 0.002 + rnd() * 0.005; c.fillStyle = alpha(skin.crack, 0.45); h.fillStyle = grey(0.3, 0.6); for (const ctx of [c, h]) { ctx.beginPath(); ctx.ellipse(x, y, r, r * 2, 0, 0, 7); ctx.fill() } }
+    for (let i = 0; i < 26 * skin.grain; i++) { const x = rnd() - 0.5, y = rnd() - 0.5, r = 0.002 + rnd() * 0.005; c.fillStyle = alpha(skin.crack, 0.45); h.fillStyle = grey(0.3, 0.6); for (const ctx of [c, h]) { ctx.beginPath(); ctx.ellipse(x, y, r, r * 2, 0, 0, 7); ctx.fill() } }
     // Hairline cracks: most start at an edge.
     for (let i = 0; i < skin.cracks; i++) {
       const s = Math.floor(rnd() * 4), e = rnd() - 0.5; let [x, y] = [[e, 0.5], [e, -0.5], [0.5, e], [-0.5, e]][s], a = [-Math.PI / 2, Math.PI / 2, Math.PI, 0][s] + (rnd() - 0.5) * 1.2
@@ -90,7 +90,7 @@ function paintMaps(die: Die, skin: Skin, look: number, cell: number): Maps {
     for (const p of pipsOf(die, f)) {
       if (p.green) {
         // Wet paint: a lumpy blob that ran a little, thicker than the bone.
-        const a0 = rnd() * 7, blob = (ctx: CanvasRenderingContext2D, k: number) => { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, r = p.r * k * (1 + 0.09 * Math.sin(a * 2 + a0) + 0.06 * Math.sin(a * 5 + a0 * 2)), down = Math.sin(a) < 0 ? 1 + 0.32 * Math.pow(-Math.sin(a), 6) : 1; ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * down) } ctx.closePath() }
+        const a0 = rnd() * 7, blob = (ctx: CanvasRenderingContext2D, k: number) => { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, r = p.r * k * (1 + 0.08 * Math.sin(a * 2 + a0) + 0.05 * Math.sin(a * 3 + a0 * 2)), down = Math.sin(a) < 0 ? 1 + 0.32 * Math.pow(-Math.sin(a), 6) : 1; ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * down) } ctx.closePath() }
         c.fillStyle = alpha('#3c5210', 0.6); blob(c, 1.13); c.fill(); c.fillStyle = '#86b524'; blob(c, 1); c.fill(); c.save(); blob(c, 1); c.clip(); blot(p.x - p.r * 0.2, p.y + p.r * 0.25, p.r * 1.1, '#b4e04a', 1); c.restore(); blot(p.x - p.r * 0.35, p.y + p.r * 0.4, p.r * 0.32, '#f4ffd8', 0.95)
         for (let i = 6; i > 0; i--) { h.fillStyle = grey(0.6 + 0.06 * (7 - i)); blob(h, 0.7 + i * 0.05); h.fill() }
         g.fillStyle = grey(0.08); blob(g, 1.05); g.fill()
@@ -98,7 +98,7 @@ function paintMaps(die: Die, skin: Skin, look: number, cell: number): Maps {
         // A drilled dent: worn rim, dark ink at the bottom.
         const q = c.createRadialGradient(p.x, p.y, p.r * 0.2, p.x, p.y, p.r * 1.3); q.addColorStop(0, skin.ink); q.addColorStop(0.66, skin.ink); q.addColorStop(0.77, alpha(skin.crack, 0.85)); q.addColorStop(1, alpha(skin.crack, 0)); c.fillStyle = q; c.fillRect(p.x - 0.2, p.y - 0.2, 0.4, 0.4)
         const d = h.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 1.12); for (let i = 0; i <= 8; i++) { const k = i / 8; d.addColorStop(k, grey(0.6 - 0.6 * Math.sqrt(1 - k * k * 0.999), 1)) } h.fillStyle = d; h.beginPath(); h.arc(p.x, p.y, p.r * 1.12, 0, 7); h.fill()
-        g.fillStyle = grey(0.27); g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill()
+        g.fillStyle = grey(0.7); g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill()
       }
     }
     all.forEach((x) => x.restore())
@@ -123,11 +123,11 @@ const N = 17, RIM = 5 // fixed: 17 x 17 squares a face and 5 of them on the bend
 function body(round: (y: number) => number, wear: number, look: number): Mesh {
   const rnd = rng(look * 131 + 7), v: number[][] = [], t: number[][] = []
   // Chips: a flat bite out of an edge, never where a file goes for the corner.
-  const chips = wear ? Array.from({ length: 7 }, () => {
+  const chips = wear ? Array.from({ length: 6 }, () => {
     const k = Math.floor(rnd() * 3), a = rnd() < 0.5 ? -1 : 1, b = rnd() < 0.5 ? -1 : 1, along = rnd() * 0.8 - 0.4, n = new THREE.Vector3(), c = new THREE.Vector3()
     n.setComponent(k, (rnd() - 0.5) * 0.9).setComponent((k + 1) % 3, a * (0.6 + rnd() * 0.6)).setComponent((k + 2) % 3, b * (0.6 + rnd() * 0.6)).normalize()
     c.setComponent(k, along).setComponent((k + 1) % 3, a * 0.5).setComponent((k + 2) % 3, b * 0.5)
-    return { n, c, d: 0, r: 0.1 + rnd() * 0.1, deep: 0.065 + rnd() * 0.035 }
+    return { n, c, d: 0, r: 0.05 + rnd() * 0.1, deep: 0.055 + rnd() * 0.03 }
   }) : []
   chips.forEach((c) => { c.d = c.n.dot(c.c) - c.deep })
   const p = new THREE.Vector3(), core = new THREE.Vector3(), n = new THREE.Vector3()
@@ -142,7 +142,7 @@ function body(round: (y: number) => number, wear: number, look: number): Mesh {
       let tone = 1
       if (wear) {
         const edge = 1 - Math.max(Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)), s = Math.sin(p.x * 13 + look) * Math.sin(p.y * 11 + look * 2) * Math.sin(p.z * 12 + look * 3) + 0.5 * Math.sin(p.x * 31 + p.y * 27 + p.z * 29)
-        p.addScaledVector(n, -wear * edge * (0.05 + 0.05 * s)); tone -= edge * 0.35
+        p.addScaledVector(n, -wear * edge * (0.03 + 0.03 * s)); tone -= edge * 0.35
         for (const c of chips) { const over = p.dot(c.n) - c.d; if (over > 0 && p.distanceTo(c.c) < c.r + 0.08) { p.addScaledVector(c.n, -over * (1 + 0.12 * Math.sin(p.x * 60 + p.y * 70 + p.z * 50))); tone = Math.min(tone, 0.62 + 1.6 * over) } }
       }
       const [cx, cy] = cells[f]
@@ -189,7 +189,7 @@ function toGeometry(parts: Mesh[]): THREE.BufferGeometry {
   parts.forEach((m, k) => {
     const first = idx.length, seen = new Map<number, number>()
     for (const t of m.t) for (const i of t) { let j = seen.get(i); if (j === undefined) { const a = m.v[i]; j = pos.length / 3; seen.set(i, j); pos.push(a[0], a[1], a[2]); nor.push(a[3], a[4], a[5]); uv.push(a[6], a[7]); col.push(a[8], a[9], a[10]) } idx.push(j) }
-    g.addGroup(first, idx.length - first, k)
+    if (idx.length > first) g.addGroup(first, idx.length - first, k) // an empty group would still cost a draw call
   })
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx)
   return g
@@ -202,10 +202,10 @@ function makeBody(die: Die, look: number): THREE.BufferGeometry {
   let m = body(egg ? () => 0.37 : soft ? () => 0.25 : ice ? () => 0.17 : () => 0.115, soft || egg || ice ? 0 : 1, look)
   const cut: Mesh = { v: [], t: [] }, gold: Mesh = { v: [], t: [] }, hole: Mesh = { v: [], t: [] }, add = (to: Mesh, x: Mesh) => { const k = to.v.length; to.v.push(...x.v); to.t.push(...x.t.map((t) => t.map((i) => i + k))) }
   die.file.forEach((f, k) => {
-    const again = die.file.slice(0, k).filter((x) => x === f).length, { n, d } = cornerPlane(CORNER[f], (egg ? 0.95 : soft ? 0.72 : 0.52) + again * 0.1, 0.12), s = saw(m, n, d); m = s.keep; add(cut, s.cap)
+    const again = die.file.slice(0, k).filter((x) => x === f).length, { n, d } = cornerPlane(CORNER[f], (egg ? 0.95 : soft ? 0.66 : 0.45) + again * 0.08, 0.06), s = saw(m, n, d); m = s.keep; add(cut, s.cap)
   })
-  if (die.gold) { const { n, d } = cornerPlane(FREE, 0.62, -0.1), s = saw(m, n, d); m = s.keep; add(gold, { v: s.off.v.map((a) => a.map((x, i) => (i < 3 ? x + [n.x, n.y, n.z][i] * 0.012 : i > 7 ? 1 : x))), t: s.off.t }) }
-  if (die.part === 'hiccup') for (const c of [FREE, FREE2]) { const { n, d } = cornerPlane(c, 0.66), s = saw(m, n, d); m = s.keep; add(hole, s.cap) }
+  if (die.gold) { const { n, d } = cornerPlane(FREE, 0.46, -0.06), s = saw(m, n, d); m = s.keep; add(gold, { v: s.off.v.map((a) => a.map((x, i) => (i < 3 ? x + [n.x, n.y, n.z][i] * 0.012 : i > 7 ? 1 : x))), t: s.off.t }) }
+  if (die.part === 'hiccup') for (const c of [FREE, FREE2]) { const { n, d } = cornerPlane(c, 0.47), s = saw(m, n, d); m = s.keep; add(hole, s.cap) }
   return toGeometry([m, cut, gold, hole])
 }
 
@@ -218,16 +218,16 @@ function tube(points: THREE.Vector3[], radius: (k: number) => number, sides: num
     dir.copy(b).sub(a).normalize(); side.crossVectors(dir, old).normalize(); up.crossVectors(side, dir); old = up.clone()
     for (let j = 0; j < sides; j++) { const t = (j / sides) * Math.PI * 2, q = side.clone().multiplyScalar(Math.cos(t)).addScaledVector(up, Math.sin(t)), c = colour(i / n, t), r = radius(i / Math.max(1, n - 1)); m.v.push([p.x + q.x * r, p.y + q.y * r, p.z + q.z * r, q.x, q.y, q.z, 0, 0, c.r, c.g, c.b]) }
   })
-  for (let i = 0; i < (closed ? n : n - 1); i++) for (let j = 0; j < sides; j++) { const a = i * sides + j, b = i * sides + ((j + 1) % sides), c = ((i + 1) % n) * sides + j, d = ((i + 1) % n) * sides + ((j + 1) % sides); m.t.push([a, b, c], [b, d, c]) }
+  for (let i = 0; i < (closed ? n : n - 1); i++) for (let j = 0; j < sides; j++) { const a = i * sides + j, b = i * sides + ((j + 1) % sides), c = ((i + 1) % n) * sides + j, d = ((i + 1) % n) * sides + ((j + 1) % sides); m.t.push([a, c, b], [b, c, d]) }
   return m
 }
 const joined = (parts: Mesh[]): Mesh => { const m: Mesh = { v: [], t: [] }; for (const p of parts) { const k = m.v.length; m.v.push(...p.v); m.t.push(...p.t.map((t) => t.map((i) => i + k))) } return m }
-/** A round lump: lead plugs, bubbles and drops. `flat` squashes it along z. */
-function lump(at: THREE.Vector3, out: THREE.Vector3, r: number, tall: number, colour: THREE.Color, rings = 5, sides = 14, dent = 0): Mesh {
+/** A round lump: lead plugs, bubbles and drops. `flat`: the lower, the flatter its top. */
+function lump(at: THREE.Vector3, out: THREE.Vector3, r: number, tall: number, colour: THREE.Color, rings = 5, sides = 14, dent = 0, flat = 0.6): Mesh {
   const m: Mesh = { v: [], t: [] }, u = new THREE.Vector3(out.y, out.z, out.x).cross(out).normalize(), w = new THREE.Vector3().crossVectors(out, u)
   for (let i = 0; i <= rings; i++) for (let j = 0; j < sides; j++) {
-    const a = (i / rings) * (Math.PI / 2), t = (j / sides) * Math.PI * 2, k = r * Math.sin(a) * (1 + dent * Math.sin(t * 3 + 1)), h = tall * Math.pow(Math.cos(a), 0.6) * (1 + dent * 2 * Math.sin(t * 2 + i)), p = at.clone().addScaledVector(u, Math.cos(t) * k).addScaledVector(w, Math.sin(t) * k).addScaledVector(out, h)
-    const n = out.clone().multiplyScalar(Math.cos(a) * r).addScaledVector(u, Math.cos(t) * Math.sin(a) * tall * 2).addScaledVector(w, Math.sin(t) * Math.sin(a) * tall * 2).normalize(); m.v.push([p.x, p.y, p.z, n.x, n.y, n.z, 0, 0, colour.r, colour.g, colour.b])
+    const a = (i / rings) * (Math.PI / 2), t = (j / sides) * Math.PI * 2, k = r * Math.sin(a) * (1 + dent * Math.sin(t * 3 + 1)), h = tall * Math.pow(Math.max(0, Math.cos(a)), flat) * (1 + dent * 2 * Math.sin(t * 2 + i)), p = at.clone().addScaledVector(u, Math.cos(t) * k).addScaledVector(w, Math.sin(t) * k).addScaledVector(out, h)
+    const n = out.clone().multiplyScalar(Math.cos(a) * r).addScaledVector(u, Math.cos(t) * Math.sin(a) * tall * 2).addScaledVector(w, Math.sin(t) * Math.sin(a) * tall * 2).addScaledVector(u, r * dent * 3 * Math.sin(p.x * 61 + p.y * 47 + p.z * 53)).addScaledVector(w, r * dent * 3 * Math.sin(p.x * 43 - p.y * 67 + p.z * 59 + 2)).normalize(); m.v.push([p.x, p.y, p.z, n.x, n.y, n.z, 0, 0, colour.r, colour.g, colour.b])
   }
   for (let i = 0; i < rings; i++) for (let j = 0; j < sides; j++) { const a = i * sides + j, b = i * sides + ((j + 1) % sides), c = a + sides, d = b + sides; m.t.push([a, c, b], [b, c, d]) }
   return m
@@ -237,19 +237,19 @@ const onFace = (f: Face, x: number, y: number, z = 0.5) => vec(AXIS[f]).multiply
 /** The plug goes where it covers no pip. */
 function leadPlug(die: Die): Mesh {
   const f = die.lead as Face, pips = pipsOf(die, f); let bx = 0, by = 0, best = -1
-  for (let x = -0.26; x <= 0.27; x += 0.02) for (let y = -0.26; y <= 0.27; y += 0.02) { const d = Math.min(0.24, ...pips.map((p) => Math.hypot(p.x - x, p.y - y) - p.r)) - Math.hypot(x, y) * 0.02; if (d > best) { best = d; bx = x; by = y } }
-  const r = Math.min(0.15, Math.max(0.085, best - 0.012)), out = vec(AXIS[f]), dark = new THREE.Color('#2c2a2c'), grey = new THREE.Color('#9298a3')
-  return joined([lump(onFace(f, bx, by, 0.4975), out, r * 1.16, 0.006, dark, 2, 22, 0.03), lump(onFace(f, bx, by), out, r, 0.03, grey, 6, 20, 0.035)])
+  for (let x = -0.26; x <= 0.27; x += 0.02) for (let y = -0.26; y <= 0.27; y += 0.02) { const d = Math.min(0.19, ...pips.map((p) => Math.hypot(p.x - x, p.y - y) - p.r)) - Math.hypot(x, y) * 0.05; if (d > best) { best = d; bx = x; by = y } }
+  const r = Math.min(0.15, Math.max(0.085, best - 0.012)), out = vec(AXIS[f]), dark = new THREE.Color('#2c2a2c'), grey = new THREE.Color('#6d7788')
+  return joined([lump(onFace(f, bx, by, 0.4975), out, r * 1.16, 0.006, dark, 2, 22, 0.03), lump(onFace(f, bx, by), out, r, 0.03, grey, 7, 20, 0.05, 0.22)])
 }
-function string(his: number): Mesh {
+function string(): Mesh {
   // Twice round and a knot with two loose ends, on the edge between two faces so that it shows from most sides.
   const dark = new THREE.Color('#4a2a14'), light = new THREE.Color('#c08a4a'), loops = [0, 1].map((k) => {
     const pts: THREE.Vector3[] = [], h = 0.513, r = 0.115, off = 0.352 + k * 0.052
     for (let c = 0; c < 4; c++) { const [sx, sy] = [[1, 1], [-1, 1], [-1, -1], [1, -1]][c]; for (let i = 0; i <= 5; i++) { const a = (c + i / 5) * (Math.PI / 2); pts.push(new THREE.Vector3(0, sy * (h - r) + Math.sin(a) * r, sx * (h - r) + Math.cos(a) * r)) } const [nx, ny] = [[-1, 1], [-1, -1], [1, -1], [1, 1]][c]; for (let i = 1; i < 6; i++) { const from = pts[pts.length - i], to = new THREE.Vector3(0, c % 2 ? ny * (h - r) : from.y, c % 2 ? from.z : nx * (h - r)); pts.push(pts[pts.length - i].clone().lerp(to, i / 6)) } }
-    pts.forEach((p, i) => { p.x = off + Math.sin(i * 0.5 + k * 2) * 0.006 }); return tube(pts, () => 0.026, 6, true, (q, a) => (Math.sin(q * 190 + a * 2) > 0.1 ? light : dark))
+    pts.forEach((p, i) => { p.x = off + Math.sin(i * 0.5 + k * 2) * 0.006 }); return tube(pts, () => 0.031, 6, true, (q, a) => (Math.sin(q * 190 + a * 2) > 0.1 ? light : dark))
   })
   const knot = new THREE.Vector3(0.378, 0.478, 0.478), ends = [-1, 1].map((s) => tube(Array.from({ length: 7 }, (_, i) => new THREE.Vector3(knot.x + s * i * 0.022 - 0.01, knot.y + 0.012 - (s < 0 ? i * i * 0.006 : i * 0.012), knot.z + 0.03 + (s < 0 ? 0.012 : -i * 0.003))), (k) => 0.021 + k * 0.012, 5, false, (q, a) => (Math.sin(q * 30 + a * 2) > 0 ? light : dark)))
-  const out = new THREE.Vector3(0, 1, 1).normalize(); return joined([...loops, lump(knot, out, 0.062, 0.05, light, 4, 10, 0.12), ...ends, ...(his ? [] : [])])
+  const out = new THREE.Vector3(0, 1, 1).normalize(); return joined([...loops, lump(knot, out, 0.062, 0.05, light, 4, 10, 0.12), ...ends])
 }
 function springs(): Mesh {
   const steel = new THREE.Color('#e6b04c'), dark = new THREE.Color('#8a5a1c')
@@ -262,14 +262,14 @@ function springs(): Mesh {
 const ratFace = (die: Die) => FACES.find((f) => die.pips[f] === 1) ?? 1
 function fang(die: Die): Mesh {
   const f = ratFace(die), out = vec(AXIS[f]), u = vec(SIDE[f].u), w = vec(SIDE[f].v), white = new THREE.Color('#fffdf4'), root = new THREE.Color('#d8a860'), gum = new THREE.Color('#5c1f22')
-  const pts = Array.from({ length: 12 }, (_, i) => { const k = i / 11; return onFace(f, 0, 0).addScaledVector(u, 0.24 + 0.09 * Math.sin(k * 2.6) - 0.05).addScaledVector(w, 0.24 - k * 0.46).addScaledVector(out, 0.012 + 0.05 * Math.sin(k * Math.PI)) })
-  return joined([lump(onFace(f, 0.19, 0.24, 0.498), out, 0.105, 0.016, gum, 3, 16, 0.08), tube(pts, (k) => 0.066 * Math.pow(1 - k, 0.62) + 0.002, 9, false, (k) => root.clone().lerp(white, Math.min(1, k * 3.2)))])
+  const pts = Array.from({ length: 12 }, (_, i) => { const k = i / 11; return onFace(f, 0, 0).addScaledVector(u, 0.17 + 0.09 * Math.sin(k * 2.6)).addScaledVector(w, 0.24 - k * 0.46).addScaledVector(out, 0.012 + 0.05 * Math.sin(k * Math.PI)) })
+  return joined([lump(onFace(f, 0.17, 0.24, 0.498), out, 0.105, 0.016, gum, 3, 16, 0.08), tube(pts, (k) => 0.075 * Math.pow(1 - k, 0.62) + 0.002, 9, false, (k) => root.clone().lerp(white, Math.min(1, k * 3.2)))])
 }
 function fur(): Mesh {
-  const rnd = rng(9), out = vec(FREE).normalize(), m: Mesh = { v: [], t: [] }, tip = new THREE.Color('#f0a04a'), base = new THREE.Color('#a8501a')
-  for (let i = 0; i < 90; i++) {
+  const rnd = rng(9), out = vec(FREE).normalize(), m: Mesh = { v: [], t: [] }, tip = new THREE.Color('#c97a3c'), base = new THREE.Color('#7d431d')
+  for (let i = 0; i < 260; i++) {
     const at = out.clone().multiplyScalar(0.7).add(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.34)); for (const k of ['x', 'y', 'z'] as const) at[k] = Math.max(-0.49, Math.min(0.49, at[k]))
-    const dir = out.clone().multiplyScalar(0.5).add(new THREE.Vector3(rnd() * 0.8 - 0.1, -rnd() * 0.9, rnd() * 0.8 - 0.4)).normalize(), l = 0.1 + rnd() * 0.12, s = new THREE.Vector3().crossVectors(dir, out).normalize().multiplyScalar(0.011), bend = new THREE.Vector3(0, -0.05, 0), mid = at.clone().addScaledVector(dir, l * 0.55), end = at.clone().addScaledVector(dir, l).add(bend), k = m.v.length
+    const dir = out.clone().multiplyScalar(0.5).add(new THREE.Vector3(rnd() * 0.8 - 0.1, -rnd() * 0.9, rnd() * 0.8 - 0.4)).normalize(), l = 0.07 + rnd() * 0.09, s = new THREE.Vector3().crossVectors(dir, out).normalize().multiplyScalar(0.01), bend = new THREE.Vector3(0.02, -0.07, 0.01), mid = at.clone().addScaledVector(dir, l * 0.55), end = at.clone().addScaledVector(dir, l).add(bend), k = m.v.length
     for (const [p, c] of [[at.clone().sub(s), base], [at.clone().add(s), base], [mid.clone().sub(s), tip], [mid.clone().add(s), tip], [end, tip]] as const) m.v.push([p.x, p.y, p.z, out.x, out.y, out.z, 0, 0, c.r, c.g, c.b])
     m.t.push([k, k + 1, k + 2], [k + 1, k + 3, k + 2], [k + 2, k + 3, k + 4])
   }
@@ -279,7 +279,7 @@ function fur(): Mesh {
 function bubbles(ice: boolean): Mesh {
   const rnd = rng(ice ? 4 : 3), white = new THREE.Color(ice ? '#e8f8ff' : '#ffffff'), parts: Mesh[] = []
   if (ice) for (let i = 0; i < 16; i++) { const f = FACES[i % 6], out = vec(AXIS[f]); parts.push(lump(onFace(f, (rnd() - 0.5) * 0.74, (rnd() - 0.5) * 0.74, 0.496), out, 0.022 + rnd() * 0.034, 0.024, white, 4, 10)) }
-  else for (const c of [FREE, CORNER[3]]) for (let i = 0; i < 13; i++) { const at = vec(c).multiplyScalar(0.385).add(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.36)), out = at.clone().normalize(), r = 0.03 + rnd() * 0.055; at.setLength(Math.min(at.length(), 0.66)); parts.push(lump(at, out, r, r, white, 5, 10)) }
+  else for (const c of [FREE, CORNER[3]]) for (let i = 0; i < 11; i++) { const at = vec(c).multiplyScalar(0.385).add(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(0.36)), out = at.clone().normalize(), r = 0.03 + rnd() * 0.055; at.setLength(Math.min(at.length(), 0.66)); parts.push(lump(at, out, r, r, white, 5, 10)) }
   return joined(parts)
 }
 /** A polished plate let into the face, beaten a little out of true. */
@@ -288,7 +288,7 @@ function mirrorPlate(f: Face): Mesh {
   for (let j = 0; j <= K; j++) for (let i = 0; i <= K; i++) {
     let x = (i / K) * 2 - 1, y = (j / K) * 2 - 1; const k = Math.max(Math.abs(x), Math.abs(y)), l = Math.hypot(x, y) || 1, sq = 0.2; x = x * (1 - sq) + ((x / l) * k) * sq; y = y * (1 - sq) + ((y / l) * k) * sq
     q.copy(out).addScaledVector(u, 0.2 * Math.sin(x * 3.1 + 0.6) * Math.cos(y * 2.2) + (k > 0.9 ? x * 0.7 : 0)).addScaledVector(w, 0.2 * Math.sin(y * 3.6 + x) + (k > 0.9 ? y * 0.7 : 0)).normalize()
-    const p = onFace(f, x * R, y * R, 0.5 + (k > 0.99 ? -0.004 : 0.008)), c = k > 0.99 ? edge : white; m.v.push([p.x, p.y, p.z, q.x, q.y, q.z, 0, 0, c.r, c.g, c.b])
+    const p = onFace(f, x * R, y * R, 0.5 + (k > 0.99 ? -0.004 : 0.008)), c = k > 0.99 ? edge : white; m.v.push([p.x, p.y, p.z, q.x, q.y, q.z, i / K, j / K, c.r, c.g, c.b])
   }
   for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const a = j * (K + 1) + i, b = a + 1, c = a + K + 1, d = c + 1; m.t.push([a, b, d], [a, d, c]) }
   return m
@@ -321,9 +321,9 @@ function glowEdge(m: THREE.MeshStandardMaterial, colour: string, power: number, 
   m.customProgramCacheKey = () => colour + power + amount + solid
 }
 function boneMaterial(maps: Maps, skin: Skin): THREE.Material {
-  const m = new THREE.MeshStandardMaterial({ ...maps, vertexColors: true, roughness: 1, metalness: 0, envMap: cellar(), envMapIntensity: skin.key === 'ice' ? 1.5 : skin.key === 'soap' ? 0.9 : 0.45, normalScale: new THREE.Vector2(1, 1) })
+  const m = new THREE.MeshStandardMaterial({ ...maps, vertexColors: true, roughness: 1, metalness: 0, envMap: cellar(), envMapIntensity: skin.key === 'ice' ? 0.7 : skin.key === 'soap' ? 0.9 : 0.45, normalScale: new THREE.Vector2(1, 1) })
   if (skin.key === 'soap') glowEdge(m, '#ffd9e6', 1.6, 0.8, 0)
-  if (skin.key === 'ice') { m.transparent = true; m.opacity = 0.5; glowEdge(m, '#d8f3ff', 1.7, 1.5, 0.9) }
+  if (skin.key === 'ice') { m.transparent = true; m.opacity = 0.55; m.emissive.set('#5fb4e8'); m.emissiveMap = maps.map; m.emissiveIntensity = 0.5; glowEdge(m, '#d8f3ff', 1.7, 1.5, 0.9) }
   return m
 }
 function cutMaterial() {
@@ -337,6 +337,14 @@ function cutMaterial() {
 const goldMaterial = () => mat('gold', () => new THREE.MeshStandardMaterial({ color: '#ffc24a', metalness: 1, roughness: 0.24, envMap: cellar(), envMapIntensity: 2.2 }))
 const holeMaterial = () => mat('hole', () => new THREE.MeshStandardMaterial({ color: '#2a1712', roughness: 0.95 }))
 const metal = (key: string, rough: number, shine: number, amount = 1) => mat(key, () => new THREE.MeshStandardMaterial({ vertexColors: true, metalness: amount, roughness: rough, envMap: cellar(), envMapIntensity: shine }))
+/** The environment is too blurred to read as a mirror at this size, so the lamp and the dark bars are painted into the silver. */
+const mirrorMaterial = () => mat('mirror', () => {
+  const c = canvas(128, 128), x = c.getContext('2d')!, g = x.createLinearGradient(0, 0, 128, 128)
+  for (const [k, colour] of [[0, '#eef3f8'], [0.2, '#c3ccd6'], [0.3, '#4c4452'], [0.42, '#2a2030'], [0.5, '#8d95a3'], [0.56, '#ffffff'], [0.64, '#aab4c0'], [0.8, '#5a5563'], [1, '#d5dce4']] as const) g.addColorStop(k, colour)
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); const lamp = x.createRadialGradient(44, 52, 0, 44, 52, 17); lamp.addColorStop(0, '#fff6d8'); lamp.addColorStop(0.35, '#ffb648'); lamp.addColorStop(1, '#ffb64800'); x.setTransform(1, 0.15, -0.35, 1.3, 16, -22); x.fillStyle = lamp; x.fillRect(20, 30, 50, 46)
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace
+  return new THREE.MeshStandardMaterial({ map, vertexColors: true, metalness: 0.85, roughness: 0.08, envMap: cellar(), envMapIntensity: 1, emissive: '#cfd8e6', emissiveMap: map, emissiveIntensity: 0.18 })
+})
 const matt = (key: string, rough: number, both = false) => mat(key, () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, envMap: cellar(), envMapIntensity: 0.4, side: both ? THREE.DoubleSide : THREE.FrontSide }))
 const film = (key: string, opacity: number) => mat(key, () => { const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.05, envMap: cellar(), envMapIntensity: 2, transparent: true, opacity, depthWrite: false }); return m })
 
@@ -363,7 +371,7 @@ const MELT = [0.62, 0.68, 0.84, 1] // fixed: size of the ice with 0, 1, 2 and 3 
 
 /** Holds the die's body. A melted one is smaller, so it sinks by itself until it touches the table again. */
 class Core extends THREE.Group {
-  size = 1; melt = 1
+  melt = 1
   updateMatrixWorld(force?: boolean) {
     super.updateMatrixWorld(force); if (this.melt === 1) return
     const e = this.matrixWorld.elements, low = (0.5 * (1 - this.melt) * (Math.abs(e[1]) + Math.abs(e[5]) + Math.abs(e[9]))) / this.melt
@@ -393,13 +401,13 @@ export class DieMesh {
     const geometry = bodies.take(shape, () => makeBody(die, look)), bone = skins.take(paint, () => boneMaterial(paintMaps(die, skin, look, this.cell), skin)); this.back.push(() => bodies.give(shape), () => skins.give(paint))
     const main = new THREE.Mesh(geometry, [bone, cutMaterial(), goldMaterial(), holeMaterial()]); main.castShadow = main.receiveShadow = true; this.core.add(main)
     const bit = (name: string, make: () => Mesh, material: THREE.Material, shadow = false) => { const m = new THREE.Mesh(bits.take(name, () => { const g = toGeometry([make()]); g.clearGroups(); return g }), material); m.castShadow = shadow; m.receiveShadow = true; this.back.push(() => bits.give(name)); this.core.add(m); return m }
-    if (die.lead) bit(`lead${die.lead}/${die.pips[die.lead]}/${die.paint.includes(die.lead) ? die.id : ''}`, () => leadPlug(die), metal('lead', 0.42, 1.3, 0.75))
-    if (die.part === 'twin') bit('string', () => string(0), matt('string', 0.9), true)
+    if (die.lead) bit(`lead${die.lead}/${die.pips[die.lead]}/${die.paint.includes(die.lead) ? die.id : ''}`, () => leadPlug(die), metal('lead', 0.4, 0.8, 0.45))
+    if (die.part === 'twin') bit('string', string, matt('string', 0.9), true)
     if (die.part === 'hiccup') bit('springs', springs, metal('brass', 0.28, 1.8), true)
     if (die.part === 'cat') { bit(`fang${ratFace(die)}`, () => fang(die), matt('fang', 0.22), true); bit('fur', fur, matt('fur', 0.95, true), true) }
     if (die.part === 'soap') bit('suds', () => bubbles(false), film('suds', 0.42)).renderOrder = 2
     if (die.part === 'ice') bit('drops', () => bubbles(true), film('drops', 0.5)).renderOrder = 2
-    for (const f of FACES) if (die.pips[f] === 0) bit(`mirror${f}`, () => mirrorPlate(f), metal('mirror', 0.04, 2.6))
+    for (const f of FACES) if (die.pips[f] === 0) bit(`mirror${f}`, () => mirrorPlate(f), mirrorMaterial())
     this.core.melt = die.part === 'ice' ? MELT[clampInt(die.hands ?? 3, 0, 3)] : 1; this.core.scale.setScalar((this.his ? 0.7 : 1) * this.core.melt)
     old.forEach((f) => f())
   }

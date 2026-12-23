@@ -15,7 +15,7 @@
 @keyframes mn-drop { from { transform: translateY(-60%) rotate(-3deg) } }
 .mn-logo path { stroke-linejoin: round; stroke-linecap: round }
 .mn-ink, .mn-side, .mn-bone, .mn-shine { fill: none }
-.mn-ink { stroke: #150c16; stroke-width: 26 } .mn-side { stroke: #8a6540; stroke-width: 18 } .mn-bone { stroke: url(#mn-lit); stroke-width: 19 } .mn-shine { stroke: #fffaeb; stroke-width: 1.6; opacity: .75 }
+.mn-ink { stroke: #150c16; stroke-width: 26 } .mn-side { stroke: #8a6540; stroke-width: 18 } .mn-bone { stroke: url(#mn-lit); stroke-width: 19 } .mn-shine { stroke: #fffaeb; stroke-width: 1.6; opacity: .3 }
 .mn-loose { transform-box: fill-box; transform-origin: 78% 96%; animation: mn-rock 3.4s ease-in-out infinite }
 @keyframes mn-rock { 0% { transform: rotate(0) } 12% { transform: rotate(19deg) } 24% { transform: rotate(5deg) } 34% { transform: rotate(16deg) } 44% { transform: rotate(8deg) } 54%, 62% { transform: rotate(13deg) } 72% { transform: rotate(-4deg) } 79% { transform: rotate(3deg) } 86%, 100% { transform: rotate(0) } }
 .mn-nav { position: absolute; right: calc(16px + var(--r)); bottom: calc(20px + var(--b)); left: calc(16px + var(--l)); display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 18px }
