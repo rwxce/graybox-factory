@@ -5,7 +5,7 @@ import { saveSettings, settings } from '../settings.ts'
 import { LANGS, setLang, t } from '../strings.ts'
 import { button, el } from './dom.ts'
 
-export type Hooks = { play(): void; continue(): void; hasSave(): boolean; resume(): void; restart(): void; quit(): void; changed(): void; table(): number }
+export type Hooks = { play(): void; continue(): void; learn(): void; hasSave(): boolean; resume(): void; restart(): void; quit(): void; changed(): void; table(): number }
 type Name = 'title' | 'pause' | 'settings' | 'credits' | 'erase' | 'rules'
 const RULES = [['throw', 0], ['score', 0], ['rat', 0], ['match', 0], ['tip', 0], ['tricks', 0], ['suspicion', 1], ['hands', 1], ['sleeve', 2], ['accuse', 3], ['distract', 5], ['double', 6]] as const
 const LEAVE = 260 // fixed: ms the old screen takes to go, same as .mn-out in menus.css
@@ -87,7 +87,7 @@ export class Menus {
       button('mn-play', t('title.play'), () => { if (h.hasSave()) this.push('erase'); else { this.close(); h.play() } }, nav)
       const rest = el('div', 'mn-rest', '', nav)
       if (h.hasSave()) tab('title.continue', () => { this.close(); h.continue() }, rest)
-      tab('title.settings', () => this.push('settings'), rest); tab('title.credits', () => this.push('credits'), rest)
+      tab('title.learn', () => { this.close(); h.learn() }, rest); tab('title.settings', () => this.push('settings'), rest); tab('title.credits', () => this.push('credits'), rest)
       return
     }
     const board = el('div', 'mn-board', '', p), title = { pause: 'pause.title', settings: 'title.settings', credits: 'title.credits', erase: 'title.new', rules: 'title.rules' }[s]
