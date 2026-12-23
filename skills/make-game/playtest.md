@@ -17,6 +17,12 @@ The playtest is a Playwright test that plays the real build. It catches what uni
 - **The start screen and menus**: click Play by its accessible name, open Settings and come back, pause with Escape and resume, see the end screen (`menus.md`). Tools that only measure call `window.__game.start()`.
 - **Mode toggles**: every button the user sees, by its accessible name.
 - **No page errors**: collect `pageerror` events and expect none.
+- **What the author did not think of.** A test that plays the author's answer proves that the answer works. For each puzzle or rule, write down what else a reasonable person would try, and check what the game says to it.
+- **The main idea pays.** `dev/measure.mjs` also plays someone who does well and never uses it (`auto.md`, "One goal").
+
+The template's playtest already slides a press off every button, with a finger and with a mouse, and opens every panel at three phone sizes. It knows the menus. Give it the panels your game opens by itself, what its buttons change, and what the player has to see while choosing. If a control is meant to act on the press, or to cover the scene, leave it out and say why beside it.
+
+`npm run test:webkit` plays the same tests in Safari's engine. Run it from the first version and at every gate: what only breaks there is cheap to find with ten lines of code and dear with ten thousand. It runs two tests at a time, because more made each other fail. It has no real finger and it is not an iPhone.
 
 ## Wait on game time, not wall-clock time
 
@@ -36,9 +42,34 @@ A green test on an emulated phone does not mean it works on a phone. Say so when
 
 Prefer a small loop over fixed scripts: read positions from `window.__game`, steer toward the next goal, repeat every 50 ms. The template's coin collector is the pattern. For anything fast, put the AI inside the game's fixed step instead (the demo's `autopilot`), so it decides once per physics step however slow the machine renders; the same driver can then run the attract mode on your landing page. Expose whatever the AI needs to "see" (`playerPosition()`, `enemies()`) on `window.__game`; keep it read-only.
 
+## Play it by hand
+
+`dev/play.mjs` plays a build from the shell, one step after another, on the real graphics card. An older game that lacks it uses `kit/play.mjs` of this skill, run from the game's folder.
+
+```bash
+node dev/play.mjs open --phone .            # or --side, --pc, --size 360x640, --lang ca; a folder, a page or an address
+node dev/play.mjs do phone-3f2a press "Play" wait 1500 slide 268,523 268,463 200 2500
+node dev/play.mjs sheet <pictures or folder>          # several in one picture; `crop` enlarges a piece
+node dev/play.mjs close phone-3f2a
+```
+
+`open` prints the session's name, and each action prints the picture it saved. A place in the picture is the same place on the page: read it there and press it. `press` finds a button by its words, even one that never stands still; what is drawn in the canvas needs `tap x,y`. Each session has its own port, its own browser and its own copy of the build, so a phone and a computer play at the same time while someone builds again.
+
+- **The game does not wait while you think.** Put what goes together in one command, and pause the game to look.
+- **What only your game has** goes in `dev/moves.mjs`, if it helps: a name for a move or a jump, such as `throw`, `tip:4:up` or `table:3`, used in `do` like the rest. The top of `play.mjs` shows how, and `games/loaded/dev/moves.mjs` in the graybox-factory repository is a real one.
+- It cannot hold the mouse inside the game, and it is Chromium: a game that needs that, or Safari, goes in the playtest.
+
 ## The first ten minutes, like a stranger
 
-An AI player that wins proves the game can be won. It walks where it should, so it never finds what a person finds at once. Before every hand-over, start a new **agent** as the stranger; nobody waits for a person. It gets the address of the build and nothing else: no code, no `GAME.md`, no `window.__game` to play with. It drives the game with Playwright through real keys, mouse and touches, looks at a screenshot after each step, and does it on a computer and on an emulated phone, upright and sideways. The lead fixes what it finds and starts another stranger, until one finds nothing broken (after three rounds with the same fault, `auto.md`, "When to stop and ask"). It plays freely first and writes down what confuses it, then tries whatever applies from this list. Every line was once reported by the user, and an agent could have found it first:
+An AI player that wins proves the game can be won. It walks where it should, so it never finds what a person finds at once. Before every hand-over, start a new **agent** as the stranger; nobody waits for a person. It gets the address of the build and nothing else: no code, no `GAME.md`, no `window.__game` to play with. It drives the game with `play.mjs`, opened on that address, through real keys, mouse and touches, looks at the picture after each step, and does it on a computer and on an emulated phone, upright and sideways. The lead fixes what it finds and starts another stranger, until one finds nothing broken (after three rounds with the same fault, `auto.md`, "When to stop and ask").
+
+- **Two at once, from different places**: one from the title, the other from the middle to the ending. The second gets a jump from you (`__game.start(n)`, or one in `dev/moves.mjs`) and what a player would have by then. The worst faults tend to wait where nobody has played yet.
+- **News on the way.** Each writes a serious fault in its report file when it meets it, and stops at about fifteen minutes. Read the file while they play and start repairing. They go on with the build they opened, so a fault you have already repaired may come up again.
+- **After the repairs**, the next stranger plays the parts that changed.
+- **One picture, one question.** Show someone who has seen nothing else a single screenshot: "what does each thing here do, and what would you press?" It takes seconds.
+- An agent reads every line, so its 8 out of 10 says that the game can be understood, not that a person will understand it.
+
+A stranger plays freely first and writes down what confuses it, then tries whatever applies from this list. Every line was once reported by the user, and an agent could have found it first:
 
 - **Walls and doors:** walk into every closed door, gate and edge. Closed is solid. Open means you walk through and arrive, with nothing to press.
 - **Pickups when you do not need them:** health at full health, ammo when full. They stay where they fell; they do not follow you or stick to your feet.

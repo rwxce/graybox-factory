@@ -4,10 +4,13 @@
 //   node dev/look.mjs shots <url> [design/look/shots.json]   pictures and side-by-sides in design/look/check/
 //   node dev/look.mjs gate [design/look/shots.json]          passes only if design/look/score.json clears the bar
 //
+// Another list has folder and scores of its own, so the phone and the computer can run at once: shots-phone.json saves its
+// pictures in check/phone/ and is scored in score-phone.json.
+//
 // The game exposes window.__game.view(id): it puts the camera, the player and the world in that shot's moment,
 // may return a promise, and leaves the scene ready to draw. The rules are in the make-game skill, look.md.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 
 const [command, ...args] = process.argv.slice(2);
@@ -20,6 +23,12 @@ function load(file) {
   return plan;
 }
 
+/** Where a list keeps its things. shots.json is the main one and has them where they always were. */
+function places(file) {
+  const list = basename(file, ".json").replace(/^shots(-|$)/, "");
+  return { out: join(dirname(file), "check", list), scoreFile: join(dirname(file), list ? `score-${list}.json` : "score.json") };
+}
+
 const dataUrl = (file) => `data:image/${extname(file).slice(1).replace("jpg", "jpeg")};base64,${readFileSync(file).toString("base64")}`;
 
 // The real GPU per system. Headless Chromium's default is SwiftShader: fine for rules, wrong for judging a look.
@@ -29,7 +38,7 @@ async function shots(url, file) {
   if (!url) throw new Error("usage: look.mjs shots <url> [design/look/shots.json]");
   const plan = load(file);
   const [width, height] = plan.size ?? [1280, 720];
-  const out = join(dirname(file), "check");
+  const { out } = places(file);
   mkdirSync(out, { recursive: true });
 
   const browser = await chromium.launch({
@@ -96,12 +105,12 @@ async function shots(url, file) {
 function gate(file) {
   const plan = load(file);
   const bar = plan.pass ?? 4;
-  const scoreFile = join(dirname(file), "score.json");
-  const sheet = join(dirname(file), "check", "sheet.png");
+  const { out, scoreFile } = places(file);
+  const sheet = join(out, "sheet.png");
   const problems = [];
   if (!existsSync(sheet)) problems.push("no pictures yet: run look.mjs shots first");
-  if (!existsSync(scoreFile)) problems.push("no design/look/score.json: the critic has not scored this build");
-  else if (existsSync(sheet) && statSync(scoreFile).mtimeMs < statSync(sheet).mtimeMs) problems.push("score.json is older than the pictures: the critic must score the new ones");
+  if (!existsSync(scoreFile)) problems.push(`no ${scoreFile}: the critic has not scored this build`);
+  else if (existsSync(sheet) && statSync(scoreFile).mtimeMs < statSync(sheet).mtimeMs) problems.push(`${basename(scoreFile)} is older than the pictures: the critic must score the new ones`);
   if (problems.length === 0) {
     const score = JSON.parse(readFileSync(scoreFile, "utf8"));
     for (const shot of plan.shots) {

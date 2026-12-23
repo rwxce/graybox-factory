@@ -16,7 +16,14 @@ The person is at both ends: the idea and the yes at the start, the report at the
 - In Orca, follow its `orchestration` skill to start a supervised worker in each. Without Orca: `git worktree add`, and a background agent in it. With no agents at all, do the pieces one after another, each in its worktree.
 - Start from the newest `main`. A piece that needs something from another one says so in its brief, or waits for it.
 
-**The brief** is the one in `make-game/team.md`, plus three things a worker cannot know: what the person has said that touches it, what the other pieces are doing, and what it must do where it would have asked the person (ask you).
+**The brief** is the one in `make-game/team.md`, plus three things a worker cannot know: what the person has said, what the other pieces are doing, and what it must do where it would have asked the person (ask you). Write the task, with what they said in this chat, and let the program add the preferences from the memory:
+
+```bash
+node skills/orchestrate-work/kit/brief.mjs --task <task.md> --out <folder outside git>/brief.md \
+  --strike "music-taste: this piece has no sound"
+```
+
+It puts in every memory of type user and feedback, whole, and "The way we work". Do not choose which ones matter: that is how one gets lost. Strike out only what clearly does not touch the piece; the worker sees it and your reason, and can object. The program names the memories it left out for their type: read those names, and `--add` the ones that help. Start the worker with the path of the brief. It is private, so the program refuses to write it inside a git working tree.
 
 **At the start, write down the review**, or it will be forgotten when everything is finished and the chat has been summarised twice. In Orca, make it a task that depends on all the others:
 
@@ -31,6 +38,9 @@ Without Orca, it is the last line of the roadmap.
 
 - Answer a worker the same turn. Decide what is not in the short list of `make-game/auto.md`, "When to stop and ask".
 - Look at the pictures and the results yourself before you pass them on. A worker's report says what it meant to do.
+- **Look every fifteen minutes or so** while a worker runs, with a wake-up and not a wait inside a command: its last lines, its new pictures, its red gates. Then one line to the person, with the picture if there is a new one. If nothing is new, say it once and not again until something is.
+- **In Orca, a worker's plain status is stored and wakes nobody.** For what cannot wait (a red gate, a finished build) the brief asks for `orca orchestration send --type handoff`; for a question, `orca orchestration ask`.
+- Say that something is stopped, fixed or published after the command that proves it, not before.
 - When something goes wrong, fix it now and carry on. Do not stop to change the guides: write one line for the review (what, when, where) in `notes.md`, in the folder of part 3.
 - **Do not remove a worktree before the review**: its logs and pictures are evidence. The chats themselves stay on the computer.
 

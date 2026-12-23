@@ -9,7 +9,8 @@
     "preview": "vite preview --port 4174 --strictPort",
     "check:tuning": "node dev/check.mjs && node dev/check-fingers.mjs",
     "tune": "node dev/tune.mjs",
-    "playtest": "npm run check:tuning && playwright test",
+    "playtest": "npm run check:tuning && playwright test --project=chromium",
+    "test:webkit": "playwright test --project=webkit --workers=2",
     "finish": "node dev/finish.mjs"
   },
   "dependencies": {

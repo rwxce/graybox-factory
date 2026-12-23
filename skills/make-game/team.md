@@ -67,7 +67,8 @@ You own: <files>. Read-only: everything else. Do not edit main.js.
 Contract: <the exports or window.__game fields you must provide or may use>
 Done when: <the command that passes, e.g. npm run playtest, node dev/look.mjs gate>
 Skills: <the guides to read, e.g. make-game/feel.md, game-library game-feel; plan-codex-art if the task needs pictures, with who owns the plan; always controls.md for input, menus or a HUD; with each library guide, its game-library/ours/ note>
-The user has said: <every preference and past complaint that touches this task, copied from memory and CLAUDE.md; the worker cannot see them>
+The user has said: <if your own brief came from `orchestrate-work/kit/brief.mjs`, its path: "read What the person has said there". If not, make this one with it, or copy every preference and past complaint whole from memory and CLAUDE.md; the worker cannot see them>
+Tools: `node dev/play.mjs` to play the build, take pictures, put them in one sheet and enlarge a piece (`playtest.md`, "Play it by hand"); no need to write another. A second Vite server on the same project refuses to start: play a build, or add `--bypass-lock` and a port of your own.
 Start from: <the code that already does this well: copy how it works, and say in the report where you left it and why>
 Do not: <what is out of scope>; call `codex` directly, or draw pictures that are not in the plan; anything that costs money or uploads the user's files: stop and report.
 Report: at most ten lines: what you did, the files, the command output, what is weak.
@@ -75,12 +76,12 @@ Report: at most ten lines: what you did, the files, the command output, what is 
 
 ## Critics
 
-A critic gets the result, the reference and the rules, and nothing about how it was made. Start a new one for each round; a critic that saw the last round judges the change, not the thing.
+A critic gets the result, the reference and the rules, and nothing about how it was made. It gives an opinion; you keep the opinions together and see when two of them name the same fault. After a repair the same critic looks again at what failed, and at the end a new one judges the whole once, because one that saw the repairs judges the change and not the thing (`look.md`, "The rounds"). A stranger is new every time.
 
 | Critic | Gets | Gives |
 |---|---|---|
 | Model | renders and pictures of one piece, its parts list | faults worst first (`model-from-images.md`) |
-| Look | `design/look/check/sheet.png`, `look.md` rules | `design/look/score.json` (`look.md`) |
+| Look | the `sheet.png` of each list of shots, `look.md` rules | its score file (`look.md`) |
 | Fun | the playtest video, the decision timeline, `design/research.md` checks | the longest dead stretch, missing decisions, worst first (`genre-research`) |
 | Stranger | the published build and nothing else | what breaks or confuses in the first ten minutes, on a computer and on a phone (`playtest.md`) |
 | Code | the diff and the contract | bugs that break a rule or the contract |

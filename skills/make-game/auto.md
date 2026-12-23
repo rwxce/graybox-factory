@@ -15,7 +15,7 @@ Each stage starts only when the one before passes its gate.
 | Stage | Gate to move on |
 |---|---|
 | 0. **Roadmap and contracts** (`team.md`) | every task has an owner, its files and a done-when; `window.__game` and the event names are written down |
-| 1. **Grey boxes**, the riskiest part first, with the control panel, the feel wiring and `window.__game.view` | the playtest goes through the title screen, wins, loses (if the game can be lost), passes every rule in `GAME.md`, and `feel.missing()` is empty |
+| 1. **Grey boxes**, the riskiest part first, with the control panel, the feel wiring and `window.__game.view` | the playtest, in Chromium and with `npm run test:webkit`, goes through the title screen, wins, loses (if the game can be lost), passes every rule in `GAME.md`, and `feel.missing()` is empty |
 | 2. **One goal** (below), with a fun critic on each build | the goal is reached inside its limits, and no stretch over 60 s without a decision |
 | 3. **Models and art**, one worker per model and one artist for the pictures, to the look in `design/look/look.md` | with Codex pictures, the art plan is ready and each family's sample is approved in the running game before the rest is drawn (`plan-codex-art`); each piece passes the critic in `model-from-images.md`, and the playtest still passes |
 | 4. **Effects and sound** (`feel.md`) | the feel gate passes, at 60 fps on the real graphics card |
@@ -32,7 +32,7 @@ Never tune "until it is good". Take the goal from `GAME.md` and write it in `dev
 ```json
 {
   "goal": { "seconds": [60, 70] },
-  "limits": { "won": [1, 1], "errors": [0, 0] },
+  "limits": { "won": [1, 1], "errors": [0, 0], "mainPays": [10, 100] },
   "measure": "node dev/measure.mjs",
   "runs": 3,
   "passes": 12
@@ -40,7 +40,8 @@ Never tune "until it is good". Take the goal from `GAME.md` and write it in `dev
 ```
 
 - `goal`: one number is best. `limits`: what must not break on the way.
-- Rewrite the player in `dev/measure.mjs` for your game. If the physics runs without a browser, measure there: it is far faster.
+- Rewrite the players in `dev/measure.mjs` for your game. One of them, `without`, plays well and never uses the main mechanic; `mainPays` is how much more often you win by using it. If it does not pay, the players will be right to ignore the best idea in the game.
+- If the physics runs without a browser, measure there: it is far faster.
 - `runs`: use 3 or more if two runs of the same game give different numbers. The middle one counts.
 
 Then, one change at a time:
@@ -63,7 +64,7 @@ Judge the art with fresh eyes, because whoever made it sees what they meant and 
 
 1. Take screenshots of the same moments every time, through `window.__game.view(id)`, on the real graphics card (`kit/look.mjs`).
 2. Put each one next to its reference: the user's drawing, the style picture, or the words in `GAME.md`.
-3. Start a new critic agent each round and give it only the pictures, the art rules and the scoring in `look.md`, never your own opinion. If your tool cannot start agents, write the faults down before you fix any.
+3. Give a critic agent only the pictures, the art rules and the scoring in `look.md`, never your own opinion. Who looks again after a repair, and what to do with a fault that comes back, is in `look.md`, "The rounds". If your tool cannot start agents, write the faults down before you fix any.
 4. Ask for the three worst faults, each with where it is. Fix the first, take the picture again, and compare with the previous one. Keep it only if it is better.
 5. Stop when only matters of taste are left, or after eight rounds.
 

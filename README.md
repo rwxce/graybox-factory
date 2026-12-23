@@ -143,7 +143,7 @@ skills/make-game/
   godot.md        the Godot route: tools by feature, headless playtests
   unreal.md       the Unreal Engine route through Unreal's MCP server
   template/       the starter the agent copies (passes its own playtest)
-  kit/            mouse.js, scale-fit.js, record-clip.mjs, read-sheet.mjs
+  kit/            mouse.js, scale-fit.js, record-clip.mjs, look.mjs, play.mjs, read-sheet.mjs
 skills/genre-research/
                   research the hits of the same kind and check the design against them
 skills/plan-codex-art/

@@ -78,6 +78,8 @@ node dev/look.mjs shots http://localhost:4174
 
 It opens the built game in Chromium on the GPU (Metal, Direct3D or Vulkan), puts it in each shot, and saves the game picture, a side-by-side with the reference, and `sheet.png` with all of them in `design/look/check/`. The playtest's SwiftShader draws without a graphics card, so its screenshots are fine for rules and wrong for judging light. If only software drawing is available, `look.mjs` stops; `--software` goes on, and the critic must be told.
 
+A game for phones too has a second list, `design/look/shots-phone.json`, with its own `size`. Name it at the end of the command, for the pictures and for the gate. Its pictures go to `check/phone/` and its scores to `score-phone.json`, so both lists can run at the same time.
+
 ### The critic
 
 A separate agent with fresh eyes (`team.md`), given only `sheet.png`, `design/look/look.md` and the scoring below. Never your opinion of it, never how it was made.
@@ -92,7 +94,7 @@ It scores each shot from 1 to 5 on:
 | `depth` | foreground, middle and background; no empty floors or blank walls, nothing floating |
 | `finish` | no flat untextured surfaces, seams, z-fighting, stretched textures, black models or placeholder UI |
 
-and writes `design/look/score.json`:
+and writes `design/look/score.json` (`score-phone.json` for the phone's list):
 
 ```json
 { "shots": { "start": { "reads": 4, "palette": 5, "light": 3, "depth": 4, "finish": 4,
@@ -104,7 +106,18 @@ A fault is serious when a player would notice it in the first ten seconds.
 ### The gate
 
 ```bash
-node dev/look.mjs gate
+node dev/look.mjs gate                                   # and once more with design/look/shots-phone.json, if there is one
 ```
 
-Passes only when every shot scores at least `pass` (4 by default) on every criterion, no serious fault is left, and the scores are newer than the pictures. Fix the worst fault first, take the pictures again, ask a new critic. Stop after eight rounds and tell the user what is left.
+Passes only when every shot scores at least `pass` (4 by default) on every criterion, no serious fault is left, and the scores are newer than the pictures.
+
+### The rounds
+
+Critics give opinions, each with a clean context. One reader, the lead or whoever runs the look, keeps the opinions together in `design/look/faults.md`: for each fault, where it is, the words of each critic, and what was changed. The critics never see that file.
+
+- **Before a repair, look there for the same place.** "A sticker", "a stuck-on stone" and "paper" on one corner are one fault in the words of three critics.
+- **A fault named twice is not retouched on the surface again.** Another tone, border or size will come back a third time. Open what draws it and make it another way, or do without it, and look at it in the running game before anyone judges it.
+- **After a repair, the same critic looks again**, only at the `<shot>.side.png` of the shots that failed, and changes only their scores. It is not told what you did. If your tool cannot wake it, a new one gets those shots alone.
+- **When all of them pass, one critic with a clean context judges everything, once**, and writes the scores from nothing, `score.json` and the phone's if it has its own list: those are the ones that count. What it fails is repaired and goes back to it alone, not to another new one. If only its taste is left, stop there: note it in `faults.md` and leave its scores as they are.
+
+Repair the worst first, and several shots in one round when you can. Stop after eight rounds, counting every time a critic looks. If the gate is still red, tell the user what is left.
