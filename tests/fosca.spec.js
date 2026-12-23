@@ -62,7 +62,13 @@ test("Fosca opens in the visitor's language, dives and answers the controls", as
   const before = await sub();
   await nudge(20, 0, 10);
   await expect.poll(async () => (await sub()).yaw, { timeout: 30_000 }).toBeLessThan(before.yaw - 0.3);
-  const low = (await sub()).y;
+  // Well under the surface first: on a slow machine the sub could be there already, with nowhere left to rise.
+  const low = await page.evaluate(() => {
+    const { sub, items } = window.fosca, b = items.beacons[0].pos;
+    sub.reset(b.x, b.y + 12, b.z - 40, 0);
+    return sub.pos.y;
+  });
+  expect(low, "room to rise").toBeLessThan(-8);
   await nudge(0, -20, 10);
   await expect.poll(async () => (await sub()).y, { timeout: 30_000 }).toBeGreaterThan(low + 0.5);
   await page.keyboard.up("KeyW"); // held until now: a sub that has stopped does not rise
