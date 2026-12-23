@@ -1,0 +1,7 @@
+{
+  "goal": { "careful": [68, 84] },
+  "limits": { "honest": [35, 52], "honestMin": [25, 100], "reckless": [0, 40], "carefulMin": [45, 100], "stuck": [0, 0], "maxIdle": [0, 25], "minutes": [14, 45] },
+  "measure": "node dev/measure.mjs 60",
+  "runs": 1,
+  "passes": 12
+}

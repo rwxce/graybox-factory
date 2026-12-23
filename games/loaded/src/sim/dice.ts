@@ -94,9 +94,9 @@ function plan(dice: (Die | null)[], name: string, worth: (total: number) => numb
   if (plans.size > 900) plans.clear()
   const { total, stuck, p } = table(dice); let V = new Float64Array(S); for (const s of AIR[0]) V[s] = worth(total[s])
   v = []
-  for (let left = 0; left <= 3; left++) {
+  for (let left = 0; left <= 2; left++) {
     for (let z = 1; z <= N; z++) for (const s of AIR[z]) { let i = 0; while (DIG[s * N + i]) i++; let e = 0; for (let f = 1; f <= 6; f++) e += p[i][f] * V[s + f * POW[i]]; V[s] = e }
-    v.push(V); if (left === 3) break
+    v.push(V); if (left === 2) break
     const W = new Float64Array(S)
     for (const s of AIR[0]) { let b = worth(total[s]); if (total[s] > 0) for (let m = 1; m < 32; m++) { if (m & stuck[s]) continue; let t = s; for (let i = 0; i < N; i++) if (m >> i & 1) t -= DIG[s * N + i] * POW[i]; if (V[t] > b) b = V[t] } W[s] = b }
     V = W
@@ -106,7 +106,7 @@ function plan(dice: (Die | null)[], name: string, worth: (total: number) => numb
 /** The chance that honest dice beat a total. The yardstick for whoever throws first. */
 const beats: number[] = []
 const HONEST = [1, 2, 3, 4, 5].map(plain)
-export const beat = (t: number) => (beats[t = Math.round(t)] ??= plan(HONEST, 'b' + t, (x) => (x > t ? 1 : x === t ? 0.5 : 0))[3][0])
+export const beat = (t: number) => (beats[t = Math.round(t)] ??= plan(HONEST, 'b' + t, (x) => (x > t ? 1 : x === t ? 0.5 : 0))[2][0])
 const goal = (target: number | null): [string, (t: number) => number] => (target === null ? ['first', (t) => 1 - beat(t)] : ['b' + target, (x) => (x > target ? 1 : x === target ? 0.5 : 0)])
 /** Best dice to throw again: a mask of places, 0 to stop. `worth` is the chance of winning the hand from there. */
 export function best(dice: (Die | null)[], tops: Face[], left: number, target: number | null): { mask: number; worth: number } {
@@ -115,4 +115,4 @@ export function best(dice: (Die | null)[], tops: Face[], left: number, target: n
   if (left > 0) { const E = plan(dice, name, worth)[left - 1]; for (let m = 1; m < 32; m++) { if (m & stuck[s]) continue; let t = s; for (let i = 0; i < N; i++) if (m >> i & 1) t -= tops[i] * POW[i]; if (E[t] > b + 1e-9) { b = E[t]; mask = m } } }
   return { mask, worth: b }
 }
-export const chance = (dice: (Die | null)[], target: number | null) => { const [name, worth] = goal(target); return plan(dice, name, worth)[3][0] }
+export const chance = (dice: (Die | null)[], target: number | null) => { const [name, worth] = goal(target); return plan(dice, name, worth)[2][0] } // [2]: the first of three throws leaves two
