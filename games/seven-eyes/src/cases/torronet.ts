@@ -2,7 +2,7 @@
 import type { Case, CaseFile, Line, Thing } from '../types.ts'
 import { num, step } from '../track.ts'
 import { jan, dad } from './cast.ts'
-const FALL = 8.6
+const FALL = 8.6 // fixed: a second of the little film
 const paste: readonly Line[] = [
   { who: 'jan', mood: 'think', wait: 0.7, text: ['Això és pasta de dents.', 'Eso es pasta de dientes.', 'That’s toothpaste.'] },
   { who: 'jan', mood: 'proud', wait: 0.4, text: ['Per a les dents que es mouen.', 'Para los dientes que se mueven.', 'For wobbly teeth.'] },

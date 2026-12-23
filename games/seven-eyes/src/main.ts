@@ -8,7 +8,7 @@ import { counts, emit } from './events.ts'
 import { covered, screenKey, sprite, topScreen } from './ui/screens.ts'
 import { drawFx, initFx, sizeFx } from './ui/fx.ts'
 import { paintWall } from './ui/wall.ts'
-import { initAudio } from './audio.ts'
+import { heard, initAudio } from './audio.ts'
 import { tr } from './settings.ts'
 import { S } from './strings.ts'
 
@@ -41,6 +41,8 @@ if (q.has('fast')) table.speed = 6
 resize(); requestAnimationFrame(frame)
 if (only && FILES[only]) void road.jump(only, q.get('v') === '1' ? 1 : 0); else road.title()
 ;(window as any).__game = {
+  /** Things that happened and made no sound. */
+  silent: () => Object.keys(counts).filter((e) => counts[e as keyof typeof counts] && !heard(e)),
   table, road, counts, start: () => road.fresh(), at: road.at.bind(road),
   get state() { const g = table.game; return { ready: true, phase: road.phase, screen: topScreen(), mode: table.mode, night: g?.night, caseId: table.def?.id, variant: table.variant, rung: g?.run.rung ?? 0, rungs: table.def?.rungs?.length, t: table.t, eye: table.room, pointed: table.chosen, eyesOpen: g?.eyes.filter(Boolean).length ?? 7, seals: g?.seals, closed: g?.closed, queue: g?.queue, errors } },
 }

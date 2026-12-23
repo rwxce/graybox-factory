@@ -21,7 +21,7 @@ const N = {
   portal: ['el portal de Betlem', 'el portal de Belén', 'the stable'], caganer: ['el caganer', 'el caganer', 'the caganer'], mouse: ['el ratolí', 'el ratón', 'the mouse'], string: ['la tira de botifarres', 'la ristra de butifarras', 'the string of sausages'], none: ['el pessebre', 'el belén', 'the nativity scene'],
 } satisfies Record<string, T>
 
-const CAGANER_AT = 11.7, BED = 5.5, FRIDGE = 10
+const CAGANER_AT = 11.7, BED = 5.5, FRIDGE = 10 // fixed: places in the room
 /** What both versions share: the kitchen, the table and Nil finishing his nativity scene with love. */
 function common(v: 0 | 1): Thing[] {
   const quake = (x: number, until: number): Keys => { if (!v) return [[0, TABLE]]; const k: [number, number][] = [[0, TABLE]]; STOMPS.forEach((t, i) => { if (t < until) k.push([t, TABLE], [t + 0.09, TABLE + 0.16 + i * 0.05 + (x % 1) * 0.1], [t + 0.2, TABLE]) }); return k }

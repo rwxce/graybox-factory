@@ -6,8 +6,10 @@ const URL_ = process.env.GAME_URL ?? `http://localhost:${server.httpServer.addre
 const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader'])] })
 const check = (yes, what) => { (yes ? ok : bad).push(what); if (!yes) console.log('  FAILS:', what) }
 async function page(o = {}, qs = '?lang=ca') {
-  const c = await b.newContext({ viewport: { width: 1280, height: 720 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(45000)
+  const c = await b.newContext({ viewport: { width: 1280, height: 720 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(+(process.env.WAIT ?? 45000))
   await p.addInitScript(() => { window.WebSocket = class { addEventListener() {} removeEventListener() {} send() {} close() {} } })
+  // The developer's panel is not in the game people get; here it would cover the buttons.
+  await p.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#control-panel{display:none!important}'; document.head.append(s) }))
   p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); await p.goto(URL_ + qs); await p.waitForFunction(() => window.__game?.state.ready); return p
 }
 const st = (p) => p.evaluate(() => { const { closed, ...s } = __game.state; return s }), until = (p, f, a) => p.waitForFunction(f, a)
@@ -76,5 +78,5 @@ RUN.phone = async () => {
 }
 const t0 = Date.now(), todo = Object.entries(RUN).filter(([n]) => !only || n === only)
 // Three at a time: together they would fight for the graphics card.
-await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const [n, f] = todo.shift(), a = Date.now(); try { await f() } catch (e) { check(false, `${n}: ${String(e.message).split('\n')[0]}`) } console.log(`${n} ${((Date.now() - a) / 1000).toFixed(0)} s`) } }))
+await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const [n, f] = todo.shift(), a = Date.now(); try { await f() } catch (e) { check(false, `${n}: ${String(e.message).split('\n').slice(0, process.env.LONG ? 14 : 1).join(' | ')}`) } console.log(`${n} ${((Date.now() - a) / 1000).toFixed(0)} s`) } }))
 await b.close(); await server.close(); console.log(`${ok.length} checks pass, ${bad.length} fail, ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(bad.length ? 1 : 0)

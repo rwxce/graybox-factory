@@ -42,7 +42,7 @@ export class Hearth {
   }
   draw() {
     const c = this.canvas, w = c.width, h = c.height, g = c.getContext('2d')!; g.clearRect(0, 0, w, h)
-    const n = Math.max(1, this.guests.length), size = Math.min(h * 1.0, (w / n) * (n > 1 ? 1.45 : 1.16))
+    const n = Math.max(1, this.guests.length), slim = this.guests.every((q) => HEADS[q.id].hr < 0.2), size = Math.min(h * 1.0, (w / n) * (n > 1 ? slim ? 2.35 : 1.5 : 1.16)) // narrow old men may stand closer
     // Whoever talks stands in front.
     for (const q of [...this.guests].sort((a, b) => +a.talking - +b.talking)) this.one(g, q, q.x * w, h, size * (HEADS[q.id].small ?? 1) * (n > 1 && q.talking ? 1.04 : 1), 0)
     if (this.peek) { const s = Math.min(size, h) * 0.82; this.one(g, this.peek, w + s * (0.62 - this.peek.up * 0.78), h * 0.86, s, -12) }

@@ -1,7 +1,7 @@
 import type { CaseFile, Line } from '../types.ts'
 import { pol, queralt } from './cast.ts'
 
-const END = 16
+const END = 16 // fixed: a second of the little film
 const mine: Line = { who: 'queralt', mood: 'swear', text: ['I a casa no hi té res que no sigui seu.', 'Y en casa no tiene nada que no sea suyo.', 'And she owns everything in her house, thank you.'] }
 const free: Line = { who: 'queralt', mood: 'smug', text: ['I entrar-hi és de franc.', 'Y la entrada es gratis.', 'And admission is free.'] }
 /** Taken: from the shelf into the case. Shown: out of the case on to its plinth. */

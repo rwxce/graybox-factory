@@ -35,7 +35,7 @@ const king = (id: 'melcior' | 'gaspar' | 'baltasar', o: { from: number; top: num
   }
 }
 const STILL = [7.1, 9.4] as const // fixed: the poker is on the floor, and nobody breathes
-const CLANG = 7
+const CLANG = 7 // fixed: a second of the little film
 
 const PILLOW: readonly Line[] = [
   L('melcior', 'proud', 'Aquell soc jo.', 'Ese soy yo.', 'That’s me.', 0.6),

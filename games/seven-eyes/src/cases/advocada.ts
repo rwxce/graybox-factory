@@ -1,7 +1,7 @@
 // The confession is the lie. The boy is asleep, and the teeth belong to somebody.
 import type { CaseFile, Clothes, Line } from '../types.ts'
 import { pol, queralt, remei, remeiDay } from './cast.ts'
-const DAWN = 10.4
+const DAWN = 10.4 // fixed: a second of the little film
 const night: Clothes = { top: '#7f9ab0', bottom: '#7f9ab0', kind: 'pyjamas', pattern: 'stripes', shoes: '#e8ae88' }
 const hits = [4.9, 5.5, 6.1]
 const love: readonly Line[] = [

@@ -46,7 +46,9 @@ export async function buildRoom(r: Room): Promise<RoomView> {
   const root = new THREE.Group(), look = SETS[r.set], wall = r.wall ?? look.wall
   const back = flat(22, 11, texture(painting(r.set + wall, 2200, 1100, 300, 1100, (g) => look.back(g, wall))), look.self); back.position.set(8, 5.5, 0)
   const ground = flat(22, 6.5, texture(painting(r.set + 'floor', 2200, 650, 300, 0, (g) => look.ground(g, wall)))); ground.rotation.x = -Math.PI / 2; ground.position.set(8, 0, 3.25)
-  root.add(back, ground)
+  // More floor towards us, the same one mirrored, for when the eye leans over something low.
+  const near = new THREE.Mesh(ground.geometry.clone(), ground.material); near.receiveShadow = true; near.rotation.x = -Math.PI / 2; near.position.set(8, 0, 9.75); const uv = near.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i))
+  root.add(back, ground, near)
   const lights = [...new Set(typeof r.light === 'object' ? r.light.map((k) => k[1]) : [r.light ?? 'evening'])] as Light[], shining: ((l: Light) => void)[] = [(l) => { for (const m of [back, ground]) (m.material as THREE.MeshStandardMaterial).emissiveIntensity = m === back && look.self ? look.self * OWN[l] : SELF[l] }]
   for (const p of look.pieces(wall)) {
     const geo = new THREE.PlaneGeometry(p.w, p.h).translate(0, p.h / 2, 0); let m: THREE.Mesh

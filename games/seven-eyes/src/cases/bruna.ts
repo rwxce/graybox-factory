@@ -1,7 +1,7 @@
 import type { CaseFile, Line, Proof } from '../types.ts'
 import { biel, bruna } from './cast.ts'
 
-const END = 16
+const END = 16 // fixed: a second of the little film
 const leftovers: Line = { who: 'biel', mood: 'shout', text: ['Però les trenes eren seves!', '¡Pero las trenzas eran suyas!', 'But the plaits were hers!'] }
 const nobody: Line = { who: 'biel', mood: 'smug', text: ['I no ens ha vist ningú.', 'Y no nos ha visto nadie.', 'And nobody saw us.'] }
 const swapped = (list: readonly (readonly [string, number, number])[]): Proof[] => list.map(([thing, from, to]) => ({ thing, room: 'bedroom', from, to }))

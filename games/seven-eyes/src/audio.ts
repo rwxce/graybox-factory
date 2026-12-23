@@ -49,6 +49,7 @@ function silence(d: Desk, from: number, len: number) { const g = d.hole.gain; g.
 // ---- What needs more than one recipe
 let shutAt = 0, bribeAt = -9, scrubAt = 0, scrubT = 0, lever: GainNode | null = null
 function letLever() { if (!lever || !live || document.querySelector('.held')) return; lever.gain.setTargetAtTime(0, live.ctx.currentTime, 0.015); lever = null }
+export const heard = (e: string) => ['talk', 'press', 'shut', 'bribe', 'wash', 'seal', 'scrub'].includes(e) || e in EFFECTS
 function answer(e: EventName, data?: any) {
   const d = ready(); if (!d) return; const t = d.ctx.currentTime + 0.005
   if (e === 'talk') { hush(); voice = say(d, data.who as HeadId | 'off', String(data.text ?? ''), data.mood as Mood | undefined, settings.lang, tune.typeMs / 1000, t); under(d, t, voice.end) }
