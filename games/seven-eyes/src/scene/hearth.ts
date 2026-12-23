@@ -24,7 +24,7 @@ export class Hearth {
   hush() { for (const g of [...this.guests, this.peek]) if (g) g.talking = false }
   mood(id: HeadId | 'off', mood: Mood) { const g = this.who(id); if (!g || g.mood === mood) return; g.mood = mood; if (mood === 'shock' || mood === 'collapse' || mood === 'shout') g.kick = 1 }
   /** Straight to the end of every movement, for pictures. */
-  settle() { for (const g of [...this.guests, this.peek]) if (g) { g.up = g.goal; g.face = { ...this.target(g) }; g.kick = 0; g.blink = 0 } }
+  settle() { for (const g of [...this.guests, this.peek]) if (g) { g.up = g.goal; g.face = { ...this.target(g) }; g.kick = 0; g.blink = 0; g.nextBlink = this.t + 5 } }
   private target(g: Guest): Face {
     let f = MOODS[g.mood]
     if (!g.talking && this.heat > 0.02 && this.guests.includes(g)) f = mixFace(f, { ...MOODS.nervous, tilt: f.tilt, lx: f.lx || MOODS.nervous.lx, ly: f.ly }, Math.min(1, this.heat))
