@@ -15,7 +15,10 @@ test("the home page offers Open Channel and its preview leads to the game", asyn
   await expect(preview.getByRole("link", { name: "Juga-hi →" })).toHaveAttribute("href", "./open-channel/");
   // Every way into a game opens it in a new tab, so the site stays open behind it.
   const plays = page.locator("a.btn-primary[href='./play.html'], a.btn-primary[href$='/']:not([href='./'])");
-  expect(await plays.count()).toBe(12);
+  // Each game has two: over its film and in its preview.
+  const games = await page.locator(".arcade dialog").count();
+  expect(games).toBeGreaterThan(5);
+  expect(await plays.count()).toBe(games * 2);
   for (const link of await plays.all()) await expect(link).toHaveAttribute("target", "_blank");
   expect(errors).toEqual([]);
 });
