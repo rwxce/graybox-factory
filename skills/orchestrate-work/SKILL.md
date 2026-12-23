@@ -38,6 +38,9 @@ Without Orca, it is the last line of the roadmap.
 
 - Answer a worker the same turn. Decide what is not in the short list of `make-game/auto.md`, "When to stop and ask".
 - Look at the pictures and the results yourself before you pass them on. A worker's report says what it meant to do.
+- **Look every fifteen minutes or so** while a worker runs, with a wake-up and not a wait inside a command: its last lines, its new pictures, its red gates. Then one line to the person, with the picture if there is a new one. If nothing is new, say it once and not again until something is.
+- **In Orca, a worker's plain status is stored and wakes nobody.** For what cannot wait (a red gate, a finished build) the brief asks for `orca orchestration send --type handoff`; for a question, `orca orchestration ask`.
+- Say that something is stopped, fixed or published after the command that proves it, not before.
 - When something goes wrong, fix it now and carry on. Do not stop to change the guides: write one line for the review (what, when, where) in `notes.md`, in the folder of part 3.
 - **Do not remove a worktree before the review**: its logs and pictures are evidence. The chats themselves stay on the computer.
 

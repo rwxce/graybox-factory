@@ -111,6 +111,7 @@ window.__game = {
   coinPositions() {
     return coins.filter((c) => c.visible).map((c) => ({ x: c.position.x, z: c.position.z }));
   },
+  menu,
   feel: feel.report,
 };
 

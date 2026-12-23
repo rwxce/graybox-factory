@@ -131,6 +131,7 @@ export function createMenu({ root, title, onPlay, onContinue, onRestart, hasSave
     get screen() {
       return stack.at(-1) ?? "play";
     },
+    names: Object.keys(screens), // the playtest opens each one and tries its buttons
     open,
     close,
     end(text) {

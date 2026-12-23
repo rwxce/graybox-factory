@@ -107,4 +107,14 @@ test("the look gate passes only on fresh scores of 4 or more with no serious fau
   const later = new Date(Date.now() + 5000);
   utimesSync(join(look, "check/sheet.png"), later, later);
   expect(gate().stderr).toContain("older than the pictures");
+
+  // The phone's list is judged apart: its own pictures and its own scores.
+  writeFileSync(join(look, "shots-phone.json"), JSON.stringify({ shots: [{ id: "start", see: "the path down" }] }));
+  const phone = () => spawnSync("node", [kit, "gate", "design/look/shots-phone.json"], { cwd: dir, encoding: "utf8" });
+  expect(phone().stderr).toContain("run look.mjs shots first");
+  mkdirSync(join(look, "check/phone"));
+  writeFileSync(join(look, "check/phone/sheet.png"), "");
+  expect(phone().stderr).toContain("score-phone.json: the critic has not scored");
+  writeFileSync(join(look, "score-phone.json"), JSON.stringify({ shots: { start: { reads: 4, palette: 4, light: 4, depth: 4, finish: 4 } } }));
+  expect(phone().status).toBe(0);
 });

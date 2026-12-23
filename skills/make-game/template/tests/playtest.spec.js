@@ -114,3 +114,85 @@ test("?probe writes on the screen what the device sends", async ({ page }) => {
   await page.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", pointerId: -5 })));
   await expect(page.locator("#probe")).toContainText("finger ids are below zero");
 });
+
+// Every panel the game can open. The menus come by themselves; a shop, a map, a dialogue or a verdict opened some other way
+// needs its line here:  shop: (page) => page.evaluate(() => window.__game.openShop())
+async function panels(page) {
+  const names = await page.evaluate(() => window.__game.menu.names);
+  return Object.fromEntries(names.map((name) => [name, async () => {
+    await page.evaluate((name) => {
+      window.__game.menu.close();
+      window.__game.menu.open(name);
+    }, name);
+    await page.waitForFunction((name) => window.__game.state.screen === name, name);
+  }]));
+}
+const PRESSABLE = "button, input, select, a[href], [role=button]";
+
+test("a press slid off a button does nothing", async ({ browser, browserName }) => {
+  // With a finger too: the button it began on hears it lift wherever that is, and a mouse never shows it. WebKit gives us no finger.
+  const faults = [];
+  for (const touch of browserName === "chromium" ? [true, false] : [false]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: touch, isMobile: touch });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.waitForFunction(() => window.__game?.state.ready);
+    const cdp = touch ? await context.newCDPSession(page) : null;
+    const finger = (type, at) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [{ x: at[0], y: at[1], id: 0 }] : [] });
+    // What a button could change. Add what yours do: a card taken, coins spent, a verdict given.
+    const now = () => page.evaluate(() => { const { screen, score, won } = window.__game.state; return { screen, score, won }; });
+    for (const [name, open] of Object.entries(await panels(page))) {
+      await open();
+      const buttons = await page.locator("button:visible").evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return { text: b.textContent, at: [r.x + r.width / 2, r.y + r.height / 2] }; }));
+      expect(buttons.length, `${name} has a button`).toBeGreaterThan(0);
+      for (const [i, { text, at }] of buttons.entries()) {
+        await open();
+        const before = await now();
+        const off = buttons.length > 1 ? buttons[(i + 1) % buttons.length].at : [4, 4]; // let go on the next one: that one was not pressed either
+        if (touch) {
+          await finger("touchStart", at);
+          await finger("touchMove", off);
+          await finger("touchEnd");
+        } else {
+          await page.mouse.move(...at);
+          await page.mouse.down();
+          await page.mouse.move(...off);
+          await page.mouse.up();
+        }
+        await page.waitForTimeout(80);
+        const after = await now();
+        if (JSON.stringify(after) !== JSON.stringify(before)) faults.push(`${name}: "${text}" slid off with a ${touch ? "finger" : "mouse"}: ${JSON.stringify(before)} became ${JSON.stringify(after)}`);
+      }
+    }
+    await context.close();
+  }
+  expect(faults).toEqual([]);
+});
+
+test("every panel fits a phone and hides nothing the player judges by", async ({ browser }) => {
+  // What has to be read or looked at to choose. Add yours; for things drawn in the canvas, let window.__game say where they are.
+  const JUDGED = ".logo, .screen h2, .screen p, .fields span, #hud";
+  const context = await browser.newContext({ hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.waitForFunction(() => window.__game?.state.ready);
+  const faults = [];
+  for (const [width, height] of [[844, 390], [667, 375], [360, 640]]) {
+    await page.setViewportSize({ width, height });
+    for (const [name, open] of Object.entries(await panels(page))) {
+      await open();
+      const found = await page.evaluate(([pressable, judged]) => {
+        const seen = (selector) => [...document.querySelectorAll(selector)].filter((e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 0);
+        const box = (e) => { const r = e.getBoundingClientRect(); return { e, name: (e.textContent || e.id || e.type).trim().slice(0, 24), l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+        const cross = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+        const buttons = seen(pressable).map(box);
+        const out = [...buttons, ...seen(judged).map(box)].filter((a) => a.l < -1 || a.t < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1).map((a) => `"${a.name}" is off the page`);
+        const over = buttons.flatMap((a, i) => [...buttons.slice(i + 1), ...seen(judged).map(box).filter((j) => !j.e.contains(a.e) && !a.e.contains(j.e))].filter((b) => cross(a, b)).map((b) => `"${a.name}" is over "${b.name}"`));
+        return [...out, ...over];
+      }, [PRESSABLE, JUDGED]);
+      faults.push(...found.map((f) => `${name} at ${width}x${height}: ${f}`));
+    }
+  }
+  expect(faults).toEqual([]);
+  await context.close();
+});

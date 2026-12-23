@@ -14,7 +14,7 @@ const ls = (dir) => readdirSync(join(root, dir), { withFileTypes: true });
 const GAMES = ls("games").filter((x) => x.isDirectory()).map((x) => x.name);
 const SPECS = ls("tests").filter((x) => x.name.endsWith(".spec.js")).map((x) => x.name.slice(0, -8));
 // The tests that use the skills' files and not the site.
-const KITS = ["cinematics", "control-panel", "controls-kit", "orchestrate-work", "plan-codex-art", "read-sheet", "skill-kits", "tune", "vendor"];
+const KITS = ["cinematics", "control-panel", "controls-kit", "orchestrate-work", "plan-codex-art", "play-tool", "read-sheet", "skill-kits", "tune", "vendor"];
 
 /** What to run for these changed files. A path no rule knows runs everything: a new folder is never left out in silence. */
 export function plan(files) {
