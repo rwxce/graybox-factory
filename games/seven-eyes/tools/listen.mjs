@@ -52,6 +52,7 @@ const line = async (n) => { const x = await render(n), f = []; for (let i = 2205
 // ---- Effects
 rows.push('', '## Effects', '', HEAD, LINE); const E = {}
 for (const e of events.effects) { const m = measure(await render(`sfx:${e}`)); E[e] = m; basic(e, m); row(e, m); check(m.start < 0.12, `${e} answers late (${m.start - 0.05} s)`) }
+for (const [v, n] of [[1, 'silver'], [2, 'gold']]) { const m = measure(await render(`sfx:seal:${v}`)); basic(`seal ${n}`, m); row(`seal, ${n}`, m) }
 for (const v of [2, 12, -12]) { const m = measure(await render(`sfx:scrub:${v}`, 1)); basic(`scrub ${v}`, m); row(`scrub at ${v} s/s`, m) }
 const by = { press: 'ratchet', talk: 'voices' }; for (const e of events.names) check(E[by[e] ?? e] || e === 'talk', `event ${e} has no sound`)
 

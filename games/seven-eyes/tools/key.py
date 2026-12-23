@@ -1,6 +1,6 @@
 """TINT=r,g,b multiplies the colours (0-2), to bring an orange drawing back to the palette.
 Cuts a drawing out of its flat #00a0ff background.   python3 tools/key.py in.png out.webp [size] [left top right bottom, 0-1]
-    BOX=x,y,side   a square in pixels, which may stick out of the drawing      TRIM=1   cuts away what is empty"""
+    BOX=x,y,side or x,y,w,h   a piece in pixels, which may stick out of the drawing      TRIM=1   cuts away what is empty"""
 import os, sys, subprocess, tempfile
 from PIL import Image
 src, out = sys.argv[1:3]; size = int(sys.argv[3]) if len(sys.argv) > 3 else 1024
@@ -9,7 +9,7 @@ key = im.getpixel((6, 6))
 if len(sys.argv) > 7:
     l, t, r, b = (float(v) for v in sys.argv[4:8]); w, h = im.size; im = im.crop((int(l * w), int(t * h), int(r * w), int(b * h)))
 if os.environ.get('BOX'):
-    x, y, n = (int(v) for v in os.environ['BOX'].split(',')); q = Image.new('RGB', (n, n), key); q.paste(im, (-x, -y)); im = q
+    x, y, n, *m = (int(v) for v in os.environ['BOX'].split(',')); q = Image.new('RGB', (n, *(m or [n])), key); q.paste(im, (-x, -y)); im = q
 tint = [float(v) for v in os.environ.get('TINT', '1,1,1').split(',')]
 memo = {}
 def cut(p):

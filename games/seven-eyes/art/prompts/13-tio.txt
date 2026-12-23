@@ -1,0 +1,14 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as tio.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light, dark outline). model.png is a finished piece of the same set: match its paint and level of detail, but NOT its orange cast.
+
+A landscape picture, 2:1 or as wide as you can, with two drawings of the SAME object side by side, one centred in each half, same size: the "Tió de Nadal", the traditional Catalan Christmas log. It is a short, thick, cheerful log of real wood lying on its side, with rough brown bark, and a pale round sawn end that is its face. On its head, a soft plum-purple Catalan "barretina": a long floppy wool cap with a dark band, its tip falling to one side. A sage-green wool blanket with thin mustard checks lies over its back. It stands on two short stick legs at the face end; the other end of the log rests on the floor.
+
+LEFT HALF, looking at us: seen from the front and a little from the side. The big round sawn face is at the LEFT, turned to the viewer, almost a full circle, as tall as the log; the body with the blanket goes away to the RIGHT. The face has a round, dull brick-red wooden nose just below its middle, soft rosy cheeks and a simple wide painted smile below the nose. THE EYES ARE MISSING: the upper half of the face, between the cap and the nose, is smooth, empty pale wood. Code adds the eyes and eyebrows later as moving pieces.
+
+RIGHT HALF, turned to the wall: the same log seen from behind. Its plain back end, a sawn circle with tree rings and no face, is at the LEFT, turned to the viewer; the blanket is over the middle; the cap is at the far end, at the RIGHT. There the log cheats a little: its round face leans out past the right end of the body, so that we see a wide slice of it in profile, with the red nose pointing right and the corner of the smile. In that slice too the eye is missing: smooth, empty pale wood above the nose, big enough for one eye.
+
+Each drawing fills about 80% of its half's width and stands on an invisible floor at 88% of the picture's height. They do not touch each other, the middle or the edges.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no floor, no gradient, no texture, no paper edge or white border round the logs, no dividing line. No bright blue on the logs.
+Must NOT appear: eyes, eyebrows, eyelids, arms, hands, sticks for hitting, sweets, presents, text, frames, other figures, shadows on the background.

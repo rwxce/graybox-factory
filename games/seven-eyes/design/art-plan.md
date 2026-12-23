@@ -15,13 +15,16 @@ Sizes are CSS pixels, phone / computer; files are drawn at up to three times tha
 |---|---|---|---|---|---|---|
 | Style picture | the target | - | 1 | no | Codex default | 1 |
 | Martina, blank face (**sample**) | cases 1, 9 | 230 / 420 tall; 50 in the scene | 1 front | yes | Codex Astra | 2 |
-| Eyes, brows, mouths | every face | eye 34 / 60, mouth 60 / 110 | 21 on one grid | yes | Codex Astra | 3 |
+| Eyes, brows, mouths | every face | eye 34 / 60, mouth 60 / 110 | any | yes | drawn by code after the sample: they move better and match the paint | - |
 | Pol + Nil | 2, 3, 6, 8, 13 | same as Martina | 1 each | yes | Codex Astra | 4 |
 | Queralt + Jan | 5, 6, 11, 12 | same | 1 each | yes | Codex Astra | 5 |
 | Twin (the other one mirrored and recoloured by code) + Aina | 4, 7, 10 | same | 1 each | yes | Codex Astra | 6 |
 | Grandma Remei + the Kings' page | 6, reprimands | same | 1 each | yes | Codex Astra | 7 |
 | Melcior, Gaspar, Baltasar | last case | 200 / 360 | 1 each | yes | Codex Astra | 8 |
-| Botifarra the cat (sit, walk, stretched) + Tió + home dels nassos | scenes | 70-110 / 130-190 | 3+1+1 | yes | Codex Astra | 9 |
+| Botifarra the cat: sit, two steps without and two with the sausage scarf, reach, inside the fridge, leap, sit proud, sit staring, asleep twice | 1, 2 | 95-190 / 160-190 | 12 | yes | Codex Astra | 12 |
+| Tió without eyes: facing us, turned to the wall | 11 | 110 / 200 | 2 | yes | Codex Astra | 13 |
+| Page, father, mother, man of the noses | 1, 4, 8, 10, reprimands | as the children | 1 each | yes | Codex Astra | 9 |
+| Clothes and limbs in greys, dyed by code for everybody | every puppet | 20-200 | 16 parts | yes | Codex Astra | 3 |
 | En Fumera, half length in soot | title, bucket, ending | 300 / 520 | 1 | yes | Codex Astra | 10 |
 | Icon | site | 1024 square | 1 | no | Codex default | 11 |
 | Martí's false moustache, wig, jackets, llufa, béchamel | disguises | 20-90 | - | yes | SVG in code | - |
@@ -45,3 +48,8 @@ Before the slug change one call was interrupted with no picture; it is in the lo
 4. Eyes, brows and mouths; look again.
 5. Then two calls at a time, with the prompt corrected.
 **If blank faces fail twice:** draw whole faces and cover eyes and mouth with painted paper patches, which suits the paper theatre.
+
+## What changed while building (13 calls used, 5 left)
+- The sheet of eyes and mouths became code; its call went to painted **clothes and limbs**, because coded bodies looked poor beside a painted head.
+- The man of the noses went with the grown-ups (call 9), as father and mother needed faces too. The cat and the Tió were first coded; painted ones came at the end, when the poses the scenes really use were known, so none was wasted.
+- The five left are for a fault the last critics name. None is planned.

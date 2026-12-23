@@ -46,8 +46,8 @@ function itWasTheCat(): Case {
     { id: 'fridge', name: N.fridge, kind: 'prop', look: 'gatnevera', room: 'kitchen', x: FRIDGE, z: 1.5, state: [[0, 'tancada'], [2.8, 'oberta'], [4.8, 'buida']], glow: [[0, 0], [2.8, 0.4]], rot: [[3.4, 0], [3.6, 1.5], [3.8, -1.5], [4.0, 1.5], [4.2, -1.5], [4.4, 1.2], [4.6, 0]] },
     { id: 'cat', name: N.cat, kind: 'prop', look: 'gatcat', room: [[0, 'kitchen'], [8.8, 'living']], x: X,
       y: [[0, 0], ...arc(3.0, 0, 3.4, 1.35, 2.3), [3.6, 1.35], [3.75, 1.5], [3.9, 1.35], [4.2, 1.35], [4.35, 1.5], [4.5, 1.35], ...arc(4.8, 1.35, 5.25, 0, 2.2), ...arc(9.9, 0, 10.3, TABLE, 2.6), ...arc(14.0, TABLE, 14.35, 0.45, 2.2)], z: [[0, 2.8], [8.8, 2.8], [9.9, 2.8], [10.3, 2.05], [14.0, 2.05], [14.35, 3.7]],
-      flip: [[0, false], [6.3, true], [14.0, false], [14.9, true]], rot: [[3.0, 0], [3.2, -14], [3.4, 0], [9.9, 0], [10.05, 16], [10.3, 0], [14.0, 0], [14.15, 12], [14.35, 0]],
-      state: [[0, 'sit'], [0.9, 'you'], ...flicker(1.7, 2.3, 'walk1', 'walk2'), [2.3, 'reach'], [3.0, 'walk1'], ...flicker(3.4, 4.8, 'rummage', 'rummage2', 0.15), [4.8, 'scarf1'], [5.25, 'glam'], [5.85, 'glam2'], ...flicker(6.3, 11.7, 'scarf1', 'scarf2'), [11.7, 'glam'], ...flicker(12.25, 14.3, 'scarf1', 'scarf2'), [14.35, 'glam2'], [14.9, 'dormbufanda']] },
+      flip: [[0, false], [3.75, true], [4.1, false], [4.45, true], [4.7, true], [5.25, false], [6.3, true], [14.0, false], [14.9, true]], rot: [[3.0, 0], [3.2, -14], [3.4, 0], [9.9, 0], [10.05, 16], [10.3, 0], [14.0, 0], [14.15, 12], [14.35, 0]],
+      state: [[0, 'sit'], ...flicker(1.7, 2.3, 'walk1', 'walk2'), [2.3, 'reach'], [3.0, 'walk1'], [3.4, 'rummage'], [4.8, 'leap'], [5.25, 'glam'], [5.85, 'glam2'], ...flicker(6.3, 9.9, 'scarf1', 'scarf2'), [9.9, 'leap'], ...flicker(10.3, 11.7, 'scarf1', 'scarf2'), [11.7, 'glam'], ...flicker(12.25, 14.0, 'scarf1', 'scarf2'), [14.0, 'leap'], [14.35, 'glam2'], [14.9, 'dormbufanda']] },
     { id: 'string', name: N.string, kind: 'prop', look: 'gatristra', room: [[0, null], [5.25, 'kitchen'], [8.8, 'living'], [14.15, null]], x: shift(X, 2.7), y: [[0, 0], [9.9, 0], [10.3, 0.9], [10.7, TABLE]], z: [[0, 2.75], [9.9, 2.75], [10.3, 2.1]], flip: true, state: [[0, 'a'], ...flicker(6.3, 11.7, 'a', 'b', 0.2), [11.7, 'a'], ...flicker(12.25, 14.2, 'a', 'b', 0.2)], rot: [[9.9, 0], [10.1, -20], [10.5, 0]] },
     { id: 'shepB', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[11.3, 10.6], [12.5, 10.85]], y: [[0, TABLE], ...arc(11.3, TABLE, 12.5, 2.35, 7)], z: [[11.3, 2.2], [11.7, 2.7]], rot: [[11.3, 0], [12.5, 720]], state: [[0, 'b'], [11.3, 'b/vola'], [14.4, 'b/son']] },
     { id: 'shepA', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[12.3, 9.6], [13.1, 8.15]], y: [[0, TABLE], ...arc(12.3, TABLE, 13.1, 2.35, 6.4)], z: [[12.3, 2.2], [12.6, 2.7]], rot: [[12.3, 0], [13.1, -360]], state: [[0, 'a'], [11.9, 'a/vola']] },
@@ -62,7 +62,7 @@ function itWasTheCat(): Case {
   return { ...shared, who: ['nil'], things, right: 'present',
     rungs: [
       { claim: ['Ha sigut el gat, amb una bufanda de botifarres', 'Ha sido el gato, con una bufanda de butifarras', 'It was the cat, in a scarf of sausages'], picture: ['gatcat:glam'], backs: true,
-        proofs: [{ thing: 'cat', room: 'kitchen', from: 4.8, to: 8.4 }, { thing: 'cat', room: 'living', from: 9.2, to: 16 }, { thing: 'string', from: 5.25, to: 14.15 }],
+        proofs: [{ thing: 'cat', room: 'kitchen', from: 3, to: 8.4 }, { thing: 'cat', room: 'living', from: 9.2, to: 16 }, { thing: 'string', from: 5.25, to: 14.15 }],
         answer: [say('proud', 'Ho veu?', '¿Lo ve?', 'See?', 0.5), say('think', 'I ja li he dit que no li quedaven bé.', 'Y mira que le dije que no le quedaban bien.', 'And I told him they didn’t suit him.', 0.5), say('whisper', 'I al caganer no li ha passat res.', 'Y al caganer no le ha pasado nada.', 'And nothing happened to the caganer.', 0.8)] },
       { claim: ['Al caganer no li ha passat res', 'Al caganer no le ha pasado nada', 'Nothing happened to the caganer'], picture: ['gatcaganer'], backs: true,
         proofs: [{ thing: 'caganer', room: 'living', from: 11.4, to: 16 }],
@@ -137,7 +137,7 @@ const shared = {
   rooms: [{ id: 'living', set: 'living', name: ['la sala', 'la sala', 'the living room'], light: 'evening' }, { id: 'kitchen', set: 'kitchen', name: ['la cuina', 'la cocina', 'the kitchen'], light: 'evening' }],
   opening: [
     say('sulk', 'Ha sigut el gat.', 'Ha sido el gato.', 'It was the cat.'),
-    say('calm', 'S’ha posat les botifarres de bufanda i se n’ha anat a passejar per Betlem.', 'Se ha puesto las butifarras de bufanda y se ha ido a pasear por Belén.', 'He put the sausages on as a scarf and strolled off through Bethlehem.', 0.6),
+    say('calm', 'S’ha posat les botifarres de bufanda i se n’ha anat a passejar per Betlem.', 'Se ha puesto butifarras de bufanda y se ha ido a pasear por Belén.', 'He put the sausages on as a scarf and strolled off through Bethlehem.', 0.6),
   ],
   so: [say('think', 'Això no ha sigut. Ho hauria vist.', 'Eso no ha sido. Lo habría visto.', 'It wasn’t that. I’d have seen it.'), say('calm', 'Per què té el dit tan llarg?', '¿Por qué tiene el dedo tan largo?', 'Why is your finger so long?'), say('sweet', 'Miri més avall. Jo sempre miro avall.', 'Mire más abajo. Yo siempre miro abajo.', 'Look lower down. I always look lower down.')],
 } satisfies Partial<Case>

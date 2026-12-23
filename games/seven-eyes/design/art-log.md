@@ -13,3 +13,8 @@
 | 11:57 | the three Kings, `08-kings.txt` | gpt-6.3-astra | 1 | yes | kept | busts end in a round base instead of the edge: cropped above it |
 | 11:57 | page, father, mother, man of the noses, `09-grownups.txt` | gpt-6.3-astra | 1 | yes | kept | none |
 | 11:59 | en Fumera, half length, `10-fumera.txt` | gpt-6.3-astra | 1 | yes | kept; he is the title, the bucket and the ending. Seven live eyes by code on the smooth brow | bricks under his hands are redder than the palette: covered by the lintel of the title |
+| 12:06 | icon, `art/prompts/11-icon.txt` | default | 1 | yes | kept; 1254x1254, scaled to 1024 in `public/icon.png`. Seven eyes counted, one astonished | none |
+| 12:17 | Botifarra the cat, 12 poses in one 4x3 sheet, `art/prompts/12-cat.txt` (1536x1152; about 160-190 px on screen, 384 px cells) | gpt-6.3-astra | 1 | yes | kept; 17,454 tokens. Poses taken from the running scenes, not from the plan: walking with and without the scarf, reaching for the fridge, inside the fridge from behind, leaping, sitting, asleep | one pose twice (looking back in the fridge) is the same picture mirrored by code |
+| 12:17 | the Tió, facing us and turned to the wall, `art/prompts/13-tio.txt` (two drawings, 1774x887) | gpt-6.3-astra | 1 | yes | kept; 15,166 tokens. A sheet of its own: it is half as big again as the cat. No eyes, code moves them | none |
+
+**13 calls used of 18 planned. No repeat was needed.**

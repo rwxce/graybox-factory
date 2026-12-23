@@ -18,7 +18,7 @@ export const HELD: Record<string, T> = {
   'bota-ma': ['la bota a la mà', 'la bota en la mano', 'the boot on his hand'], llesca: ['el pa sec', 'el pan seco', 'the dry bread'], cullera: ['la cullera', 'la cuchara', 'the spoon'], got: ['el got d’aigua', 'el vaso de agua', 'the glass of water'],
   gatscarf: ['la bufanda de botifarres', 'la bufanda de butifarras', 'the sausage scarf'],
   gatestrella: ['l’estrella', 'la estrella', 'the star'],
-  nas_cal: ['el calendari', 'el calendario', 'the calendar'], nas_con_cap: ['el barret de festa', 'el gorro de fiesta', 'the party hat'], nas_gorra: ['la gorra', 'la gorra', 'the cap'], nas_calpetit: ['el calendari nou', 'el calendario nuevo', 'the new calendar'], nas_moneda: ['la moneda', 'la moneda', 'the coin'],
+  nas_con_cap: ['el barret de festa', 'el gorro de fiesta', 'the party hat'], nas_gorra: ['la gorra', 'la gorra', 'the cap'], nas_calpetit: ['el calendari nou', 'el calendario nuevo', 'the new calendar'], nas_moneda: ['la moneda', 'la moneda', 'the coin'],
   'raim-gra': ['el gra de raïm', 'la uva', 'the grape'], 'raim-grapat': ['un grapat de raïm', 'un puñado de uvas', 'a fistful of grapes'], 'raim-galtes': ['les galtes plenes', 'los mofletes llenos', 'the full cheeks'], 'raim-barret': ['el barret de festa', 'el gorro de fiesta', 'the party hat'],
   'bruna-trenes': ['les trenes de llana', 'las trenzas de lana', 'the wool plaits'], 'bruna-pinzell': ['el pinzell', 'el pincel', 'the paintbrush'], 'bruna-llibre': ['el llibre, al revés', 'el libro, al revés', 'the book, upside down'],
   'queralt-cartera': ['la cartera', 'la cartera', 'the briefcase'], 'queralt-entrada': ['l’entrada', 'la entrada', 'the ticket'],

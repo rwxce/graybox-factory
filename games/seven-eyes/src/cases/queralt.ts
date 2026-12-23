@@ -33,7 +33,7 @@ export default {
         mood: [[0, 'nervous'], [1, 'think'], [1.6, 'smug'], [2.05, 'shock'], [2.55, 'smug'], [3.7, 'shock'], [4.75, 'nervous'], [6.3, 'smug'], [9.05, 'proud'], [10.6, 'smug'], [11.4, 'calm'], [12.7, 'think'], [13.3, 'proud']],
         hand: [[0, 'queralt-cartera'], [1, null], [1.65, 'queralt-cartera:grossa'], [2.05, null], [2.95, 'queralt-cartera:grossa'], [3.25, null], [4.75, 'queralt-cartera:grossa'], [7.9, null]] },
       // Set down open at each stop, so the loot drops in and her face stays in sight.
-      { id: 'bag', name: ['la cartera', 'la cartera', 'the briefcase'], kind: 'prop', look: 'queralt-cartera', state: [[0, ''], [1.6, 'grossa']], room: [[0, null], [1, 'hearth'], [1.65, null], [2.05, 'hearth'], [2.95, null], [3.25, 'hearth'], [4.75, null], [7.9, 'bedroom'], [9.25, null]], x: [[1, 5], [1.65, 5], [1.66, 7.3], [2.95, 7.3], [2.96, 10.1], [4.75, 10.1], [4.76, 7.7]], z: 4, rot: [[1.55, 0], [1.62, 7], [1.7, 0], [2.8, 0], [2.86, -9], [2.93, 6], [3.3, 0], [3.76, 0], [3.82, 7], [3.9, 0]] },
+      { id: 'bag', name: ['la cartera', 'la cartera', 'the briefcase'], kind: 'prop', look: 'queralt-cartera', state: [[0, ''], [1.6, 'grossa']], room: [[0, null], [1, 'hearth'], [1.65, null], [2.05, 'hearth'], [2.95, null], [3.25, 'hearth'], [4.75, null], [7.9, 'bedroom'], [9.6, null]], x: [[1, 5], [1.65, 5], [1.66, 7.3], [2.95, 7.3], [2.96, 10.1], [4.75, 10.1], [4.76, 7.7]], z: 4, rot: [[1.55, 0], [1.62, 7], [1.7, 0], [2.8, 0], [2.86, -9], [2.93, 6], [3.3, 0], [3.76, 0], [3.82, 7], [3.9, 0]] },
 
       { id: 'plinth0', name: ['la peanya', 'la peana', 'the plinth'], kind: 'prop', look: 'queralt-peu', state: 'ovella', room: 'bedroom', x: 3.2, z: 1.7, tap: false },
       { id: 'plinth1', name: ['la peanya', 'la peana', 'the plinth'], kind: 'prop', look: 'queralt-peu', state: 'coixi', room: 'bedroom', x: 6.2, z: 1.7, tap: false },
@@ -44,8 +44,8 @@ export default {
       { id: 'rope', name: ['el cordó', 'el cordón', 'the velvet rope'], kind: 'prop', look: 'queralt-cordo', room: 'bedroom', x: 7.9, z: 4.3 },
 
       { id: 'booth', name: ['la guixeta', 'la taquilla', 'the box office'], kind: 'prop', look: 'queralt-guixeta', room: 'corridor', x: 9.4, z: 2.9 },
-      { id: 'pol', name: ['en Pol', 'Pol', 'Pol'], kind: 'puppet', look: 'pol', clothes: pol, room: [[0, null], [7.6, 'corridor'], [14.2, null], [14.3, 'bedroom']], x: [[7.6, 0.6], [9.4, 5.4], [13.1, 5.4], [14.2, 1], [14.3, 0.6], [15.1, 3.2]], z: [[0, 3.6], [14.2, 3.6], [14.3, 3.1]],
-        flip: [[0, false], [12.1, false], [13.1, true], [14.25, false]], pose: [[0, 'stand'], [10, 'shrug'], [10.6, 'stand'], [11.7, 'shrug'], [12, 'push'], [12.6, 'stand'], [12.9, 'reach'], [13.3, 'stand'], [15.1, 'climb']], mood: [[0, 'smile'], [10, 'think'], [11.4, 'nervous'], [12, 'sweet'], [12.9, 'smile'], [15, 'sweet']], hand: [[0, null], [12.9, 'queralt-entrada'], [15.1, null]] },
+      { id: 'pol', name: ['en Pol', 'Pol', 'Pol'], kind: 'puppet', look: 'pol', clothes: pol, room: [[0, null], [7.6, 'corridor'], [14.2, null], [14.3, 'bedroom']], x: [[7.6, 0.6], [9.4, 5.4], [13.1, 5.4], [14.2, 1], [14.3, 0.8], [15.15, 4.9]], z: [[0, 3.6], [14.2, 3.6], [14.3, 3.1]],
+        flip: [[0, false], [12.1, false], [13.1, true], [14.25, false], [15.15, true]], pose: [[0, 'stand'], [10, 'shrug'], [10.6, 'stand'], [11.7, 'shrug'], [12, 'push'], [12.6, 'stand'], [12.9, 'reach'], [13.3, 'stand'], [15.2, 'climb']], mood: [[0, 'smile'], [10, 'think'], [11.4, 'nervous'], [12, 'sweet'], [12.9, 'smile'], [15, 'sweet']], hand: [[0, null], [12.9, 'queralt-entrada'], [15.1, null]] },
       { id: 'sheep', name: ['l’ovella', 'la oveja', 'the sheep'], kind: 'prop', look: 'oveella2', state: [[0, 'corre1'], ...Array.from({ length: 9 }, (_, i) => [8 + i * 0.2, i % 2 ? 'corre1' : 'corre2'] as const), [9.9, ''], [11.9, 'corre1'], [12.15, 'salta'], [12.65, '']], room: [[0, null], [7.9, 'corridor']], x: [[7.9, -0.4], [9.9, 3.5], [11.9, 3.5], [12.2, 6.2], [12.65, 8.2]], y: [[7.9, 0], [8.2, 0.25], [8.5, 0], [8.8, 0.25], [9.1, 0], [9.4, 0.25], [9.7, 0], [12.2, 0], [12.45, 4.2], [12.65, 2.55], [12.8, 2.8], [12.95, 2.55]], z: [[7.9, 4], [11.9, 4], [12.2, 3.4]], size: 1.5, rot: [[12.2, 0], [12.4, -20], [12.65, 0], [14.2, 0], [14.35, 6], [14.5, 0]] },
     ],
     opening: [
@@ -55,7 +55,7 @@ export default {
       { who: 'queralt', mood: 'swear', text: ['La meva clienta no ha entrat mai en aquesta xemeneia.', 'Mi clienta no ha entrado nunca en esta chimenea.', 'My client has never been inside this fireplace.'] },
     ],
     rungs: [
-      { claim: ['No ha entrat mai en aquesta xemeneia', 'Nunca ha entrado en esta chimenea', 'She has never been in this fireplace'], picture: ['no', 'queralt', 'queralt-fumera:set'],
+      { claim: ['No ha entrat mai en aquesta xemeneia', 'Nunca ha entrado en esta chimenea', 'She has never been in this fireplace'], picture: ['no', 'queralt', 'queralt-llar'],
         proofs: [
           { thing: 'queralt', room: 'hearth', from: 0.3, to: 5.9 }, { thing: 'queralt:hand', room: 'hearth', from: 0.3, to: 5.9 }, { thing: 'bag', room: 'hearth', from: 1, to: 4.75 },
           ...(['receipt1', 'receipt2', 'receipt3'] as const).map((thing, i) => ({ thing, from: [1.8, 3, 3.7][i], to: END, answer: [
@@ -71,7 +71,7 @@ export default {
           mine,
         ] },
       { claim: ['A casa, tot és seu', 'En casa, todo es suyo', 'Everything at home is hers'], picture: ['queralt', 'queralt-cartera'],
-        proofs: [{ thing: 'cushion', room: 'bedroom', from: 8.45, to: END }, { thing: 'teeth', room: 'bedroom', from: 8.75, to: END }, { thing: 'plait', room: 'bedroom', from: 9.05, to: END }, { thing: 'paquita', from: 0, to: END }, { thing: 'rope', from: 0, to: END }, { thing: 'queralt', room: 'bedroom', from: 6.5, to: 10.3 }, { thing: 'queralt:hand', room: 'bedroom', from: 6.5, to: 7.95 }, { thing: 'bag', room: 'bedroom', from: 7.9, to: 9.25 }],
+        proofs: [{ thing: 'cushion', room: 'bedroom', from: 8.45, to: END }, { thing: 'teeth', room: 'bedroom', from: 8.75, to: END }, { thing: 'plait', room: 'bedroom', from: 9.05, to: END }, { thing: 'paquita', from: 0, to: END }, { thing: 'rope', from: 0, to: END }, { thing: 'queralt', room: 'bedroom', from: 6.5, to: 10.3 }, { thing: 'queralt:hand', room: 'bedroom', from: 6.5, to: 7.95 }, { thing: 'bag', room: 'bedroom', from: 7.9, to: 9.6 }],
         answer: [
           { who: 'queralt', mood: 'collapse', wait: 0.8, text: ['Això no és robar.', 'Eso no es robar.', 'That isn’t stealing.'] },
           { who: 'queralt', mood: 'proud', wait: 0.5, text: ['Hi ha un cordó.', 'Hay un cordón.', 'There’s a velvet rope.'] },

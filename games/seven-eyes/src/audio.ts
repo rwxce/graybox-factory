@@ -47,13 +47,15 @@ function under(d: Desk, from: number, to: number) { const g = d.under.gain; g.ca
 function silence(d: Desk, from: number, len: number) { const g = d.hole.gain; g.cancelScheduledValues(from); g.setTargetAtTime(0.06, from, 0.05); g.setTargetAtTime(1, from + len, 0.7) }
 
 // ---- What needs more than one recipe
-let shutAt = 0, scrubAt = 0, scrubT = 0, lever: GainNode | null = null
+let shutAt = 0, bribeAt = -9, scrubAt = 0, scrubT = 0, lever: GainNode | null = null
 function letLever() { if (!lever || !live || document.querySelector('.held')) return; lever.gain.setTargetAtTime(0, live.ctx.currentTime, 0.015); lever = null }
 function answer(e: EventName, data?: any) {
   const d = ready(); if (!d) return; const t = d.ctx.currentTime + 0.005
   if (e === 'talk') { hush(); voice = say(d, data.who as HeadId | 'off', String(data.text ?? ''), data.mood as Mood | undefined, settings.lang, tune.typeMs / 1000, t); under(d, t, voice.end) }
   else if (e === 'press') { if (document.querySelector('.held')) { lever = d.ctx.createGain(); lever.connect(d.fx); EFFECTS.ratchet({ ...d, fx: lever }, t, tune.holdMs / 1000) } else sfx('click') }
   else if (e === 'shut') { shutAt = Math.max(t, shutAt + 0.17); EFFECTS.shut(d, shutAt, 0) } // two eyes never close as one
+  else if (e === 'bribe') { bribeAt = t; EFFECTS.bribe(d, t, 0) } else if (e === 'wash') EFFECTS.wash(d, t - bribeAt < 0.2 ? t + 0.45 : t, 0) // the bite first, then the eye it buys
+  else if (e === 'seal') EFFECTS.seal(d, t, data === 'gold' ? 2 : data === 'silver' ? 1 : 0)
   else if (e === 'scrub') {
     const now = performance.now() / 1000; if (now - scrubAt < 0.045) return
     const s = Number(document.querySelector<HTMLElement>('#rail')?.style.getPropertyValue('--t')) * Number(document.querySelector('#rail')?.getAttribute('aria-valuemax') ?? 14), gap = now - scrubAt, v = gap < 0.4 ? (s - scrubT) / gap : 1; scrubAt = now; scrubT = s; EFFECTS.scrub(d, t, Number.isFinite(v) ? v : 1)

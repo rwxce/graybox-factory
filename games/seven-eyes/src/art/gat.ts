@@ -24,58 +24,8 @@ export function links(p: readonly (readonly [number, number])[], w = 24, from = 
   return s
 }
 
-// ---- Botifarra
-const FUR = '#a08a70', DARK = '#5b4a3e', CREAM = '#eadbc0'
-type Eyes = 'open' | 'glam' | 'sleep' | 'you'
-function face(eyes: Eyes) {
-  const e = eyes === 'open' || eyes === 'you'
-    ? [-21, 21].map((x) => oval(x, -4, 13, 14, '#f6e7b8') + oval(x + (eyes === 'open' ? 6 : 0), -3, 6, 10, '#241613') + oval(x + (eyes === 'open' ? 8 : 2), -8, 2.5, 3, '#fff8e0') + `<path d="M${x - 15} -5Q${x} ${eyes === 'you' ? -10 : -20} ${x + 15} -5L${x + 15} -22H${x - 15}Z" fill="${FUR}"/>` + line(`M${x - 14} -5Q${x} ${eyes === 'you' ? -9 : -19} ${x + 14} -5`, ink, 4)).join('')
-    : eyes === 'glam' ? line('M-34 -6Q-21 6 -9 -4M9 -4Q21 6 34 -6', ink, 5) + line('M-34 -6l-7 -5M-29 -1l-7 1M34 -6l7 -5M29 -1l7 1', ink, 3.5)
-      : line('M-33 -2Q-21 8 -9 -2M9 -2Q21 8 33 -2', ink, 5)
-  return piece('M-52 4C-55 -20 -52 -50 -45 -68Q-30 -60 -19 -45Q0 -51 19 -45Q30 -60 45 -68C52 -50 55 -20 52 4L60 16L47 21C40 40 22 48 0 48C-22 48 -40 40 -47 21L-60 16Z', FUR,
-    `<path d="M-43 -56L-24 -42L-45 -28ZM43 -56L24 -42L45 -28Z" fill="#c08a80"/>` + line('M0 -50V-26M-13 -48L-10 -28M13 -48L10 -28', DARK, 7) + line('M-60 -2L-40 2M-58 12L-40 12M60 -2L40 2M58 12L40 12', DARK, 6))
-    + e + oval(-12, 24, 16, 12, CREAM) + oval(12, 24, 16, 12, CREAM) + `<path d="M-8 9H8L0 18Z" fill="#7d4a5a"/>` + line(eyes === 'glam' ? 'M0 18V23Q-9 33 -19 24M0 23Q9 33 19 24' : 'M0 18V23Q-7 29 -14 25M0 23Q7 29 14 25', ink, 3.5)
-    + line('M-26 20L-60 12M-26 26L-62 30M26 20L60 12M26 26L62 30', '#fbf0d6', 2.5)
-}
-const stripes = (d: string) => line(d, DARK, 10, 0.8)
-const paw = (x: number, y: number, c = CREAM) => piece(`M${x - 15} ${y}Q${x - 16} ${y - 18} ${x + 2} ${y - 18}Q${x + 22} ${y - 16} ${x + 21} ${y}Z`, c, '', 7) + line(`M${x + 5} ${y - 3}v-7M${x + 13} ${y - 3}v-6`, ink, 2, 0.5)
-const leg = (x: number, y: number, tx: number, far = false) => line(`M${x} ${y}Q${(x + tx) / 2 + 4} ${(y + 246) / 2} ${tx} 240`, far ? '#7e6b57' : FUR, 27) + (far ? '' : line(`M${x + 6} ${y + 10}Q${(x + tx) / 2 + 10} ${(y + 246) / 2} ${tx + 6} 232`, '#fff0c8', 6, 0.2)) + paw(tx, 253, far ? '#c4b496' : CREAM)
-const tail = (d: string) => line(d, '#6d5b4b', 27) + line(d, FUR, 20) + `<path d="${d}" fill="none" stroke="${DARK}" stroke-width="20" stroke-dasharray="9 17"/>`
-function walking(step: 1 | 2, scarf: boolean) {
-  const k = step === 1 ? 1 : -1
-  return tail(step === 1 ? 'M60 128C20 118 8 80 22 50C30 32 48 34 46 48' : 'M60 128C22 122 2 86 12 54C18 36 38 34 38 50')
-    + leg(84, 168, 84 - 22 * k, true) + leg(202, 172, 202 + 20 * k, true)
-    + piece('M46 150C40 112 74 98 112 104C150 110 176 96 212 100C246 104 250 150 236 176C206 198 160 186 128 192C92 200 54 190 46 150Z', FUR, stripes('M84 96Q92 122 82 150M112 98Q122 126 110 156M142 98Q152 124 142 154M172 96Q182 120 172 148') + oval(150, 200, 90, 18, CREAM, 0.7))
-    + leg(78, 170, 78 + 22 * k) + leg(212, 170, 212 - 20 * k)
-    + (scarf ? links([[34, 176], [58, 140], [96, 112], [138, 106], [182, 116]], 25, 2) : '')
-    + move(236, 82 + (step === 1 ? 0 : 5), face(scarf ? 'glam' : 'open'), scarf ? -9 : 0)
-    + (scarf ? links([[178, 122], [212, 146], [250, 146], [286, 120]], 27) + links([[186, 146], [222, 170], [262, 166]], 25, 1) + links([[250, 160], [262, 200]], 24, 2) : '')
-}
-function sitting(eyes: Eyes, scarf: boolean, up = 0) {
-  return tail(up ? 'M96 238C40 246 14 206 30 170C38 154 54 158 50 172' : 'M96 238C46 254 10 236 20 206C26 192 42 196 40 208')
-    + piece('M84 250C62 204 88 132 128 108L190 108C214 140 224 200 214 250Z', FUR, stripes('M84 178L112 186M80 206L112 210M98 150L122 160') + oval(168, 170, 26, 56, CREAM, 0.85) + line('M156 150l6 10M172 156l5 10M160 178l6 10', '#c9b797', 4))
-    + piece('M80 250C70 206 104 188 130 208C146 222 142 244 134 250Z', FUR, stripes('M88 206Q104 214 104 232'), 10)
-    + line('M160 200V240M194 200V240', '#8a7660', 4, 0.6) + paw(152, 253) + paw(190, 253) + paw(118, 254)
-    + move(166, 78 - up * 4, face(eyes), scarf ? -8 : up ? 6 : 0)
-    + (scarf ? links([[108, 112], [146, 140], [186, 142], [226, 112]], 27) + links([[118, 138], [156, 164], [200, 158]], 25, 1) + links([[190, 150], [212, 184], [214, 222]], 25, 2) + links([[118, 118], [84, 142], [66, 180], [60, 220]], 24, 1) : '')
-}
-def('gatcat', { w: 3, h: 2.6, draw: (s) => {
-  if (s === 'walk2') return walking(2, false)
-  if (s === 'walk1') return walking(1, false)
-  if (s === 'scarf1') return walking(1, true)
-  if (s === 'scarf2') return walking(2, true)
-  if (s === 'glam') return sitting('glam', true)
-  if (s === 'glam2') return sitting('you', true, 1)
-  if (s === 'you') return sitting('you', false, 1)
-  // On two legs, one paw on the handle, like somebody who has done it before.
-  if (s === 'reach') return tail('M116 226C60 250 24 220 34 186C40 172 54 176 50 188') + line('M196 122Q226 104 252 74', '#7e6b57', 25) + piece('M112 250C92 200 116 128 146 104L200 104C214 140 210 200 192 250Z', FUR, stripes('M108 170L138 178M106 200L138 204') + oval(188, 170, 16, 56, CREAM, 0.7)) + paw(130, 253) + paw(176, 253) + move(180, 74, face('open'), -14) + line('M172 138Q214 126 262 92', FUR, 27) + oval(268, 86, 17, 15, CREAM)
-  // What sticks out of a fridge while the front half is shopping.
-  if (s === 'rummage' || s === 'rummage2') return tail(s === 'rummage' ? 'M150 170C146 110 110 96 104 60C102 40 122 36 126 52' : 'M150 170C154 110 192 100 200 62C202 42 182 38 180 54') + piece('M84 250C64 196 98 140 150 140C202 140 236 196 216 250Z', FUR, stripes('M88 190L118 198M212 190L182 198M150 140V172') + oval(150, 214, 34, 30, CREAM, 0.6), 18) + paw(112, 253) + paw(184, 253)
-  if (s === 'dorm' || s === 'dormbufanda') return `<g transform="translate(2 108) scale(.98)">${lying(s === 'dormbufanda')}</g>`
-  return sitting('open', false)
-} })
-const lying = (scarf: boolean) => tail('M236 128C300 126 298 72 262 78') + piece('M46 146C26 96 80 52 150 54C226 52 284 92 270 146Z', FUR, stripes('M150 54Q162 78 154 104M184 56Q198 82 190 110M216 66Q230 88 224 114M118 58Q126 78 120 96')) + piece('M176 146C168 112 210 96 236 114C252 126 250 140 246 146Z', FUR, '', 9) + paw(196, 147) + paw(48, 147) + paw(108, 148)
-  + move(82, 96, face('sleep'), -10, 0.94) + (scarf ? links([[30, 126], [70, 146], [116, 140], [144, 104]], 25) + links([[136, 98], [176, 66], [222, 72], [262, 108], [282, 144]], 25, 1) : '')
+// ---- Botifarra is painted: assets/props/gatcat@<pose>.webp, cut from art/raw/cat.png
+def('gatcat', { w: 3, h: 2.6, draw: () => '', painted: (s) => s || 'sit' })
 def('gatcoixi', { w: 3.8, h: 0.75, draw: () => piece('M14 40Q10 8 60 14Q190 26 320 14Q370 8 366 40Q364 68 320 68H60Q16 68 14 40Z', '#7d5470', line('M40 24Q190 44 340 24M30 50Q190 62 350 50', '#5d3a54', 4) + line('M60 14l10 52M120 18l6 50M190 20v48M260 18l-6 50M320 14l-10 52', '#b98aa2', 4, 0.6)) })
 def('gatristra', { w: 3.5, h: 0.75, draw: (s) => links(s === 'b' ? [[10, 40], [66, 56], [122, 40], [180, 56], [238, 42], [292, 54], [342, 26]] : [[10, 56], [66, 40], [122, 57], [180, 42], [238, 56], [292, 40], [342, 20]], 26) })
 def('gatcua', { w: 3.6, h: 2.9, draw: (s) => links(s === 'b' ? [[10, 262], [64, 272], [122, 260], [178, 272], [232, 250], [266, 204], [292, 152], [318, 98], [346, 46]] : [[10, 274], [64, 260], [122, 273], [178, 258], [230, 244], [258, 196], [288, 148], [320, 98], [346, 46]], 27) })

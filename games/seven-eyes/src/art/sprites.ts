@@ -1,5 +1,5 @@
 // Painted cards. A sprite is a drawing in SVG, in units of the theatre (a child is 5 tall); here it gets its grain, its brush strokes and its cream edge.
-export interface Sprite { w: number; h: number; draw: (state: string) => string; /** no cream edge: cloth, light, smoke */ bare?: true }
+export interface Sprite { w: number; h: number; draw: (state: string) => string; /** no cream edge: cloth, light, smoke */ bare?: true; /** which painted picture a state uses, when it is not its own */ painted?: (state: string) => string; /** what the code draws on top of a painted picture: eyes that move */ over?: (state: string) => string }
 const all = new Map<string, Sprite>()
 export const def = (name: string, s: Sprite) => { all.set(name, s) }
 export const has = (name: string) => all.has(name)
@@ -55,10 +55,11 @@ export function cutOut(src: CanvasImageSource, w: number, h: number, edge: numbe
 export function card(name: string, state = ''): Promise<HTMLCanvasElement> {
   const key = name + '|' + state, was = cache.get(key); if (was) return was
   const s = get(name), m = s.bare ? 0 : EDGE * PX + 2, w = Math.ceil(s.w * PX + m * 2), h = Math.ceil(s.h * PX + m * 2)
-  const url = paintedUrl(name, state)
-  const made = (url ? load(url) : picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.w * PX}" height="${s.h * PX}" viewBox="0 0 ${s.w * 100} ${s.h * 100}">${s.draw(state)}</svg>`)).then((img) => {
+  const url = paintedUrl(name, s.painted ? s.painted(state) : state), svg = (inside: string) => picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.w * PX}" height="${s.h * PX}" viewBox="0 0 ${s.w * 100} ${s.h * 100}">${inside}</svg>`)
+  const made = (url ? load(url) : svg(s.draw(state))).then(async (img) => {
+    const over = url && s.over ? await svg(s.over(state)) : null
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!
-    if (url) { const k = Math.min(s.w * PX / img.width, s.h * PX / img.height), iw = img.width * k, ih = img.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(img, m + (s.w * PX - iw) / 2, m + s.h * PX - ih, iw, ih) } else { g.drawImage(img, m, m, s.w * PX, s.h * PX); addPaint(g, w, h) }
+    if (url) { const k = Math.min(s.w * PX / img.width, s.h * PX / img.height), iw = img.width * k, ih = img.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(img, m + (s.w * PX - iw) / 2, m + s.h * PX - ih, iw, ih); if (over) g.drawImage(over, m, m, s.w * PX, s.h * PX) } else { g.drawImage(img, m, m, s.w * PX, s.h * PX); addPaint(g, w, h) }
     return s.bare ? c : cutOut(c, w, h, EDGE * PX)
   })
   cache.set(key, made); return made

@@ -18,6 +18,23 @@ BOX=-116,50,820 $k art/raw/kings.png $h/melcior.webp 1024 0 0 0.35 1 &
 BOX=-198,80,800 $k art/raw/kings.png $h/gaspar.webp 1024 0.37 0 0.63 1 &
 BOX=-206,55,820 $k art/raw/kings.png $h/baltasar.webp 1024 0.68 0 1 1 &
 mkdir -p src/assets/key; $k art/raw/fumera.png src/assets/key/fumera.webp 1254 &
+p=src/assets/props; while read n x y; do BOX=$x,$y,384,333 $k art/raw/cat.png $p/gatcat@$n.webp 384 & done <<'CATS'
+sit 13 19
+walk1 385 17
+walk2 765 17
+reach 1118 24
+rummage 8 394
+scarf1 385 389
+scarf2 759 389
+leap 1139 384
+glam 23 781
+glam2 370 781
+dorm 745 736
+dormbufanda 1131 736
+CATS
+BOX=775,876,324,193 $k art/raw/cat.png $p/cat@sleep.webp 324 &
+BOX=30,83,802,705 $k art/raw/tio.png $p/bruna-tio@davant.webp 802 &
+BOX=930,62,802,705 $k art/raw/tio.png $p/bruna-tio@paret.webp 802 &
 i=0; for n in cable knit pyjamas suit coat dress skirt gown arm-cable arm fore-cable fore hand thigh shin boot; do
   c=$((i % 4)); r=$((i / 4)); TRIM=1 TINT=1.13,1.13,1.13 CONTRAST=1.35 $k art/raw/clothes.png src/assets/clothes/$n.webp 320 $(echo "$c $r" | awk '{split("0 .252 .506 .75 1",y," "); print $1/4, y[$2+1], ($1+1)/4, y[$2+2]}') &
   i=$((i + 1)); done

@@ -28,9 +28,9 @@ async function puppet(thing: Thing): Promise<Actor> {
   const joint = (parent: THREE.Object3D, x: number, y: number, z: number, part: keyof typeof LIMB) => { const p = new THREE.Group(); p.position.set(x, y, z); const L = LIMB[part]; p.add(limb(tex[part], L.w, L.h, L.top)); parent.add(p); return p }
   const legLen = LIMB.thigh.len + LIMB.shin.len, hips = new THREE.Group(); hips.position.y = legLen; body.add(hips)
   const legB = joint(hips, -0.2, 0, -0.06, 'thigh'), shinB = joint(legB, 0, -LIMB.thigh.len, -0.01, 'shin'), legF = joint(hips, 0.2, 0, -0.02, 'thigh'), shinF = joint(legF, 0, -LIMB.thigh.len, 0.01, 'shin')
-  const torso = new THREE.Group(); hips.add(torso); const chest = limb(tex.torso, LIMB.torso.w, LIMB.torso.h, LIMB.torso.top); torso.add(chest)
+  const torso = new THREE.Group(); hips.add(torso); const chest = limb(tex.torso, LIMB.torso.w, LIMB.torso.h, LIMB.torso.top); chest.position.z = 0.014; torso.add(chest)
   const armB = joint(torso, -0.42, 1.05, -0.09, 'arm'), foreB = joint(armB, 0, -LIMB.arm.len, 0.01, 'fore'), armF = joint(torso, 0.42, 1.05, 0.1, 'arm'), foreF = joint(armF, 0, -LIMB.arm.len, 0.02, 'fore')
-  if (clothes.kind === 'nightdress' || clothes.kind === 'dress' || clothes.kind === 'robe') { const s = limb(tex.skirt, LIMB.skirt.w, clothes.kind === 'dress' ? LIMB.skirt.h * 0.62 : LIMB.skirt.h, LIMB.skirt.top); s.position.z = -0.01; hips.add(s) }
+  if (clothes.kind === 'nightdress' || clothes.kind === 'dress' || clothes.kind === 'robe') { const s = limb(tex.skirt, LIMB.skirt.w, clothes.kind === 'dress' ? LIMB.skirt.h * 0.62 : LIMB.skirt.h, LIMB.skirt.top); s.position.z = 0.006; hips.add(s) }
   // The same head as at the hearth, small. The face is drawn again whenever it changes.
   const drawing = await head(id), px = 320, neck = new THREE.Group(); neck.position.set(0, 1.35, 0.05); torso.add(neck)
   const face = document.createElement('canvas'); face.width = face.height = px; const g = face.getContext('2d')!, faceTex = texture(face), size = adult ? 2.1 : 2.5

@@ -5,6 +5,8 @@ import { curve, hops, thrown } from './joguines.ts'
 
 /** Down and up again, over and over: somebody important is going by. */
 const bows = (from: number, to: number, each: number, deg: number) => curve(from, to, (k) => { const q = (((to - from) * k) / each) % 1; return deg * Math.max(0, Math.sin(q * Math.PI * 2 - 0.5)) }, Math.round((to - from) * 14))
+/** What hangs from a neck while the man walks. */
+const swing = (from: number, to: number) => curve(from, to, (k) => Math.sin((from + (to - from) * k) * 9) * 5)
 const opening: Line[] = [
   { who: 'nil', mood: 'swear', text: ['He vist l’home que té tants nassos com dies li queden a l’any.', 'He visto al hombre que tiene tantas narices como días le quedan al año.', 'I saw the man with as many noses as days left this year.'] },
   { who: 'nil', mood: 'sulk', wait: 0.5, text: ['El meu germà diu que soc un mentider.', 'Mi hermano dice que soy un mentiroso.', 'My brother says I’m a liar.'] },
@@ -42,9 +44,12 @@ function truth(): Case {
       { id: 'mum', name: ['una senyora que passava', 'una señora que pasaba', 'a lady passing by'], kind: 'puppet', look: 'mum', clothes: { ...mum, kind: 'coat', pattern: 'plain' }, room: 'square', z: 2.5, x: [[0, 13.4], [12.6, 13.4], [13.8, 10], [16, 10]], flip: true,
         pose: [[0, 'stand'], [1.2, 'whisper'], [4.6, 'stand'], [5.1, 'hide'], [7.2, 'whisper'], [12.4, 'stand'], [13.8, 'whisper'], [14.6, 'swear']], rot: [[1.2, 0], ...bows(1.2, 4.5, 1.1, 24), [4.6, 0], ...bows(7.4, 12.3, 1.05, 24), [12.4, 0], [13.8, 0], [14.35, 30], [14.5, -14], [14.9, 0]], mood: [[0, 'smile'], [0.8, 'shock'], [1.2, 'proud'], [4.4, 'nervous'], [5.1, 'shock'], [7.2, 'proud'], [12.4, 'smile'], [14.4, 'shock']] },
       { id: 'nassos', name: ['el senyor del barret', 'el señor del sombrero', 'the man in the hat'], kind: 'puppet', look: 'nassos', clothes: nassos, room: [[0, 'square'], [12.9, null]], z: 3, x: [[0, 14.6], [2.2, 9.5], [10, 9.5], [12.9, -1.2]],
-        back: [[0, 'nas_cal:1m'], [2.9, 'nas_cal:1'], [3.6, 'nas_cal:1m'], [5.1, 'nas_cal:soltm'], [6.9, 'nas_cal:1m'], [8.2, 'nas_cal:1'], [9, 'nas_cal:1m']], hat: [[0, 'nas_con_cap'], [5.1, null]], flip: [[0, true], [2.9, false], [3.6, true], [8.2, false], [9, true]],
+        hat: [[0, 'nas_con_cap'], [5.1, null]], flip: [[0, true], [2.9, false], [3.6, true], [8.2, false], [9, true]],
         pose: [[0, 'stand'], [2.2, 'reach'], [2.8, 'stand'], [3, 'reach'], [3.6, 'stand'], [4.3, 'swear'], [5.1, 'push'], [5.45, 'swear'], [6.5, 'hold'], [7.4, 'reach'], [8, 'stand'], [8.3, 'reach'], [9, 'reach'], [10, 'stand']],
         rot: [[4.2, 0], [4.55, -7], [4.7, -5], [5.02, -14], [5.12, 20], [5.4, 20], [5.9, 0]], y: [[5.05, 0], [5.15, 0.5], [5.3, 0]], mood: [[0, 'proud'], [2.2, 'smile'], [4.2, 'nervous'], [4.6, 'eat'], [5.08, 'shout'], [5.45, 'shock'], [7, 'sweet'], [7.4, 'proud']] },
+      { id: 'cal', name: ['el calendari', 'el calendario', 'the calendar'], kind: 'prop', look: 'nas_cal', room: [[0, 'square'], [12.9, null]], z: 3.35, size: 1.28, state: [[0, '1'], [5.1, 'solt'], [6.9, '1']],
+        x: [[0, 14.6], [2.2, 9.5], [4.2, 9.5], [4.55, 9.9], [4.7, 9.8], [5.02, 10.3], [5.12, 8.2], [5.4, 8.2], [5.9, 9.5], [10, 9.5], [12.9, -1.2]], y: [[0, 1.45], [5.02, 1.45], [5.12, 1.9], [5.4, 1.3], [5.9, 1.45]],
+        rot: [...swing(0, 2.2), [2.3, 0], [4.2, 0], [5.02, 10], [5.14, -34], [5.4, -16], ...curve(5.6, 7.2, (k) => Math.sin(k * 22) * 11 * (1 - k)), [7.3, 0], ...swing(10, 12.9)] },
       { id: 'achoo', name: ['l’esternut', 'el estornudo', 'the sneeze'], kind: 'prop', look: 'nas_atxim', tap: false, room: [[0, null], [5.1, 'square'], [5.7, null]], x: [[5.1, 7.7], [5.25, 6.9], [5.7, 6.3]], y: [[5.1, 4], [5.7, 4.6]], z: 3.6, size: [[5.1, 0.25], [5.22, 1.15], [5.45, 1], [5.7, 0.1]] },
       { id: 'cone', name: ['el barret de festa', 'el gorro de fiesta', 'the party hat'], kind: 'prop', look: 'nas_con', tap: false, room: [[0, null], [5.1, 'square'], [6, null]], x: [[5.1, 9], [6, 3]], y: thrown(5.1, 6, 7.2, 3.9, 1.7), rot: [[5.1, 0], [6, -720]], z: 3.9, size: [[5.1, 1.5], [6, 0.95]] },
       ...home(9.1, 10.6, 12.9, 'pas'),
@@ -55,7 +60,7 @@ function truth(): Case {
     opening,
     rungs: [
       { ...claim, backs: true, proofs: [
-        { thing: 'nassos:back', from: 0.6, to: 11.9 },
+        { thing: 'cal', from: 0.6, to: 11.9 },
         { thing: 'poster', from: 0, to: 16, answer: [{ who: 'nil', mood: 'proud', text: ['Dos dies, dos nassos. Un dia, un nas.', 'Dos días, dos narices. Un día, una nariz.', 'Two days, two noses. One day, one nose.'] }, { who: 'nil', mood: 'smug', text: ['Ho posa la paret. I la paret no té germans.', 'Lo pone la pared. Y la pared no tiene hermanos.', 'It’s on the wall. And walls don’t have brothers.'] }, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
         { thing: 'nil:hat', from: 6, to: 16, answer: [{ who: 'nil', mood: 'proud', text: ['M’ha deixat el barret.', 'Me ha dejado el gorro.', 'He let me have the hat.'] }, { who: 'nil', mood: 'think', wait: 0.4, text: ['El nas, no.', 'La nariz, no.', 'Not the nose.'] }, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
         { thing: 'window', from: 12.9, to: 14.6, answer: [{ who: 'nil', mood: 'shout', text: ['És ell! És ell!', '¡Es él! ¡Es él!', 'That’s him! That’s him!'] }, { who: 'nil', mood: 'sulk', wait: 0.5, text: ['El meu germà reia amb els ulls tancats.', 'Mi hermano se reía con los ojos cerrados.', 'My brother was laughing with his eyes shut.'] }, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
@@ -82,7 +87,7 @@ function truth(): Case {
 
 /** The same man, the same bowing, and a crate: he sells calendars. It is past midnight, so nothing has expired. */
 function twin(): Case {
-  const cal: Thing['back'] = 'nas_cal:plem', real = truth()
+  const real = truth()
   return {
     ...real, rooms: real.rooms.map((r) => ({ ...r, light: r.id === 'square' ? 'dim' as const : r.light, clock: { from: 10, to: 20 } })),
     things: [
@@ -92,15 +97,16 @@ function twin(): Case {
         pose: [[0, 'stand'], [1.9, 'whisper'], [8.3, 'hold'], [10.6, 'stand']], rot: [[1.9, 0], ...bows(1.9, 8, 1.3, -26), [8.2, 0]], hand: [[0, null], [8, 'nas_calpetit:cm'], [10.6, 'nas_calpetit:m']], mood: [[0, 'calm'], [1.9, 'think'], [8, 'smile']] },
       { id: 'mum', name: ['una senyora que passava', 'una señora que pasaba', 'a lady passing by'], kind: 'puppet', look: 'mum', clothes: { ...mum, kind: 'coat', pattern: 'plain' }, room: 'square', z: 2.5, x: 10.2, flip: true,
         pose: [[0, 'whisper'], [12, 'hold'], [13.2, 'whisper']], rot: [...bows(0.6, 11.8, 1.1, 24), [12, 0], [13.2, 0], ...bows(13.2, 16, 1.1, 24)], hand: [[0, null], [11.8, 'nas_calpetit:cm'], [13.2, null]], mood: [[0, 'think'], [11.8, 'shock'], [12.4, 'sulk'], [13.2, 'think']] },
-      { id: 'nassos', name: ['el senyor del barret', 'el señor del sombrero', 'the man in the hat'], kind: 'puppet', look: 'nassos', clothes: nassos, room: 'square', z: 3, x: [[0, 14.6], [0.9, 13.3], [16, 13.3]], back: cal, hat: 'nas_con_cap', flip: true,
+      { id: 'nassos', name: ['el senyor del barret', 'el señor del sombrero', 'the man in the hat'], kind: 'puppet', look: 'nassos', clothes: nassos, room: 'square', z: 3, x: [[0, 14.6], [0.9, 12.9], [16, 12.9]], hat: 'nas_con_cap', flip: true,
         pose: [[0, 'stand'], [1.6, 'reach'], [2.4, 'stand'], [3.6, 'reach'], [4.4, 'stand'], [7.4, 'hold'], [8.6, 'stand'], [10, 'reach'], [11, 'stand'], [13, 'reach'], [14, 'stand']], mood: [[0, 'proud'], [1.6, 'shout'], [2.4, 'smile'], [3.6, 'shout'], [4.4, 'smile'], [7.5, 'sweet'], [10, 'shout'], [11, 'smile'], [13, 'shout'], [14, 'smile']], hand: [[0, null], [8, 'nas_moneda'], [9.4, null]] },
+      { id: 'cal', name: ['el calendari', 'el calendario', 'the calendar'], kind: 'prop', look: 'nas_cal', state: 'ple', room: 'square', z: 3.35, size: 1.28, x: [[0, 14.6], [0.9, 12.9], [16, 12.9]], y: 1.45, rot: [...swing(0, 0.9), [1.1, 0]] },
       ...home(12, 12.9, 13.3, 'ven'),
       { id: 'nil', name: ['en Nil', 'Nil', 'Nil'], kind: 'puppet', look: 'nil', clothes: nil, room: [[0, 'square'], [10.4, null], [10.6, 'house']], z: 3.9, x: [[0, 2.4], [5, 2.4], [7.2, 10.4], [9, 10.4], [10.3, 17], [10.6, -0.8], [12, 7.6], [16, 7.6]], y: [[8.2, 0], ...hops(8.2, 9, 0.4, 0.5), [9.1, 0], [13.4, 0], ...hops(13.5, 14.9, 0.32, 0.5), [15, 0]],
         flip: [[0, false], [13.4, true], [15, false]], hand: [[0, null], [5, 'nas_moneda'], [8, 'nas_calpetit:c'], [9, 'nas_calpetit'], [12, 'nas_calpetit:d'], [12.6, 'nas_calpetit:c'], [13.4, 'nas_calpetit:cm'], [15, 'nas_calpetit']], pose: [[0, 'stand'], [2.4, 'hold'], [3.2, 'reach'], [4.4, 'stand'], [5, 'hold'], [7.2, 'reach'], [8, 'hold'], [9, 'run'], [12, 'reach'], [12.6, 'hold'], [13.4, 'hold'], [15, 'hide']], mood: [[0, 'calm'], [0.7, 'shock'], [2.4, 'think'], [3.2, 'proud'], [5, 'smile'], [8.1, 'shout'], [9, 'smile'], [12, 'shout'], [13.4, 'shock'], [15, 'nervous']] },
     ],
     rungs: [
       { ...claim, proofs: [
-        { thing: 'nassos:back', from: 0, to: 16 },
+        { thing: 'cal', from: 0, to: 16 },
         { thing: 'crate', from: 0, to: 16 }, { thing: 'poster', from: 0, to: 16 },
         ], answer: [
           { who: 'nil', mood: 'shock', wait: 0.6, text: ['Hi són tots.', 'Están todos.', 'They’re all there.'] },

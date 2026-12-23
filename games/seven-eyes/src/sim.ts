@@ -68,7 +68,8 @@ export function point(g: Game, c: Case, thing: string, room: string, t: number):
   const now = rungNow(g, c)
   // A moment either side counts: the player meant this frame.
   const near = (p: { thing: string; room?: string; from: number; to: number }) => within({ ...p, from: p.from - tune.grace, to: p.to + tune.grace }, thing, room, t)
-  const hit = now?.proofs.find(near)
+  // What somebody wears or holds is still that person, unless the thing itself is the proof.
+  const whose = thing.split(':')[0], hit = now?.proofs.find(near) ?? (whose === thing || c.decoys?.some(near) ? undefined : now?.proofs.find((p) => within({ ...p, from: p.from - tune.grace, to: p.to + tune.grace }, whose, room, t)))
   if (now && hit) { g.run.rung++; return { kind: now.backs ? 'backs' : 'breaks', answer: hit.answer ?? now.answer, last: g.run.rung === c.rungs.length } }
   if (!c.decoys?.some(near) && (c.rungs.slice(0, g.run.rung).some((r) => r.proofs.some(near)) || !now)) return { kind: 'again' }
   // A proof of something they have not said yet is the player running ahead, not a mistake.
@@ -110,7 +111,7 @@ export function heat(g: Game, c: Case, room: string, t: number, thing: string | 
   for (const p of r.proofs) {
     if (p.room ? p.room !== room : !visible(c.things.find((x) => x.id === p.thing.split(':')[0])!, room, Math.min(Math.max(t, p.from), p.to))) continue
     const away = t < p.from ? p.from - t : t > p.to ? t - p.to : 0
-    h = Math.max(h, Math.max(0, 1 - away / tune.heatSpread) * (p.thing === thing ? 1 : tune.heatNoFinger))
+    h = Math.max(h, Math.max(0, 1 - away / tune.heatSpread) * (p.thing === thing || p.thing === thing?.split(':')[0] ? 1 : tune.heatNoFinger))
   }
   return h * (c.tell ?? 1)
 }

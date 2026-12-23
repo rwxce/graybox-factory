@@ -17,8 +17,8 @@ const cousin: Line[] = [
   { who: 'aina', mood: 'collapse', wait: 0.5, text: ['Té les meves sabates.', 'Lleva mis zapatos.', 'She’s wearing my shoes.'] },
 ]
 const sink: Line[] = [
-  { who: 'aina', mood: 'shock', wait: 0.6, up: 0.4, text: ['…', '…', '…'] },
-  { who: 'aina', mood: 'nervous', wait: 0.9, up: 0.62, text: ['Anava a llençar la brossa.', 'Iba a tirar la basura.', 'I was taking out the rubbish.'] },
+  { who: 'aina', mood: 'shock', wait: 0.6, up: 0.56, text: ['…', '…', '…'] },
+  { who: 'aina', mood: 'nervous', wait: 0.9, up: 0.74, text: ['Anava a llençar la brossa.', 'Iba a tirar la basura.', 'I was taking out the rubbish.'] },
   { who: 'aina', mood: 'collapse', wait: 0.7, up: 1, text: ['La brossa feia xu-xu.', 'La basura hacía chu-chu.', 'The rubbish went choo-choo.'] },
 ]
 export default {

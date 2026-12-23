@@ -96,7 +96,8 @@ export function drawFace(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: n
   mouth(g, h, f, s, talk, t, ink, line)
   if (marks) mark(g, h, f, s, marks)
   if (f.tear > 0) for (const side of [-1, 1]) { const k = (t * 0.35 + (side > 0 ? 0.5 : 0)) % 1; drop(g, X(h.ex + side * h.gap * 1.2), X(h.ey + h.er * (0.9 + k * 3)), X(0.016) * f.tear, (1 - k) * f.tear) }
-  if (f.sweat > 0.05) for (const [dx, sp, r] of [[-1.75, 0.5, 0.02], [1.8, 0.37, 0.017], [-1.35, 0.29, 0.013]]) { const k = (t * sp + dx) % 1, q = k < 0 ? k + 1 : k; drop(g, X(h.ex + dx * h.gap), X(h.ey - h.er * 2 + q * h.er * 4.4), X(r), Math.min(1, f.sweat * 1.3) * Math.sin(q * Math.PI)) }
+  // At the temples, never on the eye or under it: there it would be a tear.
+  if (f.sweat > 0.05) for (const [dx, sp, r] of [[-2.05, 0.5, 0.02], [2.1, 0.37, 0.017], [1.95, 0.29, 0.013]]) { const k = (t * sp + dx) % 1, q = k < 0 ? k + 1 : k; drop(g, X(h.ex + dx * h.gap), X(h.ey - h.er * 2 + q * h.er * 4.4), X(r), Math.min(1, f.sweat * 1.3) * Math.sin(q * Math.PI)) }
   g.restore()
 }
 function drop(g: CanvasRenderingContext2D, x: number, y: number, r: number, a: number) {

@@ -15,7 +15,7 @@ function ewe(i: number): Thing {
   const boss = i === 9, home = boss ? 12 : 5.3 + i * 0.64, y0 = MOSS + (!boss && i % 2 ? 0.6 : 0), go = boss ? 6.0 : 0.95 + i * 0.4, into = go + 0.45
   const out = 9.5 + i * 0.12, wet = out + 0.5, tub = boss ? 13 : i % 2 ? 5.7 + ((i - 1) / 2) * 1.42 : 5 + (i / 2) * 1.42, tubY = boss ? 1.05 : i % 2 ? 1.75 : 2.35
   const off = 12.2 + i * 0.05, far = 13.0 + i * 0.05, hop = far + 0.3 + i * 0.03, bed = hop + 0.38, place = boss ? 8 : 3.55 + (i < 5 ? i : i + 1) * 0.89, bedY = 2.15 + (i % 2 ? 0.25 : 0)
-  const bob: [number, number][] = Array.from({ length: 4 }, (_, k) => [wet + 0.3 + k * 0.5, tubY + (k % 2 ? 0.1 : 0)])
+  const bob: [number, number][] = Array.from({ length: 4 }, (_, k) => [wet + 0.3 + k * 0.5, tubY + (k % 2 ? 0.1 : 0)] as [number, number]).filter(([t]) => t < off - 0.05)
   return {
     id: boss ? 'paquita' : `ewe${i}`, name: boss ? ['la Paquita', 'Paquita', 'Paquita'] : EWE, kind: 'prop', look: boss ? 'ovepaquita' : `oveella${i}`, ...(boss ? {} : { tap: false as const }),
     room: [[0, 'living'], [into, null], [out, 'bath'], [off + 0.75, null], [far, 'bedroom']],
@@ -27,7 +27,7 @@ function ewe(i: number): Thing {
     size: [[0, boss ? 1 : 0.9], [go + 0.2, boss ? 1 : 0.9], [into, 0.75], [out, 0.75], [out + 0.2, 1]],
     state: boss
       ? [[0, 'dret'], [4.7, 'mana'], [5.25, 'mana2'], [5.7, 'mana'], [6.0, 'salta'], [wet, 'bany2'], [wet + 0.5, 'bany'], ...flicker(off, off + 0.7, 'capa1', 'capa2', 0.1), ...flicker(far, hop, 'capa1', 'capa2', 0.1), [hop, 'salta'], [bed, 'llit2'], [14.6, 'llit']]
-      : [[0, 'dret'], [go, 'salta'], [wet, 'bany2'], [wet + 0.25 + (i % 3) * 0.12, 'bany'], [off, 'salta'], ...flicker(off + 0.35, off + 0.75, 'capa1', 'capa2', 0.1), ...flicker(far, hop, 'capa1', 'capa2', 0.1), [hop, 'salta'], [bed, 'llit2'], [14.2 + (i % 4) * 0.15, 'llit']],
+      : [[0, 'dret'], [go, 'salta'], [wet, 'bany2'], [wet + 0.25 + (i % 3) * 0.12, 'bany'], [off, 'salta'], ...flicker(off + 0.35, off + 0.75, 'capa1', 'capa2', 0.1), ...flicker(far, hop, 'capa1', 'capa2', 0.1), [hop, 'salta'], [bed, 'llit2'], [14.35 + (i % 4) * 0.12, 'llit']],
   }
 }
 const splash = (n: number, t: number, x: number): Thing => ({ id: `splash${n}`, name: EWE, kind: 'prop', look: 'oveesquitx', room: [[0, null], [t, 'bath'], [t + 0.28, null]], x, y: 1.9, z: 2.3, size: [[t, 0.6], [t + 0.28, 1.25]], tap: false })
@@ -75,7 +75,7 @@ export default {
     opening: [say('swear', 'No tinc cap ovella.', 'No tengo ninguna oveja.', 'I don’t have any sheep.'), baa(0.8)],
     rungs: [
       { claim: ['No tinc cap ovella', 'No tengo ninguna oveja', 'I don’t have any sheep'], picture: ['no', 'pol', 'oveella1:mana'],
-        proofs: [{ thing: 'pocket', from: 1.8, to: 9.5 }, { thing: 'pol', room: 'living', from: 1.4, to: 8.6 }],
+        proofs: [{ thing: 'pocket', from: 1.8, to: 9.5 }, { thing: 'pol', room: 'living', from: 1.4, to: 8.6 }, { thing: 'paquita', room: 'living', from: 4.8, to: 6.4 }],
         answer: [say('shock', 'Això no és una ovella.', 'Eso no es una oveja.', 'That’s not a sheep.', 0.6), say('excuse', 'És un núvol amb potes.', 'Es una nube con patas.', 'It’s a cloud with legs.', 0.7), say('smug', 'I al bany no hi ha ningú. Està ocupat.', 'Y en el baño no hay nadie. Está ocupado.', 'And there’s nobody in the bathroom. It’s occupied.', 0.4)] },
       { claim: ['Al bany no hi ha ningú', 'En el baño no hay nadie', 'There’s nobody in the bathroom'], picture: ['no', 'oveella1:bany'],
         proofs: [{ thing: 'foam', ...bathProof }, { thing: 'paquita', room: 'bath', ...bathProof }, { thing: 'pol', room: 'bath', from: 9, to: 12.8 }, { thing: 'pol:hand', room: 'bath', from: 10.9, to: 12.4 }],
@@ -86,7 +86,7 @@ export default {
     ],
     decoys: [
       { thing: 'shepherd', from: 0, to: 16, answer: [say('whisper', 'Aquest no sap quantes en té.', 'Este no sabe cuántas tiene.', 'He doesn’t know how many he’s got.'), say('calm', 'Sempre s’adorm a la tercera.', 'Siempre se duerme en la tercera.', 'He’s always asleep by the third.', 0.5)] },
-      { thing: 'paquita', room: 'living', from: 0, to: 6.4, answer: [say('whisper', 'Aquesta és la Paquita.', 'Esta es Paquita.', 'That’s Paquita.'), say('nervous', 'No és una ovella. És la que mana.', 'No es una oveja. Es la que manda.', 'She’s not a sheep. She’s in charge.', 0.4)] },
+      { thing: 'paquita', room: 'living', from: 0, to: 4.4, answer: [say('whisper', 'Aquesta és la Paquita.', 'Esta es Paquita.', 'That’s Paquita.'), say('nervous', 'No és una ovella. És la que mana.', 'No es una oveja. Es la que manda.', 'She’s not a sheep. She’s in charge.', 0.4)] },
       { thing: 'duck', from: 0, to: 16, answer: [say('proud', 'És el socorrista.', 'Es el socorrista.', 'He’s the lifeguard.')] },
       { thing: 'angel', from: 0, to: 16, answer: [say('think', 'Aquest ha vingut sol.', 'Este ha venido solo.', 'That one came on his own.')] },
     ],
