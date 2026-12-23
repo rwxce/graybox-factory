@@ -8,7 +8,7 @@ const H = (o: Partial<HeadSpec>): HeadSpec => ({ ...base, ...o })
 export const HEADS: Record<HeadId, HeadSpec> = {
   martina: H({ teeth: 'gap', lash: 2, pitch: 330, pace: 1.1, ex: 0.505, ey: 0.445, my: 0.64, mx: 0.504, hx: 0.504, hy: 0.42, hr: 0.29, chin: 0.735, er: 0.066, browW: 0.017, skin: '#e89154' }),
   marti: H({ teeth: 'gap', lash: 2, pitch: 210, pace: 0.9, ex: 0.505, ey: 0.445, my: 0.64, mx: 0.504, hx: 0.504, hy: 0.42, hr: 0.29, chin: 0.735, er: 0.066, browW: 0.017, skin: '#e89154' }),
-  nil: H({ small: 0.88, ex: 0.504, mx: 0.504, hx: 0.504, ey: 0.462, my: 0.645, hy: 0.43, hr: 0.27, chin: 0.742, gap: 0.112, er: 0.058, iris: '#4a6b8a', brow: '#b98a4a', browW: 0.009, teeth: 'one', curl: 0.6, mw: 0.06, pitch: 420, pace: 0.75, skin: '#f3bd97' }),
+  nil: H({ small: 0.88, neck: 0.078, ex: 0.504, mx: 0.504, hx: 0.504, ey: 0.462, my: 0.645, hy: 0.43, hr: 0.27, chin: 0.742, gap: 0.112, er: 0.058, iris: '#4a6b8a', brow: '#b98a4a', browW: 0.009, teeth: 'one', curl: 0.6, mw: 0.06, pitch: 420, pace: 0.75, skin: '#f3bd97' }),
   pol: H({ small: 0.95, ex: 0.5, mx: 0.5, hx: 0.5, ey: 0.45, my: 0.655, hy: 0.42, hr: 0.27, chin: 0.755, gap: 0.081, er: 0.046, curl: 0, iris: '#3f6b4a', brow: '#8c4a24', teeth: 'none', mw: 0.085, pitch: 390, pace: 0.9, skin: '#f0b48e' }),
   queralt: H({ small: 0.95, chin: 0.747, hr: 0.25, hy: 0.43, my: 0.655, ey: 0.462, gap: 0.093, er: 0.054, iris: '#2d1b12', brow: '#1d1512', browW: 0.017, teeth: 'full', mw: 0.08, pitch: 370, pace: 1.35, skin: '#b5673c' }),
   jan: H({ chin: 0.747, hr: 0.25, hy: 0.41, my: 0.645, ey: 0.43, gap: 0.097, er: 0.052, tall: 0.95, iris: '#6b5a2e', brow: '#5a4028', browW: 0.017, teeth: 'brace', curl: 0.5, mw: 0.095, pitch: 250, pace: 0.8, skin: '#dda06b' }),

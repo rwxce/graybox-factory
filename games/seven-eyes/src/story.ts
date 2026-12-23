@@ -16,7 +16,7 @@ export const INTRO: Record<number, readonly Line[]> = {
     page('Però vós teniu set ulls i ho heu vist tot. Ensenyeu-los la prova.', 'Pero vos tenéis siete ojos y lo habéis visto todo. Enseñadles la prueba.', 'But you have seven eyes and saw everything. Show them the proof.', 'calm'),
     page('I després, regal o carbó.', 'Y luego, regalo o carbón.', 'And then: present, or coal.', 'calm'),
     page('Cada error, sutge als ulls. Els set tapats, i us tiro una galleda d’aigua.', 'Cada error, hollín en los ojos. Los siete tapados, y os echo un cubo de agua.', 'Each mistake: soot in your eyes. All seven full, and I throw a bucket of water.', 'calm'),
-    page('Ho diuen ells. A mi em sap greu.', 'Lo dicen ellos. A mí me da apuro.', 'Their rule. It pains me.', 'smile', 0.5),
+    page('Ho manen els Reis. A mi em sap greu.', 'Lo mandan los Reyes. A mí me da apuro.', 'The Kings’ orders. I do feel bad about it.', 'smile', 0.5),
   ],
   2: [
     page('Bona nit. Porto ordres noves. I una cosa a l’esquena, oi?', 'Buenas noches. Traigo órdenes nuevas. Y algo en la espalda, ¿verdad?', 'Good evening. New orders. And there’s something on my back, isn’t there?', 'nervous'),

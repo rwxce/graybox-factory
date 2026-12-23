@@ -49,7 +49,9 @@ export class Hearth {
     const n = Math.max(1, this.guests.length), slim = this.guests.every((q) => HEADS[q.id].hr < 0.2), size = Math.min(h * 1.0, (w / n) * (n > 1 ? slim ? 2.2 : 1.42 : 1)) // narrow old men may stand closer
     // Whoever talks stands in front.
     for (const q of [...this.guests].sort((a, b) => +a.talking - +b.talking)) this.one(g, q, left + q.x * w, h, size * (HEADS[q.id].small ?? 1) * (n > 1 && q.talking ? 1.04 : 1), 0)
-    if (this.peek && this.peek.up > 0.01) { const s = Math.min(size, h) * 0.82; this.one(g, this.peek, (c.width + s * 0.62) * (1 - this.peek.up) + (left + w - s * 0.16) * this.peek.up, h * 0.86, s, -12) }
+    if (this.peek && this.peek.up > 0.01) { const s = Math.min(size, h) * 0.82; this.one(g, this.peek, (c.width + s * 0.62) * (1 - this.peek.up) + Math.min(left + w - s * 0.16, c.width - s * 0.44) * this.peek.up, h * 0.97, s, -12)
+      // They lean in over the edge of the picture: the shoulder fades instead of being sliced.
+      if (c.clientWidth < innerWidth * 0.9) { const f = g.createLinearGradient(c.width - s * 0.2, 0, c.width, 0); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = f; g.fillRect(c.width - s * 0.2, 0, s * 0.2, h); g.restore() } }
     this.fire(g, c.width, h)
   }
   /** They stand at a fire: warm from below, cool above, and it moves. */
@@ -64,14 +66,14 @@ export class Hearth {
     const f = q.face, spec = HEADS[q.id], still = settings.reduced ? 0 : 1, kick = q.kick * still, shake = (Math.sin(this.t * 61) * kick * 0.016 + Math.sin(this.t * 43) * this.heat * 0.0035 * still) * s
     const breath = Math.sin(this.t * 2.1 + spec.pitch) * 0.004 * s, rise = lean ? 0 : (1 - q.up) * s * 1.05
     g.save(); g.translate(x + shake, floor - s + rise); g.rotate((lean * Math.PI) / 180); g.translate(-s / 2, 0)
-    const top = spec.cut ?? spec.chin + (spec.plaits ? -0.06 : 0.035), turn = (spec.plaits?.length ? 0.2 : spec.plaits ? 0.45 : 1) * ((f.tilt + Math.sin(this.t * 0.9 + spec.pitch) * 1.2 * still + (q.talking ? Math.sin(this.t * 9 * spec.pace) * 1.3 * still : 0)) * Math.PI) / 180
+    const slim = spec.neck ?? 0.1, top = spec.cut ?? spec.chin + (spec.plaits ? -0.06 : 0.035), turn = (spec.plaits?.length ? 0.2 : spec.plaits ? 0.45 : 1) * ((f.tilt + Math.sin(this.t * 0.9 + spec.pitch) * 1.2 * still + (q.talking ? Math.sin(this.t * 9 * spec.pace) * 1.3 * still : 0)) * Math.PI) / 180
     const tied = spec.plaits?.length ? 0.35 : 1, nod = () => { g.translate(spec.hx * s, spec.chin * s); g.rotate(turn); g.scale(1 + f.squash * 0.6 * tied, 1 - (f.squash + kick * 0.05) * tied); g.translate(-spec.hx * s, -spec.chin * s + f.dy * s * tied + breath * (tied < 1 ? 1 : 1.6)) }
     // From the back: the cream rim of the head, the body with its own rim and the neck, the head. Any other order draws a cream line across the neck.
-    const neck = () => { g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); if (top > spec.chin) g.rect((spec.hx - 0.1) * s, (spec.chin + 0.02) * s, s * 0.2, Math.max(0.02, top - spec.chin) * s); else g.rect((spec.hx - 0.1) * s, (spec.chin - 0.07) * s, s * 0.2, 0.08 * s); g.clip() }
+    const neck = () => { g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); if (top > spec.chin) g.rect((spec.hx - slim) * s, (spec.chin + 0.02) * s, s * slim * 2, Math.max(0.02, top - spec.chin) * s); else g.rect((spec.hx - slim) * s, (spec.chin - 0.07) * s, s * slim * 2, 0.08 * s); g.clip() }
     g.save(); nod(); g.drawImage(q.halo, 0, 0, s, s); g.restore()
     g.save(); g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); g.clip(); g.drawImage(q.edge, 0, breath, s, s); g.restore()
     // Under a lifted chin there is neck, not a second chin: the row just below the jaw, pulled up.
-    if (top > spec.chin) { const px = (q.whole as HTMLImageElement).width; g.drawImage(q.whole, (spec.hx - 0.1) * px, (spec.chin + 0.022) * px, 0.2 * px, 3, (spec.hx - 0.1) * s, (spec.chin - 0.06) * s + breath, 0.2 * s, 0.084 * s) }
+    if (top > spec.chin) { const px = (q.whole as HTMLImageElement).width; g.drawImage(q.whole, (spec.hx - slim) * px, (spec.chin + 0.022) * px, slim * 2 * px, 3, (spec.hx - slim) * s, (spec.chin - 0.06) * s + breath, slim * 2 * s, 0.084 * s) }
     g.save(); neck(); g.drawImage(q.whole, 0, breath, s, s); g.restore()
     g.save(); nod()
     g.drawImage(q.skull, 0, 0, s, s); drawFace(g, spec, f, s, this.t, q.blink, q.talk, q.marks, q.skin, q.wet); g.restore(); g.restore()

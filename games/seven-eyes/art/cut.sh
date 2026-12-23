@@ -43,4 +43,11 @@ BOX=1113,80,404 $k art/raw/hand.png $q/lid-half.webp 256 &
 BOX=683,525,404 $k art/raw/hand.png $q/lid-shut.webp 256 &
 TRIM=1 BOX=1120,630,410,210 $k art/raw/hand.png $q/bechamel.webp 384 &
 python3 tools/sleeve.py art/raw/hand.png /tmp/seven-eyes-sleeve.png && $k /tmp/seven-eyes-sleeve.png $q/hand.webp 900
+TRIM=1 BOX=0,0,1024,512 $k art/raw/mouth.png $q/mouth-grumpy.webp 640 &
+TRIM=1 BOX=0,512,1024,512 $k art/raw/mouth.png $q/mouth-soft.webp 640 &
+# The wall goes on to both sides: a clean piece of it, and its mirror.
+python3 - <<'P'
+from PIL import Image, ImageOps
+i = Image.open('art/raw/fumera.png').convert('RGB').crop((460, 1140, 760, 1254)); o = Image.new('RGB', (600, 114)); o.paste(i, (0, 0)); o.paste(ImageOps.mirror(i), (300, 0)); o.save('src/assets/key/wall.webp', quality=82)
+P
 wait

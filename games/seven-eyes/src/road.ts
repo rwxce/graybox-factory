@@ -43,7 +43,7 @@ export class Road {
   settings() {
     const el = h('div', 'paper settings', h('h2', '', tr(S.settings)))
     const slide = (label: readonly [string, string, string], key: 'music' | 'sfx' | 'pace', min: number, max: number) => { const i = h('input'); i.type = 'range'; i.min = String(min); i.max = String(max); i.step = '0.05'; i.value = String(settings[key]); i.addEventListener('input', () => { settings[key] = Number(i.value); saveSettings() }); i.addEventListener('change', () => emit('hover')); el.append(h('label', 'row', h('span', '', tr(label)), i)) }
-    const flip = (label: readonly [string, string, string], key: 'reduced' | 'wait' | 'muted') => { const b = button('', () => { settings[key] = !settings[key]; saveSettings(); show(); this.look() }, 'switch'), show = () => { b.setAttribute('aria-checked', String(settings[key])) }; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', tr(label)); show(); el.append(h('div', 'row', h('span', '', tr(label)), b)) }
+    const flip = (label: readonly [string, string, string], key: 'reduced' | 'wait' | 'muted') => { const b = button('', () => { settings[key] = !settings[key]; saveSettings(); show(); this.look(); if (key === 'wait' && !settings.wait) this.table.hurry() }, 'switch'), show = () => { b.setAttribute('aria-checked', String(settings[key])) }; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', tr(label)); show(); el.append(h('div', 'row', h('span', '', tr(label)), b)) }
     slide(S.music, 'music', 0, 1); slide(S.sfx, 'sfx', 0, 1); flip(S.mute, 'muted'); slide(S.pace, 'pace', 0.5, 2.5); flip(S.wait, 'wait'); flip(S.reduced, 'reduced')
     const l = h('div', 'langs in'); for (const x of LANGS) { const b = button(NAME[x], () => { settings.lang = x; saveSettings(); const title = this.phase === 'title'; close('settings'); if (title) this.title(); else { close('pause'); this.table.refresh(); this.table.relabel(); this.pause() } this.settings() }, 'lang'); b.setAttribute('aria-pressed', String(settings.lang === x)); b.lang = x; l.append(b) }
     el.append(l, button(S.back, () => close('settings'))); open('settings', h('div', 'veil', el), () => close('settings'))
@@ -111,7 +111,7 @@ export class Road {
     const none = ['', '', ''] as const, near = 3.1
     const th = (o: Partial<Thing> & Pick<Thing, 'id' | 'look' | 'x'>): Thing => ({ name: none, kind: 'prop', room: 'r', tap: false, ...o })
     return { id: 'carta', title: none, who: [], seconds: 9, rooms: [{ id: 'r', set: 'hearth', name: none, light: 'evening' }], things: [
-      th({ id: 'carta', look: 'carta', x: 8, z: 4.6, y: [[0, 1.6], [2, 1.6], [3, 0.6], [5, 0.6], [5.8, 3], [7.6, 3], [9, 1.6]], size: [[0, 1], [2, 1], [near, 2.1], [5, 2.1], [5.8, 0.42], [7.6, 0.42], [9, 1]], rot: [[0, -2], [3, 3], [5.8, -4], [9, -2]], state: [[0, 'far'], [2.6, 'near'], [5.5, 'far']], glow: 0.5 }) ],
+      th({ id: 'carta', look: 'carta', x: 8, z: 4.6, y: [[0, 1.6], [2, 1.6], [3, 0.6], [5, 0.6], [5.8, 3], [7.6, 3], [9, 1.6]], size: [[0, 1], [2, 1], [near, 2.1], [5, 2.1], [5.8, 0.42], [7.6, 0.42], [9, 1]], rot: [[0, -2], [3, 3], [5.8, -4], [9, -2]], state: [[0, 'far'], [2.6, 'near'], [5.5, 'far']], glow: 0.25 }) ],
       opening: [], rungs: [], right: 'present', coal: [], present: [], reprimand: [], ending: { present: none, coal: none } }
   }
   private async nightDone() {

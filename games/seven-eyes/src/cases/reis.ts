@@ -9,7 +9,7 @@ const haul = (from: number, to: number, t1: number, pulls: number): Keys => glid
 const ROPE = (x: number) => 3.4 + (x - 5.24) / 5.6 * 2.8 - 3.3 // fixed: their hands on the rope, which goes from the camel's mouth to the chimney
 const climber = (from: number, top: number, pulls: number) => {
   const x = haul(from, 10, top, pulls)
-  return { x: [...x, [top + 0.1, 9.9], [top + 0.5, 11.6], [top + 1, 11.6]] as Keys, y: [...x.map(([t, v]) => [t, ROPE(v)] as const), [top + 0.1, ROPE(10) - 0.3], [top + 0.3, 5.4], [top + 0.5, 6.6], [top + 0.62, 6.3], [top + 1, 1.6]] as Keys }
+  return { x: [...x, [top + 0.1, 9.9], [top + 0.5, 11.6], [top + 1, 11.6]] as Keys, y: [...x.map(([t, v]) => [t, ROPE(v)] as const), [top + 0.1, ROPE(10) - 0.3], [top + 0.3, 5.4], [top + 0.5, 5.7], [top + 0.62, 5.2], [top + 1, 1.6]] as Keys }
 }
 /** Down the chimney with the whole weight of a king. */
 const fall = (t: number): Keys => [[t, 8.6], [t + 0.2, 6.6], [t + 0.4, 0], [t + 0.52, 0.35], [t + 0.64, 0]]
@@ -68,7 +68,7 @@ export default {
       { id: 'cel', name: ['la nit', 'la noche', 'the night'], kind: 'prop', look: 'cel', room: 'sostre', x: 8, y: -0.6, z: 0.88, glow: 0.28, glowColour: '#ffe9b8', tap: false },
       { id: 'teulat', name: ['la teulada', 'el tejado', 'the roof'], kind: 'prop', look: 'teulat', room: 'sostre', x: 11.4, y: -0.7, z: 2.5, tap: false },
       { id: 'xemeneia', name: ['la xemeneia', 'la chimenea', 'the chimney'], kind: 'prop', look: 'xemeneia', room: 'sostre', x: 11.6, y: 2.3, z: 3.35, size: 0.9, rot: shake([2.3, 3.3, 4.4], 1.5), tap: false },
-      { id: 'corda', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'corda', room: [[0, 'sostre'], [4.6, null]], x: 8, y: 3.4, z: 3.15, size: 0.75, state: 'taut', rot: shake([0.3, 0.9, 1.5, 2.3, 3.3], 0.7) },
+      { id: 'corda', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'corda', room: [[0, 'sostre'], [4.6, null]], x: 8, y: 3.4, z: 3.72, size: 0.75, state: 'taut', rot: shake([0.3, 0.9, 1.5, 2.3, 3.3], 0.7) },
       // He was only asked to hold the rope. Nobody told him it was not dinner.
       { id: 'camell', name: ['el camell', 'el camello', 'the camel'], kind: 'prop', look: 'camell-guardia', room: 'sostre', z: 3.05, size: 0.8, x: 3.2, y: 0.15,
         rot: glide([[0, 0], [4.55, 0], [4.7, -5], [5, 1], [5.2, 0], [14.7, 0], [15, -2]]),

@@ -42,7 +42,7 @@ async function puppet(thing: Thing): Promise<Actor> {
   let px = 320 // fixed: enough for the whole room; the glass asks for more
   const face = document.createElement('canvas'); face.width = face.height = px; const g = face.getContext('2d')!, faceTex = texture(face), size = adult ? 2.1 : 2.5
   const cut = cutOut(skullOf(drawing, spec, true), 1024, 1024, 16)
-  const skull = new THREE.Mesh(new THREE.PlaneGeometry(size, size).translate((0.5 - spec.hx) * size, (spec.chin - 0.5) * size + LIFT, 0), paper(faceTex)); skull.castShadow = skull.receiveShadow = true; neck.add(skull)
+  const skull = new THREE.Mesh(new THREE.PlaneGeometry(size, size).translate((0.5 - spec.hx) * size, (spec.chin - 0.5) * size + LIFT, 0), paper(faceTex)); skull.castShadow = skull.receiveShadow = true; neck.add(skull); skull.name = 'head'
   let drawn = ''; skull.userData.fine = () => { px = 840; faceTex.dispose(); face.width = face.height = px; drawn = ''; return null }
   const drawHead = (mood: Mood, eating: boolean, t: number, marks: string | null) => {
     const chew = eating ? Math.max(0, Math.sin(t * 14)) : 0, blink = (t * 0.31 + size) % 1 > 0.965 ? 1 : 0, key = `${mood}${Math.round(chew * 3)}${blink}${marks}`
@@ -68,9 +68,9 @@ async function puppet(thing: Thing): Promise<Actor> {
       drawHead(step<Mood>(thing.mood, t, 'calm'), pose === 'eat', t, step<string | null>(thing.marks, t, null)); held(t); hat(t); back(t)
       const grip = !!held.now(); open.visible = !grip || broad(held.now()!.name); sleeve.visible = fist.visible = !open.visible
     },
-    centre: () => { const v = new THREE.Vector3(); (flat ? chest : neck).getWorldPosition(v); return v.add(new THREE.Vector3(0, flat ? 0 : 0.1, 0)) },
+    centre: () => { const v = new THREE.Vector3(); neck.getWorldPosition(v); if (flat) v.lerp(chest.getWorldPosition(new THREE.Vector3()), 0.2); return v.add(new THREE.Vector3(0, flat ? 0 : 0.1, 0)) },
     parts: () => ([['hand', held], ['hat', hat], ['back', back]] as const).flatMap(([n, f]) => { const m = f.now(); if (!m) return []; const s = get(m.name.split(':')[0]), z = root.scale.x; return [{ id: `${thing.id}:${n}`, sprite: m.name, at: m.localToWorld(new THREE.Vector3(0, s.h / 2, 0)), w: s.w * z, h: s.h * z }] }),
-    half: () => flat ? [2.1 * k, 0.9 * k] : [1.05 * k, 2.2 * k],
+    half: () => flat ? [2.5 * k, 0.95 * k] : [1.05 * k, 2.2 * k],
   }
 }
 const LIFT = 0.13 // fixed: how far the chin is above the pin of the neck

@@ -80,7 +80,7 @@ export default {
           { who: 'biel', mood: 'think', text: ['És el callat.', 'Es el callado.', 'The quiet one.'] },
           { who: 'bruna', mood: 'swear', text: ['I a la cuina no hi era cap dels tres.', 'Y en la cocina no estaba ninguno de los tres.', 'And none of the three of us was in the kitchen.'] },
         ] },
-      { claim: ['A la cuina no hi era cap dels tres', 'En la cocina no estaba ninguno de los tres', 'None of us three was in the kitchen'], picture: ['no', 'biel', 'sucrera:sucre'],
+      { claim: ['A la cuina no hi era cap dels tres', 'En la cocina no estaba ninguno de los tres', 'None of the three of us was in the kitchen'], picture: ['no', 'biel', 'sucrera:sucre'],
         proofs: [{ thing: 'biel', room: 'kitchen', from: 0, to: 6.4 }],
         answer: [
           { who: 'biel', mood: 'shock', wait: 0.5, text: ['Aquell és ella.', 'Ese es ella.', 'That’s her.'] },

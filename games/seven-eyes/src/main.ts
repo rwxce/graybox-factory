@@ -27,7 +27,7 @@ const resize = () => { sizeFx(); paintWall($('#wall')); table.resize(); table.dr
 addEventListener('resize', resize); addEventListener('orientationchange', resize)
 addEventListener('keydown', (e) => {
   if (screenKey(e)) { e.preventDefault(); return } if (covered()) return
-  if (e.key === 'Escape') { if (table.chosen) table.choose(null); else if (!table.unzoom()) road.pause(); return }
+  if (e.key === 'Escape') { if (table.mode === 'look' && table.chosen) table.choose(null); else if (table.mode !== 'look' || !table.unzoom()) road.pause(); return }
   if (e.key.toLowerCase() === 'o' && road.phase === 'case') { $('#orders').click(); return }
   if (table.key(e, true)) e.preventDefault()
 })

@@ -113,6 +113,8 @@ export interface Case {
   opening: readonly Line[]
   rungs: readonly Rung[]
   decoys?: readonly Decoy[]
+  /** What they say when shown what was already shown; without it, the usual line. */
+  again?: readonly Line[]
   /** What they say when the finger proves nothing. */
   so?: readonly Line[]
   right: Verdict

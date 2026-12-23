@@ -15,6 +15,7 @@ import { HELD } from './art/names.ts'
 
 const $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!
 export type Mode = 'idle' | 'talk' | 'look' | 'verdict' | 'film'
+const quote = (s: string) => settings.lang === 'en' ? `“${s}”` : `«${s}»`
 export class Table {
   stage = new Stage($('#stage')); hearth = new Hearth($('#kid')); beam = new Beam($('#beam'))
   game: Game | null = null; def: Case | null = null; variant: 0 | 1 = 0
@@ -114,11 +115,12 @@ export class Table {
     if (this.mode === 'look' && !this.chosen) return this.nudge()
     const g = this.game, def = this.def; if (this.mode !== 'look' || !this.chosen || !g || !def) return
     this.decide(); const life = this.alive, r = point(g, def, this.chosen, this.room, this.t), first = def.who[0]
-    if (r.kind === 'again' || r.kind === 'early') { emit('again'); await this.say([{ who: first, mood: 'smug', text: r.kind === 'early' ? S.early : S.again2 }], life) }
+    if (r.kind === 'again' || r.kind === 'early') { emit('again'); await this.say((r.kind === 'again' && def.again && g.run.rung === def.rungs.length - 1 ? def.again : [{ who: first, mood: 'smug', text: r.kind === 'early' ? S.early : S.again2 }]), life) }
     else if (r.kind === 'nothing') { emit('nothing'); this.beam.set(g.eyes, r.shut); for (const _ of r.shut) emit('shut'); await this.say(r.answer.length ? r.answer : [{ who: first, mood: 'smug', text: ['I què?', '¿Y qué?', 'So what?'] }], life) }
     else { (g.run.marks ??= []).push({ t: this.t, room: this.room }); emit(r.kind); $('#game').classList.add('caught'); await this.say(r.answer, life); $('#game').classList.remove('caught') }
     if (life !== this.alive) return
-    this.chosen = null
+    // An answer ends with the whole room again: under the glass the next replay could be bare wall.
+    this.chosen = null; this.unzoom()
     // Caught once, whoever has nougat remembers it.
     if (def.bribe && !this.offered && g.over !== 'lost' && r.kind !== 'again' && r.kind !== 'early') { this.offered = true; await this.say(def.bribe.offer, life); if (life !== this.alive) return }
     if (g.over === 'lost') { this.mode = 'idle'; this.refresh(); this.onVerdict('coal', { blind: false, right: false, shut: [], washed: null, full: false }); return }
@@ -127,7 +129,7 @@ export class Table {
   async verdict(v: Verdict) {
     const g = this.game, def = this.def; if (this.mode !== 'look' || !g || !def) return
     this.decide(); const life = this.alive; this.mode = 'verdict'; this.chosen = null; this.playing = false; this.lids(true); this.claim(); this.refresh()
-    emit('lever', v); await this.sleep(350); emit(v); this.drop(v); await this.sleep(700)
+    emit('lever', v); await this.sleep(350); emit(v); this.drop(v); if (v === 'present') for (const q of this.hearth.guests) this.hearth.mood(q.id, 'smile'); await this.sleep(700)
     const j = judge(g, def, v, this.variant)
     await this.say(j.blind && j.right && def.blind ? def.blind : v === 'coal' ? def.coal : def.present, life); if (life !== this.alive) return
     emit(j.right && !j.blind ? 'right' : 'wrong', def.who[0])
@@ -221,7 +223,7 @@ export class Table {
   toggle() { if (this.mode !== 'look') return; this.playing = !this.playing; if (this.playing) this.chosen = null; this.refresh() }
   private lids(shut: boolean) { $('#eye').classList.toggle('shut', shut) }
   private bubble(text: string | null, who?: string) { const b = $('#bubble'); b.hidden = text === null; if (text !== null) { b.textContent = text; b.className = (who === 'off' ? 'off' : '') + (settings.wait ? ' wait' : ''); const g = who ? this.hearth.guests.findIndex((q) => q.id === who) : 0; b.style.setProperty('--from', String(g >= 0 ? (g + 0.5) / Math.max(1, this.hearth.guests.length) : 0.92)) } }
-  private claim() { const c = $('#claim'), r = this.game && this.def ? rungNow(this.game, this.def) : null; c.hidden = this.mode !== 'look' || (!r && !!this.def?.free); if (c.hidden || !this.def) return; c.classList.toggle('done', !r); $('#claim p').textContent = r ? `«${tr(r.claim)}»` : tr(S.done); void paintClaim($('#claim canvas'), r?.picture ?? []) }
+  private claim() { const c = $('#claim'), r = this.game && this.def ? rungNow(this.game, this.def) : null; c.hidden = this.mode !== 'look' || (!r && !!this.def?.free); if (c.hidden || !this.def) return; c.classList.toggle('done', !r); $('#claim p').textContent = r ? quote(tr(r.claim)) : tr(S.done); void paintClaim($('#claim canvas'), r?.picture ?? []) }
   private views() {
     const box = $('#views'); box.replaceChildren(); if (this.def!.rooms.length < 2) return
     this.def!.rooms.forEach((r, i) => { const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span'); b.type = 'button'; c.width = 192; c.height = 120; c.dataset.room = r.id; s.textContent = tr(r.name); b.setAttribute('aria-label', `${tr(S.eyeTo)} ${tr(r.name)}`); b.title = String(i + 1); b.append(c, s); b.addEventListener('click', () => this.go(r.id)); box.append(b) })

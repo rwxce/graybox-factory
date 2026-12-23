@@ -1,0 +1,14 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as mouth.png in the current folder and do nothing else.
+
+Attached: fumera.png is the creature these parts belong to: a big sooty, shaggy, friendly chimney spirit. He has no mouth yet. Match his beard fur, his dark warm brown colours, his brush strokes and his warm light exactly: the parts will be laid on his face, just under his nose, where the beard begins.
+
+A sheet of two separate parts, one above the other, on one flat background, square (1024 x 1024). Each part is about 80% of the picture's width and about 35% of its height, seen straight from the front, symmetrical but hand painted. Nothing touches anything else.
+
+TOP: his mouth, GRUMPY, with the moustache above it. A wide shaggy moustache of the same brown fur as the beard, parted in the middle, tufts of different lengths falling down over the mouth and out to both sides. Under it, partly hidden by the tufts, a wide closed mouth turned down at the corners: a dark, soft-edged, uneven line, thicker in the middle, and a full, shaded, brown lower lip that sticks out a little in a sulk. Lovable, not angry. Lips closed, no teeth.
+
+BOTTOM: the same moustache, the same size, but the mouth SMILES shyly: corners turned up into the fur, closed lips, a soft lower lip, the moustache lifted a little at both ends.
+
+All outer edges are loose tufts of fur, so the part melts into his face.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no gradient, no texture, no white border, no dividing line.
+Must NOT appear: a nose, eyes, a whole face, a beard below the lip, teeth, tongue, text, frames.

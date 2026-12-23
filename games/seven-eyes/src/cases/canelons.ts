@@ -59,6 +59,7 @@ export default {
       { thing: 'dad', from: 7.4, to: 12.4, answer: [{ who: 'martina', mood: 'smug', text: ['Ho veu? El pare m’ha dit que avui em porto molt bé.', '¿Lo ve? Papá me ha dicho que hoy me porto muy bien.', 'See? Dad just told me how good I’m being today.'] }] },
     ],
     so: [{ who: 'martina', mood: 'smug', text: ['I què?', '¿Y qué?', 'So what?'] }, { who: 'martina', mood: 'think', text: ['És bonic, oi? No hi té res a veure.', 'Es bonito, ¿eh? No tiene nada que ver.', 'Pretty, isn’t it? Nothing to do with this.'] }, { who: 'martina', mood: 'smile', text: ['Vol que li deixi unes ulleres?', '¿Quiere que le deje unas gafas?', 'Would you like to borrow some glasses?'] }],
+    again: [{ who: 'martina', mood: 'smug', text: ['Que aquella soc jo, ja ho sabem. Però de la safata, no en falta cap. Oi?', 'Que esa soy yo, ya lo sabemos. Pero en la fuente no falta ninguno. ¿Verdad?', 'We know that’s me. But none are missing from the dish. Right?'] }],
     right: 'coal',
     coal: [
       { who: 'martina', mood: 'shock', wait: 0.7, text: ['…És de sucre!', '…¡Es de azúcar!', '…It’s made of sugar!'] },

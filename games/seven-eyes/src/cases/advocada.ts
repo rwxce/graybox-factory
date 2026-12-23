@@ -23,7 +23,7 @@ export default {
       { id: 'llit', name: ['el llit', 'la cama', 'the bed'], kind: 'prop', look: 'llit', room: 'bedroom', x: 7.6, z: 1.8, tap: false },
       { id: 'polnit', name: ['en Pol, dormint', 'Pol, durmiendo', 'Pol, asleep'], kind: 'puppet', look: 'pol', clothes: night, room: [[0, 'bedroom'], [DAWN, null]], x: 6.3, y: [[0, 4.15], [1.6, 4.3], [3.2, 4.15], [4.8, 4.3], [6.4, 4.15], [8, 4.3], [9.6, 4.15]], z: 2.2, pose: 'lie', mood: 'sleepy' },
       { id: 'manta', name: ['la manta', 'la manta', 'the blanket'], kind: 'prop', look: 'manta', room: 'bedroom', state: [[0, ''], [DAWN, 'buit']], x: 6.5, y: [[0, 1.5], [1.6, 1.62], [3.2, 1.5], [4.8, 1.62], [6.4, 1.5], [8, 1.62], [9.6, 1.5]], z: 2.6, tap: false },
-      { id: 'cama', name: ['la cama d’en Pol', 'la pierna de Pol', 'Pol’s leg'], kind: 'prop', look: 'cama-penjada', room: [[0, 'bedroom'], [DAWN, null]], x: 5.4, y: 0.35, z: 2.9, rot: [[0, -8], [1.5, 9], [3, -8], [4.5, 9], [5.2, 0], [5.35, 22], [5.5, -12], [5.65, 22], [5.8, -12], [6, 0], [7.5, 9], [9, -8]], tap: false },
+      { id: 'cama', name: ['la cama d’en Pol, que dorm', 'la pierna de Pol, que duerme', 'Pol’s leg, asleep'], kind: 'prop', look: 'cama-penjada', room: [[0, 'bedroom'], [DAWN, null]], x: 5.4, y: 0.35, z: 2.9, rot: [[0, -8], [1.5, 9], [3, -8], [4.5, 9], [5.2, 0], [5.35, 22], [5.5, -12], [5.65, 22], [5.8, -12], [6, 0], [7.5, 9], [9, -8]] },
       { id: 'bombolla', name: ['la bombolla', 'la burbuja', 'the bubble'], kind: 'prop', look: 'bombolla', room: [[0, 'bedroom'], [DAWN, null]], x: 10.5, y: 3.3, z: 2.9, size: [[0, 0.3], [1.4, 1.1], [2.8, 0.3], [4.2, 1.25], [5.6, 0.3], [7, 1.35], [8.4, 0.3], [9.8, 1.5], [10.3, 1.7]], tap: false },
       { id: 'osset', name: ['l’osset', 'el osito', 'the teddy bear'], kind: 'prop', look: 'osset', room: 'bedroom', x: [[0, 13.2], [DAWN, 13.2], [DAWN + 0.01, 7.4]], y: [[0, 0], [DAWN, 0], [DAWN + 0.01, 3.1]], z: 2.9, rot: [[12.4, 0], [12.5, -9], [12.7, 5], [12.9, 0], [14.2, 0], [14.3, -9], [14.5, 5], [14.7, 0]] },
       { id: 'queralt', name: ['la Queralt', 'Queralt', 'Queralt'], kind: 'puppet', look: 'queralt', clothes: queralt, room: [[0, null], [DAWN + 0.2, 'bedroom']], x: [[10.6, 0.4], [11.8, 3.2]], z: 3.2, pose: [[10.6, 'stand'], [12.3, 'point'], [13.2, 'swear'], [14.1, 'point'], [15, 'stand']], mood: [[10.6, 'calm'], [12.2, 'shout'], [13.2, 'think'], [14.1, 'shout'], [15, 'proud']], hand: [[10.6, 'carmanyola'], [12.2, null]], flip: false },
@@ -54,7 +54,7 @@ export default {
     ],
     rungs: [
       { claim: ['M’he menjat el torró dur tot sol', 'Me he comido el turrón duro yo solo', 'I ate the hard nougat by myself'], picture: ['pol', 'torro'],
-        proofs: [{ thing: 'polnit', from: 0, to: DAWN }],
+        proofs: [{ thing: 'polnit', from: 0, to: DAWN }, { thing: 'cama', from: 0, to: DAWN }],
         answer: [
           { who: 'queralt', mood: 'think', wait: 0.8, text: ['El meu client és somnàmbul.', 'Mi cliente es sonámbulo.', 'My client sleepwalks.'] },
           { who: 'pol', mood: 'swear', text: ['Sí. I a més a més dormo.', 'Sí. Y además duermo.', 'Yes. And I sleep as well.'] },

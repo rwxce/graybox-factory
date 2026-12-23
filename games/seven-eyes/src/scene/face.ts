@@ -50,6 +50,8 @@ export interface HeadSpec {
   beard?: true
   /** How heavy the lids are at rest, and how much the corners of the mouth curl. */
   rest?: number; curl?: number
+  /** Half the width of the neck under the chin. */
+  neck?: number
   /** Little ones stand lower at the fire. */
   small?: number
   /** Where shoulders and collar start, if it is not just under the chin. */
@@ -73,7 +75,7 @@ export function drawFace(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: n
   g.globalAlpha = 1
   for (const side of [-1, 1]) {
     const lid = Math.min(1, Math.max((side < 0 ? f.lidL : f.lidR) + (h.rest ?? 0) * Math.max(0, 1.25 - f.wide) * 4, blink)), x = X(h.ex + side * h.gap), y = X(h.ey), rx = X(h.er) * (0.92 + 0.08 * f.wide), ry = X(h.er * h.tall) * f.wide
-    if (lid > 0.8) { // closed: a curve, and the lid a little darker than the face
+    if (lid > 0.7) { // closed: a curve, and the lid a little darker than the face
       const shade = g.createRadialGradient(x, y - ry * 0.2, 0, x, y - ry * 0.1, rx * 1.1); shade.addColorStop(0, 'rgba(120,50,30,.05)'); shade.addColorStop(0.8, 'rgba(120,50,30,.24)'); shade.addColorStop(1, 'rgba(120,50,30,0)'); g.fillStyle = shade; g.fillRect(x - rx * 1.2, y - ry * 1.2, rx * 2.4, ry * 1.85)
       g.strokeStyle = ink; g.lineWidth = line * 1.5; g.beginPath(); g.moveTo(x - rx, y + ry * 0.1); g.quadraticCurveTo(x, y + ry * 0.62, x + rx, y + ry * 0.1); g.stroke()
       for (let i = 0; i < h.lash; i++) { const a = side * (0.35 + i * 0.3); g.beginPath(); g.moveTo(x + a * rx, y + ry * 0.32); g.lineTo(x + a * rx * 1.25, y + ry * 0.62); g.stroke() }
