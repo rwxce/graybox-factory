@@ -524,7 +524,11 @@ test.describe("mobile game showcase", () => {
   test.use({ viewport: { width: 393, height: 692 }, hasTouch: true, isMobile: true });
   test("the home page shows the newest game, then the others, and the race opens like them", async ({ page }) => {
     const errors = await ready(page, "/ca/?mode=greybox");
-    await expect(page.locator(".stage.show-eyes")).toBeVisible({ timeout: 20000 });
+    await expect(page.locator(".stage.show-dice")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole("link", { name: "Seu a la taula" })).toHaveAttribute("href", "./loaded/");
+    await page.tap("[data-preview=eyes]");
+    await expect(page.locator(".stage.show-eyes")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Seu a la taula" })).toBeHidden();
     await expect(page.getByRole("link", { name: "Mira per la xemeneia" })).toHaveAttribute("href", "./seven-eyes/");
     await page.tap("[data-preview=pact]");
     await expect(page.locator(".stage.show-pact")).toBeVisible();

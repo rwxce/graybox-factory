@@ -180,10 +180,14 @@ function saw(m: Mesh, n: THREE.Vector3, d: number): { keep: Mesh; off: Mesh; cap
     const u = new THREE.Vector3(n.y, n.z, n.x).cross(n).normalize(), w = new THREE.Vector3().crossVectors(n, u), mid = rim.reduce((s, a) => [s[0] + a[0], s[1] + a[1], s[2] + a[2]], [0, 0, 0]).map((x) => x / rim.length)
     const at = (a: number[]) => { const q = [a[0] - mid[0], a[1] - mid[1], a[2] - mid[2]]; return [q[0] * u.x + q[1] * u.y + q[2] * u.z, q[0] * w.x + q[1] * w.y + q[2] * w.z] }
     const ring = rim.map((a) => ({ a, k: at(a) })).sort((p, q) => Math.atan2(p.k[1], p.k[0]) - Math.atan2(q.k[1], q.k[0]))
-    // The same bone as the skin and flat, so that the lamp alone tones it: any line painted round it reads as the border of a sticker.
-    const push = (a: number[], part: number, tone: number) => { const p = [0, 1, 2].map((i) => mid[i] + (a[i] - mid[i]) * part); return cap.v.push([p[0], p[1], p[2], n.x, n.y, n.z, (p[0] * u.x + p[1] * u.y + p[2] * u.z) * 1.5, (p[0] * w.x + p[1] * w.y + p[2] * w.z) * 1.5, tone, tone * 0.95, tone * 0.86]) - 1 }
-    const c = push(mid, 0, 0.84), rows = ring.map((x) => [push(x.a, 0.95, 0.84), push(x.a, 1, 0.74)])
-    rows.forEach((p, j) => { const q = rows[(j + 1) % rows.length]; cap.t.push([c, p[0], q[0]], [p[0], p[1], q[0]], [q[0], p[1], q[1]]) })
+    // Its edge rolls over into the skin like every other edge of the die: the normal starts as the skin's and ends as the plane's.
+    // A flat cut-out with one hard line all round reads as something stuck on, whatever its colour.
+    const push = (a: number[], part: number, flat: number, tone: number) => {
+      const p = [0, 1, 2].map((i) => mid[i] + (a[i] - mid[i]) * part), o = new THREE.Vector3(a[3], a[4], a[5]).normalize().lerp(n, flat).normalize()
+      return cap.v.push([p[0], p[1], p[2], o.x, o.y, o.z, (p[0] * u.x + p[1] * u.y + p[2] * u.z) * 1.5, (p[0] * w.x + p[1] * w.y + p[2] * w.z) * 1.5, /* from the old skin to fresh bone */ 0.86 + tone * 0.14, 0.75 + tone * 0.23, 0.54 + tone * 0.38]) - 1
+    }
+    const EDGE = [[0.66, 1, 1], [0.8, 0.9, 0.85], [0.91, 0.55, 0.45], [1, 0.05, 0]], c = push(ring[0].a, 0, 1, 1), rows = ring.map((x) => EDGE.map(([part, flat, tone]) => push(x.a, part, flat, tone)))
+    rows.forEach((p, j) => { const q = rows[(j + 1) % rows.length]; cap.t.push([c, p[0], q[0]]); for (let k = 0; k < EDGE.length - 1; k++) cap.t.push([p[k], p[k + 1], q[k]], [q[k], p[k + 1], q[k + 1]]) })
   }
   return { keep, off, cap }
 }
@@ -205,7 +209,7 @@ function makeBody(die: Die, look: number): THREE.BufferGeometry {
   let m = body(egg ? () => 0.37 : soft ? () => 0.25 : ice ? () => 0.17 : () => 0.115, soft || egg || ice ? 0 : 1, look)
   const cut: Mesh = { v: [], t: [] }, gold: Mesh = { v: [], t: [] }, hole: Mesh = { v: [], t: [] }, add = (to: Mesh, x: Mesh) => { const k = to.v.length; to.v.push(...x.v); to.t.push(...x.t.map((t) => t.map((i) => i + k))) }
   die.file.forEach((f, k) => {
-    const again = die.file.slice(0, k).filter((x) => x === f).length, { n, d } = cornerPlane(CORNER[f], (egg ? 0.95 : soft ? 0.66 : 0.39) + again * 0.06, 0.06), s = saw(m, n, d); m = s.keep; add(cut, s.cap)
+    const again = die.file.slice(0, k).filter((x) => x === f).length, { n, d } = cornerPlane(CORNER[f], (egg ? 0.95 : soft ? 0.66 : 0.35) + again * 0.06, 0.06), s = saw(m, n, d); m = s.keep; add(cut, s.cap)
   })
   if (die.gold) { const { n, d } = cornerPlane(FREE, 0.46, -0.06), s = saw(m, n, d); m = s.keep; add(gold, { v: s.off.v.map((a) => a.map((x, i) => (i < 3 ? x + [n.x, n.y, n.z][i] * 0.012 : i > 7 ? 1 : x))), t: s.off.t }) }
   if (die.part === 'hiccup') for (const c of [FREE, FREE2]) { const { n, d } = cornerPlane(c, 0.47), s = saw(m, n, d); m = s.keep; add(hole, s.cap) }
@@ -331,11 +335,10 @@ function boneMaterial(maps: Maps, skin: Skin): THREE.Material {
 }
 function cutMaterial() {
   return mat('cut', () => {
-    // Bone: the file went one way only, right across, and left the pores open.
-    const c = canvas(256, 256), x = c.getContext('2d')!, rnd = rng(3); x.fillStyle = '#efe3c8'; x.fillRect(0, 0, 256, 256)
-    for (let i = 0; i < 26; i++) { const px = rnd() * 256, py = rnd() * 256, r = 20 + rnd() * 50, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, alpha(rnd() < 0.5 ? '#e2bd84' : '#fffaf0', 0.24)); q.addColorStop(1, '#efe3c800'); x.fillStyle = q; x.fillRect(px - r, py - r, r * 2, r * 2) }
-    for (let i = 0; i < 190; i++) { const y = rnd() * 256; x.fillStyle = alpha(rnd() < 0.55 ? '#a07a48' : '#fffaf0', 0.03 + rnd() * 0.09); x.fillRect(0, y, 256, 0.6 + rnd() * 1.8) } // the whole width, so that a stroke never ends on the face
-    for (let i = 0; i < 40; i++) { x.fillStyle = alpha('#5d3a1c', 0.25 + rnd() * 0.4); x.beginPath(); x.ellipse(rnd() * 256, rnd() * 256, 0.8 + rnd() * 1.8, 0.6 + rnd(), rnd() * 3, 0, 7); x.fill() }
+    // Fresh bone, paler than the old skin. Short crossed scratches, hardly there: long parallel ones are the grain of wood.
+    const c = canvas(256, 256), x = c.getContext('2d')!, rnd = rng(3); x.fillStyle = '#fff6e4'; x.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 22; i++) { const px = rnd() * 256, py = rnd() * 256, r = 24 + rnd() * 50, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, alpha(rnd() < 0.5 ? '#ecd6b0' : '#ffffff', 0.22)); q.addColorStop(1, '#fff6e400'); x.fillStyle = q; x.fillRect(px - r, py - r, r * 2, r * 2) }
+    for (let i = 0; i < 150; i++) { const px = rnd() * 256, py = rnd() * 256, l = 8 + rnd() * 26, a = (i % 3 ? 0.7 : 2.2) + rnd() * 0.3; x.strokeStyle = alpha('#a8875c', 0.08 + rnd() * 0.14); x.lineWidth = 0.6 + rnd() * 0.8; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke() }
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping
     return new THREE.MeshStandardMaterial({ map, bumpMap: map, vertexColors: true, bumpScale: 0.7, roughness: 0.7, envMap: cellar(), envMapIntensity: 0.6 })
   })
