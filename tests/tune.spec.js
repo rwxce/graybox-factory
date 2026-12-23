@@ -50,7 +50,7 @@ test("tuning keeps what gets closer, undoes the rest, and stops", async ({}, inf
 test("the starter measures itself by playing", async ({}, info) => {
   const { dir, tune } = game(info);
   const { text } = tune("start");
-  expect(text).toMatch(/\| 0 \| start \| seconds [\d.]+, won 1, errors 0 \| kept/);
+  expect(text).toMatch(/\| 0 \| start \| seconds [\d.]+, won 1, errors 0, mainPays 100 \| kept/);
   expect(existsSync(join(dir, "design/tuning-log.json"))).toBe(true);
   info.annotations.push({ type: "result", description: text });
   console.log(text);
