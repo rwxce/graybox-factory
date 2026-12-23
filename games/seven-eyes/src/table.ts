@@ -158,9 +158,9 @@ export class Table {
   draw(dt: number) {
     const def = this.def, st = this.stage; if (!def || st.def !== def) return
     // The other eyes keep watching, small, one of them each turn.
-    if (def.rooms.length > 1 && this.mode === 'look' && ++this.thumbAt % 5 === 0) {
-      const others = [...document.querySelectorAll<HTMLCanvasElement>('#views canvas')], c = others[(this.thumbAt / 5) % others.length]
-      if (c) { st.pose(c.dataset.room!, this.t); const f = st.from.clone(), l = st.look.clone(); st.aim(null, 1, st.canvas.width, st.canvas.height); st.draw(); c.getContext('2d')!.drawImage(st.canvas, 0, 0, c.width, c.height); st.from.copy(f); st.look.copy(l) }
+    if (def.rooms.length > 1 && this.mode === 'look' && (dt >= 1 || ++this.thumbAt % 5 === 0)) {
+      const others = [...document.querySelectorAll<HTMLCanvasElement>('#views canvas')]
+      for (const c of dt >= 1 ? others : [others[(this.thumbAt / 5) % others.length]]) if (c) { st.pose(c.dataset.room!, this.t); const f = st.from.clone(), l = st.look.clone(); st.aim(null, 1, st.canvas.width, st.canvas.height); st.draw(); c.getContext('2d')!.drawImage(st.canvas, 0, 0, c.width, c.height); st.from.copy(f); st.look.copy(l) }
     }
     st.pose(this.room, this.t); st.aim(st.actor(this.chosen), dt >= 1 ? 1 : 1 - Math.exp(-dt * 6), st.canvas.width, st.canvas.height, this.glass); st.draw(); if (this.glass.k > 1.35 && this.glass.still) st.refine(this.room); this.hearth.draw(); this.finger()
     const k = this.t / def.seconds; $('#rail').style.setProperty('--t', String(k)); $('#bar').style.setProperty('--t', String(k)); $('#rail').setAttribute('aria-valuenow', this.t.toFixed(1)); this.clock(k)

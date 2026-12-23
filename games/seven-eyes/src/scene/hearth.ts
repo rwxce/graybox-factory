@@ -29,6 +29,8 @@ export class Hearth {
     let f = MOODS[g.mood]
     if (!g.talking && this.heat > 0.02 && this.guests.includes(g)) f = mixFace(f, { ...MOODS.nervous, tilt: f.tilt, lx: f.lx, ly: f.ly }, Math.min(1, this.heat))
     if (!g.talking && (this.look.x || this.look.y)) f = { ...f, lx: this.look.x, ly: this.look.y }
+    // Two or three who lie together keep an eye on each other.
+    else if (this.guests.length > 1 && !g.talking) { const n = this.guests.indexOf(g), beat = Math.sin(this.t * 0.8 + n * 2.1); if (n >= 0 && beat > 0.1) f = { ...f, lx: (n < (this.guests.length - 1) / 2 || (n === 1 && this.guests.length === 3 && beat > 0.6) ? 1 : -1) * 0.75, bLy: f.bLy + 0.25 } }
     return f
   }
   update(dt: number) {

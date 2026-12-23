@@ -179,7 +179,8 @@ A **free cursor** is plainly better: this is pointing at small things. No mouse 
 
 | Verb | Mouse and keys | Phone, one thumb |
 |---|---|---|
-| Move through time | drag the scene or the rail, wheel, arrows | drag anywhere on the scene |
+| Move through time | drag the scene or the film strip, arrows | drag anywhere on the scene, or the strip |
+| Look closer | wheel, trackpad pinch, + and -, the magnifier; drag moves the picture | pinch, the magnifier; drag moves the picture |
 | Change eye | click an eye, 1 to 4 | tap one of the eyes under the scene |
 | Point | click a thing | tap a thing (target at least 44 px; the nearest one wins) |
 | Look at this | the big button, Enter | the big button, under the thumb |
@@ -215,7 +216,7 @@ Small domestic mischief. Coal is sugar and is always liked. No child cries, is f
 **If it is not:** first make the scenes shorter (8 s) and the face bigger; then cut scrubbing and give three frozen moments per eye to choose from. If looking is a chore even so, the excuse chain stays and the scene becomes one single room with everybody in it.
 **We rethink if:** a player taps at random and wins, or reads the lines without looking at the scene.
 
-**Goal of the fun pass:** a careful scripted player closes night 1 in 4 to 6 minutes with at least five eyes open; a player who judges without looking loses night 2 at least 7 times in 10; never more than 25 s without a decision. *(my guess)*
+**Goal of the fun pass:** a careful scripted player closes night 1 in 4 to 6 minutes with at least five eyes open; a player who judges without looking loses night 2 at least 65 times in 100; never more than 25 s without a decision. Measured (`design/tuning-log.md`): 4.6 minutes, 7 eyes, 68 in 100, 16 s. The first guess was 70 in 100. Night 4 cannot be lost by guessing, because only two of its three cases have a wrong answer: that is weak, and the last night is about something else.
 **Fairness test:** for every excuse in every case and variant, at least one proof is on screen, unhidden, 44 px wide on a 360 px phone and for at least 1.5 s; no other thing on screen could fairly be a proof; the claim has its picture. A second check by a critic who sees the scenes with the text removed.
 **State for tests:** `night`, `caseId`, `variant`, `rung`, `claim`, `t`, `eye`, `pointed`, `eyesOpen`, `verdicts`, `seal`, `phase`, `errors`.
 
@@ -230,3 +231,16 @@ Small domestic mischief. Coal is sugar and is always liked. No child cries, is f
 - Free cursor, no pointer lock (reason above).
 - Nights are 26, 28 and 31 December and 5 January: each date has its own tradition that works as a rule, and en Fumera is about from the second half of December.
 - Tradition is never needed to solve a case: every order comes as a picture on the paper, and the paper can be opened at any time.
+
+Taken while building:
+- **Judging without a proof costs one eye even when you are right**; the page says why. Without it, guessing was the best way to play.
+- **The order covers hiding a good deed**, not only protecting somebody: Aina lies about being kind.
+- The order of the fourteen cases is the one in the table; two new things never arrive in the same case. The clock runs past midnight in 9 and stops at 23:58 in 11.
+- Martí's moustache ends as an eyebrow. The great-grandmother's glasses are painted in 10.
+- **The last case has no lawyer**: three liars in a row were enough, and the ending needs room. That nobody ever leaves en Fumera anything is planted from night 1, in what the page says and in his empty chimney. It ends at his own hearth.
+- **Faces are code over painted heads**, clothes are painted once in grey and dyed for everybody. A person is pointed at by their body, and by what they wear or hold when that thing is no proof itself.
+- **Nobody ever cries.** Sweat is born at the hairline, stays outside the eye and is flung off; it never crosses a cheek. The first version looked like tears.
+- **Time is a strip of film with a watch for a handle** and it runs back under the finger. On the first case a finger that is not yours drags it once. Moments already used leave a notch on it; proofs still to find are never marked.
+- **The glass is a help, never a duty**: every proof is fair at 1x on a 360 px phone. The wheel is only the glass; it moved time at first, and people expect the wheel to zoom. Up to 3.5x. It goes back to 1x when the eye changes.
+- **Hands close round what they hold**, in front of small things and in front of the edge of big ones, since players look from close.
+- Nougat is offered when the person has been caught or you have already missed once, not before.

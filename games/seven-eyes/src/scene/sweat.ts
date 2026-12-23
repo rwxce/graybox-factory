@@ -13,13 +13,13 @@ export function measure(head: CanvasImageSource, h: HeadSpec): Skin {
   const like = (p: number[], was: number[]) => far(p, was) < 95 && far(p, mid) < 210
   /** The hairline above a place, or null if there is no room for a drop over a raised brow. */
   const over = h.ey - h.browY - h.er * 0.95, line = (x: number) => { let y = over, was = at(x, y); if (!like(was, mid)) return null; while (y > 0.05) { const p = at(x, y - px); if (!like(p, was) && !like(at(x, y - px * 3), was)) break; was = was.map((v, i) => v * 0.7 + p[i] * 0.3); y -= px } return over - y > r * 1.6 ? y + r * 2.1 : null }
-  const beside = h.gap + h.er * (h.lash ? 1.36 : 1.1) + r * 1.15 // clear of the lashes
+  const beside = h.gap + h.er * (h.lash ? 1.36 : h.beard ? 1.75 : 1.1) + r * 1.15 // clear of the lashes
   const runs = ([-1, 1] as const).map((side) => {
     const p: P[] = []
     // Born on the forehead, if there is skin outside the end of the brow; if not, at the temple, higher than the pupil. A drop never crosses a brow.
     for (let k = beside; k > beside - h.er * 0.55 && !p.length; k -= 0.01) { const y = line(h.ex + side * k); if (y !== null) p.push([h.ex + side * k, Math.min(y, over - r * 0.4)]) }
     if (!p.length) p.push([h.ex + side * beside, h.ey - h.er * 0.75])
-    for (let y = Math.max(p[0][1] + r, h.ey - h.browY * 0.75); y < h.ey + h.er * h.tall * 0.55; y += px * 2) p.push([h.ex + side * beside, y])
+    for (let y = Math.max(p[0][1] + r, h.ey - h.browY * 0.75); y < h.ey + h.er * h.tall * (h.beard ? -0.9 : 0.55); y += px * 2) p.push([h.ex + side * beside, y])
     return p.map((q, i): P => { if (i < 2 || i > p.length - 3) return q; const n = p.slice(i - 2, i + 3); return [n.reduce((a, v) => a + v[0], 0) / 5, q[1]] })
   }) as [P[], P[]]
   const brow: P[] = []
@@ -46,7 +46,7 @@ export function drawSweat(g: CanvasRenderingContext2D, k: Skin, sweat: number, w
 }
 /** Clear water in the paint of the rest: pale blue, a thin dark edge, a white glint. Round below, pointed above. */
 function drop(g: CanvasRenderingContext2D, x: number, y: number, r: number, long: number, lean: number) {
-  if (r < 0.6) return
+  if (r < 2.4) return // a speck is dirt, not water
   g.save(); g.translate(x, y); g.rotate(lean); const top = -r * 2.15 * long
   g.beginPath(); g.moveTo(0, top); g.bezierCurveTo(r * 0.22, top * 0.62, r, -r * 0.72, r, 0); g.arc(0, 0, r, 0, Math.PI); g.bezierCurveTo(-r, -r * 0.72, -r * 0.22, top * 0.62, 0, top); g.closePath()
   const f = g.createLinearGradient(-r, top * 0.6, r * 0.8, r); f.addColorStop(0, '#f2fcff'); f.addColorStop(0.45, '#bfe6f5'); f.addColorStop(1, '#79b9d8'); g.fillStyle = f; g.fill()

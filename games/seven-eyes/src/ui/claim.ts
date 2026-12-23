@@ -14,5 +14,5 @@ export async function paintClaim(c: HTMLCanvasElement, picture: readonly string[
   if (mine !== ticket) return
   const h = 96, g = c.getContext('2d')!; c.height = h; c.width = Math.max(1, images.reduce((w, i) => w + 104, 8)); g.clearRect(0, 0, c.width, h)
   images.forEach((i, n) => { const k = Math.min(96 / i.width, 88 / i.height), w = i.width * k, y = i.height * k; g.drawImage(i, 8 + n * 104 + (96 - w) / 2, (h - y) / 2, w, y) })
-  if (no) { g.strokeStyle = '#1d1a22'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(c.width - 100, 8); g.lineTo(c.width - 8, h - 8); g.moveTo(c.width - 8, 8); g.lineTo(c.width - 100, h - 8); g.stroke() }
+  if (no) { g.strokeStyle = '#a63a26'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(c.width - 100, 8); g.lineTo(c.width - 8, h - 8); g.moveTo(c.width - 8, 8); g.lineTo(c.width - 100, h - 8); g.stroke() }
 }

@@ -11,7 +11,7 @@ export const POSES: Record<Pose, (t: number) => Joints> = {
   kneel: (t) => J({ lift: -0.95, legF: 80, shinF: -150, legB: 10, shinB: -95, armF: 50, foreF: 55, armB: 40, foreB: 60, lean: 6, head: Math.sin(t * 2) * 3 }),
   crouch: (t) => J({ lift: -0.85, legF: 95, shinF: -120, legB: 70, shinB: -115, armF: 35, foreF: 40, armB: 30, foreB: 40, lean: 18, head: -6 + Math.sin(t * 3) * 2 }),
   reach: () => J({ armF: 150, foreF: 10, armB: -30, foreB: 14, lean: 7, head: -8 }),
-  climb: (t) => J({ armF: 160, foreF: 10, armB: 140, foreB: 15, legF: 60 + Math.sin(t * 6) * 20, shinF: -80, legB: 10 - Math.sin(t * 6) * 20, shinB: -20, lean: 5, head: -10 }),
+  climb: (t) => J({ armF: 160, foreF: 10, armB: -168, foreB: -14, legF: 60 + Math.sin(t * 6) * 20, shinF: -80, legB: 10 - Math.sin(t * 6) * 20, shinB: -20, lean: 5, head: -10 }),
   eat: (t) => { const k = Math.max(0, Math.sin(t * 7)); return J({ armF: 60 + k * 35, foreF: 95 + k * 25, armB: -26, foreB: 22, lean: 4, head: -6 + k * 6 }) },
   lie: (t) => J({ turn: 90, lift: -1.55, legF: 8, legB: -4, armF: 14 + Math.sin(t * 1.4) * 5, foreF: 20, head: 4 }),
   point: () => J({ armF: 92, foreF: 2, armB: -20, foreB: 60, lean: -3 }),
