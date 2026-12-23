@@ -11,6 +11,8 @@ export const hops = (from: number, to: number, p: number, h: number, floor = 0) 
 
 const toy = (id: string, look: string, name: Thing['name'], from: number, x: number, y: number): Thing => ({ id, name, kind: 'prop', look, tap: false, room: [[0, null], [from, 'bedroom'], [from + 0.62, null]], x: [[from, x], [from + 0.62, 10.5]], y: thrown(from, from + 0.62, y, 2.2, 2.4), rot: [[from, 0], [from + 0.62, 300]], z: 3.2 })
 const sackX: Num = [[0, 10.5], [3.8, 10.5], [5.6, 16.6], [5.9, 2.2], [7.8, 8.7], [8.7, 8.7], [9.3, 10.7], [11.4, 10.7], [11.7, -0.8], [12.7, 6.6], [16, 6.6]]
+const pot: Line[] = [{ who: 'aina', mood: 'nervous', text: ['Toca l’olla. No tenia res més per tocar.', 'Toca la olla. No tenía nada más que tocar.', 'He plays the saucepan. It was all he had to play.'] }, { who: 'aina', mood: 'shock', wait: 0.4, text: ['…M’han dit.', '…Me han dicho.', '…So I heard.'] }]
+const bored: Line[] = [{ who: 'aina', mood: 'nervous', text: ['S’avorrien molt.', 'Se aburrían mucho.', 'They were so bored.'] }, { who: 'aina', mood: 'shock', wait: 0.5, text: ['…Es veu des de la meva finestra. Perdó.', '…Se ve desde mi ventana. Perdón.', '…You can see it from my window. Sorry.'] }]
 const cousin: Line[] = [
   { who: 'aina', mood: 'shock', wait: 0.7, text: ['És la meva cosina bandolera.', 'Es mi prima la bandolera.', 'That’s my cousin. She’s an outlaw.'] },
   { who: 'aina', mood: 'nervous', text: ['Jo no la conec.', 'Yo no la conozco.', 'We’ve never met.'] },
@@ -85,8 +87,9 @@ export default {
     decoys: [
       { thing: 'shelf', from: 0, to: 16, answer: [{ who: 'aina', mood: 'excuse', text: ['Ho veu? Buit. Jo també n’estic molt sorpresa.', '¿Lo ve? Vacía. Yo también estoy muy sorprendida.', 'See? Empty. I’m very surprised too.'] }, { who: 'aina', mood: 'nervous', text: ['Suo de sorpresa.', 'Sudo de sorpresa.', 'This is surprise sweat.'] }] },
       { thing: 'aina:hand', from: 13.8, to: 16, answer: [{ who: 'aina', mood: 'sweet', text: ['Es diu Mitjó.', 'Se llama Calcetín.', 'His name is Sock.'] }, { who: 'aina', mood: 'nervous', text: ['Abans de conèixer-me no suava.', 'Antes de conocerme no sudaba.', 'He never used to sweat. Then he met me.'] }] },
-      { thing: 'aina', room: 'bedroom', from: 12.5, to: 16, answer: [{ who: 'aina', mood: 'excuse', text: ['Aquí estic jugant amb molta calma.', 'Aquí estoy jugando con mucha calma.', 'That’s me playing. Extremely calmly.'] }] },
-      { thing: 'tiny', from: 0, to: 12.3, answer: [{ who: 'aina', mood: 'nervous', text: ['Toca l’olla. No tenia res més per tocar.', 'Toca la olla. No tenía nada más que tocar.', 'He plays the saucepan. It was all he had to play.'] }, { who: 'aina', mood: 'shock', wait: 0.4, text: ['…M’han dit.', '…Me han dicho.', '…So I heard.'] }] },
+      { thing: 'aina', room: 'bedroom', from: 12.5, to: 16, answer: [{ who: 'aina', mood: 'excuse', text: ['Aquí jugo. Amb molta calma.', 'Aquí juego. Con mucha calma.', 'That’s me playing. Extremely calmly.'] }] },
+      { thing: 'girl', from: 0, to: 12.3, answer: bored }, { thing: 'boy', from: 0, to: 12.3, answer: bored },
+      { thing: 'tiny', from: 0, to: 12.3, answer: pot }, { thing: 'tiny:hat', from: 0, to: 13, answer: pot }, { thing: 'tiny:hand', from: 0, to: 10.1, answer: pot },
     ],
     so: [
       { who: 'aina', mood: 'nervous', text: ['Perdó.', 'Perdón.', 'Sorry.'] },

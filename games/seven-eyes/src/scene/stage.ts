@@ -41,7 +41,7 @@ async function puppet(thing: Thing): Promise<Actor> {
     const chew = eating ? Math.max(0, Math.sin(t * 14)) : 0, blink = (t * 0.31 + size) % 1 > 0.965 ? 1 : 0, key = `${mood}${Math.round(chew * 3)}${blink}${marks}`
     if (key === drawn) return
     drawn = key; g.clearRect(0, 0, px, px); g.drawImage(cut, 0, 0, px, px)
-    drawFace(g, { ...spec, er: spec.er * 1.14, browW: spec.browW * 1.25 }, { ...MOODS[mood], sweat: 0, tear: 0 }, px, t, blink, chew, marks); faceTex.needsUpdate = true
+    drawFace(g, { ...spec, er: spec.er * 1.14, browW: spec.browW * 1.25 }, { ...MOODS[mood], sweat: 0 }, px, t, blink, chew, marks); faceTex.needsUpdate = true
   }
   const held = await holder(thing.hand, foreF, [0, -LIMB.fore.len - 0.05, 0.05]), hat = await holder(thing.hat, neck, [0, size * (spec.chin - 0.14) - 0.12, 0.05]), back = await holder(thing.back, torso, [0, 0.7, 0.16])
   root.scale.setScalar(k)

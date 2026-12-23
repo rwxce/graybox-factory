@@ -13,6 +13,8 @@ const opening: Line[] = [
 ]
 const one: Line[] = [{ who: 'nil', mood: 'think', wait: 0.4, text: ['N’hi ha un.', 'Hay una.', 'There’s one.'] }, { who: 'nil', mood: 'smug', text: ['Quants en volia?', '¿Cuántas quería?', 'How many did you want?'] }]
 const brother: Line[] = [{ who: 'nil', mood: 'sulk', text: ['El meu germà també té un nas.', 'Mi hermano también tiene una nariz.', 'My brother has a nose too.'] }, { who: 'nil', mood: 'think', wait: 0.3, text: ['El fica pertot.', 'La mete en todas partes.', 'He sticks it in everything.'] }]
+const counting: Line[] = [{ who: 'nil', mood: 'proud', text: ['Aquell soc jo. Estic comptant.', 'Ese soy yo. Estoy contando.', 'That’s me. I’m counting.'] }, { who: 'nil', mood: 'think', wait: 0.6, text: ['Vaig per l’u.', 'Voy por el uno.', 'I’m up to one.'] }]
+const telling: Line[] = [{ who: 'nil', mood: 'smile', text: ['Aquí li explico al meu germà.', 'Ahí se lo explico a mi hermano.', 'That’s me explaining it to my brother.'] }, { who: 'nil', mood: 'sulk', wait: 0.3, text: ['Amb les mans. Que és gran i li costa.', 'Con las manos. Que es mayor y le cuesta.', 'With my hands. He’s big, so he’s slow.'] }]
 const so: Line[] = [
   { who: 'nil', mood: 'think', text: ['Això no té nas.', 'Eso no tiene nariz.', 'That hasn’t got a nose.'] },
   { who: 'nil', mood: 'sweet', text: ['Vostè en té set, d’ulls. I nassos?', 'Usted tiene siete ojos. ¿Y narices?', 'You’ve got seven eyes. How many noses?'] },
@@ -62,6 +64,7 @@ function truth(): Case {
       { ...claim, backs: true, proofs: [
         { thing: 'cal', from: 0.6, to: 11.9 },
         { thing: 'poster', from: 0, to: 16, answer: [{ who: 'nil', mood: 'proud', text: ['Dos dies, dos nassos. Un dia, un nas.', 'Dos días, dos narices. Un día, una nariz.', 'Two days, two noses. One day, one nose.'] }, { who: 'nil', mood: 'smug', text: ['Ho posa la paret. I la paret no té germans.', 'Lo pone la pared. Y la pared no tiene hermanos.', 'It’s on the wall. And walls don’t have brothers.'] }, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
+        { thing: 'nil', room: 'square', from: 0.6, to: 7, answer: [...counting, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
         { thing: 'nil:hat', from: 6, to: 16, answer: [{ who: 'nil', mood: 'proud', text: ['M’ha deixat el barret.', 'Me ha dejado el gorro.', 'He let me have the hat.'] }, { who: 'nil', mood: 'think', wait: 0.4, text: ['El nas, no.', 'La nariz, no.', 'Not the nose.'] }, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
         { thing: 'window', from: 12.9, to: 14.6, answer: [{ who: 'nil', mood: 'shout', text: ['És ell! És ell!', '¡Es él! ¡Es él!', 'That’s him! That’s him!'] }, { who: 'nil', mood: 'sulk', wait: 0.5, text: ['El meu germà reia amb els ulls tancats.', 'Mi hermano se reía con los ojos cerrados.', 'My brother was laughing with his eyes shut.'] }, { who: 'nil', mood: 'proud', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] }] },
         ], answer: [
@@ -69,13 +72,13 @@ function truth(): Case {
           { who: 'nil', mood: 'proud', wait: 0.4, text: ['Jo sé comptar fins a un.', 'Yo sé contar hasta uno.', 'I can count all the way to one.'] },
           { who: 'nil', mood: 'smile', text: ['I a la plaça tothom li fa reverències.', 'Y en la plaza todos le hacen reverencias.', 'And in the square everyone bows to him.'] },
         ] },
-      { claim: ['Tothom li fa reverències', 'Todos le hacen reverencias', 'Everyone bows to him'], picture: ['dad', 'nassos', 'mum'], backs: true, proofs: [{ thing: 'nassos', from: 1.2, to: 12 }, { thing: 'dad', from: 1.9, to: 12.4 }, { thing: 'mum', from: 1.2, to: 12.4 }, { thing: 'dad:hand', from: 1.9, to: 12.4 }],
+      { claim: ['Tothom li fa reverències', 'Todos le hacen reverencias', 'Everyone bows to him'], picture: ['dad', 'nassos', 'mum'], backs: true, proofs: [{ thing: 'nassos', from: 1.2, to: 12 }, { thing: 'nassos:hat', from: 1.2, to: 5.1 }, { thing: 'dad:hat', from: 4.6, to: 7.2 }, { thing: 'dad', from: 1.9, to: 12.4 }, { thing: 'mum', from: 1.2, to: 12.4 }, { thing: 'dad:hand', from: 1.9, to: 12.4 }],
         answer: [
           { who: 'nil', mood: 'smile', text: ['Demà en tindrà tres-cents seixanta-cinc.', 'Mañana tendrá trescientas sesenta y cinco.', 'Tomorrow he’ll have three hundred and sixty-five.'] },
           { who: 'nil', mood: 'collapse', wait: 0.8, text: ['Pobre home, quan es constipi.', 'Pobre hombre, cuando se resfríe.', 'Poor man, when he catches a cold.'] },
         ] },
     ],
-    decoys: [{ thing: 'nassos', from: 0, to: 12.9, answer: one }, { thing: 'jan', from: 0, to: 16, answer: brother }],
+    decoys: [{ thing: 'nassos', from: 0, to: 12.9, answer: one }, { thing: 'nassos:hat', from: 0, to: 5.1, answer: one }, { thing: 'jan', from: 0, to: 16, answer: brother }, { thing: 'nil', room: 'house', from: 8, to: 16, answer: telling }],
     so, right: 'present',
     present: [{ who: 'nil', mood: 'shock', wait: 0.5, text: ['És un mocador!', '¡Es un pañuelo!', 'It’s a hanky!'] }, { who: 'nil', mood: 'sweet', wait: 0.6, text: ['Li guardaré. En necessitarà molts.', 'Se lo guardaré. Va a necesitar muchos.', 'I’ll save it for him. He’s going to need lots.'] }],
     coal: [{ who: 'nil', mood: 'sulk', wait: 1, text: ['…No l’hi digui, al meu germà.', '…No se lo diga a mi hermano.', '…Don’t tell my brother.'] }],
@@ -114,14 +117,14 @@ function twin(): Case {
           { who: 'nil', mood: 'excuse', text: ['Però la gent li feia reverències!', '¡Pero la gente le hacía reverencias!', 'But everyone was bowing to him!'] },
         ] },
       { claim: ['La gent li feia reverències', 'La gente le hacía reverencias', 'Everyone was bowing to him'], picture: ['dad', 'nassos', 'mum'], proofs: [
-        { thing: 'dad', from: 1.9, to: 11.8 }, { thing: 'dad:hand', from: 8, to: 12 }, { thing: 'mum', from: 0, to: 16 }, { thing: 'mum:hand', from: 11.8, to: 13.2 }, { thing: 'crate', from: 0, to: 16 }, { thing: 'nil:hand', from: 5, to: 16 }, { thing: 'nil', room: 'square', from: 6.6, to: 9.8 }, { thing: 'nassos:hand', from: 8, to: 9.4 }, { thing: 'window', from: 13.3, to: 15 },
+        { thing: 'dad', from: 1.9, to: 11.8 }, { thing: 'dad:hat', from: 1.9, to: 11.8 }, { thing: 'dad:hand', from: 8, to: 12 }, { thing: 'mum', from: 0, to: 16 }, { thing: 'mum:hand', from: 11.8, to: 13.2 }, { thing: 'crate', from: 0, to: 16 }, { thing: 'nil:hand', from: 5, to: 16 }, { thing: 'nil', room: 'square', from: 6.6, to: 9.8 }, { thing: 'nassos:hand', from: 8, to: 9.4 }, { thing: 'window', from: 13.3, to: 15 },
         ], answer: [
           { who: 'nil', mood: 'collapse', wait: 0.8, text: ['…Buscaven el dilluns.', '…Buscaban el lunes.', '…They were looking for Monday.'] },
           { who: 'nil', mood: 'whisper', wait: 0.5, text: ['Me n’ha venut un.', 'Me ha vendido uno.', 'He sold me one.'] },
           { who: 'nil', mood: 'smile', wait: 0.4, text: ['Demà fa bo.', 'Mañana hace bueno.', 'Tomorrow looks sunny.'] },
         ] },
     ],
-    decoys: [{ thing: 'nassos', from: 0, to: 16, answer: one }, { thing: 'jan', from: 0, to: 16, answer: brother }],
+    decoys: [{ thing: 'nassos', from: 0, to: 16, answer: one }, { thing: 'nassos:hat', from: 0, to: 16, answer: one }, { thing: 'nil', room: 'square', from: 0, to: 6.5, answer: counting }, { thing: 'jan', from: 0, to: 16, answer: brother }, { thing: 'nil', room: 'house', from: 8, to: 16, answer: telling }],
     right: 'coal',
     coal: [{ who: 'nil', mood: 'shock', wait: 0.5, text: ['És un nas!', '¡Es una nariz!', 'It’s a nose!'] }, { who: 'nil', mood: 'proud', wait: 0.7, text: ['Ja només me’n falten tres-cents seixanta-quatre.', 'Ya solo me faltan trescientas sesenta y cuatro.', 'Only three hundred and sixty-four to go.'] }],
     present: [{ who: 'nil', mood: 'smile', text: ['Un altre calendari!', '¡Otro calendario!', 'Another calendar!'] }, { who: 'nil', mood: 'think', wait: 0.6, text: ['Així tindré dos dilluns.', 'Así tendré dos lunes.', 'Now I’ll have two Mondays.'] }],

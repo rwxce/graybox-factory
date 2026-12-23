@@ -1,13 +1,14 @@
 // The acting. One drawing of a head without a face, and eyes, brows and mouth that move over it as numbers, so a face can fall apart slowly.
 import type { HeadId, Mood } from '../types.ts'
+import { drawSweat, type Skin } from './sweat.ts'
 
 export interface Face {
   lidL: number; lidR: number; low: number; wide: number; pupil: number; lx: number; ly: number
   bLy: number; bLa: number; bRy: number; bRa: number
   mw: number; mo: number; mc: number; ma: number; teeth: number; tongue: number; my: number
-  blush: number; sweat: number; tilt: number; dy: number; squash: number; tear: number
+  blush: number; sweat: number; tilt: number; dy: number; squash: number
 }
-const F = (o: Partial<Face>): Face => ({ lidL: 0.1, lidR: 0.1, low: 0, wide: 1, pupil: 1, lx: 0, ly: 0, bLy: 0, bLa: 0, bRy: 0, bRa: 0, mw: 1, mo: 0, mc: 0.2, ma: 0, teeth: 0, tongue: 0, my: 0, blush: 0.25, sweat: 0, tilt: 0, dy: 0, squash: 0, tear: 0, ...o })
+const F = (o: Partial<Face>): Face => ({ lidL: 0.1, lidR: 0.1, low: 0, wide: 1, pupil: 1, lx: 0, ly: 0, bLy: 0, bLa: 0, bRy: 0, bRa: 0, mw: 1, mo: 0, mc: 0.2, ma: 0, teeth: 0, tongue: 0, my: 0, blush: 0.25, sweat: 0, tilt: 0, dy: 0, squash: 0, ...o })
 /** L and R are the sides of the picture. Brow angle: positive lifts the inner end (worried). */
 export const MOODS: Record<Mood, Face> = {
   calm: F({}),
@@ -26,7 +27,8 @@ export const MOODS: Record<Mood, Face> = {
   whisper: F({ lx: 0.85, lidL: 0.3, lidR: 0.3, bLy: -0.1, bRy: 0.3, bRa: -6, mw: 0.45, mo: 0.35, ma: 0.7, tilt: 8 }),
   shout: F({ lidL: 0.25, lidR: 0.25, wide: 1.1, bLy: -0.5, bRy: -0.5, bLa: -18, bRa: -18, mw: 1.15, mo: 1.15, mc: 0.1, teeth: 1, tongue: 1, tilt: -3, squash: -0.04 }),
   eat: F({ lidL: 0.85, lidR: 0.85, bLy: 0.6, bRy: 0.6, mw: 0.9, mo: 0.6, mc: 0.5, tongue: 1, blush: 0.6 }),
-  weep: F({ lidL: 0.35, lidR: 0.35, bLy: 0.6, bRy: 0.6, bLa: 24, bRa: 24, mc: 0.35, mw: 0.7, tear: 1, blush: 0.7 }),
+  // Pretending, eyes squeezed, one of them open enough to see whether it works. Nobody cries in this game.
+  weep: F({ lidL: 1, lidR: 0.55, lx: -0.2, ly: -0.1, bLy: 0.35, bRy: 0.75, bLa: 24, bRa: 18, mc: -0.7, mw: 1.15, my: 0.1, tilt: -6, dy: 0.02, blush: 0.6 }),
 }
 export const mixFace = (a: Face, b: Face, k: number): Face => { const o = { ...a }; for (const i in o) { const n = i as keyof Face; o[n] = a[n] + (b[n] - a[n]) * k } return o }
 
@@ -47,13 +49,15 @@ export interface HeadSpec {
   beard?: true
   /** Little ones stand lower at the fire. */
   small?: number
+  /** Where shoulders and collar start, if it is not just under the chin. */
+  cut?: number
   /** Outlines of the hair that hangs below the chin. */
   plaits?: readonly (readonly (readonly [number, number])[])[]
 }
 
 const TAU = Math.PI * 2
 /** Draws only the face. s = width of the drawing in pixels. */
-export function drawFace(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, t: number, blink: number, talk: number, marks: string | null) {
+export function drawFace(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, t: number, blink: number, talk: number, marks: string | null, skin?: Skin, wet = 0) {
   const X = (n: number) => n * s, line = Math.max(1, s * 0.0065), ink = '#2a1a16'
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round'
   // Cheeks
@@ -95,14 +99,8 @@ export function drawFace(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: n
   }
   mouth(g, h, f, s, talk, t, ink, line)
   if (marks) mark(g, h, f, s, marks)
-  if (f.tear > 0) for (const side of [-1, 1]) { const k = (t * 0.35 + (side > 0 ? 0.5 : 0)) % 1; drop(g, X(h.ex + side * h.gap * 1.2), X(h.ey + h.er * (0.9 + k * 3)), X(0.016) * f.tear, (1 - k) * f.tear) }
-  // At the temples, never on the eye or under it: there it would be a tear.
-  if (f.sweat > 0.05) for (const [dx, sp, r] of [[-2.05, 0.5, 0.02], [2.1, 0.37, 0.017], [1.95, 0.29, 0.013]]) { const k = (t * sp + dx) % 1, q = k < 0 ? k + 1 : k; drop(g, X(h.ex + dx * h.gap), X(h.ey - h.er * 2 + q * h.er * 4.4), X(r), Math.min(1, f.sweat * 1.3) * Math.sin(q * Math.PI)) }
+  if (skin && f.sweat > 0.05) drawSweat(g, skin, f.sweat, wet, s)
   g.restore()
-}
-function drop(g: CanvasRenderingContext2D, x: number, y: number, r: number, a: number) {
-  g.save(); g.globalAlpha = Math.max(0, a); g.fillStyle = '#bfe0ea'; g.strokeStyle = 'rgba(40,60,90,.6)'; g.lineWidth = Math.max(1, r * 0.16)
-  g.beginPath(); g.moveTo(x, y - r * 2); g.quadraticCurveTo(x + r * 1.3, y, x, y + r); g.quadraticCurveTo(x - r * 1.3, y, x, y - r * 2); g.fill(); g.stroke(); g.restore()
 }
 function mouth(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, talk: number, t: number, ink: string, line: number) {
   const w = h.mw * s * f.mw * (1 - talk * 0.14), x = h.mx * s, y = (h.my + f.my * 0.05) * s, open = Math.max(0, Math.max(f.mo, talk * 0.75)) * h.mw * s * 0.95, c = f.mc * h.mw * s * 0.55, a = f.ma * h.mw * s * 0.3

@@ -78,6 +78,7 @@ export default {
       { thing: 'martina', room: 'kitchen', from: 5.3, to: 11, answer: [{ who: 'marti', mood: 'proud', text: ['Aquest sí que soc jo. Guapo, oi?', 'Ese sí que soy yo. Guapo, ¿eh?', 'That one really is me. Handsome, right?'] }] },
       { thing: 'martina:hat', room: 'kitchen', from: 5.3, to: 11, answer: [{ who: 'marti', mood: 'smug', text: ['Els bonys són de pensar.', 'Los bultos son de pensar.', 'The bumps are from thinking.'] }] },
       { thing: 'dad', from: 0, to: 16, answer: [{ who: 'marti', mood: 'smug', text: ['El pare no ha notat res.', 'Papá no ha notado nada.', 'Dad didn’t notice a thing.'] }, { who: 'marti', mood: 'nervous', wait: 0.7, text: ['…El tiet. He dit el tiet.', '…El tío. He dicho el tío.', '…Uncle. I said Uncle.'] }] },
+      { thing: 'jar', from: 0, to: 11.8, answer: [{ who: 'marti', mood: 'proud', text: ['Ho veu? Ple.', '¿Lo ve? Lleno.', 'See? Full.'] }, { who: 'marti', mood: 'nervous', wait: 0.7, text: ['…Quina hora era?', '…¿Qué hora era?', '…What time was that?'] }] },
       { thing: 'mouse', from: 0, to: 16, answer: [{ who: 'marti', mood: 'sulk', text: ['Aquest també porta bigoti, i ningú no li diu res.', 'Ese también lleva bigote, y nadie le dice nada.', 'He’s got a moustache too, and nobody asks him anything.'] }] },
     ],
     so: [
