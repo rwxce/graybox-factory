@@ -101,3 +101,5 @@ Then they play, and what they report comes first:
 - **Pictures and covers for sharing** carry the game's title and text in English, unless they ask for another language.
 
 Their changes go back into the line at the stage they touch. When they say it is finished, remove the panel (`panel.md`) and offer to publish, unless they said it stays with them.
+
+On this repository's site, only a **public** game: `pnpm add-game <slug>` writes its card, `site/cards/<slug>.json`, and says what is missing (texts in three languages, icon, film). Run it until nothing is, then look at the real home page on a computer and at the size of a phone. A game to be sold needs a private repository: this one is public, so its code can be read here even without a card.

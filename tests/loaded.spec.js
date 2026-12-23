@@ -6,19 +6,6 @@ const errorsOf = (page) => {
   return errors;
 };
 
-test("the home page offers Loaded and its preview leads to the game", async ({ page }) => {
-  const errors = errorsOf(page);
-  await page.goto("/ca/");
-  await page.locator("[aria-controls=loaded-preview]").click();
-  const preview = page.locator("#loaded-preview");
-  await expect(preview.getByRole("heading")).toHaveText("Loaded · En aquesta taula tothom fa trampes");
-  await expect.poll(() => preview.locator("img").evaluate((img) => img.naturalWidth)).toBe(1040);
-  const play = preview.getByRole("link", { name: "Juga-hi →" });
-  await expect(play).toHaveAttribute("href", "./loaded/");
-  await expect(play).toHaveAttribute("target", "_blank");
-  expect(errors).toEqual([]);
-});
-
 test("Loaded opens in the visitor's language, and a throw at the first table gives a sum", async ({ browser }, info) => {
   test.setTimeout(240_000); // GitHub's machine draws without a graphics card
   const context = await browser.newContext({ locale: "es-ES" });

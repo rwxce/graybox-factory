@@ -1,22 +1,7 @@
 {
   "games.close": "Close preview",
-  "games.brisa": "Brisa · The Seventh Pulse",
-  "games.fosca": "Fosca · The Light Below",
-  "games.4": "Carry light down a trench and wake what sleeps at the bottom.",
-  "games.nightHex": "Night Hex · A witch robs the museum",
-  "games.5": "Hex the paintings so they terrify the guards, then steal them in the dark.",
-  "games.openChannel": "Open Channel · A night shift on tape",
-  "games.6": "One night alone at a mountain radio relay. On channel 7, someone knows you.",
-  "games.sevenDays": "Seven Days Owed · Seven days on loan from Death",
-  "games.7": "Death lends you seven days and wants seven great monsters back. An action RPG with four classes and sixteen weapons.",
-  "games.sevenEyes": "Seven Eyes · The children swear they were good",
-  "games.8": "Children swear they were good. You saw everything from the chimney. Catch them out, and hear an even worse excuse.",
-  "games.loaded": "Loaded · Everybody at this table cheats",
-  "games.9": "Five dice, three throws and a cellar full of cheats. File a corner, tip a die while they look away, and swallow the evidence.",
-  "games.0": "Choose a game",
-  "games.1": "Drift around a sunset island and race the clock.",
-  "games.2": "Explore three decks and follow a seventh heartbeat.",
-  "games.3": "Play now →",
+  "games.title": "Choose a game",
+  "games.play": "Play now →",
   "lang": "en",
   "ogLocale": "en_US",
   "meta": {
@@ -34,23 +19,7 @@
   "hero": {
     "label": "Game previews",
     "title": "Grey boxes go in. <em>Games come out.</em>",
-    "lede": "Describe a game in one sentence. Your coding agent builds it step by step: plain boxes first, then the fun, then the art. Free and open source.",
-    "drive": "Take the wheel",
-    "hint": "WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate",
-    "board": "Board Brisa",
-    "shipHint": "WASD or arrows · E to interact · Tap the mission for a hint",
-    "dive": "Dive into Fosca",
-    "diveHint": "WASD or arrows · Space and C to rise and sink · L for the lamp",
-    "heist": "Rob the museum",
-    "heistHint": "WASD and mouse · R to hex a piece · E to steal it · F for your finger light",
-    "radio": "Take the night shift",
-    "radioHint": "WASD and mouse · E to use · F for the torch · Headphones are better",
-    "pact": "Accept the pact",
-    "pactHint": "WASD and mouse · Click to strike · Space to dodge · 1 to 4 for skills",
-    "eyes": "Look down the chimney",
-    "eyesHint": "Drag to move through time · Click what gives them away · Hold to give a present or coal",
-    "dice": "Sit at the table",
-    "diceHint": "Click a die to keep it · Slide it up and hold to tip it while they look away"
+    "lede": "Describe a game in one sentence. Your coding agent builds it step by step: plain boxes first, then the fun, then the art. Free and open source."
   },
   "method": {
     "title": "From one sentence to a finished game.",
@@ -99,7 +68,7 @@
   "play": {
     "description": "Race a brick car three laps round an island. A demo built with the Graybox Factory starter.",
     "title": "Made here. <em>Play them now.</em>",
-    "lede": "A race round an island, a ship with something else aboard, a dive into a trench with no light, a witch robbing a dark museum, a night shift at a radio relay, seven days on loan from Death, a chimney spirit whom no child can fool, and a cellar where everybody plays with crooked dice. Nothing to install."
+    "lede": "{games}. Nothing to install."
   },
   "say": {
     "title": "Say what you want. It opens the right guide.",

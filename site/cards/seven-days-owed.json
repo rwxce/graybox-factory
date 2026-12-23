@@ -1,0 +1,37 @@
+{
+  "order": 6,
+  "name": "Seven Days Owed",
+  "language": {
+    "key": "lang"
+  },
+  "film": {
+    "file": "pact"
+  },
+  "texts": {
+    "en": {
+      "tagline": "Seven days on loan from Death",
+      "about": "Death lends you seven days and wants seven great monsters back. An action RPG with four classes and sixteen weapons.",
+      "button": "Accept the pact",
+      "controls": "WASD and mouse · Click to strike · Space to dodge · 1 to 4 for skills",
+      "inList": "seven days on loan from Death"
+    },
+    "ca": {
+      "tagline": "Set dies que et deixa la Mort",
+      "about": "La Mort et deixa set dies i a canvi vol set grans monstres. Un RPG d’acció amb quatre classes i setze armes.",
+      "button": "Accepta el pacte",
+      "controls": "WASD i ratolí · Clic per atacar · Espai per esquivar · De l’1 al 4, habilitats",
+      "inList": "set dies que et deixa la Mort"
+    },
+    "es": {
+      "tagline": "Siete días que te presta la Muerte",
+      "about": "La Muerte te presta siete días y a cambio quiere siete grandes monstruos. Un RPG de acción con cuatro clases y dieciséis armas.",
+      "button": "Acepta el pacto",
+      "controls": "WASD y ratón · Clic para atacar · Espacio para esquivar · Del 1 al 4, habilidades",
+      "inList": "siete días que te presta la Muerte"
+    }
+  },
+  "readme": {
+    "about": "Death lends you seven days and wants seven great monsters back. Four classes, sixteen weapons.",
+    "picture": "a pixel-art archer rolls away from a huge antlered stag in a ruined court"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "order": 8,
+  "name": "Loaded",
+  "language": {
+    "key": "loaded.settings",
+    "field": "lang"
+  },
+  "film": {
+    "file": "dice"
+  },
+  "texts": {
+    "en": {
+      "tagline": "Everybody at this table cheats",
+      "about": "Five dice, three throws and a cellar full of cheats. File a corner, tip a die while they look away, and swallow the evidence.",
+      "button": "Sit at the table",
+      "controls": "Click a die to keep it · Slide it up and hold to tip it while they look away",
+      "inList": "a cellar where everybody plays with crooked dice"
+    },
+    "ca": {
+      "tagline": "En aquesta taula tothom fa trampes",
+      "about": "Cinc daus, tres tirades i un soterrani ple de trampistes. Llima una cantonada, tomba un dau quan no miren i empassa’t les proves.",
+      "button": "Seu a la taula",
+      "controls": "Clic en un dau per guardar-lo · Llisca’l amunt i aguanta per tombar-lo quan no miren",
+      "inList": "un soterrani on tothom juga amb daus trucats"
+    },
+    "es": {
+      "tagline": "En esta mesa todos hacen trampas",
+      "about": "Cinco dados, tres tiradas y un sótano lleno de tramposos. Lima una esquina, vuelca un dado cuando no miran y trágate las pruebas.",
+      "button": "Siéntate a la mesa",
+      "controls": "Clic en un dado para guardarlo · Deslízalo hacia arriba y aguanta para volcarlo cuando no miran",
+      "inList": "un sótano donde todos juegan con dados trucados"
+    }
+  },
+  "readme": {
+    "about": "Dice in a cellar where everybody cheats, you too.",
+    "picture": "a broad woman looks away from a table of bone dice in a cellar lit by an oil lamp"
+  }
+}

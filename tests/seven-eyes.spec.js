@@ -6,19 +6,6 @@ const errorsOf = (page) => {
   return errors;
 };
 
-test("the home page offers Seven Eyes and its preview leads to the game", async ({ page }) => {
-  const errors = errorsOf(page);
-  await page.goto("/ca/");
-  await page.locator("[aria-controls=seven-eyes-preview]").click();
-  const preview = page.locator("#seven-eyes-preview");
-  await expect(preview.getByRole("heading")).toHaveText("Seven Eyes · En Fumera ho sap");
-  await expect.poll(() => preview.locator("img").evaluate((img) => img.naturalWidth)).toBe(1040);
-  const play = preview.getByRole("link", { name: "Juga-hi →" });
-  await expect(play).toHaveAttribute("href", "./seven-eyes/");
-  await expect(play).toHaveAttribute("target", "_blank");
-  expect(errors).toEqual([]);
-});
-
 test("Seven Eyes opens in the visitor's language, and a proof breaks the first lie", async ({ browser }, info) => {
   test.setTimeout(240_000); // GitHub's machine draws without a graphics card
   const context = await browser.newContext({ locale: "es-ES" });

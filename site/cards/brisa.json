@@ -1,0 +1,36 @@
+{
+  "order": 2,
+  "name": "Brisa",
+  "language": "address",
+  "film": {
+    "file": "orbit",
+    "loop": false
+  },
+  "texts": {
+    "en": {
+      "tagline": "The Seventh Pulse",
+      "about": "Explore three decks and follow a seventh heartbeat.",
+      "button": "Board Brisa",
+      "controls": "WASD or arrows · E to interact · Tap the mission for a hint",
+      "inList": "a ship with something else aboard"
+    },
+    "ca": {
+      "tagline": "El setè pols",
+      "about": "Explora tres cobertes i segueix el rastre d’un setè pols.",
+      "button": "Entra a BRISA",
+      "controls": "WASD o fletxes · E per interactuar · Toca la missió per obtenir una pista",
+      "inList": "una nau on viatja alguna cosa més"
+    },
+    "es": {
+      "tagline": "El séptimo pulso",
+      "about": "Explora tres cubiertas y sigue un séptimo latido.",
+      "button": "Entra en BRISA",
+      "controls": "WASD o flechas · E para interactuar · Toca la misión para obtener una pista",
+      "inList": "una nave donde viaja algo más"
+    }
+  },
+  "readme": {
+    "about": "Three decks, a seventh heartbeat and something that follows you.",
+    "picture": "an astronaut hunted through a dark research ship"
+  }
+}

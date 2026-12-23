@@ -1,0 +1,35 @@
+{
+  "order": 5,
+  "name": "Open Channel",
+  "language": "address",
+  "film": {
+    "file": "radio"
+  },
+  "texts": {
+    "en": {
+      "tagline": "A night shift on tape",
+      "about": "One night alone at a mountain radio relay. On channel 7, someone knows you.",
+      "button": "Take the night shift",
+      "controls": "WASD and mouse · E to use · F for the torch · Headphones are better",
+      "inList": "a night shift at a radio relay"
+    },
+    "ca": {
+      "tagline": "Un torn de nit gravat en cinta",
+      "about": "Una nit sol en un repetidor de ràdio del Pirineu. Al canal 7 algú et coneix.",
+      "button": "Fes el torn de nit",
+      "controls": "WASD i ratolí · E per fer servir · F per a la llanterna · Millor amb auriculars",
+      "inList": "un torn de nit en un repetidor de ràdio"
+    },
+    "es": {
+      "tagline": "Un turno de noche grabado en cinta",
+      "about": "Una noche solo en un repetidor de radio del Pirineo. En el canal 7 alguien te conoce.",
+      "button": "Haz el turno de noche",
+      "controls": "WASD y ratón · E para usar · F para la linterna · Mejor con auriculares",
+      "inList": "un turno de noche en un repetidor de radio"
+    }
+  },
+  "readme": {
+    "about": "A night shift alone at a mountain radio relay, where channel 7 knows you.",
+    "picture": "an old radio dial on channel 7, seen through videotape grain"
+  }
+}

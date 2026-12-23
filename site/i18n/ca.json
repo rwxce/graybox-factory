@@ -1,22 +1,7 @@
 {
   "games.close": "Tanca la previsualització",
-  "games.brisa": "Brisa · El setè pols",
-  "games.fosca": "Fosca · La llum de sota",
-  "games.4": "Baixa llum per una fossa i desperta el que dorm al fons.",
-  "games.nightHex": "Night Hex · Una bruixa roba el museu",
-  "games.5": "Embruixa els quadres perquè espantin els guàrdies, i després roba’ls a les fosques.",
-  "games.openChannel": "Open Channel · Un torn de nit gravat en cinta",
-  "games.6": "Una nit sol en un repetidor de ràdio del Pirineu. Al canal 7 algú et coneix.",
-  "games.sevenDays": "Seven Days Owed · Set dies que et deixa la Mort",
-  "games.7": "La Mort et deixa set dies i a canvi vol set grans monstres. Un RPG d’acció amb quatre classes i setze armes.",
-  "games.sevenEyes": "Seven Eyes · En Fumera ho sap",
-  "games.8": "Els nens juren que s’han portat bé. Tu ho has vist tot des de la xemeneia. Enxampa’ls i escolta una excusa encara pitjor.",
-  "games.loaded": "Loaded · En aquesta taula tothom fa trampes",
-  "games.9": "Cinc daus, tres tirades i un soterrani ple de trampistes. Llima una cantonada, tomba un dau quan no miren i empassa’t les proves.",
-  "games.0": "Tria un joc",
-  "games.1": "Derrapa per una illa al capvespre i corre contra el rellotge.",
-  "games.2": "Explora tres cobertes i segueix el rastre d’un setè pols.",
-  "games.3": "Juga-hi →",
+  "games.title": "Tria un joc",
+  "games.play": "Juga-hi →",
   "lang": "ca",
   "ogLocale": "ca_ES",
   "meta": {
@@ -34,23 +19,7 @@
   "hero": {
     "label": "Mostres dels jocs",
     "title": "Hi entren caixes grises. <em>En surten jocs.</em>",
-    "lede": "Descriu un joc en una frase. El teu agent de programació el construeix pas a pas: primer caixes, després que sigui divertit i al final l'art. Gratuït i de codi obert.",
-    "drive": "Agafa el volant",
-    "hint": "WASD o fletxes · Espai per derrapar · R per tornar a pista · Mou el joystick amunt per accelerar",
-    "board": "Entra a BRISA",
-    "shipHint": "WASD o fletxes · E per interactuar · Toca la missió per obtenir una pista",
-    "dive": "Baixa a FOSCA",
-    "diveHint": "WASD o fletxes · Espai i C per pujar i baixar · L per al focus",
-    "heist": "Roba el museu",
-    "heistHint": "WASD i ratolí · R per embruixar una obra · E per robar-la · F per a la llum del dit",
-    "radio": "Fes el torn de nit",
-    "radioHint": "WASD i ratolí · E per fer servir · F per a la llanterna · Millor amb auriculars",
-    "pact": "Accepta el pacte",
-    "pactHint": "WASD i ratolí · Clic per atacar · Espai per esquivar · De l’1 al 4, habilitats",
-    "eyes": "Mira per la xemeneia",
-    "eyesHint": "Arrossega per moure’t en el temps · Clic en el que els delata · Mantén premut per donar regal o carbó",
-    "dice": "Seu a la taula",
-    "diceHint": "Clic en un dau per guardar-lo · Llisca’l amunt i aguanta per tombar-lo quan no miren"
+    "lede": "Descriu un joc en una frase. El teu agent de programació el construeix pas a pas: primer caixes, després que sigui divertit i al final l'art. Gratuït i de codi obert."
   },
   "method": {
     "title": "D'una frase a un joc acabat.",
@@ -99,7 +68,7 @@
   "play": {
     "description": "Fes tres voltes a una illa amb un cotxe de maons. Una demo feta amb la plantilla de Graybox Factory.",
     "title": "Fets aquí. <em>Juga-hi ara.</em>",
-    "lede": "Una cursa per una illa, una nau on viatja alguna cosa més, una immersió en una fossa sense llum, una bruixa que roba un museu a les fosques, un torn de nit en un repetidor de ràdio, set dies que et deixa la Mort, en Fumera, a qui cap nen pot enganyar, i un soterrani on tothom juga amb daus trucats. Sense instal·lar res."
+    "lede": "{games}. Sense instal·lar res."
   },
   "say": {
     "title": "Digues què vols i s'obre la guia que toca.",

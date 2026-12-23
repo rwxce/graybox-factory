@@ -1,6 +1,7 @@
 // Builds site/en/, site/ca/ and site/es/ from site/index.html and site/play.html.
 // The English pages are the source: every translatable element carries
 // data-i18n="section.key" (its inner HTML) or data-i18n-attr="attr:section.key; …".
+// The games come from their cards, later (scripts/games-page.mjs).
 // The script fails if a key is missing, if a locale has keys English lacks, or if
 // site/i18n/en.json no longer matches the English text in the HTML.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -73,7 +74,7 @@ const LOCAL_PAGE = /^\.\/(?:(?:index|play)\.html)?(?:[?#][^"']*)?$/;
 function relocate(html, lang, page) {
   html = html.replace(/(["'])(\.\.?\/[^"']*)\1/g, (all, q, url) => {
     if (url === "./i18n/en.json") return `${q}../i18n/${lang}.json${q}`;
-    if (url === "./brisa/" || url === "./fosca/" || url === "./night-hex/" || url === "./open-channel/" || url === "./seven-days-owed/" || url === "./seven-eyes/" || url === "./loaded/" || LOCAL_PAGE.test(url)) return all;
+    if (LOCAL_PAGE.test(url)) return all;
     return `${q}../${url.replace(/^\.\//, "")}${q}`;
   });
   // Language picker: point each link at the same page in its language.
@@ -106,7 +107,7 @@ for (const lang of ALL) {
   }
 }
 
-const unused = Object.keys(dicts.en).filter((k) => !used.has(k) && !/^(lang|ogLocale|game\.)/.test(k));
+const unused = Object.keys(dicts.en).filter((k) => !used.has(k) && !/^(lang|ogLocale|game\.|games\.(play|close)$)/.test(k));
 if (unused.length) console.warn(`build-locales: en.json keys no page uses: ${unused.join(", ")}`);
 if (errors.length) {
   console.error(errors.map((e) => `build-locales: ${e}`).join("\n"));

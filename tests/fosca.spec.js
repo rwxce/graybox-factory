@@ -6,16 +6,6 @@ const errorsOf = (page) => {
   return errors;
 };
 
-test("the home page offers Fosca and its preview leads to the game", async ({ page }) => {
-  const errors = errorsOf(page);
-  await page.goto("/ca/");
-  await page.locator("[aria-controls=fosca-preview]").click();
-  const preview = page.locator("#fosca-preview");
-  await expect(preview.getByRole("heading")).toHaveText("Fosca · La llum de sota");
-  await expect(preview.getByRole("link", { name: "Juga-hi →" })).toHaveAttribute("href", "./fosca/");
-  expect(errors).toEqual([]);
-});
-
 test("Fosca opens in the visitor's language, dives and answers the controls", async ({ browser }, info) => {
   test.slow(); // software rendering in CI: this took 2.5 of its 3 minutes before two more games were built beside it
   const context = await browser.newContext({ locale: "es-ES" });

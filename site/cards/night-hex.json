@@ -1,0 +1,38 @@
+{
+  "order": 4,
+  "name": "Night Hex",
+  "language": "address",
+  "film": {
+    "file": "heist"
+  },
+  "was": [
+    "spook-heist"
+  ],
+  "texts": {
+    "en": {
+      "tagline": "A witch robs the museum",
+      "about": "Hex the paintings so they terrify the guards, then steal them in the dark.",
+      "button": "Rob the museum",
+      "controls": "WASD and mouse · R to hex a piece · E to steal it · F for your finger light",
+      "inList": "a witch robbing a dark museum"
+    },
+    "ca": {
+      "tagline": "Una bruixa roba el museu",
+      "about": "Embruixa els quadres perquè espantin els guàrdies, i després roba’ls a les fosques.",
+      "button": "Roba el museu",
+      "controls": "WASD i ratolí · R per embruixar una obra · E per robar-la · F per a la llum del dit",
+      "inList": "una bruixa que roba un museu a les fosques"
+    },
+    "es": {
+      "tagline": "Una bruja roba el museo",
+      "about": "Embruja los cuadros para que asusten a los guardias, y luego róbalos a oscuras.",
+      "button": "Roba el museo",
+      "controls": "WASD y ratón · R para embrujar una obra · E para robarla · F para la luz del dedo",
+      "inList": "una bruja que roba un museo a oscuras"
+    }
+  },
+  "readme": {
+    "about": "A witch-thief hexes paintings to terrify the guards, then steals them in the dark.",
+    "picture": "a uniformed museum guard with a torch walks away down a dark gallery, past a statue, under a green emergency light"
+  }
+}

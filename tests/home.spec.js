@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { cards } from "../scripts/games.mjs";
 import { RANGE, lap, search } from "../site/course.js";
 
 const catalog = () => JSON.parse(readFileSync(new URL("../site/catalog.json", import.meta.url), "utf8"));
@@ -131,21 +132,21 @@ test("each film plays its own game's sound, and the race is silent behind it", a
   await page.locator("#play").scrollIntoViewIfNeeded();
   await page.waitForFunction(() => window.__game?.audio, null, { timeout: 60_000 });
   const heard = () => page.evaluate(() => ({
-    films: [...document.querySelectorAll("video.orbit")].filter((v) => !v.muted).map((v) => v.dataset.movie),
+    films: [...document.querySelectorAll("video.orbit")].filter((v) => !v.muted).map((v) => v.dataset.game),
     race: window.__game.audio.state.context,
   }));
   // Nothing before a tap: browsers don't allow it, and nobody asked.
   expect((await heard()).films).toEqual([]);
-  await page.locator('[data-preview="race"]').click();
+  await page.locator('[data-preview="rally"]').click();
   await expect.poll(async () => (await heard()).race).toBe("running");
-  for (const movie of ["heist", "dive", "radio", "pact", "eyes", "dice", "ship"]) {
+  for (const movie of cards().filter((c) => c.film).map((c) => c.slug)) {
     await page.locator(`[data-preview="${movie}"]`).click();
     await expect.poll(heard, { message: movie }).toEqual({ films: [movie], race: "suspended" });
   }
   // The speaker stays over the films and turns them off too.
   await page.locator("[data-sound]").click();
   await expect.poll(async () => (await heard()).films).toEqual([]);
-  await page.locator('[data-preview="race"]').click();
+  await page.locator('[data-preview="rally"]').click();
   await expect.poll(async () => (await heard()).films).toEqual([]);
   expect(errors).toEqual([]);
 });

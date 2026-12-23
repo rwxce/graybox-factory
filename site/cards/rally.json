@@ -1,0 +1,29 @@
+{
+  "order": 1,
+  "name": "Brick Rally",
+  "page": "./play.html",
+  "texts": {
+    "en": {
+      "about": "Drift around a sunset island and race the clock.",
+      "button": "Take the wheel",
+      "controls": "WASD or arrows · Space to drift · R to reset · Push the stick up to accelerate",
+      "inList": "a race round an island"
+    },
+    "ca": {
+      "about": "Derrapa per una illa al capvespre i corre contra el rellotge.",
+      "button": "Agafa el volant",
+      "controls": "WASD o fletxes · Espai per derrapar · R per tornar a pista · Mou el joystick amunt per accelerar",
+      "inList": "una cursa per una illa"
+    },
+    "es": {
+      "about": "Derrapa por una isla al atardecer y corre contra el reloj.",
+      "button": "Ponte al volante",
+      "controls": "WASD o flechas · Espacio para derrapar · R para volver a pista · Mueve el joystick hacia arriba para acelerar",
+      "inList": "una carrera por una isla"
+    }
+  },
+  "readme": {
+    "about": "Three laps against three rivals round an island.",
+    "picture": "a brick car racing round a sunset island"
+  }
+}

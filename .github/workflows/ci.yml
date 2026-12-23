@@ -34,6 +34,8 @@ jobs:
       - run: pnpm sim
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check:template
+      # Games without a card in site/cards: not on the site, so nothing below plays them.
+      - run: node scripts/games.mjs check
 
   # The browser tests, shared out: together they no longer fit in half an hour. A new test file goes to "rest" by itself.
   playtest:
@@ -62,13 +64,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: npm ci --prefix games/brisa
-      - run: npm ci --prefix games/fosca
-      - run: npm ci --prefix games/night-hex
-      - run: npm ci --prefix games/open-channel
-      - run: npm ci --prefix games/seven-days-owed
-      - run: npm ci --prefix games/seven-eyes
-      - run: npm ci --prefix games/loaded
+      - run: pnpm install:games
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test ${{ matrix.files }}
       - if: always()
