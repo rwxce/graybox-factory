@@ -85,7 +85,6 @@ function stage(strings, assets) {
   const showName = $(".showcase-name", showcase);
   const DWELL = 7000;
   showcase.style.setProperty("--dwell", DWELL + "ms");
-  showcase.style.setProperty("--games", previews.length);
   let timer, game, loading;
   // Each film carries its own game's sound. It plays only for the film on show, once the stage has had a tap or
   // a key (browsers want one), while the stage is on screen, and when the speaker (the race's) is on.
