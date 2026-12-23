@@ -15,7 +15,7 @@ Sizes are CSS pixels on a 390 x 844 phone; pictures are kept at up to 3x. Order 
 | Shelf, jars, cellar | the depth behind | blurred | live 3D | - | code; Blender script if the lathe shapes look poor | 0 |
 | Dust, sparks, shadow, grade, suspicion light | effects | - | - | - | code, shaders | 0 |
 | Logo, buttons, bar, eyebrow, sense icons | interface | 44 and up | - | - | SVG and CSS | 0 |
-| Title | seven pairs of eyes in the dark | - | live | - | code, with the rival heads already drawn | 0 |
+| Title | seven silhouettes in the dark | - | live | - | code, cut from the rivals already drawn | 0 |
 
 ## Estimate
 

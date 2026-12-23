@@ -25,6 +25,6 @@
 1. **trick** (the picture): Dolores thumps the table, looks at your hand, and you are tipping a die onto its sixth six.
 2. **caught** (words): camera low and close to the dice. The lamp almost out, red on the edges. The rival's face fills the top half, both eyes wide open. Five dice in a row, one of them with seven pips. A ring closes round the "Swallow" button.
 3. **workshop** (words): one die, huge, in a small vice in the centre of the screen, one corner filed off, bone dust under it. Candle on the right with three drips, one for each job. Strange parts in three pickle jars at the back. It turns under the thumb.
-4. **title** (words): the table from the player's chair, nobody in front; seven pairs of eyes in the dark, blinking at different times. LOADED in bone letters made of pips, where the D will not stay flat. Play under the thumb. A die with three sixes turns slowly beside the lamp.
+4. **title** (words): the table from the player's chair, nobody in front; behind it seven crooked silhouettes of hats and shoulders, leaning in to look at your dice. LOADED in bone letters made of pips, where the D will not stay flat. Play under the thumb. A die with three sixes turns slowly beside the lamp.
 
 Sideways and on a computer: the same table made wider, rival centred, buttons at the right edge.

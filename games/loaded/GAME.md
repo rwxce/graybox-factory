@@ -70,7 +70,7 @@ At table 1 you already have a die with three sixes up your sleeve. The first big
 - Down: lose or fold a hand -15; catch the rival -30; **small talk**, once between hands: two answers, one pleases this rival (-15) and one offends (+10).
 - **At 100: "Hands on the table!"** Four seconds. If there is a crooked die on it, you lose the table. You can **swallow one die** to destroy the evidence, once a table (it comes back at the next one; nobody asks how). If every die left is clean, they apologise and pay you a match.
 
-**Accusing.** Rivals cheat about every second hand. Press Accuse, then touch what was wrong: a die, the sum, or the throws. Right: you win the hand, a second match, and keep the crooked die if there was one. Wrong: you pay a match and +15.
+**Accusing**, a spice and not the main loop: a rival cheats once or twice a table, and you can win without ever accusing. Press Accuse, then touch what was wrong: a die, the sum, or the throws. Right: you win the hand, a second match, and keep the crooked die if there was one. Wrong: you pay a match and +15.
 
 ## The workshop
 
@@ -81,7 +81,7 @@ Between tables, by candlelight: **three jobs**, and one strange part chosen from
 - **Strange parts**, 8: a **seven**; **twins** on a string (one copies the other); a **mirror** face (copies its neighbour); **hiccup** (hops again by itself if it shows 3 or less); **soap** (its rat can be thrown again); **ice** (shows what you want, melts after three hands); **cat's tooth** (its rat is worth 9); **egg** (rolls until you stop it with a tap).
 - A tray to throw a die 20 times and see what it really does. The odds shown are the ones used: the rules pick the face by weight and the physics throw is chosen to end on it.
 
-**Every 30 seconds:** throw, keep, watch their eyes, tip or do not, stop or go on; then look for their cheat. **Every 5 minutes:** beat someone, win something absurd, and make your dice worse. "One more" because the next strange part may break everything.
+**Every 30 seconds:** throw, keep, watch their eyes, tip or do not, stop or go on, with your nerve and their eyebrow as the limit. Now and then, catch them at it. **Every 5 minutes:** beat someone, win something absurd, and make your dice worse. "One more" because the next strange part may break everything.
 
 **Like these, and why they work:** Balatro (a sum you blow up), Buckshot Roulette (one table, one face), Liar's Bar (accusing has a price), Card Shark (a meter that watches your hands, but ours takes one gesture). Sources in `design/research.md`.
 
@@ -119,14 +119,14 @@ Phone upright is the main layout; sideways, the buttons go to the right edge.
 1. The dice: throw, weight, sound, last wobble, with a thumb
 2. Rats, against a rival who looks at your hands
 3. Tip, sleeve, suspicion, "Hands on the table!"
-4. Rivals who cheat, and accusing
-5. The workshop: three jobs and eight strange parts
+4. The workshop: three jobs and eight strange parts
+5. Rivals who cheat now and then, and accusing
 6. Seven rivals, small talk, the clothes, the ending
 7. Title, menus, sound, saving, three languages
 
 **Not in it:** money, chips, cards, purchases, multiplayer, voices, gore, filmed cinematics, endless mode.
 **The first grey box must answer:** is it fun to tip a die while a box with two eyes looks away?
-**We rethink if:** waiting for the eyes to move feels like waiting, or players never accuse.
+**We rethink if:** waiting for the eyes to move feels like waiting, or a crooked set wins without nerves.
 
 **Goal of the fun pass:** over thousands of simulated tables, first try at each: honest player 35-50%, careful cheat 65-80%, reckless cheat under 40%; no single part or trick above 85%; no stretch over 60 s without a decision (target 10 s).
 **State for tests:** `ready, screen, table, hand, turn, throwsLeft, dice[], sleeve, kept[], score, rivalScore, matches, rivalMatches, suspicion, eyes, tricksLeft, distractions, clothes, jobs, parts, caught, won`
@@ -137,4 +137,5 @@ Phone upright is the main layout; sideways, the buttons go to the right edge.
 - Grandma as the last rival, the lost house, the clothes and all names *(my guess)*.
 - "You lose if caught" means the table, not the run *(my guess)*.
 - The style picture shows red stains on Dolores's apron and an open collar. Neither goes into the game: clean apron, buttoned shirt.
-- No key art for the title: it is the live table, with the seven silhouettes in the dark.
+- No key art for the title: it is the live table, with seven crooked silhouettes in the dark.
+- The sister game SEVEN EYES is about catching liars, so here accusing stays small: the game is your own cheating, nerve and dice (coordinator, 2026-12-23).

@@ -55,12 +55,12 @@ Method: `skills/genre-research/SKILL.md`. Web searches on 2026-12-23. Figures co
 
 | Check | LOADED |
 |---|---|
-| Decides every 10-60 s | what to keep, throw again or stop, trick or not, accuse or not. Every 3-8 s in your turn |
+| Decides every 10-60 s | what to keep, throw again or stop, trick or not, accuse or not. Every 3-8 s in your turn. Accusing is rare: once or twice a table |
 | Rule learnt, and tested | faces that touch: tip a die and you know what comes up. Where each rival looks, what each one notices |
 | Losing and its cost | out of matches or caught: you lose the table and a piece of clothing |
 | Runs out | matches, 3 throws, 1 trick a hand, 3 distractions a table, 3 jobs a workshop |
 | Escalates | rivals play better, look away less, and cheat better; your dice get madder |
 | Different the second time | strange parts offered, when rivals cheat, lines, the order in which you break your dice |
-| Longest stretch with no decision | the rival's turn, 6-8 s, and there you are looking for the cheat |
+| Longest stretch with no decision | the rival's turn, 6-8 s, when you can also set up the sleeve or catch a cheat |
 | The moment to clip | swallowing a die to destroy the evidence; five sevens; accusing a policeman |
 | Does every idea ask for something? | yes: every joke hangs on something you did or must do |
