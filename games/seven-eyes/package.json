@@ -1,0 +1,29 @@
+{
+  "name": "seven-eyes",
+  "version": "1.0.0",
+  "description": "A comedy about catching lies: you are a chimney spirit with seven eyes, and the children swear they have been good.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "vite",
+    "test": "node dev/check.mjs && node tools/rules.mjs && node tools/play.mjs",
+    "rules": "node tools/rules.mjs",
+    "build": "tsc --noEmit && vite build && node tools/portable.mjs",
+    "check:tuning": "node dev/check.mjs",
+    "measure": "node dev/measure.mjs",
+    "tune": "node dev/tune.mjs"
+  },
+  "dependencies": {
+    "@fontsource/grandstander": "5.3.1",
+    "@fontsource/londrina-solid": "5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/three": "0.187.0",
+    "tweakpane": "4.0.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

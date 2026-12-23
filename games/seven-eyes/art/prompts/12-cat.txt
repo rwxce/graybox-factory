@@ -1,0 +1,28 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as cat.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light, dark outline). model.png is a finished piece of the same set: match its paint and level of detail, but NOT its orange cast.
+
+A sheet of sprites, landscape 4:3 (1536 x 1152), a grid of 4 columns and 3 rows, twelve equal square cells, no lines between them. Every cell holds the SAME cat once: Botifarra, a stout, elegant, very self-satisfied house cat. Grey-brown fur with dark brown stripes, a cream chest, cream muzzle and four cream paws, a thick striped tail, a big round head with small ears, a small plum-coloured nose. He carries himself like a gentleman on his way to the opera. Same markings and same colours in every cell. Same scale in every cell: the head has the same size everywhere, about 38% of the cell's height.
+
+THE SCARF, only in the cells that say so: one string of plump Catalan sausages, tied link to link, alternately very dark brown and pale cream, wound twice round his neck like a fashionable scarf, one end hanging down his chest. No other cell has sausages.
+
+ROW 1, no scarf:
+1. Sitting upright, body turned a little to the right, face to the viewer, half-closed bored eyes.
+2. Walking to the right, seen from the side, tail up, front legs far apart.
+3. The same walk to the right a moment later, legs close together, passing under the body.
+4. Standing on his two hind legs, seen from the side facing right, body stretched tall, one front paw reaching high to the upper right as if to open a door. The door is not drawn.
+ROW 2:
+5. No scarf. Seen from behind: only his round bottom, two hind paws and his tail curling up to the left; he is leaning forward into something, so his head is hidden behind his body. The thing is not drawn.
+6. With the scarf: walking to the right, seen from the side, tail up, front legs far apart, chin high, eyes closed with pride.
+7. With the scarf: the same proud walk a moment later, legs close together, passing under the body.
+8. With the scarf: leaping to the right, body long, front paws forward, hind paws back, eyes closed with pride.
+ROW 3:
+9. With the scarf: sitting upright, body turned a little to the right, chin high, eyes closed, a small smug smile.
+10. With the scarf: sitting in the same pose as 9, but looking straight at the viewer with calm, half-closed yellow eyes, not sorry at all.
+11. No scarf. Asleep, curled up lying down, head at the left resting on his paws, eyes closed.
+12. With the scarf: asleep in the same pose as 11, head at the left.
+
+Placing: each cat is centred from left to right in its cell and stands on an invisible floor at 92% of the cell's height; in cell 8 he is in the air, in the middle. The stretching cat of cell 4 reaches up to 6% of the cell; sitting cats reach about 28%. Every cat, tail and paw stays inside its own cell with clear empty space all round. Nobody touches a neighbour.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no floor, no gradient, no texture, no paper edge or white border round the cats, no dividing lines. No bright blue on the cat.
+Must NOT appear: text, numbers, frames, furniture, a fridge, a cushion, clothes, a collar, other animals, people, shadows on the background.

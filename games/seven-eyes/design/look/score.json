@@ -1,0 +1,134 @@
+{
+ "shots": {
+  "caught": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Fingertip at (790,355) lands on the sweater under the cannelloni, and its red glow blends forearm and chest into one orange patch. Move the tip up-right to the cannelloni at (800,325) and halve the glow over the sleeve.",
+     "serious": false
+    },
+    {
+     "what": "Portrait mouth (165-258,445-462) is one flat dark stroke, much plainer than the reference grin. Add lip colour and a glimpse of the gap teeth.",
+     "serious": false
+    },
+    {
+     "what": "Cutout edges in the scene are stair-stepped when enlarged (boots 730-805,485-520; window 1010-1025,190-360). Use smooth alpha or supersample the scene layer.",
+     "serious": false
+    }
+   ]
+  },
+  "collapse": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Down-turned mouth (178-270,468-492) with raised inner brows leans towards worried; the squint, bechamel and line keep it comic, not frightened. Lift one mouth corner for a sheepish look.",
+     "serious": false
+    },
+    {
+     "what": "Bubble (20-400,538-590) hides the neck and sweater, so the head seems to sit on the card. Lower it about 25 px.",
+     "serious": false
+    },
+    {
+     "what": "Same stair-stepped edges, seen on the window side (1010-1025,190-360). Smooth the alpha.",
+     "serious": false
+    }
+   ]
+  },
+  "bethlehem": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The cat (760-840,345-455) covers Saint Joseph: only a slice of halo and face shows at (757,395). Move the cat about 25 px right or Joseph left.",
+     "serious": false
+    },
+    {
+     "what": "A cream blob sticks out left of the cat's muzzle (756-766,358-370): whiskers filled in by the paper border. Trim the mask.",
+     "serious": false
+    },
+    {
+     "what": "Village houses (820-945,372-450) are plain and pale beside the painted figures. Add roof snow, lit windows and brush texture.",
+     "serious": false
+    },
+    {
+     "what": "Nil's pyjamas are olive in the portrait (105-320,525-610) and mint in the scene (900-1060,180-350). Match the hue.",
+     "serious": false
+    }
+   ]
+  },
+  "twins": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The brush (825-870,322-447) lies along the forearm with its head on the sleeve, so it looks stuck on and unrelated to the painted glasses. Turn it about 40 degrees towards the portrait at (880,260).",
+     "serious": false
+    },
+    {
+     "what": "The loose plait (655-768,490-542) covers the log's front leg and crowds the stool. Move it about 30 px left and down.",
+     "serious": false
+    },
+    {
+     "what": "Stair-stepped edges on stool and brush (770-870,340-525). Smooth the alpha.",
+     "serious": false
+    }
+   ]
+  },
+  "kings": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The robes and skirts (787-925,340-475) are still flat and plain beside the embroidered portraits. Add gold leaf trim and fold shading.",
+     "serious": false
+    },
+    {
+     "what": "The green King's second shoe (862-870,440-462) is a thin slice behind the blue robe: enough to read as a step, but small. Move it about 8 px right.",
+     "serious": false
+    },
+    {
+     "what": "Tiny loose outline scraps hang at the green skirt's right side (915-921,402-420). Trim the mask.",
+     "serious": false
+    },
+    {
+     "what": "Stair-stepped edges on the small figures when enlarged (crown and beard 932-974,165-232). Smooth the alpha.",
+     "serious": false
+    }
+   ]
+  },
+  "title": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 5,
+   "faults": [
+    {
+     "what": "He rests on a wall in front of a plain blue ray backdrop, so coming down a flue is not clear. Put soot-dark flue bricks at both sides with the night sky above.",
+     "serious": false
+    },
+    {
+     "what": "The logo's N and S (385-465,70-325) overlap the hair and ear; still legible. Shift the logo about 20 px left or him right.",
+     "serious": false
+    }
+   ]
+  }
+ }
+}

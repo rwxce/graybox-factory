@@ -1,0 +1,15 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as kings.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light, dark outline). model.png is a finished piece of the same set: match its framing, paint and level of detail, but NOT its orange cast.
+
+One wide landscape picture, 3:2, divided in three equal columns (invisible lines), one bust centred in each: THE THREE WISE KINGS of the East as grown men, dignified, warm and handsome, all three equally important, equally detailed and equally rich in dress. Clearly different silhouettes.
+LEFT: Melchior, an old man of seventy. Long white wavy beard and moustache, white hair to the shoulders, pale skin with soft wrinkles, a long nose. A tall gold crown with rounded points, a plum-purple velvet cloak with a white fur collar.
+MIDDLE: Caspar, a man of forty. A full, curly chestnut beard and moustache, chestnut hair, olive skin, a strong hooked nose. A gold crown like a low ring with leaves, a deep green cloak with gold embroidery on a high collar.
+RIGHT: Balthazar, a Black man of forty-five, a king of great presence. Deep brown skin, a short, neat black beard with a little grey, a broad noble nose. A gold crown worn over a wrapped sapphire-and-cream turban, one gold earring, a dark blue-grey cloak with a gold clasp and an ivory collar.
+
+EVERY FACE IS BLANK, like an unpainted wooden doll: only the nose, and the beard and moustache. Where the eyes and eyebrows would be there is smooth, evenly painted plain skin; code adds them later as moving pieces. Between moustache and beard leave a plain gap of smooth skin where the mouth would be, with no lips and no line. No eyes, no closed eyes, no eyelids, no eye sockets, no eyelashes, no eyebrows, no mouth, no teeth. Skin colours are natural and a little muted, never orange.
+
+Each one seen exactly from the front, perfectly upright and symmetrical, head not tilted, from the top of the crown to the upper chest, arms outside the picture, no hands. Inside each column: top of the crown at 5%, edge of the crown at 27%, tip of the nose at 56%, chin (under the beard) at 74%, shoulders from 82% to the bottom edge. The crown leaves the forehead free under it. They never touch each other or the outer edges.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no gradient, no texture, no paper edge or white border round anybody, no dividing lines. No bright blue on any figure.
+Must NOT appear: eyes, eyebrows, mouths, text, a frame, hands, extra figures, shadows on the background.

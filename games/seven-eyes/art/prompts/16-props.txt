@@ -1,0 +1,24 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as props.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light, dark outline). cat.png is a finished sheet of the same set: match its paint and its level of detail. now.png shows how these things look in the game today, too simple: keep their colours, clothes and poses, and paint them as richly as the cat.
+
+A sheet of sprites, landscape 4:3 (1536 x 1152), a grid of 4 columns and 3 rows, twelve equal square cells, no lines between them. One thing centred in each cell, about 85% of the cell's height, nothing touching anything else. The people in cells 1 to 6 are small painted CLAY FIGURINES of a Catalan nativity scene: stocky, big round heads, hand modelled, with real hands with fingers, folds in the cloth, painted eyes, rosy cheeks.
+
+ROW 1:
+1. Shepherd A, young, standing, facing us, calm small smile: green wool jacket, yellow sash, round brown felt hat, a tall wooden crook in his left hand, the other arm at his side. Whole body.
+2. The same shepherd A, comically astonished: both arms thrown up, round eyes, small round open mouth. The crook stands behind his shoulder. Whole body.
+3. Shepherd B, older, standing, facing us, calm: big brown beard, olive brown coat, grey green hat, a crook, a green sash. Whole body.
+4. The same shepherd B, comically astonished: both arms thrown up, round eyes, small round open mouth in the beard. Whole body.
+ROW 2:
+5. The same shepherd A as in 1, standing with both hands on the crook, dozing off: eyes closed, head leaning on one side against the crook, peaceful. Whole body.
+6. A washerwoman, blonde short hair, plum dress with rolled cream sleeves, kneeling behind a low wooden washtub on the right and rinsing a white cloth in it, seen from the side, smiling.
+7. A palm tree for the nativity: slim ringed trunk, six arching fronds with many separate narrow leaflets, two small bunches of dates.
+8. A wooden stable with a thatched pitched roof, open front, wider than tall. Inside, kneeling, from left to right: the head and shoulders of a friendly brown ox with horns, Mary in a blue mantle with her hands together, the baby in a manger of straw, Joseph in an ochre robe. Thin golden halos. Warm lamplight inside, dark planks behind. All of them big enough to read, serene and dignified.
+ROW 3:
+9. The same stable, same size, same people, unharmed and calm, but the thatched roof has slipped and hangs crooked, higher on the left and lower on the right.
+10. A home-made wig of thick golden yellow WOOL YARN, seen from the front, empty: no head, no face. A soft rounded cap of loose uneven strands with a parting in the middle and an untidy fringe, and two long, loose braids hanging down at the sides, each of three interlaced strands, tied at the end with a grey blue ribbon. The space between the two braids, where a face will go, is EMPTY and shows the flat blue background.
+11. The same wig, but the braid on the RIGHT side of the picture is missing: only a few loose broken yarn ends hang there. The left braid is still there.
+12. A portrait painting of a cheerful grandmother in a wide oval golden frame with small round studs: white hair in a high bun, warm wrinkled face with painted shading, open laughing mouth, grey green eyes wide open looking at us, NO glasses, gold earrings, white lace collar with an oval brooch, plum dress, dark green background with leaves. The whole oval frame is visible, taller than wide.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later, also between the braids. No shadow on it, no gradient, no texture, no white border round the things.
+Must NOT appear: a cat, sausages, glasses, a child, text, numbers, dividing lines.

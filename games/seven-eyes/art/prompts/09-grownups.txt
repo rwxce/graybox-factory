@@ -1,0 +1,16 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as grownups.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light, dark outline). model.png is a finished piece of the same set: match its framing, paint and level of detail, but NOT its orange cast.
+
+One square picture, 1:1, divided in four equal quarters (invisible lines), one bust centred in each quarter. Clearly different silhouettes.
+TOP LEFT: the Kings' page, a weary, very correct servant of fifty. Narrow long face, thinning black hair hidden under a soft blue-grey velvet cap with a small cream feather, a long thin nose, pale olive skin. A blue-grey tunic with a big pleated cream ruff collar.
+TOP RIGHT: a father of forty. Round friendly face, short dark brown hair thinning at the temples, a short dark stubble painted as a soft shadow, big ears, a big round nose, warm light-brown skin. A blue-grey knitted jumper with a shirt collar.
+BOTTOM LEFT: a mother of forty. Dark brown hair gathered in one loose messy bun on top with strands escaping, light-brown skin, freckles, small nose, wooden earrings. A sage-green woollen dress with a round neck.
+BOTTOM RIGHT: the Man of the Noses, a well-known old gentleman of sixty-five out for a walk. ONE enormous, long, noble nose, splendid, the biggest nose anybody has seen, a brown felt hat with a soft brim worn high so that the forehead is free, grey side whiskers, pale rosy skin. A brown checked winter coat with a thick mustard scarf.
+
+EVERY FACE IS BLANK, like an unpainted wooden doll: only the nose (and freckles where I say so). Where the eyes, eyebrows and mouth would be there is smooth, evenly painted plain skin; code adds them later as moving pieces. No eyes, no closed eyes, no eyelids, no eye sockets, no eyelashes, no eyebrows, no mouth, no lips, no smile line, no teeth, no moustache. Skin colours are natural and a little muted, never orange.
+
+Each one seen exactly from the front, perfectly upright and symmetrical, head not tilted, from the top of the hair or hat to the upper chest, neck visible, both ears visible, arms outside the picture, no hands. Inside each quarter: top of the hat or hair at 6%, bottom of the hat or hairline at 26%, tip of the nose at 57%, chin at 75%, shoulders from 84% to the bottom edge of the quarter. They never touch each other, the middle lines or the outer edges.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no gradient, no texture, no paper edge or white border round anybody, no dividing lines. No bright blue on any figure.
+Must NOT appear: eyes, eyebrows, mouths, text, a frame, hands, extra figures, shadows on the background.

@@ -1,0 +1,20 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as style.png in the current folder and do nothing else.
+
+One 16:9 landscape picture: a frame of play from a 2.5D browser comedy game, exactly as the player sees it. It is the style target for the whole game.
+
+STYLE: a handmade paper toy theatre. Every character and object is a gouache-painted cardboard cut-out with a thin cream paper edge, visible brush strokes and paper grain, standing in real three-dimensional space in several layers, lit by a warm lamp and casting soft real shadows on the layers behind. Expressive, funny European picture-book faces with exaggerated expressions. Not glossy, not vector-flat, not photographic.
+
+POINT OF VIEW: we look out from inside a dark sooty brick chimney. Black-brown sooty bricks frame the outer edges of the whole picture.
+
+LEFT THIRD, very large, the clearest thing in the picture: ONE seven-year-old girl, seen from the waist up, facing us, standing at the hearth. She has just been caught lying. Dark brown hair in two messy buns, warm light-brown skin, a gap between her front teeth, a mustard-yellow knitted jumper. A thick white bechamel-sauce moustache over her lip and one white drip on her chin. Her eyes slide guiltily sideways towards the right, one eyebrow is up, and she wears a far too big, far too innocent grin. One hand is raised as if swearing an oath, the other hidden behind her back.
+
+RIGHT TWO THIRDS: one big opening in the soot, shaped like a wide almond eye with a soft smoky edge. Through it we see a small paper-theatre kitchen, a memory of what happened earlier: patterned wallpaper, a table, a window with blue winter night, a tabby cat asleep on a shelf, an open oven glowing orange. In the middle of that kitchen THE SAME girl as a small full-body paper puppet with jointed arms and legs, in the same yellow jumper, on tiptoe on a stool, stuffing a pasta roll into her mouth from a big nearly empty oven dish. In a doorway at the back we see the sofa in the next room with a cushion on it wearing her two paper buns, pretending to be her.
+
+FOREGROUND, bottom right: one long thin sooty index finger of an old chimney spirit enters from the bottom right corner and points straight at the small girl's full mouth. Where it points there is a small warm red-orange glow. Only one hand, only one finger extended.
+
+TOP CENTRE, small, on a blackened wooden beam: exactly seven round living eyes looking out of the soot, four in an upper row and three in a lower row. All look down at the girl. One of the lower ones is squeezed shut with soot.
+
+LIGHT: warm lamp light on the big girl from the front, firelight inside the kitchen, deep dark around them, so both the big face and the small scene read in under a second.
+PALETTE: #1d1a22 soot and darkness, #f4e6c8 paper edges and plaster, #e2a93b mustard yellow and lamp light, #5b8a72 wallpaper green, #4a6fa5 winter-night blue, #d8452e used ONLY for the glow where the finger points.
+
+Must NOT appear: any text, letters or numbers, interface, buttons or icons, logos, a second big character, extra arms, hands or fingers, more or fewer than seven eyes on the beam, Santa Claus, a decorated fir tree, anything scary, cruel or gross.
