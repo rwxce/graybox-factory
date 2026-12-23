@@ -17,7 +17,7 @@
   "ogLocale": "es_ES",
   "meta": {
     "title": "Graybox Factory · juegos para el navegador con tu agente de programación",
-    "description": "Describe un juego y tu agente de programación lo construye en el navegador: primero cajas grises, luego la diversión y al final el arte. Skills gratis para Claude Code, Codex, Cursor y OpenCode, con 91 guías para hacer juegos.",
+    "description": "Describe un juego y tu agente de programación lo construye en el navegador: primero cajas grises, luego la diversión y al final el arte. Skills gratis para Claude Code, Codex, Cursor y OpenCode, con 93 guías para hacer juegos.",
     "ogDescription": "Entran cajas grises. Salen juegos."
   },
   "nav": {
@@ -128,8 +128,8 @@
     "note": "Sin trampa: juega el recorrido una y otra vez con números nuevos y se queda los mejores."
   },
   "skills": {
-    "title": "91 guías, y tu agente sabe cuál abrir.",
-    "sub": "Siete son nuestras. Las otras 83 son de autores de confianza, y cada semana miramos si hay novedades. Están escritas en inglés; tu agente te habla en tu idioma.",
+    "title": "93 guías, y tu agente sabe cuál abrir.",
+    "sub": "Diez son nuestras. Las otras 83 son de autores de confianza, y cada semana miramos si hay novedades. Están escritas en inglés; tu agente te habla en tu idioma.",
     "search": "Busca en las guías",
     "placeholder": "Busca: salto, enemigos, Unity, música…",
     "also": "{\"salto\":\"jump platformer\",\"saltar\":\"jump platformer\",\"enemigos\":\"enemy\",\"enemigo\":\"enemy\",\"música\":\"music audio\",\"sonido\":\"audio\",\"coche\":\"vehicle physics\",\"física\":\"physics\",\"dibujo\":\"blender\",\"imagen\":\"image\",\"personaje\":\"character\",\"cartas\":\"card\",\"cámara\":\"camera\",\"nivel\":\"level\",\"diálogo\":\"dialogue\",\"guardar\":\"save\",\"luz\":\"light\",\"disparos\":\"shooter\",\"cinemática\":\"cutscene\",\"vídeo\":\"video\",\"voz\":\"voice\",\"publicar\":\"steam itch publish\",\"multijugador\":\"multiplayer network\",\"rendimiento\":\"performance\",\"rompecabezas\":\"puzzle\",\"torres\":\"tower\",\"fuego\":\"particles\",\"mapa\":\"tilemap level\"}",

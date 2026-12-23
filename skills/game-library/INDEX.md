@@ -9,16 +9,16 @@ Written by `scripts/vendor.mjs`. Open only the `SKILL.md` you need.
 - [camera-systems](gamedev/skills/disciplines/camera-systems/SKILL.md): Builds game camera rigs with engine-neutral math, Godot and Cinemachine 3 examples.
 - [create-game-assets](gamedev/skills/disciplines/create-game-assets/SKILL.md): Plans, generates or sources, and validates consistent game art: style guides, sprites, pixel art, tilesets, icons and textures, with QA and licence records.
 - [dialogue-systems](gamedev/skills/disciplines/dialogue-systems/SKILL.md): Implements branching dialogue in Ink, Yarn Spinner or JSON.
-- [game-ai](gamedev/skills/disciplines/game-ai/SKILL.md): Designs engine-neutral enemy and NPC AI: picks FSM, behavior tree, utility or GOAP, and builds perception, steering and A* pathfinding.
-- [game-feel](gamedev/skills/disciplines/game-feel/SKILL.md): Adds engine-neutral juice to a working mechanic: trauma-based screen shake, hit-stop, eased tweens, squash and stretch, and knockback.
-- [game-ui-ux](gamedev/skills/disciplines/game-ui-ux/SKILL.md): Designs a game's HUD and menu flow.
+- [game-ai](gamedev/skills/disciplines/game-ai/SKILL.md): Designs engine-neutral enemy and NPC AI: picks FSM, behavior tree, utility or GOAP, and builds perception, steering and A* pathfinding. **Read also [our gotchas](ours/game-ai.md).**
+- [game-feel](gamedev/skills/disciplines/game-feel/SKILL.md): Adds engine-neutral juice to a working mechanic: trauma-based screen shake, hit-stop, eased tweens, squash and stretch, and knockback. **Read also [our gotchas](ours/game-feel.md).**
+- [game-ui-ux](gamedev/skills/disciplines/game-ui-ux/SKILL.md): Designs a game's HUD and menu flow. **Read also [our gotchas](ours/game-ui-ux.md).**
 - [game-visuals](gamedev/skills/disciplines/game-visuals/SKILL.md): Turns everyday requests for a game's look into lighting, materials, particles and rendering choices.
 - [input-systems](gamedev/skills/disciplines/input-systems/SKILL.md): Engine-neutral input architecture with Godot InputMap code: named actions, stick deadzones, buffered presses and rebinding with conflict checks.
-- [level-design](gamedev/skills/disciplines/level-design/SKILL.md): Engine-neutral level design with Godot checks: player metrics from the real controller, key and ability gating with a soft-lock check, and pacing.
+- [level-design](gamedev/skills/disciplines/level-design/SKILL.md): Engine-neutral level design with Godot checks: player metrics from the real controller, key and ability gating with a soft-lock check, and pacing. **Read also [our gotchas](ours/level-design.md).**
 - [performance-optimization](gamedev/skills/disciplines/performance-optimization/SKILL.md): Finds and fixes game frame-rate problems by measurement in Godot, Unity, Unreal or Roblox: CPU- vs GPU-bound, then the biggest fix (draw calls, pooling, GC spikes).
 - [physics-tuning](gamedev/skills/disciplines/physics-tuning/SKILL.md): Engine-neutral physics tuning with Godot checks: fixed timestep and interpolation, CCD against tunnelling, damping, solver iterations and collision layer matrices.
 - [procedural-gen](gamedev/skills/disciplines/procedural-gen/SKILL.md): Engine-neutral procedural generation in Python with Godot and Unity mappings: seeded RNG, dungeon layouts, wave function collapse, noise terrain and loot tables.
-- [save-systems](gamedev/skills/disciplines/save-systems/SKILL.md): Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave, atomic writes and versioned migration.
+- [save-systems](gamedev/skills/disciplines/save-systems/SKILL.md): Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave, atomic writes and versioned migration. **Read also [our gotchas](ours/save-systems.md).**
 - [shader-programming](gamedev/skills/disciplines/shader-programming/SKILL.md): Engine-neutral shader technique in GLSL with HLSL equivalents: how dissolve, outline, fresnel rim and post effects work, and porting GLSL to HLSL.
 
 ## ebitengine

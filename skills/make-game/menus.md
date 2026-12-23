@@ -9,13 +9,13 @@ The template's `src/menu.js` has them all, as a stack of screens. The world only
 | Screen | Buttons, primary first | Notes |
 |---|---|---|
 | **Title** | Play · Continue · Settings · Credits | Continue only when a save exists. No Quit: a browser tab closes itself |
-| **Settings** | sliders and switches · Back | music, effects, screen shake, mouse sensitivity, invert up and down; add language, controls and reduced motion when the game has them. Saved in the browser |
-| **Pause** | Resume · Restart · Settings · Quit to title | Escape or P; opens by itself when the tab loses focus |
+| **Settings** | sliders and switches · Back | music, effects, screen shake, and with a mouse its sensitivity and invert up and down; add language, controls and reduced motion when the game has them. Saved in the browser |
+| **Pause** | Resume · Restart · Settings · Quit to title | Escape or P, and a button on touch screens; opens by itself when the tab loses focus |
 | **End** | Play again · Quit to title | win and lose both; say why the run ended (the score, what caught you) |
 
 Rules:
 
-- **Something is always focused.** Arrow keys, Tab, Enter and a gamepad work without a mouse; Escape goes back one screen.
+- **Nothing looks chosen when a screen opens.** The screen itself takes the focus, so the first arrow, Tab or push of a gamepad lights the first option, and Enter takes it; Escape goes back one screen. Only a whole click on an option takes it (`controls.md`, "Choices").
 - **The first click on Play** is the gesture that starts sound and, in first-person games, locks the pointer.
 - **Touch targets** at least 44 px, clear of the browser's bars and the notch (`env(safe-area-inset-*)`).
 - **Text is real text**, never drawn into a picture, so it translates and reads on every screen.
@@ -45,6 +45,7 @@ The screens, the rules and the design steps above are the same in every engine; 
 
 ## Checking it
 
+- Open every menu and choice: no option is lit until the player moves. Hold the attack button while a choice opens and let go over an option: nothing is taken.
 - The playtest opens Settings and comes back, clicks Play, pauses with Escape and resumes, and sees the end screen.
 - The title shot is in `design/look/shots.json` and passes the look gate like the others: the logo reads, the palette holds, something leads the eye to Play.
 - Check 375 px wide in portrait and a short landscape phone: no button off screen, no logo under the notch.

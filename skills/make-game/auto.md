@@ -1,6 +1,12 @@
 # Auto mode
 
+This is a factory: the person is at the start, with the idea and the yes, and gets a finished game at the end. No gate in between waits for them. Whatever they would notice in the first ten minutes, an agent has to notice before.
+
 After the user says yes to `GAME.md`, you build the game on your own until it is ready for them to play, leading workers and critics as `team.md` says. Write `design/roadmap.md` first. No check-in between steps. They can still say "step by step" at any time, and then you stop at the end of each step of `SKILL.md` and wait.
+
+## The size of the job
+
+Fit the method to the game. A three-minute game does not need the team of a week-long one: fewer pictures, one critic, one stranger on the device it is for. What stays is the order: fun first, the look decided early, played before it is handed over.
 
 ## The line
 
@@ -9,13 +15,13 @@ Each stage starts only when the one before passes its gate.
 | Stage | Gate to move on |
 |---|---|
 | 0. **Roadmap and contracts** (`team.md`) | every task has an owner, its files and a done-when; `window.__game` and the event names are written down |
-| 1. **Grey boxes**, the riskiest part first, with the control panel, the feel wiring and `window.__game.view` | the playtest goes through the title screen, wins, loses, passes every rule in `GAME.md`, and `feel.missing()` is empty |
+| 1. **Grey boxes**, the riskiest part first, with the control panel, the feel wiring and `window.__game.view` | the playtest goes through the title screen, wins, loses (if the game can be lost), passes every rule in `GAME.md`, and `feel.missing()` is empty |
 | 2. **One goal** (below), with a fun critic on each build | the goal is reached inside its limits, and no stretch over 60 s without a decision |
 | 3. **Models and art**, one worker per piece, to the look in `design/look/look.md` | each piece passes the critic in `model-from-images.md`, and the playtest still passes |
 | 4. **Effects and sound** (`feel.md`) | the feel gate passes, at 60 fps on the real graphics card |
 | 5. **The look** (`look.md`, part 2, and the critic below), title screen included (`menus.md`) | `node dev/look.mjs gate` passes: every target shot 4 of 5 or more, no serious fault |
 | 6. **Generated assets and cinematics**, only if the user asked for them (`generate.md`, `game-cinematics`) | the shot list passes its check, and the game's own shots are in. Paid shots wait for the user's yes |
-| 7. **Hand over** | a clean build without the panel, played once more from the start |
+| 7. **Hand over** | a new agent, not a person, plays the first ten minutes like a stranger, on a computer and on a phone (`playtest.md`), and finds nothing broken; then a clean build without the panel, played once more from the start |
 
 Stages run in this order, but not one task at a time: everything inside a stage whose inputs are ready runs in parallel (`team.md`). Commit at every gate, so any stage can be undone alone. If the game folder is not in git, run `git init` there first.
 
@@ -76,6 +82,8 @@ For everything else, choose, and write the choice in one line under "Decisions" 
 
 ## Hand over
 
+Before you write it, go once more through the Gotchas of the guides this game used. After it, load the sibling skill `learn-from-games`: what this game taught goes into the way of making the next one, whether or not this one is published.
+
 Show a screenshot, a clip if there is one, and these five things in a few lines:
 
 1. how to play it;
@@ -84,4 +92,11 @@ Show a screenshot, a clip if there is one, and these five things in a few lines:
 4. what is missing or weak, plainly;
 5. the panel values worth trying first.
 
-Then they play. Their changes go back into the line at the stage they touch. When they say it is finished, remove the panel (`panel.md`) and offer to publish.
+Then they play, and what they report comes first:
+
+- **Something is wrong:** load the sibling skill `fix-reported-bug` before the first edit.
+- **Do not make them ask.** Tell them when a thing is live, with the link; show new pictures as soon as they are in; when a wait ends (a quota, a check), carry on. If they have to ask "how is it going?" or "tell me when it's ready", you told them too little.
+- **A fix never waits** for tuning or art. Work that takes long goes on its own branch.
+- **Pictures and covers for sharing** carry the game's title and text in English, unless they ask for another language.
+
+Their changes go back into the line at the stage they touch. When they say it is finished, remove the panel (`panel.md`) and offer to publish, unless they said it stays with them.

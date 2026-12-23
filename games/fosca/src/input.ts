@@ -44,7 +44,7 @@ export function setupInput() {
   })
 
   const base = document.getElementById('stick')!, knob = base.firstElementChild as HTMLElement
-  let id = -1
+  let id: number | null = null // a finger's id can be any number, below zero too
   const move = (e: PointerEvent) => {
     const r = base.getBoundingClientRect(), half = r.width / 2
     let x = (e.clientX - r.left - half) / half, y = (e.clientY - r.top - half) / half
@@ -53,9 +53,9 @@ export function setupInput() {
     stick.x = x; stick.y = y
     knob.style.transform = `translate(${x * half * 0.6}px, ${y * half * 0.6}px)`
   }
-  base.addEventListener('pointerdown', (e) => { id = e.pointerId; base.setPointerCapture(id); move(e); listeners.any?.() })
+  base.addEventListener('pointerdown', (e) => { id = e.pointerId; base.setPointerCapture(e.pointerId); move(e); listeners.any?.() })
   base.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e) })
-  const release = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; stick.x = stick.y = 0; knob.style.transform = '' }
+  const release = (e: PointerEvent) => { if (e.pointerId !== id) return; id = null; stick.x = stick.y = 0; knob.style.transform = '' }
   base.addEventListener('pointerup', release)
   base.addEventListener('pointercancel', release)
 

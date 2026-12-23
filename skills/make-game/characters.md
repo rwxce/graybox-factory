@@ -68,3 +68,7 @@ Expose what the AI player needs on `window.__game`: footfall count, the giant's 
 - Kenney: CC0. Quaternius: see `assets.md`.
 - Mixamo characters and animations need an Adobe account. Read Adobe's Mixamo terms before shipping, and don't commit the raw downloads to a public repository.
 - Motion-capture libraries such as CMU have their own notices. `rig-modular-characters/MOVEMENT.md` shows how to record them per clip.
+
+## Gotchas
+
+- **A monster made of a few round blocks** was laughed at, not feared. It has to read as a real someone, even half hidden.

@@ -95,7 +95,7 @@ Source: [Mesh level of detail](https://docs.godotengine.org/en/stable/tutorials/
 Every game gets the screens in `menus.md`: title (Play, Continue, Settings, Credits, and Quit on desktop), settings, pause and end. In Godot:
 
 - **One scene per screen** (`ui/title.tscn`, `ui/settings.tscn`, `ui/pause.tscn`, `ui/end.tscn`), each a `Control` with a `VBoxContainer` of `Button`s, inside a `CanvasLayer` so it draws over the world. An autoload `Menu` keeps the stack: `open(scene)` adds it on top, `back()` frees it, and the screen below gets focus again.
-- **Focus always somewhere**: `grab_focus()` on the primary button when a screen opens. Arrows, Enter, Escape and a gamepad work through the built-in `ui_*` actions. While a screen is on top, set the one below to `focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED` and `mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED` (Godot 4.5 and later) so focus cannot escape.
+- **Nothing looks chosen when a screen opens** (`controls.md`, "Choices"): no `grab_focus()` on open; the first arrow or push of the stick gives the focus to the first button, in `_unhandled_input`. Arrows, Enter, Escape and a gamepad work through the built-in `ui_*` actions. While a screen is on top, set the one below to `focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED` and `mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED` (Godot 4.5 and later) so focus cannot escape.
 - **Pause**: `get_tree().paused = true`, and the pause screen's `process_mode = Node.PROCESS_MODE_WHEN_PAUSED`. Open it from `_unhandled_input` on `ui_cancel`, and on `NOTIFICATION_APPLICATION_FOCUS_OUT`.
 - **Settings**: a `ConfigFile` saved to `user://settings.cfg`. Volumes go to audio buses named `Music` and `SFX`: `AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(value))`. Continue shows only when `FileAccess.file_exists("user://save.cfg")`.
 - **The look**: one `Theme` resource built from the palette in `design/look/look.md` (button styles for normal, hover, focus, pressed, a display font for the logo), applied to the root of every screen. Behind the title, the game's own world with a slow `Camera3D` move or an `AnimationPlayer` shot; a `SubViewport` if the menu needs its own scene. Hover and press play a sound (`feel.md`).
@@ -110,7 +110,12 @@ func _ready() -> void:
 	%Settings.pressed.connect(func(): Menu.open(preload("res://ui/settings.tscn")))
 	%Quit.visible = not OS.has_feature("web")
 	%Quit.pressed.connect(get_tree().quit)
-	%Play.grab_focus()
+
+# Nothing looks chosen until the player moves.
+func _unhandled_input(event: InputEvent) -> void:
+	if get_viewport().gui_get_focus_owner() == null and (event.is_action_pressed("ui_down") or event.is_action_pressed("ui_up")):
+		%Play.grab_focus()
+		get_viewport().set_input_as_handled()
 
 func _on_play() -> void:
 	Menu.close_all()

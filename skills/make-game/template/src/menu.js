@@ -12,6 +12,7 @@ const SLIDERS = [
 
 export function createMenu({ root, title, onPlay, onContinue, onRestart, hasSave = () => false }) {
   const stack = [];
+  let lockedUntil = 0;
   const screens = {};
 
   const el = (tag, props = {}, children = []) => {
@@ -24,6 +25,7 @@ export function createMenu({ root, title, onPlay, onContinue, onRestart, hasSave
   function screen(name, children) {
     const node = el("section", { className: `screen screen-${name}`, hidden: true }, children);
     node.setAttribute("aria-label", name);
+    node.tabIndex = -1;
     root.append(node);
     screens[name] = node;
     return node;
@@ -82,8 +84,8 @@ export function createMenu({ root, title, onPlay, onContinue, onRestart, hasSave
     for (const [name, node] of Object.entries(screens)) node.hidden = name !== stack.at(-1);
     root.hidden = stack.length === 0;
     continueButton.hidden = !hasSave();
-    // Something is always focused, so keys and gamepads never get lost.
-    screens[stack.at(-1)]?.querySelector("button.primary:not([hidden]), button:not([hidden]), input")?.focus();
+    // The screen itself takes the focus, so keys work and no option looks chosen before the player moves.
+    screens[stack.at(-1)]?.focus({ preventScroll: true });
   }
   function open(name) {
     stack.push(name);
@@ -98,7 +100,22 @@ export function createMenu({ root, title, onPlay, onContinue, onRestart, hasSave
     show();
   }
 
+  // A screen that opens in the middle of the action must not take the click or key that was meant for the game.
+  root.addEventListener("click", (e) => {
+    if (performance.now() >= lockedUntil) return;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+
   addEventListener("keydown", (e) => {
+    if ((e.code === "ArrowDown" || e.code === "ArrowUp") && stack.length > 0) {
+      const items = [...screens[stack.at(-1)].querySelectorAll("button:not([hidden]), input")];
+      const step = e.code === "ArrowDown" ? 1 : -1;
+      const at = items.indexOf(document.activeElement);
+      items[at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length].focus();
+      e.preventDefault();
+      return;
+    }
     if (e.code !== "Escape" && e.code !== "KeyP") return;
     if (stack.length === 0) open("pause");
     else if (stack.at(-1) === "pause") close();
@@ -120,6 +137,7 @@ export function createMenu({ root, title, onPlay, onContinue, onRestart, hasSave
       endTitle.textContent = text;
       stack.length = 0;
       open("end");
+      lockedUntil = performance.now() + 400;
     },
   };
 }

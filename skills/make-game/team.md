@@ -61,7 +61,9 @@ Game: <path>. Read GAME.md, design/look/look.md, src/contract.md first.
 You own: <files>. Read-only: everything else. Do not edit main.js.
 Contract: <the exports or window.__game fields you must provide or may use>
 Done when: <the command that passes, e.g. npm run playtest, node dev/look.mjs gate>
-Skills: <the guides to read, e.g. make-game/feel.md, game-library game-feel>
+Skills: <the guides to read, e.g. make-game/feel.md, game-library game-feel; always controls.md for input, menus or a HUD; with each library guide, its game-library/ours/ note>
+The user has said: <every preference and past complaint that touches this task, copied from memory and CLAUDE.md; the worker cannot see them>
+Start from: <the code that already does this well: copy how it works, and say in the report where you left it and why>
 Do not: <what is out of scope>; anything that costs money or uploads the user's files: stop and report.
 Report: at most ten lines: what you did, the files, the command output, what is weak.
 ```
@@ -75,6 +77,7 @@ A critic gets the result, the reference and the rules, and nothing about how it 
 | Model | renders and pictures of one piece, its parts list | faults worst first (`model-from-images.md`) |
 | Look | `design/look/check/sheet.png`, `look.md` rules | `design/look/score.json` (`look.md`) |
 | Fun | the playtest video, the decision timeline, `design/research.md` checks | the longest dead stretch, missing decisions, worst first (`genre-research`) |
+| Stranger | the published build and nothing else | what breaks or confuses in the first ten minutes, on a computer and on a phone (`playtest.md`) |
 | Code | the diff and the contract | bugs that break a rule or the contract |
 
 ## What runs in parallel, by stage
@@ -85,7 +88,11 @@ A critic gets the result, the reference and the rules, and nothing about how it 
 | Grey boxes | contract, core loop | AI player and tests, level layout, sound and ambience, feel answers once events exist |
 | Fun | one tuning goal (`auto.md`) | fun critic on each build, edge-case tests |
 | Art | joins, scale, colliders | one asset worker per model, textures, effects, title screen and menus; generated assets one worker each, only if asked (`generate.md`) |
-| Polish | merges, frame time | look critic rounds, code critic, phone check |
+| Polish | merges, frame time | look critic rounds, code critic, the stranger on a computer and on a phone |
 | Film | — | clips, cinematics shot list |
 
 Tell the user, with the yes, roughly how many agent runs the plan needs. Paid services still wait for their own yes (`auto.md`).
+
+## Gotchas
+
+- **A preference the user had already given gets lost on the way to a worker.** The brief carries it, or it does not exist.

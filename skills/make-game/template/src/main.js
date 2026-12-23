@@ -2,7 +2,11 @@ import RAPIER from "@dimforge/rapier3d-compat";
 import * as THREE from "three";
 import { createFeel } from "./feel.js";
 import { createMenu } from "./menu.js";
+import { createTouch } from "./touch.js";
 import { tune } from "./tuning.js";
+
+// Opened with ?probe, the game writes on the screen what this device sends (the fix-reported-bug skill).
+if (new URLSearchParams(location.search).has("probe")) import("./probe.js");
 
 await RAPIER.init();
 
@@ -79,8 +83,19 @@ for (const type of ["keydown", "keyup"]) {
   });
 }
 
+// On a phone or tablet (controls.md). Every verb on the keyboard needs a button here: buttons: [{ name: "jump", label: "Jump" }].
+const updateTouch = createTouch({
+  active: () => menu.screen === "play",
+  onMove(x, y) {
+    input.x = x;
+    input.z = y;
+  },
+  onPause: () => menu.open("pause"),
+});
+
 window.__game = {
   state,
+  input,
   // Tests and tools that skip the title screen. The playtest still clicks Play once, like a player.
   start() {
     menu.close();
@@ -111,6 +126,7 @@ const scoreEl = document.getElementById("score");
 const hud = document.getElementById("hud");
 renderer.setAnimationLoop(() => {
   state.screen = menu.screen;
+  updateTouch();
   hud.hidden = state.screen === "title";
   const playing = state.screen === "play";
   const running = feel.update(1 / 60) && playing;
