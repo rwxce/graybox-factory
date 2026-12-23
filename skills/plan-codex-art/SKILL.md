@@ -62,6 +62,8 @@ node dev/draw.mjs approve foes --shot design/art/seen/ghoul.png
 
 An agent approves it, preferably not the one that drew it. From then on the sample goes attached to every drawing of the family.
 
+**An icon or a logo the person picks** starts as one sheet: four to six different ideas in one call, equal cells, no lines between them. Show it numbered, with each idea also at 64 and 32 pixels, and draw alone and large only the one they choose.
+
 ## 4. The prompt
 
 You write `draw`; the script adds the style, palette, sheet, size, background and the order to use the image tool. Good words say what is seen and leave nothing open:

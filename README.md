@@ -185,7 +185,7 @@ pnpm sim               # three laps of the physics, headless, in about a second
 pnpm playtest          # build, then let the AI play the demo
 pnpm check:template    # fresh copy of the starter: install, build, playtest
 pnpm check:vendor      # the copied skills are exactly what their authors published
-pnpm media             # after pnpm build:site: redraw the icons and the pictures in this README
+pnpm media             # after pnpm build:site: redraw the icons, the logo on the banner and the site's pictures (--race: the race too)
 ```
 
 `pnpm build:fosca`, `pnpm build:night-hex`, `pnpm build:open-channel`, `pnpm build:seven-days-owed`, `pnpm build:seven-eyes` and `pnpm build:loaded` refresh only that game; their controls and test commands are in their READMEs ([Fosca](games/fosca/README.md), [Night Hex](games/night-hex/README.md), [Open Channel](games/open-channel/README.md), [Seven Days Owed](games/seven-days-owed/README.md), [Seven Eyes](games/seven-eyes/README.md), [Loaded](games/loaded/README.md)). `pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
