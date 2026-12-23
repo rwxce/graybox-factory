@@ -42,7 +42,7 @@ export const touchMarkup = (t, attr) => `
     <button type="button" data-fs-tip-ok>${t.gotIt}</button>
   </div>`;
 
-export function setupTouch(root, game, t, { onTouchStart, fill = false }) {
+export function setupTouch(root, game, t, { onTouchStart, wholePage = false }) {
   const $ = (sel) => root.querySelector(sel);
   const setInput = (next) => game.setInput(next);
   const portrait = window.matchMedia("(orientation: portrait)");
@@ -51,7 +51,7 @@ export function setupTouch(root, game, t, { onTouchStart, fill = false }) {
   const arm = () => root.classList.add("is-armed");
   const stickLive = () => root.classList.contains("is-fs") || root.classList.contains("is-armed") || !portrait.matches;
 
-  if (fill) arm();
+  if (wholePage) arm();
 
   // The base stays anchored. A swipe elsewhere on the left still works as
   // a relative input so the player can keep looking at the track.
@@ -175,7 +175,7 @@ export function setupTouch(root, game, t, { onTouchStart, fill = false }) {
   // No pinch or double-tap zoom either.
   root.addEventListener("touchmove", (e) => {
     if (e.target.closest(".help, .fs-tip")) return;
-    if (fill || root.classList.contains("is-fs") || e.target.closest(".pedals") || (stick && e.target.closest("[data-stick]"))) e.preventDefault();
+    if (wholePage || root.classList.contains("is-fs") || e.target.closest(".pedals") || (stick && e.target.closest("[data-stick]"))) e.preventDefault();
   }, { passive: false });
   for (const ev of ["gesturestart", "gesturechange", "dblclick"]) root.addEventListener(ev, (e) => e.preventDefault());
 

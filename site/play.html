@@ -28,7 +28,7 @@
 <script type="module">
   import { mountGame } from "../demo/src/mount.js";
   import { game as strings } from "./i18n/en.json";
-  mountGame(document.getElementById("demo"), { fill: true, strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
+  mountGame(document.getElementById("demo"), { wholePage: true, strings, assets: { models: "./models/", textures: "./textures/", effekseer: "./effekseer/" } });
 </script>
 </body>
 </html>

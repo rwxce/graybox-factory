@@ -120,9 +120,9 @@ function createMinimap(canvas, course) {
 // `strings` overrides the English copy key by key (see site/i18n/en.json "game").
 // `assets` holds the folders the game loads from, relative to the page: { models, textures, effekseer }.
 // Pages spell them out ("./models/" …) so build-locales.mjs can relocate them for /ca/ and /es/.
-// fill: the game is the whole page (play.html), so it answers every touch. Without it the game is a preview
+// wholePage: the game is the whole page (play.html), so it answers every touch. Without it the game is a preview
 // inside a page that scrolls (the home page), and the page's own link opens the real one.
-export async function mountGame(root, { mode = "art", attract = false, strings = {}, assets = {}, carModel, fill = false } = {}) {
+export async function mountGame(root, { mode = "art", attract = false, strings = {}, assets = {}, carModel, wholePage = false } = {}) {
   const t = { ...en, ...strings };
   const tenths = new Intl.NumberFormat(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const fmt = (s) => (s ? tenths.format(s) : "–");
@@ -159,7 +159,7 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
     game.restart();
   };
   attractBadge.addEventListener("click", takeWheel);
-  if (fill) canvas.addEventListener("pointerdown", takeWheel);
+  if (wholePage) canvas.addEventListener("pointerdown", takeWheel);
 
   const help = $(".help");
   const helpButton = $("[data-help]");
@@ -168,7 +168,7 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
     helpButton.setAttribute("aria-expanded", String(open));
   };
   const touch = setupTouch(root, game, t, {
-    fill,
+    wholePage,
     onTouchStart: () => {
       takeWheel();
       setHelp(false);
