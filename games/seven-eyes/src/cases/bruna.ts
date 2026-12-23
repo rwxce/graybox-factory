@@ -28,8 +28,8 @@ export default {
       // Two paper Biels and two paper Brunas: they go behind the screen in one jumper and come out in the other.
       { id: 'biel', name: ['en Biel', 'Biel', 'Biel'], kind: 'puppet', look: 'biel', clothes: biel, room: [[0, 'bedroom'], [2.7, null]], x: [[0, 6.6], [0.9, 6.6], [1.6, 5.9], [2.7, 5.9]], y: [[1.7, 0], [1.85, 0.5], [2, 0], [2.15, 0.4], [2.3, 0], [2.5, 0.6], [2.7, 0.3]], z: [[0, 4.3], [0.9, 4.3], [1.4, 2.2]], pose: [[0, 'whisper'], [0.9, 'tiptoe'], [1.7, 'reach']], mood: [[0, 'whisper'], [0.9, 'smug'], [1.7, 'nervous']], flip: false },
       { id: 'bruna', name: ['la Bruna', 'Bruna', 'Bruna'], kind: 'puppet', look: 'bruna', clothes: bruna, room: [[0, 'bedroom'], [2.7, null]], x: [[0, 8.9], [0.9, 8.9], [1.6, 9.7], [2.7, 9.7]], y: [[1.75, 0], [1.9, 0.4], [2.05, 0], [2.25, 0.6], [2.45, 0], [2.7, 0.4]], z: [[0, 4.3], [0.9, 4.3], [1.4, 2.2]], pose: [[0, 'stand'], [0.9, 'tiptoe'], [1.7, 'reach']], mood: [[0, 'smile'], [0.9, 'smug'], [1.7, 'smile']], flip: true },
-      { id: 'jumper1', name: ['el jersei volador', 'el jersey volador', 'the flying jumper'], kind: 'prop', look: 'bruna-jersei', state: 'biel', room: [[0, null], [1.9, 'bedroom'], [3.3, null]], x: [[1.9, 6], [3.2, 9.6]], y: [[1.9, 3], [2.2, 5.3], [2.55, 6.1], [2.9, 5.3], [3.2, 3]], z: 2.6, rot: [[1.9, 0], [3.2, 300]] },
-      { id: 'jumper2', name: ['el jersei volador', 'el jersey volador', 'the flying jumper'], kind: 'prop', look: 'bruna-jersei', state: 'bruna', room: [[0, null], [1.7, 'bedroom'], [3.1, null]], x: [[1.7, 9.6], [3, 6]], y: [[1.7, 2.6], [2, 4.7], [2.35, 5.4], [2.7, 4.7], [3, 2.6]], z: 2.4, rot: [[1.7, 0], [3, -300]] },
+      { id: 'jumper1', name: ['el jersei volador', 'el jersey volador', 'the flying jumper'], kind: 'prop', look: 'bruna-jersei', state: 'biel', room: [[0, null], [1.8, 'bedroom'], [3.5, null]], x: [[1.8, 6], [3.5, 9.6]], y: [[1.8, 3], [2.1, 5.3], [2.65, 6.2], [3.15, 5.3], [3.5, 3]], z: 2.6, rot: [[1.8, 0], [3.5, 330]] },
+      { id: 'jumper2', name: ['el jersei volador', 'el jersey volador', 'the flying jumper'], kind: 'prop', look: 'bruna-jersei', state: 'bruna', room: [[0, null], [1.6, 'bedroom'], [3.3, null]], x: [[1.6, 9.6], [3.3, 6]], y: [[1.6, 2.6], [1.9, 4.7], [2.4, 5.5], [2.95, 4.7], [3.3, 2.6]], z: 2.4, rot: [[1.6, 0], [3.3, -330]] },
       { id: 'screen', name: ['el paravent', 'el biombo', 'the folding screen'], kind: 'prop', look: 'bruna-paravent', room: 'bedroom', x: 7.8, z: 3.2, rot: [[1.75, 0], [1.9, 1.6], [2.1, -1.4], [2.3, 1.6], [2.5, -1.4], [2.7, 1.2], [3, 0]], tap: false },
       { id: 'falsebruna', name: ['la «Bruna»', 'la «Bruna»', '“Bruna”'], kind: 'puppet', look: 'biel', clothes: bruna, room: [[0, null], [2.7, 'bedroom'], [7.4, null], [7.6, 'living']],
         x: [[2.7, 5.9], [3.5, 5.9], [4.2, 4.4], [5.9, 4.4], [7.4, 0.2], [7.6, 0.4], [8.5, 2.7], [9.5, 2.7], [10.4, 8.4], [13.9, 8.4], [14.3, 9.2], [16, 15]],
@@ -55,7 +55,7 @@ export default {
     ],
     rungs: [
       { claim: ['Portava el jersei de la Bruna', 'Llevaba el jersey de Bruna', 'She had Bruna’s jumper on'], picture: ['bruna', 'bruna-jersei:bruna'],
-        proofs: swapped([['biel', 0.9, 2.7], ['bruna', 0.9, 2.7], ['jumper1', 1.9, 3.3], ['jumper2', 1.7, 3.1], ['falsebruna', 2.7, 7.4], ['falsebiel', 2.7, END], ['falsebiel:hand', 7.2, END]]),
+        proofs: swapped([['biel', 0.9, 2.7], ['bruna', 0.9, 2.7], ['jumper1', 1.8, 3.5], ['jumper2', 1.6, 3.3], ['falsebruna', 2.7, 7.4], ['falsebiel', 2.7, END], ['falsebiel:hand', 7.2, END]]),
         answer: [
           { who: 'biel', mood: 'shock', wait: 0.6, text: ['Teníem fred.', 'Teníamos frío.', 'We were cold.'] },
           { who: 'bruna', mood: 'excuse', wait: 0.3, text: ['I ell és més calent per dins.', 'Y él es más calentito por dentro.', 'And his is warmer on the inside.'] },

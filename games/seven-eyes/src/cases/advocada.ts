@@ -59,7 +59,7 @@ export default {
           { who: 'queralt', mood: 'think', wait: 0.8, text: ['El meu client és somnàmbul.', 'Mi cliente es sonámbulo.', 'My client sleepwalks.'] },
           { who: 'pol', mood: 'swear', text: ['Sí. I a més a més dormo.', 'Sí. Y además duermo.', 'Yes. And I sleep as well.'] },
         ] },
-      { claim: ['Se’l va menjar somnàmbul, amb les dents', 'Se lo comió sonámbulo, con los dientes', 'He ate it sleepwalking, with his teeth'], picture: ['pol', 'torro'],
+      { claim: ['Se’l va menjar somnàmbul, amb les dents', 'Se lo comió sonámbulo, con los dientes', 'He ate it sleepwalking, with his teeth'], picture: ['pol', 'bombolla', 'torro'],
         proofs: [{ thing: 'dentadura', from: 8.5, to: 16 }],
         answer: [
           { who: 'pol', mood: 'nervous', wait: 0.9, text: ['Són meves.', 'Son míos.', 'Those are mine.'] },

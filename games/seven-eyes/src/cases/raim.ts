@@ -3,8 +3,8 @@ import { dad, jan, mum } from './cast.ts'
 
 const MIDNIGHT = 8.6, BELL = 0.4 // fixed: twelve bells fit before the end
 /** The clock by second; the pendulum changes side every half second. */
-const time = (t: number) => (t < 1.2 ? '2357' : t < 7.2 ? '2358' : t < MIDNIGHT ? '2359' : '0000')
-const cuts = [...Array.from({ length: 32 }, (_, i) => i * 0.5), 1.2, 7.2, MIDNIGHT].sort((a, b) => a - b)
+const time = (t: number) => (t < 1.2 ? '2357' : t < 6.9 ? '2358' : t < MIDNIGHT ? '2359' : '0000')
+const cuts = [...Array.from({ length: 32 }, (_, i) => i * 0.5), 1.2, 6.9, MIDNIGHT].sort((a, b) => a - b)
 const ticking: Step<string> = cuts.map((t) => [t, time(t) + (Math.floor(t * 2) % 2 ? 'b' : 'a')] as const)
 const ringing = [[0, 0], [MIDNIGHT, 0], ...Array.from({ length: 12 }, (_, i) => [[MIDNIGHT + i * BELL + 0.06, i % 2 ? 5 : -5], [MIDNIGHT + i * BELL + 0.3, 0]] as const).flat()] as readonly (readonly [number, number])[]
 
@@ -77,8 +77,8 @@ export default {
         ] },
       { claim: ['Soc puntual com un rellotge', 'Soy puntual como un reloj', 'I’m as punctual as a clock'], picture: ['jan', 'raim-rellotge:0000a'], backs: true,
         proofs: [
-          { thing: 'clock', from: 1.2, to: 7.2 },
-          { thing: 'clock', from: 7.2, to: MIDNIGHT - 0.1, answer: [{ who: 'jan', mood: 'shock', wait: 0.8, text: ['Les 23.59!', '¡Las 23.59!', '11:59!'] }, ...expired] },
+          { thing: 'clock', from: 1.2, to: 6.9 },
+          { thing: 'clock', from: 6.9, to: MIDNIGHT - 0.1, answer: [{ who: 'jan', mood: 'shock', wait: 0.8, text: ['Les 23.59!', '¡Las 23.59!', '11:59!'] }, ...expired] },
           { thing: 'calendar', from: 0, to: MIDNIGHT - 0.1, answer: [{ who: 'jan', mood: 'shock', wait: 0.8, text: ['Dia trenta-u!', '¡Día treinta y uno!', 'The thirty-first!'] }, ...expired] },
         ],
         answer: [{ who: 'jan', mood: 'shock', wait: 0.8, text: ['Les 23.58!', '¡Las 23.58!', '11:58!'] }, ...expired] },

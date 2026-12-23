@@ -53,6 +53,8 @@ export class Table {
     this.bubble(null); this.lids(true); this.hearth.leave(); await this.sleep(350)
   }
   private looped = false
+  /** Cuts the talk short and looks: for films, pictures and tests. */
+  lookNow(room = '', t = 0, play = true) { this.alive++; this.bubble(null); this.look(); this.hearth.hush(); this.hearth.settle(); this.room = room || this.def!.rooms[0].id; this.t = t; this.playing = play; this.refresh(); this.draw(1) }
   leave() { this.alive++; this.mode = 'idle'; this.playing = false; this.bubble(null); this.hearth.leave(); this.lids(true); this.refresh() }
 
   private look() {
@@ -132,14 +134,14 @@ export class Table {
   update(dt: number) {
     if (this.paused) return
     this.elapsed += dt; this.hearth.update(dt)
-    const def = this.def; if (!def || !this.stage.def) { this.hearth.draw(); return }
+    const def = this.def; if (!def || this.stage.def !== def) { this.hearth.draw(); return }
     if (this.mode === 'look' && this.playing && !this.dragging) { if (this.rest > 0) this.rest -= dt; else { this.t += dt; if (this.t >= def.seconds) { this.t = 0; this.rest = 0.35 } } }
     if (this.mode === 'film') { this.t = Math.min(def.seconds - 0.01, this.t + dt); if (this.looped && this.t >= def.seconds - 0.02) this.t = 0 }
     if (this.mode === 'look') this.hearth.heat = heat(this.game!, def, this.room, this.t, this.chosen ?? this.hovered); else this.hearth.heat *= 0.94
     this.draw(dt)
   }
   draw(dt: number) {
-    const def = this.def, st = this.stage; if (!def || !st.def) return
+    const def = this.def, st = this.stage; if (!def || st.def !== def) return
     // The other eyes keep watching, small, one of them each turn.
     if (def.rooms.length > 1 && this.mode === 'look' && ++this.thumbAt % 5 === 0) {
       const others = [...document.querySelectorAll<HTMLCanvasElement>('#views canvas')], c = others[(this.thumbAt / 5) % others.length]

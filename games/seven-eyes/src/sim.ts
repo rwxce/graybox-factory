@@ -83,8 +83,8 @@ export function judge(g: Game, c: Case, verdict: Verdict, variant: 0 | 1): Judge
   const right = c.free || verdict === c.right, full = g.run.rung >= c.rungs.length, blind = !c.free && g.run.rung === 0
   g.run.judged = verdict
   g.closed[c.id] = { verdict, right, variant, rungs: g.run.rung, of: c.rungs.length, night: g.night }
-  // Right by smell is still a verdict without papers.
-  const hit = !right ? shut(g, tune.wrongCost) : blind ? shut(g, tune.blindCost) : [], washed = right && full ? wash(g) : null
+  // A verdict without papers costs its own eye, right or wrong.
+  const hit = shut(g, (right ? 0 : tune.wrongCost) + (blind ? tune.blindCost : 0)), washed = right && full ? wash(g) : null
   return { blind, right, shut: hit, washed, full }
 }
 /** After the verdict has been seen. */

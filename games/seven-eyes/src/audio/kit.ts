@@ -9,8 +9,8 @@ export interface Desk {
 }
 const LOUD = 0.62 // fixed: takes back the make-up gain browsers add to the compressor
 export function levels(d: Desk, s: { music: number; sfx: number; muted: boolean }, at = d.ctx.currentTime, ease = 0.06) {
-  // At the values the game starts with (0.5 and 0.8) both faders read 1.
-  const m = s.muted ? 0 : (s.music / 0.5) ** 1.4, f = s.muted ? 0 : (s.sfx / 0.8) ** 1.4
+  // At the values the game starts with (0.5 and 0.8) the voices read 1 and the music sits 12 dB under them.
+  const m = s.muted ? 0 : 0.78 * (s.music / 0.5) ** 1.4, f = s.muted ? 0 : (s.sfx / 0.8) ** 1.4
   for (const [g, v] of [[d.musicVol, m], [d.voiceVol, f], [d.fxVol, f]] as const) if (ease) g.gain.setTargetAtTime(v, at, ease); else g.gain.value = v
 }
 export function desk(ctx: BaseAudioContext, rnd: () => number = Math.random): Desk {

@@ -1,12 +1,13 @@
 // Who is who. The drawing of each head has no face; the numbers say where the face goes.
 import type { HeadId } from '../types.ts'
 import type { HeadSpec } from './face.ts'
+import { addPaint } from '../art/sprites.ts'
 
 const base: HeadSpec = { ex: 0.5, ey: 0.47, gap: 0.125, er: 0.062, tall: 1.05, mx: 0.5, my: 0.645, mw: 0.095, iris: '#5b3a1e', brow: '#3a2418', browW: 0.014, browY: 0.105, skin: '#d99a6c', lip: '#a8483c', teeth: 'full', lash: 0, bag: 0, blush: 'rgba(206,82,58,.75)', hx: 0.5, hy: 0.43, hr: 0.32, chin: 0.76, pace: 1, pitch: 300 }
 const H = (o: Partial<HeadSpec>): HeadSpec => ({ ...base, ...o })
 export const HEADS: Record<HeadId, HeadSpec> = {
   martina: H({ teeth: 'gap', lash: 2, pitch: 330, pace: 1.1, ex: 0.505, ey: 0.445, my: 0.64, mx: 0.504, hx: 0.504, hy: 0.42, hr: 0.29, chin: 0.735, er: 0.066, browW: 0.017, skin: '#e89154' }),
-  marti: H({ teeth: 'gap', lash: 2, pitch: 210, pace: 0.9 }),
+  marti: H({ teeth: 'gap', lash: 2, pitch: 210, pace: 0.9, ex: 0.505, ey: 0.445, my: 0.64, mx: 0.504, hx: 0.504, hy: 0.42, hr: 0.29, chin: 0.735, er: 0.066, browW: 0.017, skin: '#e89154' }),
   nil: H({ small: 0.88, ex: 0.504, mx: 0.504, hx: 0.504, ey: 0.462, my: 0.645, hy: 0.43, hr: 0.27, chin: 0.742, gap: 0.112, er: 0.058, iris: '#4a6b8a', brow: '#b98a4a', browW: 0.009, teeth: 'one', mw: 0.066, pitch: 420, pace: 0.75, skin: '#f3bd97' }),
   pol: H({ small: 0.95, ex: 0.5, mx: 0.5, hx: 0.5, ey: 0.45, my: 0.655, hy: 0.42, hr: 0.27, chin: 0.755, gap: 0.095, er: 0.06, iris: '#3f6b4a', brow: '#8c4a24', teeth: 'none', mw: 0.085, pitch: 390, pace: 0.9, skin: '#f0b48e' }),
   queralt: H({ small: 0.95, chin: 0.747, hr: 0.25, hy: 0.43, my: 0.655, ey: 0.462, gap: 0.093, er: 0.054, iris: '#2d1b12', brow: '#1d1512', browW: 0.017, teeth: 'full', mw: 0.08, pitch: 370, pace: 1.35, skin: '#b5673c' }),
@@ -32,9 +33,19 @@ const ready = new Map<HeadId, Promise<HTMLCanvasElement | HTMLImageElement>>()
 export const HEAD_PX = 1024 // fixed: size of every head drawing
 export function head(id: HeadId): Promise<HTMLCanvasElement | HTMLImageElement> {
   const was = ready.get(id); if (was) return was
+  if (id === 'marti') { const p = head('martina').then(capped); ready.set(id, p); return p }
   const url = drawings[`../assets/heads/${id}.webp`]
   const p = url ? new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url }) : Promise.resolve(grey(id))
   ready.set(id, p); return p
+}
+/** "Martí" is Martina with her father's cap on. The buns do not fit under it, and nobody mentions it. */
+function capped(d: CanvasImageSource) {
+  const c = document.createElement('canvas'); c.width = c.height = HEAD_PX; const g = c.getContext('2d')!; g.drawImage(d, 0, 0, HEAD_PX, HEAD_PX)
+  const k = document.createElement('canvas'); k.width = k.height = HEAD_PX; const q = k.getContext('2d')!; q.scale(HEAD_PX / 100, HEAD_PX / 100); const w = (path: string, fill: string) => { q.fillStyle = fill; q.fill(new Path2D(path)) }
+  w('M22 27Q24 5 51 5Q79 5 80 27Q66 20 51 21Q36 20 22 27Z', '#56604a'); w('M52 5Q79 5 80 27Q70 22 62 21Q66 12 52 5Z', '#414a39'); w('M27 22Q34 8 48 7Q36 13 33 23Z', '#73805f')
+  w('M20 28Q34 18 51 18.5Q70 18 82 28Q78 33 70 30Q52 24 32 30Q23 33 20 28Z', '#3b4334'); w('M24 27.5Q38 20 51 20.5Q64 20 77 27Q60 22 51 22.4Q38 22 24 27.5Z', '#66705a'); w('M48 4.4a3 1.8 0 1 1 6 0a3 1.8 0 1 1 -6 0', '#3b4334')
+  q.strokeStyle = 'rgba(30,34,24,.45)'; q.lineWidth = 0.4; for (const s of ['M51 6V20', 'M40 8Q36 14 36 21', 'M62 8Q67 14 67 21']) q.stroke(new Path2D(s))
+  q.setTransform(1, 0, 0, 1, 0, 0); addPaint(q, HEAD_PX, HEAD_PX, 0.7); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(k, 0, 0); return c
 }
 function grey(id: HeadId) {
   const c = document.createElement('canvas'); c.width = c.height = HEAD_PX; const g = c.getContext('2d')!, h = HEADS[id], [hair, cut] = HAIR[id], s = HEAD_PX

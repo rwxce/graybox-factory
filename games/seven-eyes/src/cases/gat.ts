@@ -2,16 +2,16 @@
 import type { Case, CaseFile, Line, Mood, T, Thing } from '../types.ts'
 import { nil } from './cast.ts'
 
-type Keys = readonly (readonly [number, number])[]
+export type Keys = readonly (readonly [number, number])[]
 /** Thrown things: from one height to another through a peak, slowing at the top. */
-const arc = (t0: number, y0: number, t1: number, y1: number, peak: number): [number, number][] => {
+export const arc = (t0: number, y0: number, t1: number, y1: number, peak: number): [number, number][] => {
   const up = Math.sqrt(Math.max(0.001, peak - y0)), top = up / (up + Math.sqrt(Math.max(0.001, peak - y1)))
   return Array.from({ length: 11 }, (_, i) => { const k = i / 10, d = k < top ? (top - k) / top : (k - top) / (1 - top); return [t0 + (t1 - t0) * k, peak - (peak - (k < top ? y0 : y1)) * d * d] })
 }
 /** Falls over like clay: late, fast, with a small bounce. */
 const topple = (t: number, side: number): Keys => [[t, 0], [t + 0.1, -8 * side], [t + 0.22, 22 * side], [t + 0.38, 84 * side], [t + 0.5, 74 * side], [t + 0.62, 84 * side]]
 const shift = (keys: Keys, by: number): Keys => keys.map(([t, v]) => [t, v + by])
-const flicker = <A extends string, B extends string>(from: number, to: number, a: A, b: B, every = 0.17): [number, A | B][] => Array.from({ length: Math.max(1, Math.ceil((to - from) / every)) }, (_, i) => [from + i * every, i % 2 ? b : a])
+export const flicker = <A extends string, B extends string>(from: number, to: number, a: A, b: B, every = 0.17): [number, A | B][] => Array.from({ length: Math.max(1, Math.ceil((to - from) / every)) }, (_, i) => [from + i * every, i % 2 ? b : a])
 const say = (mood: Mood, ca: string, es: string, en: string, wait?: number): Line => ({ who: 'nil', mood, text: [ca, es, en], ...(wait ? { wait } : {}) })
 
 const TABLE = 1.2 // fixed: the height of the moss

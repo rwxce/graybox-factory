@@ -23,4 +23,6 @@ export const HELD: Record<string, T> = {
   'bruna-trenes': ['les trenes de llana', 'las trenzas de lana', 'the wool plaits'], 'bruna-pinzell': ['el pinzell', 'el pincel', 'the paintbrush'], 'bruna-llibre': ['el llibre, al revés', 'el libro, al revés', 'the book, upside down'],
   'queralt-cartera': ['la cartera', 'la cartera', 'the briefcase'], 'queralt-entrada': ['l’entrada', 'la entrada', 'the ticket'],
   mar_gorra: ['la gorra del Martí', 'la gorra de Martí', 'Martí’s cap'], mar_bigoti: ['el bigoti', 'el bigote', 'the moustache'], mar_galeta: ['la galeta', 'la galleta', 'the biscuit'], mar_diari: ['el diari', 'el periódico', 'the newspaper'],
+  overaspall: ['el raspall', 'el cepillo', 'the brush'],
+  'paquet-ma': ['el paquet', 'el paquete', 'the parcel'],
 }

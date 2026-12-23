@@ -36,9 +36,9 @@ const things: Thing[] = [
     y: [[0, 2.05], [1.5, 2.05], [1.8, 4.35], [2.6, 4.35], [2.9, 2.05], [4.6, 2.05], [4.9, 2.5], [8.4, 2.5], [8.8, 2.2], [9.2, 2.2], [9.6, 4.1], [10.3, 4.1], [10.6, 2.2]],
     rot: [[1.6, 0], [1.9, -112], [2.6, -112], [2.9, 0], [9.4, 0], [9.65, -112], [10.3, -112], [10.6, 0]], state: [[0, 'sucre'], [2.5, 'buit'], [4.1, 'sal']] },
   { id: 'rajolisucre', name: ['el sucre', 'el azúcar', 'the sugar'], kind: 'prop', look: 'raig', state: 'sucre', room: [[0, null], [1.95, 'kitchen'], [2.55, null]], x: 5.72, y: 3.3, z: 3.25, size: 0.36, tap: false },
-  { id: 'sal', name: ['el sac de sal', 'el saco de sal', 'the sack of salt'], kind: 'prop', look: 'salsac', room: 'kitchen', z: [[3, 2.3], [3.3, 3.2], [4.5, 3.2], [4.8, 2.3]], x: [[0, 9.8], [3.1, 9.8], [3.4, 8.9], [4.4, 8.9], [4.8, 9.9]], y: [[3.1, 2.05], [3.4, 5.2], [4.4, 5.2], [4.8, 2.05]], rot: [[3.2, 0], [3.5, -122], [4.4, -122], [4.75, 10], [4.9, 0]] },
+  { id: 'sal', name: ['el sac de sal', 'el saco de sal', 'the sack of salt'], kind: 'prop', look: 'salsac', room: 'kitchen', z: [[3, 2.3], [3.3, 3.2], [4.5, 3.2], [4.8, 2.3]], x: [[0, 9.8], [3.1, 9.8], [3.4, 8.9], [4.4, 8.9], [4.8, 9.9]], y: [[3.1, 2.05], [3.4, 5.2], [4.4, 5.2], [4.8, 2.05]], rot: [[3.2, 0], [3.5, -122], [4.4, -122], [4.75, 10], [4.9, 0]], tap: false },
   { id: 'rajolisal', name: ['la sal', 'la sal', 'the salt'], kind: 'prop', look: 'raig', state: 'sal', room: [[0, null], [3.55, 'kitchen'], [4.4, null], [9.7, 'dining'], [10.3, null]], x: [[4.4, 7.32], [9.6, 9.7]], y: [[4.4, 3.2], [9.6, 2.85]], z: [[4.4, 2.9], [9.6, 3.25]], size: [[4.4, 0.52], [9.6, 0.36]], tap: false },
-  { id: 'formigues', name: ['les formigues', 'las hormigas', 'the ants'], kind: 'prop', look: 'formigues', room: [[0, null], [6.2, 'kitchen']], x: [[6.2, -2], [16, 10.5]], y: [[6.2, 0], [7, 0.08], [7.8, 0], [8.6, 0.08], [9.4, 0], [10.2, 0.08], [11, 0], [11.8, 0.08], [12.6, 0], [13.4, 0.08], [14.2, 0], [15, 0.08], [16, 0]], z: 3.6 },
+  { id: 'formigues', name: ['les formigues', 'las hormigas', 'the ants'], kind: 'prop', look: 'formigues', room: [[0, null], [6.2, 'kitchen']], x: [[6.2, -2], [16, 10.5]], y: [[6.2, 0], [7, 0.08], [7.8, 0], [8.6, 0.08], [9.4, 0], [10.2, 0.08], [11, 0], [11.8, 0.08], [12.6, 0], [13.4, 0.08], [14.2, 0], [15, 0.08], [16, 0]], z: 3.6, tap: false },
   // ---- The dining room: grandfather takes a lot of sugar
   { id: 'cadira', name: ['la cadira', 'la silla', 'the chair'], kind: 'prop', look: 'junts-cadira', room: 'dining', x: 12.5, z: 2, tap: false },
   { id: 'avi', name: ['l’avi', 'el abuelo', 'Grandad'], kind: 'puppet', look: 'nassos', clothes: grandad, room: 'dining', z: 2.6, y: [[0, 0.75], [9.1, 0.75], [9.35, 0]], x: [[0, 12.2], [9.1, 12.2], [9.35, 11.9]], flip: [[0, true], [14.3, false], [15.1, true]],
@@ -46,7 +46,7 @@ const things: Thing[] = [
     pose: [[0, 'sit'], [9.1, 'push'], [10.4, 'eat'], [11.2, 'stand'], [13.2, 'shrug']], mood: [[0, 'sleepy'], [6.4, 'shock'], [7, 'calm'], [9.3, 'smile'], [10.6, 'eat'], [11.2, 'shock'], [11.9, 'shout']],
     hand: [[0, null], [10.55, 'tassa:beu'], [11.2, 'tassa'], [11.9, null]] },
   { id: 'taulamenjador', name: ['la taula', 'la mesa', 'the table'], kind: 'prop', look: 'junts-tovallola', room: 'dining', x: 8.8, z: 3, tap: false },
-  { id: 'cafe', name: ['la tassa de cafè', 'la taza de café', 'the cup of coffee'], kind: 'prop', look: 'tassa', room: [[0, 'dining'], [10.5, null], [11.95, 'dining']], x: 9.7, y: 2.2, z: 3.1 },
+  { id: 'cafe', name: ['la tassa de cafè', 'la taza de café', 'the cup of coffee'], kind: 'prop', look: 'tassa', room: [[0, 'dining'], [10.5, null], [11.95, 'dining']], x: 9.7, y: 2.2, z: 3.1, tap: false },
   { id: 'raigcafe', name: ['el cafè, volant', 'el café, volando', 'the coffee, in flight'], kind: 'prop', look: 'cafe-raig', room: [[0, null], [11.92, 'dining'], [14.2, null]], state: [[0, 'curt'], [12.1, 'llarg'], [13.2, 'gotes']], x: 8.7, y: [[11.9, 3.45], [13.2, 3.45], [14.2, 1.6]], z: 3.4, size: 0.8 },
   { id: 'paraigua', name: ['el paraigua', 'el paraguas', 'the umbrella'], kind: 'prop', look: 'paraigua', room: [[0, null], [10.4, 'dining']], state: [[0, 'tancat'], [11.1, 'obert'], [12.3, 'brut']], x: [[10.4, umbrellaX], [12.1, umbrellaX], [12.25, umbrellaX - 0.35], [12.6, umbrellaX]], y: 1.5, z: 3.5, size: [[11.1, 1], [11.15, 0.8], [11.3, 1.12], [11.45, 1]] },
 ]
@@ -90,7 +90,7 @@ export default {
         ] },
       { claim: ['Era el mirall. No ha passat res', 'Era el espejo. No ha pasado nada', 'It was the mirror. Nothing happened'], picture: ['no', 'nassos', 'cafe-raig:curt'],
         proofs: [
-          { thing: 'avi', from: 11.2, to: 16 }, { thing: 'raigcafe', from: 11.9, to: 14.2 }, { thing: 'sucrera', from: 1.5, to: 16 }, { thing: 'sal', from: 3.1, to: 16 },
+          { thing: 'avi', from: 11.2, to: 16 }, { thing: 'raigcafe', from: 11.9, to: 14.2 }, { thing: 'sucrera', from: 1.5, to: 16 },
           { thing: 'paraigua', from: 10.4, to: 16, answer: [{ who: 'biel', mood: 'excuse', wait: 0.5, text: ['Al menjador havien dit pluja.', 'En el comedor daban lluvia.', 'They forecast rain in the dining room.'] }, ...owner] },
         ],
         answer: owner },
@@ -99,7 +99,6 @@ export default {
       { thing: 'escacs', from: 0, to: 16, answer: [{ who: 'bruna', mood: 'swear', text: ['Els escacs. Hi jugàvem junts.', 'El ajedrez. Jugábamos juntos.', 'The chess set. We were playing together.'] }, { who: 'biel', mood: 'think', wait: 0.5, text: ['Qui guanyava?', '¿Quién ganaba?', 'Who was winning?'] }] },
       { thing: 'bruna:hand', from: 5.4, to: 8.2, answer: [{ who: 'biel', mood: 'shock', text: ['Fas trampes al mirall?', '¿Le haces trampas al espejo?', 'You cheat against the mirror?'] }, { who: 'bruna', mood: 'sulk', wait: 0.4, text: ['Ell també me’n fa.', 'Él también me las hace.', 'He was doing it too.'] }] },
       { thing: 'llufa', from: 0, to: 16, answer: [{ who: 'bruna', mood: 'nervous', text: ['Què mira? Què hi tinc, a l’esquena?', '¿Qué mira? ¿Qué tengo en la espalda?', 'What are you looking at? What’s on my back?'] }, { who: 'biel', mood: 'swear', wait: 0.7, text: ['Res.', 'Nada.', 'Nothing.'] }] },
-      { thing: 'formigues', from: 6.2, to: 16, answer: [{ who: 'biel', mood: 'excuse', text: ['Aquestes venien a comprar.', 'Esas venían a comprar.', 'They were just doing their shopping.'] }] },
       { thing: 'avi', from: 0, to: 6.4, answer: [{ who: 'bruna', mood: 'whisper', text: ['No el desperti. S’enfada.', 'No lo despierte. Se enfada.', 'Don’t wake him. He gets cross.'] }] },
     ],
     so: [{ who: 'biel', mood: 'think', text: ['Això no ho tenim apuntat.', 'Eso no lo tenemos apuntado.', 'That’s not in our notes.'] }, { who: 'bruna', mood: 'smug', text: ['Pregunti-ho al mirall.', 'Pregúnteselo al espejo.', 'Ask the mirror.'] }, { who: 'biel', mood: 'smug', text: ['I què? Punt.', '¿Y qué? Punto.', 'So what? Full stop.'] }],

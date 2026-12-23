@@ -145,6 +145,11 @@ export class Road {
     this.turn++; this.phase = 'end'; const el = h('div', 'title fin'); el.append(h('div', 'sky day'), h('div', 'flue'), fumera('soft'), h('div', 'head', h('h1', 'logo small', tr(W.end)), h('p', 'tag', tr(W.thanks))), h('div', 'choices', button(S.nights, () => this.nights(this.game!)), button(S.quit, () => this.title(), 'main'))); open('end', el)
   }
   // ---- For tools
+  /** Straight into a case with everybody's words said: its room, its second, how many excuses have already fallen. */
+  async at(id: string, { variant = 0 as 0 | 1, room = '', t = 0, rung = 0, play = true } = {}) {
+    void this.jump(id, variant); const g = this.game!, tb = this.table; while (tb.def?.id !== id || !tb.stage.def || tb.stage.def.id !== id) await new Promise((ok) => setTimeout(ok, 30))
+    g.run.rung = rung; tb.lookNow(room, t, play); await new Promise((ok) => setTimeout(ok, 250))
+  }
   jump(id: string, v: 0 | 1 = 0) { const n = NIGHTS.find((x) => x.cases.includes(id))!; this.game = newGame(0, n); const g = this.game; g.queue = n.cases.slice(n.cases.indexOf(id)); closeAll(); this.turn++; this.phase = 'case'; const f = FILES[id]; return this.table.enter(g, f.make(v), v) }
 }
 export type { HeadId, KidId, Mood }

@@ -8,7 +8,7 @@ const leaf = (x: number, y: number, w: number, h: number, t: string, rot = 0) =>
 
 /** Hangs from his neck. 1: a single leaf left; solt: it holds on by a corner; ple: the whole year, thick as a brick. */
 const calendar = (s: string) => {
-  const strap = line('M36 40Q44 -40 60 -74M144 40Q136 -40 120 -74', '#6b4a2c', 7), board = part(box(12, 28, 156, 174, 8), '#8a5a34') + part(box(20, 36, 140, 26, 4), '#5a3a26')
+  const strap = line('M34 40Q32 2 44 -26M146 40Q148 2 136 -26', '#6b4a2c', 7), board = part(box(12, 28, 156, 174, 8), '#8a5a34') + part(box(20, 36, 140, 26, 4), '#5a3a26')
   if (s === 'ple') { let edge = ''; for (let i = 9; i >= 0; i--) edge += part(box(18 + i * 1.4, 52 + i * 3.4, 140, 118, 3), i % 2 ? '#e2d2ac' : '#f6ecd2', 0.8); return strap + board + edge + part(box(18, 50, 140, 24, 3), '#7a4a62') + num('1', 88, 156, 86) + line('M40 46V60M66 46V60M110 46V60M136 46V60', '#c99a3a', 6) }
   // What is left of the other leaves: a comb of torn paper.
   const torn = part('M22 58L30 74L38 64L46 78L56 66L66 76L76 64L88 80L98 66L108 76L118 64L128 78L138 66L148 74L158 60V50H22Z', '#efe0ba')

@@ -41,6 +41,6 @@ if (q.has('fast')) table.speed = 6
 resize(); requestAnimationFrame(frame)
 if (only && FILES[only]) void road.jump(only, q.get('v') === '1' ? 1 : 0); else road.title()
 ;(window as any).__game = {
-  table, road, counts, start: () => road.fresh(),
+  table, road, counts, start: () => road.fresh(), at: road.at.bind(road),
   get state() { const g = table.game; return { ready: true, phase: road.phase, screen: topScreen(), mode: table.mode, night: g?.night, caseId: table.def?.id, variant: table.variant, rung: g?.run.rung, rungs: table.def?.rungs?.length, t: table.t, eye: table.room, pointed: table.chosen, eyesOpen: g?.eyes.filter(Boolean).length, seals: g?.seals, closed: g?.closed, queue: g?.queue, errors } },
 }
