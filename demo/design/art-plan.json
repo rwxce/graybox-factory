@@ -1,0 +1,17 @@
+{
+  "style": {
+    "words": "rich painterly game icon with real light and texture, dark background, one strong warm light, deep shadows, high contrast; the same family as the attached row of icons",
+    "palette": ["#170d26 night purple", "#ff5a1f car orange", "#fff6ec cream white", "#ffb648 headlight amber", "#c2452f last sunset red"]
+  },
+  "reserve": { "calls": 1, "why": "the car may come out with the wrong parts" },
+  "changes": [],
+  "pieces": [
+    {
+      "id": "icon", "role": "icon", "maker": "codex", "size": [112, 112], "background": "scene",
+      "refs": ["design/look/icons.png", "../site/public/games/rally.jpg"],
+      "for": "the icon on the home page beside the other games, the browser tab and the phone's home screen",
+      "why": "the flat orange drawing stood out from the painted dark icons of the other games",
+      "draw": "The icon of a toy car racing game, square, full bleed to the four edges with square corners. ONE idea, huge: the orange car of the second attached picture, a chunky boxy rally car built like a toy from plastic bricks, with a cream white roof carrying four round studs, black chunky tyres, a cream front bumper and two round-cornered glowing amber headlights. Exactly one car. Seen from low down in front, three-quarter view, its nose pointing to the lower left, drifting, filling three quarters of the picture. Its headlights throw warm light over dark asphalt and a little tyre smoke. Exactly three loose plastic bricks, one blue, one purple, one yellow, fly up behind it. Behind, very dark: black silhouettes of pine trees against a deep purple night sky with one thin band of red sunset at the horizon. The first attached picture shows the other icons it will sit beside: match their darkness, richness and contrast, not their subjects. It will often be seen at 48 pixels, so the car must stand out clearly from the dark. No text, no numbers, no number plate writing, no logos, no real car or toy brand, no driver, no frame, no rounded corners."
+    }
+  ]
+}

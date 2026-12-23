@@ -190,7 +190,7 @@ pnpm media             # after pnpm build:site: redraw the icons and the picture
 
 `pnpm build:fosca`, `pnpm build:night-hex`, `pnpm build:open-channel`, `pnpm build:seven-days-owed`, `pnpm build:seven-eyes` and `pnpm build:loaded` refresh only that game; their controls and test commands are in their READMEs ([Fosca](games/fosca/README.md), [Night Hex](games/night-hex/README.md), [Open Channel](games/open-channel/README.md), [Seven Days Owed](games/seven-days-owed/README.md), [Seven Eyes](games/seven-eyes/README.md), [Loaded](games/loaded/README.md)). `pnpm build:brisa` refreshes only Brisa; its [production and test commands](skills/build-exploration-game/SKILL.md) are in its skill.
 
-CI runs the simulation, the playtests and the template check on every pull request; merging to `main` publishes the site.
+Checks run on your computer, not on GitHub: commit, push, and `pnpm ci:local` runs what the branch can have broken and marks the commit `ci-local` (`--merge` also merges its pull request if all passes; `pnpm ci:all` runs everything). It needs `gh`, signed in, and `ffmpeg`. Merging to `main` publishes the site.
 
 Every Monday, [a workflow](.github/workflows/skill-updates.yml) looks for new versions of the copied skills and proposes them with a report of what changed. It never merges: a skill is a set of orders your agent obeys, so a person reads them first.
 
