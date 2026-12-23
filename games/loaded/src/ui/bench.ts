@@ -278,7 +278,7 @@ export class Bench {
       if (this.p >= 1) { this.rat = this.die.pips[this.workFace] === 1; this.finish() } else this.view.working(this.tool, this.p, this.die.pips[this.workFace])
     }
     if (this.dirty) this.measure(); this.view.update(dt, time); const place = (x: HTMLElement, a: { x: number; y: number }) => { x.style.transform = `translate(${Math.round(a.x)}px,${Math.round(a.y)}px)` }, o = this.e.stage.getBoundingClientRect()
-    if (!this.e.jobs.hidden) { const a = this.view.candleAt(), w = this.e.jobs.offsetWidth; place(this.e.jobs, { x: Math.min(a.x - o.x - w / 2, o.width - w - 4), y: o.height - 74 }) }
+    if (!this.e.jobs.hidden) { const a = this.view.candleAt(), w = this.e.jobs.offsetWidth; place(this.e.jobs, { x: Math.min(a.x - o.x - w / 2, o.width - w - 4), y: o.height - 88 }) }
     if (this.mode === 'jars') this.jarB.forEach((x, i) => { const a = this.view.jarAt(i); x.style.width = `${Math.min(a.w, o.width / 3 - 8)}px`; x.style.height = `${a.h}px`; place(x, { x: a.x - o.x - Math.min(a.w, o.width / 3 - 8) / 2, y: a.y - o.y - a.h / 2 }) })
   }
 }
