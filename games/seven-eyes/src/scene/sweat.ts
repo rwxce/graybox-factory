@@ -19,7 +19,7 @@ export function measure(head: CanvasImageSource, h: HeadSpec): Skin {
     // Born on the forehead, if there is skin outside the end of the brow; if not, at the temple, higher than the pupil. A drop never crosses a brow.
     for (let k = beside; k > beside - h.er * 0.55 && !p.length; k -= 0.01) { const y = line(h.ex + side * k); if (y !== null) p.push([h.ex + side * k, Math.min(y, over - r * 0.4)]) }
     if (!p.length) p.push([h.ex + side * beside, h.ey - h.er * 0.75])
-    for (let y = Math.max(p[0][1] + r, h.ey - h.browY * 0.75); y < h.ey + h.er * h.tall * (h.beard ? -0.9 : 0.55); y += px * 2) p.push([h.ex + side * beside, y])
+    for (let y = Math.max(p[0][1] + r, h.ey - h.browY * 0.75); y < h.ey + h.er * h.tall * (h.beard ? -0.9 : 0.1); y += px * 2) p.push([h.ex + side * beside, y])
     return p.map((q, i): P => { if (i < 2 || i > p.length - 3) return q; const n = p.slice(i - 2, i + 3); return [n.reduce((a, v) => a + v[0], 0) / 5, q[1]] })
   }) as [P[], P[]]
   const brow: P[] = []
@@ -29,7 +29,7 @@ export function measure(head: CanvasImageSource, h: HeadSpec): Skin {
 const along = (p: P[], k: number): P => { const i = Math.max(0, Math.min(p.length - 1.001, k * (p.length - 1))), n = Math.floor(i), a = p[n], b = p[n + 1] ?? a; return [a[0] + (b[0] - a[0]) * (i - n), a[1] + (b[1] - a[1]) * (i - n)] }
 const luck = (n: number) => { const v = Math.sin(n * 91.7) * 4375.5; return v - Math.floor(v) }
 /** side or place on the forehead, from how much sweat it is there, where in the turn it starts */
-const DROPS = [[1, 0.05, 0], [0, 0.3, 0.47], [1, 0.6, 0.5], [0, 0.8, 0.93]] as const
+const DROPS = [[1, 0.05, 0], [0, 0.3, 0.47]] as const // one a side: two together run into one shape beside the eye
 /** wet = a clock that runs faster the hotter it gets. */
 export function drawSweat(g: CanvasRenderingContext2D, k: Skin, sweat: number, wet: number, s: number) {
   for (const [i, [bx, by]] of k.brow.entries()) { const v = Math.min(1, Math.max(0, (sweat - 0.25 - i * 0.2) / 0.2)); if (v > 0) { const u = (wet * 0.55 + i * 0.37) % 1; drop(g, bx * s, by * s, k.r * s * 0.8 * v * Math.min(1, u * 3) * (1 - Math.max(0, u - 0.85) / 0.15), 1, 0) } }

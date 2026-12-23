@@ -121,9 +121,11 @@ function mouth(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, tal
     if (f.tongue > 0 || talk > 0.3) { g.fillStyle = '#c9615c'; g.beginPath(); g.ellipse(x + a * 0.2, y + c * 0.5 + open * 0.95, w * 0.55, open * 0.42, 0, 0, TAU); g.fill() }
     if (f.teeth > 0 || talk > 0.2) teeth(g, h.teeth, x, Math.min(L[1], y + c * 0.4) , w, Math.min(open * 0.62, h.mw * s * 0.42) + Math.abs(c) * 0.35, line, ink)
     g.restore(); shape(); g.strokeStyle = ink; g.lineWidth = line * 1.5; g.stroke()
-  } else { g.beginPath(); g.moveTo(L[0], L[1]); upper(); g.stroke() }
+  } else { // A brush stroke: thin at the ends, thickest a little off the middle.
+    const m = line * 1.15; g.beginPath(); g.moveTo(L[0], L[1]); g.bezierCurveTo(x - w * 0.4, y + c * 0.5 - m, x + w * 0.4, y + c * 0.5 - m * 0.6, R[0], R[1]); g.bezierCurveTo(x + w * 0.5, y + c * 0.5 + m, x - w * 0.35, y + c * 0.5 + m * 1.5, L[0], L[1]); g.closePath(); g.fillStyle = ink; g.fill(); g.lineWidth = line * 0.5; g.stroke()
+  }
   // Corners, and the lower lip as a shadow.
-  const curl = line * 1.6 * (h.curl ?? 1); g.lineWidth = line; if (curl > line * 0.4) { g.beginPath(); g.arc(L[0], L[1], curl, 0.6, 3.6); g.stroke(); g.beginPath(); g.arc(R[0], R[1], curl, -0.6, 2.4); g.stroke() }
+  const curl = line * 1.3 * (h.curl ?? 1); g.lineWidth = line * 0.75; if (curl > line * 0.4) { g.beginPath(); g.arc(L[0], L[1], curl, 0.6, 3.6); g.stroke(); g.beginPath(); g.arc(R[0], R[1], curl, -0.6, 2.4); g.stroke() }
   g.globalAlpha = 0.35; g.beginPath(); g.ellipse(x, y + c * 0.45 + open * 0.98 + h.mw * s * 0.2, w * 0.3, h.mw * s * 0.07, 0, 0.2, Math.PI - 0.2); g.stroke(); g.globalAlpha = 1
 }
 function teeth(g: CanvasRenderingContext2D, kind: HeadSpec['teeth'], x: number, top: number, w: number, d: number, line: number, ink: string) {

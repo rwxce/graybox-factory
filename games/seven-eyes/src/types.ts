@@ -53,6 +53,8 @@ export interface Thing {
   state?: Step<string>
   /** Puppets. Walking is added by itself while x changes. */
   pose?: Step<Pose>
+  /** While they 'haul': how high the rope is at a place, so the hands are really on it. */
+  rope?: (x: number) => number
   mood?: Step<Mood>
   /** Puppets: a sprite in the hand, on the head, on the back. */
   hand?: Step<string | null>; hat?: Step<string | null>; back?: Step<string | null>

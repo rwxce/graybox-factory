@@ -36,6 +36,12 @@ async function puppet(thing: Thing): Promise<Actor> {
   if (clothes.kind === 'nightdress' || clothes.kind === 'dress' || clothes.kind === 'robe') { const s = limb(tex.skirt, LIMB.skirt.w, clothes.kind === 'dress' ? LIMB.skirt.h * 0.62 : LIMB.skirt.h, LIMB.skirt.top); s.position.z = 0.006; hips.add(fine(s, 'skirt')) }
   // A closed hand in front of what it holds, and a sleeve behind it without the open one.
   const sleeve = fine(limb(tex.sleeve, LIMB.sleeve.w, LIMB.sleeve.h, LIMB.sleeve.top), 'sleeve'), fist = fine(limb(tex.fist, LIMB.fist.w, LIMB.fist.h, LIMB.fist.top), 'fist'), open = foreF.children[0]; fist.position.z = 0.062; foreF.add(sleeve, fist)
+  // The other hand closes only round a rope, and then it is in front of it too.
+  const openB = foreB.children[0], sleeveB = sleeve.clone(), fistB = fist.clone(); fistB.position.z = 0.26; sleeveB.visible = fistB.visible = false; if (thing.rope) foreB.add(sleeveB, fistB)
+  const grab = (arm: THREE.Group, fore: THREE.Group, x: number) => {
+    const p = torso.worldToLocal(new THREE.Vector3(x, thing.rope!(x), root.position.z)), a = LIMB.arm.len, f = LIMB.fore.len, dx = p.x - arm.position.x, dy = p.y - arm.position.y, d = Math.min(a + f - 0.01, Math.max(0.2, Math.hypot(dx, dy)))
+    const A = Math.acos(Math.min(1, (a * a + d * d - f * f) / (2 * a * d))), B = Math.acos(Math.max(-1, Math.min(1, (f * f + d * d - a * a) / (2 * f * d)))); arm.rotation.z = Math.atan2(dx, -dy) - A; fore.rotation.z = A + B
+  }
   // The same head as at the hearth, small. The face is drawn again whenever it changes.
   const drawing = await head(id), neck = new THREE.Group(); neck.position.set(0, 1.35, 0.05); torso.add(neck)
   if (!spec.beard) { const n = fine(limb(tex.neck, LIMB.neck.w, LIMB.neck.h, LIMB.neck.top), 'neck'); n.position.set(0, clothes.kind === 'coat' || clothes.kind === 'suit' ? 0.16 : 0.27, -0.012); neck.add(n) }
@@ -67,6 +73,8 @@ async function puppet(thing: Thing): Promise<Actor> {
       legF.rotation.z = j.legF * rad; shinF.rotation.z = j.shinF * rad; legB.rotation.z = j.legB * rad; shinB.rotation.z = j.shinB * rad
       drawHead(step<Mood>(thing.mood, t, 'calm'), pose === 'eat', t, step<string | null>(thing.marks, t, null)); held(t); hat(t); back(t)
       const grip = !!held.now(); open.visible = !grip || broad(held.now()!.name); sleeve.visible = fist.visible = !open.visible
+      const rope = pose === 'haul' && !!thing.rope; openB.visible = !rope; sleeveB.visible = fistB.visible = rope
+      if (rope) { open.visible = false; sleeve.visible = fist.visible = true; root.updateWorldMatrix(true, true); const s = root.scale.x, m = Math.sin(t * 6) * 0.1; grab(armF, foreF, x + (0.72 + m) * s); grab(armB, foreB, x + (0.22 - m) * s) }
     },
     centre: () => { const v = new THREE.Vector3(); neck.getWorldPosition(v); if (flat) v.lerp(chest.getWorldPosition(new THREE.Vector3()), 0.2); return v.add(new THREE.Vector3(0, flat ? 0 : 0.1, 0)) },
     parts: () => ([['hand', held], ['hat', hat], ['back', back]] as const).flatMap(([n, f]) => { const m = f.now(); if (!m) return []; const s = get(m.name.split(':')[0]), z = root.scale.x; return [{ id: `${thing.id}:${n}`, sprite: m.name, at: m.localToWorld(new THREE.Vector3(0, s.h / 2, 0)), w: s.w * z, h: s.h * z }] }),
@@ -76,11 +84,13 @@ async function puppet(thing: Thing): Promise<Actor> {
 const LIFT = 0.13 // fixed: how far the chin is above the pin of the neck
 /** Too big for a fist: it goes behind the open hand. */
 const broad = (name: string) => { const s = get(name.split(':')[0]); return s.w > 0.95 && s.h > 0.9 }
+/** Long things are held by one end: how far along, and how much they tip. */
+const END: Record<string, [number, number]> = { canelo: [0.34, -0.75] }
 const ADULTS = new Set<HeadId>(['remei', 'page', 'melcior', 'gaspar', 'baltasar', 'dad', 'mum', 'nassos', 'fumera'])
 
 async function holder(track: Step<string | null> | undefined, parent: THREE.Object3D, at: [number, number, number], behind = false) {
   const names = [...new Set(stepValues(track))].filter((n): n is string => !!n), cards: Record<string, THREE.Object3D> = {}
-  for (const n of names) { const [name, state] = n.split(':'), m = await flatCard(name, state ?? ''); m.position.set(...at); m.position.y -= get(name).h / 2; if (behind && broad(n)) m.position.z = -0.03; m.visible = false; m.name = n; parent.add(m); cards[n] = m }
+  for (const n of names) { const [name, state] = n.split(':'), m = await flatCard(name, state ?? ''); m.position.set(...at); m.position.y -= get(name).h / 2; if (behind && broad(n)) m.position.z = -0.03; const e = behind ? END[name] : undefined; if (e) { const [side, r] = e, h = get(name).h / 2; m.rotation.z = r; m.position.x = at[0] + side * Math.cos(r) + h * Math.sin(r); m.position.y = at[1] + side * Math.sin(r) - h * Math.cos(r) } m.visible = false; m.name = n; parent.add(m); cards[n] = m }
   let now: string | null = null
   return Object.assign((t: number) => { now = step<string | null>(track, t, null); for (const n in cards) cards[n].visible = n === now }, { now: () => (now ? cards[now] ?? null : null) })
 }

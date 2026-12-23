@@ -1,6 +1,7 @@
 // Case 14. The three Kings swear they have never been in your chimney. Funny until the parcel; after that, as few words as possible.
 import type { CaseFile, Line, Num, Pose, Mood, Thing, Step } from '../types.ts'
 import { baltasar, gaspar, melcior } from './cast.ts'
+import { ROPE as CORDA, ropeAt } from '../art/rope.ts'
 import { flick, glide, shake } from './camells.ts'
 
 type Keys = readonly (readonly [number, number])[]
@@ -29,7 +30,7 @@ const king = (id: 'melcior' | 'gaspar' | 'baltasar', o: { from: number; top: num
     y: [...c.y, ...fall(o.land), ...(o.hops ?? []), ...up(o.leave), ...glide([[o.pop, 1.6], [o.pop + 0.35, 4.9], [o.pop + 0.5, 4.5], [14.5, 4.5], [14.6, 4.8], [14.75, 4.5]])],
     z: [[0, 3.6], [o.top + 0.5, 3.6], [o.top + 0.51, 2.35], [gone, 2.35], [gone + 0.01, 0.66], [o.land + 0.7, 0.66], ...(o.zs ?? [[o.land + 1, 2.6]] as Keys), [o.leave - 0.35, 2.6], [o.leave - 0.05, 0.66], [out, 0.66], [out + 0.01, o.z]],
     rot: [...glide([[0, 0], [o.top, 0], [o.top + 0.3, -14], [o.top + 0.5, 4], [o.top + 0.7, 0]]), [o.land, 0]],
-    pose: [[0, 'haul'], [o.top + 0.45, 'hide'], [o.land, 'climb'], [o.land + 0.4, 'crouch'], ...o.pose, [o.leave, 'climb'], [o.pop, 'stand'], [14.45, 'reach'], [15.1, 'stand']],
+    rope: ropeAt, pose: [[0, 'haul'], [o.top + 0.45, 'hide'], [o.land, 'climb'], [o.land + 0.4, 'crouch'], ...o.pose, [o.leave, 'climb'], [o.pop, 'stand'], [14.45, 'reach'], [15.1, 'stand']],
     mood: [[0, 'nervous'], [o.top + 0.3, 'proud'], [o.land, 'shock'], ...o.mood, [o.pop, 'smile'], [14.45, 'shock'], [15.1, 'sulk']],
     flip: [[0, false], ...o.flip, [o.pop, false], [15, true]], ...(o.hand ? { hand: o.hand } : {}),
   }
@@ -68,7 +69,7 @@ export default {
       { id: 'cel', name: ['la nit', 'la noche', 'the night'], kind: 'prop', look: 'cel', room: 'sostre', x: 8, y: -0.6, z: 0.88, glow: 0.28, glowColour: '#ffe9b8', tap: false },
       { id: 'teulat', name: ['la teulada', 'el tejado', 'the roof'], kind: 'prop', look: 'teulat', room: 'sostre', x: 11.4, y: -0.7, z: 2.5, tap: false },
       { id: 'xemeneia', name: ['la xemeneia', 'la chimenea', 'the chimney'], kind: 'prop', look: 'xemeneia', room: 'sostre', x: 11.6, y: 2.3, z: 3.35, size: 0.9, rot: shake([2.3, 3.3, 4.4], 1.5), tap: false },
-      { id: 'corda', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'corda', room: [[0, 'sostre'], [4.6, null]], x: 8, y: 3.4, z: 3.66, size: 0.75, state: 'taut', rot: shake([0.3, 0.9, 1.5, 2.3, 3.3], 0.7) },
+      { id: 'corda', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'corda', room: [[0, 'sostre'], [4.6, null]], x: CORDA.x, y: CORDA.y, z: 3.726, size: CORDA.size, state: 'taut', rot: shake([0.3, 0.9, 1.5, 2.3, 3.3], 0.7) },
       // He was only asked to hold the rope. Nobody told him it was not dinner.
       { id: 'camell', name: ['el camell', 'el camello', 'the camel'], kind: 'prop', look: 'camell-guardia', room: 'sostre', z: 3.05, size: 0.8, x: 3.2, y: 0.15,
         rot: glide([[0, 0], [4.55, 0], [4.7, -5], [5, 1], [5.2, 0], [14.7, 0], [15, -2]]),
