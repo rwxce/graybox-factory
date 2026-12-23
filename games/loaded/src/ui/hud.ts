@@ -47,8 +47,10 @@ export class Hud {
     const now = myCount(d).total, gain = (i: number) => { const l = d.me.lies[i], x = d.me.dice[i]; if (!x || watched(d, i)) return 0; const more = TableDice.sides(l).map((s) => { d.me.lies[i] = { ...l, top: s.face }; const n = myCount(d).total; d.me.lies[i] = l; return n - now }); return Math.max(...more) }
     let best = -1, most = 0; for (let i = 0; i < 5; i++) { const g = gain(i); if (g > most) { most = g; best = i } } return best
   }
+  coached = false // the guided hand is speaking: no second voice
   private copied = 0; private aim: HTMLElement | null = null; private aimAt = -1
   private lesson(d: Duel): string {
+    if (this.coached) return ''
     if (this.toldFor > 0) return this.told
     if (d.table === 0 && d.hand === 0 && d.phase === 'score') return t('teach.match')
     const T = this.taught, m = d.phase === 'mine' && !d.pointing, first = (id: string) => !T.has(id)
@@ -104,12 +106,12 @@ export class Hud {
     else if (frame.wide) { put(a, -1, 2.3, 10, 0.85, 0.85); put(b, 5, 2.3, -10, -0.85, 0.85) } else { put(a, 0.35, 3.1, 8, 1); put(b, 3.65, 3.1, -8, -1) } // on a wide page there is no room under the dice, so they lie at both ends of the row
   }
   update(d: Duel, dt: number) {
-    this.mitts(d); this.mark(d); this.toldFor -= dt; if (this.smelt > 0 && (this.smelt -= dt) <= 0) this.learn('smell'); if (d.table > 1 || d.suspicion > 60) this.learn('suspicion')
+    this.root.classList.toggle('coached', this.coached); this.mitts(d); this.mark(d); this.toldFor -= dt; if (this.smelt > 0 && (this.smelt -= dt) <= 0) this.learn('smell'); if (d.table > 1 || d.suspicion > 60) this.learn('suspicion')
     const r = RIVALS[d.table], c = myCount(d), h = hisCount(d), m = d.phase === 'mine'
     put(this.name, t(`rival.${r.id}.name`)); this.matches(this.his, d.matches[1]); this.matches(this.mine, d.matches[0])
     const sus = has('suspicion', d.table); show(this.meter, sus); if (sus) { this.bar.style.height = d.suspicion + '%'; this.meter.style.setProperty('--k', String(d.suspicion / 100)); this.meter.setAttribute('aria-label', `${t('hud.suspicion')} ${Math.round(d.suspicion)}`) }
     this.vignette.style.setProperty('--k', String(d.phase === 'hands' ? 1 : Math.max(0, d.suspicion - 50) / 70))
-    if (this.saying > 0 && d.phase !== 'talk' && (this.saying -= dt) <= 0) this.bubble.classList.remove('on')
+    if (this.saying > 0 && d.phase !== 'talk' && !this.coached && (this.saying -= dt) <= 0) this.bubble.classList.remove('on')
     const chin = this.chin(); this.bubble.classList.toggle('side', frame.wide); this.bubble.style.top = (frame.wide ? chin.y - chin.w * 0.3 : chin.y + 10) + 'px'; this.bubble.style.left = (frame.wide ? chin.x + chin.w * 0.62 : chin.x) + 'px'
     // sums, on the table beside the dice they belong to
     const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling && d.phase !== 'hands' && !d.pointing, a = onPage(0, 0.1, -0.55), b = d.phase === 'hands' ? onPage(0, 0.1, -1.3) : onPage(3.05, 1.15, -2.4) // while they search, off the rings and onto the free leather

@@ -41,6 +41,10 @@ The game opens in Catalan, Spanish or English, as your browser does. You can cha
 
 There is no money in the game, real or pretend, and nothing to buy.
 
+## Learning it
+
+The first Play opens with a guided hand against Pim (also under "Learn to play"): fourteen short steps, each with the page dark but for the one thing to touch, and it goes on when you have done it. Every later table shows its one new thing the same way. `src/ui/coach.ts`.
+
 ## Build notes
 
 The rules are in `src/sim/` and run without a browser, so the scripted players (`src/sim/bot.ts`) play whole roads in Node. `src/view/` draws, `src/ui/` holds the menus, the workshop and the HUD, `src/audio/` makes the sound. Numbers to tune are in `src/tuning.json`.

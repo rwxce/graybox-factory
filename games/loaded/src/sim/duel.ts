@@ -26,6 +26,7 @@ export type Duel = {
   talks: number; swallowed: Die[]; eating: boolean; won: Die[] // eating: in this search you have begun to swallow. won: dice taken from the rival
   handsFrom: Phase; caught: boolean; busy: number; idle: number; maxIdle: number // the longest time with nothing to decide
   events: Ev[]
+  guided?: boolean // the guided hand: their eyes only move when a tap draws them
 }
 
 const side = (dice: (Die | null)[]): Side => ({ dice, lies: dice.map((_, i) => ({ top: ([6, 5, 4, 3, 2] as Face[])[i], front: ([2, 1, 5, 6, 3] as Face[])[i] })), kept: [false, false, false, false, false], left: 3, thrown: false, done: false })
@@ -71,7 +72,7 @@ function look(d: Duel, to: number | null, seconds: number) {
 }
 function watch(d: Duel, dt: number) {
   const e = d.eyes, r = rival(d), go = r.speed * dt; e.left -= dt
-  e.at += Math.max(-go, Math.min(go, e.to - e.at))
+  e.at += Math.max(-go, Math.min(go, e.to - e.at)); if (d.guided) return
   if (!e.on && !e.warned && e.left < tune.flick) { e.warned = true; e.at = e.to = Math.floor(random(d) * 5); emit(d, { type: 'flick', i: e.at }) } // the light creeps in where they are about to look
   if (e.left > 0) return
   if (!e.on) return look(d, e.to, between(d, r.stay) * tune.lookScale)
@@ -93,7 +94,7 @@ function sawIt(d: Duel) {
 /** A trick in hand. `caught` is how long they have been looking at it. */
 function trick<T extends { p: number; caught: number }>(d: Duel, x: T, dt: number, time: number, done: () => void) {
   x.p += dt / time
-  const e = d.eyes, place = placeOf(d); if (e.on && Math.abs(e.to - place) >= REACH && random(d) < rival(d).nose * tune.nose * dt) { look(d, place, 1.2); emit(d, { type: 'turn' }) }
+  const e = d.eyes, place = placeOf(d); if (!d.guided && e.on && Math.abs(e.to - place) >= REACH && random(d) < rival(d).nose * tune.nose * dt) { look(d, place, 1.2); emit(d, { type: 'turn' }) }
   if (watched(d, placeOf(d))) { x.caught += dt; if (x.caught > tune.grace) return sawIt(d) }
   if (x.p >= 1) { d.tricks--; done() }
 }

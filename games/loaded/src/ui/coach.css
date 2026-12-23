@@ -1,0 +1,24 @@
+/* The guided hand: everything dark but one place, an arrow on it, and a card that is always in the same spot. */
+.coach { position: fixed; inset: 0; pointer-events: none; overflow: hidden }
+.co-hole { position: absolute; border-radius: 16px; box-shadow: 0 0 0 200vmax #0b060c94, 0 0 0 3px var(--lamp), 0 0 22px 4px #ffb64880; transition: left .22s, top .22s, width .22s, height .22s }
+.co-hole.co-round { border-radius: 50% }
+.co-arrow { position: absolute; left: 50%; bottom: calc(100% + 16px); width: 22px; height: 22px; margin-left: -11px; border: solid var(--lamp); border-width: 0 7px 7px 0; rotate: 45deg; filter: drop-shadow(0 2px 2px #000); animation: co-arrow .55s ease-in-out infinite alternate }
+.low .co-arrow { bottom: auto; top: calc(100% + 16px); rotate: 225deg }
+@keyframes co-arrow { to { translate: 0 9px } }
+/* the first words of a rival wait until the card has been read */
+.coached .bubble { visibility: hidden }
+/* where the finger goes: down on the die, up, and there it stays */
+.co-finger { display: none; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #ffb648d0; border: 3px solid #fff3d8; animation: co-drag 2.4s infinite }
+.drag .co-finger { display: block } .drag .co-arrow { display: none }
+@keyframes co-drag { 0% { opacity: 0; scale: 1.6 } 14% { opacity: 1; scale: 1; translate: 0 0 } 38%, 86% { opacity: 1; scale: 1; translate: 0 -46px } 100% { opacity: 0; translate: 0 -46px } }
+.co-card { position: absolute; left: 50%; top: calc(17% + var(--t)); width: min(90vw, 380px); padding: 12px 16px 14px; border-radius: 16px; background: radial-gradient(ellipse at 30% 20%, #ead7ae, #cdb181 90%); color: #2a1a22; box-shadow: 0 8px 24px #000a; translate: -50% 0; text-align: center }
+.wide .co-card { left: calc(16px + var(--l)); top: calc(76px + var(--t)); width: min(30vw, 340px); translate: none }
+.co-card small { display: block; font-size: 13px; letter-spacing: 1px; color: #6b3d12 }
+.co-card p { margin: 3px 0 0; font-size: 18px; line-height: 1.28 }
+.co-row { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 10px }
+.co-row button { pointer-events: auto; min-height: 46px; padding: 6px 16px; border-radius: 12px; border: 2px solid #6b3d12 }
+.co-ok { margin-left: auto; background: linear-gradient(#ffd68a, var(--lamp)); font-weight: 800 } .co-skip { color: #4a2809; font-size: 14px }
+.co-row button:hover, .co-row button:focus-visible { outline: 3px solid #6b3d12; outline-offset: 1px }
+.co-card.no { animation: co-no .3s } @keyframes co-no { 25% { transform: translateX(-9px) } 50% { transform: translateX(8px) } 75% { transform: translateX(-5px) } }
+@media (max-height: 420px) { .co-card p { font-size: 15px } .wide .co-card { top: calc(58px + var(--t)); width: 36vw; padding: 6px 12px 8px } .co-row { margin-top: 6px } .co-row button { min-height: 42px } }
+@media (prefers-reduced-motion: reduce) { .co-arrow, .co-card.no { animation: none } }
