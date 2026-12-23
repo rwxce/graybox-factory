@@ -1,0 +1,24 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code (no Python, SVG, canvas or HTML). Save the generated picture as style.png in the current folder and do nothing else.
+
+WHAT IT IS: the style picture for a comic browser game about cheating at dice in a cellar. It must look like a real frame of the game while it is being played, seen from the player's own chair. Portrait, 2:3 (1024x1536).
+
+CAMERA: first person, seated at a small heavy table, looking slightly down (about 35 degrees). The table top fills the lower 58% of the picture. The rival sits on the far side and fills the upper 42%, centred, seen from the chest up. Nothing is cropped oddly.
+
+THE RIVAL: one person only. Dolores, a huge cheerful butcher in her fifties: tiny head on enormous shoulders, rolled-up sleeves, forearms like hams, broad flat nose, one gold tooth, small knitted hat, stained apron. A painted caricature with a strong silhouette, real skin texture and personality, funny and a little menacing. She is half hidden in shadow: the lamp lights her nose, cheeks, teeth and forearms from below, and the top of her hat and shoulders melt into the dark. Her left fist has just thumped the table so her dice hop. One eye is narrowed with suspicion at the player's hand, the eyebrow raised high. Exactly two arms, two hands.
+
+THE TABLE, near to far:
+- Nearest, in the lower third: exactly FIVE large chunky bone dice belonging to the player, spread out with space between them, each about one seventh of the picture's width, photographically solid, with worn rounded corners, drilled pips, scratches and contact shadows. Four show six pips on top. The fifth is being secretly tipped over by one fingertip of the player's hand. One die has a badly filed crooked corner and one has a pip painted by hand in wet pickle green.
+- The player's single hand comes in from the bottom right corner, in a frayed striped wool sleeve and a fingerless glove. Only this one hand.
+- In the middle, a small brass oil lamp, low, to the left side, the only key light, warm amber. A few wooden matches lie beside it.
+- Far, in front of the rival: exactly FIVE smaller darker dice belonging to her, two of them hopping a few centimetres in the air from the thump.
+- The table is old scarred dark wood with a worn aubergine leather mat. It is not a casino table: no green felt, no chips, no cards, no money.
+
+BACKGROUND: a cellar in deep aubergine shadow, a shelf of pickle jars glowing faintly green behind her, out of focus.
+
+STYLE: rich painterly caricature for characters, thick confident brushwork, visible texture; dice and table solid and tactile as in a well lit 3D render, so both worlds agree through the same amber light and the same soft grain. High contrast between lit dice and dark room. Comic, warm, crooked, not horror, no blood.
+
+PALETTE: shadow #1d1420, wood #5a3326, leather #43283f, bone #efe3c8, lamp amber #ffb648, pickle green #9cc53b (only on tricks and the jars), suspicion red #e0452f (sparingly).
+
+MUST READ AT PHONE SIZE (390 px wide): the rival's eye and raised eyebrow, the five near dice and their pips, the finger tipping one die.
+
+MUST NOT APPEAR: any text, letters, numbers, interface, logo, watermark, border; extra people; extra hands; duplicated dice beyond five and five; casino items; weapons; blood; real people or known characters.
