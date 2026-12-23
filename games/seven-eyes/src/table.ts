@@ -9,6 +9,7 @@ import { tune } from './tuning.ts'
 import { S } from './strings.ts'
 import { paintClaim } from './ui/claim.ts'
 import { Beam } from './ui/beam.ts'
+import { HELD } from './art/names.ts'
 
 const $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!
 export type Mode = 'idle' | 'talk' | 'look' | 'verdict'
@@ -49,7 +50,7 @@ export class Table {
       if (l.who !== 'off' && !this.hearth.who(l.who)) await this.hearth.peekIn(l.who)
       if (l.wait) { this.hearth.hush(); this.bubble(null); if (l.mood) this.hearth.mood(l.who, l.mood); await this.sleep(l.wait * 1000) }
       if (life !== this.alive) return
-      const text = tr(l.text); this.hearth.speak(l.who, l.mood, l.marks); this.bubble(text, l.who); emit('talk', { who: l.who, text, mood: l.mood })
+      const text = tr(l.text); this.hearth.speak(l.who, l.mood, l.marks, l.up); this.bubble(text, l.who); emit('talk', { who: l.who, text, mood: l.mood })
       await this.sleep(text.length * tune.typeMs, true); this.hearth.hush()
       if (settings.wait) await this.sleep(1e9, true); else await this.sleep((tune.readBase + text.length * tune.readMs) * settings.pace - text.length * tune.typeMs * 0.5, true)
     }
@@ -70,8 +71,9 @@ export class Table {
   // ---- The finger
   choose(id: string | null) {
     if (this.mode !== 'look') return
-    if (id === this.chosen) { if (id) return; this.playing = true; this.refresh(); return }
-    this.chosen = id; this.playing = !id; emit(id ? 'point' : 'letgo'); if (id) this.decide(); this.refresh()
+    // A miss never moves the scene.
+    if (id === this.chosen) return
+    this.chosen = id; if (id) this.playing = false; emit(id ? 'point' : 'letgo'); if (id) this.decide(); this.refresh()
   }
   private decide() { this.decisions.push(this.elapsed) }
   async show() {
@@ -82,7 +84,7 @@ export class Table {
     else { emit(r.kind); $('#game').classList.add('caught'); await this.say(r.answer, life); $('#game').classList.remove('caught') }
     if (life !== this.alive) return
     this.chosen = null
-    if (g.over === 'lost') { this.mode = 'idle'; this.refresh(); this.onVerdict('coal', { right: false, shut: [], washed: null, full: false }); return }
+    if (g.over === 'lost') { this.mode = 'idle'; this.refresh(); this.onVerdict('coal', { blind: false, right: false, shut: [], washed: null, full: false }); return }
     this.look()
   }
   async verdict(v: Verdict) {
@@ -90,9 +92,10 @@ export class Table {
     this.decide(); const life = this.alive; this.mode = 'verdict'; this.chosen = null; this.playing = false; this.lids(true); this.claim(); this.refresh()
     emit('lever', v); await this.sleep(350); emit(v); this.drop(v); await this.sleep(700)
     const j = judge(g, def, v, this.variant)
-    await this.say(v === 'coal' ? def.coal : def.present, life); if (life !== this.alive) return
-    emit(j.right ? 'right' : 'wrong', def.who[0])
+    await this.say(j.blind && j.right && def.blind ? def.blind : v === 'coal' ? def.coal : def.present, life); if (life !== this.alive) return
+    emit(j.right && !j.blind ? 'right' : 'wrong', def.who[0])
     if (!j.right) { emit('page'); this.beam.set(g.eyes, j.shut); for (const _ of j.shut) emit('shut'); await this.say(def.reprimand, life) }
+    else if (j.blind) { emit('page'); this.beam.set(g.eyes, j.shut); for (const _ of j.shut) emit('shut'); await this.say([{ who: 'page', mood: 'calm', text: S.blind }], life) }
     if (j.washed !== null) { this.beam.set(g.eyes, [], j.washed); emit('wash'); await this.sleep(600) }
     if (life !== this.alive) return
     this.hearth.leave(); emit('leave'); await this.sleep(700); if (life !== this.alive) return
@@ -149,9 +152,9 @@ export class Table {
     this.def!.rooms.forEach((r, i) => { const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span'); b.type = 'button'; c.width = 192; c.height = 120; c.dataset.room = r.id; s.textContent = tr(r.name); b.setAttribute('aria-label', `${tr(S.eyeTo)} ${tr(r.name)}`); b.title = String(i + 1); b.append(c, s); b.addEventListener('click', () => this.go(r.id)); box.append(b) })
   }
   refresh() {
-    const look = this.mode === 'look', th = this.def?.things.find((x) => x.id === this.chosen), show = $<HTMLButtonElement>('#show')
-    $('#game').dataset.mode = this.mode; show.disabled = !look || !th; show.classList.toggle('ready', !!th); $('#show b').textContent = tr(S.show); $('#show small').textContent = th ? tr(th.name) : tr(S.point)
-    for (const v of ['present', 'coal'] as const) { const b = $<HTMLButtonElement>('#' + v); b.disabled = !look; $(`#${v} b`).textContent = tr(S[v]); $(`#${v} small`).textContent = tr(S.hold) }
+    const look = this.mode === 'look', th = this.def?.things.find((x) => x.id === this.chosen?.split(':')[0]), held = this.chosen?.includes(':') ? HELD[(this.stage.boxes().find((b) => b.id === this.chosen)?.sprite ?? '').split(':')[0]] : null, show = $<HTMLButtonElement>('#show')
+    $('#game').dataset.mode = this.mode; show.disabled = !look || !th; show.classList.toggle('ready', !!th); $('#show b').textContent = tr(S.show); $('#show small').textContent = th ? tr(held ?? th.name) : tr(S.point)
+    for (const v of ['present', 'coal'] as const) { const b = $<HTMLButtonElement>('#' + v); b.disabled = !look; $(`#${v} b`).textContent = tr(S[v]); $(`#${v} small`).textContent = tr(look && !this.def?.free && !this.game?.run.rung ? S.noProof : S.hold) }
     document.querySelectorAll<HTMLButtonElement>('#views button').forEach((b) => { b.disabled = !look; b.classList.toggle('now', b.querySelector('canvas')!.dataset.room === this.room); b.setAttribute('aria-pressed', String(b.classList.contains('now'))) })
     const p = $<HTMLButtonElement>('#playpause'); p.disabled = !look; p.setAttribute('aria-label', tr(this.playing ? S.stop : S.run)); p.classList.toggle('playing', this.playing)
     $('#rail').setAttribute('aria-label', tr(S.time)); $('#rail').setAttribute('aria-valuemax', String(this.def?.seconds ?? 0))

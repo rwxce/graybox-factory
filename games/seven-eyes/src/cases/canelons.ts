@@ -23,7 +23,7 @@ export default {
     opening: [
       { who: 'martina', mood: 'swear', text: ['No m’he mogut del sofà en tota la tarda.', 'No me he movido del sofá en toda la tarde.', 'I have not left the sofa all afternoon.'] },
       { who: 'martina', mood: 'smile', text: ['Ho juro per la meva germana.', 'Lo juro por mi hermana.', 'I swear on my sister’s life.'] },
-      { who: 'off', wait: 0.25, text: ['Eh!', '¡Eh!', 'Hey!'] },
+      { who: 'off', wait: 0.25, text: ['Eh! Per la teva!', '¡Eh! ¡Por la tuya!', 'Hey! Swear on your own!'] },
     ],
     rungs: [
       { claim: ['No m’he mogut del sofà', 'No me he movido del sofá', 'I never left the sofa'], picture: ['martina', 'sofa'],
@@ -48,7 +48,7 @@ export default {
           { who: 'martina', mood: 'excuse', text: ['I els canelons, ni tocar-los. Només els comptava.', 'Y los canelones, ni tocarlos. Solo los contaba.', 'And I never touched the cannelloni. I was only counting them.'] },
         ] },
       { claim: ['Els canelons, ni tocar-los', 'Los canelones, ni tocarlos', 'I never touched the cannelloni'], picture: ['no', 'martina', 'canelo'],
-        proofs: [{ thing: 'dish', from: 9.4, to: 14 }, { thing: 'martina', room: 'kitchen', from: 8.2, to: 13.2 }],
+        proofs: [{ thing: 'dish', from: 9.4, to: 14 }, { thing: 'martina:hand', from: 8.2, to: 13.2 }],
         answer: [
           { who: 'martina', mood: 'collapse', wait: 1, text: ['…', '…', '…'] },
           { who: 'martina', mood: 'sulk', wait: 0.5, text: ['Els comptava per dins.', 'Los contaba por dentro.', 'I was counting them from the inside.'] },
@@ -58,14 +58,15 @@ export default {
       { thing: 'cat', from: 0, to: 14, answer: [{ who: 'martina', mood: 'shout', text: ['Exacte! Dorm! Molt sospitós!', '¡Exacto! ¡Duerme! ¡Muy sospechoso!', 'Exactly! Asleep! Very suspicious!'] }] },
       { thing: 'dad', from: 7.4, to: 12.4, answer: [{ who: 'martina', mood: 'smug', text: ['Ho veu? El pare m’ha dit que avui em porto molt bé.', '¿Lo ve? Papá me ha dicho que hoy me porto muy bien.', 'See? Dad just told me how good I’m being today.'] }] },
     ],
-    so: [{ who: 'martina', mood: 'smug', text: ['I què?', '¿Y qué?', 'So what?'] }, { who: 'martina', mood: 'think', text: ['Això ja venia amb la casa.', 'Eso ya venía con la casa.', 'That came with the house.'] }, { who: 'martina', mood: 'smile', text: ['Vol que li deixi unes ulleres?', '¿Quiere que le deje unas gafas?', 'Would you like to borrow some glasses?'] }],
+    so: [{ who: 'martina', mood: 'smug', text: ['I què?', '¿Y qué?', 'So what?'] }, { who: 'martina', mood: 'think', text: ['És bonic, oi? No hi té res a veure.', 'Es bonito, ¿eh? No tiene nada que ver.', 'Pretty, isn’t it? Nothing to do with this.'] }, { who: 'martina', mood: 'smile', text: ['Vol que li deixi unes ulleres?', '¿Quiere que le deje unas gafas?', 'Would you like to borrow some glasses?'] }],
     right: 'coal',
     coal: [
       { who: 'martina', mood: 'shock', wait: 0.7, text: ['…És de sucre!', '…¡Es de azúcar!', '…It’s made of sugar!'] },
       { who: 'martina', mood: 'think', wait: 0.7, text: ['Doncs miri, també he trencat un gerro.', 'Pues mire, también he roto un jarrón.', 'Well then, I also broke a vase.'] },
     ],
-    present: [{ who: 'martina', mood: 'proud', text: ['La veritat sempre guanya.', 'La verdad siempre gana.', 'The truth always wins.'] }],
-    reprimand: [{ who: 'page', mood: 'calm', text: ['Ses Majestats volen saber si el bigoti també va amb llaç.', 'Sus Majestades quieren saber si el bigote también va con lazo.', 'Their Majesties would like to know if the moustache needs a bow as well.'] }],
-    ending: ['La Martina ha comptat tot el carbó. Per dins.', 'Martina ha contado todo el carbón. Por dentro.', 'Martina has counted all the coal. From the inside.'],
+    present: [{ who: 'martina', mood: 'proud', text: ['Gràcies.', 'Gracias.', 'Thank you.'] }, { who: 'martina', mood: 'think', wait: 0.8, text: ['…De veritat?', '…¿De verdad?', '…Seriously?'] }],
+    blind: [{ who: 'martina', mood: 'smug', text: ['Carbó? I què he fet, si es pot saber?', '¿Carbón? ¿Y qué he hecho, si se puede saber?', 'Coal? And what did I do, may I ask?'] }],
+    reprimand: [{ who: 'page', mood: 'calm', text: ['Dotze canelons. I vós li poseu un llaç.', 'Doce canelones. Y usted le pone un lazo.', 'Twelve cannelloni. And you put a bow on her.'] }],
+    ending: { coal: ['La Martina ha comptat tot el carbó. Per dins.', 'Martina ha contado todo el carbón. Por dentro.', 'Martina has counted all the coal. From the inside.'], present: ['La Martina ha obert el regal. El coixí també en volia un.', 'Martina ha abierto el regalo. El cojín también quería uno.', 'Martina opened her present. The cushion wanted one too.'] },
   }),
 } satisfies CaseFile

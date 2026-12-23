@@ -65,7 +65,7 @@ export function point(g: Game, c: Case, thing: string, room: string, t: number):
   const near = (p: { thing: string; room?: string; from: number; to: number }) => within({ ...p, from: p.from - tune.grace, to: p.to + tune.grace }, thing, room, t)
   const hit = now?.proofs.find(near)
   if (now && hit) { g.run.rung++; return { kind: now.backs ? 'backs' : 'breaks', answer: hit.answer ?? now.answer, last: g.run.rung === c.rungs.length } }
-  if (c.rungs.slice(0, g.run.rung).some((r) => r.proofs.some(near)) || !now) return { kind: 'again' }
+  if (!c.decoys?.some(near) && (c.rungs.slice(0, g.run.rung).some((r) => r.proofs.some(near)) || !now)) return { kind: 'again' }
   // A proof of something they have not said yet is the player running ahead, not a mistake.
   if (!c.decoys?.some(near) && c.rungs.some((r, i) => i > g.run.rung && r.proofs.some(near))) return { kind: 'early' }
   g.run.misses++
@@ -73,13 +73,14 @@ export function point(g: Game, c: Case, thing: string, room: string, t: number):
   return { kind: 'nothing', answer: decoy?.answer ?? (so.length ? [so[(g.run.misses - 1) % so.length]] : []), shut: shut(g, tune.missCost) }
 }
 
-export interface Judged { right: boolean; shut: number[]; washed: number | null; full: boolean }
+export interface Judged { blind: boolean; right: boolean; shut: number[]; washed: number | null; full: boolean }
 export function judge(g: Game, c: Case, verdict: Verdict, variant: 0 | 1): Judged {
-  const right = verdict === c.right, full = g.run.rung >= c.rungs.length
+  const right = c.free || verdict === c.right, full = g.run.rung >= c.rungs.length, blind = !c.free && g.run.rung === 0
   g.run.judged = verdict
   g.closed[c.id] = { verdict, right, variant, rungs: g.run.rung, of: c.rungs.length, night: g.night }
-  const hit = right ? [] : shut(g, tune.wrongCost), washed = right && full ? wash(g) : null
-  return { right, shut: hit, washed, full }
+  // Right by smell is still a verdict without papers.
+  const hit = !right ? shut(g, tune.wrongCost) : blind ? shut(g, tune.blindCost) : [], washed = right && full ? wash(g) : null
+  return { blind, right, shut: hit, washed, full }
 }
 /** After the verdict has been seen. */
 export function next(g: Game) {
@@ -98,7 +99,7 @@ export function heat(g: Game, c: Case, room: string, t: number, thing: string | 
   const r = rungNow(g, c); if (!r) return 0
   let h = 0
   for (const p of r.proofs) {
-    if (p.room ? p.room !== room : !visible(c.things.find((x) => x.id === p.thing)!, room, Math.min(Math.max(t, p.from), p.to))) continue
+    if (p.room ? p.room !== room : !visible(c.things.find((x) => x.id === p.thing.split(':')[0])!, room, Math.min(Math.max(t, p.from), p.to))) continue
     const away = t < p.from ? p.from - t : t > p.to ? t - p.to : 0
     h = Math.max(h, Math.max(0, 1 - away / tune.heatSpread) * (p.thing === thing ? 1 : tune.heatNoFinger))
   }

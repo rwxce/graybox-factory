@@ -1,0 +1,20 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as clothes.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light from the upper left, dark outline). Look at the small jointed paper girl in the middle of it: this picture is the box of loose body parts for paper dolls like her. model.png is a finished head of the same set.
+
+A SHEET OF 16 SEPARATE PARTS in an exact grid of 4 columns and 4 rows, square picture 1:1, all cells equal. One part in the centre of each cell, filling about 80% of its cell's height or width, never touching another cell. No grid lines.
+
+COLOUR: the game tints them, so EVERY part is painted only in very light neutral greys and off-whites (from #f2f0ec to #a8a4a0), with soft painted light and shade, folds and seams. No colour at all.
+Every arm and leg part hangs exactly vertical, top end rounded, as if it turned round a pin there. Do not draw the pin.
+
+Row 1, clothes for the trunk, from the front, without sleeves, neck or hands, shoulders at the top, hem at the bottom, a little wider at the hem:
+1. chunky cable-knit jumper with round ribbed collar and ribbed hem. 2. plain fine-knit jumper with ribbed collar and hem. 3. flannel pyjama top with a small collar and four buttons. 4. buttoned suit jacket with lapels, closed up to the chest.
+Row 2:
+5. long winter coat trunk with two rows of buttons and a wide collar. 6. dress top with a small round lace collar and a gathered waist. 7. knee-length gathered skirt, wide, with soft pleats. 8. long bell-shaped nightdress or robe skirt down to the floor, with heavy folds.
+Row 3, one single arm, in pieces:
+9. upper sleeve, chunky cable knit. 10. upper sleeve, plain cloth with folds. 11. lower sleeve, chunky cable knit, with a ribbed cuff at the bottom, empty, no hand. 12. lower sleeve, plain cloth with a cuff at the bottom, empty, no hand.
+Row 4:
+13. a child's open relaxed hand, hanging down, seen from the side, short fingers, thumb towards the right. 14. upper trouser leg. 15. lower trouser leg with a turned-up hem, no foot. 16. ankle boot in side view, toe pointing to the right, with laces and a thick sole.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadows on it, no white or paper border round the parts.
+Must NOT appear: faces, heads, whole figures, colour, text, numbers, lines between cells, pins.

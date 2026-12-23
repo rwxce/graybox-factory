@@ -6,8 +6,8 @@ import { addPaint } from '../art/sprites.ts'
 import { flatCard } from './stage.ts'
 
 export interface RoomView { root: THREE.Group; update: (t: number, seconds: number) => void }
-const WALL: Record<SetId, string> = { living: '#a5745a', kitchen: '#5b8a72', bedroom: '#56719a', pantry: '#8d6f4e', corridor: '#9c8a68', balcony: '#33436b', street: '#2b3558', shed: '#6d533b', hearth: '#3a3038' }
-const FLOOR: Record<SetId, string> = { living: '#8a5f3a', kitchen: '#b3714e', bedroom: '#7a5538', pantry: '#6f5a48', corridor: '#7d5a3c', balcony: '#7f7a78', street: '#8f94a8', shed: '#5d4a38', hearth: '#4a3a34' }
+const WALL: Record<SetId, string> = { living: '#a5745a', kitchen: '#5b8a72', bedroom: '#56719a', pantry: '#8d6f4e', corridor: '#9c8a68', balcony: '#33436b', street: '#2b3558', shed: '#6d533b', bath: '#7f9f9a', hearth: '#3a3038' }
+const FLOOR: Record<SetId, string> = { living: '#8a5f3a', kitchen: '#b3714e', bedroom: '#7a5538', pantry: '#6f5a48', corridor: '#7d5a3c', balcony: '#7f7a78', street: '#8f94a8', shed: '#5d4a38', bath: '#a39a88', hearth: '#4a3a34' }
 /** Scenery: sprite, x, y, z, state. Never something to point at. */
 const SCENERY: Partial<Record<SetId, readonly (readonly [string, number, number, number, string?])[]>> = {}
 export const dress = (set: SetId, list: readonly (readonly [string, number, number, number, string?])[]) => { SCENERY[set] = list }
@@ -19,7 +19,7 @@ const plane = (w: number, h: number, map: THREE.Texture) => { const m = new THRE
 export async function buildRoom(r: Room): Promise<RoomView> {
   const root = new THREE.Group(), wall = r.wall ?? WALL[r.set], floor = FLOOR[r.set]
   const back = plane(22, 12, sheet(1408, 768, (g) => { g.fillStyle = wall; g.fillRect(0, 0, 1408, 768); painters[r.set]?.(g, 1408, 768, wall) })); back.position.set(8, 6, 0)
-  const ground = plane(22, 9, sheet(1408, 576, (g) => { g.fillStyle = floor; g.fillRect(0, 0, 1408, 576); g.strokeStyle = 'rgba(30,15,15,.28)'; g.lineWidth = 3; for (let i = 0; i <= 16; i++) { g.beginPath(); g.moveTo(i * 88, 0); g.lineTo(i * 88, 576); g.stroke() } if (r.set === 'kitchen' || r.set === 'balcony') for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(0, i * 88); g.lineTo(1408, i * 88); g.stroke() } })); ground.rotation.x = -Math.PI / 2; ground.position.set(8, 0, 4.5)
+  const ground = plane(22, 9, sheet(1408, 576, (g) => { g.fillStyle = floor; g.fillRect(0, 0, 1408, 576); g.strokeStyle = 'rgba(30,15,15,.28)'; g.lineWidth = 3; for (let i = 0; i <= 16; i++) { g.beginPath(); g.moveTo(i * 88, 0); g.lineTo(i * 88, 576); g.stroke() } if (r.set === 'kitchen' || r.set === 'bath' || r.set === 'balcony') for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(0, i * 88); g.lineTo(1408, i * 88); g.stroke() } })); ground.rotation.x = -Math.PI / 2; ground.position.set(8, 0, 4.5)
   root.add(back, ground)
   for (const [name, x, y, z, state] of SCENERY[r.set] ?? []) { const m = await flatCard(name, state ?? ''); m.position.set(x, y, z); root.add(m) }
   let clock: ((m: number) => void) | null = null

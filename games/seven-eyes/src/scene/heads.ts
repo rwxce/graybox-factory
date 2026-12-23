@@ -5,7 +5,7 @@ import type { HeadSpec } from './face.ts'
 const base: HeadSpec = { ex: 0.5, ey: 0.47, gap: 0.125, er: 0.062, tall: 1.05, mx: 0.5, my: 0.645, mw: 0.095, iris: '#5b3a1e', brow: '#3a2418', browW: 0.014, browY: 0.105, skin: '#d99a6c', lip: '#a8483c', teeth: 'full', lash: 0, bag: 0, blush: 'rgba(206,82,58,.75)', hx: 0.5, hy: 0.43, hr: 0.32, chin: 0.76, pace: 1, pitch: 300 }
 const H = (o: Partial<HeadSpec>): HeadSpec => ({ ...base, ...o })
 export const HEADS: Record<HeadId, HeadSpec> = {
-  martina: H({ teeth: 'gap', lash: 2, pitch: 330, pace: 1.1 }),
+  martina: H({ teeth: 'gap', lash: 2, pitch: 330, pace: 1.1, ex: 0.505, ey: 0.445, my: 0.64, mx: 0.504, hx: 0.504, hy: 0.42, hr: 0.29, chin: 0.735, er: 0.066, browW: 0.017, skin: '#e89154' }),
   marti: H({ teeth: 'gap', lash: 2, pitch: 210, pace: 0.9 }),
   nil: H({ gap: 0.115, er: 0.058, iris: '#4a6b8a', brow: '#b98a4a', browW: 0.009, teeth: 'one', mw: 0.06, pitch: 420, pace: 0.75, skin: '#ecb894' }),
   pol: H({ gap: 0.14, er: 0.07, iris: '#3f6b4a', brow: '#8c4a24', teeth: 'none', mw: 0.085, pitch: 390, pace: 0.9, skin: '#e8ae88' }),

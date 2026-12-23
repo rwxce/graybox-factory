@@ -19,7 +19,7 @@ export type Pose = 'stand' | 'sit' | 'kneel' | 'reach' | 'eat' | 'lie' | 'point'
 
 export type RoomId = string
 /** Which painted set a room is built from. */
-export type SetId = 'living' | 'kitchen' | 'bedroom' | 'pantry' | 'corridor' | 'balcony' | 'street' | 'shed' | 'hearth'
+export type SetId = 'living' | 'kitchen' | 'bedroom' | 'pantry' | 'corridor' | 'balcony' | 'street' | 'shed' | 'bath' | 'hearth'
 
 export interface Room {
   id: RoomId
@@ -73,11 +73,13 @@ export interface Line {
   wait?: number
   /** Marks on the big face from this line on. */
   marks?: string | null
-  /** Small stage effects at the hearth: 'eh' shakes, 'peek' lets another head look in from the side. */
+  /** Another head looks in from the side (null: goes away). */
   peek?: HeadId | null
+  /** How far the speaker is above the edge: 1 whole, 0.4 only the eyes, 0 gone. Stays until changed. */
+  up?: number
 }
 
-/** A thing, in a room, between two seconds. Its own answer replaces the rung's when this is the one pointed at. */
+/** A thing, in a room, between two seconds. What a puppet holds is a thing of its own: 'martina:hand', 'dad:back', 'marti:hat'. Its own answer replaces the rung's when this is the one pointed at. */
 export interface Proof { thing: string; room?: RoomId; from: number; to: number; answer?: readonly Line[] }
 
 /** One step of the case: something claimed, and what breaks it or backs it up. */
@@ -112,9 +114,10 @@ export interface Case {
   /** What they say when the finger proves nothing. */
   so?: readonly Line[]
   right: Verdict
-  /** How many wrong things are said in the picture's own words when the verdict falls. */
   coal: readonly Line[]
   present: readonly Line[]
+  /** When the right verdict falls without a single proof: they wriggle out. The page always follows. */
+  blind?: readonly Line[]
   /** The Kings' page, after a wrong verdict. */
   reprimand: readonly Line[]
   /** The order that decides it, for the paper on the nail; null = the first one, lies and truth. */
@@ -123,8 +126,10 @@ export interface Case {
   tell?: number
   /** Offers nougat for one clean eye. */
   bribe?: { offer: readonly Line[]; taken: readonly Line[] }
-  /** Twins: which head gets the verdict may be asked. */
-  ending: T
+  /** Epiphany morning, by what they were given. */
+  ending: { present: T; coal: T }
+  /** The last case: no verdict is wrong. */
+  free?: true
 }
 
 /** v 0 is the case as written. v 1, where there is one, turns the truth round. */

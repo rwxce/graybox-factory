@@ -2,20 +2,22 @@
 import type { HeadId, Mood } from '../types.ts'
 import { MOODS, drawFace, mixFace, type Face } from './face.ts'
 import { HEADS, head, skullOf } from './heads.ts'
-import { addPaint } from '../art/sprites.ts'
+import { cutOut } from '../art/sprites.ts'
 import { settings } from '../settings.ts'
 
-interface Guest { id: HeadId; whole: CanvasImageSource; skull: HTMLCanvasElement; face: Face; mood: Mood; marks: string | null; talk: number; talking: boolean; x: number; up: number; goal: number; blink: number; nextBlink: number; kick: number }
+interface Guest { id: HeadId; whole: CanvasImageSource; skull: HTMLCanvasElement; edge: HTMLCanvasElement; halo: HTMLCanvasElement; face: Face; mood: Mood; marks: string | null; talk: number; talking: boolean; x: number; up: number; goal: number; blink: number; nextBlink: number; kick: number }
+/** The drawing's own shape a little bigger, in cream: the card it was cut from. */
+const rim = (d: CanvasImageSource) => cutOut(d, 1024, 1024, 11)
 export class Hearth {
   guests: Guest[] = []; peek: Guest | null = null; heat = 0; look = { x: 0, y: 0 }; coal = 0; t = 0
   canvas: HTMLCanvasElement
   constructor(canvas: HTMLCanvasElement) { this.canvas = canvas }
-  private async guest(id: HeadId): Promise<Guest> { const d = await head(id); return { id, whole: d, skull: skullOf(d, HEADS[id]), face: { ...MOODS.calm }, mood: 'calm', marks: null, talk: 0, talking: false, x: 0.5, up: 0, goal: 1, blink: 0, nextBlink: 2, kick: 0 } }
+  private async guest(id: HeadId): Promise<Guest> { const d = await head(id), k = skullOf(d, HEADS[id]); return { id, whole: d, skull: k, edge: rim(d), halo: rim(k), face: { ...MOODS.calm }, mood: 'calm', marks: null, talk: 0, talking: false, x: 0.5, up: 0, goal: 1, blink: 0, nextBlink: 2, kick: 0 } }
   async seat(ids: readonly HeadId[]) { const g = await Promise.all(ids.map((i) => this.guest(i))); g.forEach((q, i) => { q.x = (i + 0.5) / g.length }); this.guests = g }
   async peekIn(id: HeadId | null) { if (!id) { if (this.peek) this.peek.goal = 0; return } if (this.peek?.id !== id) this.peek = await this.guest(id); this.peek.goal = 1 }
   leave() { for (const g of this.guests) g.goal = 0; if (this.peek) this.peek.goal = 0 }
   who(id: HeadId | 'off') { return this.guests.find((g) => g.id === id) ?? (this.peek?.id === id ? this.peek : null) }
-  speak(id: HeadId | 'off', mood?: Mood, marks?: string | null) { for (const g of [...this.guests, this.peek]) if (g) g.talking = false; const g = this.who(id); if (!g) return; g.talking = true; if (mood) this.mood(id, mood); if (marks !== undefined) g.marks = marks }
+  speak(id: HeadId | 'off', mood?: Mood, marks?: string | null, up?: number) { for (const g of [...this.guests, this.peek]) if (g) g.talking = false; const g = this.who(id); if (!g) return; g.talking = true; if (mood) this.mood(id, mood); if (marks !== undefined) g.marks = marks; if (up !== undefined) g.goal = up }
   hush() { for (const g of [...this.guests, this.peek]) if (g) g.talking = false }
   mood(id: HeadId | 'off', mood: Mood) { const g = this.who(id); if (!g || g.mood === mood) return; g.mood = mood; if (mood === 'shock' || mood === 'collapse' || mood === 'shout') g.kick = 1 }
   /** Straight to the end of every movement, for pictures. */
@@ -48,10 +50,12 @@ export class Hearth {
     const f = q.face, spec = HEADS[q.id], still = settings.reduced ? 0 : 1, kick = q.kick * still, shake = (Math.sin(this.t * 61) * kick * 0.016 + Math.sin(this.t * 43) * this.heat * 0.0035 * still) * s
     const breath = Math.sin(this.t * 2.1 + spec.pitch) * 0.004 * s, rise = lean ? 0 : (1 - q.up) * s * 1.05
     g.save(); g.translate(x + shake, floor - s + rise); g.rotate((lean * Math.PI) / 180); g.translate(-s / 2, 0)
+    const turn = ((f.tilt + Math.sin(this.t * 0.9 + spec.pitch) * 1.2 * still + (q.talking ? Math.sin(this.t * 9 * spec.pace) * 1.3 * still : 0)) * Math.PI) / 180
+    const nod = () => { g.translate(spec.hx * s, spec.chin * s); g.rotate(turn); g.scale(1 + f.squash * 0.6, 1 - f.squash - kick * 0.05); g.translate(-spec.hx * s, -spec.chin * s + f.dy * s + breath * 1.6) }
+    // The cream edge of the card goes behind both pieces, or it would draw a line across the neck.
+    g.save(); g.beginPath(); g.rect(-s, (spec.chin + 0.035) * s, s * 3, s * 2); g.clip(); g.drawImage(q.edge, 0, breath, s, s); g.restore(); g.save(); nod(); g.drawImage(q.halo, 0, 0, s, s); g.restore()
     g.save(); g.beginPath(); g.rect(-s, (spec.chin + 0.035) * s, s * 3, s * 2); g.rect((spec.hx - 0.075) * s, (spec.chin - 0.07) * s, s * 0.15, s * 0.12); g.clip(); g.drawImage(q.whole, 0, breath, s, s); g.restore()
-    g.save(); g.translate(spec.hx * s, spec.chin * s); g.rotate(((f.tilt + Math.sin(this.t * 0.9 + spec.pitch) * 1.2 * still + (q.talking ? Math.sin(this.t * 9 * spec.pace) * 1.3 * still : 0)) * Math.PI) / 180)
-    g.scale(1 + f.squash * 0.6, 1 - f.squash - kick * 0.05); g.translate(-spec.hx * s, -spec.chin * s + f.dy * s + breath * 1.6)
+    g.save(); nod()
     g.drawImage(q.skull, 0, 0, s, s); drawFace(g, spec, f, s, this.t, q.blink, q.talk, q.marks); g.restore(); g.restore()
-    void addPaint
   }
 }

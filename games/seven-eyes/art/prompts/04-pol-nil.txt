@@ -1,0 +1,15 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as pol-nil.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light, dark outline). model.png is a finished piece of the same set: match its framing, head size, paint and level of detail, but NOT its orange cast.
+
+One landscape picture, 3:2, divided in two equal halves (invisible line in the middle), one bust centred in each half, both the same size and at the same height. Each one must have a clearly different silhouette.
+LEFT: Pol, a six-year-old boy. A big, soft, wild cloud of copper-red curls, wider than his head; round ears that stick out a lot; full round cheeks; pale pinkish skin, many freckles; button nose. A leaf-green knitted jumper with two thin cream stripes, one collar corner of a shirt sticking out.
+RIGHT: Nil, a four-year-old boy, clearly smaller and younger: tiny chin, big round forehead, chubby cheeks. Straight straw-blond hair with one tuft standing up at the crown from sleeping; pale skin; tiny nose. Sage-green flannel pyjamas with thin cream stripes, round collar, one button in the wrong hole.
+
+EVERY FACE IS BLANK, like an unpainted wooden doll: only the nose (and freckles where I say so). Where the eyes, eyebrows and mouth would be there is smooth, evenly painted plain skin; code adds them later as moving pieces. No eyes, no closed eyes, no eyelids, no eye sockets, no eyelashes, no eyebrows, no mouth, no lips, no smile line, no teeth, no wrinkle where a mouth would be.
+Skin colours are natural and a little muted, never orange.
+
+Each one seen exactly from the front, perfectly upright and symmetrical, head not tilted, from the top of the head to the upper chest, neck visible, both ears visible unless I say otherwise, arms down outside the picture, no hands. Inside each half: top of the hair at 5%, hairline at 24%, tip of the nose at 57%, chin at 76%, shoulders from 84% to the bottom edge. The hair leaves the whole forehead free. The two never touch each other, the middle line, or the outer edges.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no gradient, no texture, no paper edge or white border round anybody, no dividing line. No bright blue on any figure.
+Must NOT appear: any facial feature except noses and freckles, text, a frame, hands, extra figures, shadows on the background.

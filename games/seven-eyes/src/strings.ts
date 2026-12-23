@@ -6,5 +6,7 @@ export const S = {
   show: ['Mira això', 'Mira esto', 'Look at this'], point: ['Assenyala una cosa', 'Señala algo', 'Point at something'], present: ['Regal', 'Regalo', 'Present'], coal: ['Carbó', 'Carbón', 'Coal'], hold: ['mantén premut', 'mantén pulsado', 'hold'],
   orders: ['Ordres reials', 'Órdenes reales', 'Royal orders'], eyes: ['ulls oberts', 'ojos abiertos', 'eyes open'], eyeTo: ['Ull a', 'Ojo en', 'Eye on'], time: ['El temps', 'El tiempo', 'Time'], run: ['Endavant', 'Adelante', 'Play the scene'], stop: ['Atura', 'Parar', 'Stop the scene'],
   early: ['D’això encara no n’hem parlat.', 'De eso aún no hemos hablado.', 'We hadn’t got to that yet.'], again2: ['Això ja m’ho ha ensenyat.', 'Eso ya me lo ha enseñado.', 'You already showed me that.'],
+  noProof: ['sense proves!', '¡sin pruebas!', 'no proof!'], blind: ['I la prova? A ull ho sap fer tothom.', '¿Y la prueba? A ojo sabe cualquiera.', 'And the proof? Anyone can guess.'],
+  caseClosed: ['Cas tancat', 'Caso cerrado', 'Case closed'], excuses: ['excuses desmuntades', 'excusas desmontadas', 'excuses taken apart'], nextCase: ['Que passi el següent', 'Que pase el siguiente', 'Next, please'], bySmell: ['A ull, sense proves', 'A ojo, sin pruebas', 'By eye, no proof'], wrongOne: ['Els Reis no hi estan d’acord', 'Los Reyes no están de acuerdo', 'The Kings disagree'],
   done: ['Ja no li queden excuses.', 'Ya no le quedan excusas.', 'No excuses left.'], says: ['Diu:', 'Dice:', 'Claim:'],
 } satisfies Record<string, T>

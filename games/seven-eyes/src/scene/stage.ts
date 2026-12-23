@@ -15,7 +15,7 @@ const rad = Math.PI / 180
 const texture = (c: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
 export const paper = (map: THREE.Texture | null) => new THREE.MeshStandardMaterial({ map, alphaTest: 0.4, roughness: 1, metalness: 0, side: THREE.DoubleSide })
 
-interface Actor { thing: Thing; root: THREE.Group; update: (t: number, room: string) => void; centre: () => THREE.Vector3; half: () => [number, number] }
+interface Actor { thing: Thing; root: THREE.Group; update: (t: number, room: string) => void; centre: () => THREE.Vector3; half: () => [number, number]; parts?: () => { id: string; sprite: string; at: THREE.Vector3; w: number; h: number }[] }
 
 /** A card that hangs from a point: x to the right, y down from the joint. */
 function limb(map: THREE.Texture, w: number, h: number, top: number) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, top - h / 2, 0), paper(map)); m.castShadow = m.receiveShadow = true; return m }
@@ -61,6 +61,7 @@ async function puppet(thing: Thing): Promise<Actor> {
       drawHead(step<Mood>(thing.mood, t, 'calm'), pose === 'eat', t, step<string | null>(thing.marks, t, null)); held(t); hat(t); back(t)
     },
     centre: () => { const v = new THREE.Vector3(); (flat ? chest : neck).getWorldPosition(v); return v.add(new THREE.Vector3(0, flat ? 0 : 0.1, 0)) },
+    parts: () => ([['hand', held], ['hat', hat], ['back', back]] as const).flatMap(([n, f]) => { const m = f.now(); if (!m) return []; const s = get(m.name.split(':')[0]), z = root.scale.x; return [{ id: `${thing.id}:${n}`, sprite: m.name, at: m.localToWorld(new THREE.Vector3(0, s.h / 2, 0)), w: s.w * z, h: s.h * z }] }),
     half: () => flat ? [2.1 * k, 0.9 * k] : [1.05 * k, 2.2 * k],
   }
 }
@@ -68,8 +69,9 @@ const ADULTS = new Set<HeadId>(['remei', 'page', 'melcior', 'gaspar', 'baltasar'
 
 async function holder(track: Step<string | null> | undefined, parent: THREE.Object3D, at: [number, number, number]) {
   const names = [...new Set(stepValues(track))].filter((n): n is string => !!n), cards: Record<string, THREE.Object3D> = {}
-  for (const n of names) { const [name, state] = n.split(':'), m = await flatCard(name, state ?? ''); m.position.set(...at); m.position.y -= get(name).h / 2; m.visible = false; parent.add(m); cards[n] = m }
-  return (t: number) => { const now = step<string | null>(track, t, null); for (const n in cards) cards[n].visible = n === now }
+  for (const n of names) { const [name, state] = n.split(':'), m = await flatCard(name, state ?? ''); m.position.set(...at); m.position.y -= get(name).h / 2; m.visible = false; m.name = n; parent.add(m); cards[n] = m }
+  let now: string | null = null
+  return Object.assign((t: number) => { now = step<string | null>(track, t, null); for (const n in cards) cards[n].visible = n === now }, { now: () => (now ? cards[now] ?? null : null) })
 }
 export async function flatCard(name: string, state: string) {
   const c = await card(name, state), s = get(name), m = margin(name) * 2, mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w + m, s.h + m).translate(0, s.h / 2, 0), paper(texture(c)))
@@ -133,11 +135,12 @@ export class Stage {
   draw() { this.renderer.render(this.scene, this.camera) }
   /** Boxes on screen, 0-1, nearest to the player first. The finger and the fairness test read the same ones. */
   boxes(all = false) {
-    const out: { id: string; x: number; y: number; w: number; h: number; z: number }[] = []
+    const out: { id: string; x: number; y: number; w: number; h: number; z: number; sprite?: string }[] = []
     for (const a of this.actors) {
       if (!a.root.visible || (a.thing.tap === false && !all)) continue
       a.root.updateWorldMatrix(true, true); const c = a.centre(), [hw, hh] = a.half(), at = (x: number, y: number) => new THREE.Vector3(x, y, c.z).project(this.camera)
       const cy = a.thing.kind === 'puppet' && hh > 1.5 ? c.y - hh * 0.45 : c.y, lo = at(c.x - hw, cy - hh), hi = at(c.x + hw, cy + hh)
+      for (const p of a.parts?.() ?? []) { const l = new THREE.Vector3(p.at.x - p.w / 2, p.at.y - p.h / 2, p.at.z).project(this.camera), u = new THREE.Vector3(p.at.x + p.w / 2, p.at.y + p.h / 2, p.at.z).project(this.camera); out.push({ id: p.id, sprite: p.sprite, x: (l.x + 1) / 2, y: (1 - u.y) / 2, w: (u.x - l.x) / 2, h: (u.y - l.y) / 2, z: p.at.z }) }
       out.push({ id: a.thing.id, x: (lo.x + 1) / 2, y: (1 - hi.y) / 2, w: (hi.x - lo.x) / 2, h: (hi.y - lo.y) / 2, z: c.z })
     }
     return out.sort((p, q) => q.z - p.z)
@@ -153,6 +156,6 @@ export class Stage {
     }
     return best
   }
-  actor(id: string | null) { return this.actors.find((a) => a.thing.id === id) ?? null }
+  actor(id: string | null) { return this.actors.find((a) => a.thing.id === id?.split(':')[0]) ?? null }
 }
 export type { Room }

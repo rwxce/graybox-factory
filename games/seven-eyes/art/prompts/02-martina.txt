@@ -1,0 +1,15 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as martina.png in the current folder and do nothing else.
+
+The attached picture is the style to match exactly: the large girl on the left of it. Same gouache paint, same brush strokes and paper grain, same warm light, same dark outline.
+
+One square picture, 1:1. It is a part of a paper puppet for a game: her eyes, eyebrows and mouth will be added later as separate moving pieces, so THIS PICTURE MUST NOT HAVE THEM.
+
+DRAW: the same seven-year-old girl, from the head to the upper chest, seen exactly from the front, perfectly upright and symmetrical, head not tilted. Dark brown hair in two messy buns, one high on each side, loose strands, a fringe that stays high and leaves the whole forehead free. Warm light-brown skin, both ears visible, a small nose in the centre, freckles on the nose and cheeks. Neck visible. Mustard-yellow cable-knit jumper with a round collar. Arms down, outside the picture; no hands.
+
+THE FACE IS BLANK, like an unpainted wooden doll: only the nose and freckles. Where the eyes, eyebrows and mouth would be there is smooth, evenly painted plain skin. No eyes, no closed eyes, no eyelids, no eye sockets, no eyelashes, no eyebrows, no mouth, no lips, no smile line, no teeth, no white sauce.
+
+POSITION in the square, measured from the top: top of the buns at 4%, hairline at 24%, tip of the nose at 57%, chin at 76%, shoulders starting at 84% and reaching the bottom edge. The centre of the nose exactly on the vertical middle. The face is wide and round: from ear to ear 66% of the picture's width. Nothing touches the left, right or top edge.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no gradient, no texture, no paper edge or white border round the girl. No blue anywhere on her.
+
+Must NOT appear: any facial feature except nose and freckles, text, a frame, a second figure, hands, shadows on the background.

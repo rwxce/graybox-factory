@@ -30,6 +30,10 @@ function paint(): HTMLCanvasElement {
   g.putImageData(d, 0, 0); return (grain = c)
 }
 
+/** A drawing in assets/props/<name>.webp, or <name>@<state>.webp, takes the place of the coded one, in the same box. */
+const painted = import.meta.glob('../assets/props/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const paintedUrl = (name: string, state: string) => painted[`../assets/props/${state ? `${name}@${state}` : name}.webp`]
+const load = (url: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(url)); i.src = url })
 const picture = (svg: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('a sprite does not draw: ' + svg.slice(0, 300))); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) })
 
 /** Grain over whatever is already drawn, without touching what is empty. */
@@ -51,9 +55,10 @@ export function cutOut(src: CanvasImageSource, w: number, h: number, edge: numbe
 export function card(name: string, state = ''): Promise<HTMLCanvasElement> {
   const key = name + '|' + state, was = cache.get(key); if (was) return was
   const s = get(name), m = s.bare ? 0 : EDGE * PX + 2, w = Math.ceil(s.w * PX + m * 2), h = Math.ceil(s.h * PX + m * 2)
-  const made = picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.w * PX}" height="${s.h * PX}" viewBox="0 0 ${s.w * 100} ${s.h * 100}">${s.draw(state)}</svg>`).then((img) => {
+  const url = paintedUrl(name, state)
+  const made = (url ? load(url) : picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.w * PX}" height="${s.h * PX}" viewBox="0 0 ${s.w * 100} ${s.h * 100}">${s.draw(state)}</svg>`)).then((img) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!
-    g.drawImage(img, m, m, s.w * PX, s.h * PX); addPaint(g, w, h)
+    if (url) { const k = Math.min(s.w * PX / img.width, s.h * PX / img.height), iw = img.width * k, ih = img.height * k; g.imageSmoothingQuality = 'high'; g.drawImage(img, m + (s.w * PX - iw) / 2, m + s.h * PX - ih, iw, ih) } else { g.drawImage(img, m, m, s.w * PX, s.h * PX); addPaint(g, w, h) }
     return s.bare ? c : cutOut(c, w, h, EDGE * PX)
   })
   cache.set(key, made); return made

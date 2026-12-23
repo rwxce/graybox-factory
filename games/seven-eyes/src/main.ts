@@ -12,6 +12,11 @@ async function begin(i = 0, seed = 0) { const g = newGame(seed, NIGHTS[0]), f = 
 let last = 0
 const frame = (now: number) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; table.update(dt) }
 addEventListener('resize', () => { table.resize(); table.draw(1) }); addEventListener('keydown', (e) => { if (table.key(e, true)) e.preventDefault() }); addEventListener('keyup', (e) => { table.key(e, false) })
-table.onVerdict = () => { void begin() }
-table.resize(); requestAnimationFrame(frame); void begin()
+table.onVerdict = () => { void start() }
+// ?case=gat&v=1 opens one case on its own; &fast makes people talk quickly. For whoever is building it.
+const q = new URLSearchParams(location.search), only = q.get('case')
+async function one(id: string, v: 0 | 1) { const g = newGame(0, { n: 1, cases: [id] }); await table.enter(g, FILES[id].make(v), v) }
+if (q.has('fast')) table.speed = 6
+const start = () => only && FILES[only] ? one(only, q.get('v') === '1' ? 1 : 0) : begin()
+table.resize(); requestAnimationFrame(frame); void start()
 ;(window as any).__game = { table, begin, counts, get state() { return { ready: true, mode: table.mode, t: table.t, eye: table.room, rung: table.game?.run.rung, caseId: table.def?.id, eyesOpen: table.game?.eyes.filter(Boolean).length } } }
