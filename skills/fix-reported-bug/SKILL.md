@@ -67,7 +67,7 @@ If it fails in **all** the games, suspect how they are connected, and ask that f
 
 ## 8. Help the next game too
 
-The fix is for this game. Load the sibling skill `learn-from-games` to decide whether the next one, of another kind and made from scratch, should start knowing something. Often the answer is no.
+The fix is for this game. Load the sibling skill `learn-from-games` to decide whether the next one, of another kind and made from scratch, should start knowing something. Often the answer is no. If it is yes, it goes in the report of `orchestrate-work` for the person to choose; the fix itself does not wait.
 
 ## Gotchas
 

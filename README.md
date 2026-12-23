@@ -24,7 +24,7 @@ Then ask for a game: *"Make me a rally game round an island."*
 
 <br>
 
-[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the eleven skill folders and nothing else, and never runs a script from this repo.
+[`INSTALL.md`](INSTALL.md) is written for the agent: it asks one question (every project, or only this repository), picks your tool's skills folder, copies the twelve skill folders and nothing else, and never runs a script from this repo.
 
 You need Node 22+ and pnpm (or npm). The first playtest installs Playwright's Chromium, about 150 MB, once. Blender MCP and godot-mcp are optional; `INSTALL.md` shows how to connect them to each agent, with the security warning first.
 
@@ -69,7 +69,7 @@ It is a three-lap rally against three rivals round a 1.16 km island track: Rapie
 
 ## The skills
 
-Eleven [Agent Skills](https://agentskills.io/), plain folders any agent can read:
+Twelve [Agent Skills](https://agentskills.io/), plain folders any agent can read:
 
 | Skill | Use it for |
 |---|---|
@@ -77,6 +77,7 @@ Eleven [Agent Skills](https://agentskills.io/), plain folders any agent can read
 | [`genre-research`](skills/genre-research/SKILL.md) | Before designing, and when a game is boring: the hits of the same kind, what players do in them every minute, and checks our game must pass |
 | [`plan-codex-art`](skills/plan-codex-art/SKILL.md) | Before any picture from Codex CLI: which ones the game needs, at what size and who makes them, one sample approved in the game, and a script that checks and logs every call |
 | [`fix-reported-bug`](skills/fix-reported-bug/SKILL.md) | When someone who plays says it does not work: see it fail, compare, ask their device, and leave a check behind |
+| [`orchestrate-work`](skills/orchestrate-work/SKILL.md) | From the first request to the last: each piece in its own worktree, and at the end a report from the whole chats on what went wrong, why, and what to change. You choose what is applied |
 | [`learn-from-games`](skills/learn-from-games/SKILL.md) | At the end of a game: what it taught becomes a reminder, a check or better starter code for the next one |
 | [`build-exploration-game`](skills/build-exploration-game/SKILL.md) | Adventures: rooms, pursuit, hiding and mobile controls |
 | [`rig-modular-characters`](skills/rig-modular-characters/SKILL.md) | Full character production (by Meng To, MIT) |
@@ -145,6 +146,8 @@ skills/plan-codex-art/
                   few Codex drawings that stay: the plan, the samples, and the kit that draws and logs
 skills/fix-reported-bug/
                   from "it doesn't work" to a fix that stays fixed
+skills/orchestrate-work/
+                  one worktree for each piece, then a review of the whole chats for you to decide on
 skills/learn-from-games/
                   each game improves the way the next one is made
 skills/game-music/  music loops: kit to generate, cut on the bar and play without a gap
