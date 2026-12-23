@@ -1,6 +1,6 @@
 import './style.css'
 import { audio } from './audio.ts'
-import type { Ev, EventName } from './events.ts'
+import type { EventName } from './events.ts'
 import { line, type Moment } from './lines.ts'
 import { act, can, guilty, myCount, step, type Act, type Duel } from './sim/duel.ts'
 import { Bot, type Kind } from './sim/bot.ts'
@@ -63,7 +63,7 @@ function pause() {
   if (menus.current || road.open || !(screen === 'play' || bench.isOpen)) return
   const d = live(); if (d && (d.push || d.pull)) act(d, { do: 'release' }); if (screen === 'play') go('pause'); menus.open('pause')
 }
-bench.onPause = pause
+bench.onPause = pause; hud.chin = () => rival.box().chin
 function resume() { menus.close(); if (screen === 'pause') go('play') }
 /** The same table from its first hand. From the workshop there is nothing to start again, so it is the way back to work. */
 function restart() { if (bench.isOpen) return resume(); menus.close(); run.tries[run.table]--; sit(run); void dark(seat) }

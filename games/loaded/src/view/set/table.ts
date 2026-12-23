@@ -12,7 +12,7 @@ function boards() {
 }
 
 // ---------- knives, glasses and boredom ----------
-const CELL = 512
+const CELL = 512 // fixed: side of one drawing in the sheet, in pixels
 type Cell = 0 | 1 | 2 | 3 // rings, cuts, a tally with a rat, a spill
 const sheet = () => drawn(CELL * 2, CELL * 2, (g) => {
   const r = seeded(11), at = (c: Cell, draw: () => void) => { g.save(); g.beginPath(); g.rect((c % 2) * CELL, (c >> 1) * CELL, CELL, CELL); g.clip(); g.translate((c % 2) * CELL, (c >> 1) * CELL); draw(); g.restore() }
@@ -44,9 +44,9 @@ function lie(u: number, v: number, p: THREE.Vector3) {
   return p.set(x + rim(u) * wave(z * 1.1, 1) * 0.07 * Math.sign(x) + (z * -0.012), y, z + rim(v) * wave(x * 1.2, 2) * 0.09 - near * corner * 0.12)
 }
 function leather() {
-  const N = 40, pos: number[] = [], uv: number[] = [], idx: number[] = [], p = new THREE.Vector3()
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const v = 1 - (1 - j / N) ** 1.35; lie(i / N, v, p); pos.push(p.x, p.y, p.z); uv.push(i / N, 1 - v) } // closer rows at the near edge, where it curls
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2) }
+  const rows = 40, pos: number[] = [], uv: number[] = [], idx: number[] = [], p = new THREE.Vector3()
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= rows; i++) { const v = 1 - (1 - j / rows) ** 1.35; lie(i / rows, v, p); pos.push(p.x, p.y, p.z); uv.push(i / rows, 1 - v) } // closer rows at the near edge, where it curls
+  for (let j = 0; j < rows; j++) for (let i = 0; i < rows; i++) { const a = j * (rows + 1) + i; idx.push(a, a + rows + 1, a + 1, a + 1, a + rows + 1, a + rows + 2) }
   const top = mesh(geometry(pos, idx, uv), new THREE.MeshStandardMaterial({ map: tex('mat_col'), normalMap: tex('mat_nor'), normalScale: new THREE.Vector2(0.9, 0.9), color: '#ffffff', roughness: 0.68 })); top.castShadow = false
   const side: number[] = [], si: number[] = [], M = 200 // the cut edge of the hide, thick enough to catch the light
   for (let k = 0; k <= M; k++) { const s = (k / M) * 4, f = s % 1, e = Math.min(3, Math.floor(s)); const [u, v] = k === M ? [0, 0] : e === 0 ? [f, 0] : e === 1 ? [1, f] : e === 2 ? [1 - f, 1] : [0, 1 - f]; lie(u, v, p); side.push(p.x, p.y, p.z, p.x, p.y - 0.05, p.z) }

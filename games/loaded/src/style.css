@@ -57,3 +57,12 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 /* your hand: a sheet of four; 0,0 is the tip of the finger */
 .hand { position: absolute; left: 0; top: 0; width: 96px; height: 108px; margin: -4px 0 0 -58px; background: url(./assets/hand.webp) 0 0 / 200% 200% no-repeat; transform-origin: 58px 4px; pointer-events: none; filter: drop-shadow(0 8px 6px #000a) } .hand[data-on=sleeve] { background-position: 100% 0 } .hand[data-on=open] { background-position: 0 100% } .hand[data-on=mouth] { background-position: 100% 100% }
 .hand.gulp { animation: gulp .85s ease-in forwards } @keyframes gulp { 0% { opacity: 0; transform: translateY(20px) } 20% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(260px) scale(2.6) } }
+
+/* a question never lies on the dice: under them upright, beside them sideways */
+.panel h2, .panel p, .panel .time { grid-column: 1 / -1 } .panel.hands, .panel.ask { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); padding: 10px 12px; gap: 8px } .panel.hands h2 { font-size: 21px }
+@media (orientation: landscape) { .panel { left: auto; right: calc(14px + var(--r)); bottom: calc(14px + var(--b)); transform: none; width: min(28.5vw, 340px); padding: 10px 12px; gap: 8px } .panel.hands, .panel.ask { grid-template-columns: 1fr } .panel h2 { font-size: 18px } }
+.mark { position: absolute; left: 0; top: 0; pointer-events: none } .mark b { position: absolute; left: -13px; top: -54px; width: 26px; height: 26px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #1d1420; box-shadow: 0 0 0 2px var(--green) } .mark b::after { content: '!'; position: absolute; inset: 0; rotate: 45deg; color: var(--green); font: 800 17px/26px inherit; text-align: center } .mark.eat b { background: var(--green); animation: call .6s infinite } .mark.eat b::after { color: #1d1420 }
+.bubble { padding: 6px 12px; line-height: 1.2; transform: translate(-50%, 0) scale(.9) } .bubble.on { transform: translate(-50%, 0) }
+/* once a push begins only what is coming matters, and it never lies on the die next door */
+.hints .left { left: -44px; top: -64px } .hints .right { left: 44px; top: -64px } .hints .up { top: -92px } .hints:has(.now) span:not(.now) { display: none }
+@media (orientation: landscape) { .bubble { max-width: min(30vw, 300px) } }

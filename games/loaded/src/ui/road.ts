@@ -5,10 +5,14 @@ import { settings } from '../settings.ts'
 import { CLOTHES, RIVALS } from '../sim/rivals.ts'
 import type { Run } from '../sim/run.ts'
 import { GIFT, t } from '../strings.ts'
+import WOODS from '../assets/tex/wood_col.webp?url'
 import { button, el } from './dom.ts'
+const files = import.meta.glob<string>('../assets/{hero,well,things}.webp', { eager: true, query: '?url', import: 'default' }), file = (n: string) => files[`../assets/${n}.webp`]
+/** One cell of a painted sheet, as a piece of an SVG. */
+const cell = (sheet: string, cols: number, rows: number, n: number, x: number, y: number, size: number, more = '') => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${n % cols} ${Math.floor(n / cols)} 1 1" ${more}><image href="${file(sheet)}" width="${cols}" height="${rows}" preserveAspectRatio="none"/></svg>`
 
 export type News = { won?: string; lost?: string; back?: string; caught?: boolean }
-const INK = '#150c16', BONE = '#efe3c8', BRASS = '#c79a5a', LAMP = '#ffb648', WOOD = '#6d4030', SKIN = '#d99a68', PLUM = '#43283f'
+const INK = '#150c16', BONE = '#efe3c8', BRASS = '#c79a5a', LAMP = '#ffb648', WOOD = '#6d4030'
 const HOLD = 430 // fixed: ms the dark stays after a passage ends, while the lead's veil comes down over the change
 const HURRY = 5 // fixed: how much faster the stairs go after a tap
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (x: number) => { const k = clamp(x); return k * k * (3 - 2 * k) }
@@ -41,57 +45,18 @@ export function picture(id: string): Element {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('class', 'rd-thing'); s.setAttribute('aria-hidden', 'true')
   s.innerHTML = `<g stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${THINGS[id] ?? ''}</g>`; return s
 }
-const thing = (id: string, x: number, y: number, size: number, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size / 64}) translate(-32 -32)" stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${THINGS[id]}</g>`
+const thing = (id: string, x: number, y: number, size: number, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn})">${SHEET.includes(id) ? cell('things', 4, 3, SHEET.indexOf(id), -size / 2, -size / 2, size) : `<g transform="scale(${size / 64}) translate(-32 -32)" stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${THINGS[id]}</g>`}</g>`
 
 // ---------- you ----------
-// Drawn from the side, feet at 0,0, looking right. `lost` is how many of CLOTHES are gone; the last one leaves a barrel.
-function person(lost: number, lamp = true) {
-  const has = (g: (typeof CLOTHES)[number]) => CLOTHES.indexOf(g) >= lost, barrel = lost >= CLOTHES.length, skin = `fill="${SKIN}"`
-  const leg = (side: 'back' | 'front') => {
-    const cloth = has('trousers'), fill = cloth ? `fill="${side === 'back' ? '#5d4c36' : '#7f6a4c'}"` : side === 'back' ? 'fill="#b57a50"' : skin, shoe = side === 'front' || has('shoe')
-    return `<g data-j="${side}Hip" transform="translate(${side === 'back' ? -7 : 5} -42)"><path d="M-7.5-4C-9 6-6.5 14-5.5 22L5 22C7.5 13 9 5 8-4Z" ${fill}/><g data-j="${side}Knee" transform="translate(0 20)"><path d="${cloth ? 'M-5.5-2C-7 6-6 12-5.5 17L5.5 17C6.5 11 7 5 5.5-2Z' : 'M-4.5-2C-7 5-4 12-3.5 18L3.5 18C4 12 6 5 5-2Z'}" ${fill}/>${cloth ? '' : '<path d="M-5 5l-3 1M-4.5 9l-3 1.5M5.5 6l3 1M4.5 10l3 1" stroke-width="1"/>'}
-      ${shoe ? `<path d="M-6 14.5C-7 18-7 21-6 22.5L14 22.5C16 18 10 16 5 13.5Z" fill="#4a2a22"/><path d="M-7 22H15" stroke-width="2.6"/>` : `<path d="M-4 15C-7 19-6 22-4 22.5L11 22.5C15 22.5 15 18.5 12 18.5 8 18 5 16 4 14Z" ${skin}/><path d="M9 20v2.5M11.5 20v2.5" stroke-width="1"/>`}</g></g>`
-  }
-  const torso = 'M-12-88C-24-84-29-66-28-50-27-40-20-36-11-36L10-36C21-37 26-48 22-63 19-76 11-86 5-88Z'
-  return `<g stroke="${INK}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
-    <g data-j="backArm" transform="translate(-6 -80)"><path d="M-5-1C-9 8-9 18-5 26L4 25C5 17 5 8 6 0Z" fill="${has('coat') ? '#4a2e46' : barrel ? '#b57a50' : 'url(#rd-knit)'}"/><path d="M-5 25C-7 31-3 35 1 34 5 33 6 29 4 25Z" fill="#b57a50"/></g>
-    ${leg('back')}${leg('front')}
-    <path d="${torso}" ${barrel ? skin : 'fill="url(#rd-knit)"'}/>
-    ${has('trousers') ? '<path d="M-28-49C-14-44 10-43 24-49 24-42 19-34 13-32L-18-32C-25-35-28-42-28-49Z" fill="#7f6a4c"/>' : barrel ? '' : `<path d="M-28-49C-14-45 10-44 24-49 25-40 20-31 14-28L1-28-3-34-7-27-20-28C-26-33-28-42-28-49Z" fill="${BONE}"/><path d="M-19-39c-2-3-5 0 0 4 5-4 2-7 0-4zM-3-41c-2-3-5 0 0 4 5-4 2-7 0-4zM12-38c-2-3-5 0 0 4 5-4 2-7 0-4z" fill="#b8543f" stroke="none"/>`}
-    ${has('coat') ? `<path d="M-13-90C-28-86-34-62-39-22-30-16-19-15-9-19L-2-44 5-20C14-16 23-17 29-22 29-46 23-76 6-89L-1-62Z" fill="#76506e"/><path d="M-13-90L-1-62 6-89M-1-62L-2-44M-30-38C-31-30-34-24-38-22" fill="none"/><path d="M8-46L19-47 20-36 9-35Z" fill="${BRASS}"/><path d="M10-49v5M15-49v5M20-43h-4" stroke="${BONE}" stroke-width="1.2"/><path d="M8-86C20-74 25-48 27-25" fill="none" stroke="#c98d8c" stroke-width="1.6"/>` : ''}
-    ${barrel ? `<path d="M-17-86L-22-70M9-86L16-70" stroke="#5a3326" stroke-width="4"/><path d="M-29-72C-37-58-37-40-29-25L24-25C32-40 32-58 24-72Z" fill="#8a5a3c"/><path d="M-15-72C-19-56-19-40-15-25M0-72V-25M12-72C16-56 16-40 12-25" fill="none" stroke="#5a3326"/><path d="M-34-61C-16-57 12-57 29-61M-34-37C-16-33 12-33 29-37" fill="none" stroke="${BRASS}" stroke-width="4.4"/>` : ''}
-    <g data-j="head" transform="translate(-3 -88)"><path d="M-10 2C-9-3-11-6-13-11-18-24-12-37 1-38 11-39 17-32 16-25 18-25 20-24 21-23 28-24 33-20 32-15 31-10 24-9 18-11L17-8C20-6 20-4 17-3 19 2 14 6 7 5 4 5 2 5 1 7Z" ${skin}/>
-      <path d="M-4-20C-9-23-12-17-9-13-7-10-4-11-3-14" fill="#c2824f"/><ellipse cx="12" cy="-24" rx="4.2" ry="5" fill="#fff6df"/><circle data-j="eye" cx="13.5" cy="-23.5" r="1.9" fill="${INK}" stroke="none"/><path d="M6-32C9-35 14-34 17-31" fill="none" stroke-width="3"/><path d="M10-4C13-3 16-4 18-6" fill="none"/><path d="M24-20C27-20 29-18 29-16" fill="none" stroke="#f3c79a"/>
-      <path d="M-13-12C-17-20-16-28-13-32L-7-30C-9-25-8-19-9-15Z" fill="#4a2a22"/>
-      ${has('hat') ? '<path d="M-14-32C-17-46-12-54-4-54 0-54 1-51 4-52 14-54 17-44 17-34Z" fill="#8a5540"/><path d="M-15-37C-5-33 9-33 17-38L18-32C8-28-6-28-15-31Z" fill="#c79a5a"/><path d="M-23-30C-16-34-8-29 2-30 12-30 19-35 28-31 25-25 12-24 2-24-9-24-21-24-23-30Z" fill="#70402f"/>' : '<path d="M-4-38C-8-44-12-44-14-42M0-38C-1-46-5-49-8-48M4-38C5-45 3-49 0-51" fill="none" stroke="#4a2a22" stroke-width="2"/>'}</g>
-    ${has('scarf') ? `<path data-j="tail" d="M-14-88C-22-86-30-90-41-84L-39-74C-30-79-22-76-13-79Z" fill="#b98436"/><path d="M-17-91C-8-86 6-85 13-90 17-86 16-80 12-78 2-74-10-75-17-79-20-83-20-88-17-91Z" fill="#d6a04c"/><path d="M-8-87L-9-76M2-86L3-76M-27-87L-26-78" stroke="${BONE}" stroke-width="3.6"/>` : ''}
-    <g data-j="arm" transform="translate(-4 -78)"><path d="M-7-5C-13 5-8 16 2 20 11 23 21 23 28 19L25 10C18 12 11 11 8 7 7 0 3-9-7-5Z" fill="${has('coat') ? '#76506e' : barrel ? SKIN : 'url(#rd-knit)'}"/><path d="M25 9.5C30 6 37 8 37 14 37 20 31 22 27 20Z" ${skin}/>
-    ${lamp ? `<g data-j="lamp" transform="translate(33 17)"><path d="M-6 8C-7-3 7-3 6 8" fill="none" stroke="${BRASS}" stroke-width="2"/><path d="M-6 8L6 8 8 13-8 13Z" fill="${BRASS}"/><path d="M-7 13C-11 20-9 27-6 31L6 31C9 27 11 20 7 13Z" fill="#ffd98c"/><path d="M0 17C5 22 4 28 0 29-4 28-4 23 0 17Z" fill="#fff6df" stroke="none"/><path d="M-9 31H9L10 36H-10Z" fill="${BRASS}"/></g>` : ''}</g></g>`
-}
-type Joints = Record<string, SVGGraphicsElement>
-const joints = (g: Element): Joints => Object.fromEntries([...g.querySelectorAll<SVGGraphicsElement>('[data-j]')].map((e) => [e.dataset.j!, e]))
-const turn = (e: SVGGraphicsElement | undefined, x: number, y: number, deg: number) => e?.setAttribute('transform', `translate(${x} ${y}) rotate(${deg.toFixed(1)})`)
-/** One moment of a walk. phase: steps taken, going: 0 standing, 1 walking, sit: 0 to 1. */
-function walk(j: Joints, phase: number, going: number, sit: number, swing: number) {
-  const a = Math.sin(phase * Math.PI) * 27 * going
-  turn(j.frontHip, 5, -42, a - 82 * sit); turn(j.backHip, -7, -42, -a - 74 * sit); turn(j.frontKnee, 0, 20, (a < 0 ? -a * 1.3 : 6 * going) + 22 * sit); turn(j.backKnee, 0, 20, (a > 0 ? a * 1.3 : 6 * going) + 8 * sit)
-  turn(j.backArm, -6, -80, a * 1.1 + 24 * sit); turn(j.arm, -4, -78, -a * 0.18 - 20 * sit); turn(j.lamp, 33, 17, swing); turn(j.head, -3, -88, Math.sin(phase * Math.PI * 2) * 2 * going + 7 * sit)
-}
+/** You, looking right, feet at 0,0. `lost` is how many of CLOTHES are gone; the last one leaves a barrel. */
+const person = (lost: number, size = 172) => cell('hero', 3, 2, Math.min(lost, CLOTHES.length), -size * 0.47, -size * 0.93, size)
 
 // ---------- bits of scenery ----------
 const die3 = (x: number, y: number, s: number, f: [number, number, number], r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s / 60})" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"><path d="M-30-14C-30-18-27-20-24-21L-4-33C-1-34 2-34 5-33L27-21C30-20 31-17 31-14L31 14C31 17 30 19 27 21L5 33C2 35-1 35-4 33L-24 21C-28 19-30 17-30 14Z" fill="#cbb48d"/>
   <path d="M-28-19L0-33 29-19 1-4Z" fill="#fff3d6" stroke="none"/><path d="M-29-17L0-3V34L-29 19Z" fill="${BONE}" stroke="none"/><g stroke="none"><g transform="matrix(.48 .25 -.48 .25 0.5 -33.5)">${face(f[0])}</g><g transform="matrix(.47 .24 0 .58 -28.5 -15.5)">${face(f[1])}</g><g transform="matrix(.47 -.24 0 .58 1.5 -1.5)">${face(f[2])}</g></g><path d="M-29-17L0-3 30-18M0-3V34" fill="none" stroke="#8a6540" stroke-width="1.5"/></g>`
-const jar = (x: number, y: number, s: number, what: 'pickle' | 'die' | 'teeth' = 'pickle') => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"><path d="M-11-33C-15-31-16-27-16-22L-15-3C-15 0-12 0-10 0H10C13 0 15 0 15-3L16-22C16-27 15-31 11-33Z" fill="#4c5c26"/>${what === 'pickle' ? '<path d="M-10-4C-14-10-11-20-7-23-2-22-3-9-5-3ZM0-3C-3-11 0-22 4-26 9-22 7-9 4-3ZM8-4C7-10 9-17 12-19 14-14 13-7 12-3Z" fill="#7d9a35"/><path d="M-8-17v.1M-7-10v.1M3-19v.1M4-11v.1" stroke="#b9cf6c" stroke-width="2" stroke-linecap="round"/>' : what === 'die' ? `<g transform="translate(-9 -21) rotate(12 9 9) scale(.3)"><rect width="60" height="60" rx="10" fill="${BONE}" stroke-width="4"/>${face(1)}</g>` : `<path d="M-10-15C-9-22 9-22 10-15L7-13H-7ZM-9-9H9C8-2-8-2-9-9Z" fill="#c96f5e"/><path d="M-7-14h14v3h-14zM-7-9h14v3h-14z" fill="${BONE}" stroke-width="1"/>`}
-  <path d="M-12-26C-12-15-11-8-11-4" fill="none" stroke="#dfe9b0" stroke-width="1.6" opacity=".6"/><path d="M-14-31C-15-39-11-41 0-41 11-41 15-39 14-31 9-28 5-33 0-30-5-33-9-28-14-31Z" fill="#a88a72"/><path d="M-12-34H12" stroke="#5a3326" stroke-width="2"/></g>`
-const HOUSE = `<g stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"><path d="M22-92V-128L41-131V-76Z" fill="#7a4034"/><path d="M19-128L44-132 43-124 20-121Z" fill="#a8553f"/><path d="M-46-62L49-66 43 0H-40Z" fill="#c4a67a"/><path d="M-46-62L-12-63-9 0H-40Z" fill="#dcc295" stroke="none"/><path d="M-64-55C-42-74-22-94-3-115 21-96 42-76 66-59L55-53C18-60-20-59-55-49Z" fill="#a8553f"/><path d="M-43-69C-15-76 15-76 44-70M-25-86C-10-90 10-90 23-88M-2-113L-1-58M-23-87L-26-56M20-91L25-57" fill="none" stroke="#6b2f26" stroke-width="2"/><path d="M-10 0V-32C-8-43 10-43 12-32V0Z" fill="${WOOD}"/><circle cx="7" cy="-17" r="2" fill="${BRASS}" stroke="none"/><path d="M-36-46H-18V-26H-35ZM22-47H40L38-27H22Z" fill="${LAMP}"/><path d="M-27-46V-26M-36-36H-18M31-47V-27M22-37H39" stroke-width="2"/></g>`
-const LAMPBIG = (x: number, y: number, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${INK}" stroke-width="2" stroke-linejoin="round"><path d="M-10-34C-24-52-12-66-10-88H10C12-66 24-52 10-34Z" fill="#ffd98c"/><path class="rd-flame" d="M0-72C10-60 8-46 0-42-8-46-9-56 0-72Z" fill="#fff6df" stroke="none"/><path d="M-13-34H13L9-22C26-20 34-8 32 0H-32C-34-8-26-20-9-22Z" fill="${BRASS}"/><path d="M-22-6C-20-12-15-15-9-16" fill="none" stroke="#ffe3a6" stroke-width="2.5"/></g>`
-const art = (inside: string, sky = '#2b1a30') => `<svg viewBox="0 0 320 320" aria-hidden="true"><rect width="320" height="320" fill="${sky}"/>${inside}<rect width="320" height="320" fill="url(#rd-edge)"/></svg>`
-const table = (y: number, tone = PLUM) => `<path d="M-5 ${y + 6}C90 ${y - 4} 230 ${y - 4} 325 ${y + 6}V325H-5Z" fill="${WOOD}"/><path d="M16 ${y + 14}C100 ${y + 6} 220 ${y + 6} 304 ${y + 14}L325 ${y + 74}V325H-5V${y + 74}Z" fill="${tone}"/><path d="M22 ${y + 20}C100 ${y + 12} 220 ${y + 12} 298 ${y + 20}L325 ${y + 88}M22 ${y + 20}L-5 ${y + 88}" fill="none" stroke="${BRASS}" stroke-width="1.6" stroke-dasharray="6 5" opacity=".6"/>`
 const glow = (x: number, y: number, r: number, k = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#rd-glow)" opacity="${k}"/>`
-const hill = `<path d="M-5 262C60 214 120 206 172 214 226 222 276 238 325 226V325H-5Z" fill="#3c2638"/><path d="M-5 262C60 214 120 206 172 214 226 222 276 238 325 226" fill="none" stroke="#7b5262" stroke-width="2"/>`
-
 /** Home in a barrel: the one ending that is not painted, because few will see it. */
-const BARREL = (lost: number = CLOTHES.length) => art(`<circle cx="246" cy="176" r="40" fill="#ffd98c"/>${glow(246, 176, 230)}<path d="M20 60C50 48 78 54 96 64M200 44C226 36 250 40 272 50" fill="none" stroke="#c77a68" stroke-width="7" stroke-linecap="round" opacity=".7"/>${hill}<path d="M196 218C190 250 170 280 120 325H250C246 280 226 246 214 219Z" fill="#8a6540"/><g transform="translate(218 222) scale(1.12)">${HOUSE}</g><path class="rd-smoke" d="M254 70C244 56 266 48 256 34 248 22 264 14 260 0" fill="none" stroke="${BONE}" stroke-width="6" stroke-linecap="round" opacity=".6"/><ellipse cx="74" cy="296" rx="50" ry="8" fill="#150c16" opacity=".5"/><g transform="translate(72 296) scale(1.35)">${person(lost, false)}</g>`, '#7a4152')
+const BARREL = () => `<svg viewBox="0 0 360 240" aria-hidden="true"><image href="${file('well')}" x="-20" y="-190" width="400" height="600"/>${cell('things', 4, 3, 6, 34, 96, 96)}<g transform="translate(204 232)">${person(CLOTHES.length, 236)}</g></svg>`
 
 // ---------- the stairs ----------
 const RISE = 17, TURN = Math.PI / 8, OUT = 150, WAY = 104, FLAT = 0.32 // fixed: the shape of the spiral, sixteen steps a turn, in drawing units
@@ -102,24 +67,26 @@ function shaft(tableNo: number, nailed: boolean) {
   for (let k = -22; k < 30; k++) {
     const a = Math.PI - k * TURN, z = Math.sin(a), p = ([[20, 1.7], [OUT, 0.5], [OUT, 0], [OUT, -0.5], [20, -1.7]] as const).map(([r, d]) => { const b = a + d * TURN * 1.06; return [r * Math.cos(b), k * RISE + r * Math.sin(b) * FLAT] })
     const line = (q: number[][]) => q.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '), far = z < -0.05, low = p.map(([x, y]) => [x, y + 9])
-    steps.push({ z, s: `<g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"><polygon points="${line(low)}" fill="${far ? '#2e1a20' : '#432419'}"/>${p.map((q, i) => { const n = (i + 1) % 5; return `<polygon points="${line([q, p[n], low[n], low[i]])}" fill="${far ? '#2e1a20' : '#4d2a1e'}" stroke="none"/>` }).join('')}<polygon points="${line(p)}" fill="${far ? '#42262a' : k % 2 ? '#8a5540' : '#7d4a37'}"/></g>` })
+    steps.push({ z, s: `<g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"><polygon points="${line(low)}" fill="${far ? '#2e1a20' : '#432419'}"/>${p.map((q, i) => { const n = (i + 1) % 5; return `<polygon points="${line([q, p[n], low[n], low[i]])}" fill="${far ? '#2e1a20' : '#4d2a1e'}" stroke="none"/>` }).join('')}<polygon points="${line(p)}" fill="url(#rd-wood)"/><polygon points="${line(p)}" fill="${far ? '#1d1420' : k % 2 ? '#6b3417' : '#7d4322'}" opacity="${far ? 0.62 : 0.5}"/></g>` })
   }
-  steps.sort((a, b) => a.z - b.z); const back = steps.filter((s) => s.z < -0.05), front = steps.filter((s) => s.z >= -0.05), bricks: string[] = [], shelves: string[] = []
-  for (let r = -18; r < 24; r++) for (let c = -7; c < 8; c++) if ((r * 7 + c * 13 + 400) % 5 < 3) bricks.push(`<path d="M${c * 62 + (r % 2 ? 31 : 0)} ${r * 24}h52"/>`)
-  for (let i = -3; i < 5; i++) { const x = i % 2 ? 62 : -78, y = i * 82 + 14; shelves.push(`<g transform="translate(${x} ${y})"><path d="M-52 3H52" stroke="${INK}" stroke-width="10"/><path d="M-52 2H52" stroke="${WOOD}" stroke-width="7"/>${jar(-32, -2, 1.05, i === 1 ? 'die' : 'pickle')}${jar(2, -2, 1.25, i === 0 || i === 4 ? 'teeth' : 'pickle')}${jar(35, -2, 0.95, i === 2 ? 'die' : 'pickle')}</g>`) }
-  const door = (x: number, y: number, n: number) => `<g transform="translate(${x} ${y})"><path d="M-46 3V-112C-44-150 44-150 46-112V3Z" fill="#241420" stroke="${INK}" stroke-width="2"/><path d="M-41 2V-110C-38-141 38-141 41-110V2" fill="none" stroke="#6b4a55" stroke-width="7" stroke-dasharray="17 3"/><path d="M-36 2V-108C-32-133 32-133 36-108V2Z" fill="${LAMP}"/><g data-j="${n === tableNo ? 'door' : ''}"><path d="M-36 2V-108C-32-133 32-133 36-108V2Z" fill="${WOOD}" stroke="${INK}" stroke-width="2"/><path d="M-18 2V-122M0 2V-127M18 2V-122" stroke="${INK}" stroke-width="1.5"/><path d="M-36-96H30M-36-22H30" stroke="${BRASS}" stroke-width="6"/><circle cx="26" cy="-56" r="4" fill="${BRASS}" stroke="${INK}"/><g transform="translate(-15 -82) scale(.5)"><rect width="60" height="60" rx="11" fill="${BONE}" stroke="${INK}" stroke-width="4"/>${face(n + 1)}</g></g></g>`
+  steps.sort((a, b) => a.z - b.z); const back = steps.filter((s) => s.z < -0.05), front = steps.filter((s) => s.z >= -0.05)
+  const wall = [-1, 0, 1].flatMap((c) => [-1, 0, 1].map((r) => `<image href="${file('well')}" width="561" height="841" transform="translate(${c * 560} ${60 + r * 840}) scale(${c ? -1 : 1} ${r ? -1 : 1}) translate(-280.5 -420.5)"/>`)).join('') // mirrored on every side, so that it goes on for ever
+  const door = (x: number, y: number, n: number) => `<g transform="translate(${x} ${y})"><path d="M-52 2V-92C-46-140 46-140 52-92V2Z" fill="${LAMP}"/><g data-j="${n === tableNo ? 'door' : ''}">${thing('door', 0, -68, 146)}<g transform="translate(-13 -44) scale(.42)"><rect width="60" height="60" rx="11" fill="${BONE}" stroke="${INK}" stroke-width="4"/>${face(n + 1)}</g></g></g>`
   const ledge = (x: number, y: number) => `<path d="M${x - 62} ${y}H${x + 78}L${x + 70} ${y + 16}H${x - 56}Z" fill="#7d4a37" stroke="${INK}" stroke-width="2"/>`
-  return `<rect x="-520" y="-500" width="1040" height="1100" fill="#271626"/><g stroke="#3a2337" stroke-width="15">${bricks.join('')}</g>${shelves.join('')}${ledge(-DOOR, -6)}${door(-DOOR, -8, tableNo - 1)}${ledge(DOOR, 8 * RISE)}${door(DOOR, 8 * RISE - 2, tableNo)}
+  return `${wall}${ledge(-DOOR, -6)}${door(-DOOR, -8, tableNo - 1)}${ledge(DOOR, 8 * RISE)}${door(DOOR, 8 * RISE - 2, tableNo)}
     ${nailed ? `<g transform="translate(${DOOR - 64} ${8 * RISE - 92}) rotate(-14)">${thing('die', 0, 0, 27)}<path d="M0-3L-9-16" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M0-3L-9-16" stroke="#b9aeb4" stroke-width="3" stroke-linecap="round"/><path d="M-14-13L-5-19" stroke="#b9aeb4" stroke-width="4" stroke-linecap="round"/></g>` : ''}
     ${back.map((s) => s.s).join('')}<path d="M-15-520H15V640H-15Z" fill="#5a3326" stroke="${INK}" stroke-width="2"/><path d="M-9-520V640M6-520V640" stroke="#45261d" stroke-width="2"/>${front.map((s) => s.s).join('')}`
 }
 
 const DEFS = `<svg class="rd-defs" aria-hidden="true"><defs>
+  <pattern id="rd-wood" width="130" height="130" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><image href="${WOODS}" width="130" height="130"/></pattern>
   <pattern id="rd-knit" width="12" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(4)"><rect width="12" height="13" fill="#d8c7a3"/><rect width="12" height="6.5" fill="#96402f"/><path d="M0 3h12M0 10h12" stroke="#0002" stroke-width="1" stroke-dasharray="2 1.5"/></pattern>
   <radialGradient id="rd-glow"><stop offset="0" stop-color="#ffb648" stop-opacity=".62"/><stop offset=".5" stop-color="#d9702f" stop-opacity=".2"/><stop offset="1" stop-color="#d9702f" stop-opacity="0"/></radialGradient>
   <radialGradient id="rd-edge" cx=".5" cy=".48" r=".74"><stop offset=".62" stop-color="#150c16" stop-opacity="0"/><stop offset="1" stop-color="#150c16" stop-opacity=".78"/></radialGradient>
   <radialGradient id="rd-dark" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="300"><stop offset="0" stop-color="#ffb648" stop-opacity=".3"/><stop offset=".2" stop-color="#d9702f" stop-opacity=".1"/><stop offset=".42" stop-color="#1d1420" stop-opacity=".12"/><stop offset="1" stop-color="#150c16" stop-opacity=".94"/></radialGradient></defs></svg>`
 
+type Joints = Record<string, SVGGraphicsElement>
+const joints = (g: Element): Joints => Object.fromEntries([...g.querySelectorAll<SVGGraphicsElement>('[data-j]')].map((e) => [e.dataset.j!, e]))
 /** One of the four pictures painted on a sheet. */
 const painted = (sheet: 'story' | 'finale', n: number) => `<i class="rd-paint rd-${sheet}" style="background-position:${(n % 2) * 100}% ${Math.floor(n / 2) * 100}%"></i>`
 export class Road {
@@ -197,7 +164,7 @@ export class Road {
       : down ? [[0.1, () => audio.ui('stairs')]] : [[0.4, () => audio.ui('back')], [1.2, () => audio.ui('part')], [1.45, () => { if (news.lost) { hook(news.lost)?.append(picture(news.lost)); audio.ui('press') } }], [2.7, () => audio.ui('stairs')]]
     if (news.lost && !down) j.spare.innerHTML = thing(news.lost, 0, 0, 46); if (news.back) j.spare.innerHTML = thing(news.back, 0, 0, 40)
     if (news.back) this.dress(j.me, bare + 1) // it comes back on the way down
-    let me = joints(j.me), dressed = !news.back; const calm = settings.reduced
+    let dressed = !news.back; const calm = settings.reduced
     const pose = (s: number) => {
       let k = 0, going = 1, sit = 0, x: number, y: number, spin = 0 // spin also leans back while sitting
       if (down) { k = ease((s - 0.25) / 3.75) * 9.3 - 0.6; going = clamp(Math.min(s * 2, (4.15 - s) * 4)) } else { k = 3.2 + ease((s - 2.75) / 1.8) * 5.6; going = s > 2.75 ? clamp((4.6 - s) * 4) : 0; sit = s < 2.2 ? 1 : 1 - ease((s - 2.2) / 0.45) }
@@ -205,13 +172,13 @@ export class Road {
       if (!down && s < 1.25) { const u = clamp((s - 0.4) / 0.85), [lx, ly] = spot(3.2, WAY); x = DOOR + (lx - DOOR) * u; y = 8 * RISE - 20 + (ly - 8 * RISE + 20) * u - Math.sin(u * Math.PI) * 74; spin = calm ? 0 : (1 - u) * -400 - 13; j.me.setAttribute('opacity', s < 0.4 ? '0' : '1') }
       if (!down && s >= 1.25) spin = -13 * sit
       const rock = calm ? 3 : 9 + 9 * going, swing = Math.sin(s * 4.3) * rock, bump = !down && s > 1.25 ? Math.max(0, 1 - (s - 1.25) * 3) : 0
-      walk(me, k, going, sit, swing); y += 38 * sit - Math.abs(Math.sin(k * Math.PI)) * 2.5 * going; const cold = bare > 1 && !calm ? Math.sin(s * 52) * 0.7 : 0
-      j.me.setAttribute('transform', `translate(${(x + cold).toFixed(1)} ${y.toFixed(1)}) translate(0 -45) rotate(${spin.toFixed(1)}) translate(0 45) scale(1 ${(1 - bump * 0.14).toFixed(3)})`)
+      const sway = calm ? 0 : Math.sin(k * Math.PI) * 5 * going; y += 38 * sit - Math.abs(Math.sin(k * Math.PI)) * 7 * going; const cold = bare > 1 && !calm ? Math.sin(s * 52) * 0.7 : 0
+      j.me.setAttribute('transform', `translate(${(x + cold).toFixed(1)} ${y.toFixed(1)}) translate(0 -45) rotate(${(spin + sway).toFixed(1)}) translate(0 45) scale(1 ${(1 - bump * 0.14).toFixed(3)})`)
       j.dust?.setAttribute('transform', `translate(${spot(3.2, WAY)[0]} ${spot(3.2, WAY)[1] + 4}) scale(${(1.6 - bump * 0.7).toFixed(2)})`); j.dust?.setAttribute('opacity', (bump * 0.9).toFixed(2))
       // the door: thrown open, or opening as you come
       const open = down ? ease((s - 3.35) / 0.6) : s < 1.7 ? ease((s - 0.34) / 0.12) * (1 - ease((s - 1.45) / 0.2)) : ease((s - 4) / 0.5); j.door?.setAttribute('transform', `translate(${(-36 * open).toFixed(1)} 0) scale(${(1 - 0.86 * open).toFixed(3)} 1)`)
       if (news.lost && !down) { const u = clamp((s - 0.62) / 0.8); j.spare.setAttribute('opacity', s < 0.62 || u >= 1 ? '0' : '1'); j.spare.setAttribute('transform', `translate(${DOOR - 90 * u} ${8 * RISE - 60 - 330 * u}) rotate(${calm ? 0 : u * 300})`) }
-      if (news.back) { const u = clamp((s - 1.3) / 0.6); j.spare.setAttribute('opacity', u <= 0 || u >= 1 ? '0' : '1'); j.spare.setAttribute('transform', `translate(${x + 60 * (1 - u)} ${y - 80 - 230 * (1 - u) ** 2}) rotate(${calm ? 0 : 200 * (1 - u)})`); if (u >= 1 && !dressed) { dressed = true; this.dress(j.me, bare); me = joints(j.me) } }
+      if (news.back) { const u = clamp((s - 1.3) / 0.6); j.spare.setAttribute('opacity', u <= 0 || u >= 1 ? '0' : '1'); j.spare.setAttribute('transform', `translate(${x + 60 * (1 - u)} ${y - 80 - 230 * (1 - u) ** 2}) rotate(${calm ? 0 : 200 * (1 - u)})`); if (u >= 1 && !dressed) { dressed = true; this.dress(j.me, bare)} }
       const tall = innerHeight > innerWidth, vh = tall ? 500 : 340, vw = vh * innerWidth / innerHeight, cx = x * (tall ? 0.72 : 0.22), cy = y - 58, side = tall ? 0.5 : 0.66, jolt = calm ? 0 : bump * Math.sin(s * 60) * 5
       const ox = vw * side - cx, oy = vh * (tall ? 0.53 : 0.52) - cy + jolt; svg.setAttribute('viewBox', `0 0 ${vw.toFixed(1)} ${vh}`); j.world.setAttribute('transform', `translate(${ox.toFixed(1)} ${oy.toFixed(1)})`)
       dark.setAttribute('cx', (x + ox + 28 + swing * 0.5).toFixed(1)); dark.setAttribute('cy', (y + oy - 40).toFixed(1)); j.night.setAttribute('opacity', '1')

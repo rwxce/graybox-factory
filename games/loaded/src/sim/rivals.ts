@@ -22,7 +22,7 @@ export const has = (rule: Rule, table: number) => table >= UNLOCK[rule]
 export const TWO_TRICKS = 4 // fixed: from the fifth table on, two tricks a hand
 export const RIVALS: Rival[] = [
   { id: 'pim', prize: 'doorbell', away: [1, 1.8], rest: 0.4, speed: 5, stay: [0.7, 1.4], bait: 'follow', trust: 1, nose: 0.25, skill: 0.45, blind: ['paint', 'lead', 'file'], cheats: [], heavy: 0, eye: 1 },
-  { id: 'odile', prize: 'teapot', away: [0.9, 1.6], rest: 0.3, speed: 4, stay: [0.8, 1.6], bait: 'beside', trust: 1, nose: 0.4, skill: 0.92, sharp: 'lead', blind: ['paint'], cheats: [], heavy: 1, eye: 1 },
+  { id: 'odile', prize: 'teapot', away: [0.9, 1.5], rest: 0.27, speed: 4.5, stay: [0.7, 1.4], bait: 'beside', trust: 0.9, nose: 0.65, skill: 0.97, sharp: 'lead', blind: ['paint'], cheats: [], heavy: 1, eye: 1 },
   { id: 'anselm', prize: 'armchair', away: [1.4, 2.6], rest: 0.4, speed: 6, stay: [0.7, 1.3], bait: 'follow', trust: 0.6, nose: 0.5, skill: 0.92, sharp: 'paint', blind: ['lead'], cheats: [], heavy: 1, eye: 1 },
   { id: 'dolores', prize: 'stove', away: [0.8, 1.5], rest: 0.25, speed: 3, stay: [0.9, 1.7], bait: 'follow', trust: 0.9, nose: 0.6, skill: 0.92, sharp: 'lead', blind: ['file'], cheats: ['thump'], heavy: 2, eye: 1 },
   { id: 'quill', prize: 'door', away: [0.8, 1.4], rest: 0.25, speed: 8, stay: [0.5, 1.1], bait: 'follow', trust: 0.75, nose: 0.8, skill: 0.96, sharp: 'file', blind: ['paint'], cheats: ['mouth'], heavy: 2, eye: 1 },

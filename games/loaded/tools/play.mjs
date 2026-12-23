@@ -68,7 +68,7 @@ const PARTS = {
   // Every size, every rival: hat, brows and eyes in the picture, buttons apart, dice in the picture, no key in place of words.
   async sizes() {
     const list = [[360, 640], [375, 667], [390, 844], [430, 932], [667, 375], [844, 390], [768, 1024], [1024, 768], [1280, 720], [1920, 1080]]
-    const g = await open('sizes'), { p, G, ok } = g, bad = { face: [], dice: [], button: [], key: [], bubble: [] }
+    const g = await open('sizes'), { p, G, ok } = g, bad = { face: [], dice: [], button: [], key: [], bubble: [], panel: [] }
     for (let n = 0; n < 7; n++) {
       await g.table(n); await G(() => window.__game.act({ do: 'throw' })); await g.until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown); await g.blind(2)
       for (const [w, h] of list) {
@@ -79,6 +79,10 @@ const PARTS = {
         bad.button.push(...(await G(BUTTONS)).map((x) => `${where} ${x}`)); bad.key.push(...(await G(KEY_ON_PAGE)).map((x) => `${where} ${x}`))
       }
     }
+    // Hands on the table: the dice they are asking about stay in sight, and so does the mark on the crooked one.
+    for (const n of [1, 6]) { await p.setViewportSize({ width: 390, height: 844 }); await g.table(n); await G(() => window.__game.act({ do: 'throw' })); await g.until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown); await G(() => { const d = window.__game.duel; d.me.dice[3].paint = [1]; d.me.dice[3].pips[1] = 6; d.suspicion = 100 }); await g.until(() => window.__game.duel.phase === 'hands')
+      for (const [w, h] of list) { await p.setViewportSize({ width: w, height: h }); await G(() => { window.__game.duel.wait = 4 }); await p.waitForTimeout(800); const r = await G(() => { const b = document.querySelector('.panel').getBoundingClientRect(), a = window.__game.where(0), c = window.__game.where(1), half = (c.x - a.x) * 0.42; return { hit: [0, 1, 2, 3, 4].filter((i) => { const q = window.__game.where(i); return q.x + half > b.left && q.x - half < b.right && q.y + half * 0.9 > b.top && q.y - half < b.bottom }), marks: [...document.querySelectorAll('.mark')].filter((m) => !m.hidden).length } }); if (r.hit.length || r.marks !== 1) bad.panel.push(`${n + 1}@${w}x${h} dice ${r.hit.map((i) => i + 1)} marks ${r.marks}`); if (n === 1 && (w === 390 || w === 1280 || w === 667)) await g.shot('hands-' + w) } }
+    ok('the panel never lies on the dice, and the crooked one is marked', !bad.panel.length, bad.panel.join(' ; '))
     ok('hat and eyes inside the picture, every rival and size', !bad.face.length, bad.face.slice(0, 6).join(' ; ')); ok('nobody talks over their own eyes', !bad.bubble.length, bad.bubble.slice(0, 8).join(' ')); ok('all five dice in reach', !bad.dice.length, [...new Set(bad.dice)].slice(0, 6).join(' ; ')); ok('buttons apart and big enough', !bad.button.length, [...new Set(bad.button)].slice(0, 6).join(' ; ')); ok('no key in place of words', !bad.key.length, [...new Set(bad.key)].slice(0, 6).join(' ; '))
     await g.close()
   },

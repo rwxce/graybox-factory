@@ -1,0 +1,5 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as well.png in the current folder and do nothing else. style-reference.png is the style: same brushwork, same cellar.
+
+WHAT: a tall background for a comic game, portrait 2:3 (1024x1536): the curved inside WALL of a deep round stairwell in an old cellar, seen straight on, going down out of the picture. Old uneven stone blocks and a few beams; here and there a crooked shelf with jars of pickles, a hanging string of garlic, a small barrel, a rat looking out of a hole. It is a BACKGROUND: quiet, low contrast, dark, the details mostly near the left and right edges, the middle third plain stone. No stairs, no steps, no handrail, no door: the game adds them. The top and the bottom edge should look alike, so that it can continue.
+PALETTE: deep aubergine #1d1420 and #43283f, warm brown #5a3326, touches of pickle green #9cc53b and amber #ffb648. LIGHT: dim, a warm amber glow in the middle of the picture as if a small lamp were passing in front, fading to dark aubergine at the edges.
+MUST NOT APPEAR: text, numbers, people, stairs, dice, blood, bones.

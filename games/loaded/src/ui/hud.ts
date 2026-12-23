@@ -1,7 +1,7 @@
 // What is written over the table while you play. The dice themselves say most of it.
 import type { Ev } from '../events.ts'
-import { can, guilty, hisCount, myCount, placeOf, watched, type Act, type Duel, type Target } from '../sim/duel.ts'
-import type { Dir } from '../sim/dice.ts'
+import { can, guilty, hisCount, LENT, myCount, placeOf, smelliest, watched, type Act, type Duel, type Target } from '../sim/duel.ts'
+import { crooked, type Dir } from '../sim/dice.ts'
 import { has, RIVALS } from '../sim/rivals.ts'
 import { t } from '../strings.ts'
 import { small } from '../lines.ts'
@@ -34,6 +34,7 @@ export class Hud {
     this.hands = [0, 1].map(() => { const h = el('i', 'hand', ''); h.hidden = true; r.insertBefore(h, this.score); return h })
     this.panel = el('div', 'panel', '', r); this.panel.hidden = true
   }
+  chin: () => { x: number; y: number } = () => ({ x: 200, y: 200 }) // where their face ends: words start there
   say(text: string) { if (!text) return; put(this.bubble, text); this.bubble.classList.remove('on'); void this.bubble.offsetWidth; this.bubble.classList.add('on'); this.saying = 1.2 + text.length * 0.055 }
   pop(text: string, x: number, y: number, cls = '') { const e = el('b', 'pop ' + cls, text, this.pops); e.style.left = x + 'px'; e.style.top = y + 'px'; setTimeout(() => e.remove(), 1500); return e }
   /** One short prompt at the moment it is of use, until it has been done. */
@@ -59,7 +60,7 @@ export class Hud {
   recall(l: string[]) { this.taught = new Set(l) }
   event(e: Ev, d: Duel) {
     const at = (i: number, his = false) => { const s = spot(i, his); return onPage(s.x, s.y + 0.9, s.z) }
-    if (e.type === 'rat' && e.who === 'me') { const p = at(e.i!); this.pop('', p.x, p.y + 46, 'rat').innerHTML = RAT }
+    if (e.type === 'rat' && e.who === 'me') { const p = at(e.i!); const f = onPage(spot(e.i!).x, 0, 3.15); this.pop('', p.x, f.y, 'rat').innerHTML = RAT }
     if (e.type === 'keep' || e.type === 'throw' && d.me.left < 2) this.learn('keep')
     if (e.type === 'throw' && e.who === 'me') this.learn('throw'); if (e.type === 'tip') { this.learn('tip'); this.learn('letgo'); const p = at(e.i!); this.pop(String(myCount(d).values[e.i!]), p.x, p.y, 'green') }
     if (e.type === 'stop') this.learn('stop'); if (e.type === 'sleeve') this.learn('sleeve'); if (e.type === 'distract') this.learn('distract'); if (e.type === 'double') this.learn('double'); if (e.type === 'accuse') this.learn('accuse')
@@ -86,13 +87,13 @@ export class Hud {
     else { put(a, 0.35, 3.1, 8, -1); put(b, 3.65, 3.1, -8, 1) }
   }
   update(d: Duel, dt: number) {
-    this.mitts(d)
+    this.mitts(d); this.mark(d)
     const r = RIVALS[d.table], c = myCount(d), h = hisCount(d), m = d.phase === 'mine'
     put(this.name, t(`rival.${r.id}.name`)); this.matches(this.his, d.matches[1]); this.matches(this.mine, d.matches[0])
     const sus = has('suspicion', d.table); show(this.meter, sus); if (sus) { this.bar.style.height = d.suspicion + '%'; this.meter.style.setProperty('--k', String(d.suspicion / 100)); this.meter.setAttribute('aria-label', `${t('hud.suspicion')} ${Math.round(d.suspicion)}`) }
     this.vignette.style.setProperty('--k', String(d.phase === 'hands' ? 1 : Math.max(0, d.suspicion - 50) / 70))
     if (this.saying > 0 && (this.saying -= dt) <= 0) this.bubble.classList.remove('on')
-    const face = onPage(0, 1.5, -3.9); this.bubble.style.top = Math.max(60, face.y) + 'px'
+    const chin = this.chin(); this.bubble.style.top = chin.y + 10 + 'px'; this.bubble.style.left = chin.x + 'px'
     // sums, on the table beside the dice they belong to
     const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling, a = onPage(0, 0.1, 0.1), b = onPage(0, 0.1, -1.35)
     show(this.score, mineOn); if (mineOn) { const s = c.rats >= 3 || d.spoilt ? `<b>0</b> <small>${d.spoilt ? t('hud.spoilt') : t('hud.rat3')}</small>` : `<span>${c.sum} × ${c.match}</span> <b>${c.total}</b>${c.rats ? `<small>${RAT.repeat(c.rats)}</small>` : ''}`; if (this.score.innerHTML !== s) this.score.innerHTML = s; this.score.style.left = a.x + 'px'; this.score.style.top = a.y + 'px'; this.score.classList.toggle('win', d.phase === 'score' && !d.spoilt && c.total > d.told); this.score.classList.toggle('dead', c.rats >= 3 || d.spoilt) }
@@ -106,6 +107,12 @@ export class Hud {
     set(this.sleeve, can(d, 'sleeve') || !!d.pull, t('btn.sleeve')); set(this.distract, can(d, 'distract'), `${t('btn.distract')} ${d.distractions}`); set(this.accuse, can(d, 'accuse'), t('btn.accuse')); set(this.double, can(d, 'double'), t('btn.double'))
     this.sleeve.style.setProperty('--p', String(d.pull?.p ?? 0)); this.root.classList.toggle('safe', m && d.me.thrown && d.tricks > 0 && !d.eyes.on && !d.eyes.warned)
     this.root.classList.toggle('pointing', d.pointing); this.root.classList.toggle('asking', !!this.panelFor); this.pointers(d); this.ask(d)
+  }
+  private marks: HTMLElement[] = []
+  /** Hands on the table: which of yours are crooked, and which one you would swallow. */
+  private mark(d: Duel) {
+    const on = d.phase === 'hands', worst = on && can(d, 'swallow') ? smelliest(d) : -1
+    for (let i = 0; i < 5; i++) { const x = d.me.dice[i], yes = on && !!x && x.id < LENT && crooked(x); let m = this.marks[i]; if (!m) { if (!yes) continue; m = this.marks[i] = el('i', 'mark', '', this.root); el('b', '', '', m) } show(m, yes); if (yes) { const p = onPage(spot(i).x, 0.9, spot(i).z + (d.me.kept[i] ? 0.5 : 0)); m.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; m.classList.toggle('eat', i === worst) } }
   }
   private pointers(d: Duel) { // touch what is wrong
     const key = d.pointing ? 'on' : ''; if (this.point.dataset.key === key) return; this.point.dataset.key = key; this.point.replaceChildren(); if (!d.pointing) return

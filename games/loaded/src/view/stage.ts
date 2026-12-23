@@ -4,7 +4,7 @@ import { settings } from '../settings.ts'
 import { tune } from '../tuning.ts'
 export const canvas = document.querySelector<HTMLCanvasElement>('#game')!
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15
 export const scene = new THREE.Scene(); scene.background = new THREE.Color('#1d1420'); scene.fog = new THREE.Fog('#1d1420', 17, 34)
 export const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60)
 export const LAMP = new THREE.Vector3(-3.5, 1.9, -0.9)
@@ -19,7 +19,7 @@ export function resize() {
   place()
 }
 function place() {
-  const { w, h, wide } = frame, k = lean.now
+  const { w, h, wide } = frame, k = lean.now * (wide ? 1 : 0.15) // upright there is no room to come closer: the outer dice would leave the picture
   camera.fov = wide ? 38 : 46; camera.rotation.set(0, 0, 0)
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), dist = wide ? 14.4 : Math.max(9.4, HALF / (tan * camera.aspect) - 0.6)
   const tilt = THREE.MathUtils.degToRad(wide ? 24 : 36) + k * 0.12

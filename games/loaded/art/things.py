@@ -12,6 +12,11 @@ def sheet(name, cols, rows, size, out, q=88):
         page.alpha_composite(im, (c * size[0] + (size[0] - im.width) // 2, r * size[1] + (size[1] - im.height) // 2 if name == 'things' else r * size[1] + size[1] - im.height))
     page.save(OUT / out, quality=q, method=6); print(out, page.size, (OUT / out).stat().st_size // 1024, 'KB')
 sheet('hand', 2, 2, (320, 360), 'hand.webp'); sheet('things', 4, 3, (200, 200), 'things.webp')
-for n in ('story', 'finale'):
-    if (RAW / f'{n}-1.png').exists(): Image.open(RAW / f'{n}-1.png').convert('RGB').resize((1536, 1024), Image.LANCZOS).save(OUT / f'{n}.webp', quality=82, method=6); print(n, (OUT / f'{n}.webp').stat().st_size // 1024, 'KB')
+def split(n, m=14):  # the lines between the pictures go: each one is cut a little inside
+    im = Image.open(RAW / f'{n}-1.png').convert('RGB'); W, H = im.size; o = Image.new('RGB', (1536, 1024))
+    for i in range(4): c, r = i % 2, i // 2; o.paste(im.crop((c * W // 2 + m, r * H // 2 + m * 2 // 3, (c + 1) * W // 2 - m, (r + 1) * H // 2 - m * 2 // 3)).resize((768, 512), Image.LANCZOS), (c * 768, r * 512))
+    o.save(OUT / f'{n}.webp', quality=82, method=6); print(n, (OUT / f'{n}.webp').stat().st_size // 1024, 'KB')
+split('story'); split('finale')
+Image.fromarray(cut(Image.open(RAW / 'hero-1.png'))).resize((1200, 800), Image.LANCZOS).save(OUT / 'hero.webp', quality=88, method=6)
+Image.open(RAW / 'well-1.png').convert('RGB').resize((768, 1152), Image.LANCZOS).save(OUT / 'well.webp', quality=78, method=6)
 (HERE.parent / 'public').mkdir(exist_ok=True); Image.open(RAW / 'icon-1.png').convert('RGB').resize((1024, 1024)).save(HERE.parent / 'public/icon.png', optimize=True)

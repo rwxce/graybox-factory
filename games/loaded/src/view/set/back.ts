@@ -33,7 +33,7 @@ const row = (to: THREE.Group, from: number, till: number, step: number, seed: nu
 
 function build(table: number) {
   const L = lookOf(table), back = new THREE.Scene(), cosy = table === 6; back.background = new THREE.Color(L.air); back.fog = new THREE.Fog(L.air, 19, 47)
-  const X = -0.5; vault(back, X, 5, 5.9); floor(back)
+  const mid = -0.5; vault(back, mid, 5, 5.9); floor(back)
   // The right: jars, and among them the odd one, where it is seen beside the head on a phone too.
   const lid = cosy ? 'crochet' : 'cloth', rack = shelves(8.4, [0.5, 2.95, 5.4], (b, k) => row(b, -3.45, 3.7, 1.52, 50 + k * 7 + table, (i) => {
     if (k === 1 && i === 0) return jar(3, { odd: L.odd, lid, bright: 0.95 })
@@ -55,7 +55,7 @@ function build(table: number) {
   // Light: what is left of the lamp, the breath of the jars, and something burning far down the vault.
   const lamp = new THREE.PointLight(cosy ? '#ffa860' : '#ff9d4a', 150 * L.warm, 40, 1.6); lamp.position.set(-1.6, 7.4, 0.4); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.004; lamp.shadow.normalBias = 0.05; lamp.shadow.radius = 5
   const jars = new THREE.PointLight('#9cc53b', 11, 9, 1.5); jars.position.set(5.6, 5.6, -7.4); const low = new THREE.PointLight('#9cc53b', 9, 9, 1.5); low.position.set(7.4, 2, -7.6)
-  const end = new THREE.PointLight(L.end, 110 * L.far, 18, 1.5); end.position.set(X - 0.5, 1.5, WALL - 8); back.add(new THREE.HemisphereLight(L.fill, '#6a4a68', 4.2), lamp, jars, low, end); const far = glow(9, L.end, 0.3 * L.far); far.position.set(X - 0.8, 1.6, WALL - 11); back.add(far)
+  const end = new THREE.PointLight(L.end, 110 * L.far, 18, 1.5); end.position.set(mid - 0.5, 1.5, WALL - 8); back.add(new THREE.HemisphereLight(L.fill, '#6a4a68', 4.2), lamp, jars, low, end); const far = glow(9, L.end, 0.3 * L.far); far.position.set(mid - 0.8, 1.6, WALL - 11); back.add(far)
   if (cosy) { const s = new THREE.PointLight('#ffb466', 26, 14, 1.5); s.position.set(-4, 4.6, -7.6); back.add(s) }
   return back
 }

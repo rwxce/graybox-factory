@@ -31,7 +31,7 @@ void main() { vec2 p = vec2(u.x, 1. - u.y); vec4 c = texture2D(map, vec2((cell.x
 
 export class RivalView {
   root = new THREE.Group(); private body: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; private head: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; private pivot = new THREE.Group(); private gaze: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
-  private id: RivalId | null = null; private entry: Entry | null = null; private mood: Face | null = null; private hold = 0; private side = 1; private aim = new THREE.Vector2(); private jump = 0; private lunge = 0; private face: Face = 'watching'; private pop = 0; private blink = 2
+  private id: RivalId | null = null; private entry: Entry | null = null; private mood: Face | null = null; private hold = 0; private side = 1; private aim = new THREE.Vector2(); private jump = 0; private lunge = 0; private face: Face = 'watching'; private pop = 0
   constructor() {
     this.body = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, fog: false, depthWrite: false }))
     this.head = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, toneMapped: false, uniforms: { map: { value: null }, cell: { value: new THREE.Vector2() }, eyeA: { value: new THREE.Vector4() }, eyeB: { value: new THREE.Vector4() }, gaze: { value: new THREE.Vector2() }, iris: { value: new THREE.Color('#5a3b1e') }, lamp: { value: 1 }, wide: { value: 0.78 }, blink: { value: 0 }, dusk: { value: 0 }, fade: { value: 1 } } }))
