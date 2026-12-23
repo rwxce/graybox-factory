@@ -396,9 +396,11 @@ html:has(body.play-page) { overscroll-behavior: none; }
  .stage .orbit{inset:0 12px;width:calc(100% - 24px)}
  .stage .orbit{object-position:var(--phone,50% 50%)} /* film.phone in its card */
  .showcase{left:22px;translate:none} /* the speaker is on the right */
- .showcase{gap:8px;padding:4px 6px 4px 13px}
- .showcase-name{font-size:12px}
- .showcase button{padding:0 max(0px,calc((127px - 9px*(var(--games) - 1))/(2*var(--games))))} /* 4px with eight games; with more, the row keeps its width and does not cover the speaker */
+ .showcase{gap:8px;padding:4px 6px 4px 13px;box-sizing:border-box;max-width:262px} /* as far as the speaker: a long name or more games bring the dots closer */
+ .showcase-name{flex:none;font-size:12px}
+ .showcase-dots{flex:0 1 auto;min-width:0}
+ .showcase button{flex:0 1 auto;width:17px;min-width:0;padding:0}
+ .showcase [aria-pressed=true]{flex:none;width:38px}
  .stage .game.is-attract .hud{display:none}
 }
 @media(prefers-reduced-motion:reduce){.stage .orbit,.showcase button i{transition:none}.showcase-name.swap{animation:none}}

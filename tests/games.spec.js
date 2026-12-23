@@ -45,7 +45,11 @@ test.describe("on a phone", () => {
       await page.tap(`[data-preview="${card.slug}"]`);
       await expect(on).toHaveText([card.texts.ca.button]);
       await expect(on).toHaveAttribute("href", href(card));
-      if (card.film) await expect(page.locator(`.orbit[data-game="${card.slug}"]`)).toHaveCSS("opacity", "1");
+      if (!card.film) continue;
+      await expect(page.locator(`.orbit[data-game="${card.slug}"]`)).toHaveCSS("opacity", "1");
+      // The name of the game must not push the row over the speaker.
+      const row = await page.locator(".showcase").boundingBox(), speaker = await page.locator(".stage .sound").boundingBox();
+      expect(speaker.x - row.x - row.width, `${card.name}: from its name to the speaker`).toBeGreaterThan(0);
     }
     expect(errors).toEqual([]);
   });
