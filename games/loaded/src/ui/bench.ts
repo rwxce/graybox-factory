@@ -23,7 +23,7 @@ const ICON = {
   lead: '<svg viewBox="0 0 32 32"><path fill="none" stroke="#8d8594" stroke-width="2.6" stroke-linecap="round" d="M19.5 15.5 25 8.5"/><path stroke="#a4683c" stroke-width="4.6" stroke-linecap="round" d="M25.5 7.8 28.6 3.8"/><path fill="#77707f" d="M1.5 14.5h19.3c0 6-3.8 10-8.6 10-4.7 0-8-3.2-8.7-7.8z"/><ellipse cx="11.8" cy="14.5" rx="8.7" ry="2.7" fill="#e3e6ee"/><path fill="#c9ccd4" d="M2.2 16.5c1.7 3.5 1.5 6 .9 8.3-.4 1.7-2.6 1.5-2.7-.2-.1-2.4 1.6-4.6 1.8-8.1z"/></svg>',
   file: '<svg viewBox="0 0 32 32"><g transform="rotate(45 16 16)"><path fill="#a4683c" d="M12.8 23c-.6 2.5-.2 7.5 1 9.5h4.4c1.2-2 1.6-7 1-9.5z"/><path fill="#d9ab55" d="M13.5 21.2h5V23.4h-5z"/><path fill="#b9b4bd" d="M13 21V-1.2L15.2-4h2.2L19 -1.2V21z"/><path stroke="#5d5663" stroke-width="1.1" d="m13 1 6 3.5M13 5l6 3.5M13 9l6 3.5M13 13l6 3.5M13 17l6 3.5M13-2.5l6 3.2"/></g></svg>',
   jar: '<svg viewBox="0 0 32 32"><path fill="#9cc53b" fill-opacity=".38" stroke="#cfe0a8" stroke-width="1.6" d="M8 11c-2 1.5-2.5 3-2.5 5v10c0 2.5 1.5 4 4 4h13c2.5 0 4-1.5 4-4V16c0-2-.5-3.5-2.5-5z"/><path fill="#a5525a" d="M8 4.2C12 2 20 2 24 4.2l1 3.8 2 4.2-3-.8-2.5 1.3-2.7-1.3L16 12.7l-2.8-1.3-2.7 1.3L8 11.4l-3 .8L7 8z"/><path stroke="#e0bd84" stroke-width="1.5" d="M7.2 8.2c5 1.3 12.6 1.3 17.6 0"/><path fill="#efe3c8" d="m13 17.5 7-1 1 7-7 1z"/><circle cx="17" cy="20.5" r="1.3" fill="#2a1a22"/></svg>',
-  nose: '<svg viewBox="0 0 20 20"><path d="M9.5 1.5c.2 4.5-1.3 7-3.6 9.2-1.7.6-3 2-2.7 3.9.3 2 2.2 2.8 4 2.2 1 1.9 4.6 2 5.7.1 1.8.6 3.7-.3 3.9-2.3.2-1.8-1-3.1-2.5-3.7-1-3-1.4-6-1.3-9.4z"/><path fill="#2a1420" d="M6 14.6c.6-1.1 2-1 2.4.1M11.6 14.7c.5-1.1 1.9-1.1 2.5 0"/></svg>',
+  nose: '<svg viewBox="0 0 22 20"><path class="fill" d="M11 1c0 6-8.5 8.5-8.5 13.2 0 2.8 2.7 3.8 5 3.1.3 1 .8 1.7 1.8 1.7H12V1z"/><path d="M16 6c1.8 1.6-1.8 3.4 0 5.2s-1.8 3.4 0 5.3M20 4c1.8 1.6-1.8 3.4 0 5.2s-1.8 3.4 0 5.3"/></svg>',
   nail: '<svg viewBox="0 0 20 20"><path fill="#c9c3c8" d="m3 6.5 3.5-4 2 1.7-.9 1.1 9.6 12.2L6.2 7.2 5 8.3z"/></svg>',
   pause: '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
 }
@@ -93,7 +93,7 @@ export class Bench {
 
   constructor(root: Element) {
     this.root = el('section', 'bn', '', root); this.root.hidden = true; this.build()
-    this.view.onFace = () => { if (this.run) this.sync() }; this.view.onHit = (f, heavy) => audio.hit(f, 'table', heavy); this.view.onClamp = () => { if (this.run && this.mode === 'work') audio.hit(0.25, 'die', true) }
+    this.view.onFace = () => { this.quiet = false; if (this.run) this.sync() }; this.view.onHit = (f, heavy) => audio.hit(f, 'table', heavy); this.view.onClamp = () => { if (this.run && this.mode === 'work') audio.hit(0.25, 'die', true) }
     this.view.onThrow = (f) => this.landed(f); new ResizeObserver(() => { this.dirty = true }).observe(this.root); this.keys()
   }
   get isOpen() { return !!this.run }
@@ -141,14 +141,14 @@ export class Bench {
   private bag() { return this.run!.bag.filter((d) => crooked(d) || d === this.die) }
   /** A die goes into the vice. */
   private put(d: Die, first = false) {
-    const from = first ? null : this.slots.find((s) => s.die?.id === d.id)?.b.getBoundingClientRect(); this.die = d; this.was = null
+    const from = first ? null : this.slots.find((s) => s.die?.id === d.id)?.b.getBoundingClientRect(); this.die = d; this.quiet = false; this.was = null
     this.view.hold(d, first && this.guided ? { top: 2, front: 1 } : lieOf(d), from ? { x: from.x + from.width / 2, y: from.y + from.height / 2, w: from.width, h: from.height } : null); this.sync()
   }
   private go(m: Mode) {
     if (this.mode === 'try' && m !== 'try') this.view.endTrial(); if (m === 'jars') { this.jar = null; this.view.pickJar(null) }
     this.mode = m; this.view.go(m === 'jars' || m === 'fit' ? 'jars' : m === 'try' ? 'tray' : 'vice'); this.sync()
   }
-  private take(k: Tool) { this.tool = this.tool === k ? null : k; this.view.take(this.tool); this.sync() }
+  private take(k: Tool) { this.tool = this.tool === k ? null : k; this.quiet = false; this.view.take(this.tool); this.sync() }
   private tap(s: Slot) {
     const d = s.die; if (!d || this.carry || this.p >= 0) return
     if (this.mode === 'swap') { if (s.where === 'table' && this.die) this.swap(this.die, d); else this.go('work'); return }
@@ -171,7 +171,7 @@ export class Bench {
   private letGo() { if (this.p < 0) return; this.p = -1; this.b.do.style.setProperty('--p', '0'); this.view.stop(false); this.root.classList.remove('busy'); this.sync() }
   private finish() {
     const r = this.run!, d = this.die!, k = this.tool!, f = this.workFace; this.p = -1; this.b.do.style.setProperty('--p', '0'); this.root.classList.remove('busy'); this.was = { id: d.id, p: chances(d) }
-    if (work(r, k, d.id, f)) { this.worked = true; this.view.changed(d); this.view.stop(true); this.view.setJobs(r.jobs); this.view.setPile(allDice(r).reduce((a, x) => a + x.file.length, 0)); this.saved(); this.pulse(this.e.jobs) } else this.view.stop(false)
+    if (work(r, k, d.id, f)) { this.worked = this.quiet = true; if (r.jobs < 1) this.tool = null; this.view.changed(d); this.view.stop(true); this.view.setJobs(r.jobs); this.view.setPile(allDice(r).reduce((a, x) => a + x.file.length, 0)); this.saved(); this.pulse(this.e.jobs); this.view.take(this.tool) } else this.view.stop(false)
     this.sync()
   }
   private workFace: Face = 1
@@ -229,10 +229,10 @@ export class Bench {
     const r = this.run!, d = this.die, k = this.tool, top = this.view.top, n = this.news
     if (this.mode === 'swap') return [say('bench.which'), false]; if (this.mode !== 'work' || !d) return ['', false]
     if (this.guided) { if (!this.worked && r.jobs) { if (!k) return [say('bench.guide.paint'), false]; if (d.pips[top] === 1) return [say('bench.guide.hold'), false]; return [d.pips.includes(1, 1) && !this.why() ? say('bench.guide.turn') : this.why() ?? say('bench.guide.turn'), !!this.why()] } if (this.worked && !r.jobs && this.rat) return [say('bench.guide.done'), false] }
-    const no = this.why(); if (no) return [no, true]; if (k) return [say(`bench.${k}.what`), false]; if (n) return [`${say('bench.' + n)}: ${say(`bench.${n}.what`)}`, false]
+    const no = this.why(); if (no) return [this.quiet ? '' : no, true]; if (k) return [say(`bench.${k}.what`), false]; if (n) return [`${say('bench.' + n)}: ${say(`bench.${n}.what`)}`, false]
     return [r.jobs ? say('bench.pickTool') : r.offer.length ? say('bench.offer') : say('bench.no.jobs'), false]
   }
-  private rat = false
+  private rat = false; private quiet = false // quiet: the refusal would be about what was done just now
   private sync() {
     const r = this.run; if (!r) return; const { e, b, mode } = this, d = this.die!, top = this.view.top, on = mode === 'work', pool = this.bag(), pages = Math.max(1, Math.ceil(pool.length / BAG)); this.lang = settings.lang; this.page %= pages; this.dirty = true
     this.root.dataset.mode = mode; show(b.pause, !!this.onPause); b.pause.setAttribute('aria-label', t('pause.title')); this.root.classList.toggle('paus', !!this.onPause)
@@ -242,7 +242,7 @@ export class Bench {
     const guide = on && this.guided && !this.worked && r.jobs > 0 && this.tool === 'paint' && this.p < 0 ? this.view.wayTo((d.pips.indexOf(1, 1) || 1) as Face) : null; show(e.swipe, !!guide && d.pips.indexOf(1, 1) > 0); if (guide) e.swipe.dataset.way = guide
     // odds
     show(e.odds, on || mode === 'swap' || mode === 'leave'); const p = chances(d), before = this.was?.id === d.id ? this.was.p : null
-    this.faceB.forEach((x, i) => { const f = FACES[i], pc = Math.round(p[f] * 100), html = `${drawn(d, f)}<b>${pc}%</b>`; x.style.setProperty('--h', `${Math.min(100, p[f] * 200)}%`); if (x.dataset.k !== html) { x.dataset.k = html; x.innerHTML = html } x.classList.toggle('top', f === top); const diff = before ? p[f] - before[f] : 0; x.classList.toggle('more', diff > 0.004); x.classList.toggle('less', diff < -0.004); x.setAttribute('aria-label', say('bench.face', { n: d.pips[f], p: pc })) })
+    this.faceB.forEach((x, i) => { const f = FACES[i], pc = Math.round(p[f] * 100), html = `${drawn(d, f)}<b>${pc}%</b>`; x.style.setProperty('--h', `${Math.min(100, p[f] * 200)}%`); if (x.dataset.k !== html) { x.dataset.k = html; x.innerHTML = html } x.classList.toggle('bn-now', f === top); const diff = before ? p[f] - before[f] : 0; x.classList.toggle('more', diff > 0.004); x.classList.toggle('less', diff < -0.004); x.setAttribute('aria-label', say('bench.face', { n: d.pips[f], p: pc })) })
     // tools
     show(e.tools, on || mode === 'swap' || mode === 'leave'); const have = tools(r.table), news = this.news
     for (const k of TOOLS) { const x = this.toolB[k]; show(x, have.includes(k)); x.disabled = r.jobs < 1; put(x.lastElementChild!, say('bench.' + k)); x.classList.toggle('on', this.tool === k); x.setAttribute('aria-pressed', String(this.tool === k)); x.classList.toggle('new', news === k && !this.tool && r.jobs > 0) }

@@ -18,7 +18,7 @@ export class Hud {
   root = el('div', 'hud'); send: (a: Act) => void
   private name: HTMLElement; private his: HTMLElement; private mine: HTMLElement; private bubble: HTMLElement; private score: HTMLElement; private hisScore: HTMLElement; private teach: HTMLElement
   private meter: HTMLElement; private bar: HTMLElement; private big: HTMLButtonElement; private stop: HTMLButtonElement; private sleeve: HTMLButtonElement; private distract: HTMLButtonElement; private accuse: HTMLButtonElement; private double: HTMLButtonElement
-  private left: HTMLElement; private hints: HTMLElement; private panel: HTMLElement; private pops: HTMLElement; private point: HTMLElement; private vignette: HTMLElement; panelFor = ''; private saying = 0; private taught = new Set<string>()
+  private left: HTMLElement; private hints: HTMLElement; private panel: HTMLElement; private pops: HTMLElement; private point: HTMLElement; private vignette: HTMLElement; private hands: HTMLElement[] = []; panelFor = ''; private saying = 0; private taught = new Set<string>()
   constructor(to: Element, send: (a: Act) => void, pause: () => void) {
     this.send = send; to.append(this.root); const r = this.root
     this.vignette = el('div', 'vignette', '', r)
@@ -31,6 +31,7 @@ export class Hud {
     const b = el('div', 'buttons', '', r), s = el('div', 'small', '', b), m = el('div', 'main', '', b)
     this.accuse = button('tab accuse', '', () => send({ do: 'accuse' }), s); this.distract = button('tab distract', '', () => send({ do: 'distract' }), s); this.sleeve = holder('tab trick', '', () => send({ do: 'sleeve' }), () => send({ do: 'release' }), s); this.double = button('tab double', '', () => send({ do: 'double' }), s)
     this.stop = button('tab stop', '', () => send({ do: 'stop' }), m); this.big = button('throw', '', () => send({ do: 'throw' }), m, null); this.left = el('div', 'left', '', m)
+    this.hands = [0, 1].map(() => { const h = el('i', 'hand', ''); h.hidden = true; r.insertBefore(h, this.score); return h })
     this.panel = el('div', 'panel', '', r); this.panel.hidden = true
   }
   say(text: string) { if (!text) return; put(this.bubble, text); this.bubble.classList.remove('on'); void this.bubble.offsetWidth; this.bubble.classList.add('on'); this.saying = 1.2 + text.length * 0.055 }
@@ -62,6 +63,7 @@ export class Hud {
     if (e.type === 'keep' || e.type === 'throw' && d.me.left < 2) this.learn('keep')
     if (e.type === 'throw' && e.who === 'me') this.learn('throw'); if (e.type === 'tip') { this.learn('tip'); this.learn('letgo'); const p = at(e.i!); this.pop(String(myCount(d).values[e.i!]), p.x, p.y, 'green') }
     if (e.type === 'stop') this.learn('stop'); if (e.type === 'sleeve') this.learn('sleeve'); if (e.type === 'distract') this.learn('distract'); if (e.type === 'double') this.learn('double'); if (e.type === 'accuse') this.learn('accuse')
+    if (e.type === 'swallow') { const p = at(2), h = el('i', 'hand gulp', '', this.pops); h.dataset.on = 'mouth'; h.style.left = p.x + 'px'; h.style.top = p.y + 40 + 'px'; setTimeout(() => h.remove(), 900) }
     if (e.type === 'smell') { const p = this.meter.getBoundingClientRect(); this.pop('+' + e.n, p.left - 10, p.top + p.height / 2, 'red') }
     if (e.type === 'match') { const row = e.who === 'me' ? this.mine : this.his; row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit') }
     if (e.type === 'seen') { this.vignette.classList.remove('flash'); void this.vignette.offsetWidth; this.vignette.classList.add('flash') }
@@ -74,7 +76,17 @@ export class Hud {
     if (this.hints.dataset.key === key) return; this.hints.dataset.key = key
     this.hints.innerHTML = TableDice.sides(d.me.lies[i]).map((x) => `<span class="${x.dir}${now === x.dir ? ' now' : ''}">${pips(d.me.dice[i]!.pips[x.face])}<em>${ARROW[x.dir]}</em></span>`).join('') + (d.push ? `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="${Math.min(100, d.push.p * 100)} 100"/></svg>` : '')
   }
+  /** Your own hand, doing it: a finger on the die, two in the sleeve, both flat on the table. */
+  private mitts(d: Duel) {
+    const [a, b] = this.hands, on = d.push ? 'tip' : d.pull ? 'sleeve' : d.phase === 'hands' ? 'open' : ''; show(a, !!on); show(b, on === 'open'); if (!on) return
+    if (a.dataset.on !== on) { a.dataset.on = b.dataset.on = on }
+    const put = (h: HTMLElement, i: number, z: number, turn: number, flip = 1) => { const p = onPage(spot(Math.floor(i)).x + (i % 1) * 1.3, 0.4, z), k = Math.abs(onPage(1.3, 0.4, 2.2).x - onPage(0, 0.4, 2.2).x) / 62; h.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${turn.toFixed(1)}deg) scale(${(k * flip).toFixed(2)},${k.toFixed(2)})` }
+    if (d.push) { const q = d.push.p, side = d.push.dir === 'left' ? -1 : d.push.dir === 'right' ? 1 : 0; put(a, d.push.i - side * (0.42 - q * 0.3), 2.75 - (d.push.dir === 'up' ? q * 0.5 : d.push.dir === 'down' ? -q * 0.45 : 0.1), side * (34 - q * 14), 1) }
+    else if (d.pull) put(a, placeOf(d), 3.6 - d.pull.p * 1.1, Math.sin(d.pull.p * 9) * 4, 1)
+    else { put(a, 0.35, 3.1, 8, -1); put(b, 3.65, 3.1, -8, 1) }
+  }
   update(d: Duel, dt: number) {
+    this.mitts(d)
     const r = RIVALS[d.table], c = myCount(d), h = hisCount(d), m = d.phase === 'mine'
     put(this.name, t(`rival.${r.id}.name`)); this.matches(this.his, d.matches[1]); this.matches(this.mine, d.matches[0])
     const sus = has('suspicion', d.table); show(this.meter, sus); if (sus) { this.bar.style.height = d.suspicion + '%'; this.meter.style.setProperty('--k', String(d.suspicion / 100)); this.meter.setAttribute('aria-label', `${t('hud.suspicion')} ${Math.round(d.suspicion)}`) }

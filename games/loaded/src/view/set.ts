@@ -1,15 +1,29 @@
-// The place: lamp, table, mat and what is behind. Grey for now where art is still to come.
+// The place: the lamp, the table, and the cellar behind, which changes with every rival.
 import * as THREE from 'three'
-import { LAMP, scene } from './stage.ts'
-export const lamp = new THREE.PointLight('#ffb648', 90, 30, 1.7); lamp.position.copy(LAMP).add(new THREE.Vector3(0.2, 1.6, 0.4)); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.002; lamp.shadow.radius = 4
-const fill = new THREE.HemisphereLight('#6a5672', '#2a1a22', 1.5), rim = new THREE.DirectionalLight('#9cc53b', 0.25); rim.position.set(3, 4, -8)
+import { Backdrop, lookOf } from './set/back.ts'
+import { createLamp } from './set/lamp.ts'
+import { contact, put } from './set/kit.ts'
+import { jar } from './set/props.ts'
+import { createTable, TOP } from './set/table.ts'
+import { camera, LAMP, renderer, scene } from './stage.ts'
+export const lamp = new THREE.PointLight('#ffb648', 90, 30, 1.7); lamp.position.copy(LAMP).add(new THREE.Vector3(0.2, 1.6, 0.4)); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.camera.far = 26; lamp.shadow.bias = -0.0015; lamp.shadow.normalBias = 0.02; lamp.shadow.radius = 4; lamp.shadow.intensity = 0.86
+const fill = new THREE.HemisphereLight('#6a5672', '#3a2436', 2.6), rim = new THREE.DirectionalLight('#9cc53b', 0.1); rim.position.set(3, 4, -8)
 const front = new THREE.DirectionalLight('#ffcf94', 0.75); front.position.set(-3, 3.2, 9) // from the player's side: the faces you tip towards must be readable
+const STAND = new THREE.Vector3(-3.42, 0, -1.65) // fixed: whole on the narrowest phone, clear of both rows of dice
+let brass: ReturnType<typeof createLamp>, back: Backdrop
+const calmFill = new THREE.Color(), warm = new THREE.Color('#ffb648'), ember = new THREE.Color('#ff6a35')
 export function createSet() {
-  scene.add(lamp, fill, rim, front, front.target)
-  const table = new THREE.Mesh(new THREE.BoxGeometry(17, 0.6, 15), new THREE.MeshStandardMaterial({ color: '#5a3326', roughness: 0.85 })); table.position.set(0, -0.36, 3.2); table.receiveShadow = true
-  const mat = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.08, 8), new THREE.MeshStandardMaterial({ color: '#43283f', roughness: 0.9 })); mat.position.set(0, -0.04, 0.2); mat.receiveShadow = true
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshStandardMaterial({ color: '#2a1c2e', roughness: 1 })); wall.position.set(0, 5, -9)
-  scene.add(table, mat, wall)
+  brass = createLamp(renderer); back = new Backdrop(renderer); brass.group.position.x = STAND.x; brass.group.position.z = STAND.z
+  scene.add(lamp, fill, rim, front, front.target, createTable(), brass.group, back.card)
+  const pickles = put(scene, jar(4, { bright: 0.5 }), 7.1, TOP + 0.02, -2.5, 0.4); pickles.scale.setScalar(1.35); pickles.traverse((o) => { if (o.renderOrder === 6) o.castShadow = false }); put(scene, contact(3.2, 3, 0.9, TOP + 0.03), 7.2, TOP + 0.03, -2.4) // only wide screens reach it
+  dress(0)
 }
-/** The lamp shrinks as they grow suspicious. */
-export function moveSet(t: number, suspicion: number, calm: boolean) { const k = 1 - suspicion / 100 * 0.45; lamp.intensity = 90 * k * (calm ? 1 : 1 + Math.sin(t * 11) * 0.02 + Math.sin(t * 27) * 0.015) }
+/** Which cellar this is: 0 to 6, each one a little deeper and stranger. */
+export function dress(table: number) { back.dress(table); fill.color.set('#6a5672').lerp(calmFill.set(lookOf(table).fill), 0.45) }
+/** The lamp shrinks and reddens as they grow suspicious. */
+export function moveSet(t: number, suspicion: number, calm: boolean) {
+  const s = suspicion / 100, size = 1 - s * 0.45, k = calm ? 1 : 1 + Math.sin(t * 11) * 0.02 + Math.sin(t * 27) * 0.015 + Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 4.1)) * -0.03
+  lamp.intensity = 90 * size * k; lamp.color.copy(warm).lerp(ember, s * 0.7); brass.light(t, size, s, calm ? 0 : 1, k, camera); back.update(camera, t, size * k, s)
+}
+/** For the tools: what the set costs. */
+export const setCost = () => ({ painted: back.triangles })

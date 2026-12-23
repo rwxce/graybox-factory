@@ -16,7 +16,7 @@
 .rd-panel.rd-gone { animation: rd-gone .36s ease-in both }
 @keyframes rd-drop { from { transform: translate(60%, -12%) rotate(9deg); opacity: 0 } }
 @keyframes rd-gone { to { transform: translate(-90%, 10%) rotate(-10deg); opacity: 0 } }
-.rd-pic { flex: none; width: min(100cqw, calc(100cqh - 88px)); aspect-ratio: 1; border: 7px solid var(--bone); border-radius: 5px 8px 4px 9px; box-shadow: 0 12px 30px #000a; overflow: hidden; background: #2b1a30 } .rd-pic svg { display: block; width: 100%; height: 100% }
+.rd-pic { flex: none; width: min(100cqw, calc((100cqh - 88px) * 1.5)); aspect-ratio: 3 / 2; border: 7px solid var(--bone); border-radius: 5px 8px 4px 9px; box-shadow: 0 12px 30px #000a; overflow: hidden; background: #2b1a30 } .rd-pic svg { display: block; width: 100%; height: 100% }
 .rd-panel figcaption, .rd-paper { background: linear-gradient(100deg, #f6ecd4, #e3d2ae); color: #2a1a22; box-shadow: 0 5px 14px #0009; border-radius: 3px 7px 4px 8px; text-align: center; text-wrap: balance }
 .rd-panel figcaption { position: relative; margin-top: -8px; padding: 11px 18px; font-size: 18px; line-height: 1.25; max-width: 96cqw; rotate: .6deg }
 
@@ -59,10 +59,13 @@
 
 @media (orientation: landscape) {
   .rd-foot { left: auto; justify-content: flex-start; gap: 20px }
-  .rd-stage { bottom: calc(18px + var(--b)) } .rd-panel { flex-direction: row; justify-content: flex-start; gap: 0 } .rd-pic { width: min(56cqw, calc(100cqh - 8px)); margin-left: 6px } .rd-panel figcaption { margin: 0 0 90px -18px; max-width: 400px; padding: 16px 22px; font-size: 20px }
+  .rd-stage { bottom: calc(18px + var(--b)) } .rd-panel { flex-direction: row; justify-content: flex-start; gap: 0 } .rd-pic { width: min(64cqw, calc((100cqh - 8px) * 1.5)); margin-left: 6px } .rd-panel figcaption { margin: 0 0 90px -18px; max-width: 400px; padding: 16px 22px; font-size: 20px }
   .rd-rails { right: auto; width: min(44%, 420px) } .rd-paper { left: calc(20px + var(--l)); translate: none; max-width: 44% }
   .rd-talk { left: auto; margin: 0; width: min(46%, 440px); right: calc(150px + var(--r)); bottom: calc(24px + var(--b)) } .rd-says { max-width: 100% }
   .rd-last .rd-stage { bottom: calc(18px + var(--b)) } .rd-last figcaption { align-self: flex-start; margin-top: 10px } .rd-stats { left: auto; margin: 0; width: min(46%, 430px) }
 }
-@media (min-width: 900px) and (min-height: 560px) { .rd-panel { justify-content: center } .rd-panel figcaption { font-size: 25px; max-width: 460px; padding: 22px 28px } .rd-foot { right: 40px; bottom: 40px } .rd-paper b { font-size: 25px } .rd-paper p { font-size: 20px } .rd-rails { left: 32px; top: 28px } .rd-paper { left: 32px; bottom: 40px } .rd-stats { right: 40px; bottom: 120px; font-size: 19px } }
+@media (min-width: 900px) and (min-height: 560px) { .rd-panel { justify-content: center } .rd-panel figcaption { font-size: 25px; max-width: 460px; padding: 22px 28px } .rd-foot { right: 40px; bottom: 40px } .rd-talk { right: 186px; bottom: 48px } .rd-paper b { font-size: 25px } .rd-paper p { font-size: 20px } .rd-rails { left: 32px; top: 28px } .rd-paper { left: 32px; bottom: 40px } .rd-stats { right: 40px; bottom: 120px; font-size: 19px } }
 .rd-calm .rd-layer *, .rd-calm .rd-layer { animation-duration: .01s !important; animation-iteration-count: 1 !important }
+
+/* painted sheets */
+.rd-painted { background: url(../assets/things.webp) 0 0 / 400% 300% no-repeat } .rd-paint { display: block; width: 100%; height: 100%; background-size: 203.2% 202.4% } .rd-story.rd-paint { background-image: url(../assets/story.webp) } .rd-finale { background-image: url(../assets/finale.webp) }

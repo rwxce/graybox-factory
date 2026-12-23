@@ -1,0 +1,9 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as finale.png in the current folder and do nothing else. style-reference.png is the style. ref-nana-body is the old woman: exactly the same woman, bun with two knitting needles, purple cardigan, lace collar. ref-things shows the house and the clothes of the hero.
+
+WHAT: the four pictures of the happy ending of a comic game about cheating at dice, one sheet, landscape 3:2 (1536x1024), a strict grid of 2 columns by 2 rows, each picture exactly 768x512, full bleed, separated only by a straight 12 px bone-coloured line. Each will be seen 300 px wide, so ONE clear idea each, big shapes.
+1 (top left): in a dark cellar with shelves of pickle jars, the old woman raises an oil lamp and grins from ear to ear, delighted, one eyebrow up: it was her all along.
+2 (top right): she leans over the table and proudly shows the inside of her open cardigan: it is full of small pockets with dozens of dice, a paint brush and a file.
+3 (bottom left): she pours tea from the dented teapot into a cup in front of the hero (thin nervous man of forty, big nose, flat brown cap, mustard scarf, plum overcoat); one die falls out of the teapot with the tea.
+4 (bottom right): sunrise on a hill: the hero, seen from behind, walks home with the tiny crooked house on his back like a rucksack, its chimney smoking; the old woman waves from the cellar hatch.
+PALETTE: aubergine #1d1420 and #43283f, warm brown #5a3326, bone #efe3c8, amber #ffb648, a little red #e0452f, green #9cc53b only for paint and pickles. LIGHT: one amber oil lamp, deep aubergine shadows. In picture 4, a warm rose and amber sky.
+MUST NOT APPEAR: text, letters, numbers, speech balloons, blood, money, casino chips.

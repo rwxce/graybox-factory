@@ -16,7 +16,7 @@ import { Road } from './ui/road.ts'
 import { hand, setupTouch } from './ui/touch.ts'
 import { Fx } from './view/fx.ts'
 import { RivalView } from './view/rival.ts'
-import { createSet, moveSet } from './view/set.ts'
+import { createSet, dress, moveSet } from './view/set.ts'
 import { camera, leanIn, moveCamera, onPage, renderer, resize, scene, shake } from './view/stage.ts'
 import { spot, TableDice } from './view/tabledice.ts'
 import { initPhysics } from './view/throw.ts'
@@ -53,19 +53,37 @@ async function enter() { // whatever this run says comes next
   if (!run.duel) sit(run)
   await dark(() => { seat() }); over = 0
 }
-function seat() { dice.clear(); rival.show(RIVALS[run.table].id); hud.reset(); leanIn(0); go('play'); mark(); last = -9 }
+function seat() { dice.clear(); dress(run.table); rival.show(RIVALS[run.table].id); hud.reset(); leanIn(0); go('play'); mark(); last = -9 }
 async function finish() { // a table is over
   const d = duel(), won = d.phase === 'won', from = run.table, lost = run.lost
   const news = won ? { won: RIVALS[from].prize, back: lost ? CLOTHES[lost - 1] : undefined } : { lost: lost < CLOTHES.length ? CLOTHES[lost] : undefined, caught: d.caught }
   leave(run); mark(); go('road'); if (run.stage !== 'end' || !won) await road.stairs(run.table, news); await enter()
 }
-function pause() { if (screen !== 'play' || road.open) return; const d = live(); if (d && (d.push || d.pull)) act(d, { do: 'release' }); go('pause'); menus.open('pause') }
+function pause() {
+  if (menus.current || road.open || !(screen === 'play' || bench.isOpen)) return
+  const d = live(); if (d && (d.push || d.pull)) act(d, { do: 'release' }); if (screen === 'play') go('pause'); menus.open('pause')
+}
+bench.onPause = pause
 function resume() { menus.close(); if (screen === 'pause') go('play') }
-function restart() { menus.close(); run.tries[run.table]--; sit(run); void dark(seat) }
-function quit() { menus.close(); if (screen === 'bench') bench.close(); void dark(() => { go('title'); menus.open('title'); rival.show(null); dice.clear() }) }
+/** The same table from its first hand. From the workshop there is nothing to start again, so it is the way back to work. */
+function restart() { if (bench.isOpen) return resume(); menus.close(); run.tries[run.table]--; sit(run); void dark(seat) }
+/** The title: one after another they sit down in the dark, and their eyes follow a throw that is too good to be true. Never the last of them. */
+const lobby = {
+  left: 0, who: -1, d: newRun(1).duel as Duel, x: 0,
+  start() { dice.clear(); dress(0); leanIn(0); this.left = 0; this.d.me.thrown = false },
+  update(dt: number) {
+    const d = this.d
+    if ((this.left -= dt) <= 0) {
+      this.left = 7; this.who = (this.who + 1) % (RIVALS.length - 1); rival.show(RIVALS[this.who].id); d.seed = Math.floor(Math.random() * 1e9); d.me.thrown = true
+      d.me.lies = d.me.dice.map(() => ({ top: Math.random() < 0.7 ? 6 : 5, front: Math.random() < 0.5 ? 3 : 4 })); if (!settings.reduced || !dice.mine[0]) dice.thrown(d, false, [0, 1, 2, 3, 4])
+    }
+    dice.update(d, dt); const on = Math.min(1, (7 - this.left) / 0.8, this.left / 0.6), roll = dice.flights.length ? 0.3 : 0; this.x += ((roll || Math.sin(time * 0.9) * 0.8) - this.x) * Math.min(1, dt * 4); rival.idle(dt, time, Math.max(0, on), this.x, 0.75)
+  },
+}
+function quit() { menus.close(); if (screen === 'bench') bench.close(); void dark(() => { go('title'); menus.open('title'); lobby.start() }) }
 addEventListener('keydown', (e) => {
   if (e.code !== 'Escape' && e.code !== 'KeyP') return
-  if (menus.current) { if (e.code === 'Escape' && !menus.back() && menus.current === 'pause') resume() } else if (screen === 'play') pause()
+  if (menus.current) { if (e.code === 'Escape' && !menus.back() && menus.current === 'pause') resume() } else pause()
 })
 addEventListener('visibilitychange', () => { if (document.hidden) { keep(); pause() } }); addEventListener('pagehide', keep)
 
@@ -101,13 +119,13 @@ function frame(now: number) {
     for (let i = 0; i < n; i++) { bot?.drive(d, dt); step(d, dt); events(d); dice.update(d, dt) }
     if ((d.phase === 'won' || d.phase === 'lost') && (over += dt * Math.max(1, speed / 4)) > 2.4) { over = -1e9; void finish() }
   } else if (d && screen === 'play') { events(d); dice.update(d, dt) }
-  if (run.duel && screen !== 'title') { rival.update(run.duel, dt, time); hud.update(run.duel, playing ? dt : 0); hud.hint(run.duel, hand.die, hand.dir) } else rival.idle(dt, time)
+  if (run.duel && screen !== 'title') { rival.update(run.duel, dt, time); hud.update(run.duel, playing ? dt : 0); hud.hint(run.duel, hand.die, hand.dir) } else if (screen === 'title') lobby.update(dt)
   const s = run.duel?.suspicion ?? 0; audio.tick(screen === 'play' ? s : 0)
   if (bench.isOpen) { if (bot && bot.kind !== 'honest') { /* tools drive the bench through window.__game */ } bench.update(dt, time); renderer.render(bench.scene, bench.camera) } else { moveSet(time, screen === 'title' ? 0 : s, settings.reduced); fx.update(dt, time); moveCamera(dt, time); renderer.render(scene, camera) }
   requestAnimationFrame(frame)
 }
 addEventListener('resize', () => { resize(); bench.resize(innerWidth, innerHeight) }); bench.resize(innerWidth, innerHeight)
-go('title'); menus.open('title'); requestAnimationFrame(frame)
+go('title'); menus.open('title'); lobby.start(); requestAnimationFrame(frame)
 
 const state = () => { const d = run.duel; return { ready: true, screen, menu: menus.current, talking: road.open, stage: run.stage, table: run.table, lost: run.lost, jobs: run.jobs, tries: run.tries[run.table], hand: d?.hand ?? 0, phase: d?.phase ?? '', turn: d && (d.phase === 'mine' || d.phase === 'roll') ? 'me' : 'him', throwsLeft: d?.me.left ?? 0, score: d ? myCount(d).total : 0, rivalScore: d?.told ?? 0, matches: d?.matches[0] ?? 0, rivalMatches: d?.matches[1] ?? 0, suspicion: s0(d), eyes: d?.eyes.on ?? false, eyesAt: d?.eyes.at ?? 0, tricksLeft: d?.tricks ?? 0, distractions: d?.distractions ?? 0, guilty: d ? guilty(d) : 0, caught: d?.caught ?? false, won: run.stage === 'end', frames } }
 const s0 = (d: Duel | null) => d?.suspicion ?? 0
