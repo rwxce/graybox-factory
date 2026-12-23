@@ -17,4 +17,9 @@
 | 12:17 | Botifarra the cat, 12 poses in one 4x3 sheet, `art/prompts/12-cat.txt` (1536x1152; about 160-190 px on screen, 384 px cells) | gpt-6.3-astra | 1 | yes | kept; 17,454 tokens. Poses taken from the running scenes, not from the plan: walking with and without the scarf, reaching for the fridge, inside the fridge from behind, leaping, sitting, asleep | one pose twice (looking back in the fridge) is the same picture mirrored by code |
 | 12:17 | the Tió, facing us and turned to the wall, `art/prompts/13-tio.txt` (two drawings, 1774x887) | gpt-6.3-astra | 1 | yes | kept; 15,166 tokens. A sheet of its own: it is half as big again as the cat. No eyes, code moves them | none |
 
-**13 calls used of 18 planned. No repeat was needed.**
+
+| time | drawing | model | calls | first take | kept | fault |
+|---|---|---|---|---|---|---|
+| 12:35 | en Fumera's pointing hand, three states of an eyelid, a béchamel moustache, `art/prompts/14-hand.txt` (1536x1024) | gpt-6.3-astra | 1 | yes | kept. Named fault: the look critic gave the coded hand and lids 2 of 5 | the sleeve ends at the cuff: `tools/sleeve.py` carries it on with its own cloth |
+
+**14 calls used of 18 planned. No repeat was needed.**

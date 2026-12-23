@@ -166,8 +166,8 @@ export class Table {
     const k = this.t / def.seconds; $('#rail').style.setProperty('--t', String(k)); $('#bar').style.setProperty('--t', String(k)); $('#rail').setAttribute('aria-valuenow', this.t.toFixed(1)); this.clock(k)
   }
   resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2.5), box = (e: HTMLElement) => ({ w: Math.max(1, e.clientWidth), h: Math.max(1, e.clientHeight) }), s = box(this.stage.canvas.parentElement!), k = box(this.hearth.canvas.parentElement!)
-    this.stage.size(s.w, s.h, dpr); this.hearth.canvas.width = k.w * dpr; this.hearth.canvas.height = k.h * dpr
+    const dpr = Math.min(devicePixelRatio || 1, 2.5), box = (e: HTMLElement) => ({ w: Math.max(1, e.clientWidth), h: Math.max(1, e.clientHeight) }), s = box(this.stage.canvas.parentElement!), k = box(this.hearth.canvas)
+    this.stage.size(s.w, s.h, dpr); this.hearth.canvas.width = k.w * dpr; this.hearth.canvas.height = k.h * dpr; const kid = this.hearth.canvas, own = kid.parentElement!.clientWidth; this.hearth.from = -kid.offsetLeft / k.w; this.hearth.to = this.hearth.from + own / k.w
   }
 
   // ---- The page

@@ -38,4 +38,9 @@ BOX=930,62,802,705 $k art/raw/tio.png $p/bruna-tio@paret.webp 802 &
 i=0; for n in cable knit pyjamas suit coat dress skirt gown arm-cable arm fore-cable fore hand thigh shin boot; do
   c=$((i % 4)); r=$((i / 4)); TRIM=1 TINT=1.13,1.13,1.13 CONTRAST=1.35 $k art/raw/clothes.png src/assets/clothes/$n.webp 320 $(echo "$c $r" | awk '{split("0 .252 .506 .75 1",y," "); print $1/4, y[$2+1], ($1+1)/4, y[$2+2]}') &
   i=$((i + 1)); done
+q=src/assets/key; BOX=683,80,404 $k art/raw/hand.png $q/lid-open.webp 256 &
+BOX=1113,80,404 $k art/raw/hand.png $q/lid-half.webp 256 &
+BOX=683,525,404 $k art/raw/hand.png $q/lid-shut.webp 256 &
+TRIM=1 BOX=1120,630,410,210 $k art/raw/hand.png $q/bechamel.webp 384 &
+python3 tools/sleeve.py art/raw/hand.png /tmp/seven-eyes-sleeve.png && $k /tmp/seven-eyes-sleeve.png $q/hand.webp 900
 wait

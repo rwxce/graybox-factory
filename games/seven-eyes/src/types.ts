@@ -29,6 +29,8 @@ export interface Room {
   light?: Step<'day' | 'evening' | 'dim' | 'night'>
   /** Colour of the walls, so two houses never look the same. */
   wall?: string
+  /** The eye looks this much higher: for roofs. */
+  lift?: number
   /** Time on the wall clock at t = 0, in minutes since midnight, and how many of its minutes pass in the scene. Only sets with a clock. */
   clock?: { from: number; to: number }
 }

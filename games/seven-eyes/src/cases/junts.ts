@@ -83,15 +83,15 @@ export default {
       { claim: ['A la cuina no hi era cap dels tres', 'En la cocina no estaba ninguno de los tres', 'None of us three was in the kitchen'], picture: ['no', 'biel', 'sucrera:sucre'],
         proofs: [{ thing: 'biel', room: 'kitchen', from: 0, to: 6.4 }],
         answer: [
-          { who: 'biel', mood: 'shock', wait: 0.5, text: ['Aquell és ella.', 'Ese es ella.', 'That boy is her.'] },
-          { who: 'bruna', mood: 'shout', text: ['Aquell és ell.', 'Ese es él.', 'That boy is him.'] },
+          { who: 'biel', mood: 'shock', wait: 0.5, text: ['Aquell és ella.', 'Ese es ella.', 'That’s her.'] },
+          { who: 'bruna', mood: 'shout', text: ['Aquell és ell.', 'Ese es él.', 'That’s him.'] },
           { who: 'biel', mood: 'whisper', wait: 0.6, text: ['Quedem que era el mirall.', 'Quedamos en que era el espejo.', 'Let’s agree it was the mirror.'] },
           both,
         ] },
       { claim: ['Era el mirall. No ha passat res', 'Era el espejo. No ha pasado nada', 'It was the mirror. Nothing happened'], picture: ['no', 'nassos', 'cafe-raig:curt'],
         proofs: [
           { thing: 'avi', from: 11.2, to: 16 }, { thing: 'raigcafe', from: 11.9, to: 14.2 }, { thing: 'sucrera', from: 1.5, to: 16 },
-          { thing: 'paraigua', from: 10.4, to: 16, answer: [{ who: 'biel', mood: 'excuse', wait: 0.5, text: ['Al menjador havien dit pluja.', 'En el comedor daban lluvia.', 'They forecast rain in the dining room.'] }, ...owner] },
+          { thing: 'paraigua', from: 10.4, to: 16, answer: [{ who: 'biel', mood: 'excuse', wait: 0.5, text: ['Han dit que al menjador plouria.', 'En el comedor daban lluvia.', 'They forecast rain in the dining room.'] }, ...owner] },
         ],
         answer: owner },
     ],

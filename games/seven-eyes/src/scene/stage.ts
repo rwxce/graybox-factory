@@ -122,8 +122,9 @@ export class Stage {
     this.actors = []; this.rooms.clear()
   }
   /** Puts everything where it was at that second of that room. */
+  private lift = 0
   pose(room: string, t: number) {
-    const def = this.def!, r = def.rooms.find((x) => x.id === room)!
+    const def = this.def!, r = def.rooms.find((x) => x.id === room)!; this.lift = r.lift ?? 0
     for (const [id, v] of this.rooms) { v.root.visible = id === room; if (id === room) v.update(t, def.seconds) }
     let glow = 0
     for (const a of this.actors) { a.root.visible = step(a.thing.room, t, null) === room; if (!a.root.visible) continue; a.update(t, room); const g = step(a.thing.glow, t, 0); if (g > glow) { glow = g; this.own.color.set(a.thing.glowColour ?? '#ffd27a'); this.own.position.copy(a.root.position).add(new THREE.Vector3(0, 3.2, 2.4)) } }
@@ -143,7 +144,7 @@ export class Stage {
   }
   private busy = false
   aim(focus: Actor | null, k: number, width: number, height: number, glass: Zoom | null = null) {
-    const cam = this.camera, want = new THREE.Vector3(8, 3.9, 0), near = glass ? 1 / glass.k : 1, eye = new THREE.Vector3(8 + this.hover.x * tune.depth * near, 5 + this.hover.y * tune.depth * 0.4 * near, 22)
+    const cam = this.camera, want = new THREE.Vector3(8, 3.9 + this.lift, 0), near = glass ? 1 / glass.k : 1, eye = new THREE.Vector3(8 + this.hover.x * tune.depth * near, 5 + this.lift + this.hover.y * tune.depth * 0.4 * near, 22)
     // Pointing leans in by itself, unless the player already did with the glass: the more glass, the less lean.
     if (focus) { const c = focus.centre(), lean = Math.max(0, 1 - ((glass?.k ?? 1) - 1) / 0.8); want.lerp(c, 0.85 * lean); eye.lerp(new THREE.Vector3(c.x, c.y + 0.6, c.z + 14), tune.pushIn * lean) }
     this.look.lerp(want, k); this.from.lerp(eye, k); cam.position.copy(this.from); cam.aspect = width / height; cam.lookAt(this.look); if (glass && glass.k > 1.0005) cam.setViewOffset(width, height, glass.x * width, glass.y * height, width / glass.k, height / glass.k); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld()

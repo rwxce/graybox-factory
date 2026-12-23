@@ -16,7 +16,7 @@ const bored: Line[] = [{ who: 'aina', mood: 'nervous', text: ['S’avorrien molt
 const cousin: Line[] = [
   { who: 'aina', mood: 'shock', wait: 0.7, text: ['És la meva cosina bandolera.', 'Es mi prima la bandolera.', 'That’s my cousin. She’s an outlaw.'] },
   { who: 'aina', mood: 'nervous', text: ['Jo no la conec.', 'Yo no la conozco.', 'We’ve never met.'] },
-  { who: 'aina', mood: 'collapse', wait: 0.5, text: ['Té les meves sabates.', 'Lleva mis zapatos.', 'She’s wearing my shoes.'] },
+  { who: 'aina', mood: 'collapse', wait: 0.5, text: ['Porta les meves sabates.', 'Lleva mis zapatos.', 'She’s wearing my shoes.'] },
 ]
 const sink: Line[] = [
   { who: 'aina', mood: 'shock', wait: 0.6, up: 0.56, text: ['…', '…', '…'] },
@@ -105,7 +105,7 @@ export default {
       { who: 'aina', mood: 'nervous', wait: 0.6, text: ['Sí. És just.', 'Sí. Es justo.', 'Yes. That’s fair.'] },
       { who: 'aina', mood: 'sweet', wait: 0.4, text: ['Perdó. Gràcies. Perdó.', 'Perdón. Gracias. Perdón.', 'Sorry. Thank you. Sorry.'] },
     ],
-    blind: [{ who: 'aina', mood: 'shock', wait: 0.5, text: ['Un regal? Si no ha mirat res!', '¿Un regalo? ¡Si no ha mirado nada!', 'A present? But you haven’t looked at anything!'] }, { who: 'aina', mood: 'collapse', wait: 0.5, text: ['…Perdó. Vostè ja sap com ha de treballar.', '…Perdón. Usted ya sabe cómo trabajar.', '…Sorry. I’m sure you know your job.'] }],
+    blind: [{ who: 'aina', mood: 'shock', wait: 0.5, text: ['Un regal? Si no ha mirat res!', '¿Un regalo? ¡Si no ha mirado nada!', 'A present? But you haven’t looked at anything!'] }, { who: 'aina', mood: 'collapse', wait: 0.5, text: ['…Perdó. Vostè ja sabrà fer la seva feina.', '…Perdón. Usted sabrá hacer su trabajo.', '…Sorry. I’m sure you know your job.'] }],
     reprimand: [
       { who: 'page', mood: 'calm', text: ['L’Aina us ha escrit una nota per demanar-vos perdó.', 'Aina os ha escrito una nota para pediros perdón.', 'Aina has written a note to apologise.'] },
       { who: 'page', mood: 'sulk', wait: 0.9, text: ['A vós.', 'A vos.', 'To you.'] },

@@ -78,7 +78,7 @@ function real(): Pick<Case, 'things' | 'rungs' | 'decoys' | 'right' | 'coal' | '
         proofs: [{ thing: 'petjades', from: 12.6, to: 16 }, { thing: 'petjades2', from: 12.1, to: 16 }],
         answer: [
           { who: 'pol', mood: 'proud', wait: 0.7, text: ['Ho veu?', '¿Lo ve?', 'See?'] },
-          { who: 'pol', mood: 'think', wait: 0.6, text: ['És que anava amb pressa.', 'Es que tenía prisa.', 'He was in a hurry.'] },
+          { who: 'pol', mood: 'think', wait: 0.6, text: ['És que tenia pressa.', 'Es que tenía prisa.', 'He was in a hurry.'] },
         ] },
     ],
     decoys: [
@@ -104,10 +104,10 @@ function real(): Pick<Case, 'things' | 'rungs' | 'decoys' | 'right' | 'coal' | '
       { who: 'page', mood: 'calm', wait: 0.5, text: ['El camell ha confessat.', 'El camello ha confesado.', 'The camel has confessed.'] },
       { who: 'page', mood: 'calm', wait: 0.7, text: ['Encara tenia el pa a la boca.', 'Aún tenía el pan en la boca.', 'He still had the bread in his mouth.'] },
     ],
-    ending: { present: ['En Pol ha deixat el regal al balcó. El Manel n’ha tornat la meitat.', 'Pol ha dejado el regalo en el balcón. Manel ha devuelto la mitad.', 'Pol left his present on the balcony. Manel gave half of it back.'], coal: ['En Pol ha guardat el carbó per al Manel. Ja hi falta un tros.', 'Pol ha guardado el carbón para Manel. Ya le falta un trozo.', 'Pol saved the coal for Manel. There’s a bite missing already.'] },
+    ending: { present: ['En Pol ha deixat el regal al balcó. En Manel n’ha tornat la meitat.', 'Pol ha dejado el regalo en el balcón. Manel ha devuelto la mitad.', 'Pol left his present on the balcony. Manel gave half of it back.'], coal: ['En Pol ha guardat el carbó per a en Manel. Ja n’hi falta un tros.', 'Pol ha guardado el carbón para Manel. Ya le falta un trozo.', 'Pol saved the coal for Manel. There’s a bite missing already.'] },
   }
 }
-const KISS: Case['present'] = [{ who: 'pol', mood: 'proud', text: ['M’ha fet un petó.', 'Me ha dado un beso.', 'He kissed me.'] }, { who: 'pol', mood: 'think', wait: 0.7, text: ['Era tot llengua.', 'Era todo lengua.', 'It was all tongue.'] }]
+const KISS: Case['present'] = [{ who: 'pol', mood: 'proud', text: ['M’ha fet un petó.', 'Me ha dado un beso.', 'He kissed me.'] }, { who: 'pol', mood: 'think', wait: 0.7, text: ['M’hi ha cabut tot el cap.', 'Me ha cabido la cabeza entera.', 'My whole head went in.'] }]
 const NEIGHBOURS: Case['present'] = [{ who: 'pol', mood: 'sulk', text: ['El pare diu que són els veïns de dalt.', 'Papá dice que son los vecinos de arriba.', 'Dad says it’s the people upstairs.'] }, { who: 'pol', mood: 'think', wait: 0.5, text: ['No hi viu ningú, a dalt.', 'Arriba no vive nadie.', 'Nobody lives upstairs.'] }]
 
 function made(): ReturnType<typeof real> {
@@ -172,7 +172,7 @@ function made(): ReturnType<typeof real> {
 export default {
   id: 'camells', variants: 2,
   make: (v) => ({
-    id: 'camells', title: ['Els camells ja han passat', 'Los camellos ya han pasado', 'The camels have been'], who: ['pol'], seconds: 16,
+    id: 'camells', title: ['Els camells ja han passat', 'Los camellos ya han pasado', 'The camels have already been'], who: ['pol'], seconds: 16,
     rooms: [
       { id: 'balcony', set: 'balcony', name: ['el balcó', 'el balcón', 'the balcony'], light: 'evening' },
       { id: 'kitchen', set: 'kitchen', name: ['la cuina', 'la cocina', 'the kitchen'], light: 'evening' },
@@ -184,7 +184,7 @@ export default {
     ],
     so: [
       { who: 'pol', mood: 'think', text: ['Això no fa olor de camell.', 'Eso no huele a camello.', 'That doesn’t smell of camel.'] },
-      { who: 'pol', mood: 'smug', text: ['Fred, fred…', 'Frío, frío…', 'Cold, cold…'] },
+      { who: 'pol', mood: 'smug', text: ['Per aquí no ha passat. M’ho hauria dit.', 'Por ahí no ha pasado. Me lo habría dicho.', 'He didn’t go that way. He’d have told me.'] },
       { who: 'pol', mood: 'sweet', text: ['Vol que l’hi dibuixi?', '¿Quiere que se lo dibuje?', 'Shall I draw it for you?'] },
     ],
     order: 'truth', ...(v ? made() : real()),

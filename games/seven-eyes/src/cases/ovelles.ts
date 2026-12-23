@@ -95,7 +95,7 @@ export default {
     coal: [say('sweet', 'Els agradarà. És negre, com l’ovella Paquita.', 'Les gustará. Es negro, como la oveja Paquita.', 'They’ll love it. It’s black, like Paquita.', 0.6), baa(0.8)],
     present: [say('smile', 'Són onze regals, sisplau. Deu són petits.', 'Son once regalos, por favor. Diez son pequeños.', 'That’ll be eleven presents, please. Ten small ones.', 0.4)],
     blind: [say('swear', 'Carbó? Si no porto res a la butxaca!', '¿Carbón? ¡Si no llevo nada en el bolsillo!', 'Coal? But there’s nothing in my pocket!', 0.4), baa(0.9)],
-    reprimand: [{ who: 'page', mood: 'calm', text: ['Ha mentit tres vegades i l’heu premiat.', 'Ha mentido tres veces y lo ha premiado.', 'He lied three times and you rewarded him.'] }, { who: 'page', mood: 'whisper', wait: 0.7, text: ['El rei Baltasar pregunta com està la Paquita.', 'El rey Baltasar pregunta cómo está Paquita.', 'King Balthazar is asking after Paquita.'] }],
+    reprimand: [{ who: 'page', mood: 'calm', text: ['Ha mentit tres vegades i l’heu premiat.', 'Ha mentido tres veces y lo habéis premiado.', 'He lied three times and you rewarded him.'] }, { who: 'page', mood: 'whisper', wait: 0.7, text: ['El rei Baltasar pregunta com està la Paquita.', 'El rey Baltasar pregunta cómo está Paquita.', 'King Balthazar is asking after Paquita.'] }],
     ending: { coal: ['En Pol ha repartit el carbó entre deu. La Paquita n’ha volgut dos trossos.', 'Pol ha repartido el carbón entre diez. Paquita ha querido dos trozos.', 'Pol shared the coal among ten. Paquita wanted two pieces.'], present: ['En Pol ha obert el regal. La Paquita se l’ha quedat.', 'Pol ha abierto el regalo. Paquita se lo ha quedado.', 'Pol opened his present. Paquita has kept it.'] },
   }),
 } satisfies CaseFile

@@ -1,8 +1,8 @@
-// Sweat. It swells at the hairline, runs down the temple along the edge of the face and drops off the jaw. Each painted head is measured once, so it never crosses an eye, a brow, the nose or the mouth: there it would be a tear.
+// Sweat. It swells at the hairline, runs a little way down the temple, outside the eye, and is flung off sideways. It never reaches the cheek: a drop on a cheek is a tear. Each painted head is measured once, so it never crosses an eye, a brow, the nose or the mouth: there it would be a tear.
 import type { HeadSpec } from './face.ts'
 
 type P = [number, number]
-export interface Skin { /** Left and right, from the temple down to the jaw. */ runs: [P[], P[]]; /** Where a drop may sit on the forehead. */ brow: P[]; /** Size of a drop, in parts of the picture. */ r: number; /** A beard drinks what arrives. */ soaks: boolean }
+export interface Skin { /** Left and right, from the hairline down the temple. */ runs: [P[], P[]]; /** Where a drop may sit on the forehead. */ brow: P[]; /** Size of a drop, in parts of the picture. */ r: number }
 const N = 256 // fixed: rows the drawing is measured in; finer only finds brush strokes
 
 export function measure(head: CanvasImageSource, h: HeadSpec): Skin {
@@ -11,8 +11,6 @@ export function measure(head: CanvasImageSource, h: HeadSpec): Skin {
   const mid = at(h.ex, h.ey - h.er * 0.4), far = (p: number[], q: number[]) => p[3] < 200 ? 999 : Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2])
   const size = Math.max(0.6, Math.min(1.05, h.hr / 0.27)), r = 0.0185 * size, px = 1 / N
   const like = (p: number[], was: number[]) => far(p, was) < 95 && far(p, mid) < 210
-  /** How far the skin goes from the middle of the cheek outwards, on one row. A freckle does not end a face. */
-  const edge = (y: number, side: number) => { let x = h.ex + side * h.gap * (Math.abs(y - h.ey) < h.er ? 1.35 : 1), was = mid, n = 0; while (n++ < 90) { const p = at(x + side * px, y); if (!like(p, was) && !like(at(x + side * px * 3, y), was) && !like(at(x + side * px * 5, y), was)) break; if (like(p, was)) was = was.map((v, i) => v * 0.7 + p[i] * 0.3); x += side * px } return Math.abs(x - h.ex) }
   /** The hairline above a place, or null if there is no room for a drop over a raised brow. */
   const over = h.ey - h.browY - h.er * 0.95, line = (x: number) => { let y = over, was = at(x, y); if (!like(was, mid)) return null; while (y > 0.05) { const p = at(x, y - px); if (!like(p, was) && !like(at(x, y - px * 3), was)) break; was = was.map((v, i) => v * 0.7 + p[i] * 0.3); y -= px } return over - y > r * 1.6 ? y + r * 2.1 : null }
   const beside = h.gap + h.er * 1.1 + r * 1.15
@@ -21,18 +19,12 @@ export function measure(head: CanvasImageSource, h: HeadSpec): Skin {
     // Born on the forehead, if there is skin outside the end of the brow; if not, at the temple, higher than the pupil. A drop never crosses a brow.
     for (let k = beside; k > beside - h.er * 0.55 && !p.length; k -= 0.01) { const y = line(h.ex + side * k); if (y !== null) p.push([h.ex + side * k, Math.min(y, over - r * 0.4)]) }
     if (!p.length) p.push([h.ex + side * beside, h.ey - h.er * 0.75])
-    // Round the outside of the brow and the eye, then along the edge of the cheek to the jaw. An ear is not the cheek: the line only bends a little on each row.
-    let l = beside
-    for (let y = Math.max(p[0][1] + r, h.ey - h.browY * 0.75); y < h.chin - 0.01; y += px * 2) {
-      const by = y < h.ey + h.er * h.tall * 1.1, want = edge(y, side) - r * 1.05
-      l = by ? beside : Math.max(l - 0.0075, Math.min(l + 0.004, want)); if (!by && (l < h.mw * 1.2 || (h.beard && want < l - 0.03))) break
-      p.push([h.ex + side * l, y])
-    }
+    for (let y = Math.max(p[0][1] + r, h.ey - h.browY * 0.75); y < h.ey + h.er * h.tall * 0.55; y += px * 2) p.push([h.ex + side * beside, y])
     return p.map((q, i): P => { if (i < 2 || i > p.length - 3) return q; const n = p.slice(i - 2, i + 3); return [n.reduce((a, v) => a + v[0], 0) / 5, q[1]] })
   }) as [P[], P[]]
   const brow: P[] = []
   for (const k of [-0.55, 0.2, 0.7]) { const x = h.ex + k * h.gap, y = line(x); if (y !== null) brow.push([x, y]) }
-  return { runs, brow, r, soaks: !!h.beard }
+  return { runs, brow, r }
 }
 const along = (p: P[], k: number): P => { const i = Math.max(0, Math.min(p.length - 1.001, k * (p.length - 1))), n = Math.floor(i), a = p[n], b = p[n + 1] ?? a; return [a[0] + (b[0] - a[0]) * (i - n), a[1] + (b[1] - a[1]) * (i - n)] }
 const luck = (n: number) => { const v = Math.sin(n * 91.7) * 4375.5; return v - Math.floor(v) }
@@ -48,8 +40,8 @@ export function drawSweat(g: CanvasRenderingContext2D, k: Skin, sweat: number, w
     // It hesitates, and then it goes.
     const q = (u - 0.42) / 0.58, run = Math.min(1, q / 0.8), go = from + (1 - from) * (run * run * 0.75 + run * 0.25 - Math.sin(run * Math.PI * 4) * 0.035), a = along(path, from), p = along(path, go), next = along(path, Math.min(1, go + 0.06))
     g.save(); g.globalAlpha = 0.2 * v * (1 - Math.max(0, q - 0.8) / 0.2); g.strokeStyle = '#eefaff'; g.lineWidth = r * 0.7; g.beginPath(); g.moveTo(a[0] * s, a[1] * s); for (let j = 1; j <= 12; j++) { const m = along(path, from + (go - from) * j / 12); g.lineTo(m[0] * s, m[1] * s - r) } g.stroke(); g.restore()
-    const off2 = Math.max(0, q - 0.8) / 0.2, fall = k.soaks ? 0 : off2 * off2 * 0.17, lean = off2 ? 0 : Math.atan2(p[0] - next[0], Math.max(1e-4, next[1] - p[1])) * 0.8
-    g.save(); g.globalAlpha = k.soaks ? 1 - off2 : Math.min(1, (1 - off2) * 3); drop(g, p[0] * s, (p[1] + fall) * s, r, 1.16, lean); g.restore()
+    const off2 = Math.max(0, q - 0.8) / 0.2, fall = off2 * off2 * 0.1, fling = (side ? 1 : -1) * off2 * 0.07, lean = off2 ? 0 : Math.atan2(p[0] - next[0], Math.max(1e-4, next[1] - p[1])) * 0.8
+    g.save(); g.globalAlpha = Math.min(1, (1 - off2) * 3); drop(g, (p[0] + fling) * s, (p[1] + fall) * s, r, 1.16, lean); g.restore()
   }
 }
 /** Clear water in the paint of the rest: pale blue, a thin dark edge, a white glint. Round below, pointed above. */

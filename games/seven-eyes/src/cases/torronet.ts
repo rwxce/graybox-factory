@@ -65,12 +65,12 @@ const base = (guilty: boolean): Case => ({
   rungs: [
     { claim: ['Jo no he fet res', 'Yo no he hecho nada', 'I haven’t done anything'], picture: ['no', 'jan', 'cola'],
       proofs: [{ thing: 'jan', room: 'hall', from: 0, to: 3.4 }, { thing: 'jan', room: 'yard', from: 8.7, to: 12.5 }, { thing: 'jan:hand', from: 0, to: 3.2 }, { thing: 'jan:hand', from: 7.6, to: 10.3 }, { thing: 'cola', from: 0, to: 16 }, { thing: 'sabatilles', from: 0.9, to: 16 }, { thing: 'colom', from: 11.25, to: 16 }, ...(guilty ? [] : [{ thing: 'pare', from: FALL, to: 10.1 }])],
-      answer: guilty ? [...paste, { who: 'jan', mood: 'smug', text: ['I si fos una broma, el pare duia la llufa.', 'Y si fuera una broma, papá llevaba el monigote.', 'And if it was a prank, Dad was wearing the paper man.'] }]
-        : [...paste, { who: 'jan', mood: 'nervous', text: ['I el pare està furiós. No li pregunti.', 'Y papá está furioso. No le pregunte.', 'And Dad is furious. Don’t ask him.'] }] },
-    guilty ? { claim: ['El pare duia la llufa', 'Papá llevaba el monigote', 'Dad was wearing the paper man'], picture: ['dad', 'llufa'],
+      answer: guilty ? [...paste, { who: 'jan', mood: 'smug', text: ['I si era una broma, el pare portava la llufa.', 'Y si era una broma, papá llevaba el monigote.', 'And if it was a prank, Dad was wearing the paper man.'] }]
+        : [...paste, { who: 'jan', mood: 'nervous', text: ['I el pare està furiós. No l’hi pregunti.', 'Y papá está furioso. No le pregunte.', 'And Dad is furious. Don’t ask him.'] }] },
+    guilty ? { claim: ['El pare portava la llufa', 'Papá llevaba el monigote', 'Dad was wearing the paper man'], picture: ['dad', 'llufa'],
       proofs: [{ thing: 'llufa', from: 4, to: 16 }, { thing: 'pare', from: 4.8, to: 16 }, { thing: 'jan', room: 'hall', from: 4, to: 8.3 }, { thing: 'jan', room: 'yard', from: 8.7, to: 12.5 }, { thing: 'jan', room: 'hall', from: 12.9, to: 16 }],
       answer: [
-        { who: 'jan', mood: 'calm', wait: 1, text: ['Llufa n’hi ha.', 'Monigote hay.', 'There is a paper man.'] },
+        { who: 'jan', mood: 'calm', wait: 1, text: ['De llufa, n’hi ha.', 'Monigote, haber, hay.', 'There is a paper man.'] },
         { who: 'jan', mood: 'collapse', wait: 1, text: ['…Això és interpretable.', '…Eso es interpretable.', '…That’s open to interpretation.'] },
       ] }
       : { claim: ['El pare està furiós', 'Papá está furioso', 'Dad is furious'], picture: ['no', 'dad', 'llufa'],
@@ -92,10 +92,10 @@ const base = (guilty: boolean): Case => ({
     : [{ who: 'jan', mood: 'shout', text: ['El meu pare reia!', '¡Mi padre se reía!', 'My dad was laughing!'] }, { who: 'jan', mood: 'think', wait: 0.9, text: ['…Bé, el pare de cintura en amunt.', '…Bueno, mi padre de cintura para arriba.', '…Well, the top half of him was.'] }],
   blind: guilty ? [{ who: 'jan', mood: 'shock', text: ['Així, sense torronet ni res?', '¿Así, sin turroncito ni nada?', 'Just like that? No nougat, no nothing?'] }]
     : [{ who: 'jan', mood: 'smug', text: ['Ho veu? El torronet obre moltes portes.', '¿Lo ve? El turrón abre muchas puertas.', 'See? Nougat opens doors.'] }],
-  reprimand: guilty ? [{ who: 'page', mood: 'calm', wait: 0.5, text: ['La llufa la duia el nen.', 'El monigote lo llevaba el niño.', 'The boy was wearing the paper man.'] }, { who: 'page', mood: 'sulk', text: ['Ho posava a l’ordre. Amb un dibuix.', 'Lo ponía en la orden. Con un dibujo.', 'It was in the order. With a picture.'] }]
-    : [{ who: 'page', mood: 'calm', wait: 0.5, text: ['Duia la llufa.', 'Llevaba el monigote.', 'He was wearing the paper man.'] }, { who: 'page', mood: 'sulk', text: ['Ho posava a l’ordre. Amb un dibuix.', 'Lo ponía en la orden. Con un dibujo.', 'It was in the order. With a picture.'] }],
+  reprimand: guilty ? [{ who: 'page', mood: 'calm', wait: 0.5, text: ['La llufa la duia el nen.', 'El monigote lo llevaba el niño.', 'The paper man was on the boy’s back.'] }, { who: 'page', mood: 'sulk', text: ['Ho posava a l’ordre. Amb un dibuix.', 'Lo ponía en la orden. Con un dibujo.', 'It was in the order. With a picture.'] }]
+    : [{ who: 'page', mood: 'calm', wait: 0.5, text: ['Duia la llufa.', 'Llevaba el monigote.', 'There was a paper man on his back.'] }, { who: 'page', mood: 'sulk', text: ['Ho posava a l’ordre. Amb un dibuix.', 'Lo ponía en la orden. Con un dibujo.', 'It was in the order. With a picture.'] }],
   ending: {
-    present: ['En Jan ha obert el regal. El pare també hi volia anar, però encara no pot.', 'Jan ha abierto el regalo. Su padre también quería ir, pero aún no puede.', 'Jan opened his present. Dad wanted to come and see, but he still can’t.'],
+    present: ['En Jan ha obert el regal. El pare hi volia anar, però encara no pot.', 'Jan ha abierto el regalo. Su padre quería ir, pero aún no puede.', 'Jan opened his present. Dad wanted to come and see, but he still can’t.'],
     coal: ['En Jan ha venut el carbó a trossets. Ha fet negoci.', 'Jan ha vendido el carbón a trocitos. Ha hecho negocio.', 'Jan sold his coal piece by piece. Business is good.'],
   },
 })

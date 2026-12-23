@@ -58,7 +58,7 @@ export default {
         proofs: swapped([['biel', 0.9, 2.7], ['bruna', 0.9, 2.7], ['jumper1', 1.8, 3.5], ['jumper2', 1.6, 3.3], ['falsebruna', 2.7, 7.4], ['falsebiel', 2.7, END], ['falsebiel:hand', 7.2, END]]),
         answer: [
           { who: 'biel', mood: 'shock', wait: 0.6, text: ['Teníem fred.', 'Teníamos frío.', 'We were cold.'] },
-          { who: 'bruna', mood: 'excuse', wait: 0.3, text: ['I ell és més calent per dins.', 'Y él es más calentito por dentro.', 'And his is warmer on the inside.'] },
+          { who: 'bruna', mood: 'excuse', wait: 0.3, text: ['I el seu jersei ja venia calent.', 'Y su jersey ya venía calentito.', 'And his came already warm.'] },
           leftovers,
         ] },
       { claim: ['Les trenes eren seves', 'Las trenzas eran suyas', 'The plaits were hers'], picture: ['bruna', 'bruna-trena'],
@@ -108,11 +108,11 @@ export default {
     ],
     blind: [
       { who: 'biel', mood: 'sulk', text: ['Sense proves? Doncs la meitat és d’ella.', '¿Sin pruebas? Pues la mitad es de ella.', 'No proof? Then half of it’s hers.'] },
-      { who: 'bruna', mood: 'smug', text: ['La meitat d’ell.', 'La mitad de él.', 'His half.'] },
+      { who: 'bruna', mood: 'smug', text: ['La meitat que és ell.', 'La mitad que es él.', 'The half that’s him.'] },
     ],
     reprimand: [
       { who: 'page', mood: 'calm', text: ['El tió ho havia vist tot.', 'El tió lo había visto todo.', 'The Christmas log saw everything.'] },
-      { who: 'page', mood: 'sweet', wait: 0.8, text: ['No me’l castigueu més.', 'No me lo castiguen más.', 'Do let him turn round.'] },
+      { who: 'page', mood: 'sweet', wait: 0.8, text: ['No me’l castigueu més.', 'No me lo castiguéis más.', 'Do let him turn round.'] },
     ],
     ending: {
       coal: ['En Biel i la Bruna s’han repartit el carbó. La besàvia ho ha supervisat.', 'Biel y Bruna se han repartido el carbón. La bisabuela lo ha supervisado.', 'Biel and Bruna shared the coal. Great-Grandma supervised.'],

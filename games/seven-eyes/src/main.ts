@@ -1,3 +1,4 @@
+import hand from './assets/key/hand.webp?url'
 import '@fontsource/grandstander/latin-500.css'; import '@fontsource/grandstander/latin-600.css'; import '@fontsource/grandstander/latin-700.css'; import '@fontsource/londrina-solid/latin-900.css'
 import './style.css'
 import './art/all.ts'
@@ -14,7 +15,7 @@ import { S } from './strings.ts'
 
 const table = new Table(), road = new Road(table), $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!, errors: string[] = []
 addEventListener('error', (e) => { errors.push(e.message) }); addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)) })
-$('#finger').style.backgroundImage = $('#ghost').style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="M14 10Q26 4 36 18L92 84Q118 74 134 92L198 160V200H120Q74 176 82 118L12 30Q6 18 14 10Z" fill="#2b2530" stroke="#f4e6c8" stroke-width="5"/><path d="M20 14L88 90Q100 96 96 112Q92 140 116 166" fill="none" stroke="#5d525c" stroke-width="5" stroke-linecap="round"/><path d="M12 12Q20 6 28 14Q26 24 18 26Q8 20 12 12Z" fill="#d8452e"/><path d="M84 118Q100 104 116 112M92 140Q108 126 122 134M104 160Q118 148 132 154" fill="none" stroke="#5d525c" stroke-width="5"/></svg>')}")`
+$('#finger').style.backgroundImage = $('#ghost').style.backgroundImage = `url("${hand}")`
 $('#present .ico').append(sprite('regal')); $('#coal .ico').append(sprite('carbo')); $('#orders').append(sprite('ord-paper')); $('#drop').append(sprite('regal', '', 'p'), sprite('carbo', '', 'c'))
 initFx($('#fx')); initAudio(); road.look()
 const relabel = () => { $('#orders').setAttribute('aria-label', tr(S.orders)); $('#menu').setAttribute('aria-label', tr(S.pause)); const n = $('#nougat'); n.replaceChildren(sprite('ord-nougat'), tr(S.takeNougat)) }

@@ -49,7 +49,7 @@ export default {
       { id: 'mouse', name: ['el ratolí', 'el ratón', 'the mouse'], kind: 'prop', look: 'mar_ratoli', room: 'pantry', z: 2.7, y: [[0, 0], [1.2, 0], ...thrown(1.25, 1.75, 0, 2.05, 0.9), [14.95, 2.05], [15.05, 2.5], [15.25, 3.05], [16, 3.05]],
         x: [[0, 2.6], [1.2, 5.9], [1.75, 7.7], [2.2, 7.7], [2.9, 9], [4.1, 9], [5.2, 7.8], [16, 7.8]], flip: [[0, false], [4.1, true], [11, false]], state: [[0, ''], [3.8, 'galeta'], [11.05, '']],
         rot: [[1.2, 0], [1.4, -30], [1.75, 0], [2.9, 0], [3.1, -22], [3.6, -22], [3.8, 0], ...curve(5.4, 10.9, (k) => Math.max(0, Math.sin(k * 44)) * 7), [11, 0], [14.9, 0], [15.05, -8], [15.25, 180], [16, 180]] },
-      { id: 'martina', name: ['el Martí', 'Martí', 'Martí'], kind: 'puppet', look: 'martina', clothes: martina, room: [[0, 'bedroom'], [5.2, null], [5.3, 'kitchen'], [11.1, null], [11.2, 'pantry']], z: 3, x: walkX,
+      { id: 'martina', name: ['en Martí', 'Martí', 'Martí'], kind: 'puppet', look: 'martina', clothes: martina, room: [[0, 'bedroom'], [5.2, null], [5.3, 'kitchen'], [11.1, null], [11.2, 'pantry']], z: 3, x: walkX,
         y: [[7, 0], [7.2, 0.6], [9.55, 0.6], [9.75, 0]], flip: [[0, true], [3.4, false], [9.7, true], [14.9, false]], mood: moods, marks: [[0, null], [1.55, 'falsemo'], [7.5, null], [9.35, 'falsemo'], [12, null]],
         hat: [[0, null], [0.8, 'mar_gorra'], [12.05, null]], hand: [[0, null], [1.05, 'mar_bigoti'], [1.55, null], [12.35, 'mar_galeta'], [13.5, null]],
         pose: [...try1, [3.4, 'stand'], [7.1, 'sit'], [7.4, 'sit'], [9.65, 'stand'], [11.2, 'tiptoe'], [12, 'reach'], [12.2, 'push'], [12.4, 'eat'], [12.75, 'push'], [12.95, 'eat'], [13.4, 'push'], [14.1, 'hold'], [14.5, 'push'], [14.95, 'tiptoe']],
@@ -91,6 +91,6 @@ export default {
     present: [{ who: 'marti', mood: 'proud', text: ['Digui-li a la Martina que ha guanyat.', 'Dígale a Martina que ha ganado.', 'Tell Martina she won.'] }, { who: 'marti', mood: 'smile', wait: 0.7, text: ['Ja li dic jo. Ha guanyat.', 'Ya se lo digo yo. Ha ganado.', 'Never mind, I’ve told her. She won.'] }],
     blind: [{ who: 'marti', mood: 'smug', text: ['Carbó? Si acabo d’arribar!', '¿Carbón? ¡Si acabo de llegar!', 'Coal? I only just got here!'] }, { who: 'marti', mood: 'excuse', wait: 0.3, text: ['És pel bigoti, oi?', 'Es por el bigote, ¿verdad?', 'It’s the moustache, isn’t it?'] }],
     reprimand: [{ who: 'page', mood: 'calm', wait: 0.4, text: ['Heu fet un regal a un bigoti.', 'Le habéis hecho un regalo a un bigote.', 'You gave a present to a moustache.'] }],
-    ending: { coal: ['El carbó ha arribat a Girona. L’ha obert la Martina.', 'El carbón ha llegado a Girona. Lo ha abierto Martina.', 'The coal reached Girona. Martina opened it.'], present: ['El Martí ha obert el regal. El bigoti s’ha quedat el llaç.', 'Martí ha abierto el regalo. El bigote se ha quedado el lazo.', 'Martí opened the present. The moustache kept the ribbon.'] },
+    ending: { coal: ['El carbó ha arribat a Girona. L’ha obert la Martina.', 'El carbón ha llegado a Girona. Lo ha abierto Martina.', 'The coal reached Girona. Martina opened it.'], present: ['En Martí ha obert el regal. El bigoti s’ha quedat el llaç.', 'Martí ha abierto el regalo. El bigote se ha quedado el lazo.', 'Martí opened the present. The moustache kept the ribbon.'] },
   }),
 } satisfies CaseFile

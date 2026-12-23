@@ -18,7 +18,7 @@ const TABLE = 1.2 // fixed: the height of the moss
 const STOMPS = [11.5, 12.0, 12.5, 13.0, 13.5, 14.0]
 const N = {
   cat: ['en Botifarra, el gat', 'Butifarra, el gato', 'Botifarra the cat'], fridge: ['la nevera', 'la nevera', 'the fridge'], nil: ['en Nil', 'Nil', 'Nil'], shepherd: ['el pastor', 'el pastor', 'the shepherd'],
-  portal: ['el portal de Betlem', 'el portal de Belén', 'the stable'], caganer: ['el caganer', 'el caganer', 'the caganer'], mouse: ['el ratolí', 'el ratón', 'the mouse'], string: ['la tira de botifarres', 'la ristra de butifarras', 'the string of sausages'], none: ['el pessebre', 'el belén', 'the nativity scene'],
+  portal: ['el portal de Betlem', 'el portal de Belén', 'the stable'], caganer: ['el caganer', 'el caganer', 'the caganer, busy'], mouse: ['el ratolí', 'el ratón', 'the mouse'], string: ['la tira de botifarres', 'la ristra de butifarras', 'the string of sausages'], none: ['el pessebre', 'el belén', 'the nativity scene'],
 } satisfies Record<string, T>
 
 const CAGANER_AT = 11.7, BED = 5.5, FRIDGE = 10 // fixed: places in the room
@@ -49,8 +49,8 @@ function itWasTheCat(): Case {
       flip: [[0, false], [3.75, true], [4.1, false], [4.45, true], [4.7, true], [5.25, false], [6.3, true], [14.0, false], [14.9, true]], rot: [[3.0, 0], [3.2, -14], [3.4, 0], [9.9, 0], [10.05, 16], [10.3, 0], [14.0, 0], [14.15, 12], [14.35, 0]],
       state: [[0, 'sit'], ...flicker(1.7, 2.3, 'walk1', 'walk2'), [2.3, 'reach'], [3.0, 'walk1'], [3.4, 'rummage'], [4.8, 'leap'], [5.25, 'glam'], [5.85, 'glam2'], ...flicker(6.3, 9.9, 'scarf1', 'scarf2'), [9.9, 'leap'], ...flicker(10.3, 11.7, 'scarf1', 'scarf2'), [11.7, 'glam'], ...flicker(12.25, 14.0, 'scarf1', 'scarf2'), [14.0, 'leap'], [14.35, 'glam2'], [14.9, 'dormbufanda']] },
     { id: 'string', name: N.string, kind: 'prop', look: 'gatristra', room: [[0, null], [5.25, 'kitchen'], [8.8, 'living'], [14.15, null]], x: shift(X, 2.7), y: [[0, 0], [9.9, 0], [10.3, 0.9], [10.7, TABLE]], z: [[0, 2.75], [9.9, 2.75], [10.3, 2.1]], flip: true, state: [[0, 'a'], ...flicker(6.3, 11.7, 'a', 'b', 0.2), [11.7, 'a'], ...flicker(12.25, 14.2, 'a', 'b', 0.2)], rot: [[9.9, 0], [10.1, -20], [10.5, 0]] },
-    { id: 'shepB', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[11.3, 10.6], [12.5, 10.85]], y: [[0, TABLE], ...arc(11.3, TABLE, 12.5, 2.35, 7)], z: [[11.3, 2.2], [11.7, 2.7]], rot: [[11.3, 0], [12.5, 720]], state: [[0, 'b'], [11.3, 'b/vola'], [14.4, 'b/son']] },
-    { id: 'shepA', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[12.3, 9.6], [13.1, 8.15]], y: [[0, TABLE], ...arc(12.3, TABLE, 13.1, 2.35, 6.4)], z: [[12.3, 2.2], [12.6, 2.7]], rot: [[12.3, 0], [13.1, -360]], state: [[0, 'a'], [11.9, 'a/vola']] },
+    { id: 'shepB', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[11.3, 10.6], [12.5, 10.85]], y: [[0, TABLE], ...arc(11.3, TABLE, 12.5, 2.35, 6.1)], z: [[11.3, 2.2], [11.7, 2.7]], rot: [[11.3, 0], [12.5, 720]], state: [[0, 'b'], [11.3, 'b/vola'], [14.4, 'b/son']] },
+    { id: 'shepA', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[12.3, 9.6], [13.1, 8.15]], y: [[0, TABLE], ...arc(12.3, TABLE, 13.1, 2.35, 5.7)], z: [[12.3, 2.2], [12.6, 2.7]], rot: [[12.3, 0], [13.1, -360]], state: [[0, 'a'], [11.9, 'a/vola']] },
     { id: 'star', name: N.none, kind: 'prop', look: 'gatestrella', room: [[0, 'living'], [14.3, null]], x: [[12.95, 6.9], [14.3, 9.45]], y: [[0, 4.1], ...arc(12.95, 4.1, 14.3, 5.6, 8)], z: 2.2, rot: [[12.95, 0], [14.3, 700]], tap: false },
     { id: 'nil', name: N.nil, kind: 'puppet', look: 'nil', clothes: nil, room: [[0, 'living'], [3.9, null], [10.5, 'living']],
       x: [[0, 13.1], [1.35, 13.1], [1.8, 13.5], [2.7, 13.5], [3.9, 17.2], [10.5, 17], [11.3, 14.2], [11.75, 13.8], [12.2, 10.4], [12.5, 9.5]], y: [[0, 0], [11.75, 0], ...arc(11.75, 0, 12.2, 0.5, 2.6), [12.5, 0.3]], z: [[0, 3], [11.75, 3], [12.2, 1.95]],
@@ -63,15 +63,15 @@ function itWasTheCat(): Case {
     rungs: [
       { claim: ['Ha sigut el gat, amb una bufanda de botifarres', 'Ha sido el gato, con una bufanda de butifarras', 'It was the cat, in a scarf of sausages'], picture: ['gatcat:glam'], backs: true,
         proofs: [{ thing: 'cat', room: 'kitchen', from: 3, to: 8.4 }, { thing: 'cat', room: 'living', from: 9.2, to: 16 }, { thing: 'string', from: 5.25, to: 14.15 }],
-        answer: [say('proud', 'Ho veu?', '¿Lo ve?', 'See?', 0.5), say('think', 'I ja li he dit que no li quedaven bé.', 'Y mira que le dije que no le quedaban bien.', 'And I told him they didn’t suit him.', 0.5), say('whisper', 'I al caganer no li ha passat res.', 'Y al caganer no le ha pasado nada.', 'And nothing happened to the caganer.', 0.8)] },
-      { claim: ['Al caganer no li ha passat res', 'Al caganer no le ha pasado nada', 'Nothing happened to the caganer'], picture: ['gatcaganer'], backs: true,
+        answer: [say('proud', 'Ho veu?', '¿Lo ve?', 'See?', 0.5), say('think', 'I ja li he dit que no li quedaven bé.', 'Y mira que le dije que no le quedaban bien.', 'And I told him they didn’t suit him.', 0.5), say('whisper', 'I al caganer no li ha passat res.', 'Y al caganer no le ha pasado nada.', 'And the little man having a poo? Not a scratch.', 0.8)] },
+      { claim: ['Al caganer no li ha passat res', 'Al caganer no le ha pasado nada', 'The little man having a poo is fine'], picture: ['gatcaganer'], backs: true,
         proofs: [{ thing: 'caganer', room: 'living', from: 11.4, to: 16 }],
-        answer: [say('proud', 'Estava preparat.', 'Estaba preparado.', 'He came prepared.', 0.9)] },
+        answer: [say('proud', 'Ja estava ajupit.', 'Ya estaba agachado.', 'He was already squatting.', 0.9)] },
     ],
     decoys: [
       { thing: 'nil', room: 'living', from: 10.5, to: 16, answer: saving }, { thing: 'shepA', from: 11.9, to: 16, answer: saving }, { thing: 'shepB', from: 11.3, to: 16, answer: saving }, { thing: 'nil:hat', from: 14.3, to: 16, answer: saving },
       { thing: 'portal', from: 12.9, to: 16, answer: flat },
-      { thing: 'fridge', from: 0, to: 16, answer: [say('think', 'La nevera no ha sigut.', 'La nevera no ha sido.', 'It wasn’t the fridge.'), say('calm', 'No surt mai de la cuina.', 'No sale nunca de la cocina.', 'She never leaves the kitchen.', 0.4)] },
+      { thing: 'fridge', from: 0, to: 16, answer: [say('think', 'La nevera no ha sigut.', 'La nevera no ha sido.', 'It wasn’t the fridge.'), say('calm', 'No surt mai de la cuina.', 'No sale nunca de la cocina.', 'It never leaves the kitchen.', 0.4)] },
       { thing: 'mouse', from: 9.6, to: 16, answer: fashion },
     ],
     present: [say('smile', 'Gràcies.', 'Gracias.', 'Thank you.'), say('sweet', 'En vol un, de pastor? Me’n sobren.', '¿Quiere un pastor? Me sobran.', 'Would you like a shepherd? I have spares.', 0.6)],
@@ -92,7 +92,7 @@ function itWasNil(): Case {
     // Asleep from the first second to the last, whatever lands on him.
     { id: 'cat', name: N.cat, kind: 'prop', look: 'gatcat', room: 'living', x: BED, y: 0.45, z: 3.7, flip: true, state: [[0, 'dorm'], [14.95, 'dormbufanda']], size: Array.from({ length: 17 }, (_, i) => [i, i % 2 ? 1.035 : 1]), rot: [[13.35, 0], [13.42, 3], [13.6, 0]] },
     { id: 'shepB', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: 10.6, y: [[0, TABLE], [11.5, TABLE], [11.6, 1.5], [11.7, TABLE]], z: 2.2, rot: topple(11.95, 1), state: [[0, 'b'], [11.5, 'b/vola']], tap: false },
-    { id: 'shepA', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[12.4, 9.6], [13.35, 5.4]], y: [[0, TABLE], [12, TABLE], [12.1, 1.5], [12.2, TABLE], ...arc(12.4, TABLE, 13.35, 1.35, 6.6)], z: [[12.4, 2.2], [12.8, 3.8]], rot: [[12.4, 0], [13.35, -720]], state: [[0, 'a'], [11.5, 'a/vola'], [13.7, 'a/son']], tap: false },
+    { id: 'shepA', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[12.4, 9.6], [13.35, 5.4]], y: [[0, TABLE], [12, TABLE], [12.1, 1.5], [12.2, TABLE], ...arc(12.4, TABLE, 13.35, 1.35, 5.8)], z: [[12.4, 2.2], [12.8, 3.8]], rot: [[12.4, 0], [13.35, -720]], state: [[0, 'a'], [11.5, 'a/vola'], [13.7, 'a/son']], tap: false },
     { id: 'star', name: N.none, kind: 'prop', look: 'gatestrella', room: 'living', x: [[13, 6.9], [13.6, 7.6]], y: [[0, 4.1], ...arc(13, 4.1, 13.6, TABLE, 5)], z: 2.2, rot: [[13, 0], [13.6, 200]], tap: false },
     { id: 'pull', name: N.string, kind: 'prop', look: 'gatristra', room: [[0, null], [6.45, 'kitchen'], [7.2, null]], x: [[6.45, 9.7], [6.7, 9.6], [7.2, 8.6]], y: [[6.45, 2.0], [7.2, 2.2]], z: 2.9, flip: true, rot: -6, state: flicker(6.45, 7.2, 'a', 'b', 0.12), tap: false },
     { id: 'tail', name: N.string, kind: 'prop', look: 'gatcua', room: [[0, null], [8.0, 'kitchen'], [10.05, 'living'], [14.95, null]], x: shift(X, 1.85), y: shift(Y, 0.2), z: [[0, 2.9], [11.0, 2.9], [11.45, 1.95], [14.35, 1.95], [14.65, 3.5]], flip: true, state: flicker(8, 15, 'a', 'b', 0.25), tap: false },
@@ -117,9 +117,9 @@ function itWasNil(): Case {
         proofs: [{ thing: 'nil', room: 'kitchen', from: 5.9, to: 9.8 }, { thing: 'nil:back', room: 'kitchen', from: 7.2, to: 9.8 }, { thing: 'fridge', from: 6.2, to: 8.4 }], answer: meow },
     ],
     decoys: [
-      { thing: 'caganer', from: 1.25, to: 16, answer: [say('proud', 'No li ha passat res.', 'No le ha pasado nada.', 'Nothing happened to him.'), say('calm', 'Estava preparat.', 'Estaba preparado.', 'He came prepared.', 0.8)] },
+      { thing: 'caganer', from: 1.25, to: 16, answer: [say('proud', 'No li ha passat res.', 'No le ha pasado nada.', 'Nothing happened to him.'), say('calm', 'Ja estava ajupit.', 'Ya estaba agachado.', 'He was already squatting.', 0.8)] },
       { thing: 'portal', from: 12.95, to: 16, answer: flat },
-      { thing: 'fridge', from: 9, to: 16, answer: [say('think', 'S’ha obert sola.', 'Se ha abierto sola.', 'It opened by itself.'), say('calm', 'Tenia calor.', 'Tenía calor.', 'It was hot.', 0.5)] },
+      { thing: 'fridge', from: 9, to: 16, answer: [say('think', 'S’ha obert sola.', 'Se ha abierto sola.', 'It opened by itself.'), say('calm', 'Tenia calor.', 'Tenía calor.', 'It was feeling hot.', 0.5)] },
       { thing: 'mouse', from: 10.2, to: 16, answer: fashion },
     ],
     coal: [say('sweet', 'Miau?', '¿Miau?', 'Meow?', 0.7), say('excuse', 'El carbó del gat ja l’hi guardo jo. A la panxa.', 'El carbón del gato ya se lo guardo yo. En la barriga.', 'I’ll look after the cat’s coal for him. In my tummy.', 0.6)],
@@ -131,13 +131,13 @@ function itWasNil(): Case {
 }
 
 const flat = [say('think', 'Això és Betlem.', 'Esto es Belén.', 'That’s Bethlehem.'), say('nervous', 'Abans era més alt.', 'Antes era más alto.', 'It used to be taller.', 0.6)]
-const fashion = [say('think', 'Aquest també en porta?', '¿Este también lleva?', 'He’s wearing one too?'), say('calm', 'Doncs deu ser moda.', 'Pues será la moda.', 'It must be the fashion.', 0.5)]
+const fashion = [say('think', 'Aquest també en porta?', '¿Este también lleva?', 'He’s wearing one too?'), say('calm', 'Doncs deu estar de moda.', 'Pues será la moda.', 'It must be the fashion.', 0.5)]
 const shared = {
   id: 'gat', title: ['Ha sigut el gat', 'Ha sido el gato', 'It was the cat'] as T, seconds: 16,
   rooms: [{ id: 'living', set: 'living', name: ['la sala', 'la sala', 'the living room'], light: 'evening' }, { id: 'kitchen', set: 'kitchen', name: ['la cuina', 'la cocina', 'the kitchen'], light: 'evening' }],
   opening: [
     say('sulk', 'Ha sigut el gat.', 'Ha sido el gato.', 'It was the cat.'),
-    say('calm', 'S’ha posat les botifarres de bufanda i se n’ha anat a passejar per Betlem.', 'Se ha puesto butifarras de bufanda y se ha ido a pasear por Belén.', 'He put the sausages on as a scarf and strolled off through Bethlehem.', 0.6),
+    say('calm', 'S’ha posat les botifarres de bufanda i se n’ha anat a passejar per Betlem.', 'Se ha puesto las butifarras de bufanda y se ha ido a pasear por Belén.', 'He put the sausages on as a scarf and strolled off through Bethlehem.', 0.6),
   ],
   so: [say('think', 'Això no ha sigut. Ho hauria vist.', 'Eso no ha sido. Lo habría visto.', 'It wasn’t that. I’d have seen it.'), say('calm', 'Per què té el dit tan llarg?', '¿Por qué tiene el dedo tan largo?', 'Why is your finger so long?'), say('sweet', 'Miri més avall. Jo sempre miro avall.', 'Mire más abajo. Yo siempre miro abajo.', 'Look lower down. I always look lower down.')],
 } satisfies Partial<Case>

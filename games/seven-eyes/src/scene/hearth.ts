@@ -11,10 +11,12 @@ interface Guest { id: HeadId; whole: CanvasImageSource; skull: HTMLCanvasElement
 const rim = (d: CanvasImageSource) => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d')!.drawImage(d, 0, 0, 1024, 1024); return cutOut(c, 1024, 1024, 11) }
 export class Hearth {
   guests: Guest[] = []; peek: Guest | null = null; heat = 0; look = { x: 0, y: 0 }; coal = 0; t = 0
+  /** The part of the canvas that belongs to them, 0-1; the rest is only for hair and shoulders that stick out. */
+  from = 0; to = 1
   canvas: HTMLCanvasElement
   constructor(canvas: HTMLCanvasElement) { this.canvas = canvas }
   private async guest(id: HeadId): Promise<Guest> { const d = await head(id), k = skullOf(d, HEADS[id]); return { id, whole: d, skull: k, edge: rim(d), halo: rim(k), face: { ...MOODS.calm }, mood: 'calm', marks: null, talk: 0, talking: false, x: 0.5, up: 0, goal: 1, blink: 0, nextBlink: 2, kick: 0, skin: measure(k, HEADS[id]), wet: 0.3 } }
-  async seat(ids: readonly HeadId[]) { const g = await Promise.all(ids.map((i) => this.guest(i))); g.forEach((q, i) => { q.x = (i + 0.5) / g.length }); this.guests = g }
+  async seat(ids: readonly HeadId[]) { const g = await Promise.all(ids.map((i) => this.guest(i))); g.forEach((q, i) => { q.x = 0.5 + ((i + 0.5) / g.length - 0.5) * 0.93 }); this.guests = g }
   async peekIn(id: HeadId | null) { if (!id) { if (this.peek) this.peek.goal = 0; return } if (this.peek?.id !== id) this.peek = await this.guest(id); this.peek.goal = 1 }
   leave() { for (const g of this.guests) g.goal = 0; if (this.peek) this.peek.goal = 0 }
   who(id: HeadId | 'off') { return this.guests.find((g) => g.id === id) ?? (this.peek?.id === id ? this.peek : null) }
@@ -41,22 +43,24 @@ export class Hearth {
     if (this.peek && !this.peek.goal && this.peek.up < 0.02) this.peek = null
   }
   draw() {
-    const c = this.canvas, w = c.width, h = c.height, g = c.getContext('2d')!; g.clearRect(0, 0, w, h)
-    const n = Math.max(1, this.guests.length), slim = this.guests.every((q) => HEADS[q.id].hr < 0.2), size = Math.min(h * 1.0, (w / n) * (n > 1 ? slim ? 2.35 : 1.5 : 1.08)) // narrow old men may stand closer
+    const c = this.canvas, w = c.width * (this.to - this.from), left = c.width * this.from, h = c.height, g = c.getContext('2d')!; g.clearRect(0, 0, w, h)
+    const n = Math.max(1, this.guests.length), slim = this.guests.every((q) => HEADS[q.id].hr < 0.2), size = Math.min(h * 1.0, (w / n) * (n > 1 ? slim ? 2.2 : 1.42 : 1)) // narrow old men may stand closer
     // Whoever talks stands in front.
-    for (const q of [...this.guests].sort((a, b) => +a.talking - +b.talking)) this.one(g, q, q.x * w, h, size * (HEADS[q.id].small ?? 1) * (n > 1 && q.talking ? 1.04 : 1), 0)
-    if (this.peek) { const s = Math.min(size, h) * 0.82; this.one(g, this.peek, w + s * (0.62 - this.peek.up * 0.78), h * 0.86, s, -12) }
+    for (const q of [...this.guests].sort((a, b) => +a.talking - +b.talking)) this.one(g, q, left + q.x * w, h, size * (HEADS[q.id].small ?? 1) * (n > 1 && q.talking ? 1.04 : 1), 0)
+    if (this.peek && this.peek.up > 0.01) { const s = Math.min(size, h) * 0.82; this.one(g, this.peek, (c.width + s * 0.62) * (1 - this.peek.up) + (left + w - s * 0.16) * this.peek.up, h * 0.86, s, -12) }
   }
   private one(g: CanvasRenderingContext2D, q: Guest, x: number, floor: number, s: number, lean: number) {
     const f = q.face, spec = HEADS[q.id], still = settings.reduced ? 0 : 1, kick = q.kick * still, shake = (Math.sin(this.t * 61) * kick * 0.016 + Math.sin(this.t * 43) * this.heat * 0.0035 * still) * s
     const breath = Math.sin(this.t * 2.1 + spec.pitch) * 0.004 * s, rise = lean ? 0 : (1 - q.up) * s * 1.05
     g.save(); g.translate(x + shake, floor - s + rise); g.rotate((lean * Math.PI) / 180); g.translate(-s / 2, 0)
-    const top = spec.cut ?? spec.chin + (spec.plaits ? -0.06 : 0.035), turn = (spec.plaits ? 0.45 : 1) * ((f.tilt + Math.sin(this.t * 0.9 + spec.pitch) * 1.2 * still + (q.talking ? Math.sin(this.t * 9 * spec.pace) * 1.3 * still : 0)) * Math.PI) / 180
-    const nod = () => { g.translate(spec.hx * s, spec.chin * s); g.rotate(turn); g.scale(1 + f.squash * 0.6, 1 - f.squash - kick * 0.05); g.translate(-spec.hx * s, -spec.chin * s + f.dy * s + breath * 1.6) }
+    const top = spec.cut ?? spec.chin + (spec.plaits ? -0.06 : 0.035), turn = (spec.plaits?.length ? 0.2 : spec.plaits ? 0.45 : 1) * ((f.tilt + Math.sin(this.t * 0.9 + spec.pitch) * 1.2 * still + (q.talking ? Math.sin(this.t * 9 * spec.pace) * 1.3 * still : 0)) * Math.PI) / 180
+    const tied = spec.plaits?.length ? 0.35 : 1, nod = () => { g.translate(spec.hx * s, spec.chin * s); g.rotate(turn); g.scale(1 + f.squash * 0.6 * tied, 1 - (f.squash + kick * 0.05) * tied); g.translate(-spec.hx * s, -spec.chin * s + f.dy * s * tied + breath * (tied < 1 ? 1 : 1.6)) }
     // From the back: the cream rim of the head, the body with its own rim and the neck, the head. Any other order draws a cream line across the neck.
-    const neck = () => { g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); g.rect((spec.hx - 0.1) * s, (spec.chin - 0.07) * s, s * 0.2, Math.max(0.08, top - spec.chin + 0.08) * s); g.clip() }
+    const neck = () => { g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); if (top > spec.chin) g.rect((spec.hx - 0.1) * s, (spec.chin + 0.02) * s, s * 0.2, Math.max(0.02, top - spec.chin) * s); else g.rect((spec.hx - 0.1) * s, (spec.chin - 0.07) * s, s * 0.2, 0.08 * s); g.clip() }
     g.save(); nod(); g.drawImage(q.halo, 0, 0, s, s); g.restore()
     g.save(); g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); g.clip(); g.drawImage(q.edge, 0, breath, s, s); g.restore()
+    // Under a lifted chin there is neck, not a second chin: the row just below the jaw, pulled up.
+    if (top > spec.chin) { const px = (q.whole as HTMLImageElement).width; g.drawImage(q.whole, (spec.hx - 0.1) * px, (spec.chin + 0.022) * px, 0.2 * px, 3, (spec.hx - 0.1) * s, (spec.chin - 0.06) * s + breath, 0.2 * s, 0.084 * s) }
     g.save(); neck(); g.drawImage(q.whole, 0, breath, s, s); g.restore()
     g.save(); nod()
     g.drawImage(q.skull, 0, 0, s, s); drawFace(g, spec, f, s, this.t, q.blink, q.talk, q.marks, q.skin, q.wet); g.restore(); g.restore()

@@ -79,7 +79,7 @@ export default {
     so: [{ who: 'queralt', mood: 'smug', text: ['No consta en acta.', 'No consta en acta.', 'Not on the record.'] }, { who: 'queralt', mood: 'shout', text: ['Protesto! No sé per què, però protesto!', '¡Protesto! ¡No sé por qué, pero protesto!', 'Objection! I don’t know why, but objection!'] }, { who: 'pol', mood: 'swear', text: ['Això també ho he fet jo.', 'Eso también lo he hecho yo.', 'I did that too.'] }],
     right: 'present',
     present: [
-      { who: 'remei', mood: 'smug', wait: 0.6, text: ['I a mi, què?', '¿Y a mí, qué?', 'And what about me?'] },
+      { who: 'remei', mood: 'smug', wait: 0.6, text: ['I per a mi, què?', '¿Y para mí, qué?', 'And what about me?'] },
       { who: 'remei', mood: 'shock', wait: 0.7, marks: 'soot', text: ['…', '…', '…'] },
       { who: 'page', mood: 'calm', wait: 0.5, text: ['Del tou, senyora Remei. Per les dents.', 'Del blando, señora Remei. Por los dientes.', 'The soft kind, Mrs Remei. For your teeth.'] },
     ],

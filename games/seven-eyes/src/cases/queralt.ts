@@ -52,10 +52,10 @@ export default {
       { who: 'queralt', mood: 'calm', text: ['No parlaré sense la meva advocada.', 'No hablaré sin mi abogada.', 'I won’t say a word without my lawyer.'] },
       { who: 'queralt', mood: 'think', up: 0.05, wait: 0.5, text: ['Un moment.', 'Un momento.', 'One moment.'] },
       { who: 'queralt', mood: 'proud', up: 1, wait: 0.9, text: ['Ja soc aquí.', 'Ya estoy aquí.', 'I’m here now.'] },
-      { who: 'queralt', mood: 'swear', text: ['La meva clienta no ha entrat mai en aquesta xemeneia.', 'Mi clienta no ha entrado nunca en esta chimenea.', 'My client has never been inside this fireplace.'] },
+      { who: 'queralt', mood: 'swear', text: ['La meva clienta no ha entrat mai en aquesta xemeneia.', 'Mi clienta no ha entrado nunca en esta chimenea.', 'My client has never been inside this chimney.'] },
     ],
     rungs: [
-      { claim: ['No ha entrat mai en aquesta xemeneia', 'Nunca ha entrado en esta chimenea', 'She has never been in this fireplace'], picture: ['no', 'queralt', 'queralt-llar'],
+      { claim: ['No ha entrat mai en aquesta xemeneia', 'Nunca ha entrado en esta chimenea', 'She has never been in this chimney'], picture: ['no', 'queralt', 'queralt-llar'],
         proofs: [
           { thing: 'queralt', room: 'hearth', from: 0.3, to: 5.9 }, { thing: 'queralt:hand', room: 'hearth', from: 0.3, to: 5.9 }, { thing: 'bag', room: 'hearth', from: 1, to: 4.75 },
           ...(['receipt1', 'receipt2', 'receipt3'] as const).map((thing, i) => ({ thing, from: [1.8, 3, 3.7][i], to: END, answer: [
@@ -90,7 +90,7 @@ export default {
     ],
     so: [
       { who: 'queralt', mood: 'calm', text: ['Irrellevant.', 'Irrelevante.', 'Irrelevant.'] },
-      { who: 'queralt', mood: 'think', text: ['La meva clienta diu que tampoc.', 'Mi clienta dice que tampoco.', 'My client says not that either.'] },
+      { who: 'queralt', mood: 'think', text: ['La meva clienta no hi era. Jo tampoc.', 'Mi clienta no estaba. Yo tampoco.', 'My client wasn’t there. Neither was I.'] },
       { who: 'queralt', mood: 'smug', text: ['Pregunti-ho a la meva advocada. Avui no hi és.', 'Pregunte a mi abogada. Hoy no está.', 'Ask my lawyer. She’s out today.'] },
     ],
     right: 'coal',

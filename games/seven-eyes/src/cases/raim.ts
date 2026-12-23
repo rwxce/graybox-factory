@@ -53,15 +53,15 @@ export default {
     ],
     bribe: {
       offer: [{ who: 'jan', mood: 'smug', text: ['Torronet? L’altre dia li va agradar.', '¿Turroncito? El otro día le gustó.', 'Nougat? You liked it the other day.'] }],
-      taken: [{ who: 'jan', mood: 'smug', text: ['Torronet? L’altre dia li va agradar.', '¿Turroncito? El otro día le gustó.', 'Nougat? You liked it the other day.'] }],
+      taken: [{ who: 'jan', mood: 'smug', text: ['Ho veu? Ja és una tradició.', '¿Lo ve? Ya es una tradición.', 'See? It’s a tradition now.'] }],
     },
     rungs: [
       { claim: ['Un gra per campanada', 'Una uva por campanada', 'One grape per stroke of midnight'], picture: ['jan', 'raim-gra', 'raim-rellotge:0000a'],
         proofs: [
           { thing: 'jan', from: 1.6, to: 16 }, { thing: 'jan:hat', from: 2, to: 16 }, { thing: 'jan:hand', from: 1.2, to: 5.4 },
-          { thing: 'platejan', from: 2, to: 16, answer: plate([{ who: 'jan', mood: 'excuse', wait: 0.5, text: ['Buit. Senyal que els he gaudit.', 'Vacío. Señal de que las he disfrutado.', 'Empty. A sign of deep enjoyment.'] }]) },
+          { thing: 'platejan', from: 2, to: 16, answer: plate([{ who: 'jan', mood: 'excuse', wait: 0.5, text: ['Buit. Senyal que eren bons.', 'Vacío. Señal de que estaban buenas.', 'Empty. They must have been good.'] }]) },
           { thing: 'platedad', from: 3, to: 16, answer: plate([{ who: 'jan', mood: 'shock', wait: 0.5, text: ['El del pare?', '¿El de papá?', 'Dad’s?'] }, { who: 'jan', mood: 'excuse', text: ['Aquell plat ja va néixer buit.', 'Ese plato ya nació vacío.', 'That plate was born empty.'] }]) },
-          { thing: 'platemum', from: 4.5, to: 16, answer: plate([{ who: 'jan', mood: 'shock', wait: 0.5, text: ['La mare m’ha dit: «Vigila’m els raïms».', 'Mamá me ha dicho: «Vigílame las uvas».', 'Mum said: “Keep an eye on my grapes.”'] }, { who: 'jan', mood: 'proud', text: ['Des de dins es vigilen millor.', 'Desde dentro se vigilan mejor.', 'You can watch them best from the inside.'] }]) },
+          { thing: 'platemum', from: 4.5, to: 16, answer: plate([{ who: 'jan', mood: 'shock', wait: 0.5, text: ['La mare m’ha dit: «Vigila’m el raïm».', 'Mamá me ha dicho: «Vigílame las uvas».', 'Mum said: “Keep an eye on my grapes.”'] }, { who: 'jan', mood: 'proud', text: ['Des de dins es vigila millor.', 'Desde dentro se vigilan mejor.', 'You can watch them best from the inside.'] }]) },
         ],
         answer: [
           { who: 'jan', mood: 'shock', wait: 0.6, marks: 'grape', text: ['Això són les campanades.', 'Eso son las campanadas.', 'Those are the bells.'] },
@@ -85,7 +85,7 @@ export default {
     ],
     decoys: [
       ...(['dad', 'dad:hat'] as const).map((thing) => ({ thing, from: 0, to: 16, answer: [{ who: 'jan', mood: 'smug', text: ['El pare s’ha menjat dotze grans d’aire. Sense pinyols.', 'Papá se ha comido doce uvas de aire. Sin pepitas.', 'Dad ate twelve grapes of air. Seedless.'] }] as const })),
-      ...(['mum', 'mum:hat'] as const).map((thing) => ({ thing, from: 0, to: 16, answer: [{ who: 'jan', mood: 'smug', text: ['La mare mira el rellotge. Jo miro per la mare.', 'Mamá mira el reloj. Yo miro por mamá.', 'Mum watches the clock. I watch out for Mum.'] }] as const })),
+      ...(['mum', 'mum:hat'] as const).map((thing) => ({ thing, from: 0, to: 16, answer: [{ who: 'jan', mood: 'smug', text: ['La mare mira el rellotge. Jo li miro el plat.', 'Mamá mira el reloj. Yo le miro el plato.', 'Mum’s watching the clock. I’m watching her plate.'] }] as const })),
       { thing: 'clock', from: MIDNIGHT + 0.3, to: 16, answer: [{ who: 'jan', mood: 'sweet', text: ['Les dotze! Bon any! Ara no em renyarà, oi?', '¡Las doce! ¡Feliz año! Ahora no me reñirá, ¿no?', 'Midnight! Happy New Year! You wouldn’t scold me now, would you?'] }] },
     ],
     so: [
@@ -100,7 +100,7 @@ export default {
     ],
     coal: [
       { who: 'jan', mood: 'sulk', text: ['Em queixaré.', 'Me quejaré.', 'I shall be complaining.'] },
-      { who: 'jan', mood: 'proud', wait: 0.5, text: ['Tinc advocada.', 'Tengo abogada.', 'I have a lawyer. She’s six.'] },
+      { who: 'jan', mood: 'proud', wait: 0.5, text: ['Tinc advocada. Té sis anys.', 'Tengo abogada. Tiene seis años.', 'I have a lawyer. She’s six.'] },
     ],
     blind: [
       { who: 'jan', mood: 'smug', text: ['Així m’agrada. Sense preguntes.', 'Así me gusta. Sin preguntas.', 'That’s how I like it. No questions.'] },

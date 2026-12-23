@@ -66,7 +66,7 @@ export default {
     ],
     present: [{ who: 'martina', mood: 'proud', text: ['Gràcies.', 'Gracias.', 'Thank you.'] }, { who: 'martina', mood: 'think', wait: 0.8, text: ['…De veritat?', '…¿De verdad?', '…Seriously?'] }],
     blind: [{ who: 'martina', mood: 'smug', text: ['Carbó? I què he fet, si es pot saber?', '¿Carbón? ¿Y qué he hecho, si se puede saber?', 'Coal? And what did I do, may I ask?'] }],
-    reprimand: [{ who: 'page', mood: 'calm', text: ['Dotze canelons. I vós li poseu un llaç.', 'Doce canelones. Y usted le pone un lazo.', 'Twelve cannelloni. And you put a bow on her.'] }],
+    reprimand: [{ who: 'page', mood: 'calm', text: ['Dotze canelons. I vós li poseu un llaç.', 'Doce canelones. Y vos le ponéis un lazo.', 'Twelve cannelloni. And you put a bow on it.'] }],
     ending: { coal: ['La Martina ha comptat tot el carbó. Per dins.', 'Martina ha contado todo el carbón. Por dentro.', 'Martina has counted all the coal. From the inside.'], present: ['La Martina ha obert el regal. El coixí també en volia un.', 'Martina ha abierto el regalo. El cojín también quería uno.', 'Martina opened her present. The cushion wanted one too.'] },
   }),
 } satisfies CaseFile

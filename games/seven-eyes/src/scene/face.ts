@@ -1,6 +1,7 @@
 // The acting. One drawing of a head without a face, and eyes, brows and mouth that move over it as numbers, so a face can fall apart slowly.
 import type { HeadId, Mood } from '../types.ts'
 import { drawSweat, type Skin } from './sweat.ts'
+import bechamel from '../assets/key/bechamel.webp?url'
 
 export interface Face {
   lidL: number; lidR: number; low: number; wide: number; pupil: number; lx: number; ly: number
@@ -47,6 +48,8 @@ export interface HeadSpec {
   pace: number; pitch: number
   /** Beard over the mouth: draws the mouth smaller and brighter. */
   beard?: true
+  /** How heavy the lids are at rest, and how much the corners of the mouth curl. */
+  rest?: number; curl?: number
   /** Little ones stand lower at the fire. */
   small?: number
   /** Where shoulders and collar start, if it is not just under the chin. */
@@ -56,6 +59,7 @@ export interface HeadSpec {
 }
 
 const TAU = Math.PI * 2
+const sauce = new Image(); sauce.src = bechamel
 /** Draws only the face. s = width of the drawing in pixels. */
 export function drawFace(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, t: number, blink: number, talk: number, marks: string | null, skin?: Skin, wet = 0) {
   const X = (n: number) => n * s, line = Math.max(1, s * 0.0065), ink = '#2a1a16'
@@ -68,7 +72,7 @@ export function drawFace(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: n
   }
   g.globalAlpha = 1
   for (const side of [-1, 1]) {
-    const lid = Math.min(1, Math.max(side < 0 ? f.lidL : f.lidR, blink)), x = X(h.ex + side * h.gap), y = X(h.ey), rx = X(h.er) * (0.92 + 0.08 * f.wide), ry = X(h.er * h.tall) * f.wide
+    const lid = Math.min(1, Math.max((side < 0 ? f.lidL : f.lidR) + (h.rest ?? 0) * Math.max(0, 1.25 - f.wide) * 4, blink)), x = X(h.ex + side * h.gap), y = X(h.ey), rx = X(h.er) * (0.92 + 0.08 * f.wide), ry = X(h.er * h.tall) * f.wide
     if (lid > 0.93) { // closed: a curve
       g.strokeStyle = ink; g.lineWidth = line * 1.5; g.beginPath(); g.moveTo(x - rx, y + ry * 0.1); g.quadraticCurveTo(x, y + ry * 0.62, x + rx, y + ry * 0.1); g.stroke()
       for (let i = 0; i < h.lash; i++) { const a = side * (0.35 + i * 0.3); g.beginPath(); g.moveTo(x + a * rx, y + ry * 0.32); g.lineTo(x + a * rx * 1.25, y + ry * 0.62); g.stroke() }
@@ -115,7 +119,7 @@ function mouth(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, tal
     g.restore(); shape(); g.strokeStyle = ink; g.lineWidth = line * 1.5; g.stroke()
   } else { g.beginPath(); g.moveTo(L[0], L[1]); upper(); g.stroke() }
   // Corners, and the lower lip as a shadow.
-  g.lineWidth = line; g.beginPath(); g.arc(L[0], L[1], line * 1.6, 0.6, 3.6); g.stroke(); g.beginPath(); g.arc(R[0], R[1], line * 1.6, -0.6, 2.4); g.stroke()
+  const curl = line * 1.6 * (h.curl ?? 1); g.lineWidth = line; if (curl > line * 0.4) { g.beginPath(); g.arc(L[0], L[1], curl, 0.6, 3.6); g.stroke(); g.beginPath(); g.arc(R[0], R[1], curl, -0.6, 2.4); g.stroke() }
   g.globalAlpha = 0.35; g.beginPath(); g.ellipse(x, y + c * 0.45 + open * 0.98 + h.mw * s * 0.2, w * 0.3, h.mw * s * 0.07, 0, 0.2, Math.PI - 0.2); g.stroke(); g.globalAlpha = 1
 }
 function teeth(g: CanvasRenderingContext2D, kind: HeadSpec['teeth'], x: number, top: number, w: number, d: number, line: number, ink: string) {
@@ -132,10 +136,7 @@ function teeth(g: CanvasRenderingContext2D, kind: HeadSpec['teeth'], x: number, 
 /** What the scene left on the face. */
 function mark(g: CanvasRenderingContext2D, h: HeadSpec, f: Face, s: number, kind: string) {
   const x = h.mx * s, y = (h.my - 0.012) * s - h.mw * s * (0.34 + Math.max(0, f.mc) * 0.18), w = h.mw * s * 1.25, blob = (cx: number, cy: number, r: number) => { g.beginPath(); g.ellipse(cx, cy, r * 1.25, r, 0, 0, TAU); g.fill() }
-  if (kind.includes('bechamel')) {
-    for (const [c, o] of [['rgba(120,90,60,.35)', 0.012 * s], ['#fff4dc', 0]] as const) { g.fillStyle = c; for (let i = -6; i <= 6; i++) blob(x + (i / 6) * w, y + o + Math.sin(i * 1.7) * w * 0.05 - Math.cos((i / 6) * 1.5) * w * 0.12, w * (0.17 - Math.abs(i) * 0.012)) }
-    g.fillStyle = '#fff4dc'; blob(x + w * 0.42, y + w * 0.95, w * 0.09); blob(x + w * 0.42, y + w * 0.82, w * 0.05)
-  }
+  if (kind.includes('bechamel') && sauce.naturalWidth) { const sw = w * 2.9, sh = sw * sauce.naturalHeight / sauce.naturalWidth; g.drawImage(sauce, x - sw / 2, y - sh * 0.36, sw, sh) }
   if (kind.includes('falsebrow')) { const bx = (h.ex + h.gap) * s, by = (h.ey - h.browY * 0.86) * s; g.save(); g.translate(bx, by); g.rotate(0.28); g.scale(0.62, 0.8); g.fillStyle = '#6b4327'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(0, -w * 0.1); g.bezierCurveTo(d * w * 0.5, -w * 0.4, d * w * 0.9, w * 0.15, d * w * 1.25, -w * 0.32); g.bezierCurveTo(d * w * 1.1, w * 0.4, d * w * 0.3, w * 0.35, 0, w * 0.12); g.fill() } g.restore() }
   if (kind.includes('falsemo')) { g.fillStyle = '#6b4327'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(x, y - w * 0.1); g.bezierCurveTo(x + d * w * 0.5, y - w * 0.4, x + d * w * 0.9, y + w * 0.15, x + d * w * 1.25, y - w * 0.32); g.bezierCurveTo(x + d * w * 1.1, y + w * 0.4, x + d * w * 0.3, y + w * 0.35, x, y + w * 0.12); g.fill() } }
   if (kind.includes('choc') || kind.includes('grape')) { g.fillStyle = kind.includes('choc') ? '#6a3b22' : '#7d8f3f'; for (let i = 0; i < 9; i++) blob(x + Math.cos(i * 2.4) * w * 1.0, y + w * 0.5 + Math.sin(i * 2.4) * w * 0.55, w * (0.05 + (i % 3) * 0.03)) }

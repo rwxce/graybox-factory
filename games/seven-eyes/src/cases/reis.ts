@@ -52,7 +52,7 @@ const PARCEL: readonly Line[] = [
   L('baltasar', 'calm', 'Fa quatre-cents anys que ens dius qui mereix un regal.', 'Hace cuatrocientos años que nos dices quién merece un regalo.', 'For four hundred years you’ve told us who deserves a present.', 3),
   L('gaspar', 'calm', 'I mai no ens has dit què volies.', 'Y nunca nos has dicho qué querías tú.', 'And you never told us what you wanted.', 1.1),
   L('melcior', 'nervous', 'Hem hagut de mentir.', 'Hemos tenido que mentir.', 'We had to lie.', 1.4),
-  L('melcior', 'sweet', 'En som dolentíssims, oi?', 'Se nos da fatal, ¿verdad?', 'We’re terrible at it, aren’t we?', 0.8),
+  L('melcior', 'sweet', 'Mentim molt malament, oi?', 'Mentimos fatal, ¿verdad?', 'We lie very badly, don’t we?', 0.8),
 ]
 
 export default {
@@ -60,7 +60,7 @@ export default {
   make: () => ({
     id: 'reis', title: ['L’últim cas', 'El último caso', 'The last case'], who: ['melcior', 'gaspar', 'baltasar'], seconds: 16, free: true, order: 'free', tell: 0.7,
     rooms: [
-      { id: 'sostre', set: 'street', name: ['la teva teulada', 'tu tejado', 'your roof'], light: 'dim' },
+      { id: 'sostre', set: 'street', name: ['la teva teulada', 'tu tejado', 'your roof'], light: 'dim', lift: 0.95 },
       { id: 'llar', set: 'hearth', name: ['la teva llar', 'tu hogar', 'your hearth'], light: 'evening' },
       { id: 'llenya', set: 'hearth', name: ['darrere la llenya', 'detrás de la leña', 'behind the firewood'], light: 'dim' },
     ],
@@ -140,7 +140,7 @@ export default {
     ],
     decoys: [
       { thing: 'camell', from: 0, to: 16, answer: [L('gaspar', 'smug', 'El camell no pot declarar.', 'El camello no puede declarar.', 'The camel cannot testify.', 0.3), L('baltasar', 'calm', 'Té la boca plena.', 'Tiene la boca llena.', 'His mouth is full.', 0.5)] },
-      { thing: 'ferros', from: 6.9, to: 16, answer: [L('melcior', 'smug', 'Això ha caigut tot sol.', 'Eso se ha caído solo.', 'That fell over by itself.', 0.3), L('baltasar', 'calm', 'Amb l’ajuda del Gaspar.', 'Con ayuda de Gaspar.', 'With Caspar’s help.', 0.6)] },
+      { thing: 'ferros', from: 6.9, to: 16, answer: [L('melcior', 'smug', 'Això ha caigut tot sol.', 'Eso se ha caído solo.', 'That fell over by itself.', 0.3), L('baltasar', 'calm', 'Amb l’ajuda d’en Gaspar.', 'Con ayuda de Gaspar.', 'With Caspar’s help.', 0.6)] },
       { thing: 'ratoli', from: 0, to: 16, answer: [L('gaspar', 'whisper', 'Ell no ha vist res.', 'Él no ha visto nada.', 'He saw nothing.', 0.3), L('baltasar', 'whisper', 'L’hi hem demanat molt educadament.', 'Se lo hemos pedido muy educadamente.', 'We asked him very politely.', 0.5)] },
       { thing: 'pessebre', from: 0, to: 16, answer: [L('melcior', 'proud', 'El bou i la mula sí que en saben.', 'El buey y la mula sí que saben.', 'Now, the ox and the donkey: true professionals.', 0.3)] },
     ],
@@ -153,10 +153,10 @@ export default {
     present: [L('baltasar', 'sweet', 'Són per veure-hi de prop.', 'Son para ver de cerca.', 'They’re for seeing things up close.', 3)],
     coal: [
       L('melcior', 'shock', '…És de sucre.', '…Es de azúcar.', '…It’s sugar.', 1.6),
-      L('gaspar', 'eat', 'Tota la vida repartint-\u2060ne i no n’havíem tastat mai.', 'Toda la vida repartiéndolo y no lo habíamos probado nunca.', 'All our lives handing it out, and we’d never tasted it.', 0.6),
-      L('baltasar', 'sweet', 'El paquet, te’l quedes igual.', 'El paquete te lo quedas igual.', 'You’re keeping the parcel anyway.', 1.6),
+      L('gaspar', 'eat', 'Tota la vida repartint-ne i no n’havíem tastat mai.', 'Toda la vida repartiéndolo y no lo habíamos probado nunca.', 'All our lives handing it out, and we’d never tasted it.', 0.6),
+      L('baltasar', 'sweet', 'El paquet, te’l quedes igualment.', 'El paquete te lo quedas igual.', 'You’re keeping the parcel anyway.', 1.6),
     ],
     reprimand: [],
-    ending: { present: ['En Fumera ha tornat a llegir la carta. Aquest cop, de prop.', 'En Fumera ha vuelto a leer la carta. Esta vez, de cerca.', 'En Fumera has read the letter again. Up close, this time.'], coal: ['Els Reis han demanat més carbó. Al ganxo hi ha un paquet.', 'Los Reyes han pedido más carbón. En el gancho hay un paquete.', 'The Kings have asked for more coal. There is a parcel on the hook.'] },
+    ending: { present: ['En Fumera ha tornat a llegir la carta. Aquest cop, de prop.', 'Fumera ha vuelto a leer la carta. Esta vez, de cerca.', 'Fumera has read the letter again. Up close, this time.'], coal: ['Els Reis han demanat més carbó. Al ganxo hi ha un paquet.', 'Los Reyes han pedido más carbón. En el gancho hay un paquete.', 'The Kings have asked for more coal. There is a parcel on the hook.'] },
   }),
 } satisfies CaseFile
