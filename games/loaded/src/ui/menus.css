@@ -32,7 +32,7 @@
 @media (hover: hover) { .mn-page:not(.mn-fresh) button:hover { filter: brightness(1.18) } .mn-page:not(.mn-fresh) .mn-tab:hover, .mn-page:not(.mn-fresh) .mn-lang:hover { outline: 2px solid var(--lamp); outline-offset: 1px } }
 
 /* boards: a sheet of dark leather, stitched, nailed over the table */
-.mn-pause, .mn-settings, .mn-credits, .mn-erase { display: grid; place-items: center; padding: calc(10px + var(--t)) calc(14px + var(--r)) calc(10px + var(--b)) calc(14px + var(--l)); background: #1d1420b8 }
+.mn-pause, .mn-settings, .mn-credits, .mn-erase, .mn-rules { display: grid; place-items: center; padding: calc(10px + var(--t)) calc(14px + var(--r)) calc(10px + var(--b)) calc(14px + var(--l)); background: #1d1420b8 }
 .mn-board { position: relative; width: min(100%, 400px); max-height: 100%; padding: 22px 22px 24px; display: grid; gap: 14px; border-radius: 20px 14px 22px 12px / 14px 20px 12px 22px; background: radial-gradient(ellipse at 22% 0, #6d4358, #0000 62%), #3a2237; border: 3px solid #1a0f18; box-shadow: 0 14px 34px #000a, inset 0 0 30px #0006; animation: mn-swing .42s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% -20% }
 .mn-board::after { content: ''; position: absolute; inset: 6px; border: 2px dashed #c79a5a70; border-radius: 14px 9px 16px 8px; pointer-events: none }
 @keyframes mn-swing { from { transform: translateY(-40px) rotate(-3deg) } }

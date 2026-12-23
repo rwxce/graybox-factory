@@ -217,7 +217,7 @@ function makeBody(die: Die, look: number): THREE.BufferGeometry {
   let m = body(egg ? () => 0.37 : soft ? () => 0.25 : ice ? () => 0.17 : () => 0.115, soft || egg || ice ? 0 : 1, look)
   const cut: Mesh = { v: [], t: [] }, gold: Mesh = { v: [], t: [] }, hole: Mesh = { v: [], t: [] }, add = (to: Mesh, x: Mesh) => { const k = to.v.length; to.v.push(...x.v); to.t.push(...x.t.map((t) => t.map((i) => i + k))) }
   die.file.forEach((f, k) => {
-    const again = die.file.slice(0, k).filter((x) => x === f).length, { n, d } = cornerPlane(CORNER[f], (egg ? 0.95 : soft ? 0.66 : 0.45) + again * 0.08, 0.06), s = saw(m, n, d, pitOf(die)); m = s.keep; add(cut, s.cap)
+    const again = die.file.slice(0, k).filter((x) => x === f).length, { n, d } = cornerPlane(CORNER[f], (egg ? 0.95 : soft ? 0.66 : 0.6) + again * 0.08, 0.06), s = saw(m, n, d, pitOf(die)); m = s.keep; add(cut, s.cap)
   })
   if (die.gold) { const { n, d } = cornerPlane(FREE, 0.46, -0.06), s = saw(m, n, d); m = s.keep; add(gold, { v: s.off.v.map((a) => a.map((x, i) => (i < 3 ? x + [n.x, n.y, n.z][i] * 0.012 : i > 7 ? 1 : x))), t: s.off.t }) }
   if (die.part === 'hiccup') for (const c of [FREE, FREE2]) { const { n, d } = cornerPlane(c, 0.47), s = saw(m, n, d); m = s.keep; add(hole, s.cap) }

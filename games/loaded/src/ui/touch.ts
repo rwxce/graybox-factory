@@ -5,7 +5,7 @@ import { canvas, onPage } from '../view/stage.ts'
 import { spot } from '../view/tabledice.ts'
 const SLIDE = 14 // fixed: how far a finger slides before it is a push and not a tap, in pixels
 export const hand = { die: null as number | null, dir: null as Dir | null, hurry: false }
-export function setupTouch(duel: () => Duel | null, send: (a: Act) => boolean, refuse: (key: 'teach.once' | 'teach.tipped') => void) {
+export function setupTouch(duel: () => Duel | null, send: (a: Act) => boolean, refuse: (key: 'teach.once' | 'teach.tipped' | 'teach.rat') => void) {
   let id: number | null = null, x0 = 0, y0 = 0
   const near = (d: Duel, x: number, y: number) => {
     const gap = Math.abs(onPage(1.3, 0.5, 2.2).x - onPage(0, 0.5, 2.2).x); let b: number | null = null, far = Math.max(30, gap * 0.62)
@@ -26,7 +26,7 @@ export function setupTouch(duel: () => Duel | null, send: (a: Act) => boolean, r
   })
   const up = (e: PointerEvent) => {
     if (e.pointerId !== id) return; const d = duel(); id = null
-    if (d && hand.dir) send({ do: 'release' }); else if (d && hand.die !== null && e.type === 'pointerup' && Math.hypot(e.clientX - x0, e.clientY - y0) < SLIDE) { if (d.tipped === hand.die && d.me.kept[hand.die]) refuse('teach.tipped'); else send({ do: 'keep', i: hand.die }) }
+    if (d && hand.dir) send({ do: 'release' }); else if (d && hand.die !== null && e.type === 'pointerup' && Math.hypot(e.clientX - x0, e.clientY - y0) < SLIDE) { if (d.tipped === hand.die && d.me.kept[hand.die]) refuse('teach.tipped'); else if (!send({ do: 'keep', i: hand.die }) && d.phase === 'mine' && d.me.thrown) refuse('teach.rat') }
     hand.die = hand.dir = null; hand.hurry = false
   }
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('contextmenu', (e) => e.preventDefault())

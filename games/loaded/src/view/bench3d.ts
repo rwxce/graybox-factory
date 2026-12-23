@@ -169,7 +169,7 @@ export class BenchView {
   }
   private vice() {
     const { m, head } = this, base = lathe([[0, 0], [0.74, 0], [0.78, 0.04], [0.76, 0.12], [0.66, 0.17], [0.6, 0.24], [0.63, 0.29], [0.6, 0.34], [0.52, 0.34], [0, 0.3]], 32); mesh(base, m.dark, this.scene); mesh(new THREE.SphereGeometry(0.55, 24, 12), m.iron, this.scene, [0, 0.52, 0], false)
-    head.position.set(0, 0.52, 0); head.quaternion.setFromAxisAngle(v3(0, 1, 0), -0.36).multiply(new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), 0.44)); this.scene.add(head)
+    head.position.set(0, 0.52, 0); head.quaternion.setFromAxisAngle(v3(0, 1, 0), -0.34).multiply(new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), 0.44)); this.scene.add(head)
     mesh(lathe([[0, 0.36], [0.5, 0.36], [0.66, 0.4], [0.69, 0.44], [0.69, 0.5], [0.66, 0.53], [0, 0.53]], 32), m.iron, head); mesh(new THREE.TorusGeometry(0.69, 0.012, 6, 36).rotateX(Math.PI / 2), m.brass, head, [0, 0.47, 0], false)
     mesh(new RoundedBoxGeometry(1.86, 0.16, 0.62, 2, 0.03), m.dark, head, [0, 0.5, 0]) // the bed the jaws slide on
     for (const z of [-0.2, 0.2]) mesh(new RoundedBoxGeometry(1.72, 0.06, 0.1, 1, 0.02), m.steel, head, [0, 0.575, z])
@@ -222,7 +222,7 @@ export class BenchView {
 
   // ---------- the die in the vice ----------
   hold(d: Die, start: Lie, from: Rect | null) {
-    this.drop(); this.filed = [...d.file]; this.die = new DieMesh(d, false, true); this.die.group.traverse((o) => { o.castShadow = o.receiveShadow = true }); this.cradle.add(this.die.group); this.q.copy(quatFor(start)); this.to = null; this.spin.set(0, 0, 0); this.face(start.top); this.grip = 0
+    this.drop(); this.filed = [...d.file]; this.die = new DieMesh(d, false, true); this.die.group.traverse((o) => { o.castShadow = o.receiveShadow = true }); this.cradle.add(this.die.group); this.q.copy(this.filed.includes(start.top) ? this.seatOf(start.top).q : quatFor(start)); this.to = null; this.spin.set(0, 0, 0); this.face(start.top); this.grip = 0
     if (from) { this.fly = 0; this.lens(); const k = this.scaleAt(NEAR); this.camera.updateMatrixWorld(); this.from.set((from.x - this.view.at.x) * k, -(from.y - this.view.at.y) * k, -NEAR).applyMatrix4(this.camera.matrixWorld); this.head.updateMatrixWorld(); this.head.worldToLocal(this.from); this.fromSize = 34 * k } else { this.fly = 1; this.grip = 1 }
   }
   drop() { if (this.die) { this.cradle.remove(this.die.group); this.die.dispose(); this.die = null } this.held = false; this.work = this.back = null; this.blob.visible = this.stream.visible = this.hammer.visible = false }
@@ -272,7 +272,8 @@ export class BenchView {
     w.p = p
   }
   /** Finished or let go too soon. */
-  stop(done: boolean) { const w = this.work; if (!w) return; this.work = null; this.blob.visible = this.stream.visible = this.hammer.visible = false; if (w.tool === 'lead') this.back = { in: done ? 0.55 : 0, face: this.nearestOf(w.seat) }; if (done) this.puff(12, w.tool === 'paint' ? '#9cc53b' : '#efe3c8', v3(0, SEAT + 0.55, 0), 1.8) }
+  stop(done: boolean) { const w = this.work; if (!w) return; this.work = null; this.blob.visible = this.stream.visible = this.hammer.visible = false; if (w.tool === 'lead') this.back = { in: done ? 0.55 : 0, face: this.nearestOf(w.seat) }; if (w.tool === 'file' && done) this.back = { in: 0.45, face: this.nearestOf(w.seat) } // seen where it was made, then the die turns it away from the jaw
+    if (done) this.puff(12, w.tool === 'paint' ? '#9cc53b' : '#efe3c8', v3(0, SEAT + 0.55, 0), 1.8) }
   private back: { in: number; face: Face } | null = null // the lead goes in from below: a look at it, and the die turns over again
   private nearestOf(q: THREE.Quaternion) { let b = ORDER[0], k = -1; for (const o of ORDER) { const d = Math.abs(o.q.dot(q)); if (d > k) { k = d; b = o } } return b.top }
   setPile(k: number) { const s = 0.5 + Math.min(1, k * 0.14); this.pile.scale.set(s, s * 1.2, s) }

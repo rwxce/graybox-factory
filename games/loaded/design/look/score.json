@@ -1,124 +1,106 @@
 {
-  "shots": {
-    "trick": {
-      "reads": 4,
-      "palette": 5,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "Dolores sits still with folded hands and looks away: no thump, no jumping dice, so the promised energy of the moment is missing",
-          "where": "rival, both sizes",
-          "fix": "a fist-down pose with dust and her dice hopping, or write the calmer beat into look.md",
-          "serious": false
-        },
-        {
-          "what": "the target-face tile sits against the rival's last die and just under the score tag, a small cluster of overlapping information",
-          "where": "phone, right side above the lifted die",
-          "fix": "move the tile clear of the rival's row, or move the score tag to the left",
-          "serious": false
-        },
-        {
-          "what": "the arm is cut by the screen edge at the knuckles, so no sleeve shows and the hand looks loose",
-          "where": "computer, bottom centre-right",
-          "fix": "raise the hand or bring it in at an angle so the cuff shows",
-          "serious": false
-        }
-      ]
+ "shots": {
+  "title": {
+   "reads": 5,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Eye whites are pure flat white with a hard edge, so they look slightly pasted on the dim face",
+     "where": "rival's eyes, computer and phone",
+     "fix": "Tint the whites warm and shade them under the upper lid; keep them the brightest part of the face",
+     "serious": false
     },
-    "caught": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the camera is not low and close: the same framing as normal play, and the face fills about a third of the height instead of the top half",
-          "where": "computer, whole frame",
-          "fix": "push in and lower the camera when the rival calls hands on the table",
-          "serious": false
-        },
-        {
-          "what": "no die shows seven pips and no ring closes round Swallow; a plain amber bar does the timing",
-          "where": "dice row and panel, both sizes",
-          "fix": "add the promised seven-pip die and ring, or write the change into look.md",
-          "serious": false
-        },
-        {
-          "what": "the speech bubble covers the top of the crystal ball and the score tag covers the rival's ringed hand",
-          "where": "phone, middle; the tag on computer too",
-          "fix": "put the bubble beside or above the head and the tag off the hands",
-          "serious": false
-        },
-        {
-          "what": "the rival's dice turn brick red in the danger light and sink towards the wood and mat",
-          "where": "rival's row, both sizes",
-          "fix": "keep a little amber on them under the red",
-          "serious": false
-        }
-      ]
-    },
-    "workshop": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "the filed corner looks like a torn grey-beige patch stuck on the die: jagged outline, flat hatching, hardly any change in the silhouette, pips cut off at its edge",
-          "where": "centre, lower right corner of the big die, both sizes",
-          "fix": "a true flat cut with a clean bevelled rim, lit as its own plane and in the same bone colour",
-          "serious": true
-        },
-        {
-          "what": "the vice handle crosses the candlestick, brass on brass, and the two read as one object",
-          "where": "computer, right of the die",
-          "fix": "move the candle right and back, or turn the handle",
-          "serious": false
-        },
-        {
-          "what": "the rumour text and the swap button sit on top of the jars and hide the one with the teeth",
-          "where": "top left, both sizes",
-          "fix": "move the jars clear of the text, or give the text one solid plate",
-          "serious": false
-        },
-        {
-          "what": "the disabled Fes-ho button is dark text on grey-brown and hard to read",
-          "where": "tool row, right end, both sizes",
-          "fix": "lighter text on the disabled state",
-          "serious": false
-        }
-      ]
-    },
-    "title": {
-      "reads": 5,
-      "palette": 5,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the left of the room falls to almost black, with a few unexplained pale and red scraps floating in it",
-          "where": "computer, under the logo",
-          "fix": "lift the wall to aubergine so the barrels and hanging food read",
-          "serious": false
-        },
-        {
-          "what": "a thin dark ledge shows under the dice, so they seem to stand on a plate instead of the leather",
-          "where": "player's row, both sizes",
-          "fix": "soften the contact shadow and bring it up to the base",
-          "serious": false
-        },
-        {
-          "what": "Play is a smooth plain disc beside worn wooden tabs with brass pins",
-          "where": "bottom right, both sizes",
-          "fix": "give it a brass rim or some wear",
-          "serious": false
-        }
-      ]
+    {
+     "what": "Juga is a smooth flat disc beside carved wooden plaques",
+     "where": "bottom right, computer and phone",
+     "fix": "Give it a bone, brass or wax surface with a worn edge",
+     "serious": false
     }
+   ]
+  },
+  "trick": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The floating face hint touches the rival's last die and crowds the 72 score",
+     "where": "phone, right side above the tipped die",
+     "fix": "Move the hint clear of the rival's row, or shrink it",
+     "serious": false
+    },
+    {
+     "what": "Green paint is a smooth raised bead sitting between pips, more like a sticker than a painted pip",
+     "where": "second and fourth player dice",
+     "fix": "Flatten it, give it a brushed edge and centre it on the pip",
+     "serious": false
+    }
+   ]
+  },
+  "caught": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The speech bubble covers the crystal ball and the wrists",
+     "where": "phone, centre",
+     "fix": "Place it above the head or beside it, clear of the hands",
+     "serious": false
+    },
+    {
+     "what": "The hands are small and cut off at the wrist by the frame, weakly connected to the player",
+     "where": "computer, bottom left and right",
+     "fix": "Enlarge them and show more sleeve",
+     "serious": false
+    }
+   ]
+  },
+  "workshop": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 3,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "The filed corner reads as a thin pale plate stuck on the die: an even light outline all round, a flat tone unrelated to the candle, and an edge that seems to stand proud of the die",
+     "where": "left front corner of the big die, computer and phone",
+     "fix": "Remove the uniform outline, cut the silhouette inward, shade the facet as one plane facing away from the candle, and roughen its edge",
+     "serious": true
+    },
+    {
+     "what": "The jars do not sit convincingly: their bases overlap the front of the beam with almost no contact shadow",
+     "where": "back shelf, computer and phone",
+     "fix": "Set the bases on the shelf top and add dark contact shadows",
+     "serious": false
+    },
+    {
+     "what": "Molten lead is a flat grey-lilac disc with faint vertical banding",
+     "where": "ladle, lower left",
+     "fix": "Add a candle reflection, a darker rim and remove the banding",
+     "serious": false
+    },
+    {
+     "what": "The vice handle crosses the candlestick, so the two brass objects merge",
+     "where": "right of the vice, computer and phone",
+     "fix": "Move the candle right or back, or turn the handle",
+     "serious": false
+    },
+    {
+     "what": "Text boxes of different widths overlap in steps, and the swap button covers a jar",
+     "where": "top left and the Feines tag at the bottom, computer and phone",
+     "fix": "Use one aligned panel per message and keep the button off the jars",
+     "serious": false
+    }
+   ]
   }
+ }
 }

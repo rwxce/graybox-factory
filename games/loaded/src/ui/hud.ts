@@ -42,8 +42,15 @@ export class Hud {
   private smelt = 0; private told = ''; private toldFor = 0
   /** Something was tried that cannot be done now: say why, for a moment. */
   why(text: string) { this.told = text; this.toldFor = 2.2 }
+  /** The die to try the first trick on: out of their sight, and the one that gains most. -1: none, or nothing to gain. */
+  private hidden(d: Duel): number {
+    const now = myCount(d).total, gain = (i: number) => { const l = d.me.lies[i], x = d.me.dice[i]; if (!x || watched(d, i)) return 0; const more = TableDice.sides(l).map((s) => { d.me.lies[i] = { ...l, top: s.face }; const n = myCount(d).total; d.me.lies[i] = l; return n - now }); return Math.max(...more) }
+    let best = -1, most = 0; for (let i = 0; i < 5; i++) { const g = gain(i); if (g > most) { most = g; best = i } } return best
+  }
+  private copied = 0; private aim: HTMLElement | null = null; private aimAt = -1
   private lesson(d: Duel): string {
     if (this.toldFor > 0) return this.told
+    if (d.table === 0 && d.hand === 0 && d.phase === 'score') return t('teach.match')
     const T = this.taught, m = d.phase === 'mine' && !d.pointing, first = (id: string) => !T.has(id)
     if (d.push || d.pull) return watched(d, placeOf(d)) ? t('teach.letgo') : ''
     if (m && !d.me.thrown) return first('throw') ? t('teach.throw') : ''
@@ -51,9 +58,10 @@ export class Hud {
     if (m && has('sleeve', d.table) && first('sleeve') && can(d, 'sleeve') && !d.eyes.on) return t('teach.sleeve')
     if (m && has('distract', d.table) && first('distract') && can(d, 'distract')) return t('teach.distract')
     if (m && has('double', d.table) && first('double') && can(d, 'double')) return t('teach.double')
-    if (m && d.me.thrown && first('tip') && d.tricks > 0 && (d.hand > 0 || d.me.left < 2)) return d.eyes.on && d.eyes.wise === 0 ? t('teach.eyes') : t('teach.tip')
-    if (m && d.me.thrown && first('stop') && d.me.left < 3 && d.hand < 2) return t('teach.stop')
+    if (m && d.me.thrown && first('tip') && d.tricks > 0 && (d.hand > 0 || d.me.left < 2)) return this.hidden(d) < 0 ? t('teach.eyes') : t('teach.tip')
+    if (m && d.me.thrown && first('stop') && d.me.left < 3 && d.hand < 2 && myCount(d).total >= 45) return t('teach.stop')
     if (d.table === 3 && first('accuse') && d.cheat?.done && can(d, 'accuse')) return t('teach.accuse')
+    if (m && d.me.thrown && first('copy') && this.tags.some((x) => x && !x.hidden)) return t('teach.copy')
     if (this.smelt > 0 && first('smell')) return t('teach.smell')
     if (d.table === 1 && first('suspicion') && d.suspicion > 0) return t('teach.suspicion')
     return ''
@@ -73,8 +81,9 @@ export class Hud {
     if (e.type === 'throw' && e.who === 'me') this.learn('throw'); if (e.type === 'tip') { this.learn('tip'); this.learn('letgo'); const p = at(e.i!); this.pop(String(myCount(d).values[e.i!]), p.x, p.y, 'green') }
     if (e.type === 'stop') this.learn('stop'); if (e.type === 'sleeve') this.learn('sleeve'); if (e.type === 'distract') this.learn('distract'); if (e.type === 'double') this.learn('double'); if (e.type === 'accuse') this.learn('accuse')
     if (e.type === 'swallow') { const p = at(2), h = el('i', 'hand gulp', '', this.pops); h.dataset.on = 'mouth'; h.style.left = p.x + 'px'; h.style.top = p.y + 40 + 'px'; setTimeout(() => h.remove(), 900) }
-    if (e.type === 'smell') { const p = this.meter.getBoundingClientRect(); this.pop('+' + e.n, p.left - 10, p.top + p.height / 2, 'red'); this.smelt = 6; d.me.dice.forEach((x, i) => { const n = x ? Math.round(smell(x, RIVALS[d.table].sharp, RIVALS[d.table].blind)) : 0; if (n) { const q = at(i); this.pop('', q.x, q.y, 'stink').innerHTML = STINK + '+' + n } }) }
+    if (e.type === 'smell') { const p = this.meter.getBoundingClientRect(); this.pop('+' + e.n, p.left - 10, p.top + p.height / 2, 'red'); this.smelt = 6; d.me.dice.forEach((x, i) => { const n = x ? Math.round(smell(x, RIVALS[d.table].sharp, RIVALS[d.table].blind)) : 0; if (n) { const q = onPage(spot(i).x, 0, 3.1); this.pop('', q.x, q.y, 'stink').innerHTML = STINK + '+' + n } }) }
     if (e.type === 'match') { const row = e.who === 'me' ? this.mine : this.his; row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit') }
+    if (e.type === 'tie') { const p = onPage(0, 0.1, 0.4); this.pop(t('hud.tie'), p.x, p.y, 'tie') }
     if (e.type === 'seen') { this.vignette.classList.remove('flash'); void this.vignette.offsetWidth; this.vignette.classList.add('flash') }
   }
   private matches(row: HTMLElement, n: number) { if (row.childElementCount !== 5) row.innerHTML = '<i></i>'.repeat(5); [...row.children].forEach((x, i) => x.classList.toggle('out', i >= n)); row.setAttribute('aria-label', `${n}/5`) }
@@ -100,13 +109,16 @@ export class Hud {
     put(this.name, t(`rival.${r.id}.name`)); this.matches(this.his, d.matches[1]); this.matches(this.mine, d.matches[0])
     const sus = has('suspicion', d.table); show(this.meter, sus); if (sus) { this.bar.style.height = d.suspicion + '%'; this.meter.style.setProperty('--k', String(d.suspicion / 100)); this.meter.setAttribute('aria-label', `${t('hud.suspicion')} ${Math.round(d.suspicion)}`) }
     this.vignette.style.setProperty('--k', String(d.phase === 'hands' ? 1 : Math.max(0, d.suspicion - 50) / 70))
-    if (this.saying > 0 && (this.saying -= dt) <= 0) this.bubble.classList.remove('on')
+    if (this.saying > 0 && d.phase !== 'talk' && (this.saying -= dt) <= 0) this.bubble.classList.remove('on')
     const chin = this.chin(); this.bubble.classList.toggle('side', frame.wide); this.bubble.style.top = (frame.wide ? chin.y - chin.w * 0.3 : chin.y + 10) + 'px'; this.bubble.style.left = (frame.wide ? chin.x + chin.w * 0.62 : chin.x) + 'px'
     // sums, on the table beside the dice they belong to
     const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling && d.phase !== 'hands' && !d.pointing, a = onPage(0, 0.1, -0.55), b = onPage(3.05, 1.15, -2.4)
     this.tag(d, c.values, mineOn); show(this.score, mineOn); if (mineOn) { const s = c.rats >= 3 || d.spoilt ? `<b>0</b> <small>${d.spoilt ? t('hud.spoilt') : t('hud.rat3')}</small>` : `<span>${c.sum} × ${c.match}</span> <b>${c.total}</b>${c.rats ? `<small>${RAT.repeat(c.rats)}</small>` : ''}`; if (this.score.innerHTML !== s) this.score.innerHTML = s; this.score.style.left = a.x + 'px'; this.score.style.top = a.y + 'px'; this.score.classList.toggle('win', d.phase === 'score' && !d.spoilt && c.total > d.told); this.score.classList.toggle('dead', c.rats >= 3 || d.spoilt) }
-    const hisOn = d.him.thrown && d.phase !== 'hisroll'; show(this.hisScore, hisOn); if (hisOn) { const n = d.him.done ? d.told : h.total, s = h.rats >= 3 ? `<b>0</b> <small>${RAT.repeat(3)}</small>` : `<span>${h.sum} × ${h.match}</span> <b>${n}</b>`; if (this.hisScore.innerHTML !== s) this.hisScore.innerHTML = s; this.hisScore.style.left = Math.min(b.x, frame.w - this.hisScore.offsetWidth / 2 - 6) + 'px'; this.hisScore.style.top = b.y + 'px' }
-    const text = this.lesson(d); show(this.teach, !!text); if (text) { put(this.teach, text); const q = onPage(0, 0, 4.1); this.teach.style.top = Math.min(q.y, frame.h - 34) + 'px' }
+    const hisOn = d.him.thrown && d.phase !== 'hisroll'; show(this.hisScore, hisOn); if (hisOn) { const n = d.him.done && d.told >= 0 ? d.told : h.total, s = h.rats >= 3 ? `<b>0</b> <small>${RAT.repeat(3)}</small>` : `<span>${h.sum} × ${h.match}</span> <b>${n}</b>`; if (this.hisScore.innerHTML !== s) this.hisScore.innerHTML = s; this.hisScore.style.left = Math.min(b.x, frame.w - this.hisScore.offsetWidth / 2 - 6) + 'px'; this.hisScore.style.top = b.y + 'px' }
+    const text = this.lesson(d), aim = text === t('teach.tip'); this.aim ??= el('i', 'aim', '', this.root); show(this.aim, aim)
+    if (aim) { if (this.aimAt < 0 || watched(d, this.aimAt)) this.aimAt = this.hidden(d); const s = spot(this.aimAt), q = onPage(s.x, s.y + 0.62, s.z); this.aim.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)` } else this.aimAt = -1
+    if (text === t('teach.copy') && (this.copied += dt) > 5) this.learn('copy')
+    show(this.teach, !!text); if (text) { put(this.teach, text); const q = onPage(0, 0, 4.1); this.teach.style.top = Math.min(q.y, frame.h - 34) + 'px' }
     // buttons
     const set = (x: HTMLButtonElement, on: boolean, label: string) => { if (x.disabled === on) x.disabled = !on; put(x, label) }
     set(this.big, can(d, 'throw') || can(d, 'egg'), can(d, 'egg') ? t('btn.stop') : d.me.thrown ? t('btn.throwAgain') : t('btn.throw')); set(this.stop, can(d, 'stop'), t('btn.stop'))

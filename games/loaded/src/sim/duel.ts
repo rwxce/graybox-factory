@@ -249,7 +249,7 @@ export function act(d: Duel, a: Act): boolean {
     case 'answer': if (a.yes) { d.stake = 2; mine(d) } else { emit(d, { type: 'fold', who: 'me' }); if (d.suspicion) suspect(d, -tune.coolLose); pay(d, 'me', 1); after(d) } break
     case 'accuse': d.pointing = true; emit(d, { type: 'accuse' }); break
     case 'point': point(d, a.at); break
-    case 'talk': if (a.reply !== null) { const good = a.reply === PLEASES[d.talks % 4]; d.talks++; suspect(d, good ? -tune.talkGood : tune.talkBad); emit(d, { type: good ? 'pleased' : 'offended' }) } if (d.suspicion >= 100) hands(d, 'talk'); else next(d); break
+    case 'talk': if (a.reply !== null) { const good = a.reply === PLEASES[d.talks % 4]; suspect(d, good ? -tune.talkGood : tune.talkBad); emit(d, { type: good ? 'pleased' : 'offended' }) } d.talks++; if (d.suspicion >= 100) hands(d, 'talk'); else next(d); break
     case 'swallow': { const i = smelliest(d); d.swallowed.push(d.me.dice[i]!); d.eating = true; d.me.dice[i] = null; emit(d, { type: 'swallow', i }); if (!guilty(d)) d.wait = Math.min(d.wait, 1.2); break }
     case 'show': d.wait = 0; break
     case 'egg': { const i = d.me.dice.findIndex((x, i) => x?.part === 'egg' && !d.me.kept[i]); d.me.lies[i] = lie(eggFace(d), () => random(d)); d.egg = -1; emit(d, { type: 'egg', i }); landed(d); break }

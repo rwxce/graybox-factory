@@ -2,7 +2,7 @@
 import type * as THREE from 'three'
 import { audio } from '../audio.ts'
 import { settings, type Lang } from '../settings.ts'
-import { crooked, odds, pick, rng, smell, type Die, type Face, type PartId } from '../sim/dice.ts'
+import { crooked, odds, opposite, pick, rng, smell, type Die, type Face, type PartId } from '../sim/dice.ts'
 import { RIVALS } from '../sim/rivals.ts'
 import { allDice, bone, canWork, fit, tools, trade, work, type Run, type Tool } from '../sim/run.ts'
 import { KEYS, t } from '../strings.ts'
@@ -229,8 +229,13 @@ export class Bench {
     const r = this.run!, d = this.die, k = this.tool, top = this.view.top, n = this.news
     if (this.mode === 'swap') return [say('bench.which'), false]; if (this.mode !== 'work' || !d) return ['', false]
     if (this.guided) { if (!this.worked && r.jobs) { if (!k) return [say('bench.guide.paint'), false]; if (d.pips[top] === 1) return [say('bench.guide.hold'), false]; return [d.pips.includes(1, 1) && !this.why() ? say('bench.guide.turn') : this.why() ?? say('bench.guide.turn'), !!this.why()] } if (this.worked && !r.jobs && this.rat) return [say('bench.guide.done'), false] }
-    const no = this.why(); if (no) return [this.quiet ? '' : no, true]; if (k) return [say(`bench.${k}.what`), false]; if (n) return [`${say('bench.' + n)}: ${say(`bench.${n}.what`)}`, false]
+    const no = this.why(); if (no) return [this.quiet ? '' : no, true]; if (k) return [k === 'paint' ? say('bench.paint.what') : this.gain(k, top), false]; if (n) return [`${say('bench.' + n)}: ${say(`bench.${n}.what`)}`, false]
     return [r.jobs ? say('bench.pickTool') : r.offer.length ? say('bench.offer') : say('bench.no.jobs'), false]
+  }
+  /** What the tool in hand would do to the face on top, in the same numbers as the row of faces. */
+  private gain(k: 'lead' | 'file', f: Face) {
+    const d = this.die!, after: Die = { ...d, lead: k === 'lead' ? opposite(f) : d.lead, file: k === 'file' ? [...d.file, f] : d.file }, pc = (x: Die) => Math.round(chances(x)[f] * 100)
+    return say(`bench.${k}.gain`, { a: pc(d), b: pc(after) })
   }
   private rat = false; private quiet = false // quiet: the refusal would be about what was done just now
   private sync() {

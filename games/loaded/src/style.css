@@ -83,3 +83,6 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 
 .panel > button:only-of-type { grid-column: 1 / -1 }
 .plate.his { background: #1d1420c8; border-radius: 10px; padding: 1px 8px }
+/* The die to try the first trick on. */
+.aim { position: absolute; left: 0; top: 0; pointer-events: none } .aim::before { content: ''; position: absolute; left: -11px; top: -26px; width: 16px; height: 16px; border: solid #9cc53b; border-width: 0 5px 5px 0; transform: rotate(45deg); filter: drop-shadow(0 2px 2px #000a); animation: aim .7s ease-in-out infinite alternate } @keyframes aim { to { translate: 0 -8px } }
+.pop.tie { white-space: nowrap; font-size: 20px }
