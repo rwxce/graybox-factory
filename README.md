@@ -170,6 +170,7 @@ demo/             Brick Rally, the demo on the site
 scripts/sim-lap.mjs  three laps of the demo's physics, headless, in about a second
 site/             the GitHub Pages site: the factory, the panel you can touch, the games and the list
                   of every skill, which scripts/build-catalog.mjs writes from the skills themselves
+site/cards/       one card for each public game: its place, texts in three languages, film and icons
 tests/            the demo's playtests
 ```
 
