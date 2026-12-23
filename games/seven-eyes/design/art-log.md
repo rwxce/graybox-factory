@@ -5,3 +5,11 @@
 | 11:21 | style picture of the first, rejected idea | default | 1 | no: interrupted before | no picture; 9,726 tokens used | not a drawing fault: the idea was dropped |
 | 11:29 | style picture, `art/prompts/01-style.txt` | default | 1 | yes: the file came from Codex's own generated images | kept; 1672x941, 40,195 tokens, 2 minutes. Seven eyes, one of them shut, right count | none a player would notice. The armchair and the floor tiles are close to the ember red that is kept for the finger: rooms in the game use browns and greens there |
 | 11:48 | Martina, blank head (**sample**), `art/prompts/02-martina.txt` | gpt-6.3-astra | 1 | yes | kept; 1254x1254, 13,966 tokens, 1 minute. Truly blank, room for the coded face, in the game it stands beside the style picture | skin a little orange: put right by code (`TINT` in `tools/key.py`), next prompts say "never orange" |
+| 11:52 | clothes and limbs in greys, 16 parts, `03-clothes.txt` | gpt-6.3-astra | 1 | yes | kept; 20,054 tokens. Not in the first plan: it takes the place of the sheet of eyes and mouths, which code draws. Dyed by code for everybody | pyjama top came out checked although not asked: used as a checked shirt |
+| 11:52 | Pol and Nil, `04-pol-nil.txt` | gpt-6.3-astra | 1 | yes | kept | none |
+| 11:55 | Queralt and Jan, `05-queralt-jan.txt` | gpt-6.3-astra | 1 | yes | kept | none |
+| 11:55 | Bruna and Biel, `06-bruna-biel.txt` | gpt-6.3-astra | 1 | yes | kept: same face, other hair | jumper redder than asked; harmless, away from the finger |
+| 11:56 | Aina and Remei, `07-aina-remei.txt` | gpt-6.3-astra | 1 | yes | kept | none |
+| 11:57 | the three Kings, `08-kings.txt` | gpt-6.3-astra | 1 | yes | kept | busts end in a round base instead of the edge: cropped above it |
+| 11:57 | page, father, mother, man of the noses, `09-grownups.txt` | gpt-6.3-astra | 1 | yes | kept | none |
+| 11:59 | en Fumera, half length, `10-fumera.txt` | gpt-6.3-astra | 1 | yes | kept; he is the title, the bucket and the ending. Seven live eyes by code on the smooth brow | bricks under his hands are redder than the palette: covered by the lintel of the title |

@@ -7,7 +7,7 @@ import { settings } from '../settings.ts'
 
 interface Guest { id: HeadId; whole: CanvasImageSource; skull: HTMLCanvasElement; edge: HTMLCanvasElement; halo: HTMLCanvasElement; face: Face; mood: Mood; marks: string | null; talk: number; talking: boolean; x: number; up: number; goal: number; blink: number; nextBlink: number; kick: number }
 /** The drawing's own shape a little bigger, in cream: the card it was cut from. */
-const rim = (d: CanvasImageSource) => cutOut(d, 1024, 1024, 11)
+const rim = (d: CanvasImageSource) => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d')!.drawImage(d, 0, 0, 1024, 1024); return cutOut(c, 1024, 1024, 11) }
 export class Hearth {
   guests: Guest[] = []; peek: Guest | null = null; heat = 0; look = { x: 0, y: 0 }; coal = 0; t = 0
   canvas: HTMLCanvasElement
@@ -43,18 +43,18 @@ export class Hearth {
     const c = this.canvas, w = c.width, h = c.height, g = c.getContext('2d')!; g.clearRect(0, 0, w, h)
     const n = Math.max(1, this.guests.length), size = Math.min(h * 1.0, (w / n) * (n > 1 ? 1.45 : 1.16))
     // Whoever talks stands in front.
-    for (const q of [...this.guests].sort((a, b) => +a.talking - +b.talking)) this.one(g, q, q.x * w, h, size * (n > 1 && q.talking ? 1.04 : 1), 0)
+    for (const q of [...this.guests].sort((a, b) => +a.talking - +b.talking)) this.one(g, q, q.x * w, h, size * (HEADS[q.id].small ?? 1) * (n > 1 && q.talking ? 1.04 : 1), 0)
     if (this.peek) { const s = Math.min(size, h) * 0.82; this.one(g, this.peek, w + s * (0.62 - this.peek.up * 0.78), h * 0.86, s, -12) }
   }
   private one(g: CanvasRenderingContext2D, q: Guest, x: number, floor: number, s: number, lean: number) {
     const f = q.face, spec = HEADS[q.id], still = settings.reduced ? 0 : 1, kick = q.kick * still, shake = (Math.sin(this.t * 61) * kick * 0.016 + Math.sin(this.t * 43) * this.heat * 0.0035 * still) * s
     const breath = Math.sin(this.t * 2.1 + spec.pitch) * 0.004 * s, rise = lean ? 0 : (1 - q.up) * s * 1.05
     g.save(); g.translate(x + shake, floor - s + rise); g.rotate((lean * Math.PI) / 180); g.translate(-s / 2, 0)
-    const turn = ((f.tilt + Math.sin(this.t * 0.9 + spec.pitch) * 1.2 * still + (q.talking ? Math.sin(this.t * 9 * spec.pace) * 1.3 * still : 0)) * Math.PI) / 180
+    const top = spec.chin + (spec.plaits ? -0.06 : 0.035), turn = (spec.plaits ? 0.45 : 1) * ((f.tilt + Math.sin(this.t * 0.9 + spec.pitch) * 1.2 * still + (q.talking ? Math.sin(this.t * 9 * spec.pace) * 1.3 * still : 0)) * Math.PI) / 180
     const nod = () => { g.translate(spec.hx * s, spec.chin * s); g.rotate(turn); g.scale(1 + f.squash * 0.6, 1 - f.squash - kick * 0.05); g.translate(-spec.hx * s, -spec.chin * s + f.dy * s + breath * 1.6) }
     // The cream edge of the card goes behind both pieces, or it would draw a line across the neck.
-    g.save(); g.beginPath(); g.rect(-s, (spec.chin + 0.035) * s, s * 3, s * 2); g.clip(); g.drawImage(q.edge, 0, breath, s, s); g.restore(); g.save(); nod(); g.drawImage(q.halo, 0, 0, s, s); g.restore()
-    g.save(); g.beginPath(); g.rect(-s, (spec.chin + 0.035) * s, s * 3, s * 2); g.rect((spec.hx - 0.075) * s, (spec.chin - 0.07) * s, s * 0.15, s * 0.12); g.clip(); g.drawImage(q.whole, 0, breath, s, s); g.restore()
+    g.save(); g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); g.clip(); g.drawImage(q.edge, 0, breath, s, s); g.restore(); g.save(); nod(); g.drawImage(q.halo, 0, 0, s, s); g.restore()
+    g.save(); g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); g.rect((spec.hx - 0.075) * s, (spec.chin - 0.07) * s, s * 0.15, s * 0.12); g.clip(); g.drawImage(q.whole, 0, breath, s, s); g.restore()
     g.save(); nod()
     g.drawImage(q.skull, 0, 0, s, s); drawFace(g, spec, f, s, this.t, q.blink, q.talk, q.marks); g.restore(); g.restore()
   }

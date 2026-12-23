@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import type { Case, Clothes, HeadId, Mood, Pose, Room, Step, Thing } from '../types.ts'
 import { num, since, step, stepValues } from '../track.ts'
 import { tune } from '../tuning.ts'
-import { card, get, margin } from '../art/sprites.ts'
+import { card, cutOut, get, margin } from '../art/sprites.ts'
 import { MOODS, drawFace } from './face.ts'
 import { HEADS, head, skullOf } from './heads.ts'
 import { POSES, mix, walk } from './pose.ts'
@@ -22,7 +22,7 @@ function limb(map: THREE.Texture, w: number, h: number, top: number) { const m =
 
 async function puppet(thing: Thing): Promise<Actor> {
   const id = thing.look as HeadId, spec = HEADS[id], clothes: Clothes = thing.clothes ?? { top: '#8b8790', bottom: '#5c5963', kind: 'jumper' }
-  const adult = ADULTS.has(id), k = (adult ? 1.36 : id === 'nil' ? 0.84 : id === 'pol' || id === 'queralt' ? 0.92 : 1) * 1.12
+  const adult = ADULTS.has(id), k = (id === 'remei' ? 1.18 : adult ? 1.36 : id === 'nil' ? 0.84 : id === 'pol' || id === 'queralt' ? 0.92 : 1) * 1.12
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body)
   const parts = await limbs(clothes, spec.skin, adult), tex = Object.fromEntries(Object.entries(parts).map(([n, c]) => [n, texture(c)])) as unknown as Record<keyof typeof parts, THREE.Texture>
   const joint = (parent: THREE.Object3D, x: number, y: number, z: number, part: keyof typeof LIMB) => { const p = new THREE.Group(); p.position.set(x, y, z); const L = LIMB[part]; p.add(limb(tex[part], L.w, L.h, L.top)); parent.add(p); return p }
@@ -30,11 +30,11 @@ async function puppet(thing: Thing): Promise<Actor> {
   const legB = joint(hips, -0.2, 0, -0.06, 'thigh'), shinB = joint(legB, 0, -LIMB.thigh.len, -0.01, 'shin'), legF = joint(hips, 0.2, 0, -0.02, 'thigh'), shinF = joint(legF, 0, -LIMB.thigh.len, 0.01, 'shin')
   const torso = new THREE.Group(); hips.add(torso); const chest = limb(tex.torso, LIMB.torso.w, LIMB.torso.h, LIMB.torso.top); torso.add(chest)
   const armB = joint(torso, -0.42, 1.05, -0.09, 'arm'), foreB = joint(armB, 0, -LIMB.arm.len, 0.01, 'fore'), armF = joint(torso, 0.42, 1.05, 0.1, 'arm'), foreF = joint(armF, 0, -LIMB.arm.len, 0.02, 'fore')
-  if (clothes.kind === 'nightdress' || clothes.kind === 'dress' || clothes.kind === 'robe') { const s = limb(tex.skirt, LIMB.skirt.w, clothes.kind === 'dress' ? LIMB.skirt.h * 0.62 : LIMB.skirt.h, LIMB.skirt.top); s.position.z = 0.02; hips.add(s) }
+  if (clothes.kind === 'nightdress' || clothes.kind === 'dress' || clothes.kind === 'robe') { const s = limb(tex.skirt, LIMB.skirt.w, clothes.kind === 'dress' ? LIMB.skirt.h * 0.62 : LIMB.skirt.h, LIMB.skirt.top); s.position.z = -0.01; hips.add(s) }
   // The same head as at the hearth, small. The face is drawn again whenever it changes.
   const drawing = await head(id), px = 320, neck = new THREE.Group(); neck.position.set(0, 1.35, 0.05); torso.add(neck)
-  const face = document.createElement('canvas'); face.width = face.height = px; const g = face.getContext('2d')!, faceTex = texture(face), size = 2.5
-  const cut = skullOf(drawing, spec)
+  const face = document.createElement('canvas'); face.width = face.height = px; const g = face.getContext('2d')!, faceTex = texture(face), size = adult ? 2.1 : 2.5
+  const cut = cutOut(skullOf(drawing, spec, true), 1024, 1024, 16)
   const skull = new THREE.Mesh(new THREE.PlaneGeometry(size, size).translate((0.5 - spec.hx) * size, (spec.chin - 0.5) * size - 0.12, 0), paper(faceTex)); skull.castShadow = skull.receiveShadow = true; neck.add(skull)
   let drawn = ''
   const drawHead = (mood: Mood, eating: boolean, t: number, marks: string | null) => {
@@ -123,7 +123,7 @@ export class Stage {
     for (const [id, v] of this.rooms) { v.root.visible = id === room; if (id === room) v.update(t, def.seconds) }
     let glow = 0
     for (const a of this.actors) { a.root.visible = step(a.thing.room, t, null) === room; if (!a.root.visible) continue; a.update(t, room); const g = step(a.thing.glow, t, 0); if (g > glow) { glow = g; this.own.color.set(a.thing.glowColour ?? '#ffd27a'); this.own.position.copy(a.root.position).add(new THREE.Vector3(0, 3.2, 2.4)) } }
-    const light = step(r.light, t, 'evening'), [l, f] = { day: [1.15, 1.35], evening: [1, 1], dim: [0.5, 0.75], night: [0.12, 0.55] }[light]
+    const light = step(r.light, t, 'evening'), [l, f] = { day: [1.15, 1.35], evening: [1, 1], dim: [0.6, 0.95], night: [0.24, 0.95] }[light]
     this.lamp.intensity = tune.lamp * 22 * l; this.fill.intensity = tune.fill * f; this.fill.color.set(light === 'night' || light === 'dim' ? '#8fa6d8' : '#ffe9c8'); this.own.intensity = glow * 26
   }
   aim(focus: Actor | null, k: number, width: number, height: number) {

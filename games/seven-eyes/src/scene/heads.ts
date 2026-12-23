@@ -7,21 +7,21 @@ const H = (o: Partial<HeadSpec>): HeadSpec => ({ ...base, ...o })
 export const HEADS: Record<HeadId, HeadSpec> = {
   martina: H({ teeth: 'gap', lash: 2, pitch: 330, pace: 1.1, ex: 0.505, ey: 0.445, my: 0.64, mx: 0.504, hx: 0.504, hy: 0.42, hr: 0.29, chin: 0.735, er: 0.066, browW: 0.017, skin: '#e89154' }),
   marti: H({ teeth: 'gap', lash: 2, pitch: 210, pace: 0.9 }),
-  nil: H({ gap: 0.115, er: 0.058, iris: '#4a6b8a', brow: '#b98a4a', browW: 0.009, teeth: 'one', mw: 0.06, pitch: 420, pace: 0.75, skin: '#ecb894' }),
-  pol: H({ gap: 0.14, er: 0.07, iris: '#3f6b4a', brow: '#8c4a24', teeth: 'none', mw: 0.085, pitch: 390, pace: 0.9, skin: '#e8ae88' }),
-  queralt: H({ gap: 0.12, er: 0.055, iris: '#2d1b12', brow: '#1d1512', browW: 0.02, teeth: 'full', mw: 0.085, pitch: 370, pace: 1.35, skin: '#8f5a3a' }),
-  jan: H({ gap: 0.115, er: 0.05, tall: 0.9, iris: '#6b5a2e', brow: '#5a4028', browW: 0.018, teeth: 'brace', mw: 0.11, pitch: 250, pace: 0.8, skin: '#dca57c' }),
-  bruna: H({ gap: 0.13, er: 0.058, iris: '#5a7a72', brow: '#c26a2c', teeth: 'big', mw: 0.09, pitch: 340, pace: 1.2, skin: '#f0c09c' }),
-  biel: H({ gap: 0.13, er: 0.058, iris: '#5a7a72', brow: '#c26a2c', teeth: 'big', mw: 0.09, pitch: 325, pace: 1.2, skin: '#f0c09c' }),
-  aina: H({ gap: 0.12, er: 0.066, tall: 1.15, iris: '#33251c', brow: '#1f1a1c', browW: 0.01, teeth: 'full', mw: 0.07, lash: 3, pitch: 310, pace: 1, skin: '#e3b184' }),
-  remei: H({ gap: 0.11, er: 0.045, iris: '#51708c', brow: '#c9c2bb', browW: 0.012, teeth: 'one', mw: 0.085, bag: 2, pitch: 190, pace: 0.7, skin: '#e0a988' }),
-  page: H({ gap: 0.1, er: 0.042, tall: 0.8, iris: '#3a2a1c', brow: '#2a1c16', browW: 0.014, teeth: 'full', mw: 0.07, bag: 1, pitch: 160, pace: 1.2, skin: '#c98f66' }),
-  melcior: H({ er: 0.042, gap: 0.1, iris: '#51708c', brow: '#efe8da', browW: 0.022, mw: 0.065, bag: 2, beard: true, pitch: 105, pace: 0.7, skin: '#e2ab87' }),
-  gaspar: H({ er: 0.045, gap: 0.1, iris: '#4f6b3a', brow: '#8a4a22', browW: 0.02, mw: 0.07, bag: 1, beard: true, pitch: 130, pace: 0.9, skin: '#dca07a' }),
-  baltasar: H({ er: 0.046, gap: 0.1, iris: '#24150e', brow: '#1a1210', browW: 0.018, mw: 0.08, bag: 1, beard: true, pitch: 118, pace: 0.8, skin: '#6e452e' }),
-  dad: H({ er: 0.042, gap: 0.1, iris: '#4a3624', brow: '#3a2a20', browW: 0.02, mw: 0.08, bag: 1, pitch: 120, skin: '#d59b70' }),
-  mum: H({ er: 0.05, gap: 0.11, iris: '#4a3624', brow: '#3a2418', mw: 0.08, lash: 3, bag: 1, pitch: 220, skin: '#d99a6c' }),
-  nassos: H({ er: 0.042, gap: 0.115, iris: '#4a3624', brow: '#8b857c', browW: 0.022, mw: 0.075, my: 0.7, bag: 1, pitch: 100, skin: '#dba27c' }),
+  nil: H({ small: 0.88, ex: 0.504, mx: 0.504, hx: 0.504, ey: 0.462, my: 0.645, hy: 0.43, hr: 0.27, chin: 0.742, gap: 0.112, er: 0.058, iris: '#4a6b8a', brow: '#b98a4a', browW: 0.009, teeth: 'one', mw: 0.066, pitch: 420, pace: 0.75, skin: '#f3bd97' }),
+  pol: H({ small: 0.95, ex: 0.5, mx: 0.5, hx: 0.5, ey: 0.45, my: 0.655, hy: 0.42, hr: 0.27, chin: 0.755, gap: 0.095, er: 0.06, iris: '#3f6b4a', brow: '#8c4a24', teeth: 'none', mw: 0.085, pitch: 390, pace: 0.9, skin: '#f0b48e' }),
+  queralt: H({ small: 0.95, chin: 0.747, hr: 0.25, hy: 0.43, my: 0.655, ey: 0.462, gap: 0.093, er: 0.054, iris: '#2d1b12', brow: '#1d1512', browW: 0.017, teeth: 'full', mw: 0.08, pitch: 370, pace: 1.35, skin: '#b5673c' }),
+  jan: H({ chin: 0.747, hr: 0.25, hy: 0.41, my: 0.645, ey: 0.43, gap: 0.097, er: 0.052, tall: 0.95, iris: '#6b5a2e', brow: '#5a4028', browW: 0.017, teeth: 'brace', mw: 0.095, pitch: 250, pace: 0.8, skin: '#dda06b' }),
+  bruna: H({ plaits: [[[0.243, 0.604], [0.383, 0.625], [0.386, 0.708], [0.347, 0.859], [0.362, 0.883], [0.399, 1.005], [0.357, 1.038], [0.269, 1.033], [0.264, 0.979], [0.291, 0.896], [0.284, 0.854], [0.253, 0.729]], [[0.757, 0.604], [0.617, 0.625], [0.614, 0.708], [0.653, 0.859], [0.637, 0.883], [0.601, 1.005], [0.643, 1.038], [0.731, 1.033], [0.736, 0.979], [0.709, 0.896], [0.716, 0.854], [0.747, 0.729]]], browW: 0.013, chin: 0.7, hr: 0.28, hy: 0.38, my: 0.605, ey: 0.402, gap: 0.108, er: 0.06, iris: '#5a7a72', brow: '#c26a2c', teeth: 'big', mw: 0.09, pitch: 340, pace: 1.2, skin: '#f3b482' }),
+  biel: H({ browW: 0.013, browY: 0.092, chin: 0.7, hr: 0.28, hy: 0.38, my: 0.605, ey: 0.41, gap: 0.108, er: 0.06, iris: '#5a7a72', brow: '#c26a2c', teeth: 'big', mw: 0.09, pitch: 325, pace: 1.2, skin: '#f3b482' }),
+  aina: H({ plaits: [[[0.134, 0.599], [0.285, 0.589], [0.426, 0.693], [0.405, 0.776], [0.332, 0.807], [0.259, 0.839], [0.186, 0.922], [0.155, 1.036], [0.098, 1.036]], [[0.718, 0.599], [0.806, 0.589], [0.848, 0.911], [0.817, 1.016], [0.791, 0.911], [0.718, 0.839], [0.666, 0.797], [0.572, 0.745], [0.572, 0.693]]], chin: 0.7, hr: 0.29, hy: 0.38, my: 0.6, ey: 0.405, gap: 0.104, er: 0.06, tall: 1.15, iris: '#33251c', brow: '#1f1a1c', browW: 0.011, teeth: 'full', mw: 0.075, lash: 3, pitch: 310, pace: 1, skin: '#e9a468' }),
+  remei: H({ chin: 0.726, hr: 0.31, hy: 0.41, my: 0.635, ey: 0.42, gap: 0.11, er: 0.046, iris: '#51708c', brow: '#b9b0a4', browW: 0.012, teeth: 'one', mw: 0.085, bag: 1, pitch: 190, pace: 0.7, skin: '#f0b780' }),
+  page: H({ browY: 0.075, chin: 0.727, hr: 0.19, hy: 0.36, my: 0.615, ey: 0.36, gap: 0.092, er: 0.04, tall: 0.8, iris: '#3a2a1c', brow: '#2a1c16', browW: 0.014, teeth: 'full', mw: 0.062, bag: 1, pitch: 160, pace: 1.2, skin: '#f0b887' }),
+  melcior: H({ plaits: [], browY: 0.06, chin: 0.745, hr: 0.19, hy: 0.45, my: 0.608, ey: 0.447, er: 0.036, gap: 0.066, iris: '#51708c', brow: '#efe8da', browW: 0.022, mw: 0.05, bag: 1, beard: true, pitch: 105, pace: 0.7, skin: '#eeb48c' }),
+  gaspar: H({ plaits: [], browY: 0.062, chin: 0.69, hr: 0.17, hy: 0.42, my: 0.577, ey: 0.42, er: 0.037, gap: 0.066, iris: '#4f6b3a', brow: '#4a2c1c', browW: 0.02, mw: 0.055, bag: 1, beard: true, pitch: 130, pace: 0.9, skin: '#e8ad7e' }),
+  baltasar: H({ plaits: [], browY: 0.062, chin: 0.715, hr: 0.17, hy: 0.44, my: 0.592, ey: 0.443, er: 0.037, gap: 0.068, iris: '#24150e', brow: '#1a1210', browW: 0.018, mw: 0.055, bag: 1, beard: true, pitch: 118, pace: 0.8, skin: '#93592f' }),
+  dad: H({ browY: 0.08, chin: 0.715, hr: 0.29, hy: 0.34, my: 0.605, ey: 0.345, er: 0.04, gap: 0.112, iris: '#4a3624', brow: '#3a2a20', browW: 0.02, mw: 0.08, bag: 1, pitch: 120, skin: '#eeb084' }),
+  mum: H({ browY: 0.09, chin: 0.688, hr: 0.25, hy: 0.37, my: 0.58, ey: 0.39, er: 0.048, gap: 0.1, iris: '#4a3624', brow: '#3a2418', mw: 0.075, lash: 3, bag: 1, pitch: 220, skin: '#f2b88a' }),
+  nassos: H({ browY: 0.062, chin: 0.695, hr: 0.24, hy: 0.33, ey: 0.305, er: 0.036, gap: 0.108, iris: '#4a3624', brow: '#8b857c', browW: 0.022, mw: 0.045, my: 0.668, bag: 1, pitch: 100, skin: '#f0b694' }),
   fumera: H({ er: 0.05, gap: 0.11, iris: '#8a5a1e', brow: '#0f0d12', browW: 0.02, mw: 0.1, bag: 2, pitch: 90, skin: '#3a3440' }),
 }
 
@@ -53,8 +53,10 @@ function grey(id: HeadId) {
 }
 
 /** The head without neck and shoulders, so it can turn on its own. */
-export function skullOf(drawing: CanvasImageSource, spec: HeadSpec): HTMLCanvasElement {
+export function skullOf(drawing: CanvasImageSource, spec: HeadSpec, hair = false): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = c.height = HEAD_PX; const q = c.getContext('2d')!, s = HEAD_PX
-  q.drawImage(drawing, 0, 0, s, s); q.globalCompositeOperation = 'destination-in'; q.fillStyle = '#000'; q.beginPath(); q.rect(0, 0, s, spec.hy * s); q.ellipse(spec.hx * s, spec.hy * s, spec.hr * 1.5 * s, (spec.chin - spec.hy + 0.015) * s, 0, 0, Math.PI); q.fill()
+  q.drawImage(drawing, 0, 0, s, s); q.globalCompositeOperation = 'destination-in'; q.fillStyle = '#000'; q.beginPath(); if (spec.plaits && !hair) q.rect(0, 0, s, (spec.chin + 0.02) * s); else { q.rect(0, 0, s, spec.hy * s); q.ellipse(spec.hx * s, spec.hy * s, spec.hr * 1.5 * s, (spec.chin - spec.hy + 0.015) * s, 0, 0, Math.PI) } q.fill()
+  // Hair that hangs over the jumper goes with the small head; at the hearth it stays on the body.
+  if (hair) for (const p of spec.plaits ?? []) { const w = document.createElement('canvas'); w.width = w.height = s; const o = w.getContext('2d')!; o.beginPath(); for (const [x, y] of p) o.lineTo(x * s, y * s); o.clip(); o.drawImage(drawing, 0, 0, s, s); q.globalCompositeOperation = 'destination-over'; q.drawImage(w, 0, 0) }
   return c
 }

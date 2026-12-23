@@ -17,6 +17,10 @@ export interface Game {
   crumbs: boolean
   tries: number
   run: Run
+  /** Who has to come back tonight after the bucket. */
+  back?: string[]
+  /** The morning of the Kings has been seen. */
+  finished?: boolean
   over: null | 'won' | 'lost'
 }
 export interface Run { rung: number; bribed: boolean; misses: number; judged: null | Verdict }
@@ -31,13 +35,14 @@ export function newGame(seed: number, first: NightPlan): Game {
   startNight(g, first); return g
 }
 export function startNight(g: Game, plan: NightPlan) {
-  g.night = plan.n; g.queue = [...plan.cases]; g.eyes = Array(7).fill(true); g.crumbs = false; g.tries = 0; g.run = fresh(); g.over = null
+  g.night = plan.n; g.queue = [...plan.cases]; g.eyes = Array(7).fill(true); g.crumbs = false; g.tries = 0; g.back = []; g.run = fresh(); g.over = null
   for (const id of plan.cases) delete g.closed[id]
 }
 /** After the bucket: what was right stays closed, what was wrong queues again before the rest. */
 export function washAndRepeat(g: Game, plan: NightPlan) {
   const wrong = plan.cases.filter((id) => g.closed[id] && !g.closed[id].right)
   for (const id of wrong) delete g.closed[id]
+  g.back = [...wrong, ...g.queue.filter((id) => !g.closed[id] && !wrong.includes(id)).slice(0, 1)]
   g.queue = plan.cases.filter((id) => !g.closed[id]); g.eyes = Array(7).fill(true); g.tries++; g.run = fresh(); g.over = null
 }
 export const open = (g: Game) => g.eyes.filter(Boolean).length
@@ -86,6 +91,10 @@ export function judge(g: Game, c: Case, verdict: Verdict, variant: 0 | 1): Judge
 export function next(g: Game) {
   g.queue.shift(); g.run = fresh()
   if (g.over === 'lost' || g.queue.length) return
+  settle(g)
+}
+/** The night is judged: its seal, the best one if it was played before. */
+export function settle(g: Game) {
   g.over = 'won'
   const wrong = Object.values(g.closed).filter((c) => c.night === g.night && !c.right).length
   const seal: Seal = g.crumbs || wrong > 1 || g.tries ? 'wax' : wrong ? 'silver' : 'gold'

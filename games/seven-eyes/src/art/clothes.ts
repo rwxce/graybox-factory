@@ -1,30 +1,53 @@
-// Paper limbs with brass pins. len is the distance to the next joint; top is how far the card reaches above its own.
+// Paper limbs with brass pins. The cloth is painted once, in greys, and dyed here for everybody. len is the distance to the next joint; top is how far the card reaches above its own.
 import type { Clothes } from '../types.ts'
-import { PX, addPaint, cutOut } from './sprites.ts'
+import { PX, cutOut } from './sprites.ts'
 export const LIMB = {
   thigh: { w: 0.62, h: 1.05, top: 0.2, len: 0.75 }, shin: { w: 0.86, h: 1.2, top: 0.18, len: 0.9 },
   arm: { w: 0.56, h: 0.98, top: 0.2, len: 0.66 }, fore: { w: 0.62, h: 1.12, top: 0.18, len: 0.72 },
-  torso: { w: 1.5, h: 1.9, top: 1.55, len: 1.35 }, skirt: { w: 1.9, h: 1.5, top: 0.25, len: 0 },
+  torso: { w: 1.6, h: 1.9, top: 1.55, len: 1.35 }, skirt: { w: 1.9, h: 1.5, top: 0.25, len: 0 },
 } as const
-const SHAPES = (c: Clothes, skin: string): Record<keyof typeof LIMB, string> => {
-  const shoe = c.shoes ?? '#5a3a26', bare = c.kind === 'dress' || c.kind === 'nightdress', leg = bare ? skin : c.bottom, sleeve = c.kind === 'nightdress' || c.kind === 'robe' ? 'M8 20Q31 2 54 20L58 92L4 92Z' : 'M10 20Q28 2 46 20L46 92Q28 100 10 92Z', pin = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#c99a3a" stroke="#6b4a1c" stroke-width="1.5"/><circle cx="${x - 1.5}" cy="${y - 1.5}" r="1.6" fill="#fff0c0"/>`
-  const pattern = c.pattern === 'stripes' ? `<g stroke="#fff" stroke-opacity=".45" stroke-width="7">${[18, 40, 62, 84, 106, 128, 150, 172].map((y) => `<path d="M0 ${y}H190"/>`).join('')}</g>` : c.pattern === 'cable' ? `<g fill="none" stroke="#000" stroke-opacity=".16" stroke-width="3.5">${[18, 45, 75, 105, 132].map((x) => `<path d="M${x} 0q12 12 0 24t0 24t0 24t0 24t0 24t0 24t0 24t0 24"/>`).join('')}</g><g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.5">${[24, 51, 81, 111, 138].map((x) => `<path d="M${x} 0q12 12 0 24t0 24t0 24t0 24t0 24t0 24t0 24t0 24"/>`).join('')}</g>` : c.pattern === 'dots' ? `<g fill="#fff" fill-opacity=".5">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 37) % 190}" cy="${(i * 23) % 190}" r="5"/>`).join('')}</g>` : c.pattern === 'check' ? `<g stroke="#000" stroke-opacity=".18" stroke-width="9"><path d="M20 0V200M60 0V200M100 0V200M140 0V200M0 25H190M0 65H190M0 105H190M0 145H190M0 185H190"/></g>` : ''
-  const cloth = (d: string, fill: string, pat = pattern, id = 'c') => `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${pat}<path d="${d}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="12"/></g>`
-  return {
-    thigh: cloth('M10 18Q31 0 52 18L50 98Q31 108 12 98Z', leg, '') + pin(31, 20),
-    shin: cloth('M14 16Q31 2 48 16L46 90L16 90Z', bare ? '#efe0c4' : c.bottom, '') + `<path d="M12 88H48Q80 92 82 110Q82 118 74 118H12Q8 104 12 88Z" fill="${shoe}"/><path d="M12 112H82" stroke="#000" stroke-opacity=".35" stroke-width="5"/>` + pin(31, 18),
-    arm: cloth(sleeve, c.top) + pin(28, 20),
-    fore: `<ellipse cx="29" cy="94" rx="17" ry="17" fill="${skin}"/><path d="M42 84q12 2 9 12q-6 5-12-2z" fill="${skin}"/>` + cloth('M9 18Q29 2 49 18L45 82Q29 88 13 82Z', c.top) + `<path d="M12 74L46 74" stroke="#000" stroke-opacity=".2" stroke-width="8"/>` + pin(29, 18),
-    torso: cloth(c.kind === 'suit' ? 'M20 22Q75 -4 130 22L146 186L4 186Z' : 'M26 22Q75 -4 124 22Q138 100 132 178Q75 194 18 178Q12 100 26 22Z', c.top) + (c.kind === 'suit' ? '<path d="M56 6L75 90L94 6Z" fill="#f4e6c8"/><path d="M70 20L80 20L84 78L75 90L66 78Z" fill="#4a6fa5"/><path d="M56 6L44 60L75 96L106 60L94 6" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="4"/>' : c.kind === 'pyjamas' ? '<path d="M75 12V180" stroke="#000" stroke-opacity=".3" stroke-width="3"/><g fill="#f4e6c8"><circle cx="75" cy="50" r="5"/><circle cx="75" cy="90" r="5"/><circle cx="75" cy="130" r="5"/></g>' : '<path d="M46 12Q75 40 104 12" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="9"/><path d="M22 168Q75 184 128 168" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="12"/>'),
-    skirt: cloth('M36 14Q95 0 154 14L186 142Q95 158 4 142Z', c.kind === 'dress' ? c.bottom : c.top),
-  }
+type Part = keyof typeof LIMB
+const files = import.meta.glob('../assets/clothes/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const loaded = new Map<string, Promise<HTMLImageElement>>()
+const piece = (n: string) => { let p = loaded.get(n); if (!p) loaded.set(n, (p = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('no cloth ' + n)); i.src = files[`../assets/clothes/${n}.webp`] }))); return p }
+
+type Dye = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => void
+/** One painted piece, dyed. The pattern goes under the painted folds, so it is part of the cloth. */
+async function dyed(n: string, w: number, h: number, colour: string, pattern?: Dye) {
+  const img = await piece(n), c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); const g = c.getContext('2d')!
+  g.fillStyle = colour; g.fillRect(0, 0, w, h); pattern?.(g, 0, 0, w, h)
+  g.globalCompositeOperation = 'multiply'; g.drawImage(img, 0, 0, w, h)
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0, w, h); return c
+}
+const bands = (upright: boolean, step: number, wide: number): Dye => (g, x, y, w, h) => { g.fillStyle = 'rgba(255,246,222,.75)'; for (let i = step * 0.6; i < (upright ? w : h); i += step) upright ? g.fillRect(x + i, y, wide, h) : g.fillRect(x, y + i, w, wide) }
+const PATTERN: Partial<Record<NonNullable<Clothes['pattern']>, Dye>> = {
+  stripes: bands(false, 34, 9),
+  dots: (g, x, y, w, h) => { g.fillStyle = 'rgba(255,244,216,.85)'; for (let r = 0, j = 0; j < h; j += 19, r++) for (let i = (r % 2) * 13 + 6; i < w; i += 26) { g.beginPath(); g.arc(x + i, y + j + 8, 4.6, 0, 7); g.fill() } },
+  check: (g, x, y, w, h) => { g.fillStyle = 'rgba(30,18,20,.2)'; for (let i = 6; i < w; i += 30) g.fillRect(x + i, y, 11, h); for (let j = 6; j < h; j += 30) g.fillRect(x, y + j, w, 11) },
 }
 export async function limbs(c: Clothes, skin: string, _adult: boolean) {
-  const out = {} as Record<keyof typeof LIMB, HTMLCanvasElement>, shapes = SHAPES(c, skin)
-  await Promise.all((Object.keys(LIMB) as (keyof typeof LIMB)[]).map(async (n) => {
-    const L = LIMB[n], w = L.w * PX, h = L.h * PX, img = new Image()
-    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="-5 -5 ${L.w * 100 + 10} ${L.h * 100 + 10}">${shapes[n]}</svg>`) })
-    const q = document.createElement('canvas'); q.width = Math.ceil(w); q.height = Math.ceil(h); const g = q.getContext('2d')!; g.drawImage(img, 0, 0, w, h); addPaint(g, q.width, q.height); out[n] = cutOut(q, q.width, q.height, 3)
-  }))
+  const out = {} as Record<Part, HTMLCanvasElement>, u = PX / 100, gown = c.kind === 'nightdress' || c.kind === 'robe', tights = c.kind === 'dress' || c.kind === 'nightdress'
+  const pattern = c.kind === 'pyjamas' && c.pattern === 'stripes' ? bands(true, 17, 4) : c.pattern && PATTERN[c.pattern], cable = c.pattern === 'cable', shoe = c.shoes ?? '#5a3a26'
+  const trunk = c.kind === 'jumper' ? (cable ? 'cable' : 'knit') : c.kind === 'pyjamas' ? (c.pattern === 'check' ? 'pyjamas' : 'knit') : c.kind === 'suit' ? 'suit' : c.kind === 'coat' || c.kind === 'robe' ? 'coat' : 'dress'
+  const leg = tights ? '#cdb596' : c.bottom, legs = c.kind === 'pyjamas' ? pattern : undefined
+  const make = async (n: Part, list: readonly (readonly [string, number, number, number, number, string, Dye?])[], pin?: [number, number], over?: (g: CanvasRenderingContext2D) => void) => {
+    const L = LIMB[n], q = document.createElement('canvas'); q.width = Math.ceil(L.w * PX); q.height = Math.ceil(L.h * PX); const g = q.getContext('2d')!
+    for (const [p, x, y, w, h, colour, pat] of list) g.drawImage(await dyed(p, w * u, h * u, colour, pat), x * u, y * u)
+    g.scale(u, u); over?.(g)
+    if (pin) { const [x, y] = pin; g.fillStyle = '#c99a3a'; g.strokeStyle = '#6b4a1c'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff0c0'; g.beginPath(); g.arc(x - 1.6, y - 1.6, 1.7, 0, 7); g.fill() }
+    out[n] = cutOut(q, q.width, q.height, 3)
+  }
+  await Promise.all([
+    make('thigh', [['thigh', 7, 4, 48, 98, leg, legs]], [31, 20]),
+    make('shin', [['shin', 11, 4, 40, 86, leg, legs], ['boot', 9, 64, 70, 53, shoe]], [31, 18]),
+    make('arm', [[cable ? 'arm-cable' : 'arm', 5, 3, 46, 92, c.top, pattern]], [28, 20]),
+    make('fore', [['hand', 12, 72, 38, 38, skin], [cable ? 'fore-cable' : 'fore', 8, 3, 42, 80, c.top, pattern]], [29, 18]),
+    make('torso', [[trunk, 5, 3, 150, 182, c.top, pattern]], undefined, (g) => {
+      if (c.kind === 'suit') { g.fillStyle = '#efe2c6'; g.beginPath(); g.moveTo(64, 12); g.lineTo(80, 74); g.lineTo(98, 12); g.fill(); g.fillStyle = '#c79a3c'; g.beginPath(); g.moveTo(80, 26); g.lineTo(66, 18); g.lineTo(66, 35); g.lineTo(94, 18); g.lineTo(94, 35); g.fill() }
+      if (c.kind === 'robe') { g.strokeStyle = '#d9a63c'; g.lineWidth = 7; g.beginPath(); g.moveTo(86, 70); g.quadraticCurveTo(92, 130, 92, 182); g.moveTo(14, 170); g.quadraticCurveTo(80, 190, 146, 170); g.stroke(); g.strokeStyle = 'rgba(80,45,15,.5)'; g.lineWidth = 1.5; g.stroke() }
+      if (c.kind === 'pyjamas' && trunk === 'knit') { g.strokeStyle = 'rgba(40,25,20,.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(80, 26); g.lineTo(80, 172); g.stroke(); for (const y of [52, 88, 124]) { g.fillStyle = '#f0e2c2'; g.beginPath(); g.arc(80, y, 5.5, 0, 7); g.fill(); g.stroke() } }
+    }),
+    make('skirt', [[gown ? 'gown' : 'skirt', 4, 4, 182, 142, c.kind === 'dress' ? c.bottom : c.top, pattern]]),
+  ])
   return out
 }

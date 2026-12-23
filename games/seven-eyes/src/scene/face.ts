@@ -45,6 +45,10 @@ export interface HeadSpec {
   pace: number; pitch: number
   /** Beard over the mouth: draws the mouth smaller and brighter. */
   beard?: true
+  /** Little ones stand lower at the fire. */
+  small?: number
+  /** Outlines of the hair that hangs below the chin. */
+  plaits?: readonly (readonly (readonly [number, number])[])[]
 }
 
 const TAU = Math.PI * 2

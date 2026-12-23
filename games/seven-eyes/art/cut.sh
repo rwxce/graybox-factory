@@ -1,0 +1,24 @@
+#!/bin/sh
+# Every drawing, from art/raw to the game. Run from the game's folder.
+k="python3 tools/key.py"; h=src/assets/heads; mkdir -p $h src/assets/clothes src/assets/props
+TINT=.94,.93,1.2 $k art/raw/martina.png $h/martina.webp &
+BOX=-79,20,940 $k art/raw/pol-nil.png $h/pol.webp 1024 0 0 0.5 1 &
+BOX=-93,25,980 $k art/raw/pol-nil.png $h/nil.webp 1024 0.5 0 1 1 &
+BOX=-58,15,900 $k art/raw/queralt-jan.png $h/queralt.webp 1024 0 0 0.5 1 &
+BOX=-68,8,900 $k art/raw/queralt-jan.png $h/jan.webp 1024 0.5 0 1 1 &
+BOX=-93,20,960 $k art/raw/bruna-biel.png $h/bruna.webp 1024 0 0 0.5 1 &
+BOX=-94,20,960 $k art/raw/bruna-biel.png $h/biel.webp 1024 0.5 0 1 1 &
+BOX=-69,25,960 $k art/raw/aina-remei.png $h/aina.webp 1024 0 0 0.485 1 &
+BOX=-121,5,980 $k art/raw/aina-remei.png $h/remei.webp 1024 0.5 0 1 1 &
+BOX=30,22,575 $k art/raw/grownups.png $h/page.webp 768 &
+BOX=655,22,575 $k art/raw/grownups.png $h/dad.webp 768 &
+BOX=20,625,605 $k art/raw/grownups.png $h/mum.webp 768 &
+BOX=637,630,600 $k art/raw/grownups.png $h/nassos.webp 768 &
+BOX=-116,50,820 $k art/raw/kings.png $h/melcior.webp 1024 0 0 0.35 1 &
+BOX=-198,80,800 $k art/raw/kings.png $h/gaspar.webp 1024 0.37 0 0.63 1 &
+BOX=-206,55,820 $k art/raw/kings.png $h/baltasar.webp 1024 0.68 0 1 1 &
+mkdir -p src/assets/key; $k art/raw/fumera.png src/assets/key/fumera.webp 1254 &
+i=0; for n in cable knit pyjamas suit coat dress skirt gown arm-cable arm fore-cable fore hand thigh shin boot; do
+  c=$((i % 4)); r=$((i / 4)); TRIM=1 TINT=1.13,1.13,1.13 CONTRAST=1.35 $k art/raw/clothes.png src/assets/clothes/$n.webp 320 $(echo "$c $r" | awk '{split("0 .252 .506 .75 1",y," "); print $1/4, y[$2+1], ($1+1)/4, y[$2+2]}') &
+  i=$((i + 1)); done
+wait

@@ -1,5 +1,5 @@
 // One case at the hearth: who talks, what the eye shows, the finger, the levers. It knows nothing about nights or menus.
-import type { Case, Line, Verdict } from './types.ts'
+import type { Case, HeadId, Line, Mood, Verdict } from './types.ts'
 import { heat, judge, point, rungNow, takeBribe, open, type Game, type Judged } from './sim.ts'
 import { Stage } from './scene/stage.ts'
 import { Hearth } from './scene/hearth.ts'
@@ -12,7 +12,7 @@ import { Beam } from './ui/beam.ts'
 import { HELD } from './art/names.ts'
 
 const $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!
-export type Mode = 'idle' | 'talk' | 'look' | 'verdict'
+export type Mode = 'idle' | 'talk' | 'look' | 'verdict' | 'film'
 export class Table {
   stage = new Stage($('#stage')); hearth = new Hearth($('#kid')); beam = new Beam($('#beam'))
   game: Game | null = null; def: Case | null = null; variant: 0 | 1 = 0
@@ -23,7 +23,7 @@ export class Table {
   constructor() { this.wire() }
 
   // ---- A case arrives
-  async enter(game: Game, def: Case, variant: 0 | 1) {
+  async enter(game: Game, def: Case, variant: 0 | 1, greeting: readonly Line[] = []) {
     const life = ++this.alive; this.game = game; this.def = def; this.variant = variant; this.mode = 'idle'; this.chosen = null; this.playing = false; this.t = 0; this.room = def.rooms[0].id
     this.bubble(null); this.claim(); this.lids(true); this.beam.set(game.eyes)
     await Promise.all([this.stage.load(def), this.hearth.seat(def.who)])
@@ -31,10 +31,28 @@ export class Table {
     this.views(); emit('arrive', def.who[0]); this.refresh()
     await this.sleep(500); if (life !== this.alive) return
     const from = game.run.rung
-    if (!from) await this.say(def.opening, life)
+    if (!from) await this.say([...greeting, ...def.opening], life)
     if (life !== this.alive) return
     this.look()
   }
+  /** Somebody at the fire who is not being judged: the page, or a family on the morning of the Kings. */
+  async talk(who: readonly HeadId[], lines: readonly Line[], stay = false) {
+    const life = ++this.alive; this.def = null; this.mode = 'idle'; this.chosen = null; this.playing = false; this.bubble(null); this.claim(); this.lids(true); $('#views').replaceChildren(); this.refresh()
+    await this.hearth.seat(who); if (life !== this.alive) return
+    await this.sleep(450); await this.say(lines, life); if (life !== this.alive) return
+    this.mode = 'idle'; if (!stay) { this.hearth.leave(); await this.sleep(450) }
+  }
+  /** Plays a scene by itself, once or for ever. Nobody judges anything. */
+  async film(def: Case, { faces = [] as readonly HeadId[], mood = 'calm' as Mood, text = null as string | null, loop = false } = {}) {
+    const life = ++this.alive; this.def = null; this.mode = 'idle'; this.bubble(null); this.lids(true); $('#views').replaceChildren(); this.claim(); this.refresh()
+    await Promise.all([this.stage.load(def), this.hearth.seat(faces)]); if (life !== this.alive) return
+    this.def = def; this.room = def.rooms[0].id; this.t = 0; this.mode = 'film'; this.looped = loop; for (const f of faces) this.hearth.mood(f, mood)
+    this.lids(false); emit('eyeopen'); this.refresh(); if (text) this.bubble(text, 'off')
+    if (loop) return
+    await this.sleep(Math.max(def.seconds * 1000, text ? (tune.readBase + text.length * tune.readMs) * settings.pace : 0) + (settings.wait ? 1e9 : 0), true); if (life !== this.alive) return
+    this.bubble(null); this.lids(true); this.hearth.leave(); await this.sleep(350)
+  }
+  private looped = false
   leave() { this.alive++; this.mode = 'idle'; this.playing = false; this.bubble(null); this.hearth.leave(); this.lids(true); this.refresh() }
 
   private look() {
@@ -64,6 +82,9 @@ export class Table {
       if (skippable) this.skip = end
     })
   }
+  hold(ms: number) { return this.sleep(ms) }
+  /** After a change of language: everything on screen says it again. */
+  relabel() { this.claim(); document.querySelectorAll<HTMLElement>('#views button').forEach((b, i) => { const r = this.def?.rooms[i]; if (r) b.querySelector('span')!.textContent = tr(r.name) }) }
   /** Tests hurry the clock; players do not. */
   speed = 1
   hurry() { this.skip?.() }
@@ -98,7 +119,7 @@ export class Table {
     else if (j.blind) { emit('page'); this.beam.set(g.eyes, j.shut); for (const _ of j.shut) emit('shut'); await this.say([{ who: 'page', mood: 'calm', text: S.blind }], life) }
     if (j.washed !== null) { this.beam.set(g.eyes, [], j.washed); emit('wash'); await this.sleep(600) }
     if (life !== this.alive) return
-    this.hearth.leave(); emit('leave'); await this.sleep(700); if (life !== this.alive) return
+    $('#drop').className = ''; this.hearth.leave(); emit('leave'); await this.sleep(700); if (life !== this.alive) return
     this.mode = 'idle'; this.onVerdict(v, j)
   }
   async nougat() {
@@ -111,8 +132,9 @@ export class Table {
   update(dt: number) {
     if (this.paused) return
     this.elapsed += dt; this.hearth.update(dt)
-    const def = this.def; if (!def || !this.stage.def) return
+    const def = this.def; if (!def || !this.stage.def) { this.hearth.draw(); return }
     if (this.mode === 'look' && this.playing && !this.dragging) { if (this.rest > 0) this.rest -= dt; else { this.t += dt; if (this.t >= def.seconds) { this.t = 0; this.rest = 0.35 } } }
+    if (this.mode === 'film') { this.t = Math.min(def.seconds - 0.01, this.t + dt); if (this.looped && this.t >= def.seconds - 0.02) this.t = 0 }
     if (this.mode === 'look') this.hearth.heat = heat(this.game!, def, this.room, this.t, this.chosen ?? this.hovered); else this.hearth.heat *= 0.94
     this.draw(dt)
   }
@@ -153,7 +175,7 @@ export class Table {
   }
   refresh() {
     const look = this.mode === 'look', th = this.def?.things.find((x) => x.id === this.chosen?.split(':')[0]), held = this.chosen?.includes(':') ? HELD[(this.stage.boxes().find((b) => b.id === this.chosen)?.sprite ?? '').split(':')[0]] : null, show = $<HTMLButtonElement>('#show')
-    $('#game').dataset.mode = this.mode; show.disabled = !look || !th; show.classList.toggle('ready', !!th); $('#show b').textContent = tr(S.show); $('#show small').textContent = th ? tr(held ?? th.name) : tr(S.point)
+    $('#game').dataset.mode = this.mode; $('#game').toggleAttribute('data-point', !!this.chosen); show.disabled = !look || !th; show.classList.toggle('ready', !!th); $('#show b').textContent = tr(S.show); $('#show small').textContent = th ? tr(held ?? th.name) : tr(S.point)
     for (const v of ['present', 'coal'] as const) { const b = $<HTMLButtonElement>('#' + v); b.disabled = !look; $(`#${v} b`).textContent = tr(S[v]); $(`#${v} small`).textContent = tr(look && !this.def?.free && !this.game?.run.rung ? S.noProof : S.hold) }
     document.querySelectorAll<HTMLButtonElement>('#views button').forEach((b) => { b.disabled = !look; b.classList.toggle('now', b.querySelector('canvas')!.dataset.room === this.room); b.setAttribute('aria-pressed', String(b.classList.contains('now'))) })
     const p = $<HTMLButtonElement>('#playpause'); p.disabled = !look; p.setAttribute('aria-label', tr(this.playing ? S.stop : S.run)); p.classList.toggle('playing', this.playing)
@@ -178,7 +200,7 @@ export class Table {
     rail.addEventListener('pointerdown', (e) => { if (this.mode !== 'look') return; held = e.pointerId; rail.setPointerCapture(e.pointerId); this.decide(); slide(e) }); rail.addEventListener('pointermove', (e) => { if (held === e.pointerId) { slide(e); emit('scrub') } }); for (const n of ['pointerup', 'pointercancel'] as const) rail.addEventListener(n, () => { held = null })
     $('#show').addEventListener('click', () => void this.show()); $('#playpause').addEventListener('click', () => this.toggle()); $('#nougat').addEventListener('click', () => void this.nougat())
     for (const v of ['present', 'coal'] as const) this.lever($<HTMLButtonElement>('#' + v), v)
-    for (const q of ['#kidbox', '#bubble']) $(q).addEventListener('click', () => this.hurry())
+    for (const q of ['#kidbox', '#bubble', '#eyebox']) $(q).addEventListener('click', () => { if (this.mode !== 'look') this.hurry() })
   }
   /** Held, not tapped: the one thing that cannot be taken back. */
   private lever(b: HTMLButtonElement, v: Verdict) {
@@ -196,7 +218,7 @@ export class Table {
     const k = e.key.toLowerCase()
     if (k === 'p' || k === 'c') { const l = this.levers[k === 'p' ? 'present' : 'coal']; if (down && !e.repeat) l.start(); else if (!down) l.stop(); return true }
     if (!down) return false
-    if (this.mode === 'talk' || this.mode === 'verdict') { if (k === 'enter' || k === ' ') { if (!e.repeat) this.hurry(); return true } return false }
+    if (this.mode === 'talk' || this.mode === 'verdict' || this.mode === 'film') { if (k === 'enter' || k === ' ') { if (!e.repeat) this.hurry(); return true } return false }
     if (k === 'arrowleft' || k === 'arrowright') { this.seek(this.t + (k === 'arrowleft' ? -1 : 1) * (e.shiftKey ? 1 : 0.25)); emit('scrub'); return true }
     if (k === 'enter' && this.chosen) { void this.show(); return true }
     if (k === ' ') { this.toggle(); return true }
