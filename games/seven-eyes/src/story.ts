@@ -15,7 +15,7 @@ export const INTRO: Record<number, readonly Line[]> = {
     page('Menteixen. Molt malament, per sort.', 'Mienten. Fatal, por suerte.', 'They lie. Very badly, luckily.', 'smug', 0.4),
     page('Però vós teniu set ulls i ho heu vist tot. Ensenyeu-los la prova.', 'Pero vos tenéis siete ojos y lo habéis visto todo. Enseñadles la prueba.', 'But you have seven eyes and saw everything. Show them the proof.', 'calm'),
     page('I després, regal o carbó.', 'Y luego, regalo o carbón.', 'And then: present, or coal.', 'calm'),
-    page('Cada error, un ull de sutge. Set, i us tiro una galleda d’aigua.', 'Cada error, un ojo de hollín. Siete, y os echo un cubo de agua.', 'Each mistake: an eyeful of soot. Seven, and I throw a bucket of water.', 'calm'),
+    page('Cada error, sutge als ulls. Els set tapats, i us tiro una galleda d’aigua.', 'Cada error, hollín en los ojos. Los siete tapados, y os echo un cubo de agua.', 'Each mistake: soot in your eyes. All seven full, and I throw a bucket of water.', 'calm'),
     page('Ho diuen ells. A mi em sap greu.', 'Lo dicen ellos. A mí me da apuro.', 'Their rule. It pains me.', 'smile', 0.5),
   ],
   2: [
@@ -34,7 +34,7 @@ export const INTRO: Record<number, readonly Line[]> = {
 export interface Order { night: number; picture: readonly string[]; text: T; note?: true }
 export const ORDERS: readonly Order[] = [
   { night: 1, picture: ['ord-lie', 'ord-coal', 'ord-truth', 'ord-gift'], text: ['Mentida: carbó. Veritat: regal. No és tan difícil.', 'Mentira: carbón. Verdad: regalo. No es tan difícil.', 'Lie: coal. Truth: present. It isn’t that hard.'] },
-  { night: 2, picture: ['ord-llufa', 'ord-gift'], text: ['Avui les bromes valen, si la víctima porta llufa a l’esquena.', 'Hoy las bromas valen si la víctima lleva un monigote en la espalda.', 'Tonight pranks are allowed if the victim has a paper man stuck on their back.'] },
+  { night: 2, picture: ['ord-llufa', 'ord-gift'], text: ['Les bromes valen, si la víctima porta llufa a l’esquena.', 'Las bromas valen si la víctima lleva un monigote en la espalda.', 'Pranks are allowed if the victim has a paper man stuck on their back.'] },
   { night: 2, picture: ['ord-hush', 'ord-gift'], text: ['Qui menteix per protegir algú, o per amagar una bona obra: regal.', 'Quien miente para proteger a alguien, o para esconder una buena obra: regalo.', 'Lying to protect someone, or to hide a good deed: present.'] },
   { night: 3, picture: ['ord-clock', 'ord-gift'], text: ['Tot el que passa abans de les dotze és de l’any passat. Caducat: regal.', 'Lo que pasa antes de las doce es del año pasado. Caducado: regalo.', 'Whatever happens before midnight is last year’s. Expired: present.'] },
   { night: 4, picture: [], note: true, text: ['Estem carregant els camells. Decidiu vós.', 'Estamos cargando los camellos. Decidid vos.', 'We are loading the camels. You decide.'] },

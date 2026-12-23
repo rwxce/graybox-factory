@@ -69,7 +69,7 @@ export default {
     rooms: [
       { id: 'living', set: 'living', name: ['la sala', 'la sala', 'the living room'], light: 'evening', wall: '#6d7f5a' },
       { id: 'bath', set: 'bath', name: ['el lavabo', 'el baño', 'the bathroom'], light: 'evening' },
-      { id: 'bedroom', set: 'bedroom', name: ['el dormitori', 'el dormitorio', 'the bedroom'], light: 'evening' },
+      { id: 'bedroom', set: 'bedroom', name: ['l’habitació', 'la habitación', 'the bedroom'], light: 'evening' },
     ],
     things,
     opening: [say('swear', 'No tinc cap ovella.', 'No tengo ninguna oveja.', 'I don’t have any sheep.'), baa(0.8)],

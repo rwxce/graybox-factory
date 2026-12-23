@@ -153,7 +153,7 @@ export class Stage {
   aim(focus: Actor | null, k: number, width: number, height: number, glass: Zoom | null = null) {
     const cam = this.camera, want = new THREE.Vector3(8, 3.9 + this.lift, 0), near = glass ? 1 / glass.k : 1, eye = new THREE.Vector3(8 + this.hover.x * tune.depth * near, 5 + this.lift + this.hover.y * tune.depth * 0.4 * near, 22)
     // Pointing leans in by itself, unless the player already did with the glass: the more glass, the less lean.
-    if (focus) { const c = focus.centre(), lean = Math.max(0, 1 - ((glass?.k ?? 1) - 1) / 0.8); want.lerp(c, 0.85 * lean); eye.lerp(new THREE.Vector3(c.x, c.y + 0.6, c.z + 14), tune.pushIn * lean) }
+    if (focus) { const c = focus.centre(); c.x = Math.min(11.6, Math.max(4.4, c.x)); const lean = Math.max(0, 1 - ((glass?.k ?? 1) - 1) / 0.8); want.lerp(c, 0.85 * lean); eye.lerp(new THREE.Vector3(c.x, c.y + 0.6, c.z + 14), tune.pushIn * lean) }
     this.look.lerp(want, k); this.from.lerp(eye, k); cam.position.copy(this.from); cam.aspect = width / height; cam.lookAt(this.look); if (glass && glass.k > 1.0005) cam.setViewOffset(width, height, glass.x * width, glass.y * height, width / glass.k, height / glass.k); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
   }
   size(w: number, h: number, dpr: number) { this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false) }
