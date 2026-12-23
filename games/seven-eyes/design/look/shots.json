@@ -1,0 +1,39 @@
+{
+ "size": [
+  1280,
+  720
+ ],
+ "pass": 4,
+ "shots": [
+  {
+   "id": "caught",
+   "ref": "design/look/refs/style.png",
+   "see": "Martina at the hearth swears she never left the sofa; the eye shows her with the cannelloni; the finger is on her"
+  },
+  {
+   "id": "collapse",
+   "ref": "design/look/refs/style.png",
+   "see": "the excuse falls apart: face, bubble and bechamel read at once"
+  },
+  {
+   "id": "bethlehem",
+   "ref": "design/look/refs/style.png",
+   "see": "the cat sits in the nativity scene in a scarf of sausages while Nil flies in"
+  },
+  {
+   "id": "twins",
+   "ref": "design/look/refs/style.png",
+   "see": "two suspects, a painted portrait, the Christmas log peeking"
+  },
+  {
+   "id": "kings",
+   "ref": "design/look/refs/style.png",
+   "see": "the three Kings at the hearth and stuck on the roof, dignified and ridiculous"
+  },
+  {
+   "id": "title",
+   "ref": "design/look/refs/style.png",
+   "see": "en Fumera comes down the flue; logo and menu clear"
+  }
+ ]
+}

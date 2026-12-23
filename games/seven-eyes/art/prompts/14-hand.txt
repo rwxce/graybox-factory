@@ -1,0 +1,16 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as hand.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light). fumera.png is the creature these parts belong to: a big sooty, shaggy, friendly chimney spirit. Match his fur, his dark warm brown-black colour, his brush strokes and his warm rim light.
+
+A sheet of five separate parts on one background, landscape 3:2 (1536 x 1024), nothing touching anything else.
+
+LEFT HALF of the picture: ONE thing only, his right hand and forearm, pointing. The arm comes in from the lower right and the hand points to the UPPER LEFT, in a straight diagonal. One long, thick, slightly crooked index finger is stretched out and ends in a rounded, sooty tip at the upper left; the thumb rests along the side; the other three fingers are folded into the palm, each one clearly drawn, with knuckles. Dark leathery skin on the fingers, shaggy sooty fur on the back of the hand and the forearm, a worn brown coat cuff at the lower right end, a warm orange rim light along the upper edge. Seen from the back of the hand. Grumpy and gentle, not a claw: no sharp nails.
+
+RIGHT HALF of the picture: a grid of 2 columns and 2 rows, one part centred in each cell, each about 75% of its cell's width.
+TOP LEFT cell: his eye socket WIDE OPEN: only the ring of dark sooty fur and wrinkled eyelids round one eye. The opening itself, a big almost round hole, is EMPTY and shows the same flat blue as the background: no eyeball, no white, no iris, no pupil.
+TOP RIGHT cell: the same socket, same size, with the heavy upper eyelid lowered half way, bored and grumpy, with one deep fold. The opening that is left, a half moon, is EMPTY and shows the same flat blue as the background: no eyeball.
+BOTTOM LEFT cell: the same socket, same size, SHUT: the upper eyelid comes all the way down over the eye, a wrinkled sooty dome with one curved line where the lids meet and a few short lashes. No blue inside.
+BOTTOM RIGHT cell: a moustache made of thick, creamy white bechamel sauce smeared under an invisible nose: wide, uneven, shiny, with soft shading below, a highlight above and two short drips. Only the sauce: no face, no lips, no plate.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later, also inside the two open sockets. No shadow on it, no gradient, no texture, no paper edge or white border round the parts, no dividing lines.
+Must NOT appear: eyeballs, irises, pupils, a face, a whole creature, a second hand, claws, text, frames.

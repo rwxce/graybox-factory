@@ -1,0 +1,59 @@
+{
+  "shots": {
+    "caught": {
+      "reads": 4, "palette": 4, "light": 3, "depth": 3, "finish": 2,
+      "faults": [
+        {"what": "The pointing hand is a flat vector shape with a grey squiggle for knuckles and a wrist sawn off square at about x=958, y=525, in the middle of the picture. Everything around it is painted", "serious": true},
+        {"what": "The fingertip glows on her chest, not on the cannelloni in her raised hand, and the hand hides the dish that is the other half of the evidence", "serious": false},
+        {"what": "The tablecloth is a blank beige slab with no legs, pattern or folds", "serious": false},
+        {"what": "The closed eye at the top is a grey blob that slips out of its socket and leaves a white crescent", "serious": false},
+        {"what": "The hearth gives no firelight: the portrait stands in near-black with no warm edge", "serious": false}
+      ]
+    },
+    "collapse": {
+      "reads": 4, "palette": 4, "light": 3, "depth": 3, "finish": 2,
+      "faults": [
+        {"what": "The right hair bun is cut by a straight vertical line at x=413", "serious": true},
+        {"what": "The same flat hand with a sawn-off wrist stays in the middle of the theatre", "serious": true},
+        {"what": "The bechamel moustache is a flat cream shape with no shading, so the punchline is the least painted thing on the face; the drop on the chin is two circles", "serious": false},
+        {"what": "The two lower sweat drops with their pale trails sit on the cheeks and, with the turned-down mouth, come close to tears", "serious": false}
+      ]
+    },
+    "bethlehem": {
+      "reads": 3, "palette": 4, "light": 4, "depth": 4, "finish": 3,
+      "faults": [
+        {"what": "The claim card cuts off the head of the shepherd flying at the top (x=915, y=135), so it looks like a mistake and not a joke", "serious": true},
+        {"what": "Cat, star, flying shepherd and leaping boy all have the same outline and weight: the eye does not know where to go first", "serious": false},
+        {"what": "The boy hangs in the air with his boot over the face of the seated figure, with nothing to show a jump or a fall", "serious": false},
+        {"what": "A sweat drop sits on the pyjama collar, off the skin", "serious": false}
+      ]
+    },
+    "twins": {
+      "reads": 3, "palette": 4, "light": 4, "depth": 3, "finish": 3,
+      "faults": [
+        {"what": "The wig is a hollow yellow arch floating round the head with wallpaper showing through: it reads as a basket handle or headphones, not as hair", "serious": true},
+        {"what": "The brush lies across the arm instead of in the fist, and its bristles point away from both the portrait and the open hand", "serious": false},
+        {"what": "Both portraits are cut straight at the sides (x=8 and x=413) and leave a large dead dark area above them", "serious": false}
+      ]
+    },
+    "kings": {
+      "reads": 3, "palette": 4, "light": 3, "depth": 4, "finish": 3,
+      "faults": [
+        {"what": "The claim card covers the head and crown of the King on the chimney, who is the proof against the claim", "serious": true},
+        {"what": "The drop of the middle King hangs on his cheek beside the nose at the end of a pale trail: it reads as a tear", "serious": true},
+        {"what": "The raised hand of the King in blue covers the eye of the King in green; the two become one knot of arms", "serious": false},
+        {"what": "The outer Kings are cut straight at x=8 and x=413, through crown, hair and cloak", "serious": false},
+        {"what": "The huge moon lights nothing: no cold edge on the Kings, the camel or the chimney", "serious": false}
+      ]
+    },
+    "title": {
+      "reads": 4, "palette": 4, "light": 4, "depth": 3, "finish": 3,
+      "faults": [
+        {"what": "The seven eyes, the whole idea of the game, are flat stickers with even black rings and plain grey lids on a richly painted furry face", "serious": true},
+        {"what": "The closed eye is a grey egg that spills below its ring and shows a white crescent above", "serious": true},
+        {"what": "The menu buttons cover his left arm and part of the hand, and the brick wall ends in the air at x=357 and x=1025", "serious": false},
+        {"what": "The mouth is one even black stroke over the painted beard", "serious": false}
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as caganer.png in the current folder and do nothing else.
+
+Attached: props.png is a finished sheet of clay figurines from a Catalan nativity scene: match its paint, its level of detail, its outline and its proportions exactly. now.png is this figurine as it is in the game today, too simple: keep his clothes, colours and pose.
+
+A sheet of two figurines side by side, landscape 2:1 (1536 x 768), one in each half, same size, about 85% of the height, not touching each other.
+Both are the caganer, the traditional peasant figurine of every Catalan nativity scene: a stocky man squatting low with his knees wide apart, seen exactly from the FRONT, in complete privacy: his long shirt and his knees cover everything, nothing indecent and nothing unpleasant can be seen. A plum purple barretina (the soft Catalan cap) with a dark band flopping to the right side of the picture, white shirt, golden yellow sash, brown open waistcoat, blue grey trousers, cream rope-soled espadrilles with ribbons, hands with fingers resting on his knees.
+LEFT: eyes closed, perfectly calm, a small contented smile.
+RIGHT: the same man in the same pose, eyes open, looking sideways to the left side of the picture with one raised eyebrow, dignified, mouth closed.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no gradient, no texture, no white border.
+Must NOT appear: bare skin other than face, neck and hands, anything on the ground, text, dividing line.

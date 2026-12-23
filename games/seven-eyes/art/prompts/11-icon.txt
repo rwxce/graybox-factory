@@ -1,0 +1,7 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as icon.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match (gouache on card, brush strokes, paper grain). fumera.png is the character to match exactly: en Fumera, the sooty chimney spirit; it was drawn without eyes.
+
+A game icon, square, 1:1, filling the whole square to the edges, no rounded corners. Very close view of en Fumera's face peering out of a dark chimney opening of old brown bricks, three quarters of the square is his face. He has EXACTLY SEVEN round cream eyes with brown irises on his brow: four in the upper row, three in the lower row. Six are half closed, suspicious and grumpy, all looking to the lower right; the seventh, at the lower right, is wide open, astonished. Huge potato nose, wild sooty mane, mustard scarf just visible at the bottom. Warm lamp light from the lower right, deep night blue behind the mane. Few, large, clear shapes: it must read at 48 pixels.
+
+Must NOT appear: text, letters, a frame, a white border, a children's figure, a present, red, horns.

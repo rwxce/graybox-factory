@@ -1,0 +1,12 @@
+Use your image generation tool to make this picture. Do not draw it with code, SVG, Python or HTML. Save the result as fumera.png in the current folder and do nothing else.
+
+Attached: style.png is the style to match exactly (gouache paint, brush strokes, paper grain, warm light, dark outline); its long sooty hand and the sooty beam with eyes belong to this very character. model.png is a finished piece of the same set: match its paint and level of detail, but NOT its orange cast.
+
+One square picture, 1:1: EN FUMERA, the old spirit who lives in the chimney of a Catalan farmhouse. Half length, seen exactly from the front, upright. Grumpy, sooty and lovable, like a grandfather who has been sweeping the same chimney for four hundred years; not a monster, not frightening, not a devil, not Santa Claus. Broad heavy shape like a big soft coal sack. Skin and fur of dark soot, charcoal greys and warm browns (#1d1a22 to #5b4d52), lit from the front left by warm firelight so that every shape reads clearly against black. A wild mane and a short bristly beard of soot like an old chimney brush, with ash-grey tips, tiny embers of amber light and a few pale crumbs caught in it. FOUR ears: two big hairy ones on each side, one above the other. One huge potato nose, lighter grey-brown. A very old, patched dark brown coat, a knitted scarf in dull mustard with a hole, one button missing. His two very long sooty hands with long fingers rest on a lintel of bricks at the bottom edge of the picture, one at each side.
+
+THE FACE IS BLANK apart from the nose, the ears and the beard: in the wide forehead and brow zone above the nose there is a large, smooth, evenly painted area of soot skin (at least 50% of the head's width and 25% of the picture's height), because code will place SEVEN eyes there later. No eyes, no closed eyes, no eyelids, no eye sockets, no glowing dots, no eyebrows, no mouth, no teeth; between nose and beard a plain smooth gap where the mouth will go.
+
+POSITION from the top: tips of the mane at 4%, smooth brow zone from 20% to 46%, tip of the nose at 54%, mouth gap at 62%, bottom of the beard at 80%, lintel with the hands from 84% to the bottom edge.
+
+BACKGROUND: one completely flat, even bright blue, #00a0ff, to be removed later. No shadow on it, no smoke, no glow, no gradient, no paper edge or white border round him. No bright blue on him, no red.
+Must NOT appear: eyes, mouth, horns, text, a frame, a second figure.
