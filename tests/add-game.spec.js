@@ -50,7 +50,7 @@ test("only a card puts a game on the site, and add-game says what the card lacks
 
   const first = add("paper-boat"), file = at("site/cards/paper-boat.json"), empty = readFileSync(file, "utf8");
   expect(first.code).toBe(1);
-  for (const said of ["PUBLIC", "texts.en.tagline", "texts.ca.about", "texts.es.button", "paper-boat.png", "paper-boat-film.mp4", "language"]) expect(first.text).toContain(said);
+  for (const said of ["PUBLIC", "tagline (en, ca, es)", "about (en, ca, es)", "button (en, ca, es)", "paper-boat.png", "paper-boat-film.mp4", "language"]) expect(first.text).toContain(said);
   expect(add("paper-boat").code).toBe(1);
   expect(readFileSync(file, "utf8"), "a second run changes nothing").toBe(empty);
   expect(node("--run", "build:site").text, "half a card is not published").toContain("cannot be built yet");

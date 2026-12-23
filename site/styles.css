@@ -398,7 +398,7 @@ html:has(body.play-page) { overscroll-behavior: none; }
  .showcase{left:22px;translate:none} /* the speaker is on the right */
  .showcase{gap:8px;padding:4px 6px 4px 13px}
  .showcase-name{font-size:12px}
- .showcase button{padding:0 4px}
+ .showcase button{padding:0 max(0px,calc((127px - 9px*(var(--games) - 1))/(2*var(--games))))} /* 4px with eight games; with more, the row keeps its width and does not cover the speaker */
  .stage .game.is-attract .hud{display:none}
 }
 @media(prefers-reduced-motion:reduce){.stage .orbit,.showcase button i{transition:none}.showcase-name.swap{animation:none}}

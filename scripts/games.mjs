@@ -46,13 +46,15 @@ export function missing(card) {
   const text = (value, where, what) => { if (typeof value !== "string" || !value.trim()) out.push(`${file}, ${where}: ${what}`); };
   if (!Number.isFinite(card.order)) out.push(`${file}, order: a number; the highest goes first on the home page`);
   text(name, "name", "the title, the same in every language");
-  for (const lang of LANGS) {
-    const t = texts?.[lang] ?? {};
-    if (!page) text(t.tagline, `texts.${lang}.tagline`, "a few words that go after the title");
-    text(t.about, `texts.${lang}.about`, "one or two sentences, for its window on the home page");
-    text(t.button, `texts.${lang}.button`, 'what the button over the film says, such as "Sit at the table"');
-    text(t.controls, `texts.${lang}.controls`, "the keys and the mouse, in one line");
-    text(t.inList, `texts.${lang}.inList`, 'the game in the sentence that lists them all, such as "a race round an island"');
+  for (const [key, what] of Object.entries({
+    ...(page ? {} : { tagline: "a few words that go after the title" }),
+    about: "one or two sentences, for its window on the home page",
+    button: 'what the button over the film says, such as "Sit at the table"',
+    controls: "the keys and the mouse, in one line",
+    inList: 'the game in the sentence that lists them all, such as "a race round an island"',
+  })) {
+    const lack = LANGS.filter((l) => typeof texts?.[l]?.[key] !== "string" || !texts[l][key].trim());
+    if (lack.length) out.push(`${file}, texts, ${key} (${lack.join(", ")}): ${what}`);
   }
   text(readme?.about, "readme.about", "one sentence in English for the README");
   text(readme?.picture, "readme.picture", "what the picture shows, in English, for who cannot see it");
