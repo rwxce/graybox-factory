@@ -13,7 +13,7 @@ export function measure(head: CanvasImageSource, h: HeadSpec): Skin {
   const like = (p: number[], was: number[]) => far(p, was) < 95 && far(p, mid) < 210
   /** The hairline above a place, or null if there is no room for a drop over a raised brow. */
   const over = h.ey - h.browY - h.er * 0.95, line = (x: number) => { let y = over, was = at(x, y); if (!like(was, mid)) return null; while (y > 0.05) { const p = at(x, y - px); if (!like(p, was) && !like(at(x, y - px * 3), was)) break; was = was.map((v, i) => v * 0.7 + p[i] * 0.3); y -= px } return over - y > r * 1.6 ? y + r * 2.1 : null }
-  const beside = h.gap + h.er * 1.1 + r * 1.15
+  const beside = h.gap + h.er * (h.lash ? 1.36 : 1.1) + r * 1.15 // clear of the lashes
   const runs = ([-1, 1] as const).map((side) => {
     const p: P[] = []
     // Born on the forehead, if there is skin outside the end of the brow; if not, at the temple, higher than the pupil. A drop never crosses a brow.

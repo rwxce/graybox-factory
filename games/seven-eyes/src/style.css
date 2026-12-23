@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #nougat{position:absolute;right:max(10px,var(--safe-r));top:calc(max(8px,var(--safe-t)) + 88px);z-index:5;background:var(--card);color:var(--ink);padding:6px 12px 8px;border-radius:12px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;transform:rotate(3deg);box-shadow:0 3px 0 #0007}#nougat .spr{width:62px}
 #wall,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#fx{z-index:30}#ui{position:fixed;inset:0;z-index:20;pointer-events:none}
 .spr{display:block}.spr canvas{width:100%;height:100%;object-fit:contain;display:block}
-#game[data-point] #claim{opacity:.35}#game:not([data-mode=look]) #claim{opacity:0}#game[data-mode=talk] #kidbox,#game[data-mode=verdict] #kidbox,#game[data-mode=film] #kidbox{z-index:4}
+#game:not([data-mode=look]) #claim{opacity:0}#game[data-mode=talk] #kidbox,#game[data-mode=verdict] #kidbox,#game[data-mode=film] #kidbox{z-index:4}
 #game[data-mode=film] #act,#game[data-mode=film] #bar,#game[data-mode=film] #views{visibility:hidden}#act .ico{width:38px;height:38px;margin-bottom:1px}#orders{padding:4px}#orders .spr{width:36px;height:36px}
 .drop .spr{display:none;width:100%;height:100%}.drop.present .p,.drop.coal .c{display:block}
 #playpause:not(.playing):not(:disabled){background:var(--lamp)}#playpause:not(.playing):not(:disabled)::before{border-left-color:var(--ink)}#playpause:disabled{opacity:.4}

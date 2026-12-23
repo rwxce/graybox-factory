@@ -4,6 +4,7 @@ import { PX, cutOut } from './sprites.ts'
 export const LIMB = {
   thigh: { w: 0.62, h: 1.05, top: 0.2, len: 0.75 }, shin: { w: 0.86, h: 1.2, top: 0.18, len: 0.9 },
   arm: { w: 0.56, h: 0.98, top: 0.2, len: 0.66 }, fore: { w: 0.62, h: 1.12, top: 0.18, len: 0.72 },
+  sleeve: { w: 0.62, h: 1.12, top: 0.18, len: 0.72 }, fist: { w: 0.62, h: 1.12, top: 0.18, len: 0.72 }, neck: { w: 0.44, h: 0.6, top: 0.3, len: 0 },
   torso: { w: 1.6, h: 1.9, top: 1.55, len: 1.35 }, skirt: { w: 1.9, h: 1.5, top: 0.25, len: 0 },
 } as const
 type Part = keyof typeof LIMB
@@ -37,11 +38,19 @@ export async function limbs(c: Clothes, skin: string, _adult: boolean, fine = 1)
     if (pin) { const [x, y] = pin; g.fillStyle = '#c99a3a'; g.strokeStyle = '#6b4a1c'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 5.5, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff0c0'; g.beginPath(); g.arc(x - 1.6, y - 1.6, 1.7, 0, 7); g.fill() }
     out[n] = cutOut(q, q.width, q.height, 3 * fine)
   }
+  const fist = await dyed('hand', 43 * u, 43 * u, skin)
+  // The neck has no cream edge: it goes down into the collar, which has one.
+  { const q = document.createElement('canvas'), L = LIMB.neck; q.width = Math.ceil(L.w * PX * fine); q.height = Math.ceil(L.h * PX * fine); const g = q.getContext('2d')!, d = await dyed('thigh', q.width * 1.3, q.height * 1.4, skin); g.scale(u, u)
+    g.beginPath(); g.moveTo(3, 0); g.lineTo(41, 0); g.quadraticCurveTo(38, 26, 41, 46); g.quadraticCurveTo(22, 72, 3, 46); g.quadraticCurveTo(6, 26, 3, 0); g.clip(); g.drawImage(d, -7, -10, 58, 84)
+    const f = g.createLinearGradient(0, 6, 0, 56); f.addColorStop(0, 'rgba(70,24,14,.55)'); f.addColorStop(0.7, 'rgba(70,24,14,.08)'); f.addColorStop(1, 'rgba(50,20,14,.4)'); g.fillStyle = f; g.fillRect(0, 0, 44, 60); out.neck = q }
   await Promise.all([
     make('thigh', [['thigh', 7, 4, 48, 98, leg, legs]], [31, 20]),
     make('shin', [['shin', 11, 4, 40, 86, leg, legs], ['boot', 9, 64, 70, 53, shoe]], [31, 18]),
     make('arm', [[cable ? 'arm-cable' : 'arm', 5, 3, 46, 92, c.top, pattern]], [28, 20]),
     make('fore', [['hand', 12, 72, 38, 38, skin], [cable ? 'fore-cable' : 'fore', 8, 3, 42, 80, c.top, pattern]], [29, 18]),
+    make('sleeve', [[cable ? 'fore-cable' : 'fore', 8, 3, 42, 80, c.top, pattern]], [29, 18]),
+    // Closed round a thing: the back of the painted hand as it is, its fingers folded away from us.
+    make('fist', [], undefined, (g) => { const w = fist.width, h = fist.height; g.drawImage(fist, 0, h * 0.16, w, h * 0.38, 9, 74, 43, 16); g.drawImage(fist, 0, h * 0.54, w, h * 0.46, 9, 90, 43, 13) }),
     make('torso', [[trunk, 5, 3, 150, 182, c.top, pattern]], undefined, (g) => {
       if (c.kind === 'suit') { g.fillStyle = '#efe2c6'; g.beginPath(); g.moveTo(64, 12); g.lineTo(80, 74); g.lineTo(98, 12); g.fill(); g.fillStyle = '#c79a3c'; g.beginPath(); g.moveTo(80, 26); g.lineTo(66, 18); g.lineTo(66, 35); g.lineTo(94, 18); g.lineTo(94, 35); g.fill() }
       if (c.kind === 'robe') { g.strokeStyle = '#d9a63c'; g.lineWidth = 7; g.beginPath(); g.moveTo(86, 70); g.quadraticCurveTo(92, 130, 92, 182); g.moveTo(14, 170); g.quadraticCurveTo(80, 190, 146, 170); g.stroke(); g.strokeStyle = 'rgba(80,45,15,.5)'; g.lineWidth = 1.5; g.stroke() }

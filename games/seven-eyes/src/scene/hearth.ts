@@ -43,11 +43,20 @@ export class Hearth {
     if (this.peek && !this.peek.goal && this.peek.up < 0.02) this.peek = null
   }
   draw() {
-    const c = this.canvas, w = c.width * (this.to - this.from), left = c.width * this.from, h = c.height, g = c.getContext('2d')!; g.clearRect(0, 0, w, h)
+    const c = this.canvas, w = c.width * (this.to - this.from), left = c.width * this.from, h = c.height, g = c.getContext('2d')!; g.clearRect(0, 0, c.width, h)
     const n = Math.max(1, this.guests.length), slim = this.guests.every((q) => HEADS[q.id].hr < 0.2), size = Math.min(h * 1.0, (w / n) * (n > 1 ? slim ? 2.2 : 1.42 : 1)) // narrow old men may stand closer
     // Whoever talks stands in front.
     for (const q of [...this.guests].sort((a, b) => +a.talking - +b.talking)) this.one(g, q, left + q.x * w, h, size * (HEADS[q.id].small ?? 1) * (n > 1 && q.talking ? 1.04 : 1), 0)
     if (this.peek && this.peek.up > 0.01) { const s = Math.min(size, h) * 0.82; this.one(g, this.peek, (c.width + s * 0.62) * (1 - this.peek.up) + (left + w - s * 0.16) * this.peek.up, h * 0.86, s, -12) }
+    this.fire(g, c.width, h)
+  }
+  /** They stand at a fire: warm from below, cool above, and it moves. */
+  private fire(g: CanvasRenderingContext2D, w: number, h: number) {
+    const live = settings.reduced ? 1 : 0.88 + Math.sin(this.t * 7.3) * 0.05 + Math.sin(this.t * 12.7 + 1) * 0.05 + Math.sin(this.t * 3.1) * 0.04, x = w * (0.5 + Math.sin(this.t * 2.3) * 0.015)
+    g.save(); g.globalCompositeOperation = 'source-atop'
+    const cool = g.createLinearGradient(0, 0, 0, h * 0.7); cool.addColorStop(0, 'rgba(38,34,78,.26)'); cool.addColorStop(1, 'rgba(38,34,78,0)'); g.fillStyle = cool; g.fillRect(0, 0, w, h)
+    g.globalAlpha = live; const warm = g.createRadialGradient(x, h * 1.12, h * 0.1, x, h * 1.12, h * 0.95); warm.addColorStop(0, 'rgba(255,128,36,.34)'); warm.addColorStop(0.55, 'rgba(255,138,48,.1)'); warm.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = warm; g.fillRect(0, 0, w, h)
+    g.globalCompositeOperation = 'destination-over'; const back = g.createRadialGradient(x, h * 0.98, 0, x, h * 0.98, Math.min(w * 0.5, h * 0.9)); back.addColorStop(0, 'rgba(236,112,34,.5)'); back.addColorStop(0.5, 'rgba(190,74,30,.2)'); back.addColorStop(1, 'rgba(120,40,30,0)'); g.fillStyle = back; g.fillRect(0, 0, w, h); g.restore()
   }
   private one(g: CanvasRenderingContext2D, q: Guest, x: number, floor: number, s: number, lean: number) {
     const f = q.face, spec = HEADS[q.id], still = settings.reduced ? 0 : 1, kick = q.kick * still, shake = (Math.sin(this.t * 61) * kick * 0.016 + Math.sin(this.t * 43) * this.heat * 0.0035 * still) * s
