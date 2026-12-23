@@ -1,0 +1,11 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as hand.png in the current folder and do nothing else. style-reference.png is the style to follow: same brushwork, same skin, same humour. In it, the big hand at the front is the player's: this is that hand.
+
+WHAT: a sheet of the player's RIGHT hand in 4 poses for a game, landscape 3:2 (1536x1024), a strict grid of 2 columns by 2 rows, each cell 768x512, no lines drawn between cells. One hand per cell with five fingers, a knobbly, slightly grubby hand of a nervous man of forty, with a short frayed cuff of an old brown coat. Same size and same skin in all four, at least 60 px of free background on every side, nothing touches a neighbour. The hands are seen from the owner's own eyes, reaching away from us into the picture.
+CELLS, left to right, top row then bottom row:
+1 TIPPING: coming in from the bottom of the cell, seen from above, the index finger stretched out and pressing down on something that is not drawn, the others folded, sneaky and delicate.
+2 SLEEVE: coming in from the bottom, palm turned up and slightly closed, two fingers reaching back towards the cuff to pull something out of it. Nothing in the hand.
+3 OPEN: flat on an invisible table, seen from above, palm down, fingers spread wide, tense, innocent.
+4 MOUTH: thumb and index finger pinched together as if holding a small thing just before swallowing it, the other fingers fanned out daintily. Nothing between the fingers.
+PALETTE: aubergine #1d1420 and #43283f, warm brown #5a3326, bone #efe3c8, amber #ffb648, a little red #e0452f. LIGHT: one amber oil lamp from the lower LEFT, right side in aubergine shadow, faint green rim light on the right.
+BACKGROUND: one single flat pure cyan #00c2ff everywhere, no gradient, no shadows, no cyan on the hands. The cuff ends in a clean edge, nothing below it.
+MUST NOT APPEAR: dice, text, numbers, lines, faces, arms beyond the cuff, rings, blood, wounds, six fingers.

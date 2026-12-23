@@ -1,0 +1,14 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as dolores-heads.png in the current folder and do nothing else. The attached ref-dolores-body.png is the character: same woman, same small knitted hat, same skin, same light, same brushwork. style-reference.png is the general style.
+
+WHAT: a sheet of 6 heads of this ONE character for a game, landscape 3:2 (1536x1024), a strict grid of 3 columns by 2 rows, each cell 512x512, no lines drawn between cells. In every cell: only her head with the hat and the short neck, no shoulders. Same head size in all six (hat top to chin about 380 px), centred in its cell, chin at the same height, at least 50 px of free background on every side; nothing touches a neighbour.
+EYES, very important: in every cell where the eyes are open, the eyeballs are PLAIN OFF-WHITE and EMPTY: no iris, no pupil, no dot, no reflection. The game draws the pupils later. Eyes open and large enough to read at 20 px, eyelids and lashes clearly painted around them.
+CELLS, left to right, top row then bottom row:
+1 WATCHING: facing us, calm mild smile, both eyes well open and empty white.
+2 TURNED AWAY: head turned three quarters towards HER right (the left side of the picture), humming, lips pursed as if whistling, eyes open and empty white.
+3 SUSPICIOUS: facing us, one eyebrow raised very high, the other eye narrowed but still visibly open, mouth pressed to one side, eyes empty white.
+4 LAUGHING: facing us, roaring with laughter, eyes squeezed shut, one gold tooth.
+5 SLY: facing us, chin lowered, sideways guilty grin, eyebrows slanted, eyes open and empty white.
+6 SHOCKED: facing us, caught red-handed, mouth a small round O, eyebrows flying up, eyes huge and empty white.
+LIGHT: the same amber lamp from the lower LEFT in every cell, right side in aubergine shadow, faint green rim on the right.
+BACKGROUND: one single flat pure cyan #00c2ff everywhere, no gradient, no shadows, no cyan on her.
+MUST NOT APPEAR: text, numbers, lines, bodies, hands, extra heads, pupils, blood.

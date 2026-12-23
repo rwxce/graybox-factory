@@ -1,0 +1,10 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as dolores-body.png in the current folder and do nothing else. The attached style-reference.png shows the exact character and painting style: keep both.
+
+WHAT: a character cut-out for a game. Dolores, the huge cheerful butcher of the reference, alone, from the waist up, facing us, seated behind a table that is NOT drawn. Landscape 3:2 (1536x1024).
+POSE: symmetrical and calm: both thick forearms rest flat in front of her along the bottom edge of the picture, hands loosely closed, as if lying on a table top. The bottom edge of the forearms and hands forms one straight horizontal line, a little above the bottom of the picture. Exactly two arms and two hands, five fingers each. Shoulders very wide: with the arms she fills about 85% of the width, with free margin on both sides.
+HEAD: small on the enormous shoulders, centred, looking straight at us, mouth closed in a mild smile, the short neck and the shirt collar clearly visible around it. Small knitted red-brown hat. The top of the hat stays inside the picture with margin.
+CLOTHES: cream work shirt with rolled sleeves, buttoned up to the neck, CLEAN pale apron with leather straps. No stains of any kind, no blood.
+LIGHT: one warm amber oil lamp (#ffb648) from the lower LEFT: left side of nose, cheek, apron and left forearm brightly lit, the right side falls into deep aubergine shadow (#1d1420) but its shape still reads. A thin faint green rim light on the right edge.
+BACKGROUND: one single flat colour, pure cyan #00c2ff, everywhere around her, no gradient, no shadow on it, no cyan on her.
+STYLE: painterly caricature, thick confident brushwork, real skin texture, same as the reference. Seen at 390 px wide on a phone: big clear shapes.
+MUST NOT APPEAR: table, dice, lamp, jars, text, frame, other people, extra hands, blood, knives.

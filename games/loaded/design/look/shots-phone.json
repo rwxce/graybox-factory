@@ -1,0 +1,29 @@
+{
+ "size": [
+  390,
+  844
+ ],
+ "pass": 4,
+ "shots": [
+  {
+   "id": "trick",
+   "ref": "design/look/refs/style.png",
+   "see": "Dolores looks away while you tip a die onto its last six: the approved picture itself."
+  },
+  {
+   "id": "caught",
+   "ref": "design/look/refs/style.png",
+   "see": "Hands on the table: lamp almost out, red edges, both eyes on your dice, crooked ones marked."
+  },
+  {
+   "id": "workshop",
+   "ref": "design/look/refs/style.png",
+   "see": "One die, huge, in a vice, a corner filed off; candle, strange parts in jars. Same light and brush as the reference."
+  },
+  {
+   "id": "title",
+   "ref": "design/look/refs/style.png",
+   "see": "The table from the player's chair, somebody in the dark whose eyes follow your dice, LOADED in bone letters made of pips."
+  }
+ ]
+}

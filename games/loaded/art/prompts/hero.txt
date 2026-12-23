@@ -1,0 +1,12 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as hero.png in the current folder and do nothing else. ref-story shows the hero of this comic game (nervous thin man of forty, big nose, flat brown cap, long mustard scarf, shabby patched plum overcoat, brown trousers): exactly the same man, same brushwork. style-reference.png is the general style.
+
+WHAT: a sheet of 6 full figures of this ONE man, landscape 3:2 (1536x1024), a strict grid of 3 columns by 2 rows, each cell 512x512, no lines between cells. In every cell the same pose: seen from the side, walking towards the RIGHT, on tiptoe, knees bent, one step ahead, holding a small lit oil lamp out in front of him with his right hand. Whole body with both feet visible, same height in all six (about 420 px), feet on the same line, at least 40 px of free background on every side; nothing touches a neighbour. In each cell he has lost one more piece of clothing, and is more embarrassed. Comic, decent, never naked:
+1 everything on: cap, scarf, overcoat, two shoes, trousers.
+2 no cap (messy thinning hair); scarf, overcoat, two shoes, trousers.
+3 no cap, no scarf; overcoat, two shoes, trousers.
+4 no cap, no scarf, no overcoat: striped knitted jumper, two shoes, trousers.
+5 as 4 but only ONE shoe, the other foot bare with a big toe.
+6 wearing only a wooden BARREL held up by two leather straps over the shoulders, from chest to knees, thin bare legs and bare feet, utterly dignified face.
+PALETTE: plum #43283f, warm brown #5a3326, bone #efe3c8, mustard and amber #ffb648, a little red #e0452f. LIGHT: from his own lamp, on the right and in front of him, warm; his back in aubergine shadow.
+BACKGROUND: one single flat pure cyan #00c2ff everywhere, no gradient, no shadow on the ground, no glow painted on the background.
+MUST NOT APPEAR: text, numbers, stairs, dice, nudity, blood, a second person.

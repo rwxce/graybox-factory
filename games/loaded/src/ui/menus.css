@@ -1,0 +1,76 @@
+/* Old wood, brass and bone in the dark. The live table shows behind the title; the other menus dim it. */
+.mn, .rd { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .32' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .04 0 0 0 0 .05 1.5 0 0 0 -.52'/%3E%3C/filter%3E%3Crect width='240' height='120' filter='url(%23g)'/%3E%3C/svg%3E"); --brass: #c79a5a }
+.mn { position: fixed; inset: 0; pointer-events: none; z-index: 5 }
+.mn-page { position: absolute; inset: 0; outline: 0; pointer-events: auto; touch-action: none; animation: mn-in .3s ease-out both }
+.mn-page.mn-still, .mn-still * { animation-duration: 0s !important }
+.mn-page.mn-out { animation: mn-out .26s ease-in both; pointer-events: none }
+@keyframes mn-in { from { opacity: 0 } }
+@keyframes mn-out { to { opacity: 0 } }
+.mn button { font-weight: 700 }
+
+/* title */
+.mn-title { background: linear-gradient(#1d1420d9, #1d142000 32%, #1d142000 66%, #1d1420e0 88%, #1d1420) }
+.mn-logo { position: absolute; left: calc(14px + var(--l)); right: calc(14px + var(--r)); top: calc(14px + var(--t)); animation: mn-drop .55s cubic-bezier(.3, 1.5, .5, 1) both }
+.mn-logo svg { display: block; width: min(100%, 500px); margin: auto; overflow: visible; filter: drop-shadow(0 8px 10px #0009) }
+@keyframes mn-drop { from { transform: translateY(-60%) rotate(-3deg) } }
+.mn-logo path { stroke-linejoin: round; stroke-linecap: round }
+.mn-ink, .mn-side, .mn-bone, .mn-shine { fill: none }
+.mn-ink { stroke: #150c16; stroke-width: 26 } .mn-side { stroke: #8a6540; stroke-width: 18 } .mn-bone { stroke: url(#mn-lit); stroke-width: 19 } .mn-shine { stroke: #fffaeb; stroke-width: 1.6; opacity: .3 }
+.mn-loose { transform-box: fill-box; transform-origin: 78% 96%; animation: mn-rock 3.4s ease-in-out infinite }
+@keyframes mn-rock { 0% { transform: rotate(0) } 12% { transform: rotate(19deg) } 24% { transform: rotate(5deg) } 34% { transform: rotate(16deg) } 44% { transform: rotate(8deg) } 54%, 62% { transform: rotate(13deg) } 72% { transform: rotate(-4deg) } 79% { transform: rotate(3deg) } 86%, 100% { transform: rotate(0) } }
+.mn-nav { position: absolute; right: calc(16px + var(--r)); bottom: calc(20px + var(--b)); left: calc(16px + var(--l)); display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 18px }
+.mn-play { flex: none; width: 128px; height: 128px; padding: 8px; border-radius: 50%; border: 3px solid #6b3d12; background: radial-gradient(circle at 38% 28%, #ffe0a0, var(--lamp) 52%, #c47a1c); color: #2a1408; font-size: 27px; box-shadow: 0 6px 0 #4a2809, 0 10px 34px #ffb64850 }
+.mn-rest { flex: 1; max-width: 210px; display: grid; gap: 10px }
+
+/* tabs: planks with two brass nails */
+.mn-tab, .rd-tab { position: relative; min-height: 48px; padding: 9px 24px; border: 2px solid #2b1711; border-radius: 9px 12px 8px 13px / 12px 8px 13px 9px; color: var(--bone); font-size: 17px; line-height: 1.12; text-shadow: 0 1px 2px #000a; box-shadow: inset 0 1px 0 #d9a27a66, inset 0 0 0 1px #c79a5a40, 0 4px 0 #2b1711, 0 7px 12px #0008;
+  background: radial-gradient(circle, #ffe3a6 0 1.4px, var(--brass) 1.8px 3.4px, #2b1711 3.8px 4.6px, #0000 5px) 4px 50% / 16px 16px no-repeat, radial-gradient(circle, #ffe3a6 0 1.4px, var(--brass) 1.8px 3.4px, #2b1711 3.8px 4.6px, #0000 5px) calc(100% - 4px) 50% / 16px 16px no-repeat, var(--grain), linear-gradient(#87533b, var(--wood) 70%, #4a281e) }
+.mn-rest .mn-tab:nth-child(odd), .mn-list .mn-tab:nth-child(odd) { rotate: -.8deg } .mn-rest .mn-tab:nth-child(even), .mn-list .mn-tab:nth-child(even) { rotate: .6deg }
+.mn-page button:focus, .mn-page input:focus { outline: 0 }
+.mn button:focus-visible, .mn input:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px }
+.mn button.down, .rd button.down { translate: 0 4px; box-shadow: 0 1px 0 #2b1711 }
+@media (hover: hover) { .mn-page:not(.mn-fresh) button:hover { filter: brightness(1.18) } .mn-page:not(.mn-fresh) .mn-tab:hover, .mn-page:not(.mn-fresh) .mn-lang:hover { outline: 2px solid var(--lamp); outline-offset: 1px } }
+
+/* boards: a sheet of dark leather, stitched, nailed over the table */
+.mn-pause, .mn-settings, .mn-credits, .mn-erase, .mn-rules { display: grid; place-items: center; padding: calc(10px + var(--t)) calc(14px + var(--r)) calc(10px + var(--b)) calc(14px + var(--l)); background: #1d1420b8 }
+.mn-board { position: relative; width: min(100%, 400px); max-height: 100%; padding: 22px 22px 24px; display: grid; gap: 14px; border-radius: 20px 14px 22px 12px / 14px 20px 12px 22px; background: radial-gradient(ellipse at 22% 0, #6d4358, #0000 62%), #3a2237; border: 3px solid #1a0f18; box-shadow: 0 14px 34px #000a, inset 0 0 30px #0006; animation: mn-swing .42s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 50% -20% }
+.mn-board::after { content: ''; position: absolute; inset: 6px; border: 2px dashed #c79a5a70; border-radius: 14px 9px 16px 8px; pointer-events: none }
+@keyframes mn-swing { from { transform: translateY(-40px) rotate(-3deg) } }
+.mn-board h2 { font-size: 27px; line-height: 1.1; text-align: center; text-shadow: 0 2px 0 #150c16 }
+.mn-board p { text-align: center; font-size: 17px; padding: 0 6px; text-wrap: balance }
+.mn-list { display: grid; gap: 13px } .mn-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.mn-rows { display: grid; gap: 4px 34px }
+.mn-row { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; line-height: 1.1 } .mn-row > span { flex: 0 1 auto }
+.mn-row input { appearance: none; -webkit-appearance: none; flex: none; width: 168px; height: 46px; margin: 0; background: none; border-radius: 10px; touch-action: none; cursor: pointer; --v: 1; --rail: linear-gradient(90deg, var(--lamp) calc(var(--v) * 142px + 13px), #150c16 0) }
+.mn-row input::-webkit-slider-runnable-track { height: 10px; border-radius: 6px; background: var(--rail); box-shadow: 0 0 0 2px var(--brass), 0 2px 3px 2px #0007 }
+.mn-row input::-moz-range-track { height: 10px; border-radius: 6px; background: var(--rail); box-shadow: 0 0 0 2px var(--brass) }
+.mn-row input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 6px; box-shadow: 0 2px 0 #8a6540, 0 4px 6px #000a; background: radial-gradient(circle at 27% 27%, #2a1a22 0 2.3px, #0000 2.8px), radial-gradient(circle at 73% 73%, #2a1a22 0 2.3px, #0000 2.8px), radial-gradient(circle, #2a1a22 0 2.3px, #0000 2.8px), linear-gradient(135deg, #fff3d6, #d9c19a) }
+.mn-row input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 6px; box-shadow: 0 2px 0 #8a6540; background: radial-gradient(circle at 27% 27%, #2a1a22 0 2.3px, #0000 2.8px), radial-gradient(circle at 73% 73%, #2a1a22 0 2.3px, #0000 2.8px), radial-gradient(circle, #2a1a22 0 2.3px, #0000 2.8px), linear-gradient(135deg, #fff3d6, #d9c19a) }
+.mn-switch { flex: none; width: 74px; height: 46px; padding: 0; border-radius: 12px; display: grid; place-items: center }
+.mn-switch i { position: relative; width: 60px; height: 28px; border-radius: 9px; background: #150c16; box-shadow: 0 0 0 2px var(--brass); transition: background .15s }
+.mn-switch i::after { content: ''; position: absolute; left: 1px; top: 1px; width: 26px; height: 26px; border-radius: 6px; background: radial-gradient(circle, #2a1a22 0 3px, #0000 3.5px), linear-gradient(135deg, #cbb48d, #9b835f); box-shadow: 0 2px 0 #6b4a2c; transition: transform .18s, background .18s }
+.mn-switch[aria-checked=true] i { background: var(--lamp) } .mn-switch[aria-checked=true] i::after { transform: translateX(32px) rotate(90deg); background: radial-gradient(circle at 27% 27%, #2a1a22 0 2.6px, #0000 3px), radial-gradient(circle at 73% 73%, #2a1a22 0 2.6px, #0000 3px), radial-gradient(circle at 73% 27%, #2a1a22 0 2.6px, #0000 3px), radial-gradient(circle at 27% 73%, #2a1a22 0 2.6px, #0000 3px), linear-gradient(135deg, #fff3d6, #d9c19a) }
+.mn-langs { flex-wrap: wrap; gap: 2px 12px; padding-top: 6px } .mn-langs > span { width: 100% } .mn-langs > div { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px }
+.mn-lang { min-height: 46px; padding: 6px 2px 12px; border: 2px solid #1a0f18; border-radius: 9px; background: #2a1828; font-size: 15px; position: relative; color: #efe3c8b8 }
+/* the language in use has a hole drilled under it: a state, not a light */
+.mn-lang::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #150c16 } .mn-lang[aria-pressed=true] { color: var(--bone) } .mn-lang[aria-pressed=true]::after { background: var(--bone) }
+
+@media (orientation: landscape) {
+  .mn-title { background: radial-gradient(ellipse 42% 60% at 100% 100%, #1d1420e0, #1d142000), linear-gradient(120deg, #1d142080, #1d142000 34%) }
+  .mn-logo { right: auto; left: calc(28px + var(--l)); width: min(48vw, 680px) } .mn-logo svg { width: 100% }
+  .mn-nav { left: auto; width: 380px }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .mn-board { padding: 16px 22px 18px; gap: 10px } .mn-board h2 { font-size: 23px }
+  .mn-list { grid-template-columns: 1fr 1fr; gap: 12px 14px } .mn-pause .mn-board { width: min(100%, 520px) }
+  .mn-settings .mn-board { width: min(100%, 700px) } .mn-rows { grid-template-columns: 1fr 1fr }
+}
+@media (min-width: 900px) and (min-height: 560px) { .mn-play { width: 150px; height: 150px; font-size: 31px } .mn-nav { right: 40px; bottom: 40px; width: 420px } .mn-logo { left: 48px; top: 48px } }
+
+/* sideways the name stands beside whoever sits there: their eyes are the first thing to see */
+@media (orientation: landscape) { .mn-title .mn-logo { width: min(32vw, 560px); left: calc(2.5vw + var(--l, 0px)); right: auto; margin-left: 0; transform: none } }
+.mn-law { list-style: none; margin: 0; padding: 0 4px; display: grid; gap: 9px; font-size: 15.5px; line-height: 1.28; overflow-y: auto; max-height: min(58vh, 520px); touch-action: pan-y } .mn-law li { padding-left: 20px; position: relative } .mn-law li::before { content: ''; position: absolute; left: 3px; top: .42em; width: 8px; height: 8px; border-radius: 50%; background: #efe3c8 }
+@media (orientation: landscape) { .mn-rules .mn-board { width: min(100%, 720px) } .mn-law { grid-template-columns: 1fr 1fr; gap: 7px 18px; max-height: 52vh; font-size: 14.5px } }
+/* More below: the last line fades and an arrow says so. */
+.mn-law.more { mask-image: linear-gradient(#000 calc(100% - 52px), #0000) } .mn-law.more + *::before { content: ''; position: absolute; left: 50%; top: -20px; width: 10px; height: 10px; border: solid var(--lamp); border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg); pointer-events: none }
+@media (max-height: 700px) and (orientation: portrait) { .mn-law { gap: 7px; font-size: 14.5px; max-height: 64vh } .mn-rules .mn-board { padding: 16px 18px; gap: 10px } }

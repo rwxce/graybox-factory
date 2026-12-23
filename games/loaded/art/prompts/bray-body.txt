@@ -1,0 +1,10 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as bray-body.png in the current folder and do nothing else.
+style-reference.png shows the painting style of the game, ref-dolores-body.png is ANOTHER character of the same game: copy her framing, light, brushwork, background and base line, but paint a different person with a clearly different silhouette.
+
+WHAT: a character cut-out for a game: Inspector Bray, a policeman of fifty-five off duty: square head like a block, no neck, gigantic grey walrus moustache that hides the mouth, eyebrows like two brushes, heavy eyelids, broken nose. Wears a buttoned beige trench coat with the collar up and a dark tie (no badge, no uniform). On the head: a dark brown bowler hat pushed down hard. Alone, from the waist up, facing us, seated behind a table that is NOT drawn. Landscape 3:2 (1536x1024).
+POSE: like a wall: forearms flat, one big hand over a small closed black notebook, a pencil stub in the other. Forearms and hands rest on an invisible table: their lower edges form ONE straight horizontal line near the bottom of the picture. Exactly two arms and two hands, five fingers each. The figure is centred and fills about 84% of the width, with free margin left and right.
+HEAD: a little large for the body, centred, looking straight at us, mouth closed, the neck and collar clearly visible. Big expressive eyes. The whole head and what is on it stay inside the picture with margin at the top.
+LIGHT: one warm amber oil lamp (#ffb648) from the lower LEFT: the left side brightly lit, the right side falling into deep aubergine shadow (#1d1420) but still readable, a thin faint green rim light on the right edge.
+BACKGROUND: one single flat colour, pure cyan #00c2ff, everywhere, no gradient, no shadow on it, no cyan or light blue on the character.
+STYLE: painterly caricature, thick confident brushwork, real skin texture (weathered), funny and full of personality, a little menacing. Seen at 390 px wide on a phone: big clear shapes.
+MUST NOT APPEAR: table, dice, lamp, text, letters, numbers, frame, other people, extra hands, blood, stains, real people or known characters.

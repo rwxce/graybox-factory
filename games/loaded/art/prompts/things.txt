@@ -1,0 +1,10 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as things.png in the current folder and do nothing else. style-reference.png is the style to follow: same brushwork, same worn, funny objects.
+
+WHAT: a sheet of 12 small objects for a game, landscape 4:3 or 3:2 (1536x1152 if you can, else 1536x1024), a strict grid of 4 columns by 3 rows of equal cells, no lines drawn between cells. One object per cell, centred, filling about 70% of the cell, at least 40 px of free background on every side, nothing touches a neighbour. They will be seen at only 64 to 90 px: big simple silhouettes, thick shapes, few details, slightly crooked and comical, all painted by the same hand.
+CELLS, left to right, top row, middle row, bottom row:
+1 a brass doorbell, hung from a hook · 2 a fat dented teapot · 3 a sagging plum armchair with a spring coming out · 4 a small iron stove with a glowing door
+5 a front door with a round window · 6 a piece of tiled roof with its chimney, alone, like a hat · 7 a whole tiny crooked house · 8 a flat brown cloth hat
+9 a long knitted mustard scarf · 10 a shabby plum overcoat on a hanger · 11 ONE old brown shoe with a hole in the sole · 12 a pair of patched trousers
+PALETTE: aubergine #1d1420 and #43283f, warm brown #5a3326, bone #efe3c8, amber #ffb648, a little red #e0452f. LIGHT: one amber oil lamp from the lower LEFT, right side in aubergine shadow, faint green rim light on the right. Every object must stand out clearly against a dark brown background later: keep them light enough, with a dark outline.
+BACKGROUND: one single flat pure cyan #00c2ff everywhere, no gradient, no shadows on it, no cyan on the objects.
+MUST NOT APPEAR: text, numbers, brand names, lines, people, hands, dice.

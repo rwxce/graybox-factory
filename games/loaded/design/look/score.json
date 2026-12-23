@@ -1,0 +1,100 @@
+{
+  "shots": {
+    "title": {
+      "reads": 5,
+      "palette": 5,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "The eyes are flat, pure-white cut-outs, much brighter than the dim face. They look slightly pasted on, though they do carry the idea of being watched.",
+          "where": "Dolores's face, computer and phone",
+          "serious": false
+        },
+        {
+          "what": "The background falls to near black, so the barrels, wall and right side of the room are lost. What remains is unreadable smudges, such as the purple streak and red blobs.",
+          "where": "Left of Dolores and far right on computer; behind the logo and left on phone",
+          "serious": false
+        },
+        {
+          "what": "The menu planks and the flat orange Juga disc are plain, smooth vector shapes. They lack the wood grain and brushwork of the table behind them.",
+          "where": "Bottom right on computer, bottom on phone",
+          "serious": false
+        }
+      ]
+    },
+    "trick": {
+      "reads": 4,
+      "palette": 5,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "The hand is cut off at the knuckles, with no wrist or striped sleeve. It reads as a loose pointing cursor rather than the player's own arm; the phone shows the full arm and is much better.",
+          "where": "Bottom centre-right, computer",
+          "serious": false
+        },
+        {
+          "what": "The fingertip only touches the lower edge of the raised die, which hovers without a clear contact shadow. The tipping looks like pointing at a floating die, not pushing it over.",
+          "where": "Fifth player die, computer and phone",
+          "serious": false
+        },
+        {
+          "what": "The six preview, green ring, rival score and raised die crowd into one corner. On phone the preview tile touches the rival's last die and could be taken for another die.",
+          "where": "Right edge of the mat, worst on phone",
+          "serious": false
+        }
+      ]
+    },
+    "caught": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "The speech bubble covers the top of the crystal ball and the opponent's chest and forearms. It is a flat beige box with no visible tail, laid over the best painting in the shot.",
+          "where": "Centre, phone",
+          "serious": false
+        },
+        {
+          "what": "The player's hands are small and cropped at the wrist at the edges of the picture. They look like stickers rather than hands pressed on the table, with little contact shadow, and are smaller than the opponent's although nearer.",
+          "where": "Bottom left and bottom right of the mat, computer",
+          "serious": false
+        },
+        {
+          "what": "The lamp flame is almost out, yet the player's dice and the mat stay evenly bright and pinkish. The sudden drop in light is weaker than the moment asks for.",
+          "where": "Player's dice and mat, computer and phone",
+          "serious": false
+        }
+      ]
+    },
+    "workshop": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "The filed corner is a pale, smooth, soft-edged patch with faint cross-scratches. It looks like a stuck-on pad or wax blob more than a corner cut away, unlike the sharp chip in the reference.",
+          "where": "Front right corner of the big die, computer and phone",
+          "serious": false
+        },
+        {
+          "what": "The props are smooth, clean 3D with little brushwork: the clay pot, brass candlestick, vice base and jar contents. They look more like plastic than the painted reference and the table scenes.",
+          "where": "Around the die and on the back shelf",
+          "serious": false
+        },
+        {
+          "what": "The interface is dense and covers the scene. The rumour box and the swap button sit on top of the jars, hiding the strange parts, and on phone the panel takes over a third of the screen with small labels.",
+          "where": "Top left on both; lower half on phone",
+          "serious": false
+        }
+      ]
+    }
+  }
+}

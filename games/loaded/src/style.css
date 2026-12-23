@@ -1,0 +1,90 @@
+:root { --dark: #1d1420; --leather: #43283f; --wood: #5a3326; --bone: #efe3c8; --lamp: #ffb648; --green: #9cc53b; --red: #e0452f; --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px) }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
+[hidden] { display: none !important }
+html, body { height: 100%; overflow: hidden; background: var(--dark); color: var(--bone); font: 600 16px/1.3 'Trebuchet MS', 'Gill Sans', sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none }
+button { font: inherit; color: inherit; background: none; border: 0; touch-action: none; cursor: pointer }
+#ui, .hud { position: fixed; inset: 0; pointer-events: none }
+.hud button { pointer-events: auto }
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 52%, transparent 62%, #b0261c 118%); opacity: calc(var(--k, 0) * .8); transition: opacity .3s }
+.vignette.flash { animation: flash .6s }
+@keyframes flash { 0% { opacity: .95 } }
+.top { position: absolute; left: calc(12px + var(--l)); right: calc(12px + var(--r)); top: calc(10px + var(--t)); display: flex; justify-content: space-between; align-items: flex-start }
+.who b { font-size: 17px; text-shadow: 0 1px 4px #000 }
+.matches { display: flex; gap: 5px; margin-top: 5px }
+.matches i { width: 5px; height: 26px; border-radius: 2px; background: linear-gradient(var(--red) 0 24%, #d9b27c 24%); box-shadow: 0 1px 3px #0008; transform: rotate(var(--a, 4deg)); transition: opacity .4s, transform .4s }
+.matches i:nth-child(even) { --a: -5deg }
+.matches i.out { background: linear-gradient(#2a2020 0 55%, #7a634a 55%); opacity: .35; transform: rotate(40deg) translateY(6px) }
+.matches.hit { animation: hit .4s }
+@keyframes hit { 30% { transform: translateX(-6px) } 60% { transform: translateX(5px) } }
+.matches.mine { position: absolute; left: calc(18px + var(--l)); bottom: calc(26px + var(--b)) }
+.matches.mine i { width: 7px; height: 38px }
+.round { width: 46px; height: 46px; border-radius: 50%; background: #1d1420b0; border: 2px solid #efe3c855; display: grid; place-items: center }
+.round svg { width: 22px; fill: var(--bone) }
+.meter { position: absolute; right: calc(16px + var(--r)); top: calc(70px + var(--t)); width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px }
+.meter svg { width: 46px; transform: translateY(calc(var(--k, 0) * -7px)) rotate(calc(var(--k, 0) * -22deg)) } .brow { fill: var(--bone) }
+.tube { position: relative; width: 14px; height: 104px; border-radius: 8px; background: #0006; border: 2px solid #efe3c866; overflow: hidden } .tube i { position: absolute; inset: auto 0 0; background: var(--red); transition: height .35s }
+.bubble { position: absolute; left: 50%; width: max-content; max-width: min(74vw, 340px); padding: 9px 14px; border-radius: 14px; background: radial-gradient(ellipse at 30% 20%, #dcc79c, #c3a673 85%); color: #2a1a22; text-align: center; opacity: 0; transform: translate(-50%, -50%) scale(.9); transition: opacity .15s, transform .15s; box-shadow: 0 3px 12px #0007 }
+.bubble.on { opacity: 1; transform: translate(-50%, -50%) }
+.plate { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 19px; text-shadow: 0 1px 5px #000, 0 0 12px #1d1420; text-align: center } .plate b { font-size: 34px; color: var(--lamp); margin-left: 6px } .plate small { margin-left: 8px; font-size: 14px }
+.plate.his { font-size: 14px; opacity: .92 } .plate.his b { font-size: 24px; color: var(--bone) } .plate.dead b { color: var(--red) } .plate.win b { animation: win .5s } @keyframes win { 40% { transform: scale(1.5) } } .plate b { display: inline-block }
+.teach { position: absolute; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 90vw; padding: 5px 12px; border-radius: 10px; background: #1d1420c8; color: var(--bone); text-align: center; font-size: 15px }
+.safe .teach { box-shadow: 0 0 0 2px var(--green) }
+.pops .pop { position: absolute; transform: translate(-50%, -50%); font-size: 26px; animation: pop 1.5s forwards; text-shadow: 0 2px 6px #000 } .pop.green { color: var(--green) } .pop.red { color: var(--red) }
+@keyframes pop { 0% { opacity: 0; margin-top: 10px } 15% { opacity: 1 } 70% { opacity: 1 } 100% { opacity: 0; margin-top: -46px } }
+.buttons { position: absolute; right: calc(14px + var(--r)); bottom: calc(14px + var(--b)); display: flex; flex-direction: column; align-items: flex-end; gap: 12px }
+.buttons .small { display: flex; gap: 10px } .buttons .main { display: flex; gap: 14px; align-items: flex-end; position: relative }
+.tab { min-width: 62px; min-height: 50px; padding: 6px 10px; border-radius: 12px; background: linear-gradient(#7a4a35, var(--wood)); border: 2px solid #c79a5a; box-shadow: 0 3px 0 #2b1711, 0 5px 10px #0007; font-size: 14px; line-height: 1.1; max-width: 104px }
+.tab.stop { min-width: 84px; min-height: 66px; font-size: 17px } .tab.trick { border-color: var(--green); background: linear-gradient(90deg, var(--green) calc(var(--p, 0) * 100%), #0000 0), linear-gradient(#7a4a35, var(--wood)) }
+.throw { width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #ffd68a, var(--lamp) 55%, #c47a1c); color: #2a1408; font-size: 19px; font-weight: 800; line-height: 1.05; border: 3px solid #6b3d12; box-shadow: 0 5px 0 #4a2809, 0 8px 18px #0008 }
+.hud button.down { translate: 0 3px; box-shadow: 0 1px 0 #2b1711 } .hud button:disabled { opacity: .38; filter: saturate(.4) } .throw.call { animation: call 1.4s infinite } @keyframes call { 50% { transform: scale(1.05) } }
+.left { position: absolute; right: 0; width: 112px; text-align: center; bottom: 14px; font-size: 13px; color: #5a2f0c; letter-spacing: 4px; pointer-events: none }
+.hints { position: absolute; left: 0; top: 0 } .hints span { position: absolute; width: 36px; margin: -18px; text-align: center; opacity: .95 } .hints .up { top: -78px } .hints .left { left: -62px; bottom: auto; width: 36px; letter-spacing: 0 } .hints .right { left: 62px } .hints .down { top: 62px } .hints .now { transform: scale(1.35) } .hints em { display: none }
+.face { position: relative; display: block; width: 34px; height: 34px; border-radius: 8px; background: var(--bone); border: 2px solid var(--green) } .face b { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #2a1a22 } .face .mirror { inset: 5px; width: auto; height: auto; margin: 0; border-radius: 4px; background: linear-gradient(135deg, #dfe9ee, #7e94a0 50%, #f4fafc) }
+.ring { position: absolute; width: 108px; height: 108px; left: -54px; top: -54px; transform: rotate(-90deg) } .ring circle { fill: none; stroke: var(--green); stroke-width: 7; stroke-linecap: round }
+.asking .buttons, .asking .teach, .asking .matches.mine { visibility: hidden }
+.panel { position: absolute; left: 50%; bottom: calc(14px + var(--b)); transform: translateX(-50%); width: min(92vw, 420px); padding: 14px; border-radius: 16px; background: #1d1420ee; border: 2px solid #c79a5a; display: grid; gap: 10px; text-align: center } .panel h2 { color: var(--red); font-size: 24px }
+.choice { min-height: 52px; padding: 8px 14px; border-radius: 12px; background: linear-gradient(#5a3853, var(--leather)); border: 2px solid #efe3c84d } .choice.trick { border-color: var(--green) } .choice:hover, .choice:focus-visible { border-color: var(--lamp); outline: 0 }
+.time { height: 5px; border-radius: 3px; background: var(--lamp); width: calc(var(--t, 1) * 100%) }
+.pointing .buttons, .pointing .teach, .pointing .bubble { visibility: hidden } .point p { position: absolute; left: 50%; bottom: calc(130px + var(--b)); transform: translateX(-50%); width: 90vw; text-align: center; font-size: 18px }
+.mark { position: absolute; transform: translate(-50%, -50%); border: 3px dashed var(--red); border-radius: 14px } .mark.die { width: 46px; height: 46px } .mark.sum, .mark.hands { padding: 8px 14px; min-height: 44px; background: #1d1420b0 } .point .cancel { position: absolute; right: 18px; bottom: calc(22px + var(--b)) }
+@media (orientation: landscape) { .panel { bottom: calc(18px + var(--b)) } .buttons .small { flex-wrap: wrap; justify-content: flex-end; max-width: 240px } }
+@media (max-height: 420px) { .throw { width: 92px; height: 92px; font-size: 16px } .left { width: 92px; bottom: 9px } .tab.stop { min-height: 54px } .tube { height: 60px } }
+.veil { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at 25% 45%, #2b1a22, #0e080f 70%); opacity: 0; transition: opacity .32s } .veil.on { opacity: 1 }
+
+.ratty { width: 1.9em; height: 1.05em; vertical-align: -.12em; filter: drop-shadow(0 1px 2px #000) } .pop.rat .ratty { width: 46px; height: 25px } .pop.rat { animation-name: scurry } @keyframes scurry { 0% { opacity: 0; margin-left: -14px } 15%, 75% { opacity: 1 } 100% { opacity: 0; margin-left: 60px } }
+
+/* your hand: a sheet of four; 0,0 is the tip of the finger */
+.hand { position: absolute; left: 0; top: 0; width: 96px; height: 108px; margin: -4px 0 0 -58px; background: url(./assets/hand.webp) 0 0 / 200% 200% no-repeat; transform-origin: 58px 4px; pointer-events: none; filter: drop-shadow(0 8px 6px #000a) } .hand[data-on=sleeve] { background-position: 100% 0 } .hand[data-on=open] { background-position: 0 100% } .hand[data-on=mouth] { background-position: 100% 100% }
+.hand.gulp { animation: gulp .85s ease-in forwards } @keyframes gulp { 0% { opacity: 0; transform: translateY(20px) } 20% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(260px) scale(2.6) } }
+
+/* a question never lies on the dice: under them upright, beside them sideways */
+.panel h2, .panel p, .panel .time { grid-column: 1 / -1 } .panel.hands, .panel.ask { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); padding: 10px 12px; gap: 8px } .panel.hands h2 { font-size: 21px }
+@media (orientation: landscape) { .panel { left: auto; right: calc(14px + var(--r)); bottom: calc(14px + var(--b)); transform: none; width: min(28.5vw, 340px); padding: 10px 12px; gap: 8px } .panel.hands, .panel.ask { grid-template-columns: 1fr } .panel h2 { font-size: 18px } }
+.tell { position: absolute; left: 0; top: 0; pointer-events: none } .tell b { position: absolute; left: -13px; top: -54px; width: 26px; height: 26px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #1d1420; box-shadow: 0 0 0 2px var(--green) } .tell b::after { content: '!'; position: absolute; inset: 0; rotate: 45deg; color: var(--green); font: 800 17px/26px inherit; text-align: center } .tell.eat b { background: var(--green); animation: call .6s infinite } .tell.eat b::after { color: #1d1420 }
+.bubble { padding: 6px 12px; line-height: 1.2; transform: translate(-50%, 0) scale(.9) } .bubble.on { transform: translate(-50%, 0) }
+/* once a push begins only what is coming matters, and it never lies on the die next door */
+.hints .left { left: -44px; top: -64px } .hints .right { left: 44px; top: -64px } .hints .up { top: -92px } .hints:has(.now) span:not(.now) { display: none }
+@media (orientation: landscape) { .bubble { max-width: min(30vw, 300px) } }
+/* on a wide screen the words hang beside the head, like a note, and leave the chest and hands alone */
+.bubble.side, .bubble.side.on { transform: translate(0, -50%) } .bubble.side { max-width: min(24vw, 270px); border-radius: 14px 14px 14px 3px }
+@media (max-width: 500px) { .ring { width: 86px; height: 86px; left: -43px; top: -43px } } /* round the last die it still fits the page */
+/* and the arm goes on in its sleeve to the edge of the page */
+.hand::after { content: ''; position: absolute; top: calc(100% - 1px); left: 15.5%; width: 69.5%; height: 420px; transform-origin: 50% 0; transform: perspective(260px) rotateX(9deg); background: linear-gradient(#000c, #0000 16px), linear-gradient(90deg, #ffb64838, #0000 16%, #0000 50%, #000b), url(./assets/sleeve.webp) 0 0 / 100% auto } .hand[data-on=sleeve]::after { left: 4%; width: 68% } .hand[data-on=open]::after { left: 7.5%; width: 54% } .hand[data-on=mouth]::after { left: 5%; width: 60% }
+.mark.die { width: 40px; height: 46px } .mark.fan { width: 44px; height: 44px; padding: 3px; background: #1d1420b0; border-width: 2px; border-radius: 10px } .mark.fan .face { border: 0 } .mark { white-space: nowrap }
+@media (orientation: landscape) { .point p { bottom: auto; top: calc(6px + var(--t)); width: max-content; padding: 3px 12px; font-size: 15px; border-radius: 10px; background: #1d1420c8 } }
+.pushing .buttons { opacity: 0; transition: opacity .12s } /* while the finger pushes a die the arm lies there, and nothing else can be pressed */
+/* the one that works all the time is painted whole; the strip only shows under it on a very tall page */
+.hand[data-on=tip] { width: 192px; height: 288px; margin: -7px 0 0 -107px; background: url(./assets/arm.webp) 0 0 / 100% 100% no-repeat; transform-origin: 107px 7px } .hand[data-on=tip]::after { left: 7.5%; width: 84%; transform: none; background: linear-gradient(90deg, #ffb64838, #0000 16%, #0000 50%, #000b), url(./assets/sleeve.webp) 0 0 / 100% auto }
+.pushing .bubble { opacity: 0 }
+.hints span { translate: var(--dx, 0) 0 }
+.pop.stink { color: var(--green); font-size: 20px; display: flex; align-items: center; gap: 3px } .pop.stink svg { width: 20px; height: 20px }
+.worth { position: absolute; left: -22px; top: -12px; width: 44px; text-align: center; font-size: 16px; line-height: 24px; border-radius: 9px; color: #d9efff; background: #1d1420d0; pointer-events: none }
+
+.panel > button:only-of-type { grid-column: 1 / -1 }
+.plate.his { background: #1d1420c8; border-radius: 10px; padding: 1px 8px }
+/* The die to try the first trick on. */
+.aim { position: absolute; left: 0; top: 0; pointer-events: none } .aim::before { content: ''; position: absolute; left: -11px; top: -26px; width: 16px; height: 16px; border: solid #9cc53b; border-width: 0 5px 5px 0; transform: rotate(45deg); filter: drop-shadow(0 2px 2px #000a); animation: aim .7s ease-in-out infinite alternate } @keyframes aim { to { translate: 0 -8px } }
+.pop.tie { white-space: nowrap; font-size: 20px }
+/* Hands flat on the wood, in the dim red light of a search: darker, and with a shadow that touches them. */
+.hand[data-on=open] { filter: brightness(.62) saturate(1.45) hue-rotate(-9deg) drop-shadow(0 1px 1px #000) drop-shadow(0 4px 4px #000) drop-shadow(0 7px 9px #000c) }

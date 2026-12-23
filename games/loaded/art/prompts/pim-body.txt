@@ -1,0 +1,10 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as pim-body.png in the current folder and do nothing else.
+style-reference.png shows the painting style of the game, ref-dolores-body.png is ANOTHER character of the same game: copy her framing, light, brushwork, background and base line, but paint a different person with a clearly different silhouette.
+
+WHAT: a character cut-out for a game: Pim, a nervous apprentice of nineteen: skinny, long thin neck, big sticking-out ears that glow in the lamp light, freckles, large front teeth, a long nose, shiny with sweat. Wears a brown jacket two sizes too large, sleeves down to the knuckles, a thin mustard scarf round the neck. On the head: a flat cloth cap much too big for him, slipping to one side. Alone, from the waist up, facing us, seated behind a table that is NOT drawn. Landscape 3:2 (1536x1024).
+POSE: shoulders hunched up, both hands lying flat and close together. Forearms and hands rest on an invisible table: their lower edges form ONE straight horizontal line near the bottom of the picture. Exactly two arms and two hands, five fingers each. The figure is centred and fills about 62% of the width, with free margin left and right.
+HEAD: a little large for the body, centred, looking straight at us, mouth closed, the neck and collar clearly visible. Big expressive eyes. The whole head and what is on it stay inside the picture with margin at the top.
+LIGHT: one warm amber oil lamp (#ffb648) from the lower LEFT: the left side brightly lit, the right side falling into deep aubergine shadow (#1d1420) but still readable, a thin faint green rim light on the right edge.
+BACKGROUND: one single flat colour, pure cyan #00c2ff, everywhere, no gradient, no shadow on it, no cyan or light blue on the character.
+STYLE: painterly caricature, thick confident brushwork, real skin texture (pale, sweaty), funny and full of personality, a little menacing. Seen at 390 px wide on a phone: big clear shapes.
+MUST NOT APPEAR: table, dice, lamp, text, letters, numbers, frame, other people, extra hands, blood, stains, real people or known characters.

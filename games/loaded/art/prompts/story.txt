@@ -1,0 +1,9 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as story.png in the current folder and do nothing else. style-reference.png is the style to follow: same brushwork, same humour. ref-hand is the player's hand and cuff, ref-things shows his house and his clothes: keep them the same.
+
+WHAT: the four pictures of a comic prologue for a game, one sheet, landscape 3:2 (1536x1024), a strict grid of 2 columns by 2 rows, each picture exactly 768x512, full bleed, separated only by a straight 12 px bone-coloured line. Each will be seen 300 px wide, so ONE clear idea each, big shapes. The hero is a nervous thin man of forty with a big nose, the flat brown cap, the long mustard scarf, the shabby plum overcoat with patches.
+1 (top left): at a card table in the dark, the hero, sweating and smiling, pushes the tiny crooked house across the table as his stake; two dice are in the air.
+2 (top right): close view of the table: three worn bone dice, each with ONE single pip on top; from behind each die a small rat looks out; the hero's horrified face behind.
+3 (bottom left): dusk, the crooked house tied on a handcart is being pushed by two huge men in bowler hats towards an open cellar hatch with amber light coming out; the hero runs after it, arms out, scarf flying.
+4 (bottom right): the hero kneeling at the open hatch, amber light on his face from below, a sly half smile, while three dice fall out of his own sleeve.
+PALETTE: aubergine #1d1420 and #43283f, warm brown #5a3326, bone #efe3c8, amber #ffb648, a little red #e0452f, green #9cc53b only for paint and pickles. LIGHT: one amber oil lamp, deep aubergine shadows.
+MUST NOT APPEAR: text, letters, numbers, speech balloons, an old woman, blood, wounds, money, casino chips.

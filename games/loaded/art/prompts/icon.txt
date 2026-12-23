@@ -1,0 +1,5 @@
+Use your image generation tool to paint this picture. Do NOT draw it with code. Save it as icon.png in the current folder and do nothing else. style-reference.png is the style to follow.
+
+WHAT: the icon of a comic game about cheating at dice, square 1024x1024, full bleed to the four edges. It will often be seen at 60 px, so ONE idea, huge: a single worn bone die in three-quarter view, filling two thirds of the picture, showing three faces with SIX pips on each one. On each face some of the pips are fresh wet green paint, one of them dripping. One nervous fingertip, coming in from the lower right corner, is just touching the die to tip it over. Behind, out of the dark, two big suspicious eyes under one raised bushy eyebrow look down at the finger. Nothing else.
+PALETTE: aubergine #1d1420 and #43283f background, warm brown #5a3326 table, bone #efe3c8 die, amber #ffb648 lamp light from the left, green #9cc53b only for the wet paint, a touch of red #e0452f around the eyes. Strong contrast between the die and the dark.
+MUST NOT APPEAR: text, letters, numbers, logos, coins, cards, casino chips, blood, a woman, rounded corners, a frame.

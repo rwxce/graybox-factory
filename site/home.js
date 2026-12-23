@@ -114,8 +114,8 @@ function stage(strings, assets) {
     game.setPreviewPaused(current() !== "race");
     return game;
   }));
-  // Seven previews: six films (Seven Eyes, Seven Days Owed, Open Channel, Night Hex, Fosca, Brisa) and the race, which drives itself.
-  const ORDER = ["eyes", "pact", "radio", "heist", "dive", "ship", "race"];
+  // Eight previews: seven films (Loaded, Seven Eyes, Seven Days Owed, Open Channel, Night Hex, Fosca, Brisa) and the race, which drives itself.
+  const ORDER = ["dice", "eyes", "pact", "radio", "heist", "dive", "ship", "race"];
   const current = () => ORDER.find((name) => stage.classList.contains("show-" + name)) ?? "race";
   function preview(which, automatic = true) {
     clearTimeout(timer);
