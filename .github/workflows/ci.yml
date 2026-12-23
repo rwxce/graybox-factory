@@ -67,6 +67,7 @@ jobs:
       - run: npm ci --prefix games/night-hex
       - run: npm ci --prefix games/open-channel
       - run: npm ci --prefix games/seven-days-owed
+      - run: npm ci --prefix games/seven-eyes
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test ${{ matrix.files }}
       - if: always()

@@ -138,7 +138,7 @@ test("each film plays its own game's sound, and the race is silent behind it", a
   expect((await heard()).films).toEqual([]);
   await page.locator('[data-preview="race"]').click();
   await expect.poll(async () => (await heard()).race).toBe("running");
-  for (const movie of ["heist", "dive", "radio", "pact", "ship"]) {
+  for (const movie of ["heist", "dive", "radio", "pact", "eyes", "ship"]) {
     await page.locator(`[data-preview="${movie}"]`).click();
     await expect.poll(heard, { message: movie }).toEqual({ films: [movie], race: "suspended" });
   }
