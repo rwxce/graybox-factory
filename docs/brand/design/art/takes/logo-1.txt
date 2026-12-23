@@ -1,0 +1,17 @@
+Make one picture with your image generation tool. One picture, then stop; only if the tool answers with an error about how it was called, correct the call and try once more. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.
+
+The picture: The attached picture, redrawn as one finished square logo at full size: the same composition, the same character and pose, the same colours. Full bleed plain bright orange background, #ff5a1f, slightly darker to the lower right, square corners. An open dark grey-violet box low in the picture, warm glow inside. ONE hero leaps out of it, big, one fist raised to the upper right, one knee up. The hero is made of four games in four art styles, each obvious at a glance: the helmet, its red plume and its face slits are PIXEL ART, made of big flat square pixels; the chest plate, shoulders and the raised arm with its fist are LOW-POLY, white and grey flat facets, with one teal gem on the chest; the other arm, lower left, is a dark robot arm drawn in glowing violet NEON lines; the robe, belt with one pouch, and boots are HAND-PAINTED, violet cloth with gold trim. Two arms, two legs, one head. The hero and box together fill most of the height and keep a clear orange margin on all four sides, nothing cut off. Bold clean silhouette, readable at 48 pixels. No text, no letters, no numbers, no frame, no rounded corners, no character from an existing game.
+
+What it is for: the logo of Graybox Factory: site header, browser tab, share card, GitHub profile, app icon
+
+Attached: image 1 is a reference for this piece.
+
+Style: painted game icons with real light and texture, bold simple shapes, warm light from the upper left, soft deep shadows
+
+Palette, with darker and lighter steps of the same colours: #ff5a1f background orange #e0440f background orange, darker #352a58 dark violet grey of unfinished boxes #9b5cff violet #ffc53d yellow #22d3ae teal #fff6ec cream.
+
+Shape of the whole picture: 512:512, at the largest size the tool gives. In the game it is only 512x512 pixels, so it must read at that size: a strong silhouette, big shapes, no tiny details.
+
+No text, letters or numbers.
+
+No watermark, no logos of others, no real people, no characters from other games.

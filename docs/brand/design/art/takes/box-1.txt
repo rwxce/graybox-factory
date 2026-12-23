@@ -1,0 +1,22 @@
+Make one picture with your image generation tool. One picture, then stop; only if the tool answers with an error about how it was called, correct the call and try once more. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.
+
+The picture: A contact sheet of four different square logo proposals, a grid of two columns and two rows, equal cells touching with no gaps and no lines between them. The background of EVERY cell is the same plain bright orange, #ff5a1f, slightly darker to the lower right; the orange stays bright and shows clearly all round the object, which never touches the cell edges. Every cell has the SAME open dark grey-violet box as the bottom left cell of the first attached picture, low in the cell and taking its lower third, with a warm glow inside; what bursts out of it, large and overlapping in one fan-shaped bunch, is different in each. The point of all four: games of any kind and in any drawing style can come out of one grey box, so each thing is visibly made in a DIFFERENT art style. Few things, big, with strong separate silhouettes, readable at 48 pixels.
+Top left, "every style", exactly five things: a flat pixel-art green dragon head made of big square pixels; a faceted low-poly blue spaceship; a glowing neon-line violet ghost; a glossy toy-brick orange and cream racing car; an ink-and-watercolour knight's sword.
+Top right, "our own games", exactly five things taken from the second attached picture: the orange brick car, the yellow submarine with its lamp, the white astronaut helmet with a green pulse line, the worn bone die, the bony hand holding the green hourglass; each keeps its own painting style.
+Bottom left, "one hero, many games": ONE single big character leaping out of the box with one arm raised, its body divided by clean diagonal cuts into four bands, each in another art style and from another game: pixel-art knight helmet, low-poly astronaut chest, neon-line robot arm, hand-painted wizard robe and legs.
+Bottom right, "a world of worlds": a single round little planet floating just above the box, divided like orange slices into four worlds in four styles: pixel-art castle land, neon city at night, painted deep sea with a tentacle, low-poly snowy mountains; one small rocket circles it.
+No text, no letters, no numbers in any cell, no frames, no rounded corners, no characters from existing games.
+
+What it is for: four versions of the logo of Graybox Factory, a workshop where plain grey boxes become browser games of every kind and every look; the person picks one
+
+Attached: image 1 is a reference for this piece; image 2 is a reference for this piece.
+
+Style: painted game icons with real light and texture, bold simple shapes, warm light from the upper left, soft deep shadows
+
+Palette, with darker and lighter steps of the same colours: #ff5a1f background orange #e0440f background orange, darker #352a58 dark violet grey of unfinished boxes #9b5cff violet #ffc53d yellow #22d3ae teal #fff6ec cream.
+
+Shape of the whole picture: 640:640, at the largest size the tool gives. In the game it is only 640x640 pixels, so it must read at that size: a strong silhouette, big shapes, no tiny details.
+
+No text, letters or numbers.
+
+No watermark, no logos of others, no real people, no characters from other games.
