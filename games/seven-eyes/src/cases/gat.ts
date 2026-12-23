@@ -29,7 +29,7 @@ function common(v: 0 | 1): Thing[] {
   return [
     { id: 'hills', name: N.none, kind: 'prop', look: 'gatmuntanyes', room: 'living', x: 7.8, y: 1.0, z: 1.3, tap: false },
     { id: 'table', name: N.none, kind: 'prop', look: 'gatpessebre', room: 'living', x: 7.8, z: 2.4, tap: false },
-    { id: 'portal', name: N.portal, kind: 'prop', look: 'gatportal', room: 'living', x: 6.7, y: quake(6.7, falls.portal), z: 1.7, state: [[0, 'dret'], [falls.portal, 'caigut']], rot: [[falls.portal - 0.35, 0], [falls.portal - 0.2, -5], [falls.portal - 0.05, 6], [falls.portal + 0.12, -3], [falls.portal + 0.3, -2]] },
+    { id: 'portal', name: N.portal, kind: 'prop', look: 'gatportal', room: 'living', x: 6.7, y: quake(6.7, falls.portal).map(([t, y]) => [t, y - 0.1] as const), z: 1.7, state: [[0, 'dret'], [falls.portal, 'caigut']], rot: [[falls.portal - 0.35, 0], [falls.portal - 0.2, -5], [falls.portal - 0.05, 6], [falls.portal + 0.12, -3], [falls.portal + 0.3, -2]] },
     { id: 'washer', name: N.none, kind: 'prop', look: 'gatbugadera', room: 'living', x: 4.9, y: quake(4.9, falls.washer), z: 2.25, rot: topple(falls.washer, -1), tap: false },
     { id: 'palm', name: N.none, kind: 'prop', look: 'gatpalmera', room: 'living', x: 3.9, y: quake(3.9, falls.palm), z: 1.75, rot: topple(falls.palm, 1), tap: false },
     // The one who was already as low as one can get.
@@ -49,12 +49,12 @@ function itWasTheCat(): Case {
       flip: [[0, false], [3.75, true], [4.1, false], [4.45, true], [4.7, true], [5.25, false], [6.3, true], [14.0, false], [14.9, true]], rot: [[3.0, 0], [3.2, -14], [3.4, 0], [9.9, 0], [10.05, 16], [10.3, 0], [14.0, 0], [14.15, 12], [14.35, 0]],
       state: [[0, 'sit'], ...flicker(1.7, 2.3, 'walk1', 'walk2'), [2.3, 'reach'], [3.0, 'walk1'], [3.4, 'rummage'], [4.8, 'leap'], [5.25, 'glam'], [5.85, 'glam2'], ...flicker(6.3, 9.9, 'scarf1', 'scarf2'), [9.9, 'leap'], ...flicker(10.3, 11.7, 'scarf1', 'scarf2'), [11.7, 'glam'], ...flicker(12.25, 14.0, 'scarf1', 'scarf2'), [14.0, 'leap'], [14.35, 'glam2'], [14.9, 'dormbufanda']] },
     { id: 'string', name: N.string, kind: 'prop', look: 'gatristra', room: [[0, null], [5.25, 'kitchen'], [8.8, 'living'], [14.15, null]], x: shift(X, 2.7), y: [[0, 0], [9.9, 0], [10.3, 0.9], [10.7, TABLE]], z: [[0, 2.75], [9.9, 2.75], [10.3, 2.1]], flip: true, state: [[0, 'a'], ...flicker(6.3, 11.7, 'a', 'b', 0.2), [11.7, 'a'], ...flicker(12.25, 14.2, 'a', 'b', 0.2)], rot: [[9.9, 0], [10.1, -20], [10.5, 0]] },
-    { id: 'shepB', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[11.3, 10.6], [12.5, 10.85]], y: [[0, TABLE], ...arc(11.3, TABLE, 12.5, 2.35, 6.1)], z: [[11.3, 2.2], [11.7, 2.7]], rot: [[11.3, 0], [12.5, 720]], state: [[0, 'b'], [11.3, 'b/vola'], [14.4, 'b/son']] },
+    { id: 'shepB', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[11.3, 10.6], [11.9, 9.75], [12.5, 10.85]], y: [[0, TABLE], ...arc(11.3, TABLE, 12.5, 2.35, 6.1)], z: [[11.3, 2.2], [11.7, 2.7]], rot: [[11.3, 0], [12.5, 720]], state: [[0, 'b'], [11.3, 'b/vola'], [14.4, 'b/son']] },
     { id: 'shepA', name: N.shepherd, kind: 'prop', look: 'gatpastor', room: 'living', x: [[12.3, 9.6], [13.1, 8.15]], y: [[0, TABLE], ...arc(12.3, TABLE, 13.1, 2.35, 5.7)], z: [[12.3, 2.2], [12.6, 2.7]], rot: [[12.3, 0], [13.1, -360]], state: [[0, 'a'], [11.9, 'a/vola']] },
     { id: 'star', name: N.none, kind: 'prop', look: 'gatestrella', room: [[0, 'living'], [14.3, null]], x: [[12.95, 6.9], [14.3, 9.45]], y: [[0, 4.1], ...arc(12.95, 4.1, 14.3, 5.6, 8)], z: 2.2, rot: [[12.95, 0], [14.3, 700]], tap: false },
     { id: 'nil', name: N.nil, kind: 'puppet', look: 'nil', clothes: nil, room: [[0, 'living'], [3.9, null], [10.5, 'living']],
-      x: [[0, 13.1], [1.35, 13.1], [1.8, 13.5], [2.7, 13.5], [3.9, 17.2], [10.5, 17], [11.3, 14.2], [11.75, 13.8], [12.2, 10.4], [12.5, 9.5]], y: [[0, 0], [11.75, 0], ...arc(11.75, 0, 12.2, 0.5, 3.7), [12.5, 0.3]], z: [[0, 3], [11.75, 3], [12.2, 1.95]],
-      flip: [[0, true], [2.7, false], [10.5, true], [13.7, false], [14.6, true]], pose: [[0, 'hold'], [1.0, 'reach'], [1.35, 'stand'], [1.9, 'hide'], [10.5, 'run'], [11.3, 'shrug'], [11.7, 'climb'], [13.1, 'shrug']],
+      x: [[0, 13.1], [1.35, 13.1], [1.8, 13.5], [2.7, 13.5], [3.9, 17.2], [10.5, 17], [11.3, 14.2], [11.75, 13.8], [11.92, 13.35], [12.2, 10.4], [12.5, 9.5]], y: [[0, 0], [11.75, 0], ...arc(11.75, 0, 12.2, 0.5, 3.7), [12.5, 0.3]], z: [[0, 3], [11.75, 3], [12.2, 1.95]],
+      rot: [[11.72, 0], [11.86, 30], [12.02, 30], [12.2, 0]], flip: [[0, true], [2.7, false], [10.5, true], [13.7, false], [14.6, true]], pose: [[0, 'hold'], [1.0, 'reach'], [1.35, 'stand'], [1.9, 'hide'], [10.5, 'run'], [11.3, 'shrug'], [11.7, 'climb'], [13.1, 'shrug']],
       mood: [[0, 'sweet'], [1.5, 'proud'], [10.5, 'shout'], [11.3, 'shock'], [13.4, 'collapse'], [14.3, 'shock'], [14.9, 'nervous']], hat: [[0, null], [14.3, 'gatestrella']] },
     mouse(9.6),
   ]

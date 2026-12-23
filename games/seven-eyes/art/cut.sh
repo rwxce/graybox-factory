@@ -55,7 +55,11 @@ from PIL import Image
 i = Image.open('art/raw/props.png').convert('RGB')
 for n, x in (('dues', 574), ('una', 961)): o = Image.new('RGB', (362, 537), i.getpixel((6, 6))); o.paste(i.crop((x - 178, 770, x + 178, 1130)), (3, 176)); o.save(f'/tmp/seven-eyes-wig-{n}.png')
 # The plait that came off, lying down.
-q = i.crop((632, 940, 712, 1124)).rotate(90, expand=True); o = Image.new('RGB', (q.width + 8, q.height + 8), i.getpixel((6, 6))); o.paste(q, (4, 4)); o.save('/tmp/seven-eyes-trena.png')
+from PIL import ImageDraw
+q = i.crop((634, 952, 712, 1126)); m = Image.new('L', (q.width * 4, q.height * 4), 0); d = ImageDraw.Draw(m)
+for x, y, w, h in ((8, 9, 15, 30), (22, 2, 17, 34), (37, 10, 16, 30)): d.ellipse([k * 4 for k in (x, y, x + w, y + h)], fill=255)  # three strands that came undone
+d.rectangle((0, 24 * 4, q.width * 4, q.height * 4), fill=255); m = m.resize(q.size, 1); b = Image.new('RGB', q.size, i.getpixel((6, 6))); b.paste(q, (0, 0), m); q = b.rotate(90, expand=True)
+o = Image.new('RGB', (q.width + 8, q.height + 8), i.getpixel((6, 6))); o.paste(q, (4, 4)); o.save('/tmp/seven-eyes-trena.png')
 P
 TRIM=1 $k /tmp/seven-eyes-trena.png $p/bruna-trena.webp 300 &
 for n in dues una; do $k /tmp/seven-eyes-wig-$n.png $p/bruna-trenes@$n.webp 537 & done

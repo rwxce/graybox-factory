@@ -18,5 +18,8 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 | Sliding off a hold-to-confirm button still fired | written new instead of taken from the shared button, which does let go | hold buttons belong in the shared menu kit |
 | Escape did nothing for three seconds | an "is something chosen?" test that did not ask which state the game was in | press Escape in every state of the game, not in one |
 | Both strangers clicked the sleeping boy's face and nothing happened | the fairness proof used our box, not the place where a person looks | the test clicks on the **face** of whoever must be pointed at |
+| A stranger showed good evidence and was told no: one man with one nose, stolen grapes, the false cousin without the cap | the list of proofs was written from the author's solution, not from what the claim says | for every claim ask "what else on screen shows this?", and never punish a true thing. The tests only proved that *our* answer works |
+| The ending left after four seconds and the last night promised something it did not have | nobody had played the last night as a player; all testing began at the start | one stranger starts at the last third with a prepared save |
+| Waits lasted twice as long on a slow screen | the timer counted its own ticks instead of the clock | waits measure `performance.now()`, with a cap for a sleeping tab |
 
 **Worth repeating:** a pure function of time for every scene (running back is free, tests can jump anywhere); one blank head per character with the face in code; `window.__game.at(...)` straight into any moment, which served tests, critics, pictures and the film.
