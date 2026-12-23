@@ -6,6 +6,7 @@ A grey box is the wooden frame of a house: it proves the layout and the rules be
 
 - **Shapes only**: boxes, spheres, cylinders, capsules. Two or three greys so the player, the ground and the hazards read apart.
 - **Real sizes in metres.** The player is about 1.8 m tall (a car about 4 m long). Every later model is scaled against this.
+- **Pictures get their size here.** If the game will have drawn sprites or icons, a flat box of their real size stands in for each: a size is free to change now and costs a drawing later (`plan-codex-art`).
 - **Readable from the camera.** If you cannot tell what to do from a screenshot, the level is not ready.
 - **Put tunables in the control panel** (`src/tuning.json`: speed, jump, round seconds) so the fun pass is a matter of dragging sliders. The rule is in `panel.md`.
 - **Input in one place.** Keyboard, touch and `window.__game.setInput` all write the same `input` object.

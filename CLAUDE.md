@@ -8,6 +8,7 @@ Skills for making browser games, and the games made with them. The skills are pl
 | Someone says a thing does not work, still does not work, or feels wrong | `skills/fix-reported-bug/SKILL.md`, before the first edit |
 | Input, menus, cards, a HUD or a phone | `skills/make-game/controls.md` |
 | A game is handed over, or a round of corrections ends | `skills/learn-from-games/SKILL.md` |
+| Any picture from Codex CLI: before the first one of a game, and before repeating one | `skills/plan-codex-art/SKILL.md` |
 | A build is boring, slow or not scary | `skills/genre-research/SKILL.md` |
 
 ## The way we work

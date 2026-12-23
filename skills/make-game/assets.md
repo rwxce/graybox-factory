@@ -1,5 +1,7 @@
 # Art that fits
 
+Who makes each piece, cheapest first: code, a free pack, Blender, and Codex CLI for what needs a hand. When any picture is to be drawn, the sibling skill `plan-codex-art` plans them all.
+
 ## Where to get it
 
 | Source | License | What it allows |

@@ -71,7 +71,7 @@ Once you know what the game is about and what it is like, and before you write t
 
 ## Decide the look
 
-Then follow `look.md`, part 1: three target shots, a reference picture for each (Codex CLI draws them, one call per shot, in parallel), and the palette, light and effects in `design/look/look.md`. Build the prompts from the user's answer to question 7 and their own pictures. If they dislike a picture, ask what is wrong in one line and draw it again; the look is theirs to decide, like the game.
+Then follow `look.md`, part 1: three target shots in words, **one** style picture of the shot that decides most (planned and drawn with the sibling skill `plan-codex-art`), and the palette, light and effects in `design/look/look.md`. Build the prompt from the user's answer to question 7 and their own pictures. If they dislike the picture, ask what is wrong in one line and edit it; the look is theirs to decide, like the game.
 
 ## `GAME.md`
 
@@ -89,10 +89,11 @@ One page, whatever the mode. Use the user's own words where they gave them, and 
 **The road:** the order of the levels, who chooses it, and what opens the next one
 **Coming back:** where you return after dying in a level and at a boss, when it saves, and what Continue gives you back
 **Controls:** each verb, with its key and its button on a phone
-**Looks and sounds like:** the three target shots with their reference pictures, the palette, the key light, the effects that carry the mood, the sound (from `design/look/look.md`)
+**Looks and sounds like:** the three target shots, the style picture, the palette, the key light, the effects that carry the mood, the sound (from `design/look/look.md`)
 **Plays on:** devices, controls, length of a session
 
 **First version:** at most seven features, riskiest first
+**Drawn by hand:** <only if the user wants generated art: how many Codex pictures the plan expects, and what for>
 **Not in it:**
 **The first grey box must answer:** <one question, such as "is drifting fun on its own?">
 **We stop or rethink if:** <what would prove the idea does not work>
@@ -106,7 +107,7 @@ More than seven features? Show the list and ask what to leave for later.
 
 ## The yes
 
-Show the whole page in the chat, with the reference pictures and your guesses in view. Put the guesses about **the road** and **coming back** first, and say them as what will happen to the player ("if the boss kills you, you repeat the whole map"): inside a long page people say yes without seeing them, and find out playing. Then say roughly how many agent runs the build will take (`team.md`), and ask: **"Is this the game? Change anything you like; when you say yes, I start building."** Silence, or "looks interesting", is not a yes.
+Show the whole page in the chat, with the style picture and your guesses in view. Put the guesses about **the road** and **coming back** first, and say them as what will happen to the player ("if the boss kills you, you repeat the whole map"): inside a long page people say yes without seeing them, and find out playing. Then say roughly how many agent runs the build will take (`team.md`), and ask: **"Is this the game? Change anything you like; when you say yes, I start building."** Silence, or "looks interesting", is not a yes.
 
 ## After the yes
 

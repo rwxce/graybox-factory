@@ -6,7 +6,7 @@ After the user says yes to `GAME.md`, you build the game on your own until it is
 
 ## The size of the job
 
-Fit the method to the game. A three-minute game does not need the team of a week-long one: fewer pictures, one critic, one stranger on the device it is for. What stays is the order: fun first, the look decided early, played before it is handed over.
+Fit the method to the game. A three-minute game does not need the team of a week-long one: fewer pictures (the art plan says how many), one critic, one stranger on the device it is for. What stays is the order: fun first, the look decided early, played before it is handed over.
 
 ## The line
 
@@ -17,7 +17,7 @@ Each stage starts only when the one before passes its gate.
 | 0. **Roadmap and contracts** (`team.md`) | every task has an owner, its files and a done-when; `window.__game` and the event names are written down |
 | 1. **Grey boxes**, the riskiest part first, with the control panel, the feel wiring and `window.__game.view` | the playtest goes through the title screen, wins, loses (if the game can be lost), passes every rule in `GAME.md`, and `feel.missing()` is empty |
 | 2. **One goal** (below), with a fun critic on each build | the goal is reached inside its limits, and no stretch over 60 s without a decision |
-| 3. **Models and art**, one worker per piece, to the look in `design/look/look.md` | each piece passes the critic in `model-from-images.md`, and the playtest still passes |
+| 3. **Models and art**, one worker per model and one artist for the pictures, to the look in `design/look/look.md` | with Codex pictures, the art plan is ready and each family's sample is approved in the running game before the rest is drawn (`plan-codex-art`); each piece passes the critic in `model-from-images.md`, and the playtest still passes |
 | 4. **Effects and sound** (`feel.md`) | the feel gate passes, at 60 fps on the real graphics card |
 | 5. **The look** (`look.md`, part 2, and the critic below), title screen included (`menus.md`) | `node dev/look.mjs gate` passes: every target shot 4 of 5 or more, no serious fault |
 | 6. **Generated assets and cinematics**, only if the user asked for them (`generate.md`, `game-cinematics`) | the shot list passes its check, and the game's own shots are in. Paid shots wait for the user's yes |
@@ -97,6 +97,7 @@ Then they play, and what they report comes first:
 - **Something is wrong:** load the sibling skill `fix-reported-bug` before the first edit.
 - **Do not make them ask.** Tell them when a thing is live, with the link; show new pictures as soon as they are in; when a wait ends (a quota, a check), carry on. If they have to ask "how is it going?" or "tell me when it's ready", you told them too little.
 - **A fix never waits** for tuning or art. Work that takes long goes on its own branch.
+- **When the Codex quota ends**, the game goes on with stand-ins and the list of what is left; finish the list when the window opens (`plan-codex-art`).
 - **Pictures and covers for sharing** carry the game's title and text in English, unless they ask for another language.
 
 Their changes go back into the line at the stage they touch. When they say it is finished, remove the panel (`panel.md`) and offer to publish, unless they said it stays with them.

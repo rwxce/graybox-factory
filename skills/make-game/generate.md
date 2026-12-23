@@ -6,7 +6,7 @@ The idea comes from [threejs-game-skills](https://github.com/majidmanzarpour/thr
 
 | Asset | Our tool | Instead of |
 |---|---|---|
-| Pictures: concept art, textures and their maps, skies, icons, logos, key art | **Codex CLI** image generation (`look.md`, step 2) | Gemini image API |
+| Pictures: concept art, textures and their maps, skies, icons, logos, key art | **Codex CLI** image generation, planned and drawn with `plan-codex-art` | Gemini image API |
 | 3D models | **TRELLIS.2 or Pixal3D, then Blender**: the concept picture becomes a textured mesh, and Blender cleans, rigs and fits it (section 3); or Blender alone, a build script per piece (`model-from-images.md`) | Tripo, Meshy and other image-to-3D services |
 | Music and ambience loops | **ACE-Step 1.5**, locally (`game-music`) | ElevenLabs music |
 | Sound effects | **Web Audio** synthesis (`feel.md`, part 4) | ElevenLabs sound effects |
@@ -29,18 +29,18 @@ From `GAME.md`, `design/look/look.md` and the event table in `design/feel.md`, l
 | Sound effects, ambience, music, stingers | audio | Web Audio synthesis |
 | Intro, ending, trailer | video (`game-cinematics`) | in-game shots |
 
-Leave out what the game does not need. Five well-chosen assets beat forty.
+Leave out what the game does not need. Five well-chosen assets beat forty. The pictures of this list go into the art plan of the sibling skill `plan-codex-art`: what each is for, its size in the game, and who makes it.
 
 ## 2. Ask once, with what it takes
 
-Show the list, the tool for each line, roughly how long it takes, what has to be downloaded (ACE-Step's models are about 11 GB) and anything paid (only video) with its price from the service's page that day, retries included. Only a yes to that counts. Keys for a paid service go in environment variables, never in the chat, the code or the repository.
+Show the list, the tool for each line, the Codex calls the art plan expects (they spend the user's quota), roughly how long it takes, what has to be downloaded (ACE-Step's models are about 11 GB) and anything paid (only video) with its price from the service's page that day, retries included. Only a yes to that counts. Keys for a paid service go in environment variables, never in the chat, the code or the repository.
 
 ## 3. Generate
 
-One worker per asset (`team.md`), each starting with **one representative item** before the rest of its kind.
+One worker per 3D model, sound or video (`team.md`), and a single one for all the pictures, because they share a look, a plan and a quota. Each starts with **one representative item** before the rest of its kind.
 
-- **Images.** Codex CLI, with the user's strongest image model for anything that ships (`codex exec -m <model> …`, run in the asset's folder as in `look.md`). Prompts come from `look.md`: palette in hex, light, style, what must read. Textures: seamless, top-down, flat light; then ask for the normal and roughness maps from the same picture, pixel-aligned. Cut-outs: transparent PNG, checked for fake checkerboards.
-- **3D.** Codex draws a clean concept of the piece: one object, centred, plain background, full silhouette, even light, no text. Then one of two routes:
+- **Images.** Follow `plan-codex-art`: size first, one sample per family approved in the running game, and its script for every call. Style and palette come from `look.md`. Textures: seamless, top-down, flat light; then make the normal and roughness maps from that picture with code or Material Maker, and ask Codex for them only if those are not good enough. Cut-outs: transparent PNG, checked for fake checkerboards.
+- **3D.** Codex draws a clean concept of the piece, as one more line of the art plan: one object, centred, plain background, full silhouette, even light, no text. Then one of two routes:
   - **TRELLIS.2 or Pixal3D, then Blender**, for organic or detailed pieces (creatures, characters, statues, props with many shapes). The chain is: concept picture → textured mesh → Blender → game asset.
     - [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) (Microsoft, MIT, 4B parameters) turns one picture into a textured PBR mesh as `.glb` (its `example.py`: `Trellis2ImageTo3DPipeline.from_pretrained("microsoft/TRELLIS.2-4B")`, then `o_voxel.postprocess.to_glb`). Ask for a modest `decimation_target` and `texture_size` (2048).
     - [Pixal3D](https://github.com/TencentARC/Pixal3D) (Tencent ARC, MIT) installs on top of TRELLIS.2 and keeps the mesh aligned with the picture. It also takes **several views** (`inference_mv.py --views_dir`), so the front, side and back concepts from Codex all count, and it has a `--low_vram` mode. Try it first when the views agree.
@@ -66,4 +66,4 @@ A generated file is not done until it looks right in play:
 
 ## 5. Record where it came from
 
-In `CREDITS.md`, for each generated asset: the service and model, the date, the prompt file, and the service's terms for commercial use. Stores such as Steam ask about generated content that ships; this list is the answer.
+In `CREDITS.md`, for each generated asset: the service and model, the date, the prompt file (`design/art/takes/` keeps one per picture), and the service's terms for commercial use. Stores such as Steam ask about generated content that ships; this list is the answer.

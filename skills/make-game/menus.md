@@ -24,7 +24,7 @@ Rules:
 
 ## Designing the title screen
 
-Design it in the creative phase with the look (`look.md`): the title screen is the fourth target shot, with its own reference picture.
+Design it in the creative phase with the look (`look.md`): the title screen is the fourth target shot, described in words like the others.
 
 1. **Look at real ones first.** The [Game UI Database](https://www.gameuidatabase.com/) holds tens of thousands of screens from more than a thousand games; filter by *Main Menu* or *Title Screen*, and by genre. Pick three or four games of the same kind from `design/research.md` and write in `design/look/menus.md` what each does: where the logo sits, what is behind it, how the buttons look, what moves. Take the pattern, never the picture: those screens belong to their publishers.
 2. **Choose what is behind the logo**, from cheapest to richest:
@@ -32,7 +32,7 @@ Design it in the creative phase with the look (`look.md`): the title screen is t
    - **A composed scene**: the hero posed, one strong light, fog, the title in the sky. Built with `window.__game.view("title")` so the look check scores it.
    - **Key art**: a painted picture, generated only when the user asks (`generate.md`), with the live world as a fallback while it loads.
    - **A short loop** from a cinematic, only when the user asks for cinematics (`game-cinematics`).
-3. **The logo.** The game's name set in a display font that fits the genre, or a logo drawn with Codex CLI (`look.md`, step 2) as a transparent PNG, with the name also as page text for screen readers. Check it reads at 200 px wide on a phone.
+3. **The logo.** The game's name set in a display font that fits the genre, or, when the lettering itself is the picture, a logo drawn with Codex CLI (a piece of the art plan, `plan-codex-art`) as a transparent PNG, with the name also as page text for screen readers. Check it reads at 200 px wide on a phone.
 4. **Buttons in the game's language.** Take shapes, borders and motion from the world: a radio dial, a museum label, a sonar ping. Colours from the palette through the five CSS variables in `index.html` (`--ink`, `--dim`, `--panel`, `--accent`, `--accent-ink`). Hover and focus get a sound and a small motion (`feel.md`, every UI button is an event).
 5. **One thing moves** besides the background: the logo breathes, dust passes the lamp, the needle twitches. Stillness reads as a loading screen.
 6. **Music starts on the first input** and keeps playing into the game or crossfades. Music on the title screen is the cheapest way to make a game feel finished.
