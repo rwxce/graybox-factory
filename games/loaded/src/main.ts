@@ -116,6 +116,7 @@ function events(d: Duel) {
     if (e.type === 'handsUp') leanIn(1); if (e.type === 'sorry') leanIn(0)
     if (e.type === 'hop') dice.hop(e.i!, 1); if (e.type === 'cheat' && e.kind === 'thump') { shake(0.8); for (let i = 0; i < 5; i++) dice.hop(i, 0.4 + Math.random() * 0.5, true) }
     if (e.type === 'seen') shake(0.6)
+    if (e.type === 'seen' || e.type === 'hand') hand.die = hand.dir = null // a finger still down holds nothing any more
   }
 }
 let before = performance.now(), frames = 0

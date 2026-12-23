@@ -31,6 +31,7 @@ const LESSON: Step[] = [
   { say: 'learn.eyes', at: () => 3, when: (d) => mine(d, 1, 2) },
   { say: 'learn.bait', at: () => 0, when: (d) => mine(d, 1, 2), want: (a) => a.do === 'keep' && a.i === 0, done: (d) => d.me.kept[0] && d.eyes.at < 0.3 },
   { say: 'learn.tip', at: () => 3, when: (d) => mine(d, 1, 2), want: (a) => a.do === 'push' && a.i === 3 && a.dir === 'up', done: (d) => d.tipped === 3, drag: 'up' },
+  { say: 'learn.sides', at: () => 3, when: (d) => mine(d, 1, 2) },
   { say: 'learn.tipped', at: () => STOP, when: (d) => mine(d, 1, 2), want: does('stop'), done: (d) => d.me.done },
   { say: 'learn.end', at: () => '.matches.his', when: score, ok: 'learn.go' },
 ]

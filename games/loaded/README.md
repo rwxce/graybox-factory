@@ -43,7 +43,7 @@ There is no money in the game, real or pretend, and nothing to buy.
 
 ## Learning it
 
-The first Play opens with a guided hand against Pim (also under "Learn to play"): thirteen short steps, each with the page dark but for the one thing to touch, and it goes on when you have done it. Every later table shows its one new thing the same way. `src/ui/coach.ts`.
+The first Play opens with a guided hand against Pim (also under "Learn to play"): fourteen short steps, each with the page dark but for the one thing to touch, and it goes on when you have done it. Every later table shows its one new thing the same way. `src/ui/coach.ts`.
 
 ## Build notes
 
