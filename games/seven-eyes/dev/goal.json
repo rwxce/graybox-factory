@@ -1,0 +1,7 @@
+{
+  "goal": { "minutes": [4, 6] },
+  "limits": { "eyes": [5, 7], "gutLoses": [65, 100], "wait": [0, 25] },
+  "measure": "node dev/measure.mjs",
+  "runs": 1,
+  "passes": 12
+}

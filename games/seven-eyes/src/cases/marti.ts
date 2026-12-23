@@ -66,7 +66,7 @@ export default {
         answer: family },
       { claim: ['Aquest bigoti és de família', 'Este bigote es de familia', 'This moustache runs in the family'], picture: ['marti', 'mar_bigoti'],
         proofs: [{ thing: 'moustache', from: 7.5, to: 9.35 }, { thing: 'martina', room: 'kitchen', from: 7.5, to: 9.35 }, { thing: 'martina:hat', room: 'kitchen', from: 7.5, to: 9.35 }, { thing: 'martina:hand', from: 1.05, to: 1.55 }], answer: swim },
-      { claim: ['La Martina és a Girona i no ha sigut', 'Martina está en Girona y no ha sido', 'Martina’s in Girona and it wasn’t her'], picture: ['no', 'martina', 'mar_pot:buit'],
+      { claim: ['La Martina no ha sigut', 'Martina no ha sido', 'It wasn’t Martina'], picture: ['no', 'martina', 'mar_pot:buit'],
         proofs: [{ thing: 'jar', from: 12.3, to: 16 }, { thing: 'martina', room: 'pantry', from: 12.05, to: 15.6 }, { thing: 'martina:hand', from: 12.35, to: 13.5 }],
         answer: [
           { who: 'marti', mood: 'shout', wait: 0.7, text: ['Aquesta sí que és la Martina!', '¡Esa sí que es Martina!', 'Now that one IS Martina!'] },

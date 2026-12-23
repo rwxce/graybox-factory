@@ -43,6 +43,6 @@ if (only && FILES[only]) void road.jump(only, q.get('v') === '1' ? 1 : 0); else 
 ;(window as any).__game = {
   /** Things that happened and made no sound. */
   silent: () => Object.keys(counts).filter((e) => counts[e as keyof typeof counts] && !heard(e)),
-  table, road, counts, start: () => road.fresh(), at: road.at.bind(road),
+  table, road, counts, start: () => road.fresh(), at: road.at.bind(road), view: road.view.bind(road),
   get state() { const g = table.game; return { ready: true, phase: road.phase, screen: topScreen(), mode: table.mode, night: g?.night, caseId: table.def?.id, variant: table.variant, rung: g?.run.rung ?? 0, rungs: table.def?.rungs?.length, t: table.t, eye: table.room, pointed: table.chosen, eyesOpen: g?.eyes.filter(Boolean).length ?? 7, seals: g?.seals, closed: g?.closed, queue: g?.queue, errors } },
 }
