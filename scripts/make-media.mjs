@@ -1,6 +1,9 @@
 // Redraws every brand image from the logo and the real demo: icons, the share card, and the README pictures.
-// Usage: pnpm build:site && pnpm media        (pnpm media --scan saves one split frame per second to pick from,
-//                                              pnpm media --icons redraws only the icons; it needs no build)
+// Usage: pnpm build:site && pnpm media    icons, the logo on the share card and the banner, and the pictures of the site
+//        pnpm media --icons               only the icons and the logo on the card and the banner; it needs no build
+//        pnpm media --race                also photographs the race again. The race changes with the game, so look at
+//                                         every picture before keeping it
+//        pnpm media --scan                saves one split frame per second of the race, to pick HERO_AT and PAIR_AT from
 import { mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +17,7 @@ const PAIR_AT = 12;
 const HERO_AT = 30;
 const scan = process.argv.includes("--scan");
 const onlyIcons = process.argv.includes("--icons");
+const newRace = process.argv.includes("--race");
 
 const data = (buffer, type) => `data:${type};base64,${buffer.toString("base64")}`;
 const logo = data(readFileSync(join(root, "docs/media/logo.png")), "image/png"); // square corners, 1024 px
@@ -74,8 +78,8 @@ const split = ({ greybox, art }) => `
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="M56 0 44 100" stroke="#fff6ec" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>`;
 
 const colours = ["#ff5a1f", "#ffc53d", "#22d3ae", "#3d8bff", "#9b5cff", "#ff4d6d", "#ff5a1f"];
-const card = (pictures, s) => `${split(pictures)}
-  <div style="position:absolute;inset:0;clip-path:polygon(0 0,56% 0,44% 100%,0 100%);background:linear-gradient(90deg,#170d26eb,#170d2699 50%,#170d2600 92%)"></div>
+const shade = `<div style="position:absolute;inset:0;clip-path:polygon(0 0,56% 0,44% 100%,0 100%);background:linear-gradient(90deg,#170d26eb,#170d2699 50%,#170d2600 92%)"></div>`;
+const card = (behind, s, words = "visible") => `<style>h1,p{visibility:${words}}</style>${behind}
   <div style="position:absolute;left:${64 * s}px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center">
     <img src="${logo}" style="width:${132 * s}px;border-radius:22%">
     <h1 style="font-size:${84 * s}px;line-height:.95;letter-spacing:-.04em;margin-top:${26 * s}px"><span style="color:#cfc9db">Graybox</span><br>${[..."Factory"].map((c, i) => `<span style="color:${colours[i]}">${c}</span>`).join("")}</h1>
@@ -85,6 +89,12 @@ const card = (pictures, s) => `${split(pictures)}
 // Under 40 px the whole logo turns to mush, so the small ones come closer to the hero and leave most of the box out.
 const icon = (size, { close = false, round = false } = {}) => `<style>html,body{background:transparent}</style>
   <div style="width:${size}px;height:${size}px;border-radius:${round ? "22%" : 0};background:url(${logo}) ${close ? "48% 3%/145%" : "0 0/100%"}"></div>`;
+// The logo again on a finished card, in its place: the race behind it stays as it was chosen.
+async function relogo(path, width, height, s, options) {
+  const type = path.endsWith(".jpg") ? "image/jpeg" : "image/png";
+  const old = `<img src="${data(readFileSync(join(root, path)), type)}" style="position:absolute;inset:0;width:100%;height:100%">`;
+  await render(card(old, s, "hidden"), width, height, join(root, path), options);
+}
 async function icons() {
   const save = (size, path, options) => render(icon(size, options), size, size, join(root, "site/public", path), { omitBackground: true });
   await save(136, "logo.png", { close: true, round: true }); // the header shows it at 34 px
@@ -93,26 +103,32 @@ async function icons() {
   await save(180, "apple-touch-icon.png"); // iOS rounds the corners itself
 }
 
+const jpeg = { type: "jpeg", quality: 86 };
 try {
-  await icons();
-  const race = onlyIcons ? null : await openRace();
-  if (onlyIcons) {
-    // done
-  } else if (scan) {
+  if (scan) {
+    const race = await openRace();
     const dir = join(tmpdir(), "graybox-media");
     mkdirSync(dir, { recursive: true });
     for (let s = 3; s <= 60; s++) await render(split(await shoot(race, s)), 800, 400, join(dir, `${String(s).padStart(2, "0")}.png`));
     console.log(dir);
   } else {
-    const jpeg = { type: "jpeg", quality: 86 };
-    const pair = await shoot(race, PAIR_AT);
-    const hero = await shoot(race, HERO_AT);
-    await render(card(hero, 1.12), 1600, 800, join(root, "docs/media/banner.jpg"), jpeg);
-    await render(card(hero, 0.88), 1200, 630, join(root, "site/public/og.png"));
-    await render(`<img src="${hero.art}" style="width:100%;height:100%;object-fit:cover;object-position:75%">`, 1040, 650, join(root, "site/public/games/rally.jpg"), jpeg);
-    for (const mode of ["greybox", "art"]) {
-      await render(`<img src="${pair[mode]}" style="width:100%;height:100%;object-fit:cover">`, 1000, 562, join(root, `docs/media/${mode}.jpg`), jpeg);
+    await icons();
+    if (newRace) {
+      const race = await openRace();
+      const pair = await shoot(race, PAIR_AT);
+      const hero = await shoot(race, HERO_AT);
+      await render(card(split(hero) + shade, 1.12), 1600, 800, join(root, "docs/media/banner.jpg"), jpeg);
+      await render(card(split(hero) + shade, 0.88), 1200, 630, join(root, "site/public/og.png"));
+      await render(`<img src="${hero.art}" style="width:100%;height:100%;object-fit:cover;object-position:75%">`, 1040, 650, join(root, "site/public/games/rally.jpg"), jpeg);
+      for (const mode of ["greybox", "art"]) {
+        await render(`<img src="${pair[mode]}" style="width:100%;height:100%;object-fit:cover">`, 1000, 562, join(root, `docs/media/${mode}.jpg`), jpeg);
+      }
+    } else {
+      await relogo("docs/media/banner.jpg", 1600, 800, 1.12, { type: "jpeg", quality: 92 });
+      await relogo("site/public/og.png", 1200, 630, 0.88);
     }
+  }
+  if (!scan && !onlyIcons) {
     const site = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await site.goto(`http://localhost:${PORT}/en/`);
     await site.waitForSelector("#factory.is-ready");
