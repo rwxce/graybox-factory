@@ -15,7 +15,7 @@ export type HeadId = KidId | 'remei' | 'page' | 'melcior' | 'gaspar' | 'baltasar
 /** The face in front of the fire. */
 export type Mood = 'smug' | 'swear' | 'calm' | 'nervous' | 'shock' | 'collapse' | 'think' | 'excuse' | 'proud' | 'sulk' | 'sweet' | 'sleepy' | 'whisper' | 'shout' | 'eat' | 'smile' | 'weep'
 
-export type Pose = 'stand' | 'sit' | 'kneel' | 'reach' | 'eat' | 'lie' | 'point' | 'hold' | 'hide' | 'whisper' | 'crouch' | 'push' | 'pull' | 'swear' | 'shrug' | 'run' | 'tiptoe' | 'climb'
+export type Pose = 'stand' | 'sit' | 'kneel' | 'reach' | 'eat' | 'lie' | 'point' | 'hold' | 'hide' | 'whisper' | 'crouch' | 'push' | 'pull' | 'swear' | 'shrug' | 'run' | 'tiptoe' | 'climb' | 'haul'
 
 export type RoomId = string
 /** Which painted set a room is built from. */

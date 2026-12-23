@@ -156,7 +156,8 @@ export class Stage {
     if (focus) { const c = focus.centre(); c.x = Math.min(11.6, Math.max(4.4, c.x)); const lean = Math.max(0, 1 - ((glass?.k ?? 1) - 1) / 0.8); want.lerp(c, 0.85 * lean); eye.lerp(new THREE.Vector3(c.x, c.y + 0.6, c.z + 14), tune.pushIn * lean) }
     this.look.lerp(want, k); this.from.lerp(eye, k); cam.position.copy(this.from); cam.aspect = width / height; cam.lookAt(this.look); if (glass && glass.k > 1.0005) cam.setViewOffset(width, height, glass.x * width, glass.y * height, width / glass.k, height / glass.k); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
   }
-  size(w: number, h: number, dpr: number) { this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false) }
+  /** Cut paper has hard edges: an ordinary screen gets twice the pixels, as long as there are not too many. */
+  size(w: number, h: number, dpr: number) { this.renderer.setPixelRatio(Math.max(dpr, Math.min(2, Math.sqrt(3e6 / (w * h))))); this.renderer.setSize(w, h, false) }
   draw() { this.renderer.render(this.scene, this.camera) }
   /** Boxes on screen, 0-1, nearest to the player first. The finger and the fairness test read the same ones. */
   boxes(all = false) {

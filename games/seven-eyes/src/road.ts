@@ -154,7 +154,7 @@ export class Road {
   async view(id: string) {
     const tb = this.table, rest = async (ms = 1400) => { await new Promise((ok) => setTimeout(ok, ms)); tb.hearth.settle() }
     if (id === 'title') { this.title(); return rest(1600) }
-    const [name, room, t, rung, what] = ({ caught: ['canelons', 'kitchen', 8.2, 1, 'martina'], collapse: ['canelons', 'kitchen', 8.2, 1, 'martina'], bethlehem: ['gat', 'living', 11.9, 0, 'cat'], twins: ['bruna', 'living', 13.5, 0, null], kings: ['reis', '', 2.6, 0, null] } as Record<string, [string, string, number, number, string | null]>)[id]
+    const [name, room, t, rung, what] = ({ caught: ['canelons', 'kitchen', 9.1, 1, 'martina'], collapse: ['canelons', 'kitchen', 9.1, 1, 'martina'], bethlehem: ['gat', 'living', 11.9, 0, 'cat'], twins: ['bruna', 'living', 13.5, 0, null], kings: ['reis', '', 2.6, 0, null] } as Record<string, [string, string, number, number, string | null]>)[id]
     await this.at(name, { room, t, rung, play: false }); if (what && id !== 'bethlehem') tb.choose(what)
     if (id === 'collapse') { void tb.show(); return rest(1500) } await rest()
   }

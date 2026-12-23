@@ -17,7 +17,7 @@ for (const entry of Object.values(FILES)) for (let v = 0; v < entry.variants; v+
     for (const t of [...times].sort((a, b) => a - b)) {
       const room = def.rooms.find((r) => { st.pose(r.id, t); return st.actors.find((a) => a.thing.id === th.id)!.root.visible }); if (!room) continue
       const glass = new Zoom(); st.aim(null, 1, 1280, 800); const b = st.boxes(true).find((x) => x.id === th.id)!; glass.onto(+(q.get('k') ?? 1.55), b.x + b.w / 2, b.y + b.h * 0.38); glass.snap(); st.aim(null, 1, 1280, 800, glass); st.draw()
-      const p = glass, cx = (b.x + b.w / 2 - p.x) * p.k * 1280, cy = (b.y + b.h * 0.38 - p.y) * p.k * 800, c = document.createElement('canvas'); c.width = 400; c.height = 480; c.style.width = '100%'; c.getContext('2d')!.drawImage(s, cx - 260, cy - 312, 520, 624, 0, 0, 400, 480)
+      const p = glass, cx = (b.x + b.w / 2 - p.x) * p.k * 1280, cy = (b.y + b.h * 0.38 - p.y) * p.k * 800, c = document.createElement('canvas'); c.width = 400; c.height = 480; c.style.width = '100%'; c.getContext('2d')!.drawImage(s, (cx - 260) * s.width / 1280, (cy - 312) * s.width / 1280, 520 * s.width / 1280, 624 * s.width / 1280, 0, 0, 400, 480)
       const f = document.createElement('div'); f.textContent = `${def.id}${v || ''} ${th.id} ${t.toFixed(1)}`; f.prepend(c); wall.append(f)
     }
   }

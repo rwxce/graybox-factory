@@ -27,7 +27,7 @@ export class Hearth {
   settle() { for (const g of [...this.guests, this.peek]) if (g) { g.up = g.goal; g.face = { ...this.target(g) }; g.kick = 0; g.blink = 0 } }
   private target(g: Guest): Face {
     let f = MOODS[g.mood]
-    if (!g.talking && this.heat > 0.02 && this.guests.includes(g)) f = mixFace(f, { ...MOODS.nervous, tilt: f.tilt, lx: f.lx, ly: f.ly }, Math.min(1, this.heat))
+    if (!g.talking && this.heat > 0.02 && this.guests.includes(g)) f = mixFace(f, { ...MOODS.nervous, tilt: f.tilt, lx: f.lx || MOODS.nervous.lx, ly: f.ly }, Math.min(1, this.heat))
     if (!g.talking && (this.look.x || this.look.y)) f = { ...f, lx: this.look.x, ly: this.look.y }
     // Two or three who lie together keep an eye on each other.
     else if (this.guests.length > 1 && !g.talking) { const n = this.guests.indexOf(g), beat = Math.sin(this.t * 0.8 + n * 2.1); if (n >= 0 && beat > 0.1) f = { ...f, lx: (n < (this.guests.length - 1) / 2 || (n === 1 && this.guests.length === 3 && beat > 0.6) ? 1 : -1) * 0.75, bLy: f.bLy + 0.25 } }
@@ -73,7 +73,7 @@ export class Hearth {
     g.save(); nod(); g.drawImage(q.halo, 0, 0, s, s); g.restore()
     g.save(); g.beginPath(); g.rect(-s, top * s, s * 3, s * 2); g.clip(); g.drawImage(q.edge, 0, breath, s, s); g.restore()
     // Under a lifted chin there is neck, not a second chin: the row just below the jaw, pulled up.
-    if (top > spec.chin) { const px = (q.whole as HTMLImageElement).width; g.drawImage(q.whole, (spec.hx - slim) * px, (spec.chin + 0.022) * px, slim * 2 * px, 3, (spec.hx - slim) * s, (spec.chin - 0.06) * s + breath, slim * 2 * s, 0.084 * s) }
+    if (top > spec.chin) { const px = (q.whole as HTMLImageElement).width; g.drawImage(q.whole, (spec.hx - slim) * px, (spec.chin + 0.022) * px, slim * 2 * px, 3, (spec.hx - slim) * s, (spec.chin - 0.06) * s + breath, slim * 2 * s, 0.11 * s) }
     g.save(); neck(); g.drawImage(q.whole, 0, breath, s, s); g.restore()
     g.save(); nod()
     g.drawImage(q.skull, 0, 0, s, s); drawFace(g, spec, f, s, this.t, q.blink, q.talk, q.marks, q.skin, q.wet); g.restore(); g.restore()

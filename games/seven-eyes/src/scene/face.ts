@@ -16,7 +16,8 @@ export const MOODS: Record<Mood, Face> = {
   smile: F({ mc: 0.8, mo: 0.25, teeth: 1, low: 0.2, blush: 0.4 }),
   smug: F({ lidL: 0.45, lidR: 0.45, bLy: 0.2, bRy: 0.7, bRa: -8, mc: 0.55, ma: 0.5, mw: 0.85, tilt: -3 }),
   swear: F({ wide: 1.12, bLy: 0.75, bRy: 0.75, bLa: 10, bRa: 10, mc: 0.75, mo: 0.35, teeth: 1, mw: 1.25, tilt: 3 }),
-  nervous: F({ lx: 0.7, bLy: 0.45, bRy: 0.3, bLa: 18, bRa: 18, mc: -0.15, mw: 1.1, mo: 0.12, teeth: 1, sweat: 0.7, pupil: 0.8 }),
+  // Caught out, never frightened: heavy lids, a glance to the side, half a smile that does not hold.
+  nervous: F({ lidL: 0.3, lidR: 0.24, lx: 0.7, bLy: 0.2, bRy: 0.6, bLa: 12, bRa: 8, mc: 0.22, ma: 0.55, mw: 1.05, mo: 0.12, teeth: 1, sweat: 0.7, pupil: 0.8 }),
   shock: F({ lidL: -0.1, lidR: -0.1, wide: 1.32, pupil: 0.55, bLy: 1.25, bRy: 1.25, bLa: 8, bRa: 8, mw: 0.5, mo: 0.95, mc: 0, dy: -0.03, squash: -0.05 }),
   collapse: F({ lidL: 0.3, lidR: 0.12, wide: 1.1, pupil: 0.6, lx: -0.2, ly: 0.3, bLy: 0.2, bRy: 0.7, bLa: 26, bRa: 22, mw: 1.25, mo: 0.22, mc: -0.75, teeth: 1, sweat: 1, tilt: 5, dy: 0.05, squash: 0.06, blush: 0.8 }),
   think: F({ lx: 0.35, ly: -0.9, bLy: 0.8, bRy: 0.05, bLa: -6, bRa: 6, mw: 0.5, mc: -0.1, ma: 0.9, tilt: -6 }),
