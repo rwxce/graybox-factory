@@ -179,8 +179,11 @@ function saw(m: Mesh, n: THREE.Vector3, d: number): { keep: Mesh; off: Mesh; cap
   if (rim.length) {
     const u = new THREE.Vector3(n.y, n.z, n.x).cross(n).normalize(), w = new THREE.Vector3().crossVectors(n, u), mid = rim.reduce((s, a) => [s[0] + a[0], s[1] + a[1], s[2] + a[2]], [0, 0, 0]).map((x) => x / rim.length)
     const at = (a: number[]) => { const q = [a[0] - mid[0], a[1] - mid[1], a[2] - mid[2]]; return [q[0] * u.x + q[1] * u.y + q[2] * u.z, q[0] * w.x + q[1] * w.y + q[2] * w.z] }
-    const ring = rim.map((a) => ({ a, k: at(a) })).sort((p, q) => Math.atan2(p.k[1], p.k[0]) - Math.atan2(q.k[1], q.k[0])), push = (a: number[], k: number[], tone: number) => cap.v.push([a[0], a[1], a[2], n.x, n.y, n.z, k[0] * 1.6 + 0.5, k[1] * 1.6 + 0.5, tone, tone, tone]) - 1
-    const c = push(mid, [0, 0], 1), r = ring.map((x) => push(x.a, x.k, 1)); r.forEach((i, j) => cap.t.push([c, i, r[(j + 1) % r.length]]))
+    const ring = rim.map((a) => ({ a, k: at(a) })).sort((p, q) => Math.atan2(p.k[1], p.k[0]) - Math.atan2(q.k[1], q.k[0]))
+    // Pale in the middle, then the worn lip: darker, rounded over, and chipped unevenly by the file.
+    const push = (a: number[], k: number[], part: number, tone: number, lean: number) => { const p = [0, 1, 2].map((i) => mid[i] + (a[i] - mid[i]) * part), l = Math.hypot(k[0], k[1]) || 1, o = u.clone().multiplyScalar(k[0] / l).addScaledVector(w, k[1] / l).multiplyScalar(lean).add(n).normalize(); return cap.v.push([p[0], p[1], p[2], o.x, o.y, o.z, k[0] * part * 1.6 + 0.5, k[1] * part * 1.6 + 0.5, tone, tone * (0.86 + tone * 0.14), tone * (0.7 + tone * 0.3)]) - 1 }
+    const c = push(mid, [0, 0], 0, 1, 0), at3 = ring.map((x) => { const j = Math.sin(x.k[0] * 41 + x.k[1] * 23) * 0.5 + Math.sin(x.k[0] * 97 - x.k[1] * 71) * 0.5; return [push(x.a, x.k, 0.78 + j * 0.07, 0.9, 0.12), push(x.a, x.k, 0.91 + j * 0.05, 0.62, 0.55), push(x.a, x.k, 1, 0.26, 0.95)] })
+    at3.forEach((p, j) => { const q = at3[(j + 1) % at3.length]; cap.t.push([c, p[0], q[0]]); for (const k of [0, 1]) cap.t.push([p[k], p[k + 1], q[k]], [q[k], p[k + 1], q[k + 1]]) })
   }
   return { keep, off, cap }
 }
@@ -234,12 +237,12 @@ function lump(at: THREE.Vector3, out: THREE.Vector3, r: number, tall: number, co
 }
 const onFace = (f: Face, x: number, y: number, z = 0.5) => vec(AXIS[f]).multiplyScalar(z).addScaledVector(vec(SIDE[f].u), x).addScaledVector(vec(SIDE[f].v), y)
 
-/** The plug goes where it covers no pip. */
+/** The plug goes where it covers no pip, and it is square: a round one was taken for a pip. */
 function leadPlug(die: Die): Mesh {
   const f = die.lead as Face, pips = pipsOf(die, f); let bx = 0, by = 0, best = -1
   for (let x = -0.26; x <= 0.27; x += 0.02) for (let y = -0.26; y <= 0.27; y += 0.02) { const d = Math.min(0.19, ...pips.map((p) => Math.hypot(p.x - x, p.y - y) - p.r)) - Math.hypot(x, y) * 0.05; if (d > best) { best = d; bx = x; by = y } }
-  const r = Math.min(0.15, Math.max(0.085, best - 0.012)), out = vec(AXIS[f]), dark = new THREE.Color('#2c2a2c'), grey = new THREE.Color('#6d7788')
-  return joined([lump(onFace(f, bx, by, 0.4975), out, r * 1.16, 0.006, dark, 2, 22, 0.03), lump(onFace(f, bx, by), out, r, 0.03, grey, 7, 20, 0.05, 0.22)])
+  const r = Math.min(0.15, Math.max(0.085, best - 0.012)), out = vec(AXIS[f]), dark = new THREE.Color('#2c2a2c'), grey = new THREE.Color('#aab6c8')
+  return joined([lump(onFace(f, bx, by, 0.4975), out, r * 1.42, 0.006, dark, 2, 4, 0), lump(onFace(f, bx, by), out, r * 1.18, 0.03, grey, 7, 4, 0, 0.22)])
 }
 function string(): Mesh {
   // Twice round and a knot with two loose ends, on the edge between two faces so that it shows from most sides.
@@ -334,7 +337,7 @@ function cutMaterial() {
     for (const [turn, n] of [[0.62, 120], [-0.5, 70]]) for (let i = 0; i < n; i++) { const px = rnd() * 256, py = rnd() * 256, l = 12 + rnd() * 60, dx = Math.cos(turn + rnd() * 0.12) * l, dy = Math.sin(turn + rnd() * 0.12) * l; x.strokeStyle = alpha(rnd() < 0.55 ? '#7a5228' : '#fffaf0', 0.16 + rnd() * 0.34); x.lineWidth = 0.6 + rnd() * 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + dx, py + dy); x.stroke() }
     for (let i = 0; i < 90; i++) { x.fillStyle = alpha('#5d3a1c', 0.25 + rnd() * 0.4); x.beginPath(); x.ellipse(rnd() * 256, rnd() * 256, 0.8 + rnd() * 1.8, 0.6 + rnd(), rnd() * 3, 0, 7); x.fill() }
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping
-    return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 1.4, roughness: 0.9 })
+    return new THREE.MeshStandardMaterial({ map, bumpMap: map, vertexColors: true, bumpScale: 1.4, roughness: 0.9 })
   })
 }
 const goldMaterial = () => mat('gold', () => new THREE.MeshStandardMaterial({ color: '#ffc24a', metalness: 1, roughness: 0.24, envMap: cellar(), envMapIntensity: 2.2 }))

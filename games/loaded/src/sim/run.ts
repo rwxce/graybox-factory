@@ -26,9 +26,9 @@ export function sit(r: Run) { r.stage = 'duel'; r.tries[r.table]++; r.duel = cre
 export function leave(r: Run) {
   const d = r.duel!, won = d.phase === 'won'
   // Dice come home. A swallowed one too, and nobody asks how. Lent ones stay.
-  const mine = [...d.me.dice, d.sleeve, d.swallowed].filter((x): x is Die => !!x && x.id < LENT)
+  const mine = [...d.me.dice, d.sleeve, ...d.swallowed].filter((x): x is Die => !!x && x.id < LENT)
   r.dice = r.dice.map((x) => mine.find((y) => y.id === x.id) ?? x); if (r.sleeve) r.sleeve = mine.find((y) => y.id === r.sleeve!.id) ?? r.sleeve
-  r.stats.hands += d.hand + 1; r.stats.seconds += d.t; if (d.swallowed) r.stats.swallowed++
+  r.stats.hands += d.hand + 1; r.stats.seconds += d.t; r.stats.swallowed += d.swallowed.length
   if (won) {
     for (const g of d.won) r.bag.push({ ...g, id: r.ids++ })
     if (r.nailed) { r.bag.push(r.nailed); r.nailed = null }

@@ -34,7 +34,7 @@ The game opens in Catalan, Spanish or English, as your browser does. You can cha
 ## How it works
 
 - **The eyes are the game.** They look at one spot of the table at a time, and follow what you touch. A trick anywhere else goes unseen.
-- **Suspicion.** Being seen fills it, and so do crooked dice that win. At the top: "Hands on the table!" One crooked die in sight and the table is lost. You may swallow one.
+- **Suspicion.** Being seen fills it, and so do crooked dice that win. At the top: "Hands on the table!" One crooked die in sight and the table is lost. Two fit in your mouth.
 - **The workshop.** Paint adds a pip, lead and a file change what comes up, and the jars hold stranger things. Every rival has a nose for one trick and none for another; the cellar talks about it.
 - **Losing** costs a piece of clothing and you play the same table again. There is no game over.
 - **Saving.** After every hand, in the workshop and on leaving. Continue puts you back at the same table.

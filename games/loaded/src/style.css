@@ -76,3 +76,9 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 .pushing .buttons { opacity: 0; transition: opacity .12s } /* while the finger pushes a die the arm lies there, and nothing else can be pressed */
 /* the one that works all the time is painted whole; the strip only shows under it on a very tall page */
 .hand[data-on=tip] { width: 192px; height: 288px; margin: -7px 0 0 -107px; background: url(./assets/arm.webp) 0 0 / 100% 100% no-repeat; transform-origin: 107px 7px } .hand[data-on=tip]::after { left: 7.5%; width: 84%; transform: none; background: linear-gradient(90deg, #ffb64838, #0000 16%, #0000 50%, #000b), url(./assets/sleeve.webp) 0 0 / 100% auto }
+.pushing .bubble { opacity: 0 }
+.hints span { translate: var(--dx, 0) 0 }
+.pop.stink { color: var(--green); font-size: 20px; display: flex; align-items: center; gap: 3px } .pop.stink svg { width: 20px; height: 20px }
+.worth { position: absolute; left: -22px; top: -12px; width: 44px; text-align: center; font-size: 16px; line-height: 24px; border-radius: 9px; color: #d9efff; background: #1d1420d0; pointer-events: none }
+
+.panel > button:only-of-type { grid-column: 1 / -1 }

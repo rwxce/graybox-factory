@@ -34,7 +34,7 @@ export class Fx {
   /** Answers whether the event was shown. */
   event(e: Ev, d: Duel): boolean {
     const l = LOOK[e.type]; if (typeof l === 'string') return true
-    const [b, at] = l, z = at === 'him' || (e.type === 'match' && e.who === 'him') ? -2.4 : at === 'mid' ? 0.4 : 2.3
+    const [plainly, at] = l, great = e.type === 'winHand' && (e.n ?? 0) >= 90, b = great ? { ...plainly, n: 150, speed: 5.4, up: 5, size: 0.17, life: 1.7 } : plainly, z = at === 'him' || (e.type === 'match' && e.who === 'him') ? -2.4 : at === 'mid' ? 0.4 : 2.3
     if (at === 'die' && e.i !== undefined && e.i >= 0) { const s = spot(e.i); this.burst(b, s.x, 0.9, s.z + (d.me.kept[e.i] ? 0.4 : 0)) } else if (at === 'dice') for (let i = 0; i < 5; i++) { const s = spot(i); this.burst({ ...b, n: Math.ceil(b.n / 5) }, s.x, 1, s.z) } else this.burst(b, 0, 0.5, e.type === 'match' && e.who === 'me' ? 2.8 : z)
     if (b.n >= 26 && !settings.reduced) { this.flash.color.set(b.color); this.flash.position.set(0, 2, z); this.flash.intensity = b.n * 1.3 }
     return true

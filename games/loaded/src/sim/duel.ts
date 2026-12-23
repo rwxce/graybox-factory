@@ -22,8 +22,8 @@ export type Duel = {
   tricks: number; distractions: number; spoilt: boolean // spoilt: they saw it, so this hand is theirs
   cheat: { kind: CheatId; done: boolean; i: number; was: number } | null; pointing: boolean; told: number // told: what they say their sum is
   egg: number // seconds an egg has been rolling, or -1
-  gifted: boolean; stolen: Die | null // stolen: the die the inspector has pocketed
-  talks: number; swallowed: Die | null; won: Die[] // dice taken from the rival
+  tipped: number; gifted: boolean; handsFor: number; searched: number; stolen: Die | null // stolen: the die the inspector has pocketed
+  talks: number; swallowed: Die[]; eating: boolean; won: Die[] // eating: in this search you have begun to swallow. won: dice taken from the rival
   handsFrom: Phase; caught: boolean; busy: number; idle: number; maxIdle: number // the longest time with nothing to decide
   events: Ev[]
 }
@@ -37,6 +37,7 @@ export const myCount = (d: Duel): Count => count(d.me.dice, d.me.lies.map((l) =>
 export const hisCount = (d: Duel): Count => count(d.him.dice, d.him.lies.map((l) => l.top))
 /** Which of the two replies pleases, by turn. The words in strings.ts follow this order. */
 export const PLEASES = [0, 1, 1, 0] // fixed: the words depend on it
+export const MOUTHFUL = 2 // fixed: dice that fit in one mouth. The words of the search say it
 export const LENT = 1000 // fixed: ids of the rival's dice, and of those they lend you, start here
 const HIS = LENT
 
@@ -47,13 +48,13 @@ export function createDuel(table: number, dice: Die[], sleeve: Die | null, seed:
     table, seed, t: 0, phase: 'deal', wait: 1, hand: 0, first: 'me', matches: [5, 5], stake: 1, doubled: [false, false],
     me: side(dice), him: side([1, 2, 3, 4, 5].map((i) => own(table, HIS + i))), sleeve, suspicion: 0, bare,
     eyes: { on: true, left: 1.5, warned: false, at: 2, to: 2, wise: 0 }, push: null, pull: null, tricks: 1, distractions: 3, spoilt: false,
-    cheat: null, pointing: false, told: -1, egg: -1, gifted: false, stolen: null, talks: 0, swallowed: null, won: [], handsFrom: 'mine', caught: false, busy: 0, idle: 0, maxIdle: 0, events: [],
+    cheat: null, pointing: false, told: -1, egg: -1, tipped: -1, gifted: false, handsFor: 1, searched: 0, stolen: null, talks: 0, swallowed: [], eating: false, won: [], handsFrom: 'mine', caught: false, busy: 0, idle: 0, maxIdle: 0, events: [],
   }
   deal(d); return d
 }
 function deal(d: Duel) {
   const dice = d.me.dice.map((x, i) => x ?? plain(HIS + 50 + i)); d.me = side(dice); d.him = side(d.him.dice.map((x) => (x!.gold ? own(d.table, x!.id - 19) : x)))
-  d.stake = 1; d.spoilt = false; d.push = d.pull = null; d.egg = -1; d.told = -1; d.tricks = d.table >= TWO_TRICKS ? 2 : 1; d.pointing = false; d.eyes.wise = Math.max(0, d.eyes.wise - 1)
+  d.stake = 1; d.spoilt = false; d.push = d.pull = null; d.egg = -1; d.told = -1; d.tricks = d.table >= TWO_TRICKS ? 2 : 1; d.tipped = -1; d.pointing = false; d.eyes.wise = Math.max(0, d.eyes.wise - 1)
   const kinds = rival(d).cheats; d.cheat = has('accuse', d.table) && kinds.length && random(d) < tune.rivalCheat ? { kind: kinds[Math.floor(random(d) * kinds.length)], done: false, i: -1, was: 0 } : null
   d.phase = 'deal'; d.wait = 0.6; emit(d, { type: 'hand', n: d.hand, who: d.first })
 }
@@ -201,9 +202,11 @@ function next(d: Duel) {
 }
 function give(d: Duel) { if (d.stolen && d.cheat) { d.me.dice[d.cheat.i] = d.stolen; d.stolen = null } }
 function over(d: Duel, won: boolean) { give(d); d.push = d.pull = null; d.phase = won ? 'won' : 'lost'; d.wait = 1e9; emit(d, { type: won ? 'win' : 'lose', kind: d.caught ? 'caught' : '' }) }
-function hands(d: Duel, from: Phase) { d.push = d.pull = null; d.pointing = false; d.handsFrom = from; d.phase = 'hands'; d.wait = tune.handsTime; emit(d, { type: 'handsUp' }) }
+function hands(d: Duel, from: Phase) { d.push = d.pull = null; d.pointing = false; d.handsFrom = from; d.phase = 'hands'; d.eating = false; d.wait = d.handsFor = tune.handsTime * (d.table === 1 && !d.searched++ ? 2.5 : 1); // the first time there is a whole panel to read
+  emit(d, { type: 'handsUp' }) }
 export const guilty = (d: Duel) => d.me.dice.filter((x) => x && crooked(x)).length
 function judge(d: Duel) {
+  d.eating = false
   if (guilty(d)) { d.caught = true; emit(d, { type: 'caught' }); return over(d, false) }
   d.suspicion = 20; emit(d, { type: 'sorry' }) // no match for it: it paid, and then the best way to play was clean dice and noisy hands
   if (d.handsFrom === 'mine') d.phase = 'mine'; else next(d)
@@ -225,7 +228,7 @@ export function can(d: Duel, what: Act['do']): boolean {
     case 'egg': return d.phase === 'roll' && d.egg >= 0 && d.wait <= 0
     case 'point': return d.pointing
     case 'talk': return d.phase === 'talk'
-    case 'swallow': return d.phase === 'hands' && !d.swallowed && guilty(d) > 0
+    case 'swallow': return d.phase === 'hands' && (d.eating ? d.swallowed.length < MOUTHFUL : !d.swallowed.length) && guilty(d) > 0 // as many as the time allows, but in one search a table; and you go on with the dice you have left
     case 'show': return d.phase === 'hands'
     case 'answer': return d.phase === 'ask'
     case 'gift': return d.phase === 'gift'
@@ -247,7 +250,7 @@ export function act(d: Duel, a: Act): boolean {
     case 'accuse': d.pointing = true; emit(d, { type: 'accuse' }); break
     case 'point': point(d, a.at); break
     case 'talk': if (a.reply !== null) { const good = a.reply === PLEASES[d.talks % 4]; d.talks++; suspect(d, good ? -tune.talkGood : tune.talkBad); emit(d, { type: good ? 'pleased' : 'offended' }) } if (d.suspicion >= 100) hands(d, 'talk'); else next(d); break
-    case 'swallow': { const i = smelliest(d); d.swallowed = d.me.dice[i]; d.me.dice[i] = null; emit(d, { type: 'swallow', i }); if (!guilty(d)) d.wait = Math.min(d.wait, 1.2); break }
+    case 'swallow': { const i = smelliest(d); d.swallowed.push(d.me.dice[i]!); d.eating = true; d.me.dice[i] = null; emit(d, { type: 'swallow', i }); if (!guilty(d)) d.wait = Math.min(d.wait, 1.2); break }
     case 'show': d.wait = 0; break
     case 'egg': { const i = d.me.dice.findIndex((x, i) => x?.part === 'egg' && !d.me.kept[i]); d.me.lies[i] = lie(eggFace(d), () => random(d)); d.egg = -1; emit(d, { type: 'egg', i }); landed(d); break }
     case 'gift': d.me.dice[4] = threeSixes(d.me.dice[4]!.id); deal(d); break
@@ -270,7 +273,7 @@ export function step(d: Duel, dt: number) {
   if (d.pointing) return // time stands still while you point
   if (!['gift', 'talk', 'ask', 'hands'].includes(d.phase)) watch(d, dt)
   const choosing = ['mine', 'gift', 'ask', 'talk', 'hands'].includes(d.phase); d.idle = choosing ? 0 : d.idle + dt; d.maxIdle = Math.max(d.maxIdle, d.idle)
-  if (d.push) { const x = d.push; trick(d, x, dt, tune.tipTime, () => { const l = (d.me.lies[x.i] = tipped(d.me.lies[x.i], x.dir)); d.push = null; d.me.kept[x.i] = true; emit(d, { type: 'tip', i: x.i, n: l.top }) }) }
+  if (d.push) { const x = d.push; trick(d, x, dt, tune.tipTime, () => { const l = (d.me.lies[x.i] = tipped(d.me.lies[x.i], x.dir)); d.push = null; d.me.kept[x.i] = true; d.tipped = x.i; emit(d, { type: 'tip', i: x.i, n: l.top }) }) }
   else if (d.pull) trick(d, d.pull, dt, tune.sleeveTime, () => { d.pull = null; swap(d) })
   if (d.suspicion >= 100 && d.phase === 'mine') return hands(d, 'mine')
   d.wait -= dt; if (d.egg >= 0 && d.phase === 'roll' && d.wait <= 0) { d.egg += dt; if (d.egg > 6) act(d, { do: 'egg' }); return }

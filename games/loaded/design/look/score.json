@@ -1,124 +1,94 @@
 {
-  "shots": {
-    "trick": {
-      "reads": 4,
-      "palette": 4,
-      "light": 3,
-      "depth": 3,
-      "finish": 2,
-      "faults": [
-        {
-          "what": "the player's forearm is a flat straight tube with a mirrored, repeating smeared texture; it meets the painted striped cuff in a hard horizontal cut",
-          "where": "phone, bottom right, from the wrist to the bottom edge",
-          "fix": "paint hand and sleeve as one picture long enough to leave the screen, with knit stripes and folds as in the reference",
-          "serious": true
-        },
-        {
-          "what": "the head is lit from the wrong side: amber rim on the right cheek and green on the left, while the lamp stands on the left and lights the left shoulder",
-          "where": "Dolores's head, computer and phone",
-          "fix": "keep the amber rim on the lamp side when the head turns",
-          "serious": false
-        },
-        {
-          "what": "a lit strip of mat separates each near die from its own shadow, so the dice hover slightly",
-          "where": "under the front row of dice, clearest on the left three",
-          "fix": "start the shadow at the die's base (lower shadow bias, or a dark contact patch flush with the base)",
-          "serious": false
-        },
-        {
-          "what": "the promised thump is missing: both hands rest still, nothing jumps",
-          "where": "Dolores's hands",
-          "fix": "a raised or landing fist, and a hop of the rival's dice",
-          "serious": false
-        }
-      ]
+ "shots": {
+  "trick": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "the pointing hand is a left hand (thumb right of the index, back showing) on an arm that comes in from the right",
+     "where": "under the fifth die, computer and phone",
+     "fix": "mirror the hand so the thumb is on the left, as in the reference; keep the warm edge on the lamp side",
+     "serious": false
     },
-    "caught": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 3,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the rival's dice are pushed into the fingers and the crystal ball's foot, one flat layer over another",
-          "where": "far edge of the mat, computer and phone",
-          "fix": "move the rival's dice toward the player or the hands back, and add contact shadow between them",
-          "serious": false
-        },
-        {
-          "what": "a lit strip of mat separates each near die from its own shadow, so the dice hover slightly",
-          "where": "under the front row of dice, clearest on the left three",
-          "fix": "start the shadow at the die's base (lower shadow bias, or a dark contact patch flush with the base)",
-          "serious": false
-        },
-        {
-          "what": "the rival's score is printed over the forearm and rings",
-          "where": "right of the rival's dice",
-          "fix": "put it on the mat or table beside the dice",
-          "serious": false
-        },
-        {
-          "what": "the promised seven-pip die is not to be seen; the marked dice look like the honest ones",
-          "where": "front row, second and fourth dice",
-          "fix": "show the seventh pip or the filed corner",
-          "serious": false
-        }
-      ]
+    {
+     "what": "she says PAM! but both hands rest quietly on the table; the thump of the reference is missing",
+     "where": "Dolores's hands",
+     "fix": "a raised or landed fist, with dust and hopping dice",
+     "serious": false
     },
-    "workshop": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "the jars and what is in them are smooth, single-colour toy shapes (cartoon goldfish, plain pickles, flat green glass) beside a detailed bone die and wood",
-          "where": "back shelf, computer and phone",
-          "fix": "painted textures, murky liquid, softer and dimmer glass as in the reference",
-          "serious": false
-        },
-        {
-          "what": "the molten lead is a flat grey disc with no shine",
-          "where": "ladle, lower left",
-          "fix": "a metallic surface that reflects the candle",
-          "serious": false
-        },
-        {
-          "what": "gossip box and swap button lie over the jars, and the gossip heading's backing is a separate stepped box",
-          "where": "top left",
-          "fix": "one panel for heading and text, clear of the jars",
-          "serious": false
-        }
-      ]
-    },
-    "title": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 3,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the left third is almost black with unexplained blue smears; the look forbids empty black",
-          "where": "computer, behind and below the logo",
-          "fix": "lift the cellar wall to dark aubergine and let the lamp pick out the barrels",
-          "serious": false
-        },
-        {
-          "what": "a lit strip of mat separates each near die from its own shadow, so the dice hover slightly",
-          "where": "under the front row of dice, clearest on the left three",
-          "fix": "start the shadow at the die's base (lower shadow bias, or a dark contact patch flush with the base)",
-          "serious": false
-        },
-        {
-          "what": "the logo is cleaner and flatter than the painted scene, with the same zigzag crack repeated on the letters",
-          "where": "LOADED, computer and phone",
-          "fix": "bone grain, wear and a different crack per letter",
-          "serious": false
-        }
-      ]
+    {
+     "what": "the big pickle jar has no dark contact line on the table and its green glow sits detached to the right",
+     "where": "computer, right of the table (also in caught and title)",
+     "fix": "add a contact shadow under the jar and start the glow at its base",
+     "serious": false
     }
+   ]
+  },
+  "caught": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "your two hands are swapped: backs, nails and tendons show, yet both thumbs point outwards",
+     "where": "both sides of the dice, computer and phone",
+     "fix": "swap or mirror the two hands so the thumbs point inwards, then check the warm edge still faces the lamp",
+     "serious": true
+    },
+    {
+     "what": "the camera stays far: the rival's face is about a quarter of the height, not the top half promised",
+     "where": "computer",
+     "fix": "lean the camera in further",
+     "serious": false
+    }
+   ]
+  },
+  "workshop": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "the filed corner looks like a pale sticker laid on the die: one even tone, a hard rounded outline, no worn edge, and it slices flat across a pip",
+     "where": "front corner of the big die, computer and phone",
+     "fix": "shade the cut by its own angle to the candle, give it a chipped, darker, irregular edge and show the depth of the cut pip",
+     "serious": true
+    },
+    {
+     "what": "the molten lead is a flat lilac-grey disc",
+     "where": "ladle, lower left of the vice",
+     "fix": "add a bright candle reflection and a darker rim",
+     "serious": false
+    },
+    {
+     "what": "the note covers the bone dust and the foot of the vice, and the jobs label touches its corner",
+     "where": "bottom centre, computer",
+     "fix": "move the note lower or beside the vice and leave a gap to the label",
+     "serious": false
+    }
+   ]
+  },
+  "title": {
+   "reads": 5,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "her eyes look off to the right, not down at your dice",
+     "where": "Dolores's eyes, computer and phone",
+     "fix": "lower the pupils towards the front row",
+     "serious": false
+    }
+   ]
   }
+ }
 }

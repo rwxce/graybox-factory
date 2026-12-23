@@ -84,7 +84,7 @@ At table 1 you already have a die with three sixes up your sleeve. The first big
 **Suspicion**, 0 to 100, is the rival's eyebrow plus a bar beside it.
 - Up: seen tricking +40; nearly seen +15; each crooked die in a hand you win, its *smell* (lead 3, filed 4, repainted 5, a seven 12, all x1.5), double for the rival's sharp sense, zero for the blind spot; a wrong accusation +15.
 - Down: lose or fold a hand -15; catch the rival -30; **small talk**, once between hands: two answers, one pleases this rival (-15) and one offends (+10).
-- **At 100: "Hands on the table!"** Four seconds. If there is a crooked die on it, you lose the table. You can **swallow one die** to destroy the evidence, once a table (it comes back at the next one; nobody asks how). If every die left is clean, they apologise.
+- **At 100: "Hands on the table!"** Four seconds. If there is a crooked die on it, you lose the table. You can **swallow up to two dice** to destroy the evidence, in one search a table, and you go on with the ones you have left (they come back at the next table; nobody asks how). The very first search lasts ten seconds, so that it can be read. If every die left is clean, they apologise.
 
 **Accusing**, a spice and not the main loop: a rival cheats once or twice a table, and you can win without ever accusing. Press Accuse, then touch what was wrong: a die, the sum, or the throws. Right: you win the hand, a second match, and keep the crooked die if there was one. Wrong: you pay a match and +15.
 
@@ -160,4 +160,5 @@ Phone upright is the main layout; sideways, the buttons go to the right edge.
 - Odile, Anselm and Pim do not cheat: accusing opens at table 4. Their tricks (the false sum, the fourth throw) come back at the last table.
 - Rivals' own dice carry lead from table 2 on (1 to 3 of them), so honest play gets harder as you go down.
 - **The workshop has to pay.** Measured late: a careful player who only tipped dice won 91% of table 5, and 65% once he worked on his own dice, because every crooked die added smell and "Hands on the table!" cost him the table. Now crooked dice smell far less, lead and filing pull more, tipping is slower, rivals further down roll heavier dice, and an apology no longer pays a match. `dev/measure.mjs` plays that second player too (`clean`), and `benchPays` in `dev/goal.json` keeps the difference.
+- **What two strangers changed** (computer and phone, 8/10 for fun both): the first search gives time to read, two dice fit in the mouth instead of one, the pause has the rules (only those already in play), a second trick in a hand and a tap on the sleeve say why not, each crooked die shows its own smell when it wins, a die just tipped cannot be let go by mistake, a twin or a mirror says what it counts as, the lead plug is square, and the gift is told once.
 - Holding a finger on the table hurries the rival's turn.

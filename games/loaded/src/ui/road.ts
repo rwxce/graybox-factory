@@ -192,10 +192,11 @@ export class Road {
   }
 
   /** Pim pushes a die over. The table stays in sight; one press for each thing said, and the last one keeps the die. */
-  async gift(): Promise<void> {
+  async gift(again = false): Promise<void> { // the second time only the die
+
     const l = this.start('rd-gift'), talk = el('div', 'rd-talk', '', l), foot = el('div', 'rd-foot', '', l), dice = el('div', 'rd-die', '', l); dice.innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true">${glow(0, 0, 60)}<g>${die3(0, 0, 74, [6, 6, 6])}</g></svg>`
     await new Promise<void>((done) => {
-      let i = 0; const b = button('rd-next', '', () => next(), foot, null)
+      let i = again ? GIFT.length - 1 : 0; const b = button('rd-next', '', () => next(), foot, null)
       const words = () => { b.textContent = t(i === GIFT.length - 1 ? 'gift.keep' : 'btn.next'); talk.querySelectorAll('p').forEach((p) => { p.textContent = t(p.dataset.key!) }) }; this.say.push(words)
       const show = () => { l.focus({ preventScroll: true }); const g = GIFT[i], old = [...talk.children]; if (old.length > 1) old[0].remove(); const p = el('p', `rd-says rd-${g.who}`, '', talk); p.dataset.key = g.key; l.dataset.step = String(i); if (g.who === 'pim') audio.voice('pim', 0.6); words(); this.press = i === GIFT.length - 1 ? null : next }
       const next = () => { if (++i < GIFT.length) { audio.ui('press'); show() } else { audio.ui('prize'); done() } }; show()

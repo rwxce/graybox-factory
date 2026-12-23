@@ -69,3 +69,8 @@
 
 /* sideways the name stands beside whoever sits there: their eyes are the first thing to see */
 @media (orientation: landscape) { .mn-title .mn-logo { width: min(32vw, 560px); left: calc(2.5vw + var(--l, 0px)); right: auto; margin-left: 0; transform: none } }
+.mn-law { list-style: none; margin: 0; padding: 0 4px; display: grid; gap: 9px; font-size: 15.5px; line-height: 1.28; overflow-y: auto; max-height: min(58vh, 520px); touch-action: pan-y } .mn-law li { padding-left: 20px; position: relative } .mn-law li::before { content: ''; position: absolute; left: 3px; top: .42em; width: 8px; height: 8px; border-radius: 50%; background: #efe3c8 }
+@media (orientation: landscape) { .mn-rules .mn-board { width: min(100%, 720px) } .mn-law { grid-template-columns: 1fr 1fr; gap: 7px 18px; max-height: 52vh; font-size: 14.5px } }
+/* More below: the last line fades and an arrow says so. */
+.mn-law.more { mask-image: linear-gradient(#000 calc(100% - 52px), #0000) } .mn-law.more + *::before { content: ''; position: absolute; left: 50%; top: -20px; width: 10px; height: 10px; border: solid var(--lamp); border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg); pointer-events: none }
+@media (max-height: 700px) and (orientation: portrait) { .mn-law { gap: 7px; font-size: 14.5px; max-height: 64vh } .mn-rules .mn-board { padding: 16px 18px; gap: 10px } }

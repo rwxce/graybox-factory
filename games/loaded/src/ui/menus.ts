@@ -5,8 +5,9 @@ import { saveSettings, settings } from '../settings.ts'
 import { LANGS, setLang, t } from '../strings.ts'
 import { button, el } from './dom.ts'
 
-export type Hooks = { play(): void; continue(): void; hasSave(): boolean; resume(): void; restart(): void; quit(): void; changed(): void }
-type Name = 'title' | 'pause' | 'settings' | 'credits' | 'erase'
+export type Hooks = { play(): void; continue(): void; hasSave(): boolean; resume(): void; restart(): void; quit(): void; changed(): void; table(): number }
+type Name = 'title' | 'pause' | 'settings' | 'credits' | 'erase' | 'rules'
+const RULES = [['throw', 0], ['score', 0], ['rat', 0], ['match', 0], ['tip', 0], ['suspicion', 1], ['hands', 1], ['sleeve', 2], ['accuse', 3], ['two', 4], ['distract', 5], ['double', 6]] as const
 const LEAVE = 260 // fixed: ms the old screen takes to go, same as .mn-out in menus.css
 const DEAF = 240 // fixed: ms a new screen ignores fingers, so the second half of a double tap chooses nothing
 
@@ -47,15 +48,18 @@ export class Menus {
   get current(): string { return this.stack.at(-1) ?? '' }
   /** Title and pause start again from there; settings and credits go on top of what is open. */
   open(s: 'title' | 'pause' | 'settings' | 'credits') { this.stack = s === 'title' || s === 'pause' ? [s] : [...this.stack, s]; this.draw() }
-  close() { if (!this.stack.length) return; this.stack = []; this.leave(); this.box.hidden = false; setTimeout(() => { if (!this.stack.length) this.box.hidden = true }, LEAVE) }
+  close() { if (!this.stack.length) return; this.stack = []; this.cover(false); this.leave(); this.box.hidden = false; setTimeout(() => { if (!this.stack.length) this.box.hidden = true }, LEAVE) }
   /** One step back. False on the first screen: there the caller decides (Escape on pause resumes, on the title does nothing). */
   back(): boolean { if (this.stack.length < 2) return false; audio.ui('back'); this.pop(); return true }
 
   private pop() { this.stack.pop(); this.draw() }
   private push(s: Name) { this.stack.push(s); this.draw() }
+  /** Nothing behind a menu can be reached, not even with the keyboard. */
+  private under: HTMLElement[] = []
+  private cover(on: boolean) { if (!on) { for (const x of this.under) x.inert = false; this.under = [] } else for (const x of this.box.parentElement!.children) if (x !== this.box && x instanceof HTMLElement && !x.inert) { x.inert = true; this.under.push(x) } }
   private leave() { const old = this.page; this.page = null; if (!old) return; old.classList.add('mn-out'); old.inert = true; setTimeout(() => old.remove(), LEAVE) }
   private draw() {
-    this.leave(); this.box.hidden = false; const s = this.stack.at(-1)!
+    this.leave(); this.cover(true); this.box.hidden = false; const s = this.stack.at(-1)!
     const p = this.page = el('section', `mn-page mn-fresh mn-${s}`); p.tabIndex = -1; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true')
     this.fill(p, s); p.style.pointerEvents = 'none'; setTimeout(() => { p.style.pointerEvents = '' }, DEAF)
     this.box.append(p); p.focus({ preventScroll: true })
@@ -86,12 +90,17 @@ export class Menus {
       tab('title.settings', () => this.push('settings'), rest); tab('title.credits', () => this.push('credits'), rest)
       return
     }
-    const board = el('div', 'mn-board', '', p), title = { pause: 'pause.title', settings: 'title.settings', credits: 'title.credits', erase: 'title.new' }[s]
+    const board = el('div', 'mn-board', '', p), title = { pause: 'pause.title', settings: 'title.settings', credits: 'title.credits', erase: 'title.new', rules: 'title.rules' }[s]
     p.setAttribute('aria-label', t(title)); el('h2', '', t(title), board)
     if (s === 'pause') {
       const list = el('div', 'mn-list', '', board)
       tab('pause.resume', () => { this.close(); h.resume() }, list); tab('pause.restart', () => { this.close(); h.restart() }, list)
-      tab('title.settings', () => this.push('settings'), list); tab('pause.quit', () => { this.close(); h.quit() }, list, 'back')
+      tab('title.settings', () => this.push('settings'), list); tab('title.rules', () => this.push('rules'), list); tab('pause.quit', () => { this.close(); h.quit() }, list, 'back')
+    }
+    if (s === 'rules') { // only what is already in play: the rest is still to be found
+      const list = el('ul', 'mn-law', '', board), at = h.table(); for (const [k, from] of RULES) if (at >= from) el('li', '', t(`rules.${k}`), list)
+      const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 4); list.addEventListener('scroll', more, { passive: true }); requestAnimationFrame(more); setTimeout(more, 400)
+      tab('title.back', () => this.pop(), board, 'back')
     }
     if (s === 'erase') {
       el('p', '', t('title.newAsk'), board); const two = el('div', 'mn-two', '', board)

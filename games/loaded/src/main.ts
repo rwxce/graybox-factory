@@ -31,7 +31,7 @@ const log: { t: number; type: EventName; kind?: string }[] = [], shown: Record<s
 const live = () => (screen === 'play' && run.duel ? run.duel : null)
 const send = (a: Act) => { audio.unlock(); const d = live(); return !!d && !menus.current && !road.open && act(d, a) }
 const hud = new Hud(ui, send, () => pause()), road = new Road(ui), bench = new Bench(ui)
-const menus = new Menus(ui, { play: () => begin(true), continue: () => begin(false), hasSave, resume, restart, quit, changed: () => { audio.levels(); hud.words() } })
+const menus = new Menus(ui, { play: () => begin(true), continue: () => begin(false), hasSave, resume, restart, quit, changed: () => { audio.levels(); hud.words() }, table: () => run.table })
 for (const type of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(type, () => audio.unlock(), { passive: true, capture: true })
 
 // ---------- where we are ----------
@@ -77,7 +77,7 @@ const lobby = {
       this.left = 7; this.who = (this.who + 1) % (RIVALS.length - 1); rival.show(RIVALS[this.who].id); d.seed = Math.floor(Math.random() * 1e9); d.me.thrown = true
       d.me.lies = d.me.dice.map(() => ({ top: Math.random() < 0.7 ? 6 : 5, front: Math.random() < 0.5 ? 3 : 4 })); if (!settings.reduced || !dice.mine[0]) dice.thrown(d, false, [0, 1, 2, 3, 4])
     }
-    dice.update(d, dt); const on = Math.min(1, (7 - this.left) / 0.8, this.left / 0.6), roll = dice.flights.length ? 0.3 : 0; this.x += ((roll || Math.sin(time * 0.9) * 0.8) - this.x) * Math.min(1, dt * 4); rival.idle(dt, time, Math.max(0, on), this.x, 0.75)
+    dice.update(d, dt); const on = Math.min(1, (7 - this.left) / 0.8, this.left / 0.6), roll = dice.flights.length ? 0.3 : 0; this.x += ((roll || Math.sin(time * 0.9) * 0.8) - this.x) * Math.min(1, dt * 4); rival.idle(dt, time, Math.max(0, on), this.x * 0.6, 0.98)
   },
 }
 function quit() { menus.close(); if (screen === 'bench') bench.close(); void dark(() => { go('title'); menus.open('title'); lobby.start() }) }
@@ -88,7 +88,7 @@ addEventListener('keydown', (e) => {
 addEventListener('visibilitychange', () => { if (document.hidden) { keep(); pause() } }); addEventListener('pagehide', keep)
 
 // ---------- what happens at the table ----------
-setupTouch(() => (menus.current || road.open ? null : live()), send)
+setupTouch(() => (menus.current || road.open ? null : live()), send, (key) => hud.why(t(key)))
 dice.onHit = (f, on, heavy, x, z) => { audio.hit(f, on, heavy, x); fx.dust(x, z, f); if (f > 0.5) shake(f * 0.1) }
 // Nobody talks over a decision, so the frequent ones are only said now and then.
 const SAYS: Partial<Record<EventName, [Moment, number]>> = { seen: ['seen', 1], nearly: ['nearly', 1], handsUp: ['handsUp', 1], sorry: ['sorry', 1], caught: ['caught', 1], swallow: ['swallow', 1], right: ['accused', 1], wrong: ['innocent', 1], distract: ['distract', 1], pleased: ['pleased', 1], offended: ['offended', 1], cheat: ['cheat', 1], away: ['away', 0.3], turn: ['suspicious', 0.35], winHand: ['loseHand', 0.7], loseHand: ['winHand', 0.7], double: ['double', 1], fold: ['fold', 1], win: ['lost', 1], lose: ['won', 1] }
@@ -103,8 +103,8 @@ function events(d: Duel) {
     else if (s && !(e.type === 'lose' && d.caught) && !(e.who === 'me' && (e.type === 'double' || e.type === 'fold')) && Math.random() < s[1]) speak(e.type === 'winHand' && (e.n ?? 0) >= 120 ? 'bigHand' : s[0], s[1] === 1)
     if (e.type === 'throw') dice.thrown(d, e.who === 'him', e.dice!)
     if (e.type === 'hand') { leanIn(0); if (d.hand > 0) { run.stats.hands = d.hand; mark() } }
-    if (e.type === 'tip' || e.type === 'sleeve') run.stats.tricks++; if (e.type === 'seen') run.stats.seen++; if (e.type === 'winHand') run.stats.best = Math.max(run.stats.best, e.n ?? 0)
-    if (e.type === 'gift') void road.gift().then(() => { act(d, { do: 'gift' }) })
+    if (e.type === 'tip' || e.type === 'sleeve') run.stats.tricks++; if (e.type === 'seen') run.stats.seen++; if (e.type === 'winHand' && (e.n ?? 0) >= 90) { shake(0.45); for (let i = 0; i < 5; i++) dice.hop(i, 0.5 + i * 0.12) } if (e.type === 'winHand') run.stats.best = Math.max(run.stats.best, e.n ?? 0)
+    if (e.type === 'gift') { hud.hush(); void road.gift(run.tries[0] > 1).then(() => { act(d, { do: 'gift' }) }) }
     if (e.type === 'handsUp') leanIn(1); if (e.type === 'sorry') leanIn(0)
     if (e.type === 'hop') dice.hop(e.i!, 1); if (e.type === 'cheat' && e.kind === 'thump') { shake(0.8); for (let i = 0; i < 5; i++) dice.hop(i, 0.4 + Math.random() * 0.5, true) }
     if (e.type === 'seen') shake(0.6)
@@ -144,7 +144,8 @@ const state = () => { const d = run.duel; return { ready: true, screen, menu: me
 const s0 = (d: Duel | null) => d?.suspicion ?? 0
 Object.assign(window, { __game: {
   get state() { return state() }, get run() { return run }, get duel() { return run.duel }, log, shown, sounds: audio.counts, tune: null, t,
-  act: send, can: (w: Act['do']) => !!run.duel && can(run.duel, w), view, start: (table = 0) => { still = false; menus.close(); run = newRun(7); run.table = table; run.duel = null; sit(run); hud.recall([]); seat() }, sit: (r: Run) => { run = r; menus.close(); return enter() },
+  act: send, can: (w: Act['do']) => !!run.duel && can(run.duel, w), view, start: (table = 0, bare = false) => { still = false; menus.close(); run = newRun(7); if (bare) run.table = table; else while (run.table < table) { sit(run); run.duel!.phase = 'won'; leave(run); new Bot('careful', () => 0.5).bench(run) } run.duel = null; sit(run); // with the dice of somebody who has played this far, unless bare
+    hud.recall([]); seat() }, sit: (r: Run) => { run = r; menus.close(); return enter() },
   setBot: (k: Kind | null) => { bot = k && new Bot(k, Math.random) }, workshop: (k: Kind) => { new Bot(k, Math.random).bench(run) }, speed: (n: number) => { speed = n },
   where: (i: number, his = false) => { const s = spot(i, his); return onPage(s.x, s.y, s.z + (!his && run.duel?.me.kept[i] ? 0.5 : 0)) }, face: () => rival.box(),
 } })

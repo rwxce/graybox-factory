@@ -16,7 +16,7 @@ export function createSet() {
   brass = createLamp(renderer); back = new Backdrop(renderer); brass.group.position.x = STAND.x; brass.group.position.z = STAND.z
   scene.add(lamp, fill, rim, front, front.target, createTable(), brass.group, back.card)
   const pickles = put(scene, jar(4, { bright: 0.34 }), 6.5, TOP + 0.02, -2.5, 0.4); pickles.rotation.z = 0.09; pickles.scale.setScalar(1.3); pickles.traverse((o) => { if (o.renderOrder === 6) o.castShadow = false }); put(scene, contact(3.6, 3.2, 1, TOP + 0.03), 6.55, TOP + 0.05, -2.3) // only wide screens reach it
-  const green = contact(3.4, 2.2, 0.5, TOP + 0.06); (green.material as THREE.MeshBasicMaterial).color.set('#7f9a2c'); (green.material as THREE.MeshBasicMaterial).blending = THREE.AdditiveBlending; green.position.set(8, TOP + 0.06, -2.1); scene.add(green) // the lamp through the brine
+  const green = contact(3.4, 2.2, 0.5, TOP + 0.06); (green.material as THREE.MeshBasicMaterial).color.set('#7f9a2c'); (green.material as THREE.MeshBasicMaterial).blending = THREE.AdditiveBlending; green.position.set(7.2, TOP + 0.06, -1.9); scene.add(green) // the lamp through the brine
   dress(0)
 }
 /** Which cellar this is: 0 to 6, each one a little deeper and stranger. */
