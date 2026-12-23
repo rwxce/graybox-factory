@@ -69,6 +69,8 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 /* on a wide screen the words hang beside the head, like a note, and leave the chest and hands alone */
 .bubble.side, .bubble.side.on { transform: translate(0, -50%) } .bubble.side { max-width: min(24vw, 270px); border-radius: 14px 14px 14px 3px }
 @media (max-width: 500px) { .ring { width: 86px; height: 86px; left: -43px; top: -43px } } /* round the last die it still fits the page */
-.hand { mask-image: linear-gradient(#000 80%, transparent) }
+/* and the arm goes on in its sleeve to the edge of the page */
+.hand::after { content: ''; position: absolute; top: calc(100% - 1px); left: 15.5%; width: 69.5%; height: 420px; transform-origin: 50% 0; transform: perspective(260px) rotateX(9deg); background: linear-gradient(#000c, #0000 16px), linear-gradient(90deg, #ffb64838, #0000 16%, #0000 50%, #000b), url(./assets/sleeve.webp) 0 0 / 100% auto } .hand[data-on=sleeve]::after { left: 4%; width: 68% } .hand[data-on=open]::after { left: 7.5%; width: 54% } .hand[data-on=mouth]::after { left: 5%; width: 60% }
 .mark.die { width: 40px; height: 46px } .mark.fan { width: 44px; height: 44px; padding: 3px; background: #1d1420b0; border-width: 2px; border-radius: 10px } .mark.fan .face { border: 0 } .mark { white-space: nowrap }
 @media (orientation: landscape) { .point p { bottom: auto; top: calc(6px + var(--t)); width: max-content; padding: 3px 12px; font-size: 15px; border-radius: 10px; background: #1d1420c8 } }
+.pushing .buttons { opacity: 0; transition: opacity .12s } /* while the finger pushes a die the arm lies there, and nothing else can be pressed */

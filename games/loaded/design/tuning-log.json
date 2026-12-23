@@ -1,0 +1,23 @@
+[
+  {
+    "kept": true,
+    "numbers": {
+      "careful": 82,
+      "honest": 40,
+      "honestMin": 29,
+      "benchPays": 6,
+      "reckless": 30,
+      "carefulMin": 69,
+      "stuck": 0,
+      "maxIdle": 22,
+      "minutes": 18
+    },
+    "distance": 0,
+    "goal": {
+      "careful": [
+        68,
+        84
+      ]
+    }
+  }
+]

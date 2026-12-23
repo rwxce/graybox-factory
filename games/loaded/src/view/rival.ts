@@ -31,7 +31,7 @@ void main() { vec2 p = vec2(u.x, 1. - u.y); vec4 c = texture2D(map, vec2((cell.x
 
 export class RivalView {
   root = new THREE.Group(); private body: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>; private head: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; private pivot = new THREE.Group(); private gaze: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
-  private id: RivalId | null = null; private entry: Entry | null = null; private mood: Face | null = null; private hold = 0; private side = 1; private aim = new THREE.Vector2(); private jump = 0; private lunge = 0; private face: Face = 'watching'; private pop = 0
+  private id: RivalId | null = null; private entry: Entry | null = null; private mood: Face | null = null; private hold = 0; private side = 1; private aim = new THREE.Vector2(); private jump = 0; private lunge = 0; private grow = 1; private face: Face = 'watching'; private pop = 0
   constructor() {
     this.body = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, fog: false, depthWrite: false }))
     this.head = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, toneMapped: false, uniforms: { map: { value: null }, cell: { value: new THREE.Vector2() }, eyeA: { value: new THREE.Vector4() }, eyeB: { value: new THREE.Vector4() }, gaze: { value: new THREE.Vector2() }, iris: { value: new THREE.Color('#5a3b1e') }, lamp: { value: 1 }, wide: { value: 0.78 }, blink: { value: 0 }, dusk: { value: 0 }, fade: { value: 1 } } }))
@@ -52,7 +52,7 @@ export class RivalView {
     if (e.type === 'away') this.side = Math.random() < 0.5 ? -1 : 1
     if (e.type === 'seen' || e.type === 'caught') { this.feel(e.type === 'seen' ? 'shocked' : 'laughing', 1.8); this.jump = 1 }
     if (e.type === 'nearly' || e.type === 'turn' || e.type === 'wrong') this.feel('suspicious', 1.4)
-    if (e.type === 'handsUp') { this.feel('suspicious', 9); this.lunge = 1 } if (e.type === 'swallow' || e.type === 'right' || e.type === 'sorry') this.feel('shocked', 2.2)
+    if (e.type === 'handsUp') { this.feel('suspicious', 9); this.lunge = 1 } if (e.type === 'sorry') this.lunge = 0; if (e.type === 'swallow' || e.type === 'right' || e.type === 'sorry') this.feel('shocked', 2.2)
     if (e.type === 'cheat') { this.feel('sly', 2); if (e.kind === 'thump') this.lunge = 1 }
     if (e.type === 'loseHand' || e.type === 'lose' || e.type === 'pleased') this.feel('laughing', 1.8); if (e.type === 'winHand') this.feel((e.n ?? 0) >= 100 ? 'shocked' : 'suspicious', 1.6); if (e.type === 'win') this.feel('shocked', 4)
     if (e.type === 'offended' || (e.type === 'bust' && e.who === 'him')) this.feel('suspicious', 1.6); if (e.type === 'bust' && e.who === 'me') this.feel('laughing', 1.8); if (e.type === 'hand') { this.lunge = 0; if (d.hand === 0) this.feel('sly', 1.6) }
@@ -81,6 +81,8 @@ export class RivalView {
     const laugh = f === 'laughing' ? Math.abs(Math.sin(t * 13)) * 0.09 * calm : 0
     this.head.scale.set(a.head * flip * (1 + this.pop * 0.05), a.head * (1 - this.pop * 0.05), 1); this.pivot.rotation.z = (f === 'away' ? -flip * 0.05 : -this.aim.x * 0.09) + Math.sin(t * 0.9) * 0.012 * calm
     this.pivot.position.x = (a.neck[0] - 0.5) * a.size + this.aim.x * 0.07; this.pivot.position.y = (1 - a.neck[1]) * a.size / 1.5 + Math.sin(t * 1.6) * 0.02 * calm + laugh + j * 0.25
-    this.body.scale.y = a.size / 1.5 * (1 + Math.sin(t * 1.6) * 0.004 * calm + j * 0.02); this.root.quaternion.copy(camera.quaternion); this.root.position.z += ((-3.75 + z * 0.7) - this.root.position.z) * Math.min(1, dt * 7)
+    this.body.scale.y = a.size / 1.5 * (1 + Math.sin(t * 1.6) * 0.004 * calm + j * 0.02); this.root.quaternion.copy(camera.quaternion)
+    if (!z) this.grow += (1 - this.grow) * Math.min(1, dt * 6); else if (this.grow < 1.2 && this.box().top.y > 16) this.grow = Math.min(1.2, this.grow + dt * 0.6) // they come at you as far as their hat fits
+    this.root.scale.setScalar(this.grow); this.root.position.z += ((-3.75 + z * 0.7) - this.root.position.z) * Math.min(1, dt * 7)
   }
 }

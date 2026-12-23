@@ -26,7 +26,7 @@ function place() {
   aim.set(0, wide ? 1.75 : 0.3, wide ? -0.7 : 0); eye.set(0, Math.sin(tilt) * dist * (1 - k * 0.14), Math.cos(tilt) * dist * (1 - k * 0.14)).add(aim)
   camera.position.copy(eye); camera.lookAt(aim)
   // The eyes are the game: the rival's head, hat and eyebrow always fit, and so do the dice above the buttons. First the picture slides, then the chair moves back.
-  const x = wide ? Math.min(w * 0.05, 70) : 0, floor = wide ? h - 26 : h - 178
+  const x = wide ? Math.min(w * 0.05, 70) + k * w * 0.035 : 0, floor = wide ? h - 26 : h - 178
   for (let back = 1; back < 1.6; back += 0.03) {
     camera.position.copy(eye).sub(aim).multiplyScalar(back).add(aim); camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     const hat = onPage(HAT.x, HAT.y, HAT.z).y, low = onPage(0, 0, 3.3).y, slide = Math.max(Math.min(floor - low, h * 0.04), 10 - hat)

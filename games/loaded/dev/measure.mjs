@@ -9,18 +9,19 @@ import { tune } from '../src/tuning.ts'
 const args = process.argv.slice(2), t = args.indexOf('--try')
 if (t >= 0) for (const x of args.splice(t, 2)[1].split(',')) { const [k, v] = x.split('='); if (!(k in tune)) throw new Error(k + ' is not in tuning.json'); tune[k] = Number(v) }
 const only = args.indexOf('--only') >= 0 ? args.splice(args.indexOf('--only'), 2)[1] : null
-const roads = Number(args.find((a) => !a.startsWith('--')) ?? 150), DT = 1 / 20, out = {}, KINDS = ['honest', 'careful', 'reckless']
+const roads = Number(args.find((a) => !a.startsWith('--')) ?? 150), DT = 1 / 20, out = {}, KINDS = ['honest', 'careful', 'clean', 'reckless'] // clean: careful, tips dice, never touches the workshop. If it does as well as careful, the workshop is a trap
 if (!only) { // each kind of player in its own process
   const { execFile } = await import('node:child_process'), all = await Promise.all(KINDS.map((k) => new Promise((ok, no) => execFile(process.execPath, [import.meta.filename, ...process.argv.slice(2), '--only', k], (e, o) => (e ? no(e) : ok(o.trim().split('\n')))))))
   for (const lines of all) { const o = JSON.parse(lines.pop()); if (lines.length) console.log(lines.join('\n')); out.stuck = (out.stuck ?? 0) + o.stuck; out.maxIdle = Math.max(out.maxIdle ?? 0, o.maxIdle); for (const k in o) if (!(k in { stuck: 1, maxIdle: 1 })) out[k] = o[k] }
+  out.benchPays = out.careful - out.clean
   console.log(JSON.stringify(out)); process.exit(0)
 }
 for (const kind of [only]) {
   const T = RIVALS.map(() => ({ first: 0, tables: 0, wins: 0, secs: [], caught: 0, hands: 0, tricks: 0, seen: 0, waits: [], idle: 0, hs: 0 })), mins = []; let stuck = 0
   for (let k = 0; k < roads; k++) {
-    const r = newRun(k * 7919 + 1), bot = new Bot(kind, rng(k + 5)); let total = 0, guard = 0
+    const r = newRun(k * 7919 + 1), bot = new Bot(kind === 'clean' ? 'careful' : kind, rng(k + 5)); let total = 0, guard = 0
     while (r.stage !== 'end' && guard++ < 60) {
-      if (r.stage === 'bench') { bot.bench(r); total += 45; sit(r) }
+      if (r.stage === 'bench') { if (kind !== 'clean') bot.bench(r); total += 45; sit(r) }
       const d = r.duel, m = T[r.table], first = r.tries[r.table] === 1; bot.waits = []; bot.pause = 0
       while (d.phase !== 'won' && d.phase !== 'lost' && d.t < 1500) { bot.drive(d, DT); step(d, DT); for (const e of d.events) { if (e.type === 'tip' || e.type === 'sleeve') m.tricks++; if (e.type === 'seen') m.seen++; if (e.type === 'handsUp') m.hs++; if (e.type === 'keep' || e.type === 'free') m.baits = (m.baits ?? 0) + 1 } d.events.length = 0 }
       if (d.t >= 1500) { stuck++; break }

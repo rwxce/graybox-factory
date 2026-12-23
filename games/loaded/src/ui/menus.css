@@ -10,7 +10,7 @@
 
 /* title */
 .mn-title { background: linear-gradient(#1d1420d9, #1d142000 32%, #1d142000 66%, #1d1420e0 88%, #1d1420) }
-.mn-logo { position: absolute; left: calc(14px + var(--l)); right: calc(14px + var(--r)); top: calc(26px + var(--t)); animation: mn-drop .55s cubic-bezier(.3, 1.5, .5, 1) both }
+.mn-logo { position: absolute; left: calc(14px + var(--l)); right: calc(14px + var(--r)); top: calc(14px + var(--t)); animation: mn-drop .55s cubic-bezier(.3, 1.5, .5, 1) both }
 .mn-logo svg { display: block; width: min(100%, 500px); margin: auto; overflow: visible; filter: drop-shadow(0 8px 10px #0009) }
 @keyframes mn-drop { from { transform: translateY(-60%) rotate(-3deg) } }
 .mn-logo path { stroke-linejoin: round; stroke-linecap: round }

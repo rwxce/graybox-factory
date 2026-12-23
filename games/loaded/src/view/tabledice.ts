@@ -5,6 +5,7 @@ import { eggFace, type Duel } from '../sim/duel.ts'
 import { tune } from '../tuning.ts'
 import { DieMesh, quatFor } from './dice.ts'
 import { planThrow, type Plan, type ThrowOptions } from './throw.ts'
+import { contact } from './set/kit.ts'
 import { scene } from './stage.ts'
 export const spot = (i: number, his = false) => (his ? new THREE.Vector3((i - 2) * 0.95, 0.35, -2.4) : new THREE.Vector3((i - 2) * 1.3, 0.5, 2.2))
 /** Where each one throws. His reaches well in front of his row: the dice he keeps lie in the middle of it, and the others need a whole die of free table. */
@@ -16,7 +17,10 @@ export class TableDice {
   mine: (Piece | null)[] = [null, null, null, null, null]; his: (Piece | null)[] = [null, null, null, null, null]
   flights: Flight[] = []; onHit: (force: number, on: 'table' | 'die', heavy: boolean, x: number, z: number) => void = () => {}
   root = new THREE.Group(); lost: { mesh: DieMesh; t: number; kind: 'sleeve' | 'up' }[] = []
-  constructor() { scene.add(this.root) }
+  /** The dark line where a die touches the mat. The lamp's shadow alone leaves a lit gap under it, and the die floats. */
+  private feet = Array.from({ length: 10 }, (_, i) => { const m = contact(i < 5 ? 1.62 : 1.14, i < 5 ? 1.62 : 1.14, 0.95); m.visible = false; return m })
+  constructor() { scene.add(this.root, ...this.feet) }
+  private stand() { [...this.mine, ...this.his].forEach((x, i) => { const f = this.feet[i], h = i < 5 ? 0.5 : 0.35; f.visible = !!x && x.p.y < h * 2.4; if (!x) return; const g = x.mesh.group.position; f.position.set(g.x, 0.012 + i * 0.0004, g.z); (f.material as THREE.MeshBasicMaterial).opacity = 0.95 * Math.max(0, 1 - Math.abs(g.y - h) / h) }) }
   clear() { for (const s of [this.mine, this.his]) s.forEach((x, i) => { if (x) { this.root.remove(x.mesh.group); x.mesh.dispose() } s[i] = null }); this.flights = []; for (const l of this.lost) { this.root.remove(l.mesh.group); l.mesh.dispose() } this.lost = [] }
   private sync(row: (Piece | null)[], dice: (Die | null)[], lies: Lie[], his: boolean) {
     dice.forEach((d, i) => {
@@ -52,6 +56,7 @@ export class TableDice {
       if (x.hop > 0) { x.hop -= dt; const k = 1 - Math.max(0, x.hop) / 0.45; x.mesh.group.position.y += Math.sin(k * Math.PI) * x.hopH }
     }
     this.mine.forEach((x, i) => x && !flying.has(x) && rest(x, i, false)); this.his.forEach((x, i) => x && !flying.has(x) && rest(x, i, true))
+    this.stand()
     for (const l of this.lost) { l.t += dt; const k = l.t / 0.35, g = l.mesh.group; if (l.kind === 'sleeve') { g.position.z += dt * 9; g.position.x += dt * 4 } else { g.position.y += dt * 9; g.position.z += dt * 7 } g.scale.setScalar(Math.max(0.01, 1 - k)) }
     this.lost = this.lost.filter((l) => l.t < 0.35 || (this.root.remove(l.mesh.group), l.mesh.dispose(), false))
   }

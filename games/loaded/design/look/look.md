@@ -23,7 +23,7 @@
 ## Target shots
 
 1. **trick** (the picture): Dolores thumps the table, looks at your hand, and you are tipping a die onto its sixth six.
-2. **caught** (words): camera low and close to the dice. The lamp almost out, red on the edges. The rival's face fills the top half, both eyes wide open. Five dice in a row, one of them with seven pips. A ring closes round the "Swallow" button.
+2. **caught** (words): camera low and close to the dice. The lamp almost out, red on the edges. The rival's face fills the top half, one eye narrowed and the other wide open. Five dice in a row, one of them with seven pips. A ring closes round the "Swallow" button.
 3. **workshop** (words): one die, huge, in a small vice in the centre of the screen, one corner filed off, bone dust under it. Candle on the right with three drips, one for each job. Strange parts in three pickle jars at the back. It turns under the thumb.
 4. **title** (words): the table from the player's chair. Behind it one rival at a time sits down in the dark: only the eyes are clear, and they follow your dice, which fall too well to be true. LOADED in bone letters made of pips, where the D will not stay flat, never over the eyes. Play under the thumb. (It was seven silhouettes; one with eyes is stronger, and the last rival stays a secret.)
 

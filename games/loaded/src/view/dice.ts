@@ -328,10 +328,13 @@ function boneMaterial(maps: Maps, skin: Skin): THREE.Material {
 }
 function cutMaterial() {
   return mat('cut', () => {
-    const c = canvas(128, 128), x = c.getContext('2d')!, rnd = rng(3); x.fillStyle = '#fff6e2'; x.fillRect(0, 0, 128, 128)
-    for (let i = 0; i < 90; i++) { x.strokeStyle = alpha(rnd() < 0.6 ? '#c39a66' : '#ffffff', 0.25 + rnd() * 0.35); x.lineWidth = 0.6 + rnd() * 1.4; const y = rnd() * 150 - 10; x.beginPath(); x.moveTo(-5, y); x.lineTo(133, y - 14 + rnd() * 8); x.stroke() }
+    // Bone, not wood: the file went one way and then the other, and the inside is full of pores.
+    const c = canvas(256, 256), x = c.getContext('2d')!, rnd = rng(3); x.fillStyle = '#efdfbd'; x.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 26; i++) { const px = rnd() * 256, py = rnd() * 256, r = 20 + rnd() * 50, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, alpha(rnd() < 0.5 ? '#c79f68' : '#fff8e8', 0.28)); q.addColorStop(1, '#efdfbd00'); x.fillStyle = q; x.fillRect(px - r, py - r, r * 2, r * 2) }
+    for (const [turn, n] of [[0.62, 120], [-0.5, 70]]) for (let i = 0; i < n; i++) { const px = rnd() * 256, py = rnd() * 256, l = 12 + rnd() * 60, dx = Math.cos(turn + rnd() * 0.12) * l, dy = Math.sin(turn + rnd() * 0.12) * l; x.strokeStyle = alpha(rnd() < 0.55 ? '#7a5228' : '#fffaf0', 0.16 + rnd() * 0.34); x.lineWidth = 0.6 + rnd() * 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + dx, py + dy); x.stroke() }
+    for (let i = 0; i < 90; i++) { x.fillStyle = alpha('#5d3a1c', 0.25 + rnd() * 0.4); x.beginPath(); x.ellipse(rnd() * 256, rnd() * 256, 0.8 + rnd() * 1.8, 0.6 + rnd(), rnd() * 3, 0, 7); x.fill() }
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping
-    return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 0.6, roughness: 0.85, emissive: '#fff0d0', emissiveIntensity: 0.05 })
+    return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 1.4, roughness: 0.9 })
   })
 }
 const goldMaterial = () => mat('gold', () => new THREE.MeshStandardMaterial({ color: '#ffc24a', metalness: 1, roughness: 0.24, envMap: cellar(), envMapIntensity: 2.2 }))

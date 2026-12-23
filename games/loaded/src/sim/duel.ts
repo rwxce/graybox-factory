@@ -205,7 +205,7 @@ function hands(d: Duel, from: Phase) { d.push = d.pull = null; d.pointing = fals
 export const guilty = (d: Duel) => d.me.dice.filter((x) => x && crooked(x)).length
 function judge(d: Duel) {
   if (guilty(d)) { d.caught = true; emit(d, { type: 'caught' }); return over(d, false) }
-  d.suspicion = 20; emit(d, { type: 'sorry' }); pay(d, 'him', 1); if (d.matches[1] <= 0) return over(d, true)
+  d.suspicion = 20; emit(d, { type: 'sorry' }) // no match for it: it paid, and then the best way to play was clean dice and noisy hands
   if (d.handsFrom === 'mine') d.phase = 'mine'; else next(d)
 }
 export const smelliest = (d: Duel) => { const r = rival(d); return d.me.dice.reduce((a, x, i) => (x && crooked(x) && (a < 0 || smell(x, r.sharp, r.blind) > smell(d.me.dice[a]!, r.sharp, r.blind)) ? i : a), -1) }

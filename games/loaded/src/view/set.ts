@@ -15,7 +15,8 @@ const calmFill = new THREE.Color(), warm = new THREE.Color('#ffb648'), ember = n
 export function createSet() {
   brass = createLamp(renderer); back = new Backdrop(renderer); brass.group.position.x = STAND.x; brass.group.position.z = STAND.z
   scene.add(lamp, fill, rim, front, front.target, createTable(), brass.group, back.card)
-  const pickles = put(scene, jar(4, { bright: 0.5 }), 7.1, TOP + 0.02, -2.5, 0.4); pickles.scale.setScalar(1.35); pickles.traverse((o) => { if (o.renderOrder === 6) o.castShadow = false }); put(scene, contact(3.2, 3, 0.9, TOP + 0.03), 7.2, TOP + 0.03, -2.4) // only wide screens reach it
+  const pickles = put(scene, jar(4, { bright: 0.34 }), 6.5, TOP + 0.02, -2.5, 0.4); pickles.rotation.z = 0.09; pickles.scale.setScalar(1.3); pickles.traverse((o) => { if (o.renderOrder === 6) o.castShadow = false }); put(scene, contact(3.6, 3.2, 1, TOP + 0.03), 6.55, TOP + 0.05, -2.3) // only wide screens reach it
+  const green = contact(3.4, 2.2, 0.5, TOP + 0.06); (green.material as THREE.MeshBasicMaterial).color.set('#7f9a2c'); (green.material as THREE.MeshBasicMaterial).blending = THREE.AdditiveBlending; green.position.set(8, TOP + 0.06, -2.1); scene.add(green) // the lamp through the brine
   dress(0)
 }
 /** Which cellar this is: 0 to 6, each one a little deeper and stranger. */
@@ -23,7 +24,7 @@ export function dress(table: number) { back.dress(table); fill.color.set('#6a567
 /** The lamp shrinks and reddens as they grow suspicious. */
 export function moveSet(t: number, suspicion: number, calm: boolean, lobby = false) {
   const s = suspicion / 100, size = 1 - s * 0.45, k = calm ? 1 : 1 + Math.sin(t * 11) * 0.02 + Math.sin(t * 27) * 0.015 + Math.max(0, Math.sin(t * 1.7) * Math.sin(t * 4.1)) * -0.03
-  lamp.intensity = 90 * size * k; lamp.color.copy(warm).lerp(ember, s * 0.7); brass.light(t, size, s, calm ? 0 : 1, k, camera); back.update(camera, t, size * k * (lobby ? 0.4 : 1), s)
+  lamp.intensity = 90 * size * k; lamp.color.copy(warm).lerp(ember, s * 0.7); brass.light(t, size, s, calm ? 0 : 1, k, camera); back.update(camera, t, size * k * (lobby ? 0.3 : 1), s)
 }
 /** For the tools: what the set costs. */
 export const setCost = () => ({ painted: back.triangles })

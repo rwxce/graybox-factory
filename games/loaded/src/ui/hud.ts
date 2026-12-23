@@ -81,10 +81,10 @@ export class Hud {
   private mitts(d: Duel) {
     const [a, b] = this.hands, on = d.push ? 'tip' : d.pull ? 'sleeve' : d.phase === 'hands' ? 'open' : ''; show(a, !!on); show(b, on === 'open'); if (!on) return
     if (a.dataset.on !== on) { a.dataset.on = b.dataset.on = on }
-    const put = (h: HTMLElement, i: number, z: number, turn: number, flip = 1) => { const p = onPage(spot(Math.floor(i)).x + (i % 1) * 1.3, 0.4, z), k = Math.abs(onPage(1.3, 0.4, 2.2).x - onPage(0, 0.4, 2.2).x) / 62; h.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${turn.toFixed(1)}deg) scale(${(k * flip).toFixed(2)},${k.toFixed(2)})` }
+    const put = (h: HTMLElement, i: number, z: number, turn: number, flip = 1, size = 1) => { const p = onPage(spot(Math.floor(i)).x + (i % 1) * 1.3, 0.4, z), k = Math.abs(onPage(1.3, 0.4, 2.2).x - onPage(0, 0.4, 2.2).x) / 62; h.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${turn.toFixed(1)}deg) scale(${(k * flip).toFixed(2)},${(k * size).toFixed(2)})` }
     if (d.push) { const q = d.push.p, side = d.push.dir === 'left' ? -1 : d.push.dir === 'right' ? 1 : 0; put(a, d.push.i - side * (0.42 - q * 0.3), 2.72 - (d.push.dir === 'up' ? q * 0.95 : d.push.dir === 'down' ? -q * 0.45 : 0.1), side * (34 - q * 14), 1) }
     else if (d.pull) put(a, placeOf(d), 3.6 - d.pull.p * 1.1, Math.sin(d.pull.p * 9) * 4, 1)
-    else { put(a, 0.35, 3.1, 8, -1); put(b, 3.65, 3.1, -8, 1) }
+    else if (frame.wide) { put(a, -1, 2.3, 10, -0.85, 0.85); put(b, 5, 2.3, -10, 0.85, 0.85) } else { put(a, 0.35, 3.1, 8, -1); put(b, 3.65, 3.1, -8, 1) } // on a wide page there is no room under the dice, so they lie at both ends of the row
   }
   update(d: Duel, dt: number) {
     this.mitts(d); this.mark(d)
@@ -106,7 +106,7 @@ export class Hud {
     show(this.sleeve, has('sleeve', d.table)); show(this.distract, has('distract', d.table)); show(this.accuse, has('accuse', d.table)); show(this.double, has('double', d.table))
     set(this.sleeve, can(d, 'sleeve') || !!d.pull, t('btn.sleeve')); set(this.distract, can(d, 'distract'), `${t('btn.distract')} ${d.distractions}`); set(this.accuse, can(d, 'accuse'), t('btn.accuse')); set(this.double, can(d, 'double'), t('btn.double'))
     this.sleeve.style.setProperty('--p', String(d.pull?.p ?? 0)); this.root.classList.toggle('safe', m && d.me.thrown && d.tricks > 0 && !d.eyes.on && !d.eyes.warned)
-    this.root.classList.toggle('pointing', d.pointing); this.root.classList.toggle('asking', !!this.panelFor); this.pointers(d); this.ask(d)
+    this.root.classList.toggle('pointing', d.pointing); this.root.classList.toggle('pushing', !!d.push); this.root.classList.toggle('asking', !!this.panelFor); this.pointers(d); this.ask(d)
   }
   private marks: HTMLElement[] = []
   /** Hands on the table: which of yours are crooked, and which one you would swallow. */
