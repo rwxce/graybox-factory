@@ -1,6 +1,6 @@
 # Credits
 
-- **Pictures** (`src/assets/`, `public/icon.png`): the rivals, your hand, the prizes, the story, the stairs and the icon were drawn for this game with the Codex CLI. Prompts are in `art/prompts/`, the drawings as they came in `art/raw/`, and the list of all of them with its reasons in `design/art-log.md`.
+- **Pictures** (`src/assets/`, `public/icon.png`, `public/favicon.png`): the rivals, your hand, the prizes, the story, the stairs and the icon were drawn for this game with the Codex CLI. Prompts are in `art/prompts/`, the drawings as they came in `art/raw/`, and the list of all of them with its reasons in `design/art-log.md`.
 - **Dice, table, lamp, cellar and workshop:** modelled in code.
 - **Sound and music:** synthesized while you play with the Web Audio API (`src/audio/`). No audio files.
 - **Lettering:** the title is drawn in code; the rest uses the fonts of your system.
