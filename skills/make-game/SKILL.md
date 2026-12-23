@@ -37,7 +37,7 @@ Show the page and the picture and get a clear yes before you build anything. The
 
 ## Step 2. Grey boxes
 
-1. Copy `template/` from this skill into an empty folder (ask for the folder if it is not obvious) and run `npm install`, then `npx playwright install chromium` once.
+1. Copy `template/` from this skill into an empty folder (ask for the folder if it is not obvious) and run `npm install`, then `npx playwright install chromium webkit` once.
 2. Replace the coin demo in `src/main.js` with the user's rules, using only boxes, spheres and capsules in greys. Physics with Rapier when things collide, fall or get pushed; plain math when they don't.
 3. Rewrite `tests/playtest.spec.js` so an AI player does what a real player would: reach the goal, lose on purpose, hit the edge cases in `GAME.md`. Assert on `window.__game.state`.
 4. Run `npm run playtest` and look at the screenshot yourself.
@@ -124,6 +124,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `kit/mouse.js` | holding the mouse inside the game, Safari included |
 | `kit/record-clip.mjs` | recording a clip |
 | `kit/look.mjs` | target shots on the real GPU, side by side with the references, and the look gate |
+| `kit/play.mjs` | playing a build by hand from the shell, with a picture after each step; new games have it as `dev/play.mjs` |
 | `kit/read-sheet.mjs` | turning a PDF game sheet into text and named drawings |
 
 ## Research before design
