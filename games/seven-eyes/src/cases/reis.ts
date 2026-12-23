@@ -10,7 +10,7 @@ const haul = (from: number, to: number, t1: number, pulls: number): Keys => glid
 const ROPE = (x: number) => 3.4 + (x - 5.24) / 5.6 * 2.8 - 3.3 // fixed: their hands on the rope, which goes from the camel's mouth to the chimney
 const climber = (from: number, top: number, pulls: number) => {
   const x = haul(from, 10, top, pulls)
-  return { x: [...x, [top + 0.1, 9.9], [top + 0.5, 11.6], [top + 1, 11.6]] as Keys, y: [...x.map(([t, v]) => [t, ROPE(v)] as const), [top + 0.1, ROPE(10) - 0.3], [top + 0.3, 5.4], [top + 0.5, 5.7], [top + 0.62, 5.2], [top + 1, 1.6]] as Keys }
+  return { x: [...x, [top + 0.1, 9.9], [top + 0.5, 11.6], [top + 1, 11.6]] as Keys, y: [...x.map(([t, v]) => [t, Math.max(ROPE(v), ropeAt(v) - 2.7)] as const), [top + 0.1, ROPE(10) - 0.3], [top + 0.3, 5.4], [top + 0.5, 5.7], [top + 0.62, 5.2], [top + 1, 1.6]] as Keys }
 }
 /** Down the chimney with the whole weight of a king. */
 const fall = (t: number): Keys => [[t, 8.6], [t + 0.2, 6.6], [t + 0.4, 0], [t + 0.52, 0.35], [t + 0.64, 0]]
@@ -69,6 +69,7 @@ export default {
       { id: 'cel', name: ['la nit', 'la noche', 'the night'], kind: 'prop', look: 'cel', room: 'sostre', x: 8, y: -0.6, z: 0.88, glow: 0.28, glowColour: '#ffe9b8', tap: false },
       { id: 'teulat', name: ['la teulada', 'el tejado', 'the roof'], kind: 'prop', look: 'teulat', room: 'sostre', x: 11.4, y: -0.7, z: 2.5, tap: false },
       { id: 'xemeneia', name: ['la xemeneia', 'la chimenea', 'the chimney'], kind: 'prop', look: 'xemeneia', room: 'sostre', x: 11.6, y: 2.3, z: 3.35, size: 0.9, rot: shake([2.3, 3.3, 4.4], 1.5), tap: false },
+      { id: 'drift', name: ['la xemeneia', 'la chimenea', 'the chimney'], kind: 'prop', look: 'xemeneia-neu', room: 'sostre', x: 11.6, y: 2.3, z: 3.36, size: 0.9, tap: false },
       { id: 'corda', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'corda', room: [[0, 'sostre'], [4.6, null]], x: CORDA.x, y: CORDA.y, z: 3.726, size: CORDA.size, state: 'taut', rot: shake([0.3, 0.9, 1.5, 2.3, 3.3], 0.7) },
       { id: 'llac', name: ['la corda', 'la cuerda', 'the rope'], kind: 'prop', look: 'llac', room: [[0, null], [2.4, 'sostre'], [2.72, null]], x: 11.2, y: 6.28, z: 3.74, size: 0.66, tap: false },
       // He was only asked to hold the rope. Nobody told him it was not dinner.
@@ -81,13 +82,13 @@ export default {
       king('gaspar', { from: 7.1, top: 2.9, pulls: 3, land: 4.1, leave: 12.6, pop: 13.3, rim: 12.3, z: 2.35,
         x: [[5.45, 8], [6.05, 10.4], [6.7, 10.4], [6.85, 10.9], [7.05, 10.6], [9.9, 10.6], [10.5, 9.7], [12, 9.7], [12.5, 8]], hops: [[4.74, 0], [5.17, 0], [5.25, -0.35], [5.45, 0], [6.95, 0], [7.02, 0.4], [7.1, 0]], zs: [[5.5, 0.66], [5.8, 2.6]],
         pose: [[4.9, 'stand'], [5.17, 'crouch'], [5.45, 'tiptoe'], [6.6, 'hide'], [7.02, 'point'], [9.45, 'shrug'], [10, 'stand'], [10.6, 'whisper'], [11.7, 'tiptoe']], mood: [[4.6, 'smile'], [5.17, 'shock'], [5.6, 'sulk'], [6.6, 'smug'], [7, 'shock'], [7.25, 'proud'], [9.45, 'nervous'], [10.6, 'whisper'], [11.7, 'smile']], flip: [[4.1, false], [7.02, true], [10.4, false], [11.9, true]] }),
-      king('baltasar', { from: 5.8, top: 4, pulls: 4, land: 5.35, leave: 13.25, pop: 14, rim: 11.65, z: 2.42,
+      king('baltasar', { from: 5.3, top: 4, pulls: 4, land: 5.35, leave: 13.25, pop: 14, rim: 11.65, z: 2.42,
         x: [[6.3, 8], [6.8, 8.1], [9.5, 8.1], [10, 8.4], [10.9, 11.7], [12.35, 11.7], [13.15, 8]], hops: [[5.99, 0], [6.95, 0], [7.02, 0.4], [7.1, 0], [11.15, 0]],
         pose: [[6.3, 'tiptoe'], [7.02, 'hold'], [9.45, 'shrug'], [9.5, 'crouch'], [9.8, 'hold'], [11, 'push'], [12.3, 'tiptoe']], mood: [[6.1, 'proud'], [7, 'shock'], [7.25, 'calm'], [9.45, 'nervous'], [10, 'sweet'], [12.3, 'smile']], flip: [[5.5, false], [7.02, true], [9.5, false], [12.3, true]], hand: [[0, null], [9.7, 'paquet-ma'], [11.3, null]] }),
       // The sack goes first, which is bad news for whoever is underneath.
       { id: 'sac', name: ['el sac', 'el saco', 'the sack'], kind: 'prop', look: 'sac', room: [[0, 'sostre'], [4.75, null], [4.9, 'llar'], [13.2, null]], size: [[0, 0.55], [4.8, 0.55], [4.81, 0.8]],
-        x: [...climber(5.8, 4, 4).x.filter(([t]) => t < 4.1).map(([t, v]) => [t, v - 0.75] as const), [4.35, 11.6], [4.8, 11.6], [4.9, 8.1], [5.45, 8.1], [5.8, 9.5], [12.25, 9.5], [12.5, 7.7]],
-        y: [...climber(5.8, 4, 4).y.filter(([t]) => t < 4.1).map(([t, v]) => [t, v + 0.9] as const), [4.2, 5.6], [4.35, 7], [4.45, 6.6], [4.75, 2.4], [4.9, 8.6], [5.17, 5.3], [5.25, 4.9], [5.45, 5.2], [5.55, 5.4], [5.8, 0], [5.9, 0.3], [6, 0], [12.25, 0], [12.6, 0.8], [13.15, 9]],
+        x: [...climber(5.3, 4, 4).x.filter(([t]) => t < 4.1).map(([t, v]) => [t, v - 0.75] as const), [4.35, 11.6], [4.8, 11.6], [4.9, 8.1], [5.45, 8.1], [5.8, 9.5], [12.25, 9.5], [12.5, 7.7]],
+        y: [...climber(5.3, 4, 4).y.filter(([t]) => t < 4.1).map(([t, v]) => [t, v + 0.9] as const), [4.2, 5.6], [4.35, 7], [4.45, 6.6], [4.75, 2.4], [4.9, 8.6], [5.17, 5.3], [5.25, 4.9], [5.45, 5.2], [5.55, 5.4], [5.8, 0], [5.9, 0.3], [6, 0], [12.25, 0], [12.6, 0.8], [13.15, 9]],
         z: [[0, 3.55], [4.35, 3.55], [4.4, 2.3], [4.8, 2.3], [4.9, 0.7], [5.45, 0.7], [5.8, 1.7], [12.3, 1.7], [12.55, 0.69]], rot: glide([[4.8, 0], [5.17, 0], [5.3, -8], [5.45, 6], [5.8, 22], [6, 0], [16, 0]]), tap: false },
       { id: 'pessebre', name: ['el pessebre', 'el belén', 'the nativity scene'], kind: 'prop', look: 'pessebre', room: 'llar', x: 3.2, z: 1.9, glow: 0.35 },
       { id: 'ferros', name: ['els ferros de la llar', 'los hierros del hogar', 'the fire irons'], kind: 'prop', look: 'ferros', room: 'llar', x: 12, z: [[0, 2.4], [6.8, 2.4], [7, 3.7]], rot: [[0, 0], [6.7, 0], [6.8, 5], [CLANG, -88], [7.1, -78], [7.2, -88], [7.28, -84], [7.35, -88]] },
