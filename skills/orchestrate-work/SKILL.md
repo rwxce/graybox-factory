@@ -16,7 +16,14 @@ The person is at both ends: the idea and the yes at the start, the report at the
 - In Orca, follow its `orchestration` skill to start a supervised worker in each. Without Orca: `git worktree add`, and a background agent in it. With no agents at all, do the pieces one after another, each in its worktree.
 - Start from the newest `main`. A piece that needs something from another one says so in its brief, or waits for it.
 
-**The brief** is the one in `make-game/team.md`, plus three things a worker cannot know: what the person has said that touches it, what the other pieces are doing, and what it must do where it would have asked the person (ask you).
+**The brief** is the one in `make-game/team.md`, plus three things a worker cannot know: what the person has said, what the other pieces are doing, and what it must do where it would have asked the person (ask you). Write the task, with what they said in this chat, and let the program add the preferences from the memory:
+
+```bash
+node skills/orchestrate-work/kit/brief.mjs --task <task.md> --out <folder outside git>/brief.md \
+  --strike "music-taste: this piece has no sound"
+```
+
+It puts in every memory of type user and feedback, whole, and "The way we work". Do not choose which ones matter: that is how one gets lost. Strike out only what clearly does not touch the piece; the worker sees it and your reason, and can object. The program names the memories it left out for their type: read those names, and `--add` the ones that help. Start the worker with the path of the brief. It is private, so the program refuses to write it inside a git working tree.
 
 **At the start, write down the review**, or it will be forgotten when everything is finished and the chat has been summarised twice. In Orca, make it a task that depends on all the others:
 

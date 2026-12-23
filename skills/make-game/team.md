@@ -67,7 +67,7 @@ You own: <files>. Read-only: everything else. Do not edit main.js.
 Contract: <the exports or window.__game fields you must provide or may use>
 Done when: <the command that passes, e.g. npm run playtest, node dev/look.mjs gate>
 Skills: <the guides to read, e.g. make-game/feel.md, game-library game-feel; plan-codex-art if the task needs pictures, with who owns the plan; always controls.md for input, menus or a HUD; with each library guide, its game-library/ours/ note>
-The user has said: <every preference and past complaint that touches this task, copied from memory and CLAUDE.md; the worker cannot see them>
+The user has said: <if your own brief came from `orchestrate-work/kit/brief.mjs`, its path: "read What the person has said there". If not, make this one with it, or copy every preference and past complaint whole from memory and CLAUDE.md; the worker cannot see them>
 Start from: <the code that already does this well: copy how it works, and say in the report where you left it and why>
 Do not: <what is out of scope>; call `codex` directly, or draw pictures that are not in the plan; anything that costs money or uploads the user's files: stop and report.
 Report: at most ten lines: what you did, the files, the command output, what is weak.
@@ -75,7 +75,7 @@ Report: at most ten lines: what you did, the files, the command output, what is 
 
 ## Critics
 
-A critic gets the result, the reference and the rules, and nothing about how it was made. Start a new one for each round; a critic that saw the last round judges the change, not the thing.
+A critic gets the result, the reference and the rules, and nothing about how it was made. It gives an opinion; you keep the opinions together and see when two of them name the same fault. After a repair the same critic looks again at what failed, and at the end a new one judges the whole once, because one that saw the repairs judges the change and not the thing (`look.md`, "The rounds"). A stranger is new every time.
 
 | Critic | Gets | Gives |
 |---|---|---|
