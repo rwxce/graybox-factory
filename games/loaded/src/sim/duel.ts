@@ -16,7 +16,8 @@ export type Duel = {
   hand: number; first: 'me' | 'him'; matches: [number, number]; stake: number; doubled: [boolean, boolean]
   me: Side; him: Side; sleeve: Die | null
   suspicion: number; bare: number // garments lost: the fewer clothes, the more they look away
-  eyes: { on: boolean; left: number; warned: boolean }
+  // Their eyes rest on one part of the row: `at` is a place between 0 and 4 (5 is your sleeve), on its way to `to`. Off the table when not `on`.
+  eyes: { on: boolean; left: number; warned: boolean; at: number; to: number; wise: number } // wise: how many times you have baited them
   push: { i: number; dir: Dir; p: number; caught: number } | null; pull: { p: number; caught: number } | null
   tricks: number; distractions: number; spoilt: boolean // spoilt: they saw it, so this hand is theirs
   cheat: { kind: CheatId; done: boolean; i: number; was: number } | null; pointing: boolean; told: number // told: what they say their sum is
@@ -45,24 +46,43 @@ export function createDuel(table: number, dice: Die[], sleeve: Die | null, seed:
   const d: Duel = {
     table, seed, t: 0, phase: 'deal', wait: 1, hand: 0, first: 'me', matches: [5, 5], stake: 1, doubled: [false, false],
     me: side(dice), him: side([1, 2, 3, 4, 5].map((i) => own(table, HIS + i))), sleeve, suspicion: 0, bare,
-    eyes: { on: true, left: 2, warned: false }, push: null, pull: null, tricks: 1, distractions: 3, spoilt: false,
+    eyes: { on: true, left: 1.5, warned: false, at: 2, to: 2, wise: 0 }, push: null, pull: null, tricks: 1, distractions: 3, spoilt: false,
     cheat: null, pointing: false, told: -1, egg: -1, gifted: false, stolen: null, talks: 0, swallowed: null, won: [], handsFrom: 'mine', caught: false, busy: 0, idle: 0, maxIdle: 0, events: [],
   }
   deal(d); return d
 }
 function deal(d: Duel) {
   const dice = d.me.dice.map((x, i) => x ?? plain(HIS + 50 + i)); d.me = side(dice); d.him = side(d.him.dice.map((x) => (x!.gold ? own(d.table, x!.id - 19) : x)))
-  d.stake = 1; d.spoilt = false; d.push = d.pull = null; d.egg = -1; d.told = -1; d.tricks = d.table >= TWO_TRICKS ? 2 : 1; d.pointing = false
+  d.stake = 1; d.spoilt = false; d.push = d.pull = null; d.egg = -1; d.told = -1; d.tricks = d.table >= TWO_TRICKS ? 2 : 1; d.pointing = false; d.eyes.wise = Math.max(0, d.eyes.wise - 1)
   const kinds = rival(d).cheats; d.cheat = has('accuse', d.table) && kinds.length && random(d) < tune.rivalCheat ? { kind: kinds[Math.floor(random(d) * kinds.length)], done: false, i: -1, was: 0 } : null
   d.phase = 'deal'; d.wait = 0.6; emit(d, { type: 'hand', n: d.hand, who: d.first })
 }
 
 // ---------- eyes ----------
-function look(d: Duel, on: boolean, seconds: number) { d.eyes = { on, left: seconds, warned: false }; emit(d, { type: on ? 'look' : 'away' }) }
+const SLEEVE = 5, REACH = 1.05 // fixed: where the sleeve is on the row, and how many dice to each side they take in
+/** Do they see this place now? */
+export const watched = (d: Duel, place: number) => d.eyes.on && Math.abs(d.eyes.at - place) < REACH
+export const placeOf = (d: Duel) => (d.push ? d.push.i : d.pull ? SLEEVE : -9)
+function look(d: Duel, to: number | null, seconds: number) {
+  const e = d.eyes, was = e.on; e.on = to !== null; e.left = seconds; e.warned = false
+  if (to !== null) { e.to = Math.max(0, Math.min(4, to)); if (!was) e.at = e.to } // they come back straight onto something
+  if (was !== e.on) emit(d, { type: e.on ? 'look' : 'away' })
+}
 function watch(d: Duel, dt: number) {
-  const e = d.eyes; e.left -= dt
-  if (!e.on && !e.warned && e.left < tune.flick) { e.warned = true; emit(d, { type: 'flick' }) }
-  if (e.left <= 0) look(d, !e.on, between(d, e.on ? rival(d).away : rival(d).look) * (e.on ? tune.awayScale * (1 + d.bare * tune.nakedAway) : tune.lookScale))
+  const e = d.eyes, r = rival(d), go = r.speed * dt; e.left -= dt
+  e.at += Math.max(-go, Math.min(go, e.to - e.at))
+  if (!e.on && !e.warned && e.left < tune.flick) { e.warned = true; e.at = e.to = Math.floor(random(d) * 5); emit(d, { type: 'flick', i: e.at }) } // the light creeps in where they are about to look
+  if (e.left > 0) return
+  if (!e.on) return look(d, e.to, between(d, r.stay) * tune.lookScale)
+  if (random(d) < Math.min(0.9, r.rest * tune.awayScale * (1 + d.bare * tune.nakedAway * 2))) return look(d, null, between(d, r.away))
+  const to = r.sweep ? (e.to >= 4 ? 0 : Math.floor(e.to) + 1) : (Math.round(e.to) + 1 + Math.floor(random(d) * 4)) % 5
+  look(d, to, between(d, r.stay) * tune.lookScale + Math.abs(to - e.at) / r.speed)
+}
+/** A tap on a die draws their eyes. Less and less: they are cheats too. */
+function bait(d: Duel, i: number) {
+  const e = d.eyes, r = rival(d); if (!e.on || random(d) > r.trust) return
+  const to = r.bait === 'mirror' ? 4 - i : r.bait === 'beside' ? i + (i < 2 ? 1 : i > 2 ? -1 : random(d) < 0.5 ? 1 : -1) : i
+  look(d, to, Math.abs(to - e.at) / r.speed + tune.baitTime * tune.baitFade ** e.wise); e.wise++
 }
 function suspect(d: Duel, by: number) { if (has('suspicion', d.table)) { d.suspicion = Math.max(0, Math.min(100, d.suspicion + by)); if (by < 0) emit(d, { type: 'calm', n: -by }) } }
 function sawIt(d: Duel) {
@@ -72,8 +92,9 @@ function sawIt(d: Duel) {
 /** A trick in hand. `caught` is how long they have been looking at it. */
 function trick<T extends { p: number; caught: number }>(d: Duel, x: T, dt: number, time: number, done: () => void) {
   x.p += dt / time
-  if (d.eyes.on) { x.caught += dt; if (x.caught > tune.grace) return sawIt(d) }
-  if (x.p >= 1) { if (x.caught) return sawIt(d); d.tricks--; done() }
+  const e = d.eyes, place = placeOf(d); if (e.on && Math.abs(e.to - place) >= REACH && random(d) < rival(d).nose * tune.nose * dt) { look(d, place, 1.2); emit(d, { type: 'turn' }) }
+  if (watched(d, placeOf(d))) { x.caught += dt; if (x.caught > tune.grace) return sawIt(d) }
+  if (x.p >= 1) { d.tricks--; done() }
 }
 export function sleeveSwap(d: Duel): number { // which die goes up the sleeve: a rat first, then the one that helps least
   const c = myCount(d), alone = [0, 1, 2, 3, 4].filter((i) => c.values[i] !== c.group), rats = alone.filter((i) => isRat(d.me.dice, d.me.lies.map((l) => l.top), i))
@@ -195,7 +216,7 @@ export function can(d: Duel, what: Act['do']): boolean {
   switch (what) {
     case 'throw': return m && d.me.left > 0 && !d.push && !d.pull && (!d.me.thrown || (c!.rats < 3 && d.me.dice.some((x, i) => x && !d.me.kept[i])))
     case 'stop': return m && d.me.thrown && !d.push && !d.pull
-    case 'keep': return m && d.me.thrown && d.me.left > 0
+    case 'keep': return m && d.me.thrown && !d.push && !d.pull
     case 'push': return m && d.me.thrown && d.tricks > 0 && !d.push && !d.pull
     case 'sleeve': return m && d.me.thrown && d.tricks > 0 && !d.push && !d.pull && !!d.sleeve && has('sleeve', d.table)
     case 'distract': return m && has('distract', d.table) && d.distractions > 0 && d.eyes.on
@@ -216,11 +237,11 @@ export function act(d: Duel, a: Act): boolean {
   switch (a.do) {
     case 'throw': throwMine(d); break
     case 'stop': finish(d); break
-    case 'keep': { if (isRat(d.me.dice, d.me.lies.map((l) => l.top), a.i) || !d.me.dice[a.i]) return false; d.me.kept[a.i] = !d.me.kept[a.i]; emit(d, { type: d.me.kept[a.i] ? 'keep' : 'free', i: a.i }); break }
+    case 'keep': { if (isRat(d.me.dice, d.me.lies.map((l) => l.top), a.i) || !d.me.dice[a.i]) return false; d.me.kept[a.i] = !d.me.kept[a.i]; bait(d, a.i); emit(d, { type: d.me.kept[a.i] ? 'keep' : 'free', i: a.i }); break }
     case 'push': if (!d.me.dice[a.i]) return false; d.push = { i: a.i, dir: a.dir, p: 0, caught: 0 }; emit(d, { type: 'push', i: a.i }); break
     case 'sleeve': d.pull = { p: 0, caught: 0 }; emit(d, { type: 'push', i: -1 }); break
     case 'release': { const x = d.push ?? d.pull; if (!x) return false; if (x.caught && x.p > 0.5) { suspect(d, tune.near); emit(d, { type: 'nearly' }) } else emit(d, { type: 'letgo' }); d.push = d.pull = null; if (d.suspicion >= 100) hands(d, 'mine'); break }
-    case 'distract': { const s = [2.5, 1.8, 1.2][3 - d.distractions]; d.distractions--; look(d, false, s * (1 + d.bare * tune.nakedAway)); emit(d, { type: 'distract', n: d.distractions }); break }
+    case 'distract': { const s = [2.5, 1.8, 1.2][3 - d.distractions]; d.distractions--; look(d, null, s * (1 + d.bare * tune.nakedAway)); emit(d, { type: 'distract', n: d.distractions }); break }
     case 'double': d.doubled[0] = true; emit(d, { type: 'double', who: 'me' }); if (chance(d.him.dice, myCount(d).total) < 0.25) { emit(d, { type: 'fold', who: 'him' }); d.me.done = true; pay(d, 'him', 1); after(d) } else { d.stake = 2; finish(d) } break
     case 'answer': if (a.yes) { d.stake = 2; mine(d) } else { emit(d, { type: 'fold', who: 'me' }); if (d.suspicion) suspect(d, -tune.coolLose); pay(d, 'me', 1); after(d) } break
     case 'accuse': d.pointing = true; emit(d, { type: 'accuse' }); break

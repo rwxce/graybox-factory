@@ -1,0 +1,110 @@
+// What is written over the table while you play. The dice themselves say most of it.
+import type { Ev } from '../events.ts'
+import { can, guilty, hisCount, myCount, placeOf, watched, type Act, type Duel, type Target } from '../sim/duel.ts'
+import type { Dir } from '../sim/dice.ts'
+import { has, RIVALS } from '../sim/rivals.ts'
+import { t } from '../strings.ts'
+import { small } from '../lines.ts'
+import { onPage } from '../view/stage.ts'
+import { spot, TableDice } from '../view/tabledice.ts'
+import { button, el, holder, put, show } from './dom.ts'
+
+const ARROW: Record<Dir, string> = { up: '↑', down: '↓', left: '←', right: '→' }
+const pips = (n: number) => { // a tiny face of a die, for the hints
+  const at: Record<number, string> = { 0: '', 1: '4', 2: '08', 3: '048', 4: '0268', 5: '02468', 6: '035268', 7: '0352684' }
+  return `<i class="face">${n === 0 ? '<b class="mirror"></b>' : [...at[n]].map((c) => `<b style="left:${20 + (Number(c) % 3) * 30}%;top:${20 + Math.floor(Number(c) / 3) * 30}%"></b>`).join('')}</i>`
+}
+export class Hud {
+  root = el('div', 'hud'); send: (a: Act) => void
+  private name: HTMLElement; private his: HTMLElement; private mine: HTMLElement; private bubble: HTMLElement; private score: HTMLElement; private hisScore: HTMLElement; private teach: HTMLElement
+  private meter: HTMLElement; private bar: HTMLElement; private big: HTMLButtonElement; private stop: HTMLButtonElement; private sleeve: HTMLButtonElement; private distract: HTMLButtonElement; private accuse: HTMLButtonElement; private double: HTMLButtonElement
+  private left: HTMLElement; private hints: HTMLElement; private panel: HTMLElement; private pops: HTMLElement; private point: HTMLElement; private vignette: HTMLElement; panelFor = ''; private saying = 0; private taught = new Set<string>()
+  constructor(to: Element, send: (a: Act) => void, pause: () => void) {
+    this.send = send; to.append(this.root); const r = this.root
+    this.vignette = el('div', 'vignette', '', r)
+    const top = el('div', 'top', '', r), who = el('div', 'who', '', top); this.name = el('b', '', '', who); this.his = el('div', 'matches his', '', who)
+    const p = button('round pause', '', pause, top); p.setAttribute('aria-label', t('pause.title')); p.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>'
+    this.meter = el('div', 'meter', '', r); this.meter.innerHTML = '<svg viewBox="0 0 60 26"><path class="brow" d="M4 20Q26 2 56 12L55 19Q28 11 8 24Z"/></svg><div class="tube"><i></i></div>'; this.bar = this.meter.querySelector('i')!
+    this.bubble = el('div', 'bubble', '', r); this.bubble.setAttribute('aria-live', 'polite'); this.hisScore = el('div', 'plate his', '', r); this.score = el('div', 'plate', '', r); this.teach = el('div', 'teach', '', r); this.hints = el('div', 'hints', '', r); this.pops = el('div', 'pops', '', r)
+    this.point = el('div', 'point', '', r)
+    this.mine = el('div', 'matches mine', '', r)
+    const b = el('div', 'buttons', '', r), s = el('div', 'small', '', b), m = el('div', 'main', '', b)
+    this.accuse = button('tab accuse', '', () => send({ do: 'accuse' }), s); this.distract = button('tab distract', '', () => send({ do: 'distract' }), s); this.sleeve = holder('tab trick', '', () => send({ do: 'sleeve' }), () => send({ do: 'release' }), s); this.double = button('tab double', '', () => send({ do: 'double' }), s)
+    this.stop = button('tab stop', '', () => send({ do: 'stop' }), m); this.big = button('throw', '', () => send({ do: 'throw' }), m, null); this.left = el('div', 'left', '', m)
+    this.panel = el('div', 'panel', '', r); this.panel.hidden = true
+  }
+  say(text: string) { if (!text) return; put(this.bubble, text); this.bubble.classList.remove('on'); void this.bubble.offsetWidth; this.bubble.classList.add('on'); this.saying = 1.2 + text.length * 0.055 }
+  pop(text: string, x: number, y: number, cls = '') { const e = el('b', 'pop ' + cls, text, this.pops); e.style.left = x + 'px'; e.style.top = y + 'px'; setTimeout(() => e.remove(), 1500) }
+  /** One short prompt at the moment it is of use, until it has been done. */
+  private lesson(d: Duel): string {
+    const T = this.taught, m = d.phase === 'mine' && !d.pointing, first = (id: string) => !T.has(id)
+    if (d.push || d.pull) return watched(d, placeOf(d)) ? t('teach.letgo') : ''
+    if (m && !d.me.thrown) return first('throw') ? t('teach.throw') : ''
+    if (m && d.me.thrown && first('keep') && d.me.left > 0) return t('teach.keep')
+    if (m && has('sleeve', d.table) && first('sleeve') && can(d, 'sleeve') && !d.eyes.on) return t('teach.sleeve')
+    if (m && has('distract', d.table) && first('distract') && can(d, 'distract')) return t('teach.distract')
+    if (m && has('double', d.table) && first('double') && can(d, 'double')) return t('teach.double')
+    if (m && d.me.thrown && first('tip') && d.tricks > 0 && (d.hand > 0 || d.me.left < 2)) return d.eyes.on && d.eyes.wise === 0 ? t('teach.eyes') : t('teach.tip')
+    if (m && d.me.thrown && first('stop') && d.me.left < 3 && d.hand < 2) return t('teach.stop')
+    if (d.table === 3 && first('accuse') && d.cheat?.done && can(d, 'accuse')) return t('teach.accuse')
+    return ''
+  }
+  learn(what: string) { this.taught.add(what) }
+  known() { return [...this.taught] }
+  recall(l: string[]) { this.taught = new Set(l) }
+  event(e: Ev, d: Duel) {
+    const at = (i: number, his = false) => { const s = spot(i, his); return onPage(s.x, s.y + 0.9, s.z) }
+    if (e.type === 'rat' && e.who === 'me') { const p = at(e.i!); this.pop('🐀', p.x, p.y, 'rat') }
+    if (e.type === 'keep' || e.type === 'throw' && d.me.left < 2) this.learn('keep')
+    if (e.type === 'throw' && e.who === 'me') this.learn('throw'); if (e.type === 'tip') { this.learn('tip'); this.learn('letgo'); const p = at(e.i!); this.pop(String(myCount(d).values[e.i!]), p.x, p.y, 'green') }
+    if (e.type === 'stop') this.learn('stop'); if (e.type === 'sleeve') this.learn('sleeve'); if (e.type === 'distract') this.learn('distract'); if (e.type === 'double') this.learn('double'); if (e.type === 'accuse') this.learn('accuse')
+    if (e.type === 'smell') { const p = this.meter.getBoundingClientRect(); this.pop('+' + e.n, p.left - 10, p.top + p.height / 2, 'red') }
+    if (e.type === 'match') { const row = e.who === 'me' ? this.mine : this.his; row.classList.remove('hit'); void row.offsetWidth; row.classList.add('hit') }
+    if (e.type === 'seen') { this.vignette.classList.remove('flash'); void this.vignette.offsetWidth; this.vignette.classList.add('flash') }
+  }
+  private matches(row: HTMLElement, n: number) { if (row.childElementCount !== 5) row.innerHTML = '<i></i>'.repeat(5); [...row.children].forEach((x, i) => x.classList.toggle('out', i >= n)); row.setAttribute('aria-label', `${n}/5`) }
+  hint(d: Duel, i: number | null, now: Dir | null) { // what each push would bring up
+    show(this.hints, i !== null && !!d.me.dice[i ?? 0]); if (i === null || !d.me.dice[i]) return
+    const s = spot(i), p = onPage(s.x, s.y + 0.4, s.z + (d.me.kept[i] ? 0.5 : 0)), key = [i, d.me.lies[i].top, d.me.lies[i].front, now, d.push ? Math.round(d.push.p * 20) : ''].join()
+    this.hints.style.transform = `translate(${p.x}px,${p.y}px)`
+    if (this.hints.dataset.key === key) return; this.hints.dataset.key = key
+    this.hints.innerHTML = TableDice.sides(d.me.lies[i]).map((x) => `<span class="${x.dir}${now === x.dir ? ' now' : ''}">${pips(d.me.dice[i]!.pips[x.face])}<em>${ARROW[x.dir]}</em></span>`).join('') + (d.push ? `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="${Math.min(100, d.push.p * 100)} 100"/></svg>` : '')
+  }
+  update(d: Duel, dt: number) {
+    const r = RIVALS[d.table], c = myCount(d), h = hisCount(d), m = d.phase === 'mine'
+    put(this.name, t(`rival.${r.id}.name`)); this.matches(this.his, d.matches[1]); this.matches(this.mine, d.matches[0])
+    const sus = has('suspicion', d.table); show(this.meter, sus); if (sus) { this.bar.style.height = d.suspicion + '%'; this.meter.style.setProperty('--k', String(d.suspicion / 100)); this.meter.setAttribute('aria-label', `${t('hud.suspicion')} ${Math.round(d.suspicion)}`) }
+    this.vignette.style.setProperty('--k', String(d.phase === 'hands' ? 1 : Math.max(0, d.suspicion - 50) / 70))
+    if (this.saying > 0 && (this.saying -= dt) <= 0) this.bubble.classList.remove('on')
+    const face = onPage(0, 1.5, -3.9); this.bubble.style.top = Math.max(60, face.y) + 'px'
+    // sums, on the table beside the dice they belong to
+    const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling, a = onPage(0, 0.1, 0.1), b = onPage(0, 0.1, -1.35)
+    show(this.score, mineOn); if (mineOn) { const s = c.rats >= 3 || d.spoilt ? `<b>0</b> <small>${d.spoilt ? t('hud.spoilt') : t('hud.rat3')}</small>` : `<span>${c.sum} × ${c.match}</span> <b>${c.total}</b>${c.rats ? `<small>${'🐀'.repeat(c.rats)}</small>` : ''}`; if (this.score.innerHTML !== s) this.score.innerHTML = s; this.score.style.left = a.x + 'px'; this.score.style.top = a.y + 'px'; this.score.classList.toggle('win', d.phase === 'score' && !d.spoilt && c.total > d.told); this.score.classList.toggle('dead', c.rats >= 3 || d.spoilt) }
+    const hisOn = d.him.thrown && d.phase !== 'hisroll'; show(this.hisScore, hisOn); if (hisOn) { const n = d.him.done ? d.told : h.total, s = h.rats >= 3 ? '<b>0</b> <small>🐀🐀🐀</small>' : `<span>${h.sum} × ${h.match}</span> <b>${n}</b>`; if (this.hisScore.innerHTML !== s) this.hisScore.innerHTML = s; this.hisScore.style.left = b.x + 'px'; this.hisScore.style.top = b.y + 'px' }
+    const text = this.lesson(d); show(this.teach, !!text); if (text) { put(this.teach, text); const q = onPage(0, 0, 4.1); this.teach.style.top = q.y + 'px' }
+    // buttons
+    const set = (x: HTMLButtonElement, on: boolean, label: string) => { if (x.disabled === on) x.disabled = !on; put(x, label) }
+    set(this.big, can(d, 'throw') || can(d, 'egg'), can(d, 'egg') ? t('btn.stop') : d.me.thrown ? t('btn.throwAgain') : t('btn.throw')); set(this.stop, can(d, 'stop'), t('btn.stop'))
+    this.big.classList.toggle('call', m && !d.me.thrown); put(this.left, m || rolling ? '●'.repeat(d.me.left) + '○'.repeat(3 - d.me.left) : ''); this.left.setAttribute('aria-label', t('hud.throwsLeft', { n: d.me.left }))
+    show(this.sleeve, has('sleeve', d.table)); show(this.distract, has('distract', d.table)); show(this.accuse, has('accuse', d.table)); show(this.double, has('double', d.table))
+    set(this.sleeve, can(d, 'sleeve') || !!d.pull, t('btn.sleeve')); set(this.distract, can(d, 'distract'), `${t('btn.distract')} ${d.distractions}`); set(this.accuse, can(d, 'accuse'), t('btn.accuse')); set(this.double, can(d, 'double'), t('btn.double'))
+    this.sleeve.style.setProperty('--p', String(d.pull?.p ?? 0)); this.root.classList.toggle('safe', m && d.me.thrown && d.tricks > 0 && !d.eyes.on && !d.eyes.warned)
+    this.root.classList.toggle('pointing', d.pointing); this.pointers(d); this.ask(d)
+  }
+  private pointers(d: Duel) { // touch what is wrong
+    const key = d.pointing ? 'on' : ''; if (this.point.dataset.key === key) return; this.point.dataset.key = key; this.point.replaceChildren(); if (!d.pointing) return
+    el('p', '', t('teach.point'), this.point); const go = (at: Target | null) => this.send({ do: 'point', at }), place = (b: HTMLElement, x: number, y: number) => { b.style.left = x + 'px'; b.style.top = y + 'px' }
+    d.him.dice.forEach((x, i) => { if (!x) return; const s = spot(i, true), p = onPage(s.x, s.y, s.z); place(button('mark die', '', () => go({ die: i }), this.point), p.x, p.y); this.point.lastElementChild!.setAttribute('aria-label', `${t('hud.die')} ${i + 1}`) })
+    const q = onPage(0, 0.1, -1.35); place(button('mark sum', t('hud.theirSum'), () => go('sum'), this.point), q.x, q.y); const k = onPage(0, 1.7, -4.4); place(button('mark hands', t('hud.theirHands'), () => go('hands'), this.point), k.x, k.y)
+    button('tab cancel', t('title.back'), () => go(null), this.point, 'back')
+  }
+  private ask(d: Duel) { // the few moments that wait for an answer
+    const key = d.phase === 'talk' ? 'talk' + d.talks : d.phase === 'ask' ? 'ask' : d.phase === 'hands' ? 'hands' + (d.swallowed ? 1 : 0) + guilty(d) : ''
+    if (d.phase === 'hands' || d.phase === 'talk') this.panel.style.setProperty('--t', String(Math.max(0, d.wait / (d.phase === 'talk' ? 7 : 4))))
+    if (key === this.panelFor) return; this.panelFor = key; show(this.panel, !!key); this.panel.replaceChildren(); this.panel.className = 'panel ' + d.phase; if (!key) return
+    if (d.phase === 'talk') { const s = small(RIVALS[d.table].id, d.talks); this.say(s.ask); el('p', '', t('teach.talk'), this.panel); s.replies.forEach((x, i) => button('choice', x, () => this.send({ do: 'talk', reply: i as 0 | 1 }), this.panel)) }
+    if (d.phase === 'ask') { el('p', '', t('hud.doubleAsk', { n: d.told }), this.panel); button('choice', t('btn.play'), () => this.send({ do: 'answer', yes: true }), this.panel); button('choice', t('btn.fold'), () => this.send({ do: 'answer', yes: false }), this.panel) }
+    if (d.phase === 'hands') { el('h2', '', t('btn.hands'), this.panel); el('p', '', guilty(d) ? t(d.swallowed ? 'hud.stillCrooked' : 'teach.swallow') : t('hud.clean'), this.panel); if (can(d, 'swallow')) button('choice trick', t('btn.swallow'), () => this.send({ do: 'swallow' }), this.panel); button('choice', t('btn.show'), () => this.send({ do: 'show' }), this.panel) }
+    el('i', 'time', '', this.panel)
+  }
+}

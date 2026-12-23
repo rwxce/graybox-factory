@@ -22,7 +22,7 @@ for (const kind of [only]) {
     while (r.stage !== 'end' && guard++ < 60) {
       if (r.stage === 'bench') { bot.bench(r); total += 45; sit(r) }
       const d = r.duel, m = T[r.table], first = r.tries[r.table] === 1; bot.waits = []; bot.pause = 0
-      while (d.phase !== 'won' && d.phase !== 'lost' && d.t < 1500) { bot.drive(d, DT); step(d, DT); for (const e of d.events) { if (e.type === 'tip' || e.type === 'sleeve') m.tricks++; if (e.type === 'seen') m.seen++; if (e.type === 'handsUp') m.hs++ } d.events.length = 0 }
+      while (d.phase !== 'won' && d.phase !== 'lost' && d.t < 1500) { bot.drive(d, DT); step(d, DT); for (const e of d.events) { if (e.type === 'tip' || e.type === 'sleeve') m.tricks++; if (e.type === 'seen') m.seen++; if (e.type === 'handsUp') m.hs++; if (e.type === 'keep' || e.type === 'free') m.baits = (m.baits ?? 0) + 1 } d.events.length = 0 }
       if (d.t >= 1500) { stuck++; break }
       m.tables++; m.wins += d.phase === 'won'; if (first) m.first += d.phase === 'won'; m.secs.push(d.t); m.caught += d.caught; m.hands += d.hand + 1; m.waits.push(...bot.waits); m.idle = Math.max(m.idle, d.maxIdle); total += d.t; leave(r)
     }

@@ -2,7 +2,7 @@
 
 You bet Grandma's house on a throw of the dice and lost it. Win it back in a cellar full of cheats, by cheating better.
 
-Status: **waiting for the yes.** Lines marked *(my guess)* are the lead's, not the person's.
+Status: **approved on 2026-12-23** ("sí, endavant amb LOADED"), with one change: the rules arrive one at a time. Lines marked *(my guess)* were the lead's and were shown with the page.
 
 **In your words** (approved through the coordinator, 2026-12-23): "mola molt sembla molt graciós". The idea: Balatro meets Buckshot Roulette; dice in a cellar against cheats, and you cheat too: file faces, swap dice, load weights; each trick raises suspicion, and if they catch you, you lose. 3D dice with real physics; rivals half hidden in shadow.
 
@@ -22,6 +22,20 @@ Seven tables, always in this order, each one further down the cellar. The next o
 
 The last rival is a surprise in the game: nobody names her before the door opens.
 
+## One new thing at each table
+
+Shown by playing it, never by a page of rules. The numbers are balanced per table with only what is open there.
+
+| Table | New there | Bench before it |
+|---|---|---|
+| 1 Pim | throw, keep, **tip**, the eyes. If he sees you, the hand is his. A die with three sixes is handed over in a scene | - |
+| 2 Odile | **suspicion**, "Hands on the table!" and swallowing | 1 job: paint |
+| 3 Anselm | **the sleeve** (the die with three sixes starts in it) | 2 jobs: + lead |
+| 4 Dolores | **rivals cheat, you accuse** | 3 jobs: + strange parts |
+| 5 Quill | **small talk**, and two tricks a hand | + filing |
+| 6 Bray | **"Look, behind you!"** | |
+| 7 Grandma | **double or quits**. Everything at once | |
+
 ## Coming back *(my guess)*
 
 - **Lose a table** and you play that same table again, 5 matches each. Never an earlier one. The last table returns you to the last table.
@@ -36,7 +50,7 @@ The last rival is a surprise in the game: nobody names her before the door opens
 2. **Add the pips and multiply by how many match.** 6·6·6·4·2 = 24 x 3 = **72**.
 3. **A 1 is a rat**: it cannot be thrown again. **Three rats and the hand is worth nothing.**
 
-The higher score takes a match from the other. You have five matches each; with none left, you lose. Whoever threw second throws first next. A tie: nobody pays.
+The higher score takes a match from the other. You have five matches each; with none left, you lose. Whoever wins a hand throws first in the next, which is a small handicap. A tie: nobody pays.
 
 **Double:** after your last throw, once a table, you can say "double". The rival folds and pays 1, or plays for 2. They can do it to you.
 
@@ -55,18 +69,20 @@ So honest play is alive, one crooked die is an edge, and a whole crooked set is 
 
 ## Cheating
 
-**One trick a hand** at the start, two after table 4. Only while their eyes are off your hands: the eyes are always in sight, and flick 0.5 s before they come back.
+**One trick a hand** at the start, two after table 4. Only where they are not looking.
+
+**The eyes are a pool of light** that rests on two or three of your dice, and **it goes where you tap**: tap one die, tip another. Each rival looks in their own way: Pim follows everything, Odile looks at the die beside, Anselm shuts his eyes to pray, Dolores is slow, Quill is quick, Bray checks the row from left to right, Grandma looks at the other side. In the middle of a trick they may turn to your hand: let go in time, or finish it and pray.
 
 | Trick | How | |
 |---|---|---|
-| **Tip** | swipe a die: it rolls onto the face you see at its side | 0.5 s |
-| **Sleeve** | hold: swaps a die for the one up your sleeve | 0.9 s |
+| **Tip** | swipe a die: hold until it rolls onto the face you see at its side; let go and it falls back | 0.9 s |
+| **Sleeve** | hold: swaps a die for the one up your sleeve | 1.1 s |
 | **"Look, behind you!"** | makes them look away 2.5 s, then 1.8, then 1.2 | 3 a table |
 
 At table 1 you already have a die with three sixes up your sleeve. The first big laugh has to come in the first minute.
 
 **Suspicion**, 0 to 100, is the rival's eyebrow plus a bar beside it.
-- Up: seen tricking +35; nearly seen +15; each crooked die in a hand you win, its *smell* (lead 3, filed 4, repainted 5, a seven 12), double for the rival's sharp sense, zero for the blind spot; a wrong accusation +15.
+- Up: seen tricking +40; nearly seen +15; each crooked die in a hand you win, its *smell* (lead 3, filed 4, repainted 5, a seven 12, all x1.5), double for the rival's sharp sense, zero for the blind spot; a wrong accusation +15.
 - Down: lose or fold a hand -15; catch the rival -30; **small talk**, once between hands: two answers, one pleases this rival (-15) and one offends (+10).
 - **At 100: "Hands on the table!"** Four seconds. If there is a crooked die on it, you lose the table. You can **swallow one die** to destroy the evidence, once a table (it comes back at the next one; nobody asks how). If every die left is clean, they apologise and pay you a match.
 
@@ -139,3 +155,8 @@ Phone upright is the main layout; sideways, the buttons go to the right edge.
 - The style picture shows red stains on Dolores's apron and an open collar. Neither goes into the game: clean apron, buttoned shirt.
 - No key art for the title: it is the live table, with seven crooked silhouettes in the dark.
 - The sister game SEVEN EYES is about catching liars, so here accusing stays small: the game is your own cheating, nerve and dice (coordinator, 2026-12-23).
+- **The eyes changed after the grey box.** At first they looked at the whole table or away. The scripted careful player waited 1.4 s for the green light and was then never in danger: waiting, not nerve. Now the look is a place, a tap moves it, and rivals can turn to your hand halfway. Waiting fell to 0.05-0.35 s.
+- Whoever wins throws first: with strict turns the rival played twice in a row, 22 s of watching.
+- Odile, Anselm and Pim do not cheat: accusing opens at table 4. Their tricks (the false sum, the fourth throw) come back at the last table.
+- Rivals' own dice carry lead from table 2 on (1 to 3 of them), so honest play gets harder as you go down.
+- Holding a finger on the table hurries the rival's turn.

@@ -6,7 +6,7 @@ Sizes are CSS pixels on a 390 x 844 phone; pictures are kept at up to 3x. Order 
 |---|---|---|---|---|---|---|
 | Style picture | decides the look; does not ship | - | 1 | no | Codex, default model | **1 (done)** |
 | Rival bodies, 7 | the person across the table, arms on it | 390 x 330 | 1 each | yes, flat key colour | Codex, Astra | **7**, one each: at 3x a body needs the whole picture |
-| Rival heads, 7 sheets | the expressions, laid over the body so the head can turn, nod and lean | 150 x 170 | 6 each: watching, looking away, suspicious, laughing, about to cheat, caught | yes | Codex, Astra, from the body with `-i` | **7**, one sheet of 3 x 2 each, 512 px a cell |
+| Rival heads, 7 sheets | the expressions, laid over the body so the head can turn, nod and lean | 150 x 170 | 6 each: watching, turned away (mirrored for the other side), suspicious, laughing, sly, shocked. Eyes drawn blank: the pupils are code, so they can look at any die | yes | Codex, Astra, from the body with `-i` | **7**, one sheet of 3 x 2 each, 512 px a cell |
 | Your hand | tipping, holding the sleeve, open on the table, over the mouth | 130 x 170 | 4 | yes | Codex, Astra | **1**, sheet of 2 x 2 |
 | Prizes and clothes | 7 prizes, 5 clothes on hooks | 64-90 | 12 | yes | Codex, Astra | **1**, sheet of 4 x 3; still legible at that size |
 | Icon | 1024 px | 60 and up | 1 | no | Codex, default model | **1** |

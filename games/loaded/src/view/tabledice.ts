@@ -1,0 +1,58 @@
+// The ten dice on the table: thrown, resting in their places, being tipped, hopping.
+import * as THREE from 'three'
+import { tipped, type Die, type Dir, type Lie } from '../sim/dice.ts'
+import { eggFace, type Duel } from '../sim/duel.ts'
+import { tune } from '../tuning.ts'
+import { DieMesh, quatFor } from './dice.ts'
+import { planThrow, type Plan } from './throw.ts'
+import { scene } from './stage.ts'
+export const spot = (i: number, his = false) => (his ? new THREE.Vector3((i - 2) * 0.95, 0.35, -2.4) : new THREE.Vector3((i - 2) * 1.3, 0.5, 2.2))
+type Piece = { mesh: DieMesh; id: number; p: THREE.Vector3; q: THREE.Quaternion; hop: number; hopH: number; gone: number }
+type Flight = { plan: Plan; dice: number[]; t: number; seconds: number; hit: number; his: boolean }
+const SIDE: Record<Dir, { axis: [number, number, number]; turn: number; pivot: [number, number, number] }> = { up: { axis: [1, 0, 0], turn: -1, pivot: [0, -0.5, -0.5] }, down: { axis: [1, 0, 0], turn: 1, pivot: [0, -0.5, 0.5] }, left: { axis: [0, 0, 1], turn: 1, pivot: [-0.5, -0.5, 0] }, right: { axis: [0, 0, 1], turn: -1, pivot: [0.5, -0.5, 0] } }
+export class TableDice {
+  mine: (Piece | null)[] = [null, null, null, null, null]; his: (Piece | null)[] = [null, null, null, null, null]
+  flights: Flight[] = []; onHit: (force: number, on: 'table' | 'die', heavy: boolean) => void = () => {}
+  root = new THREE.Group(); lost: { mesh: DieMesh; t: number; kind: 'sleeve' | 'up' }[] = []
+  constructor() { scene.add(this.root) }
+  clear() { for (const s of [this.mine, this.his]) s.forEach((x, i) => { if (x) { this.root.remove(x.mesh.group); x.mesh.dispose() } s[i] = null }); this.flights = []; for (const l of this.lost) { this.root.remove(l.mesh.group); l.mesh.dispose() } this.lost = [] }
+  private sync(row: (Piece | null)[], dice: (Die | null)[], lies: Lie[], his: boolean) {
+    dice.forEach((d, i) => {
+      const x = row[i]
+      if (x && x.id !== d?.id) { this.lost.push({ mesh: x.mesh, t: 0, kind: 'sleeve' }); row[i] = null }
+      if (d && !row[i]) { const mesh = new DieMesh(d, his); mesh.group.traverse((o) => { o.castShadow = true; o.receiveShadow = true }); this.root.add(mesh.group); const p = spot(i, his); if (!his) p.z += 2.5; row[i] = { mesh, id: d.id, p, q: quatFor(lies[i]), hop: 0, hopH: 0, gone: 0 } } else if (d) row[i]!.mesh.refresh(d)
+    })
+  }
+  thrown(d: Duel, his: boolean, places: number[]) {
+    const s = his ? d.him : d.me, seconds = his ? tune.hisRoll : tune.rollTime; this.sync(his ? this.his : this.mine, s.dice, s.lies, his)
+    const plan = planThrow({ lies: places.map((i) => s.lies[i]), heavy: places.map((i) => !!s.dice[i]?.lead), from: his ? [1.4, 2.2, -4.2] : [1.2, 2.4, 4.6], box: his ? { x: 2.6, z0: -3.4, z1: -1.4 } : { x: 3.1, z0: -0.6, z1: 3.2 }, size: his ? 0.7 : 1, seconds, seed: d.seed })
+    this.flights = this.flights.filter((f) => f.his !== his); this.flights.push({ plan, dice: places, t: 0, seconds, hit: 0, his })
+  }
+  hop(i: number, h: number, his = false) { const x = (his ? this.his : this.mine)[i]; if (x) { x.hop = 0.45; x.hopH = h } }
+  update(d: Duel, dt: number) {
+    this.sync(this.mine, d.me.dice, d.me.lies, false); this.sync(this.his, d.him.dice, d.him.lies, true)
+    const flying = new Set<Piece>()
+    for (const f of this.flights) {
+      f.t += dt; const s = f.his ? d.him : d.me
+      while (f.hit < f.plan.hits.length && f.plan.hits[f.hit].t <= f.t) { const h = f.plan.hits[f.hit++]; this.onHit(h.force * (f.his ? 0.6 : 1), h.on, !!s.dice[f.dice[h.i]]?.lead) }
+      f.dice.forEach((i, k) => { const x = (f.his ? this.his : this.mine)[i]; if (!x) return; flying.add(x); f.plan.pose(k, Math.min(f.t, f.seconds), x.p, x.q); x.mesh.group.position.copy(x.p); x.mesh.group.quaternion.copy(x.q) })
+    }
+    this.flights = this.flights.filter((f) => f.t < f.seconds)
+    const ease = 1 - Math.exp(-dt * 13)
+    const rest = (x: Piece, i: number, his: boolean) => {
+      const s = his ? d.him : d.me, to = spot(i, his), q = quatFor(s.lies[i]); if (!his && s.thrown && s.kept[i]) to.z += 0.5
+      if (!his && d.push?.i === i) {
+        const e = SIDE[d.push.dir], a = Math.min(1, d.push.p) ** 1.15 * Math.PI / 2 * e.turn, r = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...e.axis), a), piv = new THREE.Vector3(...e.pivot)
+        x.p.copy(piv).multiplyScalar(-1).applyQuaternion(r).add(piv).add(to); x.q.copy(r).multiply(q); x.mesh.group.position.copy(x.p); x.mesh.group.quaternion.copy(x.q); return
+      }
+      if (!his && d.phase === 'roll' && d.egg > 0 && s.dice[i]!.part === 'egg' && !s.kept[i]) { q.copy(quatFor({ top: eggFace(d), front: eggFace(d) === 2 || eggFace(d) === 5 ? 1 : 2 })); to.y += 0.12 }
+      x.p.lerp(to, ease); x.q.slerp(q, ease); x.mesh.group.position.copy(x.p); x.mesh.group.quaternion.copy(x.q)
+      if (x.hop > 0) { x.hop -= dt; const k = 1 - Math.max(0, x.hop) / 0.45; x.mesh.group.position.y += Math.sin(k * Math.PI) * x.hopH }
+    }
+    this.mine.forEach((x, i) => x && !flying.has(x) && rest(x, i, false)); this.his.forEach((x, i) => x && !flying.has(x) && rest(x, i, true))
+    for (const l of this.lost) { l.t += dt; const k = l.t / 0.35, g = l.mesh.group; if (l.kind === 'sleeve') { g.position.z += dt * 9; g.position.x += dt * 4 } else { g.position.y += dt * 9; g.position.z += dt * 7 } g.scale.setScalar(Math.max(0.01, 1 - k)) }
+    this.lost = this.lost.filter((l) => l.t < 0.35 || (this.root.remove(l.mesh.group), l.mesh.dispose(), false))
+  }
+  /** What a push of this die would bring up, side by side for the hints. */
+  static sides(l: Lie) { return (['up', 'left', 'right', 'down'] as Dir[]).map((dir) => ({ dir, face: tipped(l, dir).top })) }
+}
