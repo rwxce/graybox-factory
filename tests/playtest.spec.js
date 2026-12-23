@@ -207,10 +207,14 @@ test.describe("on a tablet", () => {
     await touch("touchStart", [{ ...stick, x: 300 }, pedal, d]);
     await expect(drift).toHaveAttribute("data-on", "");
     expect(await lastInput(page)).toMatchObject({ steer: expect.any(Number), forward: 1, drift: true });
-    await untilGameTime(page, 0.5);
+    // To the right, and more than the car wanders by itself (0.03 in two seconds). Up to two seconds of play for a slow machine.
+    const turn = await page.waitForFunction(({ heading, until }) => {
+      const { player, elapsed } = window.__game.state;
+      const by = Math.atan2(Math.sin(player.heading - heading), Math.cos(player.heading - heading));
+      return (by < -0.15 || elapsed >= until) && { by };
+    }, { heading: straight.player.heading, until: (await state(page)).elapsed + 2 }, { timeout: 120_000 });
     await page.screenshot({ path: info.outputPath("tablet-three-thumbs.png") });
-    const turned = await state(page);
-    expect(Math.abs(turned.player.heading - straight.player.heading), "the car turns").toBeGreaterThan(0.05);
+    expect((await turn.jsonValue()).by, "the car turns right").toBeLessThan(-0.15);
 
     await touch("touchMove", [{ ...stick, x: 205 }, pedal, d]);
     await expect.poll(async () => (await lastInput(page)).steer, { message: "inside the dead zone" }).toBe(0);
