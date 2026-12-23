@@ -45,3 +45,5 @@
 @media (prefers-reduced-motion: reduce) { .bn * { animation-duration: .01s !important; animation-iteration-count: 1 !important } }
 /* what is said in the cellar lies on its own dark, never on the jars */
 .bn-head { width: fit-content; justify-self: start; align-self: start; background: #1d1420d0; border-radius: 10px; padding: 5px 10px 6px; margin-left: 4px } .paus .bn-head { padding-right: 10px; max-width: calc(100% - 62px) }
+
+.bn-line .bad { color: #ffab8f }

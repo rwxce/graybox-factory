@@ -144,7 +144,7 @@ const state = () => { const d = run.duel; return { ready: true, screen, menu: me
 const s0 = (d: Duel | null) => d?.suspicion ?? 0
 Object.assign(window, { __game: {
   get state() { return state() }, get run() { return run }, get duel() { return run.duel }, log, shown, sounds: audio.counts, tune: null, t,
-  act: send, can: (w: Act['do']) => !!run.duel && can(run.duel, w), view, start: (table = 0, bare = false) => { still = false; menus.close(); run = newRun(7); if (bare) run.table = table; else while (run.table < table) { sit(run); run.duel!.phase = 'won'; leave(run); new Bot('careful', () => 0.5).bench(run) } run.duel = null; sit(run); // with the dice of somebody who has played this far, unless bare
+  act: send, can: (w: Act['do']) => !!run.duel && can(run.duel, w), view, start: (table = 0, bare = false) => { still = false; menus.close(); if (bench.isOpen) bench.close(); run = newRun(7); if (bare) run.table = table; else while (run.table < table) { sit(run); run.duel!.phase = 'won'; leave(run); new Bot('careful', () => 0.5).bench(run) } run.duel = null; sit(run); // with the dice of somebody who has played this far, unless bare
     hud.recall([]); seat() }, sit: (r: Run) => { run = r; menus.close(); return enter() },
   setBot: (k: Kind | null) => { bot = k && new Bot(k, Math.random) }, workshop: (k: Kind) => { new Bot(k, Math.random).bench(run) }, speed: (n: number) => { speed = n },
   where: (i: number, his = false) => { const s = spot(i, his); return onPage(s.x, s.y, s.z + (!his && run.duel?.me.kept[i] ? 0.5 : 0)) }, face: () => rival.box(),

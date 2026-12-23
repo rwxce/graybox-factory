@@ -7,7 +7,7 @@ import { button, el } from './dom.ts'
 
 export type Hooks = { play(): void; continue(): void; hasSave(): boolean; resume(): void; restart(): void; quit(): void; changed(): void; table(): number }
 type Name = 'title' | 'pause' | 'settings' | 'credits' | 'erase' | 'rules'
-const RULES = [['throw', 0], ['score', 0], ['rat', 0], ['match', 0], ['tip', 0], ['suspicion', 1], ['hands', 1], ['sleeve', 2], ['accuse', 3], ['two', 4], ['distract', 5], ['double', 6]] as const
+const RULES = [['throw', 0], ['score', 0], ['rat', 0], ['match', 0], ['tip', 0], ['tricks', 0], ['suspicion', 1], ['hands', 1], ['sleeve', 2], ['accuse', 3], ['distract', 5], ['double', 6]] as const
 const LEAVE = 260 // fixed: ms the old screen takes to go, same as .mn-out in menus.css
 const DEAF = 240 // fixed: ms a new screen ignores fingers, so the second half of a double tap chooses nothing
 
@@ -98,7 +98,7 @@ export class Menus {
       tab('title.settings', () => this.push('settings'), list); tab('title.rules', () => this.push('rules'), list); tab('pause.quit', () => { this.close(); h.quit() }, list, 'back')
     }
     if (s === 'rules') { // only what is already in play: the rest is still to be found
-      const list = el('ul', 'mn-law', '', board), at = h.table(); for (const [k, from] of RULES) if (at >= from) el('li', '', t(`rules.${k}`), list)
+      const list = el('ul', 'mn-law', '', board), at = h.table(); for (const [k, from] of RULES) if (at >= from) el('li', '', t(`rules.${k !== 'tricks' ? k : at < 4 ? 'one' : 'two'}`), list)
       const more = () => list.classList.toggle('more', list.scrollTop + list.clientHeight < list.scrollHeight - 4); list.addEventListener('scroll', more, { passive: true }); requestAnimationFrame(more); setTimeout(more, 400)
       tab('title.back', () => this.pop(), board, 'back')
     }
