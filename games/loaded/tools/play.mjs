@@ -81,7 +81,7 @@ const PARTS = {
     }
     // Hands on the table: the dice they are asking about stay in sight, and so does the mark on the crooked one.
     for (const n of [1, 6]) { await p.setViewportSize({ width: 390, height: 844 }); await g.table(n); await G(() => window.__game.act({ do: 'throw' })); await g.until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown); await G(() => { const d = window.__game.duel; d.me.dice[3].paint = [1]; d.me.dice[3].pips[1] = 6; d.suspicion = 100 }); await g.until(() => window.__game.duel.phase === 'hands')
-      for (const [w, h] of list) { await p.setViewportSize({ width: w, height: h }); await G(() => { window.__game.duel.wait = 4 }); await p.waitForTimeout(800); const r = await G(() => { const b = document.querySelector('.panel').getBoundingClientRect(), a = window.__game.where(0), c = window.__game.where(1), half = (c.x - a.x) * 0.42; return { hit: [0, 1, 2, 3, 4].filter((i) => { const q = window.__game.where(i); return q.x + half > b.left && q.x - half < b.right && q.y + half * 0.9 > b.top && q.y - half < b.bottom }), marks: [...document.querySelectorAll('.mark')].filter((m) => !m.hidden).length } }); if (r.hit.length || r.marks !== 1) bad.panel.push(`${n + 1}@${w}x${h} dice ${r.hit.map((i) => i + 1)} marks ${r.marks}`); if (n === 1 && (w === 390 || w === 1280 || w === 667)) await g.shot('hands-' + w) } }
+      for (const [w, h] of list) { await p.setViewportSize({ width: w, height: h }); await G(() => { window.__game.duel.wait = 4 }); await p.waitForTimeout(800); const r = await G(() => { const b = document.querySelector('.panel').getBoundingClientRect(), a = window.__game.where(0), c = window.__game.where(1), half = (c.x - a.x) * 0.42; return { hit: [0, 1, 2, 3, 4].filter((i) => { const q = window.__game.where(i); return q.x + half > b.left && q.x - half < b.right && q.y + half * 0.9 > b.top && q.y - half < b.bottom }), marks: [...document.querySelectorAll('.tell')].filter((m) => !m.hidden).length } }); if (r.hit.length || r.marks !== 1) bad.panel.push(`${n + 1}@${w}x${h} dice ${r.hit.map((i) => i + 1)} marks ${r.marks}`); if (n === 1 && (w === 390 || w === 1280 || w === 667)) await g.shot('hands-' + w) } }
     ok('the panel never lies on the dice, and the crooked one is marked', !bad.panel.length, bad.panel.join(' ; '))
     ok('hat and eyes inside the picture, every rival and size', !bad.face.length, bad.face.slice(0, 6).join(' ; ')); ok('nobody talks over their own eyes', !bad.bubble.length, bad.bubble.slice(0, 8).join(' ')); ok('all five dice in reach', !bad.dice.length, [...new Set(bad.dice)].slice(0, 6).join(' ; ')); ok('buttons apart and big enough', !bad.button.length, [...new Set(bad.button)].slice(0, 6).join(' ; ')); ok('no key in place of words', !bad.key.length, [...new Set(bad.key)].slice(0, 6).join(' ; '))
     await g.close()
@@ -116,6 +116,18 @@ const PARTS = {
     if (s.screen === 'bench') { await G(() => document.querySelector('.bn-foot .main').click()); await p.waitForTimeout(300); await G(() => { const a = document.querySelector('.bn-ask'); if (a && a.getBoundingClientRect().width) a.querySelector('button').click() }) } await g.until(() => window.__game.state.screen === 'play', 9000); s = await g.S(); ok('five matches again', s.matches === 5 && s.rivalMatches === 5)
     await G(() => { const d = window.__game.duel; d.me.dice[0] = { id: 77, pips: [0, 6, 2, 3, 4, 6, 6], paint: [1, 5], lead: 0, file: [], part: null, hands: 0, gold: false }; d.phase = 'mine'; d.wait = 0; d.suspicion = 100 }); await g.until(() => window.__game.duel?.phase === 'hands', 6000); await p.waitForTimeout(500); await g.shot('hands'); ok('swallow the crooked one or show them: two choices', (await G(() => document.querySelectorAll('.panel button').length)) === 2); await g.close()
   },
+  // Saying they cheat, with a finger: the button, then the thing that is wrong. Each of the three can be touched, on a phone held both ways.
+  async accuse() {
+    const g = await open('accuse'), { G, ok, p, press, until } = g
+    for (const [w, h] of [[390, 844], [667, 375]]) { await p.setViewportSize({ width: w, height: h })
+      for (const [kind, sel] of [['thump', '.mark.die:nth-of-type(3)'], ['sum', '.mark.sum'], ['sleeve', '.mark.hands']]) {
+        await g.table(3); await G(() => window.__game.act({ do: 'throw' })); await until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown); await g.blind()
+        await G((kind) => { const d = window.__game.duel; d.him.thrown = d.him.done = true; d.told = 40; d.cheat = { kind, done: true, i: 2, was: 0 }; window.__game.log.length = 0 }, kind)
+        try { await press('.accuse'); await until(() => window.__game.duel.pointing, 4000); await p.waitForTimeout(150); if (kind === 'thump') await g.shot('accuse' + w); await press(sel); await until(() => !window.__game.duel.pointing, 4000) } catch (e) { ok(`${kind} at ${w}x${h}`, false, e.message.split('\n')[0]); continue }
+        ok(`${kind} at ${w}x${h}`, await until(() => window.__game.log.some((e) => e.type === 'right' || e.type === 'wrong'), 3000).then(() => true, () => false), (await G(() => window.__game.log.map((e) => e.type).join())))
+      } }
+    await g.close()
+  },
   // Everything that can happen has a sound and something to see.
   async events() {
     const g = await open('events'), { G, ok, p } = g; await p.touchscreen.tap(200, 20); await g.table(3); await G(() => window.__game.act({ do: 'throw' })); await g.until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown); const mute = [], plain = []
@@ -124,5 +136,5 @@ const PARTS = {
   },
 }
 const names = only.length ? only : Object.keys(PARTS), t0 = Date.now()
-await Promise.all(names.map((n) => PARTS[n]().catch((e) => say(n, 'broke off', false, e.message.split('\n').slice(0, 3).join(' '))))); await browser.close(); await server?.close()
+await Promise.all(names.map((n) => Promise.race([PARTS[n](), new Promise((_, no) => setTimeout(() => no(new Error('no end after 150 s')), 150000))]).catch((e) => say(n, 'broke off', false, e.message.split('\n').slice(0, 3).join(' '))))); await browser.close(); await server?.close()
 console.log(lines.sort((a, b) => a.slice(5, 13).localeCompare(b.slice(5, 13))).join('\n')); console.log(`\n${bad ? bad + ' FAILED' : 'all good'}, ${Math.round((Date.now() - t0) / 1000)} s`); process.exit(bad ? 1 : 0)

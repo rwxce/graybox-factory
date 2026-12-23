@@ -4,9 +4,11 @@ import { tipped, type Die, type Dir, type Lie } from '../sim/dice.ts'
 import { eggFace, type Duel } from '../sim/duel.ts'
 import { tune } from '../tuning.ts'
 import { DieMesh, quatFor } from './dice.ts'
-import { planThrow, type Plan } from './throw.ts'
+import { planThrow, type Plan, type ThrowOptions } from './throw.ts'
 import { scene } from './stage.ts'
 export const spot = (i: number, his = false) => (his ? new THREE.Vector3((i - 2) * 0.95, 0.35, -2.4) : new THREE.Vector3((i - 2) * 1.3, 0.5, 2.2))
+/** Where each one throws. His reaches well in front of his row: the dice he keeps lie in the middle of it, and the others need a whole die of free table. */
+export const tray = (his: boolean): Pick<ThrowOptions, 'from' | 'box' | 'size'> => (his ? { from: [1.4, 2.2, -4.2], box: { x: 2.6, z0: -3.4, z1: -0.75 }, size: 0.7 } : { from: [1.2, 2.4, 4.6], box: { x: 3.1, z0: -0.6, z1: 3.2 }, size: 1 })
 type Piece = { mesh: DieMesh; id: number; p: THREE.Vector3; q: THREE.Quaternion; hop: number; hopH: number; gone: number }
 type Flight = { plan: Plan; dice: number[]; t: number; seconds: number; hit: number; his: boolean }
 const SIDE: Record<Dir, { axis: [number, number, number]; turn: number; pivot: [number, number, number] }> = { up: { axis: [1, 0, 0], turn: -1, pivot: [0, -0.5, -0.5] }, down: { axis: [1, 0, 0], turn: 1, pivot: [0, -0.5, 0.5] }, left: { axis: [0, 0, 1], turn: 1, pivot: [-0.5, -0.5, 0] }, right: { axis: [0, 0, 1], turn: -1, pivot: [0.5, -0.5, 0] } }
@@ -25,7 +27,7 @@ export class TableDice {
   }
   thrown(d: Duel, his: boolean, places: number[]) {
     const s = his ? d.him : d.me, seconds = his ? tune.hisRoll : tune.rollTime; this.sync(his ? this.his : this.mine, s.dice, s.lies, his)
-    const plan = planThrow({ lies: places.map((i) => s.lies[i]), heavy: places.map((i) => !!s.dice[i]?.lead), from: his ? [1.4, 2.2, -4.2] : [1.2, 2.4, 4.6], box: his ? { x: 2.6, z0: -3.4, z1: -1.4 } : { x: 3.1, z0: -0.6, z1: 3.2 }, size: his ? 0.7 : 1, seconds, seed: d.seed, keep: s.dice.flatMap((x, i) => { if (!x || places.includes(i)) return []; const to = spot(i, his); return [[to.x, to.z + (!his && s.kept[i] ? 0.5 : 0)] as [number, number]] }) })
+    const plan = planThrow({ lies: places.map((i) => s.lies[i]), heavy: places.map((i) => !!s.dice[i]?.lead), ...tray(his), seconds, seed: d.seed, keep: s.dice.flatMap((x, i) => { if (!x || places.includes(i)) return []; const to = spot(i, his); return [[to.x, to.z + (!his && s.kept[i] ? 0.5 : 0)] as [number, number]] }) })
     this.flights = this.flights.filter((f) => f.his !== his); this.flights.push({ plan, dice: places, t: 0, seconds, hit: 0, his })
   }
   hop(i: number, h: number, his = false) { const x = (his ? this.his : this.mine)[i]; if (x) { x.hop = 0.45; x.hopH = h } }

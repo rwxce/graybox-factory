@@ -36,7 +36,9 @@ for id in sys.argv[1:] or CONF:
     e = np.sqrt(((x / W - cx) / rx) ** 2 + ((y / H - cy) / ry) ** 2); inside = np.clip((1.0 - e) / 0.05, 0, 1); up = y / H < c['shoulder']
     body[..., 3] = (body[..., 3] * np.where(up, 1 - inside, 1)).astype(np.uint8)
     if c.get('hair'): x0, x1, y1 = c['hair']; body[..., 3][(x / W > x0) & (x / W < x1) & (y / H < y1)] = 0
-    for x0, x1, y0, y1 in c.get('wipe', []): body[..., 3][(x / W > x0) & (x / W < x1) & (y / H > y0) & (y / H < y1)] = 0  # earrings that the loose head already wears
+    for x0, x1, y0, y1, l, r in c.get('wipe', []):  # earrings that the loose head already wears: air above the line of the shoulder (l to r), cloth from a little lower under it
+        box = (x / W > x0) & (x / W < x1) & (y / H > y0) & (y / H < y1); line = (l + (r - l) * (x / W - x0) / (x1 - x0)) * H; cloth = np.roll(body, -round(H * 0.09), 0).copy(); cloth[..., 3] = np.clip((y - line) / 2, 0, 1) * 255
+        k = np.clip((y1 * H - y) / 22, 0, 1)[..., None]; body[box] = (body * (1 - k) + cloth * k)[box].astype(np.uint8)
     dark = inside * (~up); body[..., :3] = (body[..., :3] * (1 - dark[..., None]) + np.array(c.get('throat', [30, 15, 17])) * dark[..., None]).astype(np.uint8)
     low = np.where(body[..., 3].max(1) > 40)[0].max(); body = np.roll(body, H - 1 - low, 0); body[:H - 1 - low] = 0 if low < H - 1 else body[:0]
     Image.fromarray(body).save(OUT / f'{id}.webp', quality=86, method=6)

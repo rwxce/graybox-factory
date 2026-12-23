@@ -36,9 +36,9 @@ function build(table: number) {
   const mid = -0.5; vault(back, mid, 5, 5.9); floor(back)
   // The right: jars, and among them the odd one, where it is seen beside the head on a phone too.
   const lid = cosy ? 'crochet' : 'cloth', rack = shelves(8.4, [0.5, 2.95, 5.4], (b, k) => row(b, -3.45, 3.7, 1.52, 50 + k * 7 + table, (i) => {
-    if (k === 1 && i === 0) return jar(3, { odd: L.odd, lid, bright: 0.95 })
+    if (k === 1 && i === 0) return jar(3, { odd: L.odd, lid, bright: 0.6 })
     if (cosy && k === 1 && i % 2) { const p = plate(i); p.children[0].position.y = 0.84; return p } if (table === 2 && k === 1 && i > 1) return bottle(i); if (table === 1 && k === 2 && i === 2) return candle(1.2, 5, 0.24)
-    return i === 3 && k === 1 ? bottle(i + table) : jar(i * 5 + k * 3 + table, { lid: (i + k) % 3 === 2 && !cosy ? 'tin' : lid, bright: 0.3 + ((i * 7 + k) % 4) * 0.1 })
+    return i === 3 && k === 1 ? bottle(i + table) : jar(i * 5 + k * 3 + table, { lid: (i + k) % 3 === 2 && !cosy ? 'tin' : lid, bright: 0.2 + ((i * 7 + k) % 4) * 0.07 })
   })); put(back, rack, 6.55, 0, SHELF)
   const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number, turn = 0) => put(back, o, x, y, z, turn), hang = (o: THREE.Object3D, x: number, y: number, z: number, s = 1) => { o.scale.setScalar(s); return add(o, x, y, z) }
   const casks = (list: [number, number, number][]) => list.forEach(([x, y, R], i) => add(barrel(R, i + table * 3 + 1, i !== 1), x, y, SHELF - 0.4 + (i % 2) * 0.3, (i - 1) * 0.05))

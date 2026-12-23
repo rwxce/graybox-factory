@@ -9,7 +9,7 @@
 .mn button { font-weight: 700 }
 
 /* title */
-.mn-title { background: linear-gradient(#1d1420d9, #1d142000 32%, #1d142000 52%, #1d1420e8 84%, #1d1420) }
+.mn-title { background: linear-gradient(#1d1420d9, #1d142000 32%, #1d142000 66%, #1d1420e0 88%, #1d1420) }
 .mn-logo { position: absolute; left: calc(14px + var(--l)); right: calc(14px + var(--r)); top: calc(26px + var(--t)); animation: mn-drop .55s cubic-bezier(.3, 1.5, .5, 1) both }
 .mn-logo svg { display: block; width: min(100%, 500px); margin: auto; overflow: visible; filter: drop-shadow(0 8px 10px #0009) }
 @keyframes mn-drop { from { transform: translateY(-60%) rotate(-3deg) } }
@@ -56,7 +56,7 @@
 .mn-lang::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #150c16 } .mn-lang[aria-pressed=true] { color: var(--bone) } .mn-lang[aria-pressed=true]::after { background: var(--bone) }
 
 @media (orientation: landscape) {
-  .mn-title { background: linear-gradient(90deg, #1d1420b0, #1d142000 60%), linear-gradient(#1d142000 45%, #1d1420e0) }
+  .mn-title { background: radial-gradient(ellipse 42% 60% at 100% 100%, #1d1420e0, #1d142000), linear-gradient(120deg, #1d1420b0, #1d142000 38%) }
   .mn-logo { right: auto; left: calc(28px + var(--l)); width: min(48vw, 680px) } .mn-logo svg { width: 100% }
   .mn-nav { left: auto; width: 380px }
 }

@@ -6,7 +6,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 button { font: inherit; color: inherit; background: none; border: 0; touch-action: none; cursor: pointer }
 #ui, .hud { position: fixed; inset: 0; pointer-events: none }
 .hud button { pointer-events: auto }
-.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, transparent 45%, var(--red)); opacity: calc(var(--k, 0) * .55); transition: opacity .3s }
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 52%, transparent 62%, #b0261c 118%); opacity: calc(var(--k, 0) * .8); transition: opacity .3s }
 .vignette.flash { animation: flash .6s }
 @keyframes flash { 0% { opacity: .95 } }
 .top { position: absolute; left: calc(12px + var(--l)); right: calc(12px + var(--r)); top: calc(10px + var(--t)); display: flex; justify-content: space-between; align-items: flex-start }
@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 .meter { position: absolute; right: calc(16px + var(--r)); top: calc(70px + var(--t)); width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px }
 .meter svg { width: 46px; transform: translateY(calc(var(--k, 0) * -7px)) rotate(calc(var(--k, 0) * -22deg)) } .brow { fill: var(--bone) }
 .tube { position: relative; width: 14px; height: 104px; border-radius: 8px; background: #0006; border: 2px solid #efe3c866; overflow: hidden } .tube i { position: absolute; inset: auto 0 0; background: var(--red); transition: height .35s }
-.bubble { position: absolute; left: 50%; width: max-content; max-width: min(74vw, 340px); padding: 9px 14px; border-radius: 14px; background: var(--bone); color: #2a1a22; text-align: center; opacity: 0; transform: translate(-50%, -50%) scale(.9); transition: opacity .15s, transform .15s; box-shadow: 0 3px 12px #0007 }
+.bubble { position: absolute; left: 50%; width: max-content; max-width: min(74vw, 340px); padding: 9px 14px; border-radius: 14px; background: radial-gradient(ellipse at 30% 20%, #dcc79c, #c3a673 85%); color: #2a1a22; text-align: center; opacity: 0; transform: translate(-50%, -50%) scale(.9); transition: opacity .15s, transform .15s; box-shadow: 0 3px 12px #0007 }
 .bubble.on { opacity: 1; transform: translate(-50%, -50%) }
 .plate { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 19px; text-shadow: 0 1px 5px #000, 0 0 12px #1d1420; text-align: center } .plate b { font-size: 34px; color: var(--lamp); margin-left: 6px } .plate small { margin-left: 8px; font-size: 14px }
 .plate.his { font-size: 14px; opacity: .92 } .plate.his b { font-size: 24px; color: var(--bone) } .plate.dead b { color: var(--red) } .plate.win b { animation: win .5s } @keyframes win { 40% { transform: scale(1.5) } } .plate b { display: inline-block }
@@ -61,8 +61,14 @@ button { font: inherit; color: inherit; background: none; border: 0; touch-actio
 /* a question never lies on the dice: under them upright, beside them sideways */
 .panel h2, .panel p, .panel .time { grid-column: 1 / -1 } .panel.hands, .panel.ask { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); padding: 10px 12px; gap: 8px } .panel.hands h2 { font-size: 21px }
 @media (orientation: landscape) { .panel { left: auto; right: calc(14px + var(--r)); bottom: calc(14px + var(--b)); transform: none; width: min(28.5vw, 340px); padding: 10px 12px; gap: 8px } .panel.hands, .panel.ask { grid-template-columns: 1fr } .panel h2 { font-size: 18px } }
-.mark { position: absolute; left: 0; top: 0; pointer-events: none } .mark b { position: absolute; left: -13px; top: -54px; width: 26px; height: 26px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #1d1420; box-shadow: 0 0 0 2px var(--green) } .mark b::after { content: '!'; position: absolute; inset: 0; rotate: 45deg; color: var(--green); font: 800 17px/26px inherit; text-align: center } .mark.eat b { background: var(--green); animation: call .6s infinite } .mark.eat b::after { color: #1d1420 }
+.tell { position: absolute; left: 0; top: 0; pointer-events: none } .tell b { position: absolute; left: -13px; top: -54px; width: 26px; height: 26px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #1d1420; box-shadow: 0 0 0 2px var(--green) } .tell b::after { content: '!'; position: absolute; inset: 0; rotate: 45deg; color: var(--green); font: 800 17px/26px inherit; text-align: center } .tell.eat b { background: var(--green); animation: call .6s infinite } .tell.eat b::after { color: #1d1420 }
 .bubble { padding: 6px 12px; line-height: 1.2; transform: translate(-50%, 0) scale(.9) } .bubble.on { transform: translate(-50%, 0) }
 /* once a push begins only what is coming matters, and it never lies on the die next door */
 .hints .left { left: -44px; top: -64px } .hints .right { left: 44px; top: -64px } .hints .up { top: -92px } .hints:has(.now) span:not(.now) { display: none }
 @media (orientation: landscape) { .bubble { max-width: min(30vw, 300px) } }
+/* on a wide screen the words hang beside the head, like a note, and leave the chest and hands alone */
+.bubble.side, .bubble.side.on { transform: translate(0, -50%) } .bubble.side { max-width: min(24vw, 270px); border-radius: 14px 14px 14px 3px }
+@media (max-width: 500px) { .ring { width: 86px; height: 86px; left: -43px; top: -43px } } /* round the last die it still fits the page */
+.hand { mask-image: linear-gradient(#000 80%, transparent) }
+.mark.die { width: 40px; height: 46px } .mark.fan { width: 44px; height: 44px; padding: 3px; background: #1d1420b0; border-width: 2px; border-radius: 10px } .mark.fan .face { border: 0 } .mark { white-space: nowrap }
+@media (orientation: landscape) { .point p { bottom: auto; top: calc(6px + var(--t)); width: max-content; padding: 3px 12px; font-size: 15px; border-radius: 10px; background: #1d1420c8 } }

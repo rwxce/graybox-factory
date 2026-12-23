@@ -121,7 +121,7 @@ function frame(now: number) {
   } else if (d && screen === 'play') { events(d); dice.update(d, dt) }
   if (run.duel && screen !== 'title') { rival.update(run.duel, dt, time); hud.update(run.duel, playing ? dt : 0); hud.hint(run.duel, hand.die, hand.dir) } else if (screen === 'title') lobby.update(dt)
   const s = run.duel?.suspicion ?? 0; audio.tick(screen === 'play' ? s : 0)
-  if (bench.isOpen) { if (bot && bot.kind !== 'honest') { /* tools drive the bench through window.__game */ } bench.update(dt, time); renderer.render(bench.scene, bench.camera) } else { moveSet(time, screen === 'title' ? 0 : s, settings.reduced); fx.update(dt, time); moveCamera(dt, time); renderer.render(scene, camera) }
+  if (bench.isOpen) { if (bot && bot.kind !== 'honest') { /* tools drive the bench through window.__game */ } bench.update(dt, time); renderer.render(bench.scene, bench.camera) } else { moveSet(time, screen === 'title' ? 0 : s, settings.reduced, screen === 'title'); fx.update(dt, time); moveCamera(dt, time); renderer.render(scene, camera) }
   requestAnimationFrame(frame)
 }
 addEventListener('resize', () => { resize(); bench.resize(innerWidth, innerHeight) }); bench.resize(innerWidth, innerHeight)
@@ -137,7 +137,7 @@ async function view(id: string) {
   run.duel = null; sit(run); const d = duel(); seat(); still = true; d.phase = 'mine'; d.wait = 0; d.cheat = null; d.me.thrown = d.him.thrown = true; d.me.left = 1; d.me.dice = [0, 1, 2, 3, 4].map((n) => (n === 1 || n === 3 ? six(n) : { ...d.me.dice[n]! })); d.him.lies = [6, 6, 4, 6, 2].map((top) => ({ top, front: top === 2 ? 1 : 2 })) as typeof d.him.lies
   d.me.lies = [6, 6, 6, 6, 4].map((top) => ({ top, front: top === 4 ? 6 : 3 })) as typeof d.me.lies; Object.assign(d.eyes, { on: false, warned: false, left: 9 })
   if (id === 'trick') { d.push = { i: 4, dir: 'up', p: 0.55 } as typeof d.push; hand.die = 4; hand.dir = 'up'; d.suspicion = 30; hud.say(line('dolores', 'cheat')) }
-  if (id === 'caught') { d.suspicion = 100; d.phase = 'hands'; d.wait = 3; Object.assign(d.eyes, { on: true, at: 3, to: 3 }); leanIn(1); hud.say(line('odile', 'handsUp')) }
+  if (id === 'caught') { d.suspicion = 100; d.phase = 'hands'; d.wait = 3; Object.assign(d.eyes, { on: true, at: 3, to: 3 }); leanIn(1); rival.event({ type: 'handsUp' } as Duel['events'][0], d); hud.say(line('odile', 'handsUp')) }
   await wait(1300)
 }
 const state = () => { const d = run.duel; return { ready: true, screen, menu: menus.current, talking: road.open, stage: run.stage, table: run.table, lost: run.lost, jobs: run.jobs, tries: run.tries[run.table], hand: d?.hand ?? 0, phase: d?.phase ?? '', turn: d && (d.phase === 'mine' || d.phase === 'roll') ? 'me' : 'him', throwsLeft: d?.me.left ?? 0, score: d ? myCount(d).total : 0, rivalScore: d?.told ?? 0, matches: d?.matches[0] ?? 0, rivalMatches: d?.matches[1] ?? 0, suspicion: s0(d), eyes: d?.eyes.on ?? false, eyesAt: d?.eyes.at ?? 0, tricksLeft: d?.tricks ?? 0, distractions: d?.distractions ?? 0, guilty: d ? guilty(d) : 0, caught: d?.caught ?? false, won: run.stage === 'end', frames } }

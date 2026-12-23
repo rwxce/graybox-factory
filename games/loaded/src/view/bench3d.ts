@@ -7,6 +7,8 @@ import { settings } from '../settings.ts'
 import { AXIS, lie, opposite, rng, type Die, type Face, type Lie, type PartId } from '../sim/dice.ts'
 import type { Tool } from '../sim/run.ts'
 import { DieMesh, quatFor } from './dice.ts'
+import { plank, wood } from './set/kit.ts'
+import { jar as cellarJar } from './set/props.ts'
 import { initPhysics, planThrow, type Plan } from './throw.ts'
 
 export type Rect = { x: number; y: number; w: number; h: number } // the centre and the size, in CSS pixels
@@ -135,11 +137,11 @@ export class BenchView {
     const { scene, m } = this; scene.background = new THREE.Color('#1d1420'); scene.fog = new THREE.Fog('#1d1420', 9, 20); scene.environment = room(); scene.environmentIntensity = 0.75
     scene.add(new THREE.HemisphereLight('#6b4a78', '#2a1410', 0.55)); const fill = new THREE.DirectionalLight('#ffd9a8', 0.85); fill.position.set(-1.5, 3, 5); scene.add(fill)
     // the bench, the wall behind it and the shelf with its dim jars
-    const top = paintOn(1024, 512, (c) => planks(c, false)), relief = paintOn(1024, 512, (c) => planks(c, true), false), board = std('#ffffff', 0.72, 0, { map: top, bumpMap: relief, bumpScale: 3 })
-    for (const x of [top, relief]) { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(3.7, 1) }
-    mesh(new THREE.BoxGeometry(26, 0.3, 5.4), board, scene, [0, -0.15, 0.6]).castShadow = false
+    const relief = paintOn(1024, 512, (c) => planks(c, true), false); relief.wrapS = relief.wrapT = THREE.RepeatWrapping; relief.repeat.set(3.7, 1)
+    for (let i = 0, z = -2.2; z < 3.4; i++) { const w = 1.05 + rnd() * 0.5, b = new THREE.Mesh(plank(26, 0.3, w - 0.025, { seed: 60 + i, seg: 40, wear: 0.035, bend: 0.008, shade: 0.9 }), wood('#8a5c42')); b.position.set(0, -0.15 - rnd() * 0.008, z + w / 2); b.receiveShadow = true; scene.add(b); z += w } // the same scarred wood as the table upstairs
     const wall = mesh(new THREE.PlaneGeometry(34, 7), std('#3a2436', 0.95, 0, { bumpMap: relief, bumpScale: 5 }), scene, [0, 3, -3.4], false); wall.receiveShadow = true
-    mesh(new RoundedBoxGeometry(34, 0.12, 0.7, 1, 0.03), m.wood, this.shelf, [0, 0.5, -2.85], false); for (const [i, x] of [-2.1, -1.0, 1.7, 2.8, -7.3].entries()) { const j = jar(m, i * 3, 16); j.position.set(x, 0.56, -2.85); j.scale.setScalar(0.8 + (i % 3) * 0.12); for (let k = 0; k < 4; k++) { const p = mesh(new THREE.CapsuleGeometry(0.1, 0.3, 2, 7), m.brine, j, [Math.cos(k * 2.4) * 0.2, 0.32 + (k % 2) * 0.08, Math.sin(k * 2.4) * 0.2], false); p.rotation.set(0.2 * k, k, 0.25); p.renderOrder = 2 } this.shelf.add(j) } scene.add(this.shelf)
+    const board = new THREE.Mesh(plank(34, 0.13, 0.75, { seed: 9, seg: 50, wear: 0.03, bend: 0.01, shade: 0.7 }), wood('#6d4636')); board.position.set(0, 0.5, -2.85); board.receiveShadow = true; this.shelf.add(board)
+    for (const [x, odd, seed] of [[-2.1, 'teeth', 1], [-1, undefined, 4], [1.7, 'fish', 7], [2.8, undefined, 2], [-7.3, undefined, 5]] as const) { const j = cellarJar(seed, { odd, bright: odd ? 0.55 : 0.38 }); j.position.set(x, 0.56, -2.85); j.scale.setScalar(0.5 + (seed % 3) * 0.05); this.shelf.add(j) } scene.add(this.shelf)
     this.vice(); this.toolbox(); scene.onBeforeRender = (to) => this.photograph(to as THREE.WebGLRenderer)
     this.lensOf.position.set(1.9, 4.2, 5.2); this.lensOf.lookAt(0, 0, 0); this.studio.add(new THREE.HemisphereLight('#ffe2c0', '#4a2c44', 1.5)); const key = new THREE.DirectionalLight('#ffd29a', 3.4); key.position.set(3, 5, 1.5); this.studio.add(key)
     this.stream = mesh(new THREE.CylinderGeometry(0.026, 0.04, 1, 8), m.molten, scene, [0, 0, 0], false); this.blob = mesh(new THREE.SphereGeometry(0.085, 14, 8).scale(1, 0.35, 1), m.green, this.head, [0, 0, 0], false); this.stream.visible = this.blob.visible = false

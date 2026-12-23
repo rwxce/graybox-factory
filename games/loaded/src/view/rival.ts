@@ -46,7 +46,7 @@ export class RivalView {
     const h = a.size / 1.5; this.body.scale.set(a.size, h, 1); this.body.position.set(0, h / 2, 0); this.pivot.position.set((a.neck[0] - 0.5) * a.size, (1 - a.neck[1]) * h, 0.02); this.head.scale.set(a.head, a.head, 1); this.head.position.set(0, a.head * 0.5, 0); this.mood = null; this.jump = this.lunge = 0
   }
   /** Where the hat and the eyes are on the page: they must never leave the picture. */
-  box() { const a = this.entry, p = new THREE.Vector3(), h = a ? a.head : 3; const at = (y: number) => { p.set(0, y, 0); this.pivot.localToWorld(p); return onPage(p.x, p.y, p.z) }; this.root.updateWorldMatrix(true, true); return { top: at(h * 0.9), eyes: at(h * 0.5), chin: at(h * 0.1) } }
+  box() { const a = this.entry, p = new THREE.Vector3(), h = a ? a.head : 3; const at = (y: number) => { p.set(0, y, 0); this.pivot.localToWorld(p); return onPage(p.x, p.y, p.z) }; this.root.updateWorldMatrix(true, true); const top = at(h * 0.9), chin = at(h * 0.1); return { top, eyes: at(h * 0.5), chin: { ...chin, w: chin.y - top.y } } }
   private feel(f: Face, seconds: number) { this.mood = f; this.hold = seconds; this.pop = 1 }
   event(e: Ev, d: Duel) {
     if (e.type === 'away') this.side = Math.random() < 0.5 ? -1 : 1
@@ -59,7 +59,7 @@ export class RivalView {
   }
   /** On the title: somebody in the dark, of whom only the eyes are clear. `seen` 0 to 1 comes and goes with them. */
   idle(dt: number, t: number, seen: number, x: number, y: number) {
-    if (!this.id) return; const k = 1 - Math.exp(-dt * 9); this.aim.x += (x - this.aim.x) * k; this.aim.y += (y - this.aim.y) * k; this.gaze.material.opacity = 0; this.pose(dt, t, 0.1 + 0.22 * seen, 0)
+    if (!this.id) return; const k = 1 - Math.exp(-dt * 9); this.aim.x += (x - this.aim.x) * k; this.aim.y += (y - this.aim.y) * k; this.gaze.material.opacity = 0; this.pose(dt, t, 0.05 + 0.13 * seen, 0)
     this.head.material.uniforms.dusk.value = seen * 0.85; this.body.material.opacity = this.head.material.uniforms.fade.value = Math.min(1, seen * 1.6)
   }
   update(d: Duel, dt: number, t: number) {

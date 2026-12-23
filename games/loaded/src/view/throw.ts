@@ -174,13 +174,12 @@ function simulate(o: Setting, rnd: () => number): Tape {
 
 /** When nothing thrown ends well: each die hops to a free place of its own, drawn by hand. Always works. */
 function drawn(o: Setting, rnd: () => number, seconds: number): Tape {
-  const m = tape(o.n), { box } = o, free: [number, number][] = []
-  for (let step = 1.24; free.length < o.n && step >= 1.12; step -= 0.04) {
-    free.length = 0
-    const nx = Math.floor((box.x * 2 - 1.1) / step), nz = Math.floor((box.z1 - box.z0 - 1.1) / step)
-    for (let a = 0; a <= nx; a++) for (let b = 0; b <= nz; b++) { const x = (a - nx / 2) * step, z = (box.z0 + box.z1) / 2 + (b - nz / 2) * step; if (o.keep.every((k) => Math.max(Math.abs(k[0] - x), Math.abs(k[1] - z)) > 1.12)) free.push([x, z]) }
-  }
-  for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [free[i], free[j]] = [free[j], free[i]] }
+  const m = tape(o.n), { box } = o, all: [number, number][] = [], far = (a: number[], b: number[]) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]))
+  for (let x = 0.56 - box.x; x <= box.x - 0.56; x += 0.1) for (let z = box.z0 + 0.56; z <= box.z1 - 0.56; z += 0.1) if (o.keep.every((k) => far(k, [x, z]) > 1.12)) all.push([x, z])
+  // Places picked blindly until all fit. If they never do (a full table), the best try goes: a throw may look tight, it may never stop the game.
+  let free: [number, number][] = []
+  for (let go = 0; go < 60 && free.length < o.n; go++) { const got: [number, number][] = []; for (let k = 0; k < 80 && got.length < o.n && all.length; k++) { const c = all[Math.floor(rnd() * all.length)]; if (got.every((g) => far(g, c) > 1.16)) got.push(c) } if (got.length > free.length) free = got }
+  while (free.length < o.n) free.push([(free.length - (o.n - 1) / 2) * 1.2, (box.z0 + box.z1) / 2])
   const spots = free.slice(0, o.n).sort((a, b) => a[0] - b[0]), total = Math.min(STEPS, Math.round((seconds * 0.62) / DT))
   m.steps = total
   spots.forEach(([x, z], i) => {
@@ -229,7 +228,7 @@ function ending(m: Tape, o: Setting, rnd: () => number, seconds: number, drawnBy
     if (o.heavy[i] && !tail.over) good = false
     return tail
   })
-  for (let i = 0; i < m.n; i++) if (clear(final[i], i) < 0.012) return null
+  for (let i = 0; i < m.n; i++) if (!drawnByHand && clear(final[i], i) < 0.012) return null
   const latest = at.indexOf(Math.max(...at))
   tails.forEach((t, i) => {
     if (o.heavy[i]) return // dead: it does not rock
@@ -238,7 +237,7 @@ function ending(m: Tape, o: Setting, rnd: () => number, seconds: number, drawnBy
   })
   // The whole recording runs a little faster or slower so that the last die is quiet just in time. Same as another gravity.
   const speed = Math.min((seconds * 0.98) / ((m.steps - 4) * DT), ...tails.map((t) => (seconds * 0.97 - Math.max(t.end, 0.08)) / (t.at * DT)))
-  if (speed < 0.62) return null
+  if (speed < 0.62 && !drawnByHand) return null
   return { tails, speed: Math.min(speed, 1.2), good: good && speed > 0.75 && speed < 1.4 }
 }
 
@@ -253,8 +252,7 @@ export function planThrow(opts: ThrowOptions): Plan {
   }
   if (!best) {
     const rnd = rng(opts.seed), m = drawn(o, rnd, opts.seconds), e = ending(m, o, rnd, opts.seconds, true)
-    if (!e) throw new Error('planThrow: the box is too small for these dice')
-    best = { m, e }; tries = 0
+    best = { m, e: e! }; tries = 0
   }
   const { m, e: { tails, speed } } = best, step = DT * speed, flat = new THREE.Quaternion()
   /** Where the recorded cube is, before it knows its faces. */

@@ -5,7 +5,7 @@ import { crooked, type Dir } from '../sim/dice.ts'
 import { has, RIVALS } from '../sim/rivals.ts'
 import { t } from '../strings.ts'
 import { small } from '../lines.ts'
-import { onPage } from '../view/stage.ts'
+import { frame, onPage } from '../view/stage.ts'
 import { spot, TableDice } from '../view/tabledice.ts'
 import { button, el, holder, put, show, RAT } from './dom.ts'
 
@@ -34,7 +34,7 @@ export class Hud {
     this.hands = [0, 1].map(() => { const h = el('i', 'hand', ''); h.hidden = true; r.insertBefore(h, this.score); return h })
     this.panel = el('div', 'panel', '', r); this.panel.hidden = true
   }
-  chin: () => { x: number; y: number } = () => ({ x: 200, y: 200 }) // where their face ends: words start there
+  chin: () => { x: number; y: number; w: number } = () => ({ x: 200, y: 200, w: 200 }) // where their face ends: words start there
   say(text: string) { if (!text) return; put(this.bubble, text); this.bubble.classList.remove('on'); void this.bubble.offsetWidth; this.bubble.classList.add('on'); this.saying = 1.2 + text.length * 0.055 }
   pop(text: string, x: number, y: number, cls = '') { const e = el('b', 'pop ' + cls, text, this.pops); e.style.left = x + 'px'; e.style.top = y + 'px'; setTimeout(() => e.remove(), 1500); return e }
   /** One short prompt at the moment it is of use, until it has been done. */
@@ -82,7 +82,7 @@ export class Hud {
     const [a, b] = this.hands, on = d.push ? 'tip' : d.pull ? 'sleeve' : d.phase === 'hands' ? 'open' : ''; show(a, !!on); show(b, on === 'open'); if (!on) return
     if (a.dataset.on !== on) { a.dataset.on = b.dataset.on = on }
     const put = (h: HTMLElement, i: number, z: number, turn: number, flip = 1) => { const p = onPage(spot(Math.floor(i)).x + (i % 1) * 1.3, 0.4, z), k = Math.abs(onPage(1.3, 0.4, 2.2).x - onPage(0, 0.4, 2.2).x) / 62; h.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${turn.toFixed(1)}deg) scale(${(k * flip).toFixed(2)},${k.toFixed(2)})` }
-    if (d.push) { const q = d.push.p, side = d.push.dir === 'left' ? -1 : d.push.dir === 'right' ? 1 : 0; put(a, d.push.i - side * (0.42 - q * 0.3), 2.75 - (d.push.dir === 'up' ? q * 0.5 : d.push.dir === 'down' ? -q * 0.45 : 0.1), side * (34 - q * 14), 1) }
+    if (d.push) { const q = d.push.p, side = d.push.dir === 'left' ? -1 : d.push.dir === 'right' ? 1 : 0; put(a, d.push.i - side * (0.42 - q * 0.3), 2.72 - (d.push.dir === 'up' ? q * 0.95 : d.push.dir === 'down' ? -q * 0.45 : 0.1), side * (34 - q * 14), 1) }
     else if (d.pull) put(a, placeOf(d), 3.6 - d.pull.p * 1.1, Math.sin(d.pull.p * 9) * 4, 1)
     else { put(a, 0.35, 3.1, 8, -1); put(b, 3.65, 3.1, -8, 1) }
   }
@@ -93,9 +93,9 @@ export class Hud {
     const sus = has('suspicion', d.table); show(this.meter, sus); if (sus) { this.bar.style.height = d.suspicion + '%'; this.meter.style.setProperty('--k', String(d.suspicion / 100)); this.meter.setAttribute('aria-label', `${t('hud.suspicion')} ${Math.round(d.suspicion)}`) }
     this.vignette.style.setProperty('--k', String(d.phase === 'hands' ? 1 : Math.max(0, d.suspicion - 50) / 70))
     if (this.saying > 0 && (this.saying -= dt) <= 0) this.bubble.classList.remove('on')
-    const chin = this.chin(); this.bubble.style.top = chin.y + 10 + 'px'; this.bubble.style.left = chin.x + 'px'
+    const chin = this.chin(); this.bubble.classList.toggle('side', frame.wide); this.bubble.style.top = (frame.wide ? chin.y - chin.w * 0.3 : chin.y + 10) + 'px'; this.bubble.style.left = (frame.wide ? chin.x + chin.w * 0.62 : chin.x) + 'px'
     // sums, on the table beside the dice they belong to
-    const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling, a = onPage(0, 0.1, -0.55), b = onPage(3.05, 1.15, -2.4)
+    const rolling = d.phase === 'roll', mineOn = d.me.thrown && !rolling && d.phase !== 'hands' && !d.pointing, a = onPage(0, 0.1, -0.55), b = onPage(3.05, 1.15, -2.4)
     show(this.score, mineOn); if (mineOn) { const s = c.rats >= 3 || d.spoilt ? `<b>0</b> <small>${d.spoilt ? t('hud.spoilt') : t('hud.rat3')}</small>` : `<span>${c.sum} × ${c.match}</span> <b>${c.total}</b>${c.rats ? `<small>${RAT.repeat(c.rats)}</small>` : ''}`; if (this.score.innerHTML !== s) this.score.innerHTML = s; this.score.style.left = a.x + 'px'; this.score.style.top = a.y + 'px'; this.score.classList.toggle('win', d.phase === 'score' && !d.spoilt && c.total > d.told); this.score.classList.toggle('dead', c.rats >= 3 || d.spoilt) }
     const hisOn = d.him.thrown && d.phase !== 'hisroll'; show(this.hisScore, hisOn); if (hisOn) { const n = d.him.done ? d.told : h.total, s = h.rats >= 3 ? `<b>0</b> <small>${RAT.repeat(3)}</small>` : `<span>${h.sum} × ${h.match}</span> <b>${n}</b>`; if (this.hisScore.innerHTML !== s) this.hisScore.innerHTML = s; this.hisScore.style.left = b.x + 'px'; this.hisScore.style.top = b.y + 'px' }
     const text = this.lesson(d); show(this.teach, !!text); if (text) { put(this.teach, text); const q = onPage(0, 0, 4.1); this.teach.style.top = q.y + 'px' }
@@ -112,13 +112,15 @@ export class Hud {
   /** Hands on the table: which of yours are crooked, and which one you would swallow. */
   private mark(d: Duel) {
     const on = d.phase === 'hands', worst = on && can(d, 'swallow') ? smelliest(d) : -1
-    for (let i = 0; i < 5; i++) { const x = d.me.dice[i], yes = on && !!x && x.id < LENT && crooked(x); let m = this.marks[i]; if (!m) { if (!yes) continue; m = this.marks[i] = el('i', 'mark', '', this.root); el('b', '', '', m) } show(m, yes); if (yes) { const p = onPage(spot(i).x, 0.9, spot(i).z + (d.me.kept[i] ? 0.5 : 0)); m.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; m.classList.toggle('eat', i === worst) } }
+    for (let i = 0; i < 5; i++) { const x = d.me.dice[i], yes = on && !!x && x.id < LENT && crooked(x); let m = this.marks[i]; if (!m) { if (!yes) continue; m = this.marks[i] = el('i', 'tell', '', this.root); el('b', '', '', m) } show(m, yes); if (yes) { const p = onPage(spot(i).x, 0.9, spot(i).z + (d.me.kept[i] ? 0.5 : 0)); m.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; m.classList.toggle('eat', i === worst) } }
   }
   private pointers(d: Duel) { // touch what is wrong
-    const key = d.pointing ? 'on' : ''; if (this.point.dataset.key === key) return; this.point.dataset.key = key; this.point.replaceChildren(); if (!d.pointing) return
+    const key = d.pointing ? `${frame.w} ${frame.h}` : ''; if (this.point.dataset.key === key) return; this.point.dataset.key = key; this.point.replaceChildren(); if (!d.pointing) return
     el('p', '', t('teach.point'), this.point); const go = (at: Target | null) => this.send({ do: 'point', at }), place = (b: HTMLElement, x: number, y: number) => { b.style.left = x + 'px'; b.style.top = y + 'px' }
-    d.him.dice.forEach((x, i) => { if (!x) return; const s = spot(i, true), p = onPage(s.x, s.y, s.z); place(button('mark die', '', () => go({ die: i }), this.point), p.x, p.y); this.point.lastElementChild!.setAttribute('aria-label', `${t('hud.die')} ${i + 1}`) })
-    const q = onPage(0, 0.1, -1.35); place(button('mark sum', t('hud.theirSum'), () => go('sum'), this.point), q.x, q.y); const k = onPage(0, 1.7, -4.4); place(button('mark hands', t('hud.theirHands'), () => go('hands'), this.point), k.x, k.y)
+    // On a small page his dice are narrower than a finger: each gets a drawn face of its own, a finger apart.
+    const pitch = onPage(0.95, 0, -2.4).x - onPage(0, 0, -2.4).x, fan = pitch < 44
+    d.him.dice.forEach((x, i) => { if (!x) return; const s = spot(i, true), p = onPage(s.x, s.y, s.z), b = button('mark die' + (fan ? ' fan' : ''), '', () => go({ die: i }), this.point); if (fan) b.innerHTML = pips(x.pips[d.him.lies[i].top]); place(b, fan ? onPage(0, 0, -2.4).x - (frame.wide ? 30 : 0) + (i - 2) * 47 : p.x, p.y); b.setAttribute('aria-label', `${t('hud.die')} ${i + 1}`) })
+    const q = onPage(3.05, 1.15, -2.4), half = 58; place(button('mark sum', t('hud.theirSum'), () => go('sum'), this.point), Math.min(q.x + 20, frame.w - half - 8), q.y - 40); const k = onPage(-0.9, 1.7, -4.4); place(button('mark hands', t('hud.theirHands'), () => go('hands'), this.point), k.x, k.y - (frame.h < 500 ? 12 : 0))
     button('tab cancel', t('title.back'), () => go(null), this.point, 'back')
   }
   private ask(d: Duel) { // the few moments that wait for an answer
