@@ -5,7 +5,9 @@ description: Make the way of building games better with each game. Turns what we
 
 # learn-from-games
 
-Fixing a game helps that game. This skill helps the next one, which will be another kind, started from nothing, perhaps by another agent, and perhaps never published. An agent does it alone; nobody waits for the user.
+Fixing a game helps that game. This skill helps the next one, which will be another kind, started from nothing, perhaps by another agent, and perhaps never published.
+
+**The person chooses what changes in the way of working.** An agent gathers, finds the cause and prepares the change alone; it goes to them in the report of the sibling skill `orchestrate-work`, and is applied when they say yes. When you are a worker, or a game was made alone, parts 1 and 2 are yours: write what you found in `design/lessons.md` and edit no guide.
 
 The aim is support, not a cage. The model that reads this is good at making games. It needs to know where others tripped, and be free to find a better way.
 
@@ -35,6 +37,8 @@ Test for keeping it: **would it help someone making a completely different game?
 
 ## 3. Put it in the lightest place that works
 
+From here on, for what the person has accepted.
+
 | Choose | When |
 |---|---|
 | **Better starter code** (`make-game/template`, `kit`) | everyone needs it and it is easy to get wrong. Best of all: nobody has to remember anything |
@@ -60,8 +64,8 @@ Test for keeping it: **would it help someone making a completely different game?
 
 ## 5. Where it is saved
 
-- **Working inside the graybox-factory repository:** edit the skills directly, with the game's own changes kept apart.
-- **Anywhere else** (the skills were copied into a project): write the lessons in the game's `design/lessons.md`, and in the installed guides so the next game here has them. Tell the user in one line that they can be brought to the repository; do not send them yourself.
+- **Working inside the graybox-factory repository:** once accepted, edit the skills in a child worktree, apart from any game.
+- **Anywhere else** (the skills were copied into a project): write the lessons in the game's `design/lessons.md`, and, once accepted, in the installed guides so the next game here has them. Tell the user in one line that they can be brought to the repository; do not send them yourself.
 
 ## 6. See that it helps
 

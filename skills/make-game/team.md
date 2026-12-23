@@ -2,6 +2,8 @@
 
 A game is too much work for one agent in one session: by the time it works, there is no attention left for how it looks, sounds and feels. So the agent that talks to the user is the **lead**. It plans, writes the contracts, hands every task it can to a **worker**, judges the results with **critics** that did not make them, and merges. It writes code itself only for the core loop and the joins.
 
+When the job has an orchestrator (the sibling skill `orchestrate-work`), the lead is its worker for this game, in the game's own worktree, and asks it what it would have asked the user.
+
 Use this whenever your tool can start other agents: subagents (Claude Code's Agent tool, with `isolation: "worktree"` for code), Orca workers, or any agent you can run in the background. With none, do the same lanes one after another; the roadmap and the gates do not change.
 
 ## Who does what

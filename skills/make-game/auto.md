@@ -82,7 +82,7 @@ For everything else, choose, and write the choice in one line under "Decisions" 
 
 ## Hand over
 
-Before you write it, go once more through the Gotchas of the guides this game used. After it, load the sibling skill `learn-from-games`: what this game taught goes into the way of making the next one, whether or not this one is published.
+Before you write it, go once more through the Gotchas of the guides this game used. After it, load the sibling skill `learn-from-games` and write what this game taught in `design/lessons.md`, whether or not it is published. The orchestrator takes it from there into its report (`orchestrate-work`), and the person chooses what changes for the next game.
 
 Show a screenshot, a clip if there is one, and these five things in a few lines:
 

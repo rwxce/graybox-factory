@@ -4,7 +4,7 @@ You are an AI coding agent and the user asked you to install the `make-game` ski
 repository. Follow these steps exactly. Do not run any script from this repository: the install
 is a file copy.
 
-You install eleven folders, all plain Agent Skills (a `SKILL.md` with frontmatter, plus files):
+You install twelve folders, all plain Agent Skills (a `SKILL.md` with frontmatter, plus files):
 
 - `skills/make-game`: the method (grey boxes, fun, AI playtests, art, polish, clips) and the
   browser game starter it copies.
@@ -15,6 +15,8 @@ You install eleven folders, all plain Agent Skills (a `SKILL.md` with frontmatte
 - `skills/plan-codex-art`: which pictures a game needs from Codex CLI, and a script that draws them with
   few calls.
 - `skills/fix-reported-bug`: what to do when the person playing says something does not work.
+- `skills/orchestrate-work`: each piece of work in its own worktree, and a report at the end, from the whole
+  chats on this computer, of what to do better. The user chooses what is applied.
 - `skills/learn-from-games`: what each game teaches, kept for the next one.
 - `skills/build-exploration-game`: rooms, pursuit and mobile controls.
 - `skills/game-music`: original music loops, made on the user's computer.
@@ -59,13 +61,13 @@ Notes:
 tmp="$(mktemp -d)"
 git clone --depth 1 https://github.com/rwxce/graybox-factory.git "$tmp/graybox-factory"
 mkdir -p "<destination>"
-cp -R "$tmp/graybox-factory/skills/make-game" "$tmp/graybox-factory/skills/rig-modular-characters" "$tmp/graybox-factory/skills/genre-research" "$tmp/graybox-factory/skills/plan-codex-art" "$tmp/graybox-factory/skills/fix-reported-bug" "$tmp/graybox-factory/skills/learn-from-games" "$tmp/graybox-factory/skills/build-exploration-game" "$tmp/graybox-factory/skills/game-music" "$tmp/graybox-factory/skills/talking-characters" "$tmp/graybox-factory/skills/game-cinematics" "$tmp/graybox-factory/skills/game-library" "<destination>/"
+cp -R "$tmp/graybox-factory/skills/make-game" "$tmp/graybox-factory/skills/rig-modular-characters" "$tmp/graybox-factory/skills/genre-research" "$tmp/graybox-factory/skills/plan-codex-art" "$tmp/graybox-factory/skills/fix-reported-bug" "$tmp/graybox-factory/skills/orchestrate-work" "$tmp/graybox-factory/skills/learn-from-games" "$tmp/graybox-factory/skills/build-exploration-game" "$tmp/graybox-factory/skills/game-music" "$tmp/graybox-factory/skills/talking-characters" "$tmp/graybox-factory/skills/game-cinematics" "$tmp/graybox-factory/skills/game-library" "<destination>/"
 rm -rf "$tmp"
 ```
 
-- If any of those eleven folders already exists in `<destination>`, ask before replacing it, because it
+- If any of those twelve folders already exists in `<destination>`, ask before replacing it, because it
   is an update.
-- Copy only those eleven folders. Do not copy the rest of this repository (the demo, the site,
+- Copy only those twelve folders. Do not copy the rest of this repository (the demo, the site,
   the tests) into the user's project.
 
 ## 4. Check it
@@ -73,8 +75,8 @@ rm -rf "$tmp"
 - `<destination>/make-game/SKILL.md` exists and starts with a `---` frontmatter block whose
   `name` is `make-game`.
 - `<destination>/make-game/template/package.json` and `<destination>/make-game/kit/scale-fit.js`
-  exist, and so does `<destination>/plan-codex-art/kit/draw.mjs`.
-- `SKILL.md` exists in `<destination>/rig-modular-characters`, `<destination>/genre-research`, `<destination>/plan-codex-art`, `<destination>/fix-reported-bug`, `<destination>/learn-from-games`, `<destination>/build-exploration-game`,
+  exist, and so do `<destination>/plan-codex-art/kit/draw.mjs` and `<destination>/orchestrate-work/kit/chats.mjs`.
+- `SKILL.md` exists in `<destination>/rig-modular-characters`, `<destination>/genre-research`, `<destination>/plan-codex-art`, `<destination>/fix-reported-bug`, `<destination>/orchestrate-work`, `<destination>/learn-from-games`, `<destination>/build-exploration-game`,
   `<destination>/game-music`, `<destination>/talking-characters`, `<destination>/game-cinematics` and `<destination>/game-library`.
 
 ## 5. Check the requirements (do not install anything system-wide without asking)
