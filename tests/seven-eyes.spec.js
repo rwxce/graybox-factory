@@ -53,10 +53,12 @@ test("Seven Eyes follows the language of the page, not the browser's, and keeps 
   await expect(start).toHaveText("Comença", { timeout: 60_000 });
   await page.goto("/es/seven-eyes/");
   await expect(start).toHaveText("Empezar", { timeout: 60_000 });
-  await page.locator(".title .lang", { hasText: "EN" }).last().click();
-  await expect(start).not.toHaveText("Empezar");
-  const english = await start.textContent();
+  // A button that has just appeared ignores presses for 0.22 s, on purpose; nobody clicks that fast.
+  await expect(async () => {
+    await page.locator(".title .lang", { hasText: "EN" }).last().click();
+    await expect(start).toHaveText("Play", { timeout: 1000 });
+  }).toPass({ timeout: 60_000 });
   await page.reload();
-  await expect(start).toHaveText(english, { timeout: 60_000 });
+  await expect(start).toHaveText("Play", { timeout: 60_000 });
   await context.close();
 });
