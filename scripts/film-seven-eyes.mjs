@@ -17,6 +17,8 @@ const cut = (page, shot) => page.evaluate((at) => window.__game.at(...at), shot.
 export async function ready(page, url) {
   await page.goto(url);
   await page.waitForFunction(() => window.__game?.state.ready, null, { timeout: 60_000 });
+  // The words of the home page cover the left of the film: here the child, who has the joke, sits on the right.
+  await page.addStyleTag({ content: "#kidbox { translate: 850px } #eyebox, #bar { translate: -330px } #views, #act { visibility: hidden }" });
   // Every picture is loaded once before the film, so no cut waits.
   for (const shot of SHOTS) { await cut(page, shot); await page.waitForTimeout(600); }
 }
@@ -29,10 +31,10 @@ export async function roll(page) {
     let at = 0;
     for (const [i, shot] of SHOTS.entries()) {
       const until = (second) => page.waitForTimeout(Math.max(0, began + (at + second) * 1000 - Date.now()));
-      if (i) { await until(0); await cut(page, shot); }
+      if (i) { await until(0); await page.mouse.move(640, 700); await cut(page, shot); }
       for (const [second, what, id] of shot.hand) {
         await until(second);
-        if (what === "show") { await page.click("#show"); continue; }
+        if (what === "show") { await page.evaluate(() => document.querySelector("#show").click()); continue; }
         const spot = await page.evaluate((who) => {
           const q = window.__game.table.stage.boxes().find((x) => x.id === who), r = document.querySelector("#stage").getBoundingClientRect();
           return [r.x + (q.x + q.w / 2) * r.width, r.y + (q.y + q.h * 0.45) * r.height];
