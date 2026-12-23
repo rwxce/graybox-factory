@@ -8,7 +8,7 @@ const listeners: Partial<Record<Tap, () => void>> = {}
 export const on = (tap: Tap, fn: () => void) => { listeners[tap] = fn }
 
 const keys = new Set<string>()
-const stick = { x: 0, y: 0 }, mouse = { yaw: 0, pitch: 0 }, pad = { up: false, down: false, boost: false, act: false }
+const stick = { x: 0, y: 0 }, mouse = { yaw: 0, pitch: 0 }, pad = { up: false, down: false, boost: false }
 export const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window
 
 export function setupInput() {
@@ -65,7 +65,7 @@ export function setupInput() {
     b.addEventListener('pointerdown', set(true))
     for (const type of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(type, set(false))
   }
-  hold('t-up', 'up'); hold('t-down', 'down'); hold('t-boost', 'boost'); hold('t-act', 'act')
+  hold('t-up', 'up'); hold('t-down', 'down'); hold('t-boost', 'boost')
   for (const tap of ['lamp', 'flare', 'sonar'] as const) document.getElementById('t-' + tap)!.addEventListener('click', () => listeners[tap]?.())
   addEventListener('contextmenu', (e) => e.preventDefault())
 }
@@ -84,7 +84,7 @@ export function readInput() {
   controls.turn = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft')
   controls.lift = k('Space', 'KeyQ') - k('KeyC', 'KeyX', 'KeyZ')
   controls.boost = !!k('ShiftLeft', 'ShiftRight') || pad.boost
-  held.act = !!k('KeyE', 'Enter') || pad.act
+  held.act = !!k('KeyE', 'Enter')
   // the mouse turns and tilts the hull by what it moved since the last frame
   controls.yaw = mouse.yaw; mouse.yaw = 0
   controls.pitch = mouse.pitch; mouse.pitch = 0

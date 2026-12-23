@@ -171,3 +171,6 @@ body.touch #title .help {display:none}
 #why small { display: block; font-family: 'VT323', monospace; font-size: clamp(16px, 2.2vw, 22px); letter-spacing: 0.2em; color: #ff5a4a; margin-bottom: 6px; }
 #why p { margin: 0; font-size: clamp(17px, 2.4vw, 23px); line-height: 1.4; background: rgba(0,0,0,0.5); padding: 0.2em 0.6em; box-decoration-break: clone; -webkit-box-decoration-break: clone; display: inline; }
 .reading #logline { visibility: hidden; }
+/* On a phone the buttons stand on the right: the subtitles keep clear of them. */
+body.touch.playing:not(.reading) #sub { left:120px; right:120px; width:auto; transform:none; }
+@media (orientation:portrait) { body.touch.playing:not(.reading) #sub { left:16px; text-align:left; } }

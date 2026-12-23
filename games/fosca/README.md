@@ -20,7 +20,7 @@ The game follows the language chosen on the Graybox Factory home page (Catalan, 
 | Lamp on or off | L | — | Lamp |
 | Throw a flare | F | — | Flare |
 | Sonar | R | — | Sonar |
-| Light a beacon | Hold E next to it | — | Hold the button that appears |
+| Light a beacon | Hold E next to it | — | Get close with enough pearls: it lights by itself |
 | Pause | Escape | Escape frees the pointer and pauses | Pause button |
 
 ## How it works

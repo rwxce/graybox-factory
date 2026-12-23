@@ -120,9 +120,9 @@ function createMinimap(canvas, course) {
 // `strings` overrides the English copy key by key (see site/i18n/en.json "game").
 // `assets` holds the folders the game loads from, relative to the page: { models, textures, effekseer }.
 // Pages spell them out ("./models/" …) so build-locales.mjs can relocate them for /ca/ and /es/.
-// fullscreenCta: false drops the "Play full screen" overlay on phones held upright (the home page's hero has
-// its own Take the wheel button, which calls game.enterFullscreen() on touch screens).
-export async function mountGame(root, { mode = "art", attract = false, strings = {}, assets = {}, carModel, fullscreenCta = true, clickToDrive = true } = {}) {
+// wholePage: the game is the whole page (play.html), so it answers every touch. Without it the game is a preview
+// inside a page that scrolls (the home page), and the page's own link opens the real one.
+export async function mountGame(root, { mode = "art", attract = false, strings = {}, assets = {}, carModel, wholePage = false } = {}) {
   const t = { ...en, ...strings };
   const tenths = new Intl.NumberFormat(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const fmt = (s) => (s ? tenths.format(s) : "–");
@@ -159,13 +159,7 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
     game.restart();
   };
   attractBadge.addEventListener("click", takeWheel);
-  // Without the overlay (the home page), a finger on the game is usually scrolling past it: only a mouse
-  // click takes the wheel there; on touch the hero's button does.
-  // clickToDrive: false (the home page's hero) leaves taking the wheel to the page's own button, as BRISA does.
-  canvas.addEventListener("pointerdown", (e) => {
-    if (!clickToDrive || (e.pointerType === "touch" && !fullscreenCta)) return;
-    takeWheel();
-  });
+  if (wholePage) canvas.addEventListener("pointerdown", takeWheel);
 
   const help = $(".help");
   const helpButton = $("[data-help]");
@@ -174,7 +168,7 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
     helpButton.setAttribute("aria-expanded", String(open));
   };
   const touch = setupTouch(root, game, t, {
-    cta: fullscreenCta,
+    wholePage,
     onTouchStart: () => {
       takeWheel();
       setHelp(false);
@@ -188,7 +182,6 @@ export async function mountGame(root, { mode = "art", attract = false, strings =
     touch.sync();
   });
   touch.sync();
-  game.enterFullscreen = touch.enter;
   helpButton.addEventListener("click", (e) => {
     e.stopPropagation();
     setHelp(help.hidden);
