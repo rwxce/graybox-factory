@@ -3,10 +3,12 @@
 //   node brief.mjs --task <file> --out <file outside git> [--strike "name: reason"]… [--add name]…
 // Takes every memory of type user and feedback. --strike marks one that does not touch the task, and the worker sees it and the
 // reason; --add brings one of another type. The memory is Claude Code's for this repository; --memory and --rules name others.
+// It also gives the worker a scratch folder of its own, and says how to write in a file somebody else has open.
 // The memory is private and the repository may not be: it does not write inside a git working tree.
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -63,8 +65,15 @@ const left = all.filter((m) => !inside.includes(m));
 const rules = existsSync(rulesFile) ? readFileSync(rulesFile, "utf8").replace(/\r\n/g, "\n").match(/^## The way we work[ \t]*\n([\s\S]*?)(?=^#{1,2} |$(?![\s\S]))/m)?.[1].trim() : "";
 const memory = (m) => [`### ${m.name}`, struck.has(m.name) && `**Struck out for this task:** ${struck.get(m.name)}`, !m.type && "**Its type could not be read, so it is here as it was written.**", m.text].filter(Boolean).join("\n\n");
 
+// The same name in the same /tmp: one agent wrote over the files of another, and then deleted them.
+const scratch = join(realpathSync(tmpdir()), `work-${basename(out).replace(/\.[^.]+$/, "")}-${randomBytes(3).toString("hex")}`);
+mkdirSync(scratch, { mode: 0o700 });
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, `${readFileSync(values.task, "utf8").trim()}
+
+## Beside others
+
+Your scratch folder is \`${scratch}\`: write nowhere else in the temporary folder, and delete only what you made. An agent you start gets a folder of its own inside it. In a file somebody else also edits, change your lines; never write the whole file back from a copy.
 
 ## What the person has said
 

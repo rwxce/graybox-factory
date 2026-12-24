@@ -18,7 +18,8 @@ The playtest is a Playwright test that plays the real build. It catches what uni
 - **Mode toggles**: every button the user sees, by its accessible name.
 - **No page errors**: collect `pageerror` events and expect none.
 - **What the author did not think of.** A test that plays the author's answer proves that the answer works. For each puzzle or rule, write down what else a reasonable person would try, and check what the game says to it.
-- **The main idea pays.** `dev/measure.mjs` also plays someone who does well and never uses it (`auto.md`, "One goal").
+- **The main idea pays**, a clumsy player sees the end and an expert still has to choose: `dev/measure.mjs` plays them all (`auto.md`, "One goal").
+- **What looks solid is, and what can be used is seen and answers.** `node <this skill>/kit/solid.mjs` pushes a body against everything drawn, and takes a picture of each thing for the hand from 15 m and from 3 m. The game says its places in `dev/checks.js`; the top of the tool shows how. Run a new check first on a game that has the fault: one that passes there says nothing.
 
 The template's playtest already slides a press off every button, with a finger and with a mouse, and opens every panel at three phone sizes. It knows the menus. Give it the panels your game opens by itself, what its buttons change, and what the player has to see while choosing. If a control is meant to act on the press, or to cover the scene, leave it out and say why beside it.
 
@@ -42,22 +43,30 @@ A green test on an emulated phone does not mean it works on a phone. Say so when
 
 Prefer a small loop over fixed scripts: read positions from `window.__game`, steer toward the next goal, repeat every 50 ms. The template's coin collector is the pattern. For anything fast, put the AI inside the game's fixed step instead (the demo's `autopilot`), so it decides once per physics step however slow the machine renders; the same driver can then run the attract mode on your landing page. Expose whatever the AI needs to "see" (`playerPosition()`, `enemies()`) on `window.__game`; keep it read-only.
 
+## Can a danger be answered?
+
+A simulated player reads the state, not the picture, so a fight it wins may be one that nobody can follow. For a game with blows, traps or anything else to answer in time, `node <this skill>/kit/blows.mjs` plays each danger at real speed and measures from the first drawn frame of its sign to the last moment to answer: under 0.4 s is red. Look at the sheet it makes, too. Say that a fight can be read only when a stranger tells, in its own words, how it knew *when*.
+
 ## Play it by hand
 
 `dev/play.mjs` plays a build from the shell, one step after another, on the real graphics card. An older game that lacks it uses `kit/play.mjs` of this skill, run from the game's folder.
 
 ```bash
-node dev/play.mjs open --phone .            # or --side, --pc, --size 360x640, --lang ca; a folder, a page or an address
+node dev/play.mjs open --phone .            # or --side, --pc, --size 360x640, --lang ca, --freeze; a folder, a page or an address
 node dev/play.mjs do phone-3f2a press "Play" wait 1500 slide 268,523 268,463 200 2500
+node dev/play.mjs do pc-81c0 lookby 750 0 right 400 film 12 150 --until "__game.state.lives"     # first person, opened with --pc --freeze
 node dev/play.mjs sheet <pictures or folder>          # several in one picture; `crop` enlarges a piece
 node dev/play.mjs close phone-3f2a
 ```
 
 `open` prints the session's name, and each action prints the picture it saved. A place in the picture is the same place on the page: read it there and press it. `press` finds a button by its words, even one that never stands still; what is drawn in the canvas needs `tap x,y`. Each session has its own port, its own browser and its own copy of the build, so a phone and a computer play at the same time while someone builds again.
 
-- **The game does not wait while you think.** Put what goes together in one command, and pause the game to look.
+- **`--freeze` stops the game while you think** and while a picture is made. Use it for anything that does not wait: a fight, a chase, first person. Without it, put what goes together in one command. A person has no such pause: what you had time to answer with it says nothing about them (`blows.mjs` does).
+- **`film` shows movement**: many moments in one numbered sheet. It ends as soon as something changes, by default the lives, and leaves undone what came after. `wait` can do the same with `--until`.
+- **The mouse held by the game** moves with `lookby right down`, and `left` and `right` are its buttons. Over the game's own pointer, `press` works as always.
+- **Each picture says the seconds played and the build.** Give both with every fault you report. It tells you when there is a newer build.
 - **What only your game has** goes in `dev/moves.mjs`, if it helps: a name for a move or a jump, such as `throw`, `tip:4:up` or `table:3`, used in `do` like the rest. The top of `play.mjs` shows how, and `games/loaded/dev/moves.mjs` in the graybox-factory repository is a real one.
-- It cannot hold the mouse inside the game, and it is Chromium: a game that needs that, or Safari, goes in the playtest.
+- It is Chromium: what only Safari breaks goes in the playtest.
 
 ## The first ten minutes, like a stranger
 

@@ -117,4 +117,17 @@ test("the look gate passes only on fresh scores of 4 or more with no serious fau
   expect(phone().stderr).toContain("score-phone.json: the critic has not scored");
   writeFileSync(join(look, "score-phone.json"), JSON.stringify({ shots: { start: { reads: 4, palette: 4, light: 4, depth: 4, finish: 4 } } }));
   expect(phone().status).toBe(0);
+  expect(phone().stdout).toContain("one list alone");
+
+  // Without a name, both count: either one red is red, and both are told.
+  expect(gate().stderr).toContain("score.json is older than the pictures");
+  expect(gate().stdout).toContain("shots-phone.json: every shot scores 4");
+  expect(gate().status).toBe(1);
+  utimesSync(join(look, "check/sheet.png"), new Date(0), new Date(0));
+  expect(gate().status).toBe(0);
+  writeFileSync(join(look, "score-phone.json"), JSON.stringify({ shots: { start: { reads: 4, palette: 4, light: 4, depth: 2, finish: 4 } } }));
+  const red = gate();
+  expect(red.status).toBe(1);
+  expect(red.stdout).toContain("shots.json: every shot scores 4");
+  expect(red.stderr).toContain("start: depth is 2, needs 4");
 });

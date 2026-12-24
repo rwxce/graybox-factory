@@ -141,3 +141,62 @@ test("without a build it says so, and starts nothing", ({}, info) => {
   expect(r.text).toContain("run npm run build there first");
   expect(t.run("list").text.trim()).toBe("none open");
 });
+
+// A small game that takes the mouse, turns with it, and hits whoever stands there after a second of play.
+const FIRST_PERSON = `<!doctype html><title>x</title><style>body{margin:0;background:#246}canvas{display:block;width:100vw;height:100vh}#ask{position:fixed;left:900px;top:500px;width:120px;height:60px}#pointer{position:fixed;left:0;top:0;width:10px;height:10px;background:#fff;pointer-events:none}[hidden]{display:none}</style>
+<canvas></canvas><button id="ask" hidden>Take it</button><div id="pointer" hidden></div>
+<script>const c=document.querySelector("canvas"),mark=document.getElementById("pointer"),ask=document.getElementById("ask");let x=600,y=100,was=performance.now(),lived=0;
+window.log=[];const s={ready:true,lives:3,yaw:0,frames:0,beats:0,taken:0};window.__game={state:s,ask(){ask.hidden=mark.hidden=false}};
+c.onclick=()=>document.pointerLockElement||c.requestPointerLock();
+addEventListener("mousemove",e=>{if(!document.pointerLockElement)return;if(ask.hidden)s.yaw+=e.movementX;else{x+=e.movementX;y+=e.movementY}});
+addEventListener("mousedown",e=>log.push(["down",e.button,performance.now()]));addEventListener("mouseup",e=>{log.push(["up",e.button,performance.now()]);const r=ask.getBoundingClientRect();if(!ask.hidden&&x>r.x&&x<r.right&&y>r.y&&y<r.bottom)s.taken++});
+setInterval(()=>s.beats++,100);
+(function f(t){lived+=performance.now()-was;was=performance.now();s.lived=lived;s.frames++;s.lives=3-Math.floor(lived/2000);mark.style.transform="translate("+x+"px,"+y+"px)";requestAnimationFrame(f)})()</script>`;
+
+test("in first person: time waits, the mouse is held, and a film stops at the blow", async ({}, info) => {
+  const t = tool(info);
+  writeFileSync(join(t.game, "dist/index.html"), FIRST_PERSON);
+  const s = await t.start("open", "--pc", "--freeze", ".");
+  const state = () => JSON.parse(t.run("do", s.id, "run", "({ ...__game.state })").text.match(/= (\{.*\})/)[1]);
+  try {
+    expect(s.code, s.text).toBe(0);
+    // Every action says what was played and of which build. Thinking for a second costs nothing: no frame, no timer, no clock.
+    expect(t.run("do", s.id, "look").text).toMatch(/\.png {2}[\d.]+ s played, build [0-9a-f]{7}/);
+    const before = state();
+    await new Promise((ok) => setTimeout(ok, 1000));
+    const after = state();
+    expect(after.lived - before.lived).toBeLessThan(500);
+    expect(after.beats - before.beats).toBeLessThanOrEqual(5);
+    expect(after.beats, "the timers live when the game does").toBeGreaterThan(0);
+
+    // Held: the view turns by as much as was asked, further than the window is wide, and the buttons last what they last.
+    t.run("do", s.id, "tap", "600,300", "lookby", "2000", "0");
+    expect(state().yaw - before.yaw).toBe(2000);
+    t.run("do", s.id, "run", "log.length = 0", "right", "300", "down", "left", "wait", "100", "up");
+    const log = JSON.parse(t.run("do", s.id, "run", "log").text.match(/= (\[.*\])/)[1]);
+    expect(log.map(([w, b]) => `${w} ${b}`)).toEqual(["down 2", "up 2", "down 0", "up 0"]);
+    expect(log[1][2] - log[0][2]).toBeGreaterThan(280);
+    expect(t.run("do", s.id, "tap", "10,10").text).toContain("a place on the page means nothing");
+    // The game's own pointer, over a choice: pressed by its words, as any other button.
+    t.run("do", s.id, "run", "__game.ask()", "press", "Take it");
+    expect(state().taken).toBe(1);
+
+    // The film ends at the blow, and what was going to come after it is not done.
+    t.run("do", s.id, "reload");
+    const film = t.run("do", s.id, "film", "20", "200", "key", "KeyQ", "lookby", "50", "0");
+    expect(film.code, film.text).toBe(0);
+    expect(film.text).toMatch(/STOPPED: lives went from 3 to 2 in picture \d+\. Not done: key KeyQ, lookby 50 0/);
+    expect(pictures(film.text)).toHaveLength(1);
+    expect(size(pictures(film.text)[0])[0]).toBeGreaterThan(1500);
+    const { lived } = state();
+    expect(lived).toBeGreaterThan(1999);
+    expect(lived, "time stopped in that moment, not when the sheet was ready").toBeLessThan(2700);
+    expect(t.run("do", s.id, "wait", "9000", "--until", "__game.state.lives < 2", "up").text).toMatch(/STOPPED: after \d+ ms __game\.state\.lives < 2 went from false to true\. Not done: up/);
+    expect(t.run("do", s.id, "film", "3", "50", "--until", "nothing.here").text).toContain("--until: error");
+    expect(t.run("do", s.id, "wait", "90000").text).toContain("a minute (60000) at most");
+
+    writeFileSync(join(t.game, "dist/index.html"), "another build");
+    expect(t.run("do", s.id, "look").text).toContain("there is a newer build");
+  } finally { t.run("close", s.id); }
+  expect(t.run("do", s.id, "help").text).toContain("play.mjs do <id> <actions");
+});

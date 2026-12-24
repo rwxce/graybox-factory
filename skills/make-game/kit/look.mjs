@@ -2,7 +2,8 @@
 // and a gate on the critic's scores. Run it from the game's folder (it uses the game's @playwright/test).
 //
 //   node dev/look.mjs shots <url> [design/look/shots.json]   pictures and side-by-sides in design/look/check/
-//   node dev/look.mjs gate [design/look/shots.json]          passes only if design/look/score.json clears the bar
+//   node dev/look.mjs gate                                   passes only if every list clears the bar: shots.json and, if there is one, shots-phone.json
+//   node dev/look.mjs gate design/look/shots-phone.json      one list alone, on the way
 //
 // Another list has folder and scores of its own, so the phone and the computer can run at once: shots-phone.json saves its
 // pictures in check/phone/ and is scored in score-phone.json.
@@ -123,17 +124,21 @@ function gate(file) {
       for (const f of s.faults ?? []) if (f.serious) problems.push(`${shot.id}: serious fault left: ${f.what}`);
     }
   }
-  if (problems.length) {
-    console.error(`look gate: not yet\n${problems.join("\n")}`);
-    process.exit(1);
-  }
-  console.log(`look gate: every shot scores ${bar} or more on ${CRITERIA.join(", ")}, no serious fault left`);
+  const name = basename(file);
+  if (problems.length) console.error(`look gate, ${name}: not yet\n${problems.join("\n")}`);
+  else console.log(`look gate, ${name}: every shot scores ${bar} or more on ${CRITERIA.join(", ")}, no serious fault left`);
+  return problems.length === 0;
 }
 
-const file = (i) => resolve(args.filter((a) => !a.startsWith("--"))[i] ?? "design/look/shots.json");
-if (command === "shots") await shots(args[0], file(1));
-else if (command === "gate") gate(file(0));
-else {
+const MAIN = "design/look/shots.json", PHONE = "design/look/shots-phone.json";
+const named = (i) => args.filter((a) => !a.startsWith("--"))[i];
+if (command === "shots") await shots(args[0], resolve(named(1) ?? MAIN));
+else if (command === "gate") {
+  const lists = named(0) ? [named(0)] : [MAIN, PHONE].filter((f, i) => i === 0 || existsSync(f));
+  const passed = lists.map((f) => gate(resolve(f))); // all of them, so one red list does not hide the other
+  if (passed.includes(false)) process.exitCode = 1;
+  else if (named(0) && resolve(named(0)) !== resolve(MAIN) || existsSync(PHONE) && lists.length === 1) console.log("this is one list alone: the gate is look.mjs gate, without a name");
+} else {
   console.error("usage: look.mjs shots <url> [shots.json] | look.mjs gate [shots.json]");
   process.exit(1);
 }

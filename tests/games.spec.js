@@ -26,6 +26,22 @@ for (const card of all) {
   });
 }
 
+for (const lang of ["en", "ca", "es"]) {
+  test(`in ${lang}, the play button of every preview is wholly on a 1280x720 screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`/${lang}/`);
+    for (const card of all) {
+      await page.locator(`[aria-controls=${card.slug}-preview]`).click();
+      const preview = page.locator(`#${card.slug}-preview`);
+      await expect.poll(() => preview.locator("img").evaluate((img) => img.naturalWidth), card.name).toBe(1040); // with its picture in, it is as tall as it gets
+      const play = preview.locator("a.btn-primary");
+      await expect(play, `${card.name}: its button is cut or needs a scroll`).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("Escape");
+      await expect(preview).toBeHidden();
+    }
+  });
+}
+
 test("every way into a game opens it in a new tab, so the site stays open behind it", async ({ page }) => {
   await page.goto("/ca/");
   // Each game has two: over its film and in its preview.
