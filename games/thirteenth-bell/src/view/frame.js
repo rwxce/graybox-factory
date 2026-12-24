@@ -67,17 +67,23 @@ void main() {
   const draw = (material, to) => { quad.material = material; renderer.setRenderTarget(to); renderer.render(flat, eye); };
   const soften = (from, a, b, size) => { for (const [src, dst, x, y] of [[from, a, 1, 0], [a, b, 0, 1]]) { blur.uniforms.t.value = src.texture; blur.uniforms.d.value.set((x * 1.4) / size.x, (y * 1.4) / size.y); draw(blur, dst); } };
   const clear = hex3("#000000"), s1 = new THREE.Vector2(), s2 = new THREE.Vector2();
-  let ratio = 1;
+  let ratio = 1, sharp = 1, slow = 0, seen = 0, sum = 0;
 
   return {
     renderer, look, target,
     size(width, height, dpr = devicePixelRatio) {
-      ratio = Math.min(dpr, quality > 1 ? 1.5 : 1.25);
+      ratio = Math.min(dpr, quality > 1 ? 1.5 : 1.25) * sharp;
       renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
       const w = Math.round(width * ratio), h = Math.round(height * ratio); target.setSize(w, h);
       last.uniforms.px.value.set(Math.max(1, h / 900) / w, Math.max(1, h / 900) / h);
       s1.set(w >> 2, h >> 2); s2.set(w >> 4, h >> 4); small[0].setSize(s1.x, s1.y); small[1].setSize(s1.x, s1.y); small[2].setSize(s2.x, s2.y); small[3].setSize(s2.x, s2.y);
     },
+    /** Seconds since the last picture. A machine that cannot keep up for two seconds running gets fewer pixels, never a slower game. True: call size() again. */
+    pace(real) {
+      if (real > 0.09) { sum = seen = 0; return false; } sum += real; if (++seen < 60) return false; const ms = (sum / seen) * 1000; sum = seen = 0;
+      slow = ms > 20 ? slow + 1 : 0; if (slow < 2 || sharp <= 0.6) return false; slow = 0; sharp = Math.max(0.6, sharp * 0.85); return true;
+    },
+    get sharp() { return sharp; },
     render(scene, camera) {
       renderer.setRenderTarget(target); renderer.setClearColor(new THREE.Color(clear.x, clear.y, clear.z), 0); renderer.clear(); renderer.render(scene, camera);
       pick.uniforms.t.value = target.textures[0]; draw(pick, small[1]);

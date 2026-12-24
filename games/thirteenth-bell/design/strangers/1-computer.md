@@ -76,3 +76,5 @@ What finally taught me was **counting**, not the glint. All four good guards wer
 ## 6. How much I played
 
 Roughly 10 minutes of real play, my estimate, not measured, plus six minutes standing still. That is less than the 15 to 25 asked. Night 1 whole; night 2 twice (one death, one win with four embers); the start of night 3, up to its first ember. I fought only one kind of knight, and did not see the square, the tower or later nights. I did not try "Start this night again". No sound: a rising sound before the side blow might have told me when.
+
+(Lead: the pictures named here were not kept; the session folder was cleared before the second round.)

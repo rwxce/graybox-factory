@@ -137,7 +137,7 @@ function drawFrame(now) {
   input.touch.update(w ? [w.can && w.can.kind !== "full" ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : "", ...w.foes.filter((f) => f.state === "wind" && f.cued && w.turnOf === f.id).map((f) => (f.kind === "heavy" ? "dodge" : "guard"))] : []);
   frame.look.uFade.value.set(...veil.color, feel.white && !veil.a ? 0.0 : veil.a); if (feel.white) frame.look.uFade.value.set(0.92, 0.96, 0.93, 0.55);
   audio.scene(w ? (w.night === "tower" ? "duel" : w.alive ? "alive" : view.inHome?.(w) ? "home" : "below") : mode === "title" ? "title" : mode === "end" ? "end" : stage.place === "home" || stage.place === "alive" ? "alive" : stage.place === "tower" ? "duel" : "vesper", w ? { water: w.water, stroke: w.stroke, danger: w.seen ? 1 : 0, embers: w.embers } : {});
-  frame.render(view.scene, view.camera); tell(w); last = now;
+  frame.render(view.scene, view.camera); if (!shots && hurry === 1 && frame.pace(real)) resize(); tell(w); last = now;
 }
 function tell(w) {
   Object.assign(state, { screen: menu.screen, mode, place: w ? "" : stage.place, homesDark: run?.homesDark ?? 0, ending: run?.ending ?? "", over: !!run?.over, captain: run?.captain ?? (run?.metCaptain ? "met" : ""), districts: run ? Object.fromEntries(DISTRICTS.map((d) => [d, run.districts[d].gone ? "gone" : run.districts[d].lit ? "lit" : "dark"])) : {}, litDistricts: run ? litDistricts(run) : 0, carried: run?.carried ?? 0, nightNow: run?.night ?? 0, last: run?.last ?? "" });

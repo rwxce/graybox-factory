@@ -12,6 +12,7 @@ import { greyCity, greyDrowned, greyHands } from "./grey.js";
 const EYE = 1.6; // fixed: the height of her eyes
 const TOWER_Y = 300; // fixed: the top of the tower stands far above everything else
 const real = import.meta.glob(["./city.js", "./sky.js", "./hands.js", "./drowned.js", "./places.js", "./people.js"]);
+const hullsOf = (g) => { const out = []; g.traverse((n) => { if (n.isMesh && n.name.endsWith("-ink")) out.push(n); }); return out; };
 const load = (name) => real[`./${name}.js`]?.();
 
 export async function createView({ frame, quality, grey }) {
@@ -57,7 +58,8 @@ export async function createView({ frame, quality, grey }) {
     let warned = null, close = 0;
     for (const f of w.foes) {
       let q = foes.get(f.id); if (!q) { q = { fig: makeFoe.spawn({ armour: f.armour, captain: f.captain, helmet: !!f.captain && w.night !== "tower", id: f.id }), offset: f.id.length * 0.77, breaks: 0, gone: 0 }; foes.set(f.id, q); scene.add(q.fig.group); q.fig.group.traverse((n) => { for (const m of [n.material].flat()) if (m?.uniforms?.uMoonDir) m.uniforms.uMoonDir = face; }); }
-      q.fig.group.position.set(f.x, up + (w.night === "tower" ? 0 : ground(f.x, f.z, w.night)) - 2 * (f.sunk ?? 0), f.z); q.fig.group.rotation.y = f.yaw + Math.PI; const near = Math.hypot(f.x - p.x, f.z - p.z) < 70; q.fig.group.visible = near; if (near) { pose(f, q, dt); if (["wind", "blow"].includes(f.state) && f.cued && !(f.state === "blow" && f.hit)) warned = { f, q }; if (hunting(f) && Math.hypot(f.x - p.x, f.z - p.z) < 5.5) close = 1; if (q.fig.group.visible && Math.hypot(f.x - p.x, f.z - p.z) < 26 && city.bodies?.[shadow]) city.bodies[shadow++].set(f.x, f.z, 0.36, 1.95 - 2 * (f.sunk ?? 0)); }
+      q.fig.group.position.set(f.x, up + (w.night === "tower" ? 0 : ground(f.x, f.z, w.night)) - 2 * (f.sunk ?? 0), f.z); q.fig.group.rotation.y = f.yaw + Math.PI; const off = Math.hypot(f.x - p.x, f.z - p.z), near = off < 55 && (off < 3 || (f.x - p.x) * -Math.sin(p.yaw) + (f.z - p.z) * -Math.cos(p.yaw) > -1.5); q.fig.group.visible = near; if (near || ["wind", "blow"].includes(f.state)) { pose(f, q, dt); if (!near) q.fig.group.visible = false; const lines = off < 15; if (q.lines !== lines) { q.lines = lines; q.hulls ??= hullsOf(q.fig.group); for (const h of q.hulls) h.visible = lines; } // behind her nobody is drawn, and far off the pen of the frame is enough
+      if (["wind", "blow"].includes(f.state) && f.cued && !(f.state === "blow" && f.hit)) warned = { f, q }; if (hunting(f) && Math.hypot(f.x - p.x, f.z - p.z) < 5.5) close = 1; if (q.fig.group.visible && Math.hypot(f.x - p.x, f.z - p.z) < 26 && city.bodies?.[shadow]) city.bodies[shadow++].set(f.x, f.z, 0.36, 1.95 - 2 * (f.sunk ?? 0)); }
     }
     ready += (close - ready) * Math.min(1, dt * 7); sign.update(dt, warned && { kind: warned.f.kind, id: `${warned.f.id}${warned.f.blow}`, fig: warned.q.fig, x: warned.f.x, z: warned.f.z, ground: up + Math.max(0.03, w.night === "tower" ? 0.03 : w.water) }, camera);
     if (w.folk && people) for (const f of w.folk) { let q = folk.get(f.id); if (!q) { q = people.spawn(`folk${f.kind % 4}`); folk.set(f.id, q); scene.add(q.group); } q.group.position.set(f.x, ground(f.x, f.z, 4), f.z); q.group.rotation.y = f.yaw + Math.PI; q.pose?.(f.afraid > 0.4 ? "Afraid" : "Stand", time + f.phase, dt); }
