@@ -139,6 +139,7 @@ test("Fosca: with a thumb on the stick another finger works the buttons, and the
   test.slow();
   const { page, errors, close } = await phone(browser, "/en/fosca/");
   await page.locator("#panel button").first().click({ timeout: 90_000 });
+  await expect.poll(() => page.evaluate(() => { const r = document.getElementById("t-lamp").getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id; }), { timeout: 30_000 }).toBe("t-lamp"); // the loading cover fades first
   const hand = await thumb(page, "#stick"), lamp = () => page.evaluate(() => window.fosca.sub.state.lamp), mode = () => page.evaluate(() => window.fosca.run.mode), was = await lamp();
   await hand.tap("#t-lamp");
   await expect.poll(lamp).toBe(!was);
