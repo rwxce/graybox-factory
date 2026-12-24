@@ -99,7 +99,7 @@ function teach(w) {
   if (blow && !inView(p, f)) return hud.hint(Math.sin(yawTo(p, f) - p.yaw) > 0 ? "hLeft" : "hRight"); // the arrow shows the side
   const hid = !f && w.foes.find((q) => hunting(q) && !inView(p, q) && Math.hypot(q.x - p.x, q.z - p.z) < 9); if (hid) return hud.hint(Math.sin(yawTo(p, hid) - p.yaw) > 0 ? "hLeft" : "hRight"); // seen by somebody she does not see
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
-  if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give") return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
+  if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
   if (w.night === 1 && w.time > 3 && w.time < 11 && once("walk", 1)) return hud.hint("hWalk", names);
   if (w.night >= 2 && w.embers > 0 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered) return hud.hint("hCover", names, 0.5);
   if (w.night === 1 && knows(w) && !w.taken && !w.seen) return hud.hint("hLights"); if (w.night === 2 && w.time > 3 && w.time < 10 && once("map", 1)) return hud.hint("hMap", names);
@@ -146,7 +146,7 @@ function drawFrame(now) {
   else if (!shots) view.stand(stage.place, stage.about ?? (mode === "day" ? menu.data.day : null), real);
   if (shots) shots(real);
   hudRoot.hidden = !w || menu.screen !== "play" || !!shots?.bare; hud.update();
-  input.touch.update(w ? [w.can && w.can.kind !== "full" ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : "", ...w.foes.filter((f) => f.state === "wind" && f.cued && w.turnOf === f.id).map((f) => (f.kind === "heavy" ? "dodge" : "guard"))] : []);
+  input.touch.update(w ? [w.can && w.can.kind !== "full" && !(w.seen && ["take", "give"].includes(w.can.kind)) ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : "", ...w.foes.filter((f) => f.state === "wind" && f.cued && w.turnOf === f.id).map((f) => (f.kind === "heavy" ? "dodge" : "guard"))] : []);
   frame.look.uFade.value.set(...veil.color, feel.white && !veil.a ? 0.0 : veil.a); if (feel.white) frame.look.uFade.value.set(0.92, 0.96, 0.93, 0.55);
   audio.scene(w ? (w.night === "tower" ? "duel" : w.alive ? "alive" : view.inHome?.(w) ? "home" : "below") : mode === "title" ? "title" : mode === "end" ? "end" : stage.place === "home" || stage.place === "alive" ? "alive" : stage.place === "tower" ? "duel" : "vesper", w ? { water: w.water, stroke: w.stroke, danger: w.seen ? 1 : 0, embers: w.embers } : {});
   frame.render(view.scene, view.camera); if (!shots && hurry === 1 && frame.pace(real)) resize(); tell(w); last = now;

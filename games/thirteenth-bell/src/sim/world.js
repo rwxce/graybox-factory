@@ -265,7 +265,8 @@ function hands(w, input, dt) {
   const h = w.hand, can = handFor(w); w.can = can;
   const here = homeAt(w.player.x, w.player.z);
   if (here && !w.tales.includes(here.id)) { w.tales.push(here.id); say(w, "tale", here.hearth, { id: here.id }); }
-  if (!input.hand || !can || can.kind === "full" || w.swing.t < SWING || w.guard.up || w.dodge.t < tune.dodgeSafe) {
+  if (!input.hand) h.done = null; // one hold goes on taking from a bowl, but never runs into something else: that needs a new press
+  if (!input.hand || !can || can.kind === "full" || (h.done && h.done !== can.kind) || w.swing.t < SWING || w.guard.up || w.dodge.t < tune.dodgeSafe) {
     if (input.hand && can?.kind === "full" && !w.was.full) say(w, "full");
     if (input.hand && !can && here && w.homes[here.id]?.left > 0 && !w.was.short) say(w, "short"); w.was.short = !!input.hand && !can;
     w.was.full = !!input.hand && can?.kind === "full";
@@ -273,7 +274,7 @@ function hands(w, input, dt) {
   }
   // A hand that let go too soon finds most of its work done.
   if (h.kind !== can.kind || h.id !== can.id) { const k = h.kept; Object.assign(h, { kind: can.kind, id: can.id, t: k && k.kind === can.kind && k.id === can.id ? k.t : 0, need: can.need, kept: null }); say(w, "reach"); }
-  h.t += dt; if (h.t < h.need) return;
+  h.t += dt; if (h.t < h.need) return; h.done = can.kind;
   const kind = h.kind, id = h.id; h.kind = null; h.t = 0;
   if (kind === "spare") { const f = w.foes.find((q) => q.id === id); f.spared = true; w.spared++; w.decisions++; go(f, "spared", 2.4); say(w, "spare", f, { id }); return; }
   if (kind === "rope") return finish(w, "rope");
