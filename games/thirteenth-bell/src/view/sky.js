@@ -101,10 +101,17 @@ void main() {
   const curtain = new THREE.Mesh(band(round, SEA_HIGH, quality > 1 ? 9 : 7, lean, crest, ribs), shader(/* glsl */ `${SEA}${SINK}
 void main() {
   float high = ${SEA_HIGH.toFixed(1)}; vec3 c = standing(vSpan, vUv2.y * high, high, 1.0, vUv2.x, moonward(vWorld));
-  if (uTorn > 0.0) { // it comes apart from the crest down, in long strips with a pale edge, and what is left falls as rain
-    float y = vUv2.y * high, t = uTime, left = 0.46 * seaN(vec2(vSpan * 0.10, 3.0 + t * 0.06)) + 0.34 * seaN(vec2(vSpan * 0.42, y * 0.03 + t * 0.7)) + 0.20 * seaN(vec2(vSpan * 1.7, y * 0.05 + t * 1.5)) + 0.42 * (0.55 - vUv2.y) - uTorn * 1.05 + 0.12; if (left < 0.0) discard; c = mix(c, uFoam, (1.0 - smoothstep(0.0, 0.07, left)) * 0.7); }
   put(vec4(mix(c, uFar, 0.05 + 0.55 * smoothstep(20.0, 0.0, vWorld.y)), 0.0), vNormalV, vDepth, 901.0);
 }`, {}, { side: THREE.DoubleSide })); curtain.frustumCulled = false; far.add(curtain);
+  // The same sea when it comes apart: soft veils that hang longest low down, thin out upwards into threads and drops, and run down all the time. It takes the place of the curtain while uTorn is over 0.
+  const torn = new THREE.Mesh(curtain.geometry, shader(/* glsl */ `${SEA}${LAY}
+void main() {
+  float high = ${SEA_HIGH.toFixed(1)}, s = vSpan, y = vUv2.y * high, v = vUv2.y, t = uTime; vec3 c = mix(mix(standing(s, y, high * 1.6, 1.0, vUv2.x, 0.0), mix(uSeaDeep, uSeaLit, 0.30 + 0.45 * seaN(vec2(s * 0.5, y * 0.016 + t * 0.4))), 0.72), uFar, 0.10 + 0.55 * smoothstep(20.0, 0.0, vWorld.y));
+  float broad = 0.62 * seaN(vec2(s * 0.055, 3.0 + t * 0.03)) + 0.38 * seaN(vec2(s * 0.19 + y * 0.004, 8.0 + y * 0.010 + t * 0.22)), thread = 0.6 * seaN(vec2(s * 0.9, y * 0.022 + t * 0.65)) + 0.4 * seaN(vec2(s * 2.6, y * 0.05 + t * 1.3)), drop = seaN(vec2(s * 4.5, y * 0.42 + t * 4.5));
+  float body = broad + 0.30 * (thread - 0.5) + 0.62 * (0.5 - v) - mix(-0.5, 0.52, uTorn), a = smoothstep(-0.10, 0.34, body), thin = smoothstep(-0.34, 0.02, body) * smoothstep(0.50, 0.72, thread) * smoothstep(0.42, 0.62, drop);
+  c = mix(c, mix(uSeaLit, uFoam, 0.45), (1.0 - a) * 0.55 + 0.25 * smoothstep(0.55, 0.8, thread)); float cover = max(a * mix(0.55, 0.96, smoothstep(0.30, 0.62, thread + a * 0.45)), thin * 0.42);
+  lay(c, cover * smoothstep(1.0, 0.86, v));
+}`, {}, VEIL)); torn.frustumCulled = false; torn.renderOrder = 1; torn.visible = false; far.add(torn);
   // Spray torn off the crest, and the mist that climbs from where it strikes: two sheets, one behind another, each at its own pace.
   const sheet = (points, high, fragment, o = {}) => { const m = new THREE.Mesh(band(points, high, o.rows ?? 1, o.lean, o.crest, null, o.base ?? 0), shader(`${FALL}${LAY}\n${fragment}`, {}, VEIL)); m.frustumCulled = false; m.renderOrder = o.order ?? 1; far.add(m); return m; };
   const inward = (d) => round.filter((_, i) => i % 6 === 0 || i === round.length - 1).map((p, i, all) => { const a = all[Math.max(0, i - 1)], b = all[Math.min(all.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y); return new THREE.Vector2(p.x - ((b.y - a.y) / l) * d, p.y + ((b.x - a.x) / l) * d); });
@@ -145,7 +152,7 @@ void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at)
   /** How the horizon stands for a place: up (metres), turn (radians), moon (a direction), sea and wall there or not. stage() gives the streets their own again. */
   let set = null;
   const stage = (o = null) => { set = o; base.value = o?.up ?? 0; far.rotation.y = o?.turn ?? 0; heavens.uMoonAt.value = o?.moon ?? MOON; far.visible = o?.far !== false; for (const m of far.children) m.visible = m === wall || m === roofs ? o?.wall !== false : o?.sea !== false; bed.position.set(0, base.value, 0); bed.visible = o?.bed !== false; };
-  return { group, setHour, stage, update(dt, { x = 0, y = 0, z = 0 } = {}) { dome.position.set(x, y > 100 ? y : 0, z); if (set) far.position.set(set.x ?? 0, base.value, set.z ?? 0); else far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
+  return { group, setHour, stage, update(dt, { x = 0, y = 0, z = 0 } = {}) { { const sea = set?.sea !== false, apart = heavens.uTorn.value > 0; curtain.visible = sea && !apart; torn.visible = sea && apart; } dome.position.set(x, y > 100 ? y : 0, z); if (set) far.position.set(set.x ?? 0, base.value, set.z ?? 0); else far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
 }
 
 function join(list) {

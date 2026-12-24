@@ -138,14 +138,15 @@ function dust(uT, count) {
   m.frustumCulled = false; m.renderOrder = 6; return m;
 }
 /** Under the sea in front of Vesper. A veil of water between one row of houses and the next, and the last one is the pane the picture is cut with: its edge is the skin of the sea. */
-const depths = (cover, edge) => paint(`${STROKES}${LAY} const vec3 DEEP = vec3(0.020, 0.075, 0.110), MID = vec3(0.050, 0.235, 0.290), LIT = vec3(0.26, 0.52, 0.52);
+const depths = (cover, edge, floor = 0, solid = false) => paint(`${STROKES}${LAY} const vec3 DEEP = vec3(0.020, 0.075, 0.110), MID = vec3(0.050, 0.235, 0.290), LIT = vec3(0.26, 0.52, 0.52);
 void main() {
   float t = uTime, x = vWorld.x, skin = 1.2 + 0.16 * sin(x * 0.55 + t * 0.8) + 0.09 * sin(x * 1.37 - t * 1.1) + 0.05 * sin(x * 3.1 + t * 1.6), down = skin - vWorld.y; if (down < 0.0) discard;
   float n = soft(vec2(x * 0.05 + t * 0.03, down * 0.09)) * 0.6 + soft(vec2(x * 0.17 - t * 0.04, down * 0.22)) * 0.4, step2 = floor((down * 0.055 + (n - 0.5) * 0.35) * 5.0) / 5.0;
   vec3 c = mix(MID, DEEP, clamp(step2, 0.0, 1.0)); float shaft = smoothstep(0.58, 0.70, soft(vec2((x + down * 0.45) * 0.16 + t * 0.02, 4.0))) * smoothstep(17.0, 0.0, down); c = mix(c, LIT, shaft * 0.28);
   float cover = ${cover.toFixed(2)} + 0.20 * clamp(down / 26.0, 0.0, 1.0); ${edge ? "float w = 0.05 + 0.10 * soft(vec2(x * 0.9 + t * 0.3, 1.0)), foam = smoothstep(w + 0.05, w, down), under = smoothstep(1.5, 0.0, down + (n - 0.5) * 1.4); c = mix(c, LIT, under * 0.55); c = mix(c, vec3(0.93, 0.95, 0.88), foam); cover = max(cover, max(foam, under * 0.7));" : ""}
-  lay(c, cover);
-}`, {}, VEIL);
+  ${floor ? `float ground = smoothstep(${(floor + 4.5).toFixed(1)}, ${(floor - 0.5).toFixed(1)}, vWorld.y + (n - 0.5) * 5.0); c = mix(c, DEEP, ground); cover = max(cover, ground);` : ""} // the foot of each row goes down in the dark
+  ${solid ? "put(vec4(c, 0.0), vec3(0.0, 0.0, 1.0), vDepth, 911.0);" : "lay(c, cover);"}
+}`, {}, solid ? { side: THREE.DoubleSide } : VEIL);
 function falling({ box: [w, h, d], at, colors, size, speed, long = 1, glow = 1, count = MOTES }) {
   const r = random(97), pos = [], seed = [], uv = [], index = [];
   for (let i = 0; i < count; i++) { const p = [r() * w, r() * h, r() * d], s = [r(), r()]; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(...p); seed.push(...s); uv.push(a, b); } const k = i * 4; index.push(k, k + 1, k + 2, k, k + 2, k + 3); }
@@ -155,6 +156,11 @@ function falling({ box: [w, h, d], at, colors, size, speed, long = 1, glow = 1, 
     fragmentShader: `${AIR}\nin vec2 vAt, vSeed; in float vFar; uniform vec3 uA, uB; uniform float uMuch; ${LAY} void main() { float r = length(vAt), a = uMuch * smoothstep(1.0, 0.55, r) * smoothstep(0.8, 2.5, vFar) * smoothstep(60.0, 25.0, vFar); lay(mix(uA, uB, vSeed.y), a * ${long > 1 ? "0.5" : "0.95"}); outColor.a *= ${glow.toFixed(1)}; }` }));
   m.frustumCulled = false; m.renderOrder = 7; return m;
 }
+
+/** Eyes, brows and a mouth in a few strokes of ink, laid over the painted face: at twenty points high its own fine lines are lost. y: from the eyes, in metres; plane 0.16 wide and high, its middle 0.02 under them. */
+const FEATURES = new THREE.PlaneGeometry(0.16, 0.16).translate(0, -0.02, 0), features = (mouth) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...VEIL, side: THREE.FrontSide, uniforms: air, vertexShader: "out vec2 vAt; void main() { vAt = position.xy; vec4 mv = modelViewMatrix * vec4(position.xy, -7.0 * position.x * position.x, 1.0); mv.xyz *= 1.0 - 0.045 / length(mv.xyz); gl_Position = projectionMatrix * mv; }",
+  fragmentShader: `${AIR}\nin vec2 vAt; ${LAY} void main() { vec2 p = vec2(abs(vAt.x), vAt.y); float w = fwidth(vAt.y) * 0.7, eye = length((p - vec2(0.030, 0.0)) * vec2(1.0, 0.62)) - 0.0068, brow = max(abs(p.y - 0.026 + (p.x - 0.03) * 0.18) - 0.0030, abs(p.x - 0.032) - 0.016), lip = max(abs(p.y + 0.056 + p.x * p.x * -9.0) - 0.0026, p.x - 0.017); lay(vec3(0.085, 0.060, 0.065), max(max(smoothstep(w, -w, eye), 0.75 * smoothstep(w, -w, brow)), ${mouth ? "0.8 * smoothstep(w, -w, lip)" : "0.0"})); }` });
+const TALL = { folk0: [1.76, 1], folk1: [1.64, 0.97], folk2: [1.68, 1], folk3: [1.26, 0.9], elna: [1.66, 1] }, inks = [features(true), features(false)]; // height and size of the head, from models/people.build.py
 
 export async function createPlaces({ quality = 2, people = null, sky = null } = {}) {
   const group = new THREE.Group(), made = new Map(), fine = quality > 1; group.name = "places";
@@ -189,6 +195,9 @@ export async function createPlaces({ quality = 2, people = null, sky = null } = 
   const plane = (w, d, x, y, z, material) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), material); m.position.set(x, y, z); m.frustumCulled = false; return m; };
   /** Somebody who stands there. Nobody, if they cannot be made yet. */
   function person(place, kind, at, turn, pose = "Stand", o) { if (!people) return null; let f = null; try { f = people.spawn(kind, o); } catch { return null; } if (!f) return null; f.group.position.set(...at); f.group.rotation.y = turn; place.add(f.group); const p = { kind, fig: f, pose, off: place.userData.cast.length * 1.7 }; place.userData.cast.push(p); return p; }
+  const seen = new THREE.Vector3();
+  /** The strokes of a face on somebody of the last pictures. */
+  function face(p) { const [h, k] = TALL[p?.kind] ?? []; if (!h) return p; const head = p.fig.bones.Head; p.fig.group.updateMatrixWorld(true); p.fig.group.worldToLocal(head.getWorldPosition(seen)); const m = new THREE.Mesh(FEATURES, inks[p.kind === "folk2" ? 1 : 0]); m.scale.setScalar(k); m.position.set(-seen.x, h - 0.128 * k - seen.y, 0.105 * k - seen.z); m.renderOrder = 2; head.add(m); return p; }
   const stage = () => { const g = new THREE.Group(); g.userData.cast = []; return g; };
   const swing = (t, k = 1) => (Math.sin(t * 1.25) * 0.10 + Math.sin(t * 0.43 + 1) * 0.05) * k * (calm() ? 0.25 : 1);
 
@@ -218,10 +227,13 @@ export async function createPlaces({ quality = 2, people = null, sky = null } = 
   }
   /** The two cities, one over the other: under the skin of the sea, in front of the wall, the streets of the other one with their windows going out. */
   function under(g) {
-    const d = new THREE.Group(), r = random(29), kinds = ["bayB_far", "bayC_far", "bayD_far", "bayA_far", "bayE_far", "bayF_far"], rows = [[-30, -14.2, 7], [-23, -16.5, 6.6], [-15, -21, 6.2], [-4, -28, 6], [6, -34, 6]], put2 = (list) => { const s = stand(list); d.add(s); return s.userData.entries; }, entries = [];
-    rows.forEach(([z, y, gap], j) => { const far = [], w = j < 3 ? 50 : 30; for (let x = -w + r() * 3; x < w; x += gap * (fine ? 1 : 1.7) * (0.8 + r() * 0.5)) far.push({ piece: kinds[Math.floor(r() * 6)], at: [x, y + r() * 2 - Math.abs(x) * 0.03, z + r() * 2], turn: (r() - 0.5) * 0.5, scale: 1 + r() * 0.25, lit: 1, tint: [0.42, 0.62, 0.70] }); if (j === 1) far.push({ piece: "tower", at: [-9, -23, -26], scale: 0.62, lit: 1, tint: [0.42, 0.62, 0.70] }); const mine = put2(far); entries.push(...mine); mine[0].batch.parent.userData.near = j > 2; });
+    const d = new THREE.Group(), r = random(29), kinds = ["bayB_far", "bayC_far", "bayD_far", "bayA_far", "bayE_far", "bayF_far"], rows = [[-30, -17.4, 7], [-23, -17.8, 6.6], [-15, -20, 6.2], [-4, -30, 6], [6, -36, 6]], put2 = (list) => { const s = stand(list); d.add(s); return s.userData.entries; }, entries = [];
+    rows.forEach(([z, y, gap], j) => { const far = [], w = j < 3 ? 50 : 30; for (let x = -w + r() * 3; x < w; x += gap * (fine ? 1 : 1.35) * (0.8 + r() * 0.5)) far.push({ piece: kinds[Math.floor(r() * 6)], at: [x, y + r() * 2 - Math.abs(x) * 0.03, z + r() * 2], turn: (r() - 0.5) * 0.5, scale: 1 + r() * 0.25, lit: 1, tint: [0.42, 0.62, 0.70] }); if (j === 1) far.push({ piece: "tower", at: [-9, -25, -26], scale: 0.62, lit: 1, tint: [0.42, 0.62, 0.70] }); const mine = put2(far); entries.push(...mine); mine[0].batch.parent.userData.near = j > 2; });
     const sheet = (z, m, order) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(260, 90), m); q.position.set(0, -43.5, z); q.renderOrder = order; q.frustumCulled = false; d.add(q); return q; };
-    const back = sheet(-33.4, depths(0.98, false), 1); back.material.depthWrite = true; sheet(-26.6, depths(0.20, false), 2); sheet(-18.2, depths(0.16, false), 3); d.userData = { entries, mid: sheet(-8, depths(0.12, false), 4), pane: sheet(-6, depths(0.10, true), 6), top: plane(700, 300, 0, 0.85, 0, water([0, 0, 0, 0.35], 0.55, "#fff0cf")), near: d.children.filter((c) => c.userData.near) }; d.add(d.userData.top);
+    sheet(-33.4, depths(1, false, 0, true), 0); sheet(-26.6, depths(0.18, false, -14.5), 2); sheet(-19.4, depths(0.14, false, -14.5), 3); const near = [sheet(-0.6, depths(0.08, false, -25.5), 4.5), sheet(9.6, depths(0.06, false, -31.5), 5)]; for (const n of near) n.userData.near = true; d.userData = { entries, mid: sheet(-11.4, depths(0.10, false, -17), 4), pane: sheet(-6, depths(0.10, true), 6), top: plane(700, 300, 0, 0.85, 0, water([0, 0, 0, 0.35], 0.55, "#fff0cf")), near: d.children.filter((c) => c.userData.near) }; d.add(d.userData.top);
+    // The city goes on past the harbour: quays and houses to the edge of the picture, so nothing ends in the air.
+    { const solid = [], list = []; for (let z = -34, j = 0; z > -88; z -= 9, j++) { const y = [3, 4.55, 6.1, 6.3, 7.6, 9.2][j]; block(solid, j < 2 ? 32.5 : 46, 150, -6, y, z - 9, z, 0.84 + 0.03 * (j % 3)); for (let x = (j < 1 ? 36 : j < 2 ? 55 : 57) + r() * 3; x < 140; x += (fine ? 6 : 10) + r() * 4) list.push({ piece: kinds[Math.floor(r() * 6)].replace(j < 1 ? /bay[BC]/ : /$^/, "bayH"), at: [x, y, z - 4.5 - r() * 1.5], turn: (r() - 0.5) * 0.3, scale: [1.1, 0.85 + r() * 0.2, 1], lit: 1, tint: [0.98, 0.98, 0.94] }); }
+      const s = stand(list); d.userData.end = s.userData.entries; d.add(blocks(solid), s); }
     // Those who sing, along the edge of the wall.
     if (people) { const cast = []; for (const [x, z, y] of [[-17, -34.8, 3], [-4, -34.8, 3], [9, -34.8, 3], [21, -34.8, 3]].slice(0, fine ? 4 : 2)) { const f = people.spawn("crowd"); if (!f) continue; f.group.position.set(x, y, z); d.add(f.group); cast.push(f.group); } d.userData.sing = cast; }
     g.add(d); entries.forEach((e) => { e.off = r(); e.was = 1; }); return d;
@@ -305,8 +317,21 @@ title() {
       const g = stage(); const lean = { at: [-2.45, 0.20, -2.3], turn: Math.PI + 0.12, pitch: 0.05, roll: 0.15 }, gone = [0, 12, 13]; // what is left standing, with the hole towards you; the rest lies round it
       const lies = (i, x, y, z, turn, pitch, roll = 0) => { const p = pieces.get(`shard${i}`).paint[0].data.pos, c = new THREE.Vector3(); for (let k = 0; k < p.length; k += 3) c.add(spot.set(p[k], p[k + 1], p[k + 2])); c.multiplyScalar(-3 / p.length).applyEuler(new THREE.Euler(pitch, turn, roll, "YXZ")); return { piece: `shard${i}`, at: [x + c.x, y + c.y, z + c.z], turn, pitch, roll }; };
       g.add(stand([...Array.from({ length: 14 }, (_, i) => i).filter((i) => !gone.includes(i)).map((i) => ({ piece: `shard${i}`, ...lean })), lies(0, -1.35, 0.2, -5.0, 0.5, -1.35), lies(12, -3.0, 0.22, -5.3, 2.4, -1.4), lies(13, -4.3, 0.42, -4.3, 2.9, -0.7, 0.2)]));
-      for (const [x, y, z, t] of [[-0.2, 1.2, 2.2, Math.PI], [0.3, 2.4, 4.2, Math.PI], [-0.1, 3.9, 6.7, Math.PI], [0.2, 5.4, 9.2, Math.PI]].slice(0, fine ? 4 : 3)) person(g, "crowd", [x, y, z], t);
-      for (const [k, x, z, t] of [["folk1", 2.35, -2.6, Math.PI + 0.5], ["folk3", 1.8, -2.3, Math.PI + 0.3], ["folk0", 3.7, -3.2, 2.6], ["folk2", 3.1, -5.2, -2.2], ["elna", 1.15, -4.6, -0.1]].filter(([k]) => fine || k !== "folk0")) person(g, k, [x, 0, z], t); nil(g, [0.1, 0, -3.7], Math.PI - 0.5, "Stand");
+      // Nobody stands in a row: families and pairs, each finding somebody. Arms: x lifts forward, z out; heads: y to a side.
+      const PI = Math.PI, HOLD = { ArmL: [-1.05, 0, -0.10], ArmR: [-0.95, 0, 0.10], ForeL: [-0.45, 0, -0.75], ForeR: [-0.55, 0, 0.75], Chest: [0.10, 0, 0] }, LEFT = { ArmL: [-0.30, 0, 0.62], ForeL: [-0.95, 0, -0.55] }, RIGHT = { ArmR: [-0.30, 0, -0.62], ForeR: [-0.95, 0, 0.55] }, up = (z) => Math.max(0, Math.floor(z / 0.5 + 1) * 0.3);
+      const folk = [ // kind, x, z, turn, height, colour, how it holds itself
+        ["elna", 1.15, -4.6, -0.1, 1, 0], ["folk1", 2.25, -2.6, PI + 0.25, 1, 0, { ...LEFT, Head: [0.30, 0.45, 0] }], ["folk3", 1.86, -2.75, PI + 0.55, 1, 1, { ArmR: [-0.75, 0, -0.35], ForeR: [-0.7, 0, 0.2], Head: [-0.28, -0.55, 0.1] }], ["folk2", 3.0, -4.9, -2.45, 1, 0, { Head: [0.05, -0.2, 0] }],
+        ["folk0", 0.35, 1.6, 1.45, 1.04, 2, { ...HOLD, Head: [0.30, 0.25, 0.12] }], ["folk1", 0.77, 1.62, -1.62, 1.02, 3, { ...HOLD, Head: [0.18, 0.5, -0.16] }], // two who meet
+        ["folk2", 2.3, 2.1, PI - 0.75, 1.0, 1, { ArmL: [-1.15, 0, 0.15], ForeL: [-0.55, 0, 0], Head: [-0.05, 0.35, 0] }, "ForeL"], ["folk3", 1.72, 1.9, PI + 0.9, 0.93, 3, { ArmL: [-1.5, 0, 0.1], Head: [-0.3, 0.1, 0] }], // an old man with a lantern and the child who found him
+        ["folk1", -1.35, 2.6, PI - 0.35, 0.97, 2, { ...RIGHT, Head: [0.25, -0.5, 0] }], ["folk3", -0.95, 2.45, PI - 0.7, 1.08, 0, { ArmL: [-0.7, 0, 0.3], ForeL: [-0.7, 0, -0.3], Head: [-0.25, 0.5, 0] }],
+        ["folk0", -0.6, 4.3, PI + 0.5, 0.98, 1, { ArmL: [-2.55, 0, 0.35], ForeL: [-0.25, 0, 0], Head: [-0.1, 0.2, 0] }], // he calls to somebody below
+        ["folk2", 1.45, 4.7, 1.9, 0.96, 3, { ...HOLD, Head: [0.35, -0.2, 0] }], ["folk0", 1.90, 4.65, -1.3, 1.05, 0, { ...HOLD, Head: [0.30, 0.3, 0.1] }],
+        ["folk1", -1.7, 5.9, 2.2, 1.04, 0, { ArmR: [-1.0, 0, -0.1], ForeR: [-0.7, 0, 0], Head: [0, 0.4, 0] }, "ForeR"], ["folk0", 0.55, 6.6, 0.4, 1.0, 2, { ...RIGHT, Head: [-0.15, -0.35, 0] }], ["folk1", 0.02, 6.65, 0.15, 0.95, 1, { Head: [-0.1, 0.45, 0.15] }], // from behind, looking up at the wall
+        ["folk3", 1.9, 7.6, PI + 0.2, 1.0, 2, { ArmR: [-1.2, 0, -0.4], Head: [0, 0.3, 0] }], ["folk2", 2.35, 7.9, PI + 0.5, 1.03, 0, { Head: [0.2, 0.4, 0] }], ["folk0", -1.2, 9.2, PI - 0.2, 1.02, 3, { ...LEFT, Head: [0.1, 0.4, 0] }], ["folk1", -1.68, 9.15, PI + 0.3, 0.98, 2, { Head: [0.1, -0.5, 0] }],
+      ].slice(0, fine ? 20 : 13), DYE = [null, [0.86, 0.92, 1.08], [1.12, 0.98, 0.84], [0.80, 0.80, 0.86]]; g.userData.lights = [];
+      for (const [k, x, z, t, size, dye, bend, hand] of folk) { const p = person(g, k, [x, up(z), z], t); if (!p) continue; p.fig.group.scale.setScalar(size); p.bend = bend; p.fig.group.traverse((n) => { if (!n.isMesh) return; if (n.name.endsWith("-ink")) { if (!fine) n.visible = false; return; } if (!DYE[dye]) return; const m = n.material.clone(); for (const u in m.uniforms) m.uniforms[u] = n.material.uniforms[u]; const c = m.uniforms.uColor.value.clone(); if (c.isColor || c.isVector3) { c.multiply(new c.constructor(...DYE[dye])); m.uniforms.uColor = { value: c }; } n.material = m; }); face(p);
+        if (hand) { const o = stand([{ piece: "lantern", at: [0, 0, 0], lit: 1, scale: 0.72 }]), h = kit.glow(1.5, 2, 0.7); h.position.y = -0.3; o.add(h); g.add(o); p.lamp = { o, hand }; g.userData.lights.push(o); } }
+      nil(g, [0.1, 0, -3.7], Math.PI - 0.5, "Stand");
       g.add(falling({ box: [26, 18, 34], at: [-13, 0, -20], colors: ["#cfe6df", "#fff0cf"], size: 0.016, speed: 9, long: 30, glow: 0.2, count: fine ? MOTES : MOTES / 2 })); return g;
     },
   };
@@ -328,7 +353,7 @@ title() {
     const g = made.get(shown), t = air.uTime.value, dt = Math.min(0.1, Math.max(0, t - last.time)); last.time = t; if (!g) return; const far = g.userData.mist ?? MIST[shown]; if (far) { const more = shown === "wall" && tall() ? 95 : 0; air.uMistRange.value.set(far[0] + more, far[1] + more * 1.4); air.uMistBank.value.set(far[2], far[3]); }
     const u = g.userData; if (u.lamp) u.lamp.rotation.set(swing(t + 1.3, 0.5), 0, swing(t)); if (u.bell) u.bell.position.x = tall() ? 3.3 : 4.7; if (u.bell) u.bell.rotation.set(swing(t * 0.6, 0.22), 0, swing(t * 0.6 + 2, 0.16));
     if (u.nilAt) { const b = kit.water.bodies[0], n = u.nil?.fig.group; if (b.w > 0) u.nilAt.set(b.x, b.y, 1); else if (n?.visible) u.nilAt.set(n.position.x, n.position.z, 1); else u.nilAt.z = 0; u.bellAt.x = u.bell.position.x; }
-    for (const c of u.cast) if (c.fig.group.visible) c.fig.pose?.(c.pose, t + c.off, dt);
+    for (const c of u.cast) if (c.fig.group.visible) { c.fig.pose?.(c.pose, t + c.off, dt); if (c.bend) for (const b in c.bend) { const q = c.fig.bones[b]?.rotation, k = c.bend[b]; if (q) q.set(q.x + k[0], q.y + k[1], q.z + k[2]); } if (c.lamp) { c.fig.group.updateMatrixWorld(true); c.fig.bones[c.lamp.hand].localToWorld(c.lamp.o.position.set(0, -0.27, 0)); } }
   }
   /** The five districts as they are, or as she is about to leave them. */
   function light(g, about) {
@@ -350,15 +375,15 @@ title() {
     const u = g.userData, up = tall();
     if (shown === "wall") {
       if (on && !u.under) u.under = under(g); if (!u.under) return; const d = u.under, q = d.userData, dark = about?.scene === "dark"; d.visible = on; u.walk.visible = !on; g.children[0].visible = !on; if (!on) { u.mist = null; return; } u.mist = [60, 330, 5, 0];
-      q.pane.position.z = up ? 14 : -6; q.mid.position.z = up ? 1 : -8; for (const c of q.near) c.visible = up; q.top.position.z = q.pane.position.z - 150; for (const f of q.sing ?? []) f.visible = !dark; if (dark) for (const c of g.children) for (const e of c.userData.entries ?? []) if (e.it.piece === "lighthouse") tone(e, 0, 0.45, 1);
+      q.pane.position.z = up ? 14 : -6; for (const c of q.near) c.visible = up; q.top.position.z = q.pane.position.z - 150; for (const f of q.sing ?? []) f.visible = !dark; if (q.dark !== dark) { q.dark = dark; for (const e of q.end) tone(e, dark ? 0 : 1, dark ? 0.42 : 1.08, dark ? 1 : 0); } if (dark) for (const c of g.children) for (const e of c.userData.entries ?? []) if (e.it.piece === "lighthouse") tone(e, 0, 0.45, 1);
       for (const e of q.entries) { const v = dark ? 0 : 1 - ease(t - 0.8 - e.off * 4, 0.5); if (Math.abs(v - e.was) > 0.02 || (v === 0 && e.was > 0)) tone(e, (e.was = v), 0.55 + 0.45 * v); }
     }
     if (shown === "alive") {
-      if (on && !u.open) { u.open = stand([{ piece: "open_own", at: [-46, 0, -69], turn: Math.PI / 2, lit: 1 }]); g.add(u.open); u.home = [["elna", -45.1, -68.6, 1.45], ["folk3", -44.2, -67.9, 1.2], ["folk0", -41.6, -72.6, 2.2], ["folk1", -40.6, -73.0, -1.0], ["folk2", -34.6, -74.4, 2.6], ["folk1", -37.6, -63.4, -2.2]].slice(0, fine ? 6 : 4).map(([k, x, z, turn]) => person(g, k, [x, 0, z], turn)).filter(Boolean); }
-      if (u.open) { u.open.visible = on; for (const c of u.cast) c.fig.group.visible = u.home.includes(c) === on; } kit.sight.open = on; u.snow.material.uniforms.uAt.value.set(...(on ? [-52, 0, -88] : [-22, -0.4, -126])); heavens.uVesper.value = on ? 1 - ease(t - 0.8, 4) : 1;
+      if (on && !u.open) { u.open = stand([{ piece: "open_own", at: [-46, 0, -69], turn: Math.PI / 2, lit: 1 }]); g.add(u.open); u.home = [["elna", -45.1, -68.6, 1.45], ["folk3", -44.2, -67.9, 1.2], ["folk0", -43.6, -71.9, 1.9], ["folk1", -42.9, -72.3, -0.9], ["folk2", -34.6, -74.4, 2.6], ["folk1", -37.6, -63.4, -2.2]].slice(0, fine ? 6 : 4).map(([k, x, z, turn]) => face(person(g, k, [x, 0, z], turn))).filter(Boolean); }
+      if (u.open) { u.open.visible = on; for (const c of u.cast) c.fig.group.visible = u.home.includes(c) === on; } kit.sight.open = on; if (on) { air.uLamps.value[7].set(-43.7, 1.75, -68.0, 3.2); } u.snow.material.uniforms.uAt.value.set(...(on ? [-52, 0, -88] : [-22, -0.4, -126])); heavens.uVesper.value = on ? 1 - ease(t - 0.8, 4) : 1;
       if (on !== !!u.was) { u.was = on; sky?.stage?.(on ? { up: 14, turn: -1.88, x: -40, z: -119 } : SKY.alive ?? null); }
     }
-    if (shown === "both") { heavens.uTorn.value = on ? 0.34 + 0.1 * ease(t, 6) : 0; if (on !== !!u.was) { u.was = on; sky?.stage?.(on ? {} : SKY.both); } }
+    if (shown === "both") { const l = air.uLamps.value; u.lights.forEach((o, i) => l[i].set(o.position.x, o.position.y - 0.3, o.position.z - 0.35, 4.2)); l[2].set(1.7, 1.75, -4.0, 3.6); l[3].set(0.55, 2.2, 0.3, 3.2); heavens.uTorn.value = on ? 0.34 + 0.1 * ease(t, 6) : 0; if (on !== !!u.was) { u.was = on; sky?.stage?.(on ? {} : SKY.both); } }
   }
   const swung = (x, y, z, t) => [x + Math.sin(swing(t)) * 0.45, y - 0.5, z];
   const DAWN_LIGHTS = [[-39, 9, -58, 13], [-22, 14, -74, 9], [0, 11, -56, 11], [23, 17, -69, 10], [40, 7, -60, 10]]; // fixed: x, y, z, reach of the light in front of each district
@@ -373,7 +398,7 @@ title() {
         return { from: up ? [1.6 + j * 0.5, TOP + 1.4 + j, 0.7 - s * 0.05] : [1.55 + j * 0.5, TOP + 1.3 + j, -0.3 - s * 0.05], look: up ? [2.7, TOP + 3.5 + j * 1.5, -7] : [3.5, TOP + 3.35 - flat * 0.3 + j * 1.5, -7], hour: "night", city: false };
       }
       if (framed(about)) switch (name) {
-        case "wall": return { from: up ? [1, 9 - 3 * pan, 47] : [-3 + 5 * pan, 4.6, 17 - 2 * pan], look: up ? [1, -4 - 2 * pan, -30] : [0.5 + 2 * pan, 2.4 - 1.6 * pan, -40], hour: "dawn", city: false, lamps: false };
+        case "wall": return { from: up ? [1, 9 - 3 * pan, 47] : [-3 + 5 * pan, 4.6, 17 - 2 * pan], look: up ? [1, -4 - 2 * pan, -30] : [0.5 + 2 * pan, 2.4 - flat * 5 - 1.6 * pan, -40], hour: "dawn", city: false, lamps: false };
         case "alive": return { from: up ? [-33.5, 1.7, -64.6] : [-31.5 - 2 * pan, 1.7, -65.0], look: up ? [-46, 5.4 + pan, -69.4] : [-46, 4.5 - flat + pan, -68.2 - pan], hour: "alive", night: 5, alive: true, ember: [-44.6, 1.7, -69, 8] };
         case "both": return { from: up ? [0.6, 1.25, -12.6 + 0.8 * pan] : [2.6 - 1.2 * pan, 1.15, -9.2], look: up ? [-0.2, 5.0, 6] : [-0.9 - 0.3 * pan, 3.6 + 0.5 * pan, 4], hour: "alive", night: 5, alive: true, ember: [0.9, 1.8, -7, 9] };
       }
@@ -396,7 +421,7 @@ title() {
       const t = clock(shown, about); if (shown === "wall" || shown === "alive" || shown === "both") picture(g, framed(about), about, t);
       if (shown === "home") { lamps[0].set(2.7, 1.5, -1.5, 4.2); lamps[1].set(0, 0.8, -4.2, 3.6); for (let i = 2; i < LAMPS; i++) lamps[i].set(0, -100, 0, 0); }
       if (shown === "tower") { let n = g.userData.nil; const scene = !!about; if (scene && !n) n = g.userData.nil = nil(g, [0.2, TOP, -1.7], 0.15, "Stand"); if (n) { n.fig.group.visible = scene; n.pose = about?.knees || about?.scene === "knees" ? "Kneel" : "Stand"; if (about?.breaking) { n.pose = "Kneel"; n.fig.group.position.set(tall() ? 1.0 : 0.9, TOP, -4.4); n.fig.group.rotation.y = Math.PI - 0.9; } else { n.fig.group.position.set(0.2, TOP, -1.7); n.fig.group.rotation.y = 0.15; } } }
-      move(); if (shown === "tower") { shatter(g, about?.breaking ? t : null); if (about?.breaking) lamps[0].set(g.userData.bell.position.x, TOP + 4.2, -5.6, 9 * Math.min(1, 0.35 + t * 0.2)); }
+      move(); if (shown === "tower") { shatter(g, about?.breaking ? t : null); if (about?.breaking) lamps[1].set(tall() ? 2.0 : 2.5, TOP + 1.9, -2.9, 5.2); if (about?.breaking) lamps[0].set(g.userData.bell.position.x, TOP + 4.2, -5.6, 9 * Math.min(1, 0.35 + t * 0.2)); }
     },
   };
 }

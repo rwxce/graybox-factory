@@ -616,14 +616,14 @@ def shut(name, own, wide=False):
     done(p)
 shut("shut", False); shut("shut_own", True); shut("open_own", True, True); R = keep
 # ---------- the edge of the canal, for when the sea hides it ----------
-keep, R = R, random.Random("quay"); LIME = "#d3d2c0"
+keep, R = R, random.Random("quay"); LIME, LINE = "#aeaf9f", "#a0957a"
 for name, lean in (("moor", 0.03), ("moor2", -0.05)):  # a mooring post in the water, its head painted white as on any quay: it stands over the highest sea
     p = Piece(name); p.tube("paint", [(0, 0, -0.85), (lean * 0.6, 0, 0.7), (lean, 0.0, 1.48)], 0.105, WOOD2, 8, r2=0.095, cap=False)
     p.tube("paint", [(lean, 0, 1.48), (lean * 1.2, 0, 1.8)], 0.105, LIME, 8, r2=0.1, cap=False); p.lathe("paint", (lean * 1.2, 0, 1.8), [(0.125, -0.02), (0.125, 0.04), (0.07, 0.08), (0, 0.09)], LIME, 8, smooth=False)
-    for z in (1.43, 1.5): p.lathe("paint", (lean, 0, z), [(0.10, -0.045), (0.145, 0), (0.10, 0.045)], HEMP, 8)
+    for z in (1.43, 1.5): p.lathe("paint", (lean, 0, z), [(0.10, -0.045), (0.145, 0), (0.10, 0.045)], LINE, 8)
     w = Piece(""); barnacles(w, 3, 0.09, 0.3, R, 1.3); p.add(w, (0, -0.12, 0.35)); done(p)
 p = Piece("moorline")  # 3 m of rope from post to post, never under the sea, with cork floats that knock on it
-pt = lambda t: (t * 1.5, 0, 1.36 + 0.13 * t * t); p.tube("paint", [pt(-1 + i / 4) for i in range(9)], 0.036, HEMP, 6, cap=False)
+pt = lambda t: (t * 1.5, 0, 1.36 + 0.13 * t * t); p.tube("paint", [pt(-1 + i / 4) for i in range(9)], 0.036, LINE, 6, cap=False)
 for t in (-0.45, 0.1, 0.52): x, _, z = pt(t); p.lathe("paint", (x, 0, z - 0.02), [(0, -0.17), (0.07, -0.13), (0.085, -0.04), (0.05, 0.05), (0, 0.06)], LIME if t == 0.1 else "#b98f5c", 7)
 done(p)
 p = Piece("quaylamp")  # smaller and lower than the lamp of the way out: a cage on a post, at the corners of the bridge
