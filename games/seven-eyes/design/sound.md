@@ -12,65 +12,65 @@ One same line for everybody. Pitch: the median of what was measured.
 
 | Sound | Peak dBFS | Loudness dB (RMS while it sounds) | Length s | Centre Hz | 300-3000 Hz | Over 6 kHz | Pitch Hz | Noise |
 |---|---|---|---|---|---|---|---|---|
-| martina | -6.5 | -19.8 | 1.68 | 1085 | 91 % | 0.1 % | 339 | 6 % |
-| marti | -7.6 | -19.5 | 1.69 | 476 | 55 % | 0.1 % | 224 | 9 % |
-| nil | -7.4 | -19.6 | 1.68 | 724 | 98 % | 0.1 % | 426 | 7 % |
-| pol | -6.2 | -19.7 | 1.68 | 1230 | 87 % | 0.3 % | 403 | 16 % |
-| queralt | -6.3 | -20.0 | 1.61 | 727 | 98 % | 0.1 % | 387 | 12 % |
-| jan | -6.7 | -19.8 | 1.68 | 817 | 69 % | 0.0 % | 263 | 5 % |
-| bruna | -6.8 | -19.7 | 1.67 | 812 | 98 % | 0.0 % | 361 | 6 % |
-| biel | -6.5 | -19.9 | 1.69 | 844 | 88 % | 0.1 % | 287 | 6 % |
-| aina | -6.7 | -22.0 | 1.69 | 2180 | 72 % | 0.9 % | 593 | 97 % |
-| remei | -5.8 | -20.6 | 1.67 | 949 | 76 % | 0.1 % | 201 | 4 % |
-| page | -5.9 | -20.9 | 1.68 | 1138 | 91 % | 0.0 % | 160 | 9 % |
-| melcior | -5.8 | -20.6 | 1.68 | 771 | 75 % | 0.1 % | 121 | 8 % |
-| gaspar | -6.2 | -20.2 | 1.68 | 618 | 76 % | 0.1 % | 151 | 11 % |
-| baltasar | -6.7 | -19.7 | 1.69 | 443 | 57 % | 0.2 % | 103 | 10 % |
-| dad | -6.5 | -19.9 | 1.67 | 463 | 57 % | 0.1 % | 134 | 12 % |
-| mum | -6.3 | -20.0 | 1.69 | 1040 | 70 % | 0.1 % | 246 | 6 % |
-| nassos | -5.8 | -21.2 | 1.68 | 699 | 83 % | 0.1 % | 99 | 15 % |
-| fumera | -5.4 | -20.9 | 1.68 | 488 | 47 % | 0.2 % | 76 | 22 % |
-| off | -9.6 | -23.9 | 1.67 | 579 | 96 % | 0.0 % | 323 | 0 % |
+| martina | -6.5 | -21.1 | 2.09 | 1156 | 93 % | 0.0 % | 325 | 3 % |
+| marti | -7.1 | -20.9 | 2.09 | 485 | 66 % | 0.0 % | 216 | 0 % |
+| nil | -7.5 | -22.3 | 2.08 | 776 | 98 % | 0.0 % | 423 | 0 % |
+| pol | -6.4 | -21.8 | 2.09 | 1428 | 82 % | 0.3 % | 377 | 6 % |
+| queralt | -6.6 | -20.6 | 2.03 | 830 | 98 % | 0.0 % | 378 | 0 % |
+| jan | -6.5 | -20.9 | 2.09 | 837 | 81 % | 0.0 % | 252 | 0 % |
+| bruna | -6.7 | -20.4 | 2.09 | 926 | 98 % | 0.0 % | 347 | 0 % |
+| biel | -6.4 | -20.4 | 2.10 | 925 | 91 % | 0.0 % | 275 | 0 % |
+| aina | -7.4 | -22.8 | 2.10 | 2222 | 69 % | 0.8 % | 584 | 99 % |
+| remei | -5.9 | -22.1 | 2.09 | 1047 | 82 % | 0.0 % | 193 | 2 % |
+| page | -5.8 | -21.1 | 2.10 | 1154 | 93 % | 0.0 % | 160 | 1 % |
+| melcior | -5.8 | -22.2 | 2.09 | 810 | 80 % | 0.0 % | 118 | 4 % |
+| gaspar | -6.1 | -21.6 | 2.09 | 624 | 81 % | 0.0 % | 133 | 5 % |
+| baltasar | -6.7 | -21.3 | 2.10 | 399 | 65 % | 0.0 % | 98 | 0 % |
+| dad | -6.5 | -21.4 | 2.09 | 445 | 71 % | 0.0 % | 128 | 0 % |
+| mum | -6.3 | -21.1 | 2.10 | 1117 | 76 % | 0.1 % | 223 | 2 % |
+| nassos | -5.6 | -21.6 | 2.10 | 726 | 88 % | 0.0 % | 91 | 7 % |
+| fumera | -5.5 | -22.0 | 2.10 | 442 | 58 % | 0.0 % | 73 | 2 % |
+| off | -9.3 | -24.9 | 2.09 | 654 | 96 % | 0.0 % | 299 | 0 % |
 
 Nearest neighbours: semitones between pitches and dB between average spectra (16 bands). The two add up: asked, 3 semitones, or 4 dB, or some of each.
 
-- gaspar / dad: 2.0 semitones, 3.8 dB
-- jan / mum: 1.2 semitones, 4.5 dB
-- martina / bruna: 1.1 semitones, 4.6 dB
-- baltasar / nassos: 0.7 semitones, 4.8 dB
-- queralt / bruna: 1.2 semitones, 5.1 dB
-- page / gaspar: 1.1 semitones, 5.2 dB
-- melcior / gaspar: 3.8 semitones, 2.3 dB
-- melcior / nassos: 3.5 semitones, 3.1 dB
+- melcior / gaspar: 2.1 semitones, 3.8 dB
+- gaspar / dad: 0.7 semitones, 4.7 dB
+- queralt / bruna: 1.5 semitones, 4.6 dB
+- jan / mum: 2.1 semitones, 4.7 dB
+- baltasar / nassos: 1.1 semitones, 5.3 dB
+- nil / pol: 2.0 semitones, 5.9 dB
+- remei / mum: 2.5 semitones, 5.7 dB
+- jan / biel: 1.5 semitones, 6.3 dB
 
 ### Moods, on Martina
 
 | Sound | Peak dBFS | Loudness dB (RMS while it sounds) | Length s | Centre Hz | 300-3000 Hz | Over 6 kHz | Pitch Hz |
 |---|---|---|---|---|---|---|---|
-| calm | -6.5 | -19.9 | 1.68 | 1086 | 91 % | 0.1 % | 340 |
-| smile | -6.8 | -19.7 | 1.67 | 1069 | 92 % | 0.1 % | 364 |
-| smug | -6.6 | -20.0 | 1.69 | 1082 | 90 % | 0.1 % | 328 |
-| swear | -6.5 | -18.9 | 1.68 | 1069 | 92 % | 0.1 % | 390 |
-| nervous | -6.1 | -20.0 | 1.68 | 1071 | 93 % | 0.1 % | 371 |
-| shock | -6.4 | -18.0 | 1.68 | 1048 | 96 % | 0.0 % | 487 |
-| collapse | -6.8 | -22.7 | 1.69 | 1111 | 77 % | 0.1 % | 269 |
-| think | -7.6 | -20.8 | 1.68 | 981 | 90 % | 0.0 % | 313 |
-| excuse | -6.2 | -19.8 | 1.68 | 1066 | 92 % | 0.1 % | 378 |
-| proud | -6.5 | -19.1 | 1.68 | 1073 | 92 % | 0.1 % | 376 |
-| sulk | -8.2 | -23.0 | 1.67 | 1138 | 79 % | 0.0 % | 266 |
-| sweet | -7.4 | -20.4 | 1.68 | 1055 | 93 % | 0.0 % | 393 |
-| sleepy | -7.8 | -21.9 | 1.68 | 1070 | 86 % | 0.0 % | 283 |
-| whisper | -9.5 | -24.4 | 1.67 | 2571 | 62 % | 0.8 % | - |
-| shout | -6.1 | -17.2 | 1.68 | 1040 | 94 % | 0.1 % | 451 |
-| eat | -6.5 | -19.2 | 1.70 | 1016 | 93 % | 0.0 % | 317 |
-| weep | -6.2 | -19.7 | 1.69 | 1041 | 93 % | 0.1 % | 336 |
+| calm | -6.5 | -21.1 | 2.09 | 1147 | 93 % | 0.0 % | 322 |
+| smile | -6.6 | -20.9 | 2.09 | 1137 | 92 % | 0.0 % | 335 |
+| smug | -6.5 | -21.2 | 2.09 | 1139 | 92 % | 0.0 % | 302 |
+| swear | -6.5 | -20.0 | 2.09 | 1131 | 92 % | 0.0 % | 348 |
+| nervous | -6.3 | -20.8 | 2.09 | 1126 | 92 % | 0.0 % | 348 |
+| shock | -6.7 | -19.8 | 2.09 | 1201 | 94 % | 0.0 % | 426 |
+| collapse | -6.9 | -23.6 | 2.09 | 1126 | 82 % | 0.0 % | 254 |
+| think | -7.2 | -22.7 | 2.09 | 1138 | 88 % | 0.0 % | 301 |
+| excuse | -6.3 | -20.7 | 2.09 | 1125 | 93 % | 0.0 % | 343 |
+| proud | -6.5 | -20.2 | 2.09 | 1135 | 92 % | 0.0 % | 341 |
+| sulk | -7.4 | -23.9 | 2.09 | 1172 | 81 % | 0.0 % | 257 |
+| sweet | -7.4 | -21.6 | 2.08 | 1101 | 93 % | 0.0 % | 361 |
+| sleepy | -7.3 | -23.7 | 2.08 | 1172 | 82 % | 0.0 % | 260 |
+| whisper | -8.9 | -25.1 | 2.10 | 2585 | 58 % | 0.8 % | - |
+| shout | -6.2 | -18.5 | 2.09 | 1180 | 93 % | 0.0 % | 403 |
+| eat | -6.3 | -20.4 | 2.09 | 1068 | 95 % | 0.0 % | 304 |
+| weep | -6.3 | -21.0 | 2.09 | 1114 | 92 % | 0.0 % | 322 |
 
 ### What bends it, on Bruna
 
-- "?" ends 6.0 semitones over its start; "." ends -0.6.
-- "!" sits 3.2 semitones higher.
-- Collapse sinks -7.8 semitones along the line; calm -0.5.
-- Nervous moves 0.4 semitones every 10 ms; calm 0.2.
+- "?" ends 5.4 semitones over its start; "." ends -0.8.
+- "!" sits 2.7 semitones higher.
+- Collapse sinks -6.8 semitones along the line; calm -0.9.
+- Nervous moves 0.3 semitones every 10 ms; calm 0.2.
 
 ## Effects
 
@@ -81,14 +81,15 @@ Nearest neighbours: semitones between pitches and dB between average spectra (16
 | back | -13.7 | -28.0 | 0.11 | 533 | 99 % | 0.0 % |
 | room | -13.2 | -27.7 | 0.22 | 741 | 96 % | 0.1 % |
 | point | -6.3 | -20.4 | 0.12 | 342 | 57 % | 0.0 % |
+| zoom | -17.4 | -34.6 | 0.17 | 1285 | 95 % | 0.2 % |
 | letgo | -19.5 | -34.2 | 0.08 | 1698 | 87 % | 1.5 % |
 | scrub | -15.3 | -31.8 | 0.06 | 806 | 98 % | 0.2 % |
 | eyeopen | -12.3 | -27.7 | 0.16 | 866 | 100 % | 0.0 % |
 | shut | -10.5 | -27.4 | 0.54 | 916 | 82 % | 0.6 % |
 | fall | -9.1 | -28.5 | 0.62 | 1283 | 61 % | 1.6 % |
 | wash | -12.4 | -28.6 | 0.76 | 1150 | 98 % | 0.3 % |
-| breaks | -5.3 | -29.6 | 1.10 | 1692 | 85 % | 2.6 % |
-| backs | -10.5 | -26.8 | 0.60 | 2002 | 85 % | 1.6 % |
+| breaks | -6.0 | -28.5 | 1.09 | 1804 | 82 % | 3.1 % |
+| backs | -9.4 | -25.6 | 0.67 | 1799 | 86 % | 1.1 % |
 | nothing | -11.4 | -25.9 | 0.30 | 450 | 95 % | 0.1 % |
 | again | -11.8 | -25.6 | 0.18 | 582 | 100 % | 0.0 % |
 | bribe | -7.5 | -28.4 | 1.04 | 1485 | 88 % | 1.6 % |
@@ -96,7 +97,7 @@ Nearest neighbours: semitones between pitches and dB between average spectra (16
 | lever | -4.9 | -22.9 | 0.31 | 443 | 81 % | 0.0 % |
 | coal | -5.9 | -22.9 | 0.86 | 497 | 71 % | 0.2 % |
 | present | -6.8 | -25.2 | 0.87 | 1080 | 77 % | 0.1 % |
-| right | -8.1 | -24.3 | 0.71 | 1682 | 79 % | 2.1 % |
+| right | -10.1 | -25.1 | 0.71 | 1635 | 73 % | 2.3 % |
 | wrong | -10.4 | -22.0 | 0.62 | 427 | 59 % | 0.0 % |
 | page | -12.5 | -22.3 | 0.33 | 1009 | 99 % | 0.0 % |
 | arrive | -11.8 | -27.8 | 0.61 | 934 | 89 % | 0.8 % |
@@ -105,7 +106,7 @@ Nearest neighbours: semitones between pitches and dB between average spectra (16
 | orders | -9.4 | -24.5 | 1.09 | 1096 | 98 % | 0.3 % |
 | seal | -5.5 | -23.7 | 0.34 | 401 | 64 % | 0.1 % |
 | bucket | -6.3 | -23.9 | 1.81 | 1951 | 81 % | 3.0 % |
-| ending | -9.8 | -26.4 | 1.41 | 1588 | 83 % | 1.8 % |
+| ending | -9.1 | -25.2 | 1.38 | 1507 | 92 % | 1.4 % |
 | smoke | -14.2 | -30.3 | 0.50 | 1072 | 88 % | 0.7 % |
 | sheep | -12.3 | -23.0 | 0.71 | 851 | 100 % | 0.0 % |
 | meow | -10.6 | -19.8 | 0.76 | 812 | 100 % | 0.0 % |
@@ -121,19 +122,18 @@ With the fire and the wind.
 
 | Sound | Peak dBFS | Loudness dB (RMS while it sounds) | Length s | Centre Hz | 300-3000 Hz | Over 6 kHz |
 |---|---|---|---|---|---|---|
-| title | -10.4 | -29.2 | 44.90 | 782 | 62 % | 0.4 % |
-| case, four players | -12.5 | -33.9 | 44.90 | 671 | 43 % | 0.7 % |
-| case, one player left | -11.8 | -34.1 | 44.90 | 641 | 43 % | 0.6 % |
-| thinking | -15.2 | -34.0 | 44.87 | 422 | 31 % | 0.2 % |
-| morning | -9.5 | -29.8 | 44.83 | 907 | 60 % | 0.6 % |
-| kings | -12.4 | -31.1 | 44.91 | 611 | 65 % | 0.3 % |
-| a whole scene (mix) | -5.5 | -26.9 | 23.77 | 918 | 78 % | 0.2 % |
+| title | -11.6 | -29.3 | 44.90 | 761 | 63 % | 0.4 % |
+| case, four players | -12.0 | -34.0 | 44.90 | 663 | 44 % | 0.7 % |
+| case, one player left | -12.1 | -34.2 | 44.90 | 601 | 43 % | 0.6 % |
+| thinking | -15.2 | -34.1 | 44.87 | 418 | 30 % | 0.2 % |
+| morning | -9.7 | -30.1 | 44.85 | 1036 | 65 % | 0.8 % |
+| kings | -12.4 | -31.0 | 44.91 | 650 | 66 % | 0.3 % |
+| a whole scene (mix) | -5.4 | -26.9 | 23.68 | 932 | 79 % | 0.2 % |
 
-- The carol by the strings: 68 of 68 notes right, the worst 1 cents away.
+- The carol by the strings: 68 of 68 notes right, the worst 0 cents away.
 - The carol by the flabiol: 68 of 68 notes right, the worst 14 cents away.
 - The carol by the reed: 68 of 68 notes right, the worst 9 cents away.
 
 ## Balance
 
-Voices -20.1 dB, the big effects -23.9 dB, music -32.0 dB: 11.9 dB under the voices, and 7 dB more while somebody talks.
-
+Voices -21.4 dB, the big effects -23.9 dB, music -32.1 dB: 10.7 dB under the voices, and 7 dB more while somebody talks.

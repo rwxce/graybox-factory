@@ -11,7 +11,6 @@ import { createMixer, type Mixer } from './audio/synth.ts'
 type Rig = { ctx: AudioContext; mixer: Mixer; player: Player; score: Score; air: Ambience; born: number }
 const WAKING = 1500 // fixed: ms in which a new context may still be starting, so the first press is not lost
 const PULSE = 50 // fixed: ms between looks at the score; a sixth of what it plans ahead
-const SAY = 0.3, LETTER = 0.016 // fixed: seconds of mumbling for any line, and for each letter; 55 letters reach the longest
 let rig: Rig | null = null, place: Place = 'none', table = 0, nerves = 0
 const counts: Record<string, number> = {}
 
@@ -47,8 +46,8 @@ export const audio = {
   },
   /** force: 0 to 1. x: where on the table, if known. The last 'throw' says whose dice they are: the rival's sound from across the table. */
   hit(force: number, on: 'table' | 'die', heavy: boolean, x?: number) { audible()?.player.hit(force, on, heavy, x) },
-  /** letters: the length of the line on screen, which becomes 0.4 to 1.2 seconds. A new line hushes the one before. */
-  voice(rival: RivalId, letters: number) { audible()?.player.voice(rival, SAY + letters * LETTER) },
+  /** text: the line on screen, in the language of the settings. A new line hushes the one before. */
+  voice(rival: RivalId, text: string) { audible()?.player.voice(rival, text, settings.lang) },
   ui(kind: UiKind) { audible()?.player.ui(kind) },
   /** May be called every frame. 'none' is silence: music, air and heartbeat. */
   scene(s: Place, t = 0) {

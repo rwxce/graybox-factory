@@ -125,6 +125,7 @@ If the user wants a full engine, read `unreal.md`; the same method applies throu
 | `kit/record-clip.mjs` | recording a clip |
 | `kit/look.mjs` | target shots on the real GPU, side by side with the references, and the look gate |
 | `kit/play.mjs` | playing a build by hand from the shell, with a picture after each step; new games have it as `dev/play.mjs` |
+| `kit/vowels.js` | voices without recordings: what each word sounds like, in three languages (`feel.md`, part 4) |
 | `kit/read-sheet.mjs` | turning a PDF game sheet into text and named drawings |
 
 ## Research before design

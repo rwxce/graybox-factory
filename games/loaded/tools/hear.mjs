@@ -60,7 +60,7 @@ try {
   await alone('match:him', 'mid', [{ at: 0.1, e: { type: 'match', who: 'him', n: 1 } }])
   for (const kind of ['thump', 'mouth', 'evidence', 'sum', 'fourth']) await alone(`cheat:${kind}`, 'small', [{ at: 0.1, e: { type: 'cheat', kind } }])
   for (const [kind, size] of uis) await alone(`ui:${kind}`, size, [{ at: 0.1, ui: kind }])
-  for (const id of ['pim', 'odile', 'anselm', 'dolores', 'quill', 'bray', 'nana']) await alone(`voice:${id}`, 'small', [0.4, 0.8, 1.2].map((s, i) => ({ at: 0.1 + i * 1.5, voice: [id, s] })), 4.6)
+  for (const id of ['pim', 'odile', 'anselm', 'dolores', 'quill', 'bray', 'nana']) await alone(`voice:${id}`, 'small', [['Ha!', 'en'], ['Vamos a jugar.', 'es'], ['Aquests daus són meus, i els teus també.', 'ca']].map((s, i) => ({ at: 0.1 + i * 1.7, voice: [id, ...s] })), 7)
 
   // ---------- the dice ----------
   let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
@@ -92,7 +92,7 @@ try {
   await score('music-nervous', { seconds: 60, mode: 'duel', table: 2, suspicion: [0, 100] }); if (want('music-nervous')) { const cost = await page.evaluate(async () => (await import('/src/audio/offline.ts')).render.cost); say(cost < 0.1, `the busiest music takes ${(cost * 100).toFixed(1)}% of one core`) }; await score('air', { seconds: 20, air: 'duel', table: 3 })
   if (want('table')) {
     const e = (at, type, more = {}) => ({ at, e: { ...like, type, ...more } })
-    const cues = [e(1, 'hand', { n: 1 }), e(2, 'throw'), ...throwOf(2.3), e(3.9, 'land'), e(3.9, 'rat', { n: 1 }), { at: 4.6, voice: ['dolores', 0.9] }, e(5.4, 'keep'), e(5.7, 'keep'), e(6.1, 'away'), e(6.4, 'push'), e(7.1, 'tip'), e(7.6, 'flick'), e(8, 'look'), e(8.6, 'throw'), ...throwOf(8.9, 0.8), e(10.4, 'land'), e(11, 'stop'),
+    const cues = [e(1, 'hand', { n: 1 }), e(2, 'throw'), ...throwOf(2.3), e(3.9, 'land'), e(3.9, 'rat', { n: 1 }), { at: 4.6, voice: ['dolores', 'You again?', 'en'] }, e(5.4, 'keep'), e(5.7, 'keep'), e(6.1, 'away'), e(6.4, 'push'), e(7.1, 'tip'), e(7.6, 'flick'), e(8, 'look'), e(8.6, 'throw'), ...throwOf(8.9, 0.8), e(10.4, 'land'), e(11, 'stop'),
       e(11.6, 'throw', { who: 'him' }), e(11.6, 'hisThrow'), ...throwOf(11.8, 0.6), e(13.2, 'hisLand'), e(13.8, 'cheat', { kind: 'thump' }), e(13.8, 'hisStop'), e(13.8, 'count', { n: 72 }), e(16, 'winHand'), e(16, 'smell', { n: 9 }), e(16, 'match', { who: 'him', n: 1 }), e(16, 'hand', { n: 2 }), e(18, 'away'), e(18.4, 'push'), e(18.9, 'seen'), e(20.4, 'flick'), e(21, 'handsUp'), e(23.4, 'swallow'), e(25.6, 'sorry'), e(25.6, 'match', { who: 'him', n: 1 }), e(25.6, 'win')]
     const r = await render({ seconds: 31, mode: 'duel', table: 3, suspicion: [10, 70], air: 'duel', cues }), over = peak(r.mix), fx = lufs(r.fx), mu = lufs(r.music); wav('table', r.mix)
     const roll = (c) => c.map((x) => x.subarray(2.2 * RATE, 3.8 * RATE)), gap = lufs(roll(r.fx), true) - lufs(roll(r.music), true)
@@ -106,7 +106,7 @@ try {
     const live = await page.evaluate(async () => {
       const Real = AudioContext, made = []; window.AudioContext = class extends Real { constructor(o) { super(o); made.push(this) } }
       const { audio } = await import('/src/audio.ts'), { settings } = await import('/src/settings.ts'), { EVENTS } = await import('/src/events.ts'), at = { table: 0, suspicion: 0 }, wait = (ms) => new Promise((r) => setTimeout(r, ms))
-      audio.scene('title'); audio.tick(0); audio.levels(); audio.hit(1, 'table', true); audio.ui('press'); audio.voice('pim', 1); for (const type of EVENTS) audio.event({ type }, at)
+      audio.scene('title'); audio.tick(0); audio.levels(); audio.hit(1, 'table', true); audio.ui('press'); audio.voice('pim', 'Hello'); for (const type of EVENTS) audio.event({ type }, at)
       const before = made.length, early = Object.keys(audio.counts).length
       window.__go = async () => {
         const t = performance.now(); audio.unlock(); const cost = performance.now() - t; for (let i = 0; i < 5; i++) audio.unlock(); await wait(400); const c = made[0], state = c.state

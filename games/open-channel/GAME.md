@@ -69,7 +69,7 @@ A night shift alone at a mountain radio relay, where you slowly stop trusting th
 
 ## Decisions
 - Names: you are Aleix. The missing operator is Jan; your boss is Teresa; on the radio, Bruno (lorry), Pau (the boy), Ona (the hiker), the patrol, and an unnamed voice on channel 7. The station is "the Coll relay".
-- Voices are formant synthesis in Web Audio (`src/audio.ts`): they follow the rhythm and vowels of each line but are not words; the subtitle says the words, and it breaks up when the signal is weak.
+- Voices are formant synthesis in Web Audio (`src/audio.ts`): they say the vowels of each word and nothing else, in the language of the game ("vamos a jugar" is "ao a ua"); the subtitle says the words, and it breaks up when the signal is weak.
 - Your own voice is the same synthesised voice the game uses for your replies, so the 01:00 call sounds like you; the subtitle shows your name over it.
 - The endings: answering channel 7 with "Jan?" leads to opening the door; otherwise going out to the hiker leads to driving away; otherwise holding out until the patrol.
 - The rules break in play: answering channel 7 (any reply), listening to your own voice to the end (switching off does not help: it switches itself back on), and going out to the generator when the handheld is dead.

@@ -193,7 +193,7 @@ Upright: face in the top third, scene in the middle, eyes and buttons in the bot
 
 ## Looks and sounds like
 A paper toy theatre seen from inside a chimney: painted cut-outs with cream edges, real layers and real shadows. The style picture is `design/look/refs/style.png`; palette, light and the other target shots are in `design/look/look.md`.
-Sound, all Web Audio: each child has a babble voice of their own that wobbles when lying; coal lands with a crunch, a present with a bell; a plucked, sneaky little tune in a minor key that loses an instrument each time an excuse falls; at the end, my own arrangement of the traditional carol *El desembre congelat* (its public-domain status is checked before it is arranged).
+Sound, all Web Audio: each child has a voice of their own, which says only the vowels of the words ("vamos a jugar" is "ao a ua") and wobbles when lying; coal lands with a crunch, a present with a bell; a plucked, sneaky little tune in a minor key that loses an instrument each time an excuse falls; at the end, my own arrangement of the traditional carol *El desembre congelat* (its public-domain status is checked before it is arranged).
 
 ## Plays on
 Phone upright (first), phone sideways, tablet, computer. Four nights of 5 to 8 minutes: about 25 minutes in all. Catalan, Spanish, English. Catalan is written first.
