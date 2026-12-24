@@ -40,3 +40,16 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 - **Stage the target shots and look at them once before calling a critic.** One looked the wrong way and hid both figures behind a hand.
 - **A gesture that ends one thing must not begin another.** The tap still running from the fight answered "kill or spare".
 - **The tool that stops time for a stranger must stop it while it works, too.** Ours let the game run unseen while it put a film together: one light was never seen, and it may be behind two "I dodged and was hit". A strange report is checked against the tool before the game is blamed, and the other way round.
+
+## From strangers 3 and 4
+
+- **A thing that lives in the rules, the map and the words may still not be drawn.** The rope out was in all three and nowhere in the street; the simulated players climbed it happily. Look for every point the hand can use in a picture taken from fifteen metres.
+- **Whoever is no longer an enemy must stop looking like one**: no sword, head down, a warm light in the hands. The same knight standing still was waited for as an enemy.
+- **Measure the best player too.** Careful, greedy, clumsy and timid players were measured, and all of them had something to choose in the morning. The first two people who played well had nothing to choose. A tax on everybody hurt the weak; a tax on the full lantern did not.
+- **The mouse after a menu.** The first movement after the pointer is locked again can carry the whole way it went while free, at any moment later and not only in the first 150 ms. 370 degrees from a move of ten pixels. `tools/mousejump.mjs` shows it with trusted events; the template may have the same.
+- **One button for many things needs a new press for each thing.** A long hold ran on from sparing into giving an ember away.
+- **An edge under dark water is a wall that nobody sees.** Posts taller than the highest water, a rope, foam, and lamps where one can cross.
+- **An ending is a picture first.** Words over it hide what the player chose; the choice "break the bell" has to break the bell.
+- **Things of one scene left in the next.** Coral that shrank to almost nothing kept its ink outline and looked like dirt on the hands. Hide what is nearly gone.
+- **`npm run build` changes the game under whoever plays it.** The browser tests build too. Give each player a copy of the built file.
+- **Say that a gate is green after reading its answer.** A commit here said it one round too early.

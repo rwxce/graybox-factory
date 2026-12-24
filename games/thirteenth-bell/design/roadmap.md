@@ -14,8 +14,8 @@ Lead: one agent. Four workers at a time at most. States: ready, doing, waiting, 
 | G2 | the night: strokes, water, embers, weight, cover, homes | lead | G1 | src/sim | a night can be won and lost by the bots | done |
 | G3 | the day, districts, saving, story, duel, endings in grey boxes | lead | G2 | src/sim, src/story, src/ui | five nights and three endings played by a script | done |
 | T1 | goal of the fun pass | lead | G3 | dev/measure.mjs, dev/goal.json | careful 2-3 districts, greedy falls 30-50%, no 60 s without a decision | done |
-| A1 | the rest of the city, Vesper, the tower, the living city | asset | V4 | src/view/ | target shots `rising`, `dawn`, `duel` | doing |
-| A2 | Nil, Oda, Corb, the mother | asset | V4 | models/people.build.py | model critic | doing |
+| A1 | the rest of the city, Vesper, the tower, the living city | asset | V4 | src/view/ | target shots `rising`, `dawn`, `duel` | done |
+| A2 | Nil, Oda, Corb, the mother | asset | V4 | models/people.build.py | model critic | done |
 | S1 | sound: bell, water, breath, blows, the Drowned's voices, music | coder | G2 | src/audio/ | every event heard, measured offline | done |
 | M1 | title, menus, dialogue, three languages | lead | G3 | src/menu.js, src/ui | title shot passes | done |
 | P2 | portraits, logo, second wall | lead | quota | public/art | in the game | done |

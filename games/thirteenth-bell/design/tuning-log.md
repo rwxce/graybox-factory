@@ -44,3 +44,16 @@ A guess wins more often against one than it did: the price of a sign that a pers
 | what the embers of a careful player pay over guessing | 45 | 36 |
 
 A dodge pressed within 0.05 s of the light could wound: found with `tools/dodge.mjs`, 284 wounds in 2640 tries, now none.
+
+## After strangers 3 and 4
+
+| | before | after |
+|---|---|---|
+| skilled (new): mornings with fewer embers than districts, from the second | 10% | 100% |
+| skilled, districts lit at the end | 4.9 | 4.0 |
+| careful, districts lit | 2.93 | 3.0 |
+| greedy falls, from night 2 / all nights | 40% / 32% | 38% / 31% |
+| clumsy: falls / reaches the last bell | 51% / all | 52% / all |
+| longest quiet stretch | 27 s | 27 s |
+
+The Lighthouse keeps one of a full lantern (`lighthouseFrom` 5) and its beam pays with `beamCalm` 8 s. Keeping one from two or three embers was tried and left: see GAME.md. From the third night she starts past the dead street (18 s of walking less).

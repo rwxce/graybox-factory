@@ -18,7 +18,7 @@ const LINES = { ca: ["Torna'ns la llum. Els nens tenen fred.", "Què has fet, ge
 const table = readFileSync(join(root, "design/feel.md"), "utf8").split("\n").filter((l) => l.startsWith("| `")).flatMap((l) => [...l.split("|")[1].matchAll(/`([a-zA-Z]+)`/g)].map((m) => m[1]));
 const jobs = [], LEAD = 1; // a browser's compressor needs a moment to wake, so nothing is measured in the first second
 const event = (name, e = {}, as = name, seconds = 6, long = 5.5) => jobs.push({ name: as, seconds: seconds + LEAD, long, events: [{ t: LEAD, name, ...e }], event: true });
-const ending = new Set(["out", "drowned", "fallen", "nilKneels"]), speaking = new Set(["noticed", "kneel", "spare"]);
+const ending = new Set(["out", "drowned", "fallen", "nilKneels", "bellBreaks"]), speaking = new Set(["noticed", "kneel", "spare"]);
 for (const name of table) {
   if (name === "stroke") for (const n of [1, 5, 8]) event(name, { stroke: n, x: 0, z: -164 }, `stroke-${n}`, 13, 12);
   else if (name === "strokeLate") for (const n of [9, 11, 13]) event(name, { stroke: n, x: 0, z: -164 }, `stroke-${String(n).padStart(2, "0")}`, 13, 12.5);
