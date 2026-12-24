@@ -22,7 +22,7 @@ export const SHOTS = [
   { id: "gone", long: 6.2, dip: [0, 0.8], place: "none", sounds: [hear(1.0, "winded")], lines: [
     L(1.8, 5.4, "iria", "La vaig deixar anar.", "La solté.", "I let go.")] },
   { id: "oda", long: 5.8, dip: [0.8, 0], place: "vesper", sounds: [], lines: [
-    L(0.6, 5.5, "oda", "Avui baixes tu, Iria. Tretze tocs: o els comptes tu, o els compta el mar.", "Hoy bajas tú, Iria. Trece toques: o los cuentas tú, o los cuenta el mar.", "Tonight it is you, Iria. Thirteen strokes: you count them, or the sea does.")] },
+    L(1.0, 5.6, "oda", "Avui baixes tu, Iria. Tretze tocs: o els comptes tu, o els compta el mar.", "Hoy bajas tú, Iria. Trece toques: o los cuentas tú, o los cuenta el mar.", "Tonight it is you, Iria. Thirteen strokes: you count them, or the sea does.")] },
   { id: "hook", long: 5.4, place: "vesper", sounds: [hear(1.5, "lampUp")], lines: [
     L(0.5, 2.7, "iria", "I a baix no hi ha ningú.", "Y abajo no hay nadie.", "And there is nobody down there."), L(2.9, 5.3, "oda", "Només el que el mar s'ha quedat.", "Solo lo que el mar se quedó.", "Only what the sea has kept.")] },
   { id: "down", long: 6.6, place: "below", water: 0.2, stroke: 1, sounds: [bell(0), hear(0.5, "seaParts")], lines: [] },

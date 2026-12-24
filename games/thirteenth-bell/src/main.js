@@ -215,7 +215,7 @@ addEventListener("resize", resize); resize(); document.documentElement.lang = se
 
 window.__game = {
   state, input: input.input, feel: feel.report, menu, view: null, tune,
-  settings, /** Where the picture is taken from, and how wide. */ eye: () => [...view.camera.position.toArray(), ...view.camera.quaternion.toArray(), view.camera.fov / 40],
+  settings, get scene() { return view.scene; }, /** Where the picture is taken from, and how wide. */ eye: () => [...view.camera.position.toArray(), ...view.camera.quaternion.toArray(), view.camera.fov / 40],
   longest: () => SHOTS.flatMap((q) => q.lines).sort((a, b) => pick([b.ca, b.es, b.en], settings.lang).length + (b.who === "oda") * 10 - pick([a.ca, a.es, a.en], settings.lang).length - (a.who === "oda") * 10)[0],
   get world() { return world; }, get run() { return run; }, position: () => (world ? { x: world.player.x, z: world.player.z, yaw: world.player.yaw } : null),
   ownDoor: () => HOMES.find((h) => h.id === "own").door,

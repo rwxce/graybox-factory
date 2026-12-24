@@ -93,7 +93,7 @@ export function layout() {
       if (k > 0.66 && !d) grow(g() < 0.55 ? "rubbleB" : "rubbleA", m, -0.05, 0.16, 0.7 + g() * 0.4);
       if (k > 0.84 && !d) grow("coral", m, 0.05, 0.2, 0.7 + g() * 0.6);
       if (g() < 0.34 && !d) grow("mound", m, 0.0, 0.6 + g() * 2.2, 0.7 + g() * 0.5);
-      if (g() < 0.07 && !d) grow("post", m, -0.05, 0.22);
+      if (g() < 0.07 && !d) grow("post", m, -0.05, 0.08);
     }
     for (const h of homes) if (h.wall === w) { const c = h.at + sense(w) * h.flip * 3.75; for (const [o, y, piece, size] of [[-2.35, 4.0, "weedA", 0.9], [2.1, 4.1, "weedA", 0.75], [-2.3, 1.7, "shellsB", 1.15], [2.3, 1.5, "shellsB", 1.15], [-2.3, 3.1, "shellsA", 0.8], [2.3, 2.9, "shellsB", 0.9], [-1.1, 1.0, "shellsA", 1.3], [-0.1, 0.95, "shellsA", 1.1], [0.9, 1.02, "shellsA", 1.4]]) grow(piece, c + o, y, 0.1, size); }
   }

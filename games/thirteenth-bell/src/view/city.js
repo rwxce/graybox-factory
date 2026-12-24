@@ -141,7 +141,7 @@ export function createCity({ quality = 2 } = {}) {
       const key = it.kind === "home" ? `${it.piece}:${TALES[it.tale] ?? "table"}:${it.flip}` : it.piece, parts = pieces.get(it.piece); if (!parts) throw new Error(`no piece called ${it.piece}`);
       const lighter = pieces.get(`${it.piece}_far`);
       for (const material in parts) {
-        const g = geometry(key, material, () => { let list = parts[material]; if (it.kind === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.04, 0.9, -1.12] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; });
+        const g = geometry(key, material, () => { let list = parts[material]; if (it.kind === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.04 + (["cradle", "oar"].includes(TALES[it.tale]) ? 0.58 : 0), 0.9, -1.12] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; });
         const less = lighter?.[material] ? geometry(`${it.piece}_far`, material, () => toGeometry(lighter[material])) : null; jobs[material].push({ it, g, less });
       }
     }
