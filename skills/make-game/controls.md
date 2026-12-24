@@ -15,6 +15,7 @@ In another language or engine, keep the behaviour and port the checks with it.
 - **Held by the game** from the click on Play until Escape. Escape gives it back and pauses; Resume takes it again. Moving it aims, steers or looks, with no button held. Mouse up looks up, unless the user asks otherwise.
 - **Asked for once, inside that click**, and never let go of for a dialogue, a card, a shop or a map. Safari refuses a request that does not come from a click. While a choice is open the game moves its own pointer over it: `createMouse` does it.
 - **Never after a touch**: while a page holds the mouse, every finger is told at 0, 0. `createMouse` sees to it.
+- **The first movement after the mouse is caught**, however late, can carry the whole way the hand went while it was free, and turns the view by it. `createMouse` drops it if it is over 30 px; an input of your own has to do the same.
 - **Remote desktop** sends positions and no movement, so no game that holds the mouse works through it. Say so; it is not a bug.
 - No headless browser grants the mouse. `tests/controls-kit.spec.js` in the graybox-factory repository shows how to stand in for Safari's rule.
 

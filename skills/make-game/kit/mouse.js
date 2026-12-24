@@ -6,6 +6,7 @@
 // Never asked for after a touch: while a page holds the mouse, every finger is told at 0, 0.
 
 const SNATCHED = 400; // fixed: ms; some browsers grant the mouse and take it back at once, and that is not Escape
+const LEAP = 30; // fixed: px, more than a hand moves in one event
 
 /** choosing(): a choice is open over the game. onFreed(): the player took the mouse back with Escape, so pause. */
 export function createMouse(canvas, { choosing = () => false, onFreed }) {
@@ -16,6 +17,15 @@ export function createMouse(canvas, { choosing = () => false, onFreed }) {
   const locked = () => document.pointerLockElement === canvas;
   const over = () => locked() && choosing();
   const under = () => document.elementFromPoint(x, y);
+
+  // The first movement after the mouse is caught, however late, can carry the whole way the hand went while it was free: a big one
+  // reaches nobody, neither the game nor the pointer over a choice. A small one is true. The two events tell the same movement.
+  const fresh = new Set();
+  for (const type of ["pointermove", "mousemove"]) addEventListener(type, (e) => {
+    if (!fresh.has(type) || !locked() || e.pointerType === "touch" || !(e.movementX || e.movementY)) return;
+    fresh.delete(type);
+    if (Math.hypot(e.movementX, e.movementY) > LEAP) e.stopImmediatePropagation();
+  }, true);
 
   const mark = document.createElement("div");
   mark.id = "pointer"; // style it to the game's look
@@ -31,6 +41,7 @@ export function createMouse(canvas, { choosing = () => false, onFreed }) {
   document.addEventListener("pointerlockchange", () => {
     if (locked()) {
       held = true;
+      fresh.add("pointermove").add("mousemove");
       since = performance.now();
       if (!wanted) document.exitPointerLock();
       return;
