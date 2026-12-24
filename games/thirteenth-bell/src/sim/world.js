@@ -265,7 +265,7 @@ function hands(w, input, dt) {
   if (!input.hand || !can || can.kind === "full" || w.swing.t < SWING || w.guard.up || w.dodge.t < tune.dodgeSafe) {
     if (input.hand && can?.kind === "full" && !w.was.full) say(w, "full");
     w.was.full = !!input.hand && can?.kind === "full";
-    if (h.kind) { h.kept = { kind: h.kind, id: h.id, t: h.t }; h.kind = null; h.t = 0; } else if (h.kept) { h.kept.t -= dt * 0.7; if (h.kept.t <= 0) h.kept = null; } return;
+    if (h.kind) { h.kept = { kind: h.kind, id: h.id, t: h.t }; h.kind = null; h.t = 0; } else if (h.kept) { h.kept.t -= dt * 0.35; if (h.kept.t <= 0) h.kept = null; } return;
   }
   // A hand that let go too soon finds most of its work done.
   if (h.kind !== can.kind || h.id !== can.id) { const k = h.kept; Object.assign(h, { kind: can.kind, id: can.id, t: k && k.kind === can.kind && k.id === can.id ? k.t : 0, need: can.need, kept: null }); say(w, "reach"); }

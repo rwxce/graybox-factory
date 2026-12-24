@@ -97,7 +97,7 @@ function teach(w) {
   const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
   if (blow && !inView(p, f)) return hud.hint(Math.sin(yawTo(p, f) - p.yaw) > 0 ? "hLeft" : "hRight"); // the arrow shows the side
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
-  if (w.can?.kind === "take") { return hud.hint("hTake", names); } if (w.can?.kind === "give") return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
+  if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give") return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
   if (w.night === 1 && w.time > 3 && w.time < 11 && once("walk", 1)) return hud.hint("hWalk", names);
   if (w.night >= 2 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered) return hud.hint("hCover", names, 0.5);
   if (w.night === 1 && knows(w) && !w.taken && !w.seen) return hud.hint("hLights"); if (w.night === 2 && w.time > 3 && w.time < 10 && once("map", 1)) return hud.hint("hMap", names);

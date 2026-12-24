@@ -33,7 +33,7 @@ export async function createView({ frame, quality, grey }) {
     const tower = w.night === "tower"; city.group.visible = !tower || !!sky; city.sea(tower ? 5 : w.night); sky?.setHour(w.alive ? "alive" : "night"); places?.show(tower ? "tower" : null); hands.group.visible = true; windows(w, true);
   }
   function windows(w, at) { for (const [id, h] of Object.entries(w.homes)) { const s = w.alive ? "lit" : h.state, left = w.alive ? undefined : h.left, key = `${s}${left}`; if (homes[id] !== key) { homes[id] = key; city.home(id, s, at, left); } } }
-  function lamps(x, z) { const near = city.lamps.filter((l) => l.reach > 0).sort((a, b) => (a.x - x) ** 2 + (a.z - z) ** 2 - (b.x - x) ** 2 - (b.z - z) ** 2); for (let i = 0; i < LAMPS; i++) { const l = near[i], u = air.uLamps.value[i]; if (l && (!place || place.lamps !== false)) u.set(l.x, l.y, l.z, l.reach); else u.set(0, -100, 0, 0); } }
+  function lamps(x, z) { const near = city.lamps.filter((l) => l.reach > 0).sort((a, b) => !!b.way - !!a.way || (a.x - x) ** 2 + (a.z - z) ** 2 - (b.x - x) ** 2 - (b.z - z) ** 2); for (let i = 0; i < LAMPS; i++) { const l = near[i], u = air.uLamps.value[i]; if (l && (!place || place.lamps !== false)) u.set(l.x, l.y, l.z, l.reach); else u.set(0, -100, 0, 0); } }
 
   const CLIP = { idle: "Idle", walk: "Walk", search: "Search", come: "Walk", circle: "Idle", open: "Open", kneel: "Kneel", ending: "End", spared: "Idle", gone: "Idle" }, LONG = { Idle: 3, Walk: 1.6, Search: 2.4 };
   function pose(f, q, dt) {

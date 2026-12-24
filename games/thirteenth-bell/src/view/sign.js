@@ -10,7 +10,7 @@ export function createSign() {
     vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: "uniform vec3 uTint; layout(location = 0) out vec4 oColor; layout(location = 1) out vec4 oData; void main() { oColor = vec4(uTint, 1.0); oData = vec4(0.0, 0.0, 1.0, 0.0); }" });
   const add = (g, m, order) => { const n = new THREE.Mesh(g, m); n.frustumCulled = false; n.renderOrder = order; group.add(n); return n; };
-  const dark = flat("#0b1622"), white = flat("#fbfff4"), cold = flat("#6fe0d2");
+  group.userData.shown = () => group.visible && edge.visible; const dark = flat("#0b1622"), white = flat("#fbfff4"), cold = flat("#6fe0d2");
   const strip = () => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3)); g.setIndex([0, 1, 2, 2, 1, 3]); return g; };
   const back = add(strip(), dark, 20), edge = add(strip(), white, 21), shape = new THREE.Shape();
   for (let i = 0; i < 16; i++) { const r = i % 2 ? 0.13 : i % 4 ? 0.46 : 1, a = (i / 16) * Math.PI * 2; shape[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
@@ -19,7 +19,7 @@ export function createSign() {
   const chevron = new THREE.Shape([[0.95, 0], [0.1, 0.95], [-0.35, 0.95], [0.42, 0], [-0.35, -0.95], [0.1, -0.95]].map(([x, y]) => new THREE.Vector2(x, y))), arrowBack = add(new THREE.ShapeGeometry(chevron), dark, 24), arrow = add(new THREE.ShapeGeometry(chevron), white, 25), bone = flat("#d9cdb4");
   const a = new THREE.Vector3(), b = new THREE.Vector3(), way = new THREE.Vector3(), eye = new THREE.Vector3(), side = new THREE.Vector3(), c = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Quaternion(); let id = "", t = 0;
   function lay(mesh, from, to, wide) { side.copy(to).sub(from).cross(way.copy(from).sub(eye)).normalize().multiplyScalar(wide); const p = mesh.geometry.attributes.position; p.setXYZ(0, from.x - side.x, from.y - side.y, from.z - side.z); p.setXYZ(1, from.x + side.x, from.y + side.y, from.z + side.z); p.setXYZ(2, to.x - side.x * 0.3, to.y - side.y * 0.3, to.z - side.z * 0.3); p.setXYZ(3, to.x + side.x * 0.3, to.y + side.y * 0.3, to.z + side.z * 0.3); p.needsUpdate = true; }
-  return { group, get on() { return group.visible; }, update(dt, now, camera) {
+  return { group, get on() { return group.visible && edge.visible; }, update(dt, now, camera) {
     if (!now) { group.visible = false; id = ""; return; }
     if (now.id !== id) { id = now.id; t = 0; } else t += dt;
     const hilt = now.fig.bones?.Blade; group.visible = true; const heavy = now.kind === "heavy"; eye.copy(camera.position);

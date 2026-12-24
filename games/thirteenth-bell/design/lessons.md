@@ -39,3 +39,4 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 - **A picture for a phone gate must be taken with touch on.** Ours showed the words for a mouse and no buttons, and a gate could have passed it.
 - **Stage the target shots and look at them once before calling a critic.** One looked the wrong way and hid both figures behind a hand.
 - **A gesture that ends one thing must not begin another.** The tap still running from the fight answered "kill or spare".
+- **The tool that stops time for a stranger must stop it while it works, too.** Ours let the game run unseen while it put a film together: one light was never seen, and it may be behind two "I dodged and was hit". A strange report is checked against the tool before the game is blamed, and the other way round.

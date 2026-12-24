@@ -36,6 +36,40 @@ void main() {
   put(vec4(mist(c, vec3(vWorld.x, 0.0, vWorld.z), vDepth), way * 0.1), vec3(0.0, 0.0, 1.0), vDepth, 910.0);
 }`, { uMirror: { value: new THREE.Vector4(...mirror) }, uGlint: { value: hex3(glint) } });
 
+/** The wet floor of the bell tower, one sheet over the stones: water in the joints and the hollows that mirrors the moon, the hanging windows, the wall of sea, the bell and Nil, and the shadows that hold them to the ground. uBellAt, uNilAt: x, z, and 1 when there. */
+const wet = (nilAt, bellAt) => paint(/* glsl */ `uniform vec3 uNilAt, uBellAt; ${STROKES}\n${LAY}
+void main() {
+  vec3 eye = cameraPosition - vWorld; vec2 p = vWorld.xz; float far = length(eye.xz), t = uTime, q = max(0.05, eye.y) / max(0.2, far), rows = 105.0 * pow(q, 0.68), px = 0.004 + far * 0.0022;
+  // Where the water lies: hollows worn in the stones, and the joints that run from one to the next.
+  float row = abs(fract((p.y + 7.4) / 1.48 + 0.5) - 0.5) * 1.48, hollow = 0.62 * soft(p * vec2(0.42, 0.62) + 3.7) + 0.28 * soft(p * vec2(1.1, 1.5) + 9.1) + 0.10 * soft(p * 4.3), deep2 = hollow - 0.475 + 0.10 * smoothstep(0.30, 0.0, row), w = fwidth(deep2) + 0.004;
+  float pool = smoothstep(-w, w, deep2), rim = pool * (1.0 - smoothstep(w, w * 3.0, deep2)), damp = smoothstep(-0.14, -0.13 + w, deep2);
+  vec2 along = normalize(eye.xz + 1e-4), across = vec2(-along.y, along.x); float wave = soft(vec2(dot(p, across) * 1.7, rows * 0.35 - t * 0.3)) - 0.5, chop = soft(vec2(dot(p, across) * 5.0, rows * 0.9 + t * 0.5)) - 0.5;
+  vec3 V = normalize(eye), N = normalize(vec3(along * (wave * 0.035 + chop * 0.02) + across * (wave * 0.05 + chop * 0.03), 0.0).xzy + vec3(0.0, 1.0, 0.0)), R = reflect(-V, N); R.y = abs(R.y) + 0.004; R = normalize(R);
+  // The sky, the sea, and the city that hangs over them. A painter's mirror: high things are drawn nearer the horizon than they would lie, or the hands would hide the windows and the bell.
+  vec3 T = vec3(R.x, R.y * 2.3, R.z);
+  vec3 m = mix(mix(uLow, uFar, 0.35), uTop * 1.15, smoothstep(0.05, 0.55, R.y));
+  if (R.z < -0.02) {
+    float s = (-45.0 - vWorld.z) / R.z, x = vWorld.x + R.x * s, y = T.y * s; float ridge = 21.0 + 0.011 * (x - 13.0) * (x - 13.0) + 3.4 * abs(fract(x * 0.21) - 0.5);
+    float sea = smoothstep(12.0, 13.0, x) * step(y, 19.0); m = mix(m, mix(uSeaMid, uSeaLit, 0.3 * soft(vec2(x * 1.2, 2.0))) * 0.75, sea);
+    float hang = smoothstep(-0.4, 0.4, y - ridge) * smoothstep(-15.0, -13.0, x) * smoothstep(62.0, 50.0, y); vec2 cell = vec2(x * 0.40, y * 0.17), f = fract(cell); float pane = step(0.34, f.x) * step(f.x, 0.66) * step(0.20, f.y) * step(f.y, 0.80) * step(0.38, dice(floor(cell.x) + floor(cell.y) * 31.0));
+    m = mix(m, mix(mix(uSeaDeep * 0.62, uShade * 0.42, 0.5), vec3(0.86, 0.52, 0.22), pane * 0.88), hang * 0.92);
+  }
+  // The bell: a dark skirt with a line of moon down its side.
+  { vec2 d = uBellAt.xy - p, h = normalize(R.xz); float k = dot(d, h), y = k * T.y / max(0.02, length(R.xz)), side = dot(d, vec2(-h.y, h.x)), wide = mix(1.42, 0.62, smoothstep(3.3, 6.4, y)); if (k > 0.0) m = mix(m, mix(vec3(0.075, 0.115, 0.105), vec3(0.34, 0.42, 0.34), smoothstep(0.55, 0.75, side / wide)), smoothstep(wide + 0.06, wide - 0.06, abs(side)) * smoothstep(3.2, 3.35, y) * smoothstep(6.95, 6.8, y)); }
+  // The moon: its own path of strokes, as on the sea.
+  vec2 to = normalize(uMoonAt.xz); float path = strokes(dot(-eye.xz, vec2(-to.y, to.x)) / max(0.3, far), rows, 0.020 + 0.085 * pow(min(q, 0.9), 0.75), 3.0, 0.26) * step(0.0, dot(-eye.xz, to)) * uMoonOut;
+  // Nil, hanging from his feet: coat, scarf, face.
+  float own = 0.0; if (uNilAt.z > 0.0) { vec2 d = uNilAt.xy - p, h = normalize(R.xz); float k = dot(d, h), y = k * R.y / max(0.02, length(R.xz)), side = abs(dot(d, vec2(-h.y, h.x))) + wave * 0.10; own = k > 0.0 ? smoothstep(0.03, -0.03, side - mix(0.44, 0.14, smoothstep(1.40, 1.56, y))) * smoothstep(1.98, 1.92, y) : 0.0; m = mix(m, mix(mix(vec3(0.050, 0.060, 0.075), vec3(0.42, 0.42, 0.36), step(0.62, soft(vec2(side * 14.0, y * 5.0))) * step(y, 1.4) * 0.55), vec3(0.56, 0.07, 0.10), step(abs(y - 1.32), 0.14) * step(side, 0.17)), own); }
+  float lens = 1.0 - pow(clamp(1.0 - V.y, 0.0, 1.0), 2.4); vec3 c = mix(m, uSeaDeep * 0.30, lens * 0.45); c = mix(c, uMoonColor * vec3(0.66, 0.90, 0.92), path * 0.86 * (1.0 - own));
+  c = mix(c, uMistLow, rim * 0.30);
+  // Shadows. The moon stands behind him, so his falls towards you; the bell has the dark straight under it.
+  float dark = 0.0; if (uNilAt.z > 0.0) { vec2 d = p - uNilAt.xy; float k = dot(d, -to), s = abs(dot(d, vec2(-to.y, to.x))) + (soft(p * 5.0) - 0.5) * 0.07, e = 0.012 + px; dark = max(0.62 * smoothstep(e, -e, s - mix(0.46, 0.20, smoothstep(1.5, 3.4, k))) * smoothstep(-0.2, -0.05, k) * smoothstep(4.2, 4.0, k), 0.86 * smoothstep(0.62 + e, 0.62 - e, length(d * vec2(1.0, 1.35)) + (soft(p * 4.0) - 0.5) * 0.10)); dark = max(dark, 0.55 * smoothstep(1.25 + e, 1.25 - e, length(d) + (soft(p * 2.6) - 0.5) * 0.22)); }
+  { vec2 d = p - vec2(uBellAt.x, max(uBellAt.y, -5.9)); float r = length(d * vec2(1.0, 1.5)) + (soft(p * 3.0) - 0.5) * 0.14; dark = max(dark, 0.48 * smoothstep(1.95 + px, 1.95 - px, r) + 0.24 * smoothstep(1.35 + px, 1.35 - px, r)); }
+  // Out of the water the stone is only damp: darker, with the moon broken on its worn edges.
+  float sheen = path * smoothstep(0.35, 0.65, soft(p * vec2(6.0, 9.0))) * (1.0 - dark), stoneA = max(dark, damp * 0.30); vec3 stone = mix(uInk, uMoonColor * vec3(0.52, 0.72, 0.74), sheen * 0.8); stoneA = max(stoneA, sheen * 0.42);
+  c *= 1.0 - 0.35 * dark * (1.0 - own); lay(mix(stone, c, pool), mix(stoneA, 0.94, pool));
+}`, { uNilAt: { value: nilAt }, uBellAt: { value: bellAt } }, { ...VEIL, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+
 /** Smoke of every chimney in one mesh: plume = { x, y, z, d }, d the district it belongs to. uLit[d] 0 to 1. */
 function smoke(plumes, lit) {
   const pos = [], uv = [], own = [], index = [];
@@ -103,7 +137,7 @@ title() {
       g.add(plane(110, 60, -8, 0.35, 12, water([0, 18, -16, 0.55], 0.6)));
       // The flight comes down from the right, open on the side of the water.
       for (let i = -5; i < 22; i++) for (const s of [-1, 1]) items.push({ piece: "step", at: [3 + s * 1.5, 0.3 * i, 0.5 * i - 5], turn: Math.PI, tint: [0.98, 1.04, 1.04] });
-      for (let i = 0; i < 11; i++) block(solid, 0.05, 6, -4, -0.12 + i * 0.6 - 0.3, -4.9 + i, -3.9 + i, 0.72);
+      for (let i = -5; i < 22; i++) block(solid, 0.02, 6, -4, 0.3 * i - 0.1, 0.5 * i - 5, 0.5 * i - 4.5, 0.72); // solid under every step: the side is open to the eye
       for (let i = 0; i < 9; i++) block(solid, 6.05, 6.75, -4, 0.75 + i * 0.9, -4.6 + i * 1.5, -3.1 + i * 1.5, 0.85);
       block(solid, 0, 7, -4, 6.2, 5.8, 18, 0.75);
       for (const [p, z, y] of [["bayB", 8.6, 5.2], ["bayD", 4.6, 3.4], ["bayH", 0.9, 1.4], ["bayE", -2.8, -0.6], ["bayI", -6.4, -2.4], ["bayA", -9.8, -5]]) items.push({ piece: p, at: [7.4, y, z], turn: -Math.PI / 2 });
@@ -136,7 +170,7 @@ title() {
       }
       items.push({ piece: "lighthouse", at: [7, 14, -104], d: -1, lit: 1 }); block(solid, -4, 18, -6, 14, -114, -98, 0.9);
       g.add(stand(items), blocks(solid)); const walk = (g.userData.walk = new THREE.Group()); walk.userData.cast = g.userData.cast; walk.add(stand([{ piece: "walk", at: [0, 0, 1.5] }, { piece: "walk", at: [0, 0, 1.5], turn: Math.PI }])); g.add(walk); const lit = (g.userData.lit = { value: [0, 0, 0, 0, 0] }); g.add(smoke(plumes, lit)); g.userData.now = [];
-      person(walk, "oda", [-3.1, 0, -1.6], Math.PI - 0.55); g.userData.corb = person(walk, "corb", [3.2, 0, -2.2], Math.PI + 0.5); return g;
+      g.userData.oda = person(walk, "oda", [-3.1, 0, -1.6], Math.PI - 0.55); g.userData.corb = person(walk, "corb", [3.2, 0, -2.2], Math.PI + 0.5); return g;
     },
     // The open top of the bell tower. Vesper to the left on its wall, the sea to the right, and the city below hanging over it.
     tower() {
@@ -150,7 +184,7 @@ title() {
       over(12.5, 24.5, -44, "tower", 0.42, 1);
       // Roofs in the mist far under the parapet.
       for (let i = 0; i < (fine ? 26 : 7); i++) { const a = (i / (fine ? 26 : 7)) * Math.PI * 2, d = 19 + r() * 26; items.push({ piece: kinds[Math.floor(r() * 6)], at: [Math.cos(a) * d, TOP - 24 + r() * 3, Math.sin(a) * d], turn: r() * 6, scale: 1.5, lit: r() < 0.3 ? 1 : 0 }); }
-      g.add(stand(items)); const bell = stand([{ piece: "bell", at: [0, -3.55, 0] }]); bell.position.set(4.7, TOP + 6.9, -7.0); g.add(bell); g.userData.bell = bell;
+      g.add(stand(items)); const bell = stand([{ piece: "bell", at: [0, -3.55, 0] }]); bell.position.set(4.7, TOP + 6.9, -7.0); g.add(bell); g.userData.bell = bell; g.userData.nilAt = new THREE.Vector3(); g.userData.bellAt = new THREE.Vector3(4.7, -7, 1); const floor = plane(14.8, 14.8, 0, TOP + 0.004, 0, wet(g.userData.nilAt, g.userData.bellAt)); floor.renderOrder = 1; g.add(floor);
       const veil = new THREE.Mesh(new THREE.PlaneGeometry(120, 26), paint(`${STROKES}${LAY} void main() { float n = soft(vWorld.xy * 0.10 + uTime * 0.05) * 0.6 + soft(vWorld.xy * 0.24 - uTime * 0.08) * 0.4; float a = smoothstep(0.36, 0.72, vUv2.y) * 1.25 + (n - 0.5) * 0.9 - 0.1; lay(mix(uFar, uMistLow, 0.12 + 0.3 * n), a * 0.75 * smoothstep(0.0, 0.05, vUv2.x)); }`, {}, VEIL)); veil.position.set(46, TOP + 33, -43); veil.renderOrder = 5; g.add(veil);
       g.userData.nil = null; { const b = bell.children[0], own = b.onBeforeRender; b.onBeforeRender = function (...a) { move(); own.apply(this, a); }; } return g; // nobody calls update in the duel, so the bell keeps its own time
     },
@@ -188,6 +222,7 @@ title() {
   function move() {
     const g = made.get(shown), t = air.uTime.value, dt = Math.min(0.1, Math.max(0, t - last.time)); last.time = t; if (!g) return; const far = MIST[shown]; if (far) { const more = shown === "wall" && tall() ? 95 : 0; air.uMistRange.value.set(far[0] + more, far[1] + more * 1.4); air.uMistBank.value.set(far[2], far[3]); }
     const u = g.userData; if (u.lamp) u.lamp.rotation.set(swing(t + 1.3, 0.5), 0, swing(t)); if (u.bell) u.bell.position.x = tall() ? 3.3 : 4.7; if (u.bell) u.bell.rotation.set(swing(t * 0.6, 0.22), 0, swing(t * 0.6 + 2, 0.16));
+    if (u.nilAt) { const b = kit.water.bodies[0], n = u.nil?.fig.group; if (b.w > 0) u.nilAt.set(b.x, b.y, 1); else if (n?.visible) u.nilAt.set(n.position.x, n.position.z, 1); else u.nilAt.z = 0; u.bellAt.x = u.bell.position.x; }
     for (const c of u.cast) if (c.fig.group.visible) c.fig.pose?.(c.pose, t + c.off, dt);
   }
   /** The five districts as they are, or as she is about to leave them. */
@@ -195,9 +230,10 @@ title() {
     const u = g.userData, run = about?.run ?? null, given = about?.given ?? null, ending = about?.scene;
     const want = DISTRICTS.map((d) => { const q = run?.districts?.[d]; if (!q) return ending === "dark" ? 0 : 1; if (q.gone) return -1; if (ending === "dark") return 0; if (ending === "vesper" || ending === "endVesper") return 1; return given ? (given.has?.(d) ? 1 : 0) : q.lit ? 1 : 0; });
     want.forEach((v, d) => { u.lit.value[d] += (Math.max(0, v) - u.lit.value[d]) * (u.now.length ? 0.06 : 1); if (Math.abs(u.lit.value[d] - Math.max(0, v)) < 0.01) u.lit.value[d] = Math.max(0, v); });
-    const stamp = want.map((v, d) => `${v}:${u.lit.value[d].toFixed(2)}`).join(); if (stamp === u.stamp) return; u.stamp = stamp; u.now = want;
+    const talking = /^day\d/.test(ending ?? ""); // while their portraits speak they do not stand there twice
+    const stamp = want.map((v, d) => `${v}:${u.lit.value[d].toFixed(2)}`).join() + talking; if (stamp === u.stamp) return; u.stamp = stamp; u.now = want;
     for (const c of g.children) for (const e of c.userData.entries ?? []) { const d = e.it.d; if (d === undefined || d < 0) continue; const v = u.lit.value[d], gone = want[d] < 0; if (e.it.shut) e.batch.setVisibleAt(e.id, gone); tone(e, v, gone ? 0.56 : 0.60 + 0.44 * v, gone ? 1 : 1 - v); }
-    if (u.corb) u.corb.fig.group.visible = want[4] >= 0;
+    if (u.corb) u.corb.fig.group.visible = want[4] >= 0 && !talking; if (u.oda) u.oda.fig.group.visible = !talking;
   }
   const swung = (x, y, z, t) => [x + Math.sin(swing(t)) * 0.45, y - 0.5, z];
   const DAWN_LIGHTS = [[-39, 9, -58, 13], [-22, 14, -74, 9], [0, 11, -56, 11], [23, 17, -69, 10], [40, 7, -60, 10]]; // fixed: x, y, z, reach of the light in front of each district

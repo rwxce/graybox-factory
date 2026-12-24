@@ -29,6 +29,8 @@ export function walls() {
   }
   return list;
 }
+/** The flame of the lamp at the top of the steps. */
+export const WAY = { x: -1.4, y: 8.3, z: 8.4 }; // fixed: over the steps, between the streak of the moon and the one of the ember
 export const heightAt = (s, x, z) => { if (!s.along) return s.ground[0]; const [a, b] = s[s.along], t = Math.min(1, Math.max(0, ((s.along === "z" ? z : x) - a) / (b - a))); return s.ground[0] + (s.ground[1] - s.ground[0]) * t; };
 
 /** Everything to place: { piece, x, y, z, turn, sx, sy, sz, night, kind, home?, flip? }, and the solid boxes { x, z, high }. */
@@ -105,6 +107,9 @@ export function layout() {
   for (const x of [34, 37.4]) put("parapet", x, 0, -68, x < 35 ? -Math.PI / 2 : Math.PI / 2, { night: 3, kind: "block", sx: 0.98 });
   // The steps up, the gate at the top of them, and the flight that goes on in the mist.
   for (let i = 0; i < 26; i++) { const joint = (r() - 0.5) * 0.9, on = i >= 18; for (const s of on ? [0] : [-1, 1]) put("step", on ? 0 : (s * 3 + joint) / 2, 0.3 * i, 0.5 * i, Math.PI, { sx: on ? 1.16 : (3 - s * joint) / 3, kind: "step" }); }
+  // The walls beside them go up with a pale edge, and at the top hangs the lamp that is kept lit: the way home, seen from the whole street.
+  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) put("coping", s * 3.2, 0.9 * i + 1.95, 1.5 * i + 0.75, Math.PI / 2, { kind: "step" });
+  put("waylamp", WAY.x - 1.25, 5.2, WAY.z, 0, { kind: "lamp" });
   for (const s of [-1, 1]) put("parapet", s * 3.3, 5.35, 11, Math.PI / 2, { kind: "step" }); solid.push({ x: [-3, 3], z: [4, 11], high: 5.4 });
   for (const s of [-1, 1]) { const list = [["bayE", 4.6, 1.2, 0, 1], ["bayD", 8.1, 1.4, 0, 1], ["bayA", 5.6, 8, 1.6, 1.1], ["bayE", 9.4, 9.5, 1.6, 1.1], ["bayC", 7.4, 15.5, 3.6, 1.1], ["arch", 14, 6, 0, 1.3], ["bayB", 12.5, 17, 3, 1.1]]; for (const [p, x, z, y, k] of list) { if (s < 0 && (p === "bayB" || p === "arch")) continue; /* a level ridge there cut the sea with a ruler */  put(p.startsWith("bay") ? `${p}_far` : p, s * (x + r() * 0.5), y, z, Math.PI + s * (r() * 0.3 - 0.1), { sx: k * 1.15, sy: k, sz: 0.8, kind: "back" }); solid.push({ x: [s * x - 2, s * x + 2], z: [z, z + 4], high: TALL[p] ?? 6, soft: true }); } }
   put("tower", 0, -0.4, -160, 0, { night: 1, kind: "far" }); solid.push({ x: [-3.5, 3.5], z: [-167, -160], high: 16 });

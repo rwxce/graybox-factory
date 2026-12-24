@@ -16,7 +16,7 @@ async function film(size, kind, embers) {
     Object.assign(w.player, { x: 0, z: -30 }); Object.assign(w.foes[0], { x: 0.2, z: -27.7, state: "circle", t: 0, length: 0.8, blow: 1, kind: kind === "heavy" ? "light" : "heavy" }); g.input.yaw = Math.PI; w.player.yaw = Math.PI; g.tune.heavyChance = kind === "heavy" ? 2 : -2;
     rec.start(); const from = performance.now(), t = {}; let frames = 0;
     await new Promise((done) => { const look = () => { const f = w.foes[0], now = performance.now() - from; frames++; const sign = g.viewer.scene.getObjectByName("sign");
-      if (f.state === "wind" && t.wind == null) t.wind = now; if (sign.visible && t.sign == null) t.sign = now; if (["wind", "blow"].includes(f.state) && !f.hit && t.sign != null) t.last = now; if (f.hit && t.lands == null) t.lands = now; if (t.lands != null && now > t.lands + 500 || now > 8000) return done(); requestAnimationFrame(look); }; requestAnimationFrame(look); });
+      if (f.state === "wind" && t.wind == null) t.wind = now; if (sign.userData.shown() && t.sign == null) t.sign = now; if (["wind", "blow"].includes(f.state) && !f.hit && t.sign != null) t.last = now; if (f.hit && t.lands == null) t.lands = now; if (t.lands != null && now > t.lands + 500 || now > 8000) return done(); requestAnimationFrame(look); }; requestAnimationFrame(look); });
     await new Promise((ok) => { rec.onstop = ok; rec.stop(); }); const buffer = new Uint8Array(await new Blob(parts).arrayBuffer()); let s = ""; for (let i = 0; i < buffer.length; i += 8192) s += String.fromCharCode(...buffer.subarray(i, i + 8192));
     return { t, kind: w.foes[0].kind, wounds: w.wounds, fps: frames / ((performance.now() - from) / 1000), film: btoa(s) };
   }, { kind, embers });

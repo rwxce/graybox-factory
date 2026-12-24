@@ -555,7 +555,19 @@ p = Piece("post"); p.box("paint", (0, 0, 0.55), (0.2, 0.2, 1.3), WOOD2, 0.05, ro
 p = Piece("step")  # 3 m wide, half a metre deep, 0.3 high: worn in the middle
 x = -1.5
 while x < 1.49: k = min(R.uniform(0.6, 1.0), 1.5 - x); k = 1.5 - x if 1.5 - x - k < 0.3 else k; p.box("paint", (x + k / 2, 0.29, -0.04), (k - 0.012, 0.64, 0.38), R.choice((DRESS, DRESS2)), 0.035, wob=0.014); x += k
+# Seen from the street a flight shows only its fronts: a dark riser drawn back under a pale worn edge is what makes it stairs. The dice above are thrown as before, so nothing else in the city changes.
+keep, R = R, random.Random("step"); p = Piece("step"); x = -1.5
+while x < 1.49:
+    k = min(R.uniform(0.6, 1.0), 1.5 - x); k = 1.5 - x if 1.5 - x - k < 0.3 else k
+    p.box("paint", (x + k / 2, 0.32, -0.085), (k - 0.006, 0.58, 0.29), shade(DRESS2, R.uniform(0.40, 0.50)), 0); p.box("paint", (x + k / 2, 0.28, 0.1), (k - 0.012, 0.68, 0.1), shade("#cfdcd6", R.uniform(0.92, 1.0)), 0.03, wob=0.01); x += k
 done(p)
+p = Piece("coping"); a = math.atan2(0.9, 1.5); n = 1.5 / math.cos(a)  # 1.5 m of the wall beside the steps, going up with them towards -x (0.9 m): a pale cap on dark stone
+p.box("paint", (0, 0, -0.95), (n + 0.5, 0.42, 1.5), shade(DRESS2, 0.62), 0, rot=(0, a, 0)); p.box("paint", (0, 0, 0), (n - 0.02, 0.62, 0.17), "#cfdcd6", 0.03, rot=(0, a, 0), wob=0.012); done(p)
+p = Piece("waylamp")  # the light Vesper keeps at the top of the steps. Its lantern hangs 1.25 m out to +x, its flame 3.1 m up
+p.box("paint", (0, 0, 0.18), (0.62, 0.62, 0.5), DRESS2, 0.05, wob=0.02); p.tube("paint", [(0, 0, 0.3), (0, 0, 4.15)], 0.09, IRON, 7, r2=0.07); p.tube("paint", [(0, 0, 3.75), (0.35, 0, 4.25), (0.95, 0, 4.3), (1.25, 0, 4.05)], 0.055, IRON, 6); p.tube("paint", [(0, 0, 3.1), (0.4, 0, 3.6), (0.55, 0, 4.2)], 0.035, IRON, 5)
+p.lathe("paint", (1.25, 0, 3.55), [(0.42, 0), (0.42, 0.05), (0.2, 0.28), (0.07, 0.36), (0.05, 0.5)], RUST, 8, smooth=False); p.lathe("paint", (1.25, 0, 2.62), [(0, 0), (0.33, 0), (0.36, 0.09), (0.28, 0.12)], RUST, 8, smooth=False)
+for i in range(6): a = (i + 0.5) * math.tau / 6; p.box("paint", (1.25 + math.cos(a) * 0.33, math.sin(a) * 0.33, 3.14), (0.035, 0.035, 0.86), IRON, 0.004)
+p.lathe(I, (1.25, 0, 2.74), [(0, 0), (0.25, 0.02), (0.27, 0.4), (0.25, 0.78), (0, 0.8)], "#ffb648", 8, kind=3); done(p); R = keep
 def archway(name, w, h, top, ruin):
     p = Piece(name); leg = 1.0; D = 0.9
     for s in (-1, 1):

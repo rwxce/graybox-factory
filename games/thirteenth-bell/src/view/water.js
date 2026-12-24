@@ -59,11 +59,11 @@ void main() {
   // The moon: a path of its own light straight under it, in strokes, wider where it is near you.
   vec2 under2 = normalize(uMoonAt.xz); float ahead = dot(-eye.xz, under2), aside = dot(-eye.xz, vec2(-under2.y, under2.x));
   if (ahead > 0.0) { float edge = 0.012 + 0.085 * pow(min(q, 0.9), 0.75), open2 = 1.0 - 0.75 * hit; moonlit = strokes(aside / max(0.3, length(eye.xz)), rows, edge, 3.0, 0.34) * open2 * uMoonOut * smoothstep(1.6, 0.6, q); }
-  // The windows: warm strokes on the line between you and the light, where the ray would find it.
+  // The windows: warm strokes on the line between you and the light, where the ray would find it. The lamp of the way out (reach 8 or more) lies along the whole street.
   for (int i = 0; i < LAMPS; i++) {
     vec4 l = uLamps[i]; if (l.w <= 0.0) continue; vec2 to = l.xz - cameraPosition.xz; float far2 = length(to), run = dot(-eye.xz, to / max(far2, 0.01)); if (run <= 0.0) continue;
     float off = dot(-eye.xz, vec2(-to.y, to.x) / max(far2, 0.01)) / max(0.3, length(eye.xz)), up = l.y - vWorld.y, at = far2 * high / (high + up), stretch = smoothstep(at * 0.42, at * 0.8, run) * smoothstep(far2 * 1.02, far2 * 0.86, run);
-    float w = strokes(off, rows, 0.55 / max(2.0, far2) + 0.012, 11.0 + float(i), 0.25) * stretch * smoothstep(26.0, 9.0, far2) * smoothstep(0.5, 2.5, l.w); mirror = mix(mirror, mix(uEmberColor, vec3(0.80, 0.42, 0.18), 0.45), w * 0.72); glow += w * 0.12;
+    float w = strokes(off, rows, 0.55 / max(2.0, far2) + 0.012, 11.0 + float(i), 0.25) * stretch * max(smoothstep(26.0, 9.0, far2), step(8.0, l.w)) * smoothstep(0.5, 2.5, l.w); mirror = mix(mirror, mix(uEmberColor, l.w < 8.0 ? vec3(0.80, 0.42, 0.18) : vec3(1.0, 0.80, 0.42), 0.45), w * (l.w < 8.0 ? 0.72 : 0.92)); glow += w * 0.12;
   }
   // The ember in the hand: strokes that run away from you, as a painter would draw it, dying out with its reach.
   float burn = 0.0;
