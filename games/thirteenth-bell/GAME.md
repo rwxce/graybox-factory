@@ -117,7 +117,7 @@ On a phone the look leans gently to the nearest Drowned while fighting. Nothing 
 7. Title, menus, sound, saving, three languages
 
 **Drawn by hand:** yes, 9 Codex pictures approved: a logo sheet and the logo, five portraits (Iria, Nil, Mother Oda, Corb, and one for the plan to name), two painted walls. The style picture was a tenth, already drawn.
-**Not in it:** open world, skill trees, crafting, multiplayer, recorded voices, filmed cinematics, gore.
+**Not in it:** open world, skill trees, crafting, multiplayer, recorded voices, generated video, gore. (There is one opening of 71 seconds, played in the engine: `src/film.js` is the list of shots, `src/view/cinema.js` shows them.)
 **The first grey box must answer:** with a full lantern and water at your knees, is it tense to turn round and guard one blow?
 **We rethink if:** fights in first person feel like guessing, or everyone goes home with two embers because a third is never worth it.
 

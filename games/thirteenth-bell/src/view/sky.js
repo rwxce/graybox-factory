@@ -149,10 +149,12 @@ void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at)
     wallShade.uniforms.uTone.value.copy(hex3(name === "dawn" ? "#f0e6d2" : name === "alive" ? "#a08c86" : "#6f8f9a"));
   };
   setHour("night");
+  /** How high the sea round the city stands, 0 to 1 of its height: in the opening one sees it get up. */
+  const rise = (k) => { for (const m of far.children) if (m !== wall && m !== roofs) { m.scale.y = Math.max(0.001, k); } };
   /** How the horizon stands for a place: up (metres), turn (radians), moon (a direction), sea and wall there or not. stage() gives the streets their own again. */
   let set = null;
-  const stage = (o = null) => { set = o; base.value = o?.up ?? 0; far.rotation.y = o?.turn ?? 0; heavens.uMoonAt.value = o?.moon ?? MOON; far.visible = o?.far !== false; for (const m of far.children) m.visible = m === wall || m === roofs ? o?.wall !== false : o?.sea !== false; bed.position.set(0, base.value, 0); bed.visible = o?.bed !== false; };
-  return { group, setHour, stage, update(dt, { x = 0, y = 0, z = 0 } = {}) { { const sea = set?.sea !== false, apart = heavens.uTorn.value > 0; curtain.visible = sea && !apart; torn.visible = sea && apart; } dome.position.set(x, y > 100 ? y : 0, z); if (set) far.position.set(set.x ?? 0, base.value, set.z ?? 0); else far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
+  const stage = (o = null) => { set = o; base.value = o?.up ?? 0; far.rotation.y = o?.turn ?? 0; heavens.uMoonAt.value = o?.moon ?? MOON; far.visible = o?.far !== false; for (const m of far.children) m.visible = m === wall || m === roofs ? o?.wall !== false : o?.sea !== false; rise(1); bed.position.set(0, base.value, 0); bed.visible = o?.bed !== false; };
+  return { group, setHour, stage, rise, update(dt, { x = 0, y = 0, z = 0 } = {}) { { const sea = set?.sea !== false, apart = heavens.uTorn.value > 0; curtain.visible = sea && !apart; torn.visible = sea && apart; } dome.position.set(x, y > 100 ? y : 0, z); if (set) far.position.set(set.x ?? 0, base.value, set.z ?? 0); else far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
 }
 
 function join(list) {

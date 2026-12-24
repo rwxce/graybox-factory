@@ -22,8 +22,10 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     title: () => [el("h1", { className: "logo", ariaLabel: "The Thirteenth Bell" }, [el("img", { src: logoUrl, alt: "The Thirteenth Bell", draggable: false })]), el("nav", {}, [
       act.hasSave() ? button(t("cont"), act.carryOn, { className: "first" }) : button(t("play"), act.fresh, { className: "first" }),
       act.hasSave() && button(t("newStory"), () => open("sure")), act.hasDawns() && button(t("dawns"), () => open("dawns")),
-      el("div", { className: "row" }, [button(t("controls"), () => open("controls")), button(t("settings"), () => open("settings")), button(t("credits"), () => open("credits"))]),
+      el("div", { className: "row" }, [button(t("controls"), () => open("controls")), button(t("settings"), () => open("settings")), button(t("credits"), () => open("credits")), button(t("opening"), act.opening)]),
     ])],
+    // The opening plays behind; here are only its words and the way out of it.
+    film: () => [el("p", { className: "caption", ariaLive: "polite" }), el("button", { type: "button", className: "skip", onclick: () => { sound("back"); act.skipFilm(); } }, [el("span", { textContent: t("skip") }), !touching() && el("kbd", { textContent: t("kDodge") })])],
     sure: () => [sheet(el("h2", { textContent: t("newStory") }), text(t("sureNew")), el("nav", {}, [button(t("newStory"), act.fresh), toBack()]))],
     settings: () => [sheet(el("h2", { textContent: t("settings") }), el("div", { className: "fields" }, [
       ...SLIDERS.map(([key, min, max, step]) => { const i = el("input", { type: "range", min, max, step, value: settings[key] }); i.value = settings[key]; i.oninput = () => { settings[key] = Number(i.value); saveSettings(); }; return el("label", {}, [el("span", { textContent: t(key) }), i]); }),
@@ -70,6 +72,9 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
   }
   function finishTalk() { clearInterval(typing?.timer); act.hush(); const { then } = data.talk; stack.length = 0; show(); then?.(); }
 
+  /** What is being said in the opening, or nothing. */
+  function caption(line) { const p = node?.querySelector(".caption"); if (!p) return; p.replaceChildren(...(line ? [line.who !== "iria" && el("b", { textContent: `${pick(NAMES[line.who], settings.lang)}: ` }), pick([line.ca, line.es, line.en], settings.lang)].filter(Boolean) : [])); p.classList.toggle("on", !!line); if (line) act.speak(line.who, pick([line.ca, line.es, line.en], settings.lang)); else act.hush(); }
+
   function show() {
     const name = stack.at(-1); clearInterval(typing?.timer); root.replaceChildren(); node = null; root.hidden = !name; document.body.dataset.screen = name ?? "play";
     if (!name) return;
@@ -90,6 +95,7 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
       const items = [...node.querySelectorAll("button:not([disabled]), input")], step = e.code === "ArrowDown" || e.code === "ArrowRight" ? 1 : -1, at = items.indexOf(document.activeElement);
       items[at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length]?.focus(); sound("hover"); e.preventDefault(); return;
     }
+    if (top === "film" && ["Space", "Enter", "Escape"].includes(e.code)) { e.preventDefault(); if (!e.repeat && performance.now() >= lockedUntil) { sound("back"); act.skipFilm(); } return; }
     if (top === "talk" && (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") && !e.repeat && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); if (performance.now() >= lockedUntil) next(); return; }
     if ((e.code === "Enter" || e.code === "Space") && performance.now() < lockedUntil) { e.preventDefault(); return; }
     if (e.code === "KeyM" && !e.repeat) { act.mute(); return; }
@@ -97,8 +103,9 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     if (e.code !== "Escape" && e.code !== "KeyP") return;
     if (!top || top === "talk" || top === "day") { act.paused(); open("pause"); } else if (top === "pause" || top === "map") resume(); else if (!NO_ESC.has(top)) back();
   });
+  addEventListener("mousemove", (e) => document.body.classList.toggle("stirred", stack.at(-1) === "film" && (document.body.classList.contains("stirred") || Math.hypot(e.movementX, e.movementY) > 3)));
   const autoPause = () => { if (!stack.length && act.canPause()) { act.paused(); open("pause"); } };
   addEventListener("blur", autoPause); document.addEventListener("visibilitychange", () => document.hidden && autoPause());
 
-  return { get screen() { return stack.at(-1) ?? "play"; }, names: Object.keys(BUILD), data, open, only, close, show, pause() { if (!stack.length && act.canPause()) { act.paused(); open("pause"); } } };
+  return { get screen() { return stack.at(-1) ?? "play"; }, names: Object.keys(BUILD), data, open, only, close, show, caption, pause() { if (!stack.length && act.canPause()) { act.paused(); open("pause"); } } };
 }

@@ -1,5 +1,6 @@
 // The story from the title to its ends, and the frame. The rules are in src/sim, the picture in src/view, the sound in src/audio.
 import { createFeel } from "./feel.js";
+import { LENGTH, SHOTS, fadeAt, lineAt, shotAt, soundsIn } from "./film.js";
 import { createInput } from "./input.js";
 import { createMenu } from "./menu.js";
 import { clearDawns, dawns, hasSave, load, points as savedPoints, save } from "./save.js";
@@ -10,7 +11,7 @@ import { HOMES } from "./sim/map.js";
 import { back, keep } from "./sim/points.js";
 import { DISTRICTS, NIGHTS, endNight, goesOn, litDistricts, newRun, rngOf, shareOut } from "./sim/run.js";
 import { ROPES, sees } from "./sim/map.js";
-import { createAlive, createNight, exposed, guards, hunting, inView, lampTimes, learnt as knows, step, yawTo } from "./sim/world.js";
+import { createAlive, createNight, exposed, guards, hunting, inView, lampTimes, learnt as knows, step, waterAt, yawTo } from "./sim/world.js";
 import { t } from "./strings.js";
 import { tune } from "./tuning.js";
 import { createHud } from "./ui/hud.js";
@@ -42,7 +43,9 @@ const input = createInput(canvas, { active: () => playing() && world && !world.o
 // ---- what the buttons do ----
 const act = {
   hasSave, hasDawns: () => act.dawnList().length > 0, dawnList: () => Object.entries(dawns()).filter(([, r], _, all) => goesOn(r) && (!["sea", "fallen"].includes(r.last) || all.every(([, q]) => ["sea", "fallen"].includes(q.last)))).map(([n]) => Number(n)).sort((a, b) => a - b),
-  fresh() { input.mouse.grab(); clearDawns(); run = newRun(Number(query.get("seed")) || 1 + Math.floor(Math.random() * 1e6)); taught = new Set(); talk("intro", () => night(1)); },
+  fresh() { input.mouse.grab(); clearDawns(); run = newRun(Number(query.get("seed")) || 1 + Math.floor(Math.random() * 1e6)); taught = new Set(); run.phase = "night"; save(run); film(() => night(1)); },
+  /** The opening again, from the title: it ends where it began. */
+  opening() { input.mouse.grab(); film(null); }, skipFilm() { endFilm(false); },
   carryOn() { input.mouse.grab(); run = load(); taught = new Set(run.hints); if (run.phase === "day") dawn(true); else if (run.phase === "alive") alive(); else if (run.phase === "tower") tower(); else if (run.phase === "choice") menu.only("choice"); else if (savedPoints().length && savedPoints()[0].night === run.night) { points = savedPoints(); tries = 0; act.back(); } else night(run.night); if (run.phase === "choice") stage = { place: "tower", about: { knees: true } }; },
   toDawn(n) { input.mouse.grab(); run = structuredClone(dawns()[n]); taught = new Set(run.hints); dawn(true); },
   again() { menu.close(); input.mouse.grab(); if (world.night === "tower") duel(); else if (world.alive) alive(); else night(run.night); },
@@ -67,9 +70,26 @@ const menu = createMenu({ root: document.getElementById("menu"), act, faces, dra
 
 // ---- the road ----
 function talk(id, then) { mode = "talk"; hud.clear(); world = null; stage = { place: SCENES[id].place, about: { scene: id, run } }; menu.only("talk", { lines: linesOf(id, run), then }); }
-function begin(w) { world = w; did = { x: w.player.x, z: w.player.z, yaw: w.player.yaw, walked: 0, turned: 0, dark: 0, shown: {} }; mode = "night"; lastStroke = 0; playedSince = 0; menu.close(); input.letGo(); input.input.yaw = w.player.yaw; input.input.pitch = 0; view.enter(w); hud.clear(); veil.a = 1; veilTo(0, 1.4); input.mouse.grab(); }
-function night(n) {
-  run.phase = "night"; run.night = n; points = []; tries = 0; save(run); const w = createNight(run, n, rngOf(run.seed * 31 + n + run.falls)); w.seed = run.seed + n; begin(w); hud.say(t("night", { n }), "", 2.6);
+let reel = null; // the opening while it plays
+function begin(w, inside = false) { world = w; reel = null; did = { x: w.player.x, z: w.player.z, yaw: w.player.yaw, walked: 0, turned: 0, dark: 0, shown: {} }; mode = "night"; lastStroke = 0; playedSince = 0; menu.close(); input.letGo(); input.input.yaw = w.player.yaw; input.input.pitch = 0; if (!inside) view.enter(w); hud.clear(); veil.a = inside ? 0 : 1; veilTo(0, 1.4); input.mouse.grab(); }
+// ---- the opening: src/film.js says what and when, view.opening shows it ----
+function film(then) {
+  mode = "film"; hud.clear(); world = null; shown = null; audio.hush(); reel = { t: 0, heard: 0, line: null, then, w: null, shot: null, on: false }; menu.only("film", null, { wait: 900 }); veil.a = 1; veilTo(1);
+  const mine = reel; view.opening.ready().then((f) => { if (reel !== mine) return; if (!f) return endFilm(false); mine.on = true; veilTo(0, 0.9); });
+}
+function roll(dt, ask) {
+  const r = reel; if (!r?.on) return; if (ask === undefined) r.t += dt; if (r.t >= LENGTH) return endFilm(true);
+  const shot = shotAt(r.t); if (shot.id === "down" && !r.w) { view.opening.end(); r.w = nightOf(r.then ? run : newRun(7), 1); r.w.water = waterAt(0); view.enter(r.w); }
+  view.opening.play(shot, dt, r.w, { yaw: 0, pitch: 0 }); if (ask !== undefined) return;
+  for (const e of soundsIn(r.heard, r.t)) { audio.event(e.name, { x: 0, z: e.name.startsWith("stroke") ? -60 : -2, y: 2, ...e }); } r.heard = r.t; audio.listen(0, 0, 0);
+  const line = lineAt(r.t); if (line !== r.line) menu.caption(r.line = line); r.shot = shot;
+}
+/** It has been seen, and she is in her own eyes already; or it has been skipped, and the night begins as any other. */
+function endFilm(whole) { const r = reel; if (!r) return; reel = null; audio.hush(); view.opening.end(); if (!r.then) return act.quit(); if (whole) night(1, r.w); else r.then(); }
+const nightOf = (r, n) => { const w = createNight(r, n, rngOf(r.seed * 31 + n + r.falls)); w.seed = r.seed + n; return w; };
+/** w: the night that the opening has already walked into. */
+function night(n, w = null) {
+  run.phase = "night"; run.night = n; points = []; tries = 0; save(run); begin(w ?? nightOf(run, n), !!w); hud.say(t("night", { n }), "", 2.6);
   if (n === 1) hud.say(pick(LINES.watcher, settings.lang), "", 4);
 }
 function alive() { run.phase = "alive"; save(run); begin(createAlive(run, rngOf(run.seed))); hud.say(pick(LINES.aliveStart, settings.lang), "", 4); }
@@ -114,7 +134,7 @@ function teach(w) {
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
   if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names);
   if (hud.told) return; // an answer to something just done stays until it has been read
-  if (wantsLight(w)) return hud.hint("hLight", names);
+  if (wantsLight(w)) return hud.hint("hLight", names); if (!did.lit && !w.lamp.on) return; // the lantern is told first
   if (w.lamp.on && !w.lamp.lit) return; // she is lighting it: that is what there is to look at
   if (w.night === 1 && !w.seen && !knows(w)) { if (once("walk")) return hud.hint("hWalk", names); if (once("look")) return hud.hint("hLook", names); if (once("pause") && lasts("pause", 6)) return hud.hint("hPause", names); }
   if (w.embers > 0 && w.lamp.lit && once("lower") && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 12)) return hud.hint("hLower", names, 0.5);
@@ -176,16 +196,17 @@ function drawFrame(now) {
   if (veil.a !== veil.to) { const d = veil.speed * real; veil.a = veil.a < veil.to ? Math.min(veil.to, veil.a + d) : Math.max(veil.to, veil.a - d); if (veil.a === veil.to) { const f = veil.then; veil.then = null; f?.(); } }
   input.mouse.update(); const w = mode === "night" ? world : null; document.body.classList.toggle("touching", input.used === "touch");
   if (w) { if (!shots) view.update(w, menu.screen === "play" ? real : 0, input.input, feel); hud.wounds(w.wounds, w.maxWounds); hud.hold(w.hand.kind ? w.hand.t / w.hand.need : 0); hud.danger((w.seen || w.wounds > 0) && !w.alive); if (running) { teach(w); } audio.listen(w.player.x, w.player.z, w.player.yaw); }
+  else if (mode === "film") { if (!shots) roll(real); }
   else if (!shots) { look(real); view.stand(stage.place, stage.about ?? (mode === "day" ? menu.data.day : null), real); }
   if (shots) shots(real);
   hudRoot.hidden = !w || menu.screen !== "play" || !!shots?.bare; hud.update();
   input.touch.update(w ? [w.can && w.can.kind !== "full" && !(w.seen && ["take", "give"].includes(w.can.kind)) ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : "", ...w.foes.filter((f) => f.state === "wind" && f.cued && w.turnOf === f.id).map((f) => (f.kind === "heavy" ? "dodge" : "guard")), wantsLight(w) ? "lamp" : ""] : [], w?.lamp.on ? ["lamp"] : [], !!w?.lamp.on && w.lamp.t < lampTimes(w.lamp).end && !w.seen && !w.alive);
-  frame.look.uFade.value.set(...veil.color, feel.white && !veil.a ? 0.0 : veil.a); if (feel.white) frame.look.uFade.value.set(0.92, 0.96, 0.93, 0.55);
-  audio.scene(w ? (w.night === "tower" ? "duel" : w.alive ? "alive" : view.inHome?.(w) ? "home" : "below") : mode === "title" ? "title" : mode === "end" || (mode === "picture" && !stage.about.breaking) ? "end" : stage.place === "home" || stage.place === "alive" ? "alive" : stage.place === "tower" ? "duel" : "vesper", w ? { water: w.water, stroke: w.stroke, danger: w.seen ? 1 : 0, embers: w.embers } : {});
+  const dip = mode === "film" && reel?.shot && !shots ? reel.shot : null; frame.look.uFade.value.set(...veil.color, Math.max(feel.white && !veil.a ? 0.0 : veil.a, dip ? fadeAt(dip) : 0)); if (feel.white) frame.look.uFade.value.set(0.92, 0.96, 0.93, 0.55);
+  if (mode === "film") { const h = reel?.shot; audio.scene(h?.place ?? "none", h?.water ? { water: h.water, stroke: h.stroke } : {}); } else audio.scene(w ? (w.night === "tower" ? "duel" : w.alive ? "alive" : view.inHome?.(w) ? "home" : "below") : mode === "title" ? "title" : mode === "end" || (mode === "picture" && !stage.about.breaking) ? "end" : stage.place === "home" || stage.place === "alive" ? "alive" : stage.place === "tower" ? "duel" : "vesper", w ? { water: w.water, stroke: w.stroke, danger: w.seen ? 1 : 0, embers: w.embers } : {});
   frame.render(view.scene, view.camera); if (!shots && hurry === 1 && frame.pace(real)) resize(); tell(w); last = now;
 }
 function tell(w) {
-  Object.assign(state, { screen: menu.screen, mode, place: w ? "" : stage.place, homesDark: run?.homesDark ?? 0, ending: run?.ending ?? "", over: !!run?.over, captain: run?.captain ?? (run?.metCaptain ? "met" : ""), districts: run ? Object.fromEntries(DISTRICTS.map((d) => [d, run.districts[d].gone ? "gone" : run.districts[d].lit ? "lit" : "dark"])) : {}, litDistricts: run ? litDistricts(run) : 0, carried: run?.carried ?? 0, nightNow: run?.night ?? 0, last: run?.last ?? "" });
+  Object.assign(state, { screen: menu.screen, mode, place: w ? "" : stage.place, shot: reel?.shot?.id ?? "", film: reel?.t ?? 0, homesDark: run?.homesDark ?? 0, ending: run?.ending ?? "", over: !!run?.over, captain: run?.captain ?? (run?.metCaptain ? "met" : ""), districts: run ? Object.fromEntries(DISTRICTS.map((d) => [d, run.districts[d].gone ? "gone" : run.districts[d].lit ? "lit" : "dark"])) : {}, litDistricts: run ? litDistricts(run) : 0, carried: run?.carried ?? 0, nightNow: run?.night ?? 0, last: run?.last ?? "" });
   if (w) Object.assign(state, { night: w.night, stroke: w.stroke, water: w.water, wounds: w.wounds, breath: w.breath, embers: w.embers, lit: w.lamp.lit, lamp: w.lamp.on ? Math.min(1, w.lamp.t / lampTimes(w.lamp).end) : 0, seen: w.seen, broken: w.broken, spared: (run?.spared.length ?? 0) + w.spared, finished: (run?.finished.length ?? 0) + w.finished, hand: w.can?.kind ?? "", time: w.time, foes: w.foes.map((f) => ({ id: f.id, x: f.x, z: f.z, state: f.state, kind: f.kind, breaks: f.breaks })) });
 }
 
@@ -194,6 +215,8 @@ addEventListener("resize", resize); resize(); document.documentElement.lang = se
 
 window.__game = {
   state, input: input.input, feel: feel.report, menu, view: null, tune,
+  settings, /** Where the picture is taken from, and how wide. */ eye: () => [...view.camera.position.toArray(), ...view.camera.quaternion.toArray(), view.camera.fov / 40],
+  longest: () => SHOTS.flatMap((q) => q.lines).sort((a, b) => pick([b.ca, b.es, b.en], settings.lang).length + (b.who === "oda") * 10 - pick([a.ca, a.es, a.en], settings.lang).length - (a.who === "oda") * 10)[0],
   get world() { return world; }, get run() { return run; }, position: () => (world ? { x: world.player.x, z: world.player.z, yaw: world.player.yaw } : null),
   ownDoor: () => HOMES.find((h) => h.id === "own").door,
   setInput(partial) { input.script(partial); },
@@ -204,6 +227,9 @@ window.__game = {
   },
   dawn(n = 2, embers = 3) { run = newRun(7); arrive(run, n); run.night = n; run.carried = embers; run.last = "home"; run.phase = "day"; dawn(true); }, talk(id) { run ??= newRun(7); talk(id, () => act.quit()); }, choice() { run ??= newRun(7); stage = { place: "tower", about: { knees: true } }; mode = "talk"; menu.only("choice"); }, fell() { run ??= newRun(7); points = [createNight(run, 1, rngOf(1))]; menu.only("fell", { how: "sea", many: true, tries: 1, stroke: 6, embers: 3 }); mode = "fell"; }, finale(k = "vesper") { run ??= newRun(7); finale(k); },
   home: (id) => HOMES.find((h) => h.id === id).hearth,
+  /** The opening at a moment of a shot, held still; without a name, from the beginning. */
+  async film(id, t = 0) { if (!id) return act.opening(); act.opening(); await view.opening.ready(); const s = SHOTS.find((q) => q.id === id); veil.a = veil.to = 0; reel.t = s.from + Math.min(t, s.long - 0.001); shots = (dt) => { roll(dt, true); reel.shot = null; }; menu.caption(lineAt(reel.t)); audio.hush(); },
+  /** To a second of the opening that is running. */ seek(t) { if (reel) reel.t = reel.heard = t; },
   title() { act.quit(); }, /** Pictures of a phone: as if a finger had touched it. */ thumbs() { for (const type of ["pointerdown", "pointerup"]) document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", pointerId: 77, clientX: innerWidth * 0.7, clientY: innerHeight * 0.4 })); },
   /** The first question of the game (GAME.md): a full lantern, water at the knees, and one behind you. */
   fight({ embers = 5, water = 0.55, need = 3, count = 1 } = {}) {

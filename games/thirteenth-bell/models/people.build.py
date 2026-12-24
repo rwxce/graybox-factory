@@ -2,7 +2,7 @@
 #   Blender --background --python-exit-code 1 --python models/people.build.py -- src/assets/models/people.glb
 # Blender axes: x = their left, -y = in front of them, z up. They face +z in the game.
 # A head is one smooth surface; what makes it somebody is drawn: eyes, brows, mouth and scars are painted by this script into one
-# picture (eight faces, 512 px each). Hair is locks that run from the crown. Each person is one mesh with one material.
+# picture (ten faces, 512 px each). Hair is locks that run from the crown. Each person is one mesh with one material.
 import bpy, bmesh, sys, math, time, os, tempfile
 import numpy as np
 
@@ -125,6 +125,23 @@ def plain(skin, iris, brow, bz=0., thick=1., open_=1., old=False, child=False, m
     return f
 faces.update(oda=oda_face, corb=corb_face, elna=elna_face, folk0=plain("#b2866b", "#5a4a3a", "#2c2420", 0, 1.25, .85, stubble="#4b4240"), folk1=plain("#c09478", "#5d6a58", "#4a382c", 3.5, .75), folk2=plain("#b88c74", "#6b777c", "#c9c5bc", 2, 1.4, .75, old=True), folk3=plain("#c1937a", "#59483a", "#2f2624", 3, .7, 1., child=True))
 
+def young(iris, brow, lip, thick=1., wide=1.):
+    """Iria and her brother as he was: the same drawing, his brows heavier and his mouth wider."""
+    def f():
+        p = Paint("#b98a6e"); dark = p.skin * V(.68, .61, .61); INKY = "#14151c"
+        for s in (1, -1):
+            p.lay(p.inside([(s * 9, 4), (s * 15, 13), (s * 40, 14), (s * 40, 8), (s * 24, 9)], 1.2, closed="round"), dark, .2)
+            draw_eye(p, s, iris, lash=INKY, white="#eee7df", cx=32.5, cz=-1.5, half=17.5 * wide, top=5.2, low=6.8, r=8.9, tilt=-1.6, look=(.4, -.9), lid=6.4 * thick, crease=6.4, lower=1.8, shade="#b3afb2", outer=1.3)
+            p.lay(p.inside([(s * 9, 16.5), (s * 22, 18.8), (s * 40, 19.4), (s * 57, 12.0), (s * 42, 19.8 + 5.4 * thick), (s * 22, 19 + 6.6 * thick), (s * 9.5, 16.8 + 6.2 * thick)], .5), brow)
+        p.lay(p.inside([(2.5, 8), (5, -8), (9.5, -27), (12.5, -32.5), (7.5, -35), (1, -34.5), (4, -25), (2.6, -8)], .5), dark, .65)
+        p.lay(p.line([(-8, -33.2), (-3.5, -35.4), (2, -35), (8, -33.2)], [.6, 2.2, 2.4, .8]), "#5a322b")
+        p.lay(p.inside([(-14, -57), (0, -55.6), (14, -57), (8, -64.8), (0, -66), (-8, -64.8)], .8), lip, .8)
+        p.lay(p.line([(-20 * wide, -59.4), (-11, -56.6), (-4, -55.4), (0, -56.2), (4, -55.4), (11, -56.6), (20 * wide, -59.4)], [1.0, 3.2, 3.8, 4.0, 3.8, 3.2, 1.0]), "#3a1c1e")
+        p.lay(p.inside([(-10, -69), (0, -70), (10, -69), (7, -73.4), (0, -74.6), (-7, -73.4)], .6, closed="round"), dark, .75); p.lay(p.inside([(46, -12), (80, 0), (80, -90), (34, -96), (44, -66), (56, -40)], .6), dark, .4)
+        return p
+    return f
+faces.update(iria=young("#46586a", "#16171f", "#a5675d", .9, .98), brother=young("#42596a", "#14151c", "#9a6156", 1.15, 1.04))
+
 # ================================================================ heads: millimetres again, turned to metres at the end
 class Shape:
     def __init__(s, name): s.name, s.P, s.F, s.C, s.W, s.N, s.U, s.O, s.n = name, [], [], [], [], [], [], [], 0
@@ -174,7 +191,7 @@ class Head:
         a, z = np.broadcast_arrays(np.asarray(a, float), np.asarray(z, float)); s, c = np.sin(a), np.cos(a); w, f, b = h.w(z), h.f(z), h.b(z); e = np.where(c > 0, 2.35, 2.); q = (np.abs(s) ** e + np.abs(c) ** e) ** (-1 / e); x = s * q * w; y = np.where(c > 0, f, b) * c * q; y = y + detail * h.bump(x, z) * (c > 0) * ss(.0, .35, c)
         r = np.stack([x, -y, z], -1); return r + unit(np.stack([s / w, -c / np.where(c > 0, f, b), 0 * s], -1)) * np.asarray(out)[..., None] if np.any(out) else r
     def world(h, P): P = np.asarray(P, float); t = h.tilt; y, z = P[..., 1], P[..., 2]; return np.stack([P[..., 0], y * math.cos(t) - z * math.sin(t), y * math.sin(t) + z * math.cos(t)], -1) * h.k + h.at
-    def uv(h, P): u = np.clip((P[..., 0] - X0) / SPAN, .01, .99); v = np.clip((P[..., 2] - Z0) / SPAN, .01, .99); sx, sy = h.slot % 4, h.slot // 4; return np.stack([(sx + u) / 4, (sy + v) / 2], -1)
+    def uv(h, P): u = np.clip((P[..., 0] - X0) / SPAN, .01, .99); v = np.clip((P[..., 2] - Z0) / SPAN, .01, .99); sx, sy = h.slot % 4, h.slot // 4; return np.stack([(sx + u) / 4, (sy + v) / 3], -1)
     def skin(h, shape, weight, cols=(0, 4, 8.5, 13, 18, 24, 31, 39, 48, 58, 70, 84, 100, 125, 155), rows=(1, .965, .92, .875, .83, .79, .755, .725, .70, .67, .63, .58, .53, .48, .43, .38, .33, .25, .15, 0), neck=(48, 54, 1.0), under=("#ffffff", "#b99a92"), nz=-190.):
         a = np.array([-180.] + [-c for c in cols[::-1]][:-1] + list(cols)) * D; n = len(a); G = []; S = []
         for t in rows: z = lerp(112., h.jawz(a), t); G.append(h.pt(a, z)); S.append(h.pt(a, z, 0, .35))
@@ -434,6 +451,39 @@ def folk(i):
         P, F = tube(spline([(.052, .02, sz + .035), (0, -.074, sz + .012), (-.052, .02, sz + .035), (0, .072, sz + .045), (.052, .02, sz + .035)], 10), [.018] * 10, 6); s.add(P, F, "#6d5f42", {"Chest": 1.})
     return s, r
 
+def diver(kind):
+    """The three of the opening: Iria, her brother three years ago, and a Diver whose face nobody sees. The same coat, because it is the trade's."""
+    i = ("iria", "brother", "diver").index(kind); s = Shape(kind); g = np.random.default_rng(60 + i); U = g.uniform; H, k, sw = ((1.68, 1.0, .165), (1.79, 1.02, .186), (1.75, 1.02, .188))[i]; r = Rig(kind, H, k, sw); sz, q = r.sz, H / 1.7; W = r.body(.5); NAVY, INK, SHEEN = ("#2b3242", "#2f3748", "#33383c")[i], "#22252f", "#566a7e"
+    h = Head(r.eye, *((1.0, .96, .94, 0, .92, .9), (1.02, 1.0, 1.04, 1.5, 1.0), (1.02, 1.0, 1.0, 0))[i], slot=(8, 9, 4)[i]); h.skin(s, HEAD, COLS, ROWS, ((40, 45, 1.1), (47, 52, 1.1), (46, 50, 1.1))[i], nz=-215); uv = h.uv(V(-85, 0, -112))
+    # the coat: to the middle of the thigh, belted, its collar standing
+    T = [(sz + .035, .078, .076, .010), (sz, .74 * sw, .096 * q, .008), (sz - .05 * q, sw + .014, .120 * q, .006), (sz - .18 * q, sw * 1.0, .136 * q, 0), (sz - .32 * q, sw * .86, .116 * q, .002), (r.hip + .02, sw * 1.08, .144 * q, .004), (.40 * H, sw * 1.30, .186 * q, .008)]
+    gown(s, T, 26, None, .017 * q, dye(NAVY, 3 + i, .1, .12), W, 5 + i, dark=.46); z = r.hip + .115 * q; gown(s, [(z + .024, sw * .90 + .016, .122 * q + .014, .002), (z - .024, sw * .93 + .016, .127 * q + .014, .002)], 18, None, .001, "#3a2b22", W, 2); P, F = blob((.012, -.136 * q - .012, z), (.022, .008, .022), 6, 3); s.add(P, F, "#8a6f45", W)
+    a = np.linspace(-152, 152, 17) * D; ro = lambda hi, o: np.stack([-np.sin(a) * o, .012 + np.cos(a) * o * .94, sz + hi - .042 * ss(70, 152, np.abs(a) / D) * (hi > .03) + .004 * np.sin(a * 5)], -1); G = np.stack([ro(.005, .086), ro(.045, .100), ro(.088, .122), ro(.112, .150), ro(.078, .172)], 1); P, F = sheet(G, .008, out=lambda q_: V(0, 0, 1) + 0 * q_); s.add(P, F, dye(NAVY, 9, 0, .12), {"Chest": 1.})
+    boots(s, r, "#2a2523", "#2d2f37", (.84, .96, .96)[i], 8)
+    for sg, b in ((1, "L"), (-1, "R")):
+        ua, el, w = r.at("Arm" + b), r.at("Fore" + b), getattr(r, "w" + b); t = (.90, 1.04, 1.04)[i]; sleeve(s, [ua + V(-sg * .055, 0, .018), ua + V(-sg * .008, 0, -.004), lerp(ua, el, .55), el, lerp(el, w, .6), w + V(0, 0, .012)], np.array([.044, .064, .060, .055, .050, .058]) * t, 9, dye(NAVY, 7, 0, .12), r.arm(b), 2 + sg, 9, .011); hand(s, r, w, (0, -.12, -1), (-sg, 0, 0), (0, -1, 0), uv, {"Fore" + b: 1.}, (.90, 1, 1)[i], .45, True)
+    if i < 2: # the sash their mother sewed: round the collar, a knot at the breast, two tails
+        RED = lambda P_: lerp(np.tile(srgb("#9c2838"), (len(P_), 1)), srgb("#5c1626"), np.clip(ss(.1, .8, noise(P_ * V(1, 1, .5), 70, 3)) * .6, 0, 1)[:, None]); n0 = V(.014, -.128 * q - .012, sz - .060); C = {"Chest": 1.}
+        P, F = tube(spline([(.012, -.112, sz - .044), (.092, -.074, sz + .010), (.118, .022, sz + .040), (.060, .108, sz + .052), (-.060, .108, sz + .052), (-.118, .022, sz + .040), (-.092, -.074, sz + .010), (.012, -.112, sz - .044)], 15), [(.012, .027)] * 15, 8, up=V(0, 0, 1), wob=lambda j, x: ridge(x * 2 + j * .6) * .004); s.add(P, F, RED, C)
+        P, F = blob(n0, (.028, .020, .026), 8, 5); s.add(P, F, RED, C, out=P - n0)
+        for dx, L_, w1 in ((-.034, .20, .070), (.036, .27, .078)): u = np.linspace(-1, 1, 7); G = np.stack([np.stack([n0[0] + dx * v ** .8 + u * lerp(.012, w1 * .5, v ** .7), n0[1] - .010 - .012 * math.sin(min(v * 2.2, 1.6)) + np.where(np.arange(7) % 2, 1, -1) * .006 * v, n0[2] - .012 - L_ * v * (1 - np.where(np.arange(7) % 2, .02, .16))], -1) for v in np.linspace(0, 1, 6)], 1); P, F = sheet(G, .004); s.add(P, F, RED, C)
+    if i == 0:  # the coil of rope on her left shoulder
+        for j in range(4): t = np.arange(15) * 2 * math.pi / 14; c = V(.128 + .012 * j, -.004 + .006 * (j % 2), sz - .100 - .010 * j); P, F = tube(np.stack([c[0] + .052 * np.sin(t) * .5 + .040 * np.cos(t), c[1] + (.128 + .004 * j) * np.sin(t), c[2] + (.115 + .008 * j) * np.cos(t)], -1), [.0105] * 15, 5, wob=lambda m_, x: ridge(x + m_ * 1.3) * .002); s.add(P, F, dye("#a88a5c", j, 0, .2), {"Chest": 1.})
+    L = hair(h, s, INK, SHEEN, g, .4)
+    if i < 2:
+        lo = (-58, -36)[i]; cap(s, h, lambda b, a: np.interp(b, [0, 40, 62, 78, 98, 180], [66, 60, 34, 6, -20, lo - 8]), "#171922", 3.5, 20, 7)
+        fall = lambda b: np.interp(b, [0, 48, 72, 100, 180], ([30, 20, -56, -78, -84], [26, 14, -14, -42, -52])[i])
+        for a in np.linspace(80, 280, 12): L([(a, 40, 6), (a + U(-6, 6), 4, 15), (a + U(-10, 10), fall(min(a, 360 - a)) + U(-10, 10), U(6, 16))], U(28, 35), 6)
+        for a in np.linspace(62, 298, 12): b = min(a, 360 - a); L([(a + U(-18, 18), 104, 7), (a + U(-10, 10), 78, 21), (a, 34, 21), (a + U(-12, 12), fall(b) + U(4, 26), U(10, 22))], U(32, 38), 7)
+        for a0, a1, z1, w in ((-60, -76, (-52, -20)[i], 23), (-48, -62, -8, 20), (-36, -44, 10, 17), (-22, -26, 14, 15), (-8, -13, 6, 14), (8, 3, 20, 13), (22, 26, 12, 15), (36, 46, 8, 17), (50, 64, -10, 20), (62, 78, (-56, -22)[i], 23)): L([(a0 * .4, 106, 4), (lerp(a0, a1, .4), 88, 17), (a1, 54, 16), (a1 + U(-6, 6), z1, 11)], w, 7, root=.5)
+        for a0, a1, z1 in ((-90, -84, 40), (-40, -56, 48), (30, 48, 46), (90, 86, 38), (150, 140, 20), (-150, -138, 22), (180, 178, 26), (0, 14, 60)): L([(a0, 112, 6), (lerp(a0, a1, .5), 100, 18), (a1, 72, 24), (a1 + U(-10, 10), z1, 24)], 32, 6)
+        for a, z, e in ((-92, -20, -50), (94, -22, -54), (-116, 10, -30), (120, 6, -34), (-70, 70, 52), (70, 72, 54), (160, -36, -70), (-160, -36, -70)): L([(a, z + 24, 12), (a + 4, z, 22), (a + U(-10, 10), e, U(26, 36))], 13, 5, root=.8)
+    else:  # a hood, and a cloth over the mouth
+        G = np.stack([h.pt(a_ * D, np.linspace(116, np.interp(abs(a_), [0, 40, 62, 80, 110, 180], [74, 66, 28, -40, -96, -110]), 7), np.array([12, 20, 24, 24, 24, 22, 20]), 0) for a_ in np.linspace(-180, 180, 21)[:-1]]); m = 7; F = [(p_ * m + j, ((p_ + 1) % 20) * m + j, ((p_ + 1) % 20) * m + j + 1, p_ * m + j + 1) for p_ in range(20) for j in range(m - 1)] + [tuple(p_ * m for p_ in range(20))]; s.add(h.world(G), F, dye("#2b3033", 5, 0, .12), HEAD, None, None, unit(G.reshape(-1, 3)))
+        P, F = tube(h.world(np.stack([h.pt(t_ * D, z_, 24., 0) for t_, z_ in ((-78, -44), (-66, 26), (-44, 66), (0, 78), (44, 66), (66, 26), (78, -44))])), [.011] * 7, 6); s.add(P, F, "#23282b", HEAD)
+        G = np.stack([h.pt(t_ * D, np.array([-14, -34, -58, -86, -112]), np.array([7, 12, 12, 10, 14]), .3) for t_ in np.linspace(-96, 96, 15)]); P, F = sheet(h.world(G), .005, out=lambda q_: V(0, -1, 0) + 0 * q_); s.add(P, F, dye("#4b5a5e", 6, 0, .14), HEAD)
+    return s, r
+
 def crowd():
     """Ten people far off, in one still mesh: two rows, no two alike."""
     s = Shape("crowd"); g = np.random.default_rng(3); U = g.uniform; TONES = ("#6b6350", "#5d6b62", "#55514f", "#80704f", "#4c4753", "#4a5560", "#746a5c", "#5a6b70", "#66594e", "#8a8273"); w = {}
@@ -449,23 +499,23 @@ def crowd():
         for P, C, N, O, Q in zip(o.P, o.C, o.N, o.O, o.U): s.P.append(P @ R.T + V(x, y, 0)); s.C.append(C); s.N.append(N @ R.T); s.O.append(O @ R.T); s.U.append(Q)
         s.F += [tuple(q + s.n for q in f) for f in o.F]; s.n += o.n
     return s, None
-for made in (oda(), corb(), elna(), *(folk(i) for i in range(4)), crowd()): shapes.append(made[0]); rigs[made[0].name] = made[1]
+for made in (oda(), corb(), elna(), *(folk(i) for i in range(4)), *(diver(n) for n in ("iria", "brother", "diver")), crowd()): shapes.append(made[0]); rigs[made[0].name] = made[1]
 print(f"shapes {time.time() - T0:.1f}s")
 
 # ================================================================ the picture of the faces, then into Blender
-bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene; atlas = np.ones((PX * 2, PX * 4, 4), np.float32)
-SLOTS = ["nil", "oda", "corb", "elna", "folk0", "folk1", "folk2", "folk3"]; WHITE = ((4 - .004), (2 - .008))
+bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene; atlas = np.ones((PX * 3, PX * 4, 4), np.float32)
+SLOTS = ["nil", "oda", "corb", "elna", "folk0", "folk1", "folk2", "folk3", "iria", "brother"]; WHITE = ((4 - .004), (3 - .008))
 for i, n in enumerate(SLOTS):
     if n in faces: c = faces[n]().out(); atlas[(i // 4) * PX:(i // 4 + 1) * PX, (i % 4) * PX:(i % 4 + 1) * PX, :3] = c
 atlas[-8:, -8:] = 1  # cloth and hair look at this corner: white, so only their own colour counts
-img = bpy.data.images.new("faces", PX * 4, PX * 2, alpha=False); img.colorspace_settings.name = "sRGB"; img.pixels.foreach_set(atlas.ravel()); tmp = os.path.join(tempfile.mkdtemp(), "faces.png"); img.filepath_raw = tmp; img.file_format = "PNG"; img.save(); print(f"faces {time.time() - T0:.1f}s, {os.path.getsize(tmp) / 1e3:.0f} kB")
+img = bpy.data.images.new("faces", PX * 4, PX * 3, alpha=False); img.colorspace_settings.name = "sRGB"; img.pixels.foreach_set(atlas.ravel()); tmp = os.path.join(tempfile.mkdtemp(), "faces.png"); img.filepath_raw = tmp; img.file_format = "PNG"; img.save(); print(f"faces {time.time() - T0:.1f}s, {os.path.getsize(tmp) / 1e3:.0f} kB")
 mat = bpy.data.materials.new("person"); mat.use_nodes = True; nt = mat.node_tree; tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = img; nt.links.new(tx.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
 mat2 = mat.copy(); mat2.name = "skin"; SPLIT = lambda n: n == "NilHead"  # only Nil is seen near enough to pay for a second material
 def bake(sh, crease=42):
     P, C, N0, O, U = (np.concatenate(x) for x in (sh.P, sh.C, sh.N, sh.O, sh.U)); me = bpy.data.meshes.new(sh.name); me.from_pydata(P, [], sh.F); me.materials.append(mat); me.materials.append(mat2); isskin = ~np.isnan(U[:, 0]); me.polygons.foreach_set("material_index", [int(SPLIT(sh.name) and isskin[f[0]]) for f in sh.F]); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.faces.ensure_lookup_table()
     bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if np.dot(sum(O[v.index] for v in f.verts), f.normal) < 0]); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); me.shade_smooth(); me.set_sharp_from_angle(angle=crease * D); k = len(me.loops); vi = np.empty(k, int); me.loops.foreach_get("vertex_index", vi)
     cn = np.empty(k * 3); me.corner_normals.foreach_get("vector", cn); cn = cn.reshape(-1, 3); own = np.linalg.norm(N0[vi], axis=1) > .5; cn[own] = N0[vi][own]; me.normals_split_custom_set(cn.tolist()); ca = me.color_attributes.new("Color", "BYTE_COLOR", "CORNER"); ca.data.foreach_set("color", np.c_[(C ** 2.2)[vi], np.ones(k)].ravel().astype(np.float32)); me.color_attributes.active_color = ca; me.color_attributes.render_color_index = 0
-    U = np.where(np.isnan(U), V((4 - .004) / 4, (2 - .008) / 2), U); uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", U[vi].ravel()); ob = bpy.data.objects.new(sh.name, me); scene.collection.objects.link(ob); print(f"{sh.name}: {len(me.polygons)} triangles"); r = rigs.get(sh.name)
+    U = np.where(np.isnan(U), V((4 - .004) / 4, (3 - .008) / 3), U); uv = me.uv_layers.new(name="UVMap"); uv.data.foreach_set("uv", U[vi].ravel()); ob = bpy.data.objects.new(sh.name, me); scene.collection.objects.link(ob); print(f"{sh.name}: {len(me.polygons)} triangles"); r = rigs.get(sh.name)
     if r:
         arm = bpy.data.armatures.new(sh.name + "Rig"); rig = bpy.data.objects.new(sh.name + "Rig", arm); scene.collection.objects.link(rig); bpy.context.view_layer.objects.active = rig; bpy.ops.object.mode_set(mode="EDIT")
         for b, (pa, at) in r.J.items(): e = arm.edit_bones.new(f"{sh.name}_{b}"); e.head = at; e.tail = V(*at) + V(0, 0, .1); e.parent = arm.edit_bones[f"{sh.name}_{pa}"] if pa else None

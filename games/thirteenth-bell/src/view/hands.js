@@ -241,7 +241,7 @@ export async function createHands({ quality = 2 } = {}) {
     const sky = luma(air.uLight.value) / base; lit.light.value.copy(air.uLight.value).multiplyScalar(0.22).add(v.set(0.8, 0.76, 0.74)).multiplyScalar(0.45 + 0.55 * sky); lit.shade.value.copy(air.uShade.value).multiplyScalar(0.55).add(v.set(0.42, 0.33, 0.33)).multiplyScalar(0.45 + 0.55 * sky);
   }
   const out3 = new THREE.Vector3(), homeEmber = embers[0].position.clone();
-  const api = { group, update, light: out3, flare: 0, /** At once in its place: no arm travels when a night begins or is taken up again. */ settle(on) { L.splice(0, 6, ...(on ? REST : POSES.down)); M.splice(0, 3, 0.2, -0.3, 0.12); match.burns = 0; } };
+  const api = { group, update, light: out3, flare: 0, /** At once in its place: no arm travels when a night begins or is taken up again. */ settle(on, unarmed = false) { if (unarmed) R.splice(0, 6, ...POSES.away); L.splice(0, 6, ...(on ? REST : POSES.down)); M.splice(0, 3, 0.2, -0.3, 0.12); match.burns = 0; } };
   update(0, {}); R.splice(0, 6, ...REST);
   return api;
 }

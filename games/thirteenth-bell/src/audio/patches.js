@@ -207,6 +207,8 @@ export const PATCHES = {
     s.play("bell", { g: 0.85, a: 1.5, offset: 0.06 }); s.play("bell", { t: 0.5, g: 0.35, a: 1.8, offset: 0.06, rate: 0.5 });
     d.dip(0.04, 7, 0.12);
   },
+  /** The sea leaves a street, or comes back over it: a long low fall that opens, and what it leaves dripping. */
+  seaParts(d) { const s = d.shot({ gain: 0.9, wet: 0.5, deep: 0.6, rank: 2 }); if (!s) return; s.noise({ from: "sea", type: "lowpass", f: 260, f2: 1500, f3: 240, q: 0.6, a: 1.1, hold: 0.9, d: 3.4, g: 1.1 }); s.tone({ f: 46, f2: 30, a: 0.6, d: 2.8, g: 0.5 }); s.play("splash", { t: 1.6, g: 0.5, rate: 0.5, a: 0.2 }); s.play("bubbles", { t: 2.4, g: 0.14, a: 0.4, cut: 1.2, d: 1.0, rate: 0.7 }); },
   bellBreaks(d) {
     // Two blows of its own voice, each more cracked, then the bronze comes down in pieces and the sea falls as rain.
     const s = d.shot({ gain: 0.8, wet: 0.25, deep: 0.5, rank: 2 });

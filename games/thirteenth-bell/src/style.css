@@ -73,6 +73,12 @@ button, input { font: inherit; color: inherit; }
 .talk .tools { display: flex; justify-content: space-between; gap: 10px; } .talk .tools button { min-height: 44px; font-size: 15px; }
 .talk[data-who="iria"] { grid-template-columns: 1fr auto; } .talk[data-who="iria"] .face { order: 2; margin: 0; } .talk[data-who="iria"] .said { padding: 16px 38px 12px 24px; }
 
+/* the opening: its words low in the middle, the way out of it in the corner */
+.screen-film { display: grid; align-content: space-between; justify-items: center; background: none; pointer-events: none; }
+body[data-screen="film"]:not(.stirred) #pointer { opacity: 0; } /* the drawn pointer comes when the mouse does */
+.screen-film .skip { order: -1; justify-self: end; pointer-events: auto; min-height: 44px; font-size: 16px; } .screen-film .skip kbd { margin-left: 10px; color: var(--mist); font: inherit; font-size: 13px; }
+.screen .caption { margin: 0 0 3vh; padding: 8px 18px; max-width: min(34em, 92vw); min-height: 1.4em; text-align: center; text-wrap: balance; font-size: clamp(18px, 2.4vw, 25px); line-height: 1.4; color: var(--ink); background: rgba(6, 14, 20, 0.62); opacity: 0; } .screen .caption.on { opacity: 1; } .caption b { color: var(--mist); }
+
 /* the day */
 .screen-day { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; }
 .day-head { display: grid; gap: 2px; justify-self: start; padding: 8px 16px 10px; background: var(--panel); text-shadow: 0 0 10px var(--night), 0 0 3px var(--night); } .day-head p { color: var(--ink); max-width: 62ch; font-size: 16px; }
