@@ -68,8 +68,9 @@ Contract: <the exports or window.__game fields you must provide or may use>
 Done when: <the command that passes, e.g. npm run playtest, node dev/look.mjs gate>
 Skills: <the guides to read, e.g. make-game/feel.md, game-library game-feel; plan-codex-art if the task needs pictures, with who owns the plan; always controls.md for input, menus or a HUD; with each library guide, its game-library/ours/ note>
 The user has said: <if your own brief came from `orchestrate-work/kit/brief.mjs`, its path: "read What the person has said there". If not, make this one with it, or copy every preference and past complaint whole from memory and CLAUDE.md; the worker cannot see them>
-Tools: `node dev/play.mjs` to play the build, take pictures, put them in one sheet and enlarge a piece (`playtest.md`, "Play it by hand"); no need to write another. A second Vite server on the same project refuses to start: play a build, or add `--bypass-lock` and a port of your own.
+Tools: `node dev/play.mjs` to play the build, with `--freeze` if it does not wait, take pictures, put them in one sheet and enlarge a piece (`playtest.md`, "Play it by hand"); no need to write another. A second Vite server on the same project refuses to start: play a build, or add `--bypass-lock` and a port of your own.
 Start from: <the code that already does this well: copy how it works, and say in the report where you left it and why>
+Beside others: your scratch folder is <tmp>/<task>-<your name>: write nowhere else in /tmp, and delete only what you made. In a file somebody else also edits, change your lines. Never write the whole file back from a copy.
 Do not: <what is out of scope>; call `codex` directly, or draw pictures that are not in the plan; anything that costs money or uploads the user's files: stop and report.
 Report: at most ten lines: what you did, the files, the command output, what is weak.
 ```

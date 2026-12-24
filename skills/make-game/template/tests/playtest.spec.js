@@ -88,6 +88,46 @@ test("a thumb walks on a phone, whatever number the phone gives the finger", asy
   await context.close();
 });
 
+test("with a thumb on the stick, every button answers the other hand", async ({ browser, browserName }) => {
+  test.skip(browserName !== "chromium", "WebKit gives us no finger");
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.waitForFunction(() => window.__game?.state.ready);
+  await page.getByRole("button", { name: "Play" }).tap();
+  await expect(page.locator("#touch")).toBeVisible();
+  const cdp = await context.newCDPSession(page);
+  const send = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const thumb = { x: 80, y: 270, id: 1 };
+  await send("touchStart", { ...thumb, y: 300 });
+  await send("touchMove", thumb);
+  // A tap of 70 ms, as people do. The thumb never lifts.
+  const tap = async (button) => {
+    const r = await button.boundingBox(), other = { x: r.x + r.width / 2, y: r.y + r.height / 2, id: 2 };
+    await send("touchStart", thumb, other);
+    await page.waitForTimeout(70);
+    await send("touchEnd", other);
+  };
+  // Your verbs: what each one changes in the state, so that a tap which is over too soon shows. A line for each button:
+  //   jump: () => page.waitForFunction(() => window.__game.state.jumps > 0),
+  const DOES = {};
+  for (const name of await page.locator("#touch button[data-name]").evaluateAll((all) => all.map((b) => b.dataset.name))) {
+    expect(Object.keys(DOES), `say in DOES what "${name}" does`).toContain(name);
+    await tap(page.locator(`#touch [data-name="${name}"]`));
+    await DOES[name]();
+  }
+  const screen = (name) => page.waitForFunction((name) => window.__game.state.screen === name, name, { timeout: 10_000 });
+  await tap(page.getByRole("button", { name: "Pause" }));
+  await screen("pause");
+  await tap(page.getByRole("button", { name: "Settings" }));
+  await screen("settings");
+  await tap(page.getByRole("button", { name: "Back" }));
+  await screen("pause");
+  await tap(page.getByRole("button", { name: "Resume" }));
+  await screen("play");
+  await context.close();
+});
+
 test("no on-screen control touches another or leaves the screen", async ({ browser }) => {
   for (const viewport of [{ width: 360, height: 640 }, { width: 375, height: 667 }, { width: 667, height: 375 }]) {
     const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true });

@@ -2,6 +2,7 @@
 // right thumb. The rules are in the make-game skill, controls.md. They show at the first touch, or at once on a touch-only device.
 //
 // A finger's id can be any number, below zero too. "No finger" is null, never -1: real phones broke on that and no emulator showed it.
+import { secondFinger } from "./hands.js";
 
 const THROW = 44; // fixed: css pixels from rest to full push
 const DEAD = 0.18; // fixed: a resting thumb trembles this much
@@ -19,11 +20,13 @@ const CSS = `
 #touch button.held { background: rgba(255,255,255,.35); }`;
 
 /**
- * buttons: [{ name, label }], the one pressed most first: it is the big one. Eight at most.
+ * buttons: [{ name, label, least }], the one pressed most first: it is the big one. Eight at most.
+ * least: the shortest time in ms a press counts as held. A tap lasts 60 to 80, so a guard that has to meet a blow needs more.
  * active() says whether the game is being played: while a menu is open the controls hide and let go of everything.
  */
 export function createTouch({ buttons = [], active, onMove, onPress = () => {}, onRelease = () => {}, onPause }) {
   if (buttons.length > 1 + RINGS[0].holds + RINGS[1].holds) throw new Error("too many buttons for one thumb");
+  secondFinger(); // the menus too: they open with the thumb still down
   const root = document.createElement("div");
   root.id = "touch";
   root.hidden = true;
@@ -33,6 +36,9 @@ export function createTouch({ buttons = [], active, onMove, onPress = () => {}, 
   const knob = ring.firstElementChild;
   const stick = { id: null, x: 0, y: 0 };
   const held = new Map(); // finger id -> button
+  const least = new Map(buttons.map((b) => [b.name, b.least ?? 0]));
+  const since = new Map(); // button -> when it was pressed
+  const late = new Set(); // buttons already let go of whose shortest time is not over
   let on = matchMedia("(pointer: coarse)").matches;
 
   buttons.forEach(({ name, label }, i) => {
@@ -72,6 +78,11 @@ export function createTouch({ buttons = [], active, onMove, onPress = () => {}, 
   function dropButton(id) {
     const node = held.get(id);
     if (!held.delete(id)) return;
+    if (active() && performance.now() - since.get(node) < least.get(node.dataset.name)) late.add(node);
+    else release(node);
+  }
+  function release(node) {
+    late.delete(node);
     node.classList.remove("held");
     onRelease(node.dataset.name);
   }
@@ -81,8 +92,10 @@ export function createTouch({ buttons = [], active, onMove, onPress = () => {}, 
     on = true;
     if (!active()) return;
     const node = e.target.closest?.("#touch button");
-    if (node?.classList.contains("pause")) return; // a plain click
+    if (node?.classList.contains("pause")) return; // a click; hands.js makes the one of a second finger
     if (node) {
+      if (late.has(node)) release(node);
+      since.set(node, performance.now());
       held.set(e.pointerId, node);
       node.classList.add("held");
       onPress(node.dataset.name);
@@ -117,6 +130,7 @@ export function createTouch({ buttons = [], active, onMove, onPress = () => {}, 
   return function update() {
     const playing = active();
     root.hidden = !(on && playing);
+    for (const node of [...late]) if (!playing || performance.now() - since.get(node) >= least.get(node.dataset.name)) release(node);
     if (playing) return;
     dropStick();
     for (const id of [...held.keys()]) dropButton(id);

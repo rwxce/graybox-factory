@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { thumb } from "./hands.js";
 
 // The two control kits of the make-game skill on a bare page: no game and no server needed.
 const skill = join(import.meta.dirname, "../skills/make-game");
-const FILES = { "/touch.js": "template/src/touch.js", "/mouse.js": "kit/mouse.js" };
+const FILES = { "/touch.js": "template/src/touch.js", "/hands.js": "template/src/hands.js", "/mouse.js": "kit/mouse.js" };
 async function open(page, body) {
   await page.route("http://kit.test/**", (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -94,4 +95,59 @@ test("the mouse is asked for once per start, kept through a choice, and a choice
   expect(await read()).toMatchObject({ freed: 1, held: false });
   await page.mouse.click(640, 100);
   expect(await read()).toMatchObject({ asks: 2, refused: 0, held: true });
+});
+
+test("with a thumb on the stick, every button answers another finger, and a short tap lasts as long as its verb needs", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  await open(page, `<button id="menu" style="position:fixed;left:380px;top:20px;width:80px;height:60px">Menu</button><script type="module">
+    import { createTouch } from "/touch.js";
+    window.log = [];
+    const say = (what) => (n) => log.push([what, n, performance.now()]);
+    document.getElementById("menu").onclick = () => log.push(["click", "menu"]);
+    const update = createTouch({
+      buttons: [{ name: "attack", label: "Hit" }, { name: "guard", label: "Guard", least: 300 }, { name: "roll", label: "Roll" }], active: () => !window.closed_,
+      onMove: () => {}, onPress: say("press"), onRelease: say("release"), onPause: () => log.push(["click", "pause"]),
+    });
+    const loop = () => { update(); requestAnimationFrame(loop); }; loop();
+    window.ready = true;
+  </script>`);
+  const took = () => page.evaluate(() => log.splice(0));
+  const hand = await thumb(page, [80, 300]);
+  await expect(page.locator("#touch")).toBeVisible();
+  for (const name of ["pause", "menu"]) {
+    await hand.tap(name === "menu" ? "#menu" : "#touch .pause");
+    expect(await took(), `${name}, once`).toEqual([["click", name]]);
+  }
+  for (const [name, least] of [["attack", 0], ["guard", 300], ["roll", 0]]) {
+    await hand.tap(`[data-name=${name}]`); // it lasts about 60 ms
+    await expect.poll(() => page.evaluate(() => log.length)).toBe(2);
+    const [press, release] = await took();
+    expect([press.slice(0, 2), release.slice(0, 2)]).toEqual([["press", name], ["release", name]]);
+    expect(release[2] - press[2], name).toBeGreaterThanOrEqual(least);
+  }
+  // Tapped twice inside that time: two whole presses. And when a menu opens, nothing stays held.
+  await hand.tap("[data-name=guard]");
+  await hand.tap("[data-name=guard]");
+  await page.evaluate(() => { window.closed_ = true; });
+  await expect.poll(() => page.evaluate(() => log.map(([x]) => x))).toEqual(["press", "release", "press", "release"]);
+  await page.close();
+});
+
+test("a finger never makes the game hold the mouse, which would leave every finger without a place", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  await open(page, `<button style="display:block;width:200px;height:100px">Play</button><canvas></canvas><script type="module">
+    import { createMouse } from "/mouse.js";
+    const canvas = document.querySelector("canvas");
+    window.asks = 0;
+    canvas.requestPointerLock = async () => { asks++; };
+    const mouse = createMouse(canvas, { onFreed: () => {} });
+    document.querySelector("button").onclick = () => mouse.grab();
+    window.ready = true;
+  </script>`);
+  await page.touchscreen.tap(100, 50);
+  await page.waitForTimeout(150);
+  expect(await page.evaluate(() => asks)).toBe(0);
+  await page.mouse.click(100, 50); // the same computer, now with its mouse
+  expect(await page.evaluate(() => asks)).toBe(1);
+  await page.close();
 });

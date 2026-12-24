@@ -69,7 +69,7 @@ test("a brief carries every preference whole, says what is struck out, and stays
     writeFileSync(task, "Goal: a boat that floats.");
     writeFileSync(rules, "# X\n\n## The way we work\n\n- Row together.\n- Rest.\n\n## Other\n\nnot this\n");
     const KIT_BRIEF = join(import.meta.dirname, "../skills/orchestrate-work/kit/brief.mjs");
-    const run = (to, ...more) => spawnSync(process.execPath, [KIT_BRIEF, "--task", task, "--memory", memory, "--rules", rules, "--out", to, ...more], { encoding: "utf8" });
+    const run = (to, ...more) => spawnSync(process.execPath, [KIT_BRIEF, "--task", task, "--memory", memory, "--rules", rules, "--out", to, ...more], { encoding: "utf8", env: { ...process.env, TMPDIR: dir, TMP: dir, TEMP: dir } });
     const brief = () => readFileSync(out, "utf8");
 
     const plain = run(out);
@@ -78,6 +78,12 @@ test("a brief carries every preference whole, says what is struck out, and stays
     expect(plain.stdout).toContain("harbour (project)");
     for (const text of ["Goal: a boat that floats.", "Tea: always green\n\nFirst line.\n\n---\n\nLast line about tea.", "Paints boats.", "- Row together.\n- Rest."]) expect(brief()).toContain(text);
     for (const text of ["Opens in May", "the index", "not this"]) expect(brief()).not.toContain(text);
+
+    // Two workers, two scratch folders, both there already.
+    const scratch = () => brief().match(/Your scratch folder is `([^`]+)`/)[1], one = scratch();
+    run(out);
+    expect(scratch()).not.toBe(one);
+    for (const folder of [one, scratch()]) expect(existsSync(folder)).toBe(true);
 
     expect(run(out, "--strike", "tea: nobody drinks here", "--add", "harbour").status).toBe(0);
     for (const text of ["**Struck out for this task:** nobody drinks here", "Last line about tea.", "Opens in May."]) expect(brief()).toContain(text);

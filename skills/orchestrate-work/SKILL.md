@@ -23,7 +23,7 @@ node skills/orchestrate-work/kit/brief.mjs --task <task.md> --out <folder outsid
   --strike "music-taste: this piece has no sound"
 ```
 
-It puts in every memory of type user and feedback, whole, and "The way we work". Do not choose which ones matter: that is how one gets lost. Strike out only what clearly does not touch the piece; the worker sees it and your reason, and can object. The program names the memories it left out for their type: read those names, and `--add` the ones that help. Start the worker with the path of the brief. It is private, so the program refuses to write it inside a git working tree.
+It puts in every memory of type user and feedback, whole, "The way we work", and a scratch folder for this worker alone. Do not choose which ones matter: that is how one gets lost. Strike out only what clearly does not touch the piece; the worker sees it and your reason, and can object. The program names the memories it left out for their type: read those names, and `--add` the ones that help. Start the worker with the path of the brief. It is private, so the program refuses to write it inside a git working tree.
 
 **At the start, write down the review**, or it will be forgotten when everything is finished and the chat has been summarised twice. In Orca, make it a task that depends on all the others:
 

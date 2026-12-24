@@ -3,12 +3,15 @@
 // Ask for the mouse once, inside the click that starts or resumes play, and keep it until Escape. Do not let go of it for a
 // dialogue, a card or a map: Safari refuses a request that does not come from a click, so asking again later fails.
 // While a choice is open the game moves a pointer of its own over it, and clicks with it.
+// Never asked for after a touch: while a page holds the mouse, every finger is told at 0, 0.
 
 const SNATCHED = 400; // fixed: ms; some browsers grant the mouse and take it back at once, and that is not Escape
 
 /** choosing(): a choice is open over the game. onFreed(): the player took the mouse back with Escape, so pause. */
 export function createMouse(canvas, { choosing = () => false, onFreed }) {
   let wanted = false, held = false, since = 0, asked = -Infinity, tries = 0;
+  let finger = false; // the last hand on the glass or the mouse
+  for (const type of ["pointerdown", "pointermove"]) addEventListener(type, (e) => { if (e.isTrusted) finger = e.pointerType === "touch"; }, true);
   let x = innerWidth / 2, y = innerHeight / 2, shown = false;
   const locked = () => document.pointerLockElement === canvas;
   const over = () => locked() && choosing();
@@ -69,7 +72,7 @@ export function createMouse(canvas, { choosing = () => false, onFreed }) {
 
   return {
     /** Call it straight from the click that starts or resumes play. */
-    grab() { wanted = true; tries = 0; ask(); },
+    grab() { if (finger) return; wanted = true; tries = 0; ask(); },
     /** Only for a pause, the end or the title. */
     release() { wanted = false; if (document.pointerLockElement) document.exitPointerLock(); },
     /** Once a frame. */

@@ -14,6 +14,7 @@ In another language or engine, keep the behaviour and port the checks with it.
 
 - **Held by the game** from the click on Play until Escape. Escape gives it back and pauses; Resume takes it again. Moving it aims, steers or looks, with no button held. Mouse up looks up, unless the user asks otherwise.
 - **Asked for once, inside that click**, and never let go of for a dialogue, a card, a shop or a map. Safari refuses a request that does not come from a click. While a choice is open the game moves its own pointer over it: `createMouse` does it.
+- **Never after a touch**: while a page holds the mouse, every finger is told at 0, 0. `createMouse` sees to it.
 - **Remote desktop** sends positions and no movement, so no game that holds the mouse works through it. Say so; it is not a bug.
 - No headless browser grants the mouse. `tests/controls-kit.spec.js` in the graybox-factory repository shows how to stand in for Safari's rule.
 
@@ -27,6 +28,8 @@ In another language or engine, keep the behaviour and port the checks with it.
 - **An aiming mark** makes sense with a mouse; under a thumb, the hero can show where it looks.
 - **The picture fills the screen both ways up**, clear of the notch and of the thumbs.
 - **A finger's number can be anything, below zero too.** "No finger" is `null`. `npm run check:tuning` refuses `-1` and `id >= 0`.
+- **A second finger makes no click**, in any browser. With a thumb on the stick, whatever waits for a click is deaf: pause, a map, a menu that opens. `src/hands.js` gives that finger its click, and `touch.js` already calls it.
+- **A tap lasts 60 to 80 ms.** A verb that has to meet a moment, as a guard, needs `least` on its button, or it is over before the blow.
 - Test two thumbs at once: walking while attacking, and each one letting go first.
 
 ## Choices
@@ -44,6 +47,7 @@ Cards, dialogues, shops, maps: anything that opens over the game and asks.
 - open every menu: no option is lit;
 - fingers numbered 1, 0, -1 and -1258183405 all walk, and stop when they let go;
 - at 360x640, 375x667 and 667x375 no control touches another or leaves the screen;
+- with a thumb held on the stick, every button on the glass and in the menus answers another finger, and each timed verb works with a 70 ms tap;
 - each verb in `GAME.md`, done once with only the keyboard and mouse, and once with only fingers.
 
 An emulated phone is not a phone. When you hand over, say which real devices nobody has tried.
