@@ -24,7 +24,7 @@ One question at a time, in the user's language and in plain words. Skip what the
 7. **How should it look?** *Colourful bricks · hand-drawn · dark and realistic*, or their own pictures
 8. **Which games is it like, and what do you not want from them?** *Like Mario Kart, but without items*
 9. **Where is it played, and for how long?** *On a phone, three minutes · on a computer, an afternoon*
-10. **When you die or close it, where do you come back?** *At the boss's door · at the start of the level · from zero, that is the point*
+10. **When you die or close it, where do you come back?** *At the last save point, a minute back · at the boss's door · from zero, that is the point*
 11. **Do you choose where to go, or is there an order?** *Map 1, then 2, then 3 · a map with roads to choose · all open*. Skip it if the game has one place
 
 If an answer is vague ("a fun game"), ask once for a moment: "Tell me ten seconds of playing it." Then move on.
@@ -87,7 +87,7 @@ One page, whatever the mode. Use the user's own words where they gave them, and 
 **Like these, and why they work:** three or four hits of the same kind, and the pattern taken from each
 **Win and lose:**
 **The road:** the order of the levels, who chooses it, and what opens the next one
-**Coming back:** where you return after dying in a level and at a boss, when it saves, and what Continue gives you back
+**Coming back:** the save points along the way, how much is played again after dying in a level and at a boss, and what Continue gives you back. Unless starting over is the point, dying returns you to the last save point (`game-library/ours/save-systems.md`)
 **Controls:** each verb, with its key and its button on a phone
 **Looks and sounds like:** the three target shots, the style picture, the palette, the key light, the effects that carry the mood, the sound (from `design/look/look.md`)
 **Plays on:** devices, controls, length of a session
