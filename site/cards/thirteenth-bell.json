@@ -10,22 +10,22 @@
   },
   "texts": {
     "en": {
-      "tagline": "Thirteen strokes before the sea closes",
-      "about": "Each night a bell of thirteen strokes holds the sea open over a drowned city. Go down with a lantern, bring back up to five embers and keep the five districts of your own city lit. One more ember, or home?",
+      "tagline": "The sea opens every night",
+      "about": "Thirteen strokes of a bell hold the sea open over a drowned city. Go down with a lantern and bring back embers to keep your own city lit. One more, or home?",
       "button": "Take the lantern",
       "controls": "WASD and mouse · Click to strike · Right button to guard · Space to dodge · Hold E to take an ember",
       "inList": "a drowned city that opens for thirteen strokes of a bell"
     },
     "ca": {
-      "tagline": "Tretze campanades abans que el mar es tanqui",
-      "about": "Cada nit, les tretze campanades mantenen el mar obert sobre una ciutat ofegada. Baixa-hi amb un fanal, torna amb cinc brases com a molt i mantén encesos els cinc barris de la teva ciutat. Una brasa més, o cap a casa?",
+      "tagline": "El mar s’obre cada nit",
+      "about": "Tretze campanades mantenen el mar obert sobre una ciutat ofegada. Baixa-hi amb un fanal i torna amb brases per mantenir encesa la teva. Una més, o cap a casa?",
       "button": "Agafa el fanal",
       "controls": "WASD i ratolí · Clic per atacar · Botó dret per parar el cop · Espai per esquivar · Mantén E per agafar una brasa",
       "inList": "una ciutat ofegada que s’obre durant tretze campanades"
     },
     "es": {
-      "tagline": "Trece campanadas antes de que el mar se cierre",
-      "about": "Cada noche, las trece campanadas mantienen el mar abierto sobre una ciudad ahogada. Baja con un farol, vuelve con cinco brasas como mucho y mantén encendidos los cinco barrios de tu ciudad. ¿Una brasa más, o a casa?",
+      "tagline": "El mar se abre cada noche",
+      "about": "Trece campanadas mantienen el mar abierto sobre una ciudad ahogada. Baja con un farol y vuelve con brasas para mantener encendida la tuya. ¿Una más, o a casa?",
       "button": "Coge el farol",
       "controls": "WASD y ratón · Clic para atacar · Botón derecho para parar el golpe · Espacio para esquivar · Mantén E para coger una brasa",
       "inList": "una ciudad ahogada que se abre durante trece campanadas"
