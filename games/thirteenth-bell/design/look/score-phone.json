@@ -8,18 +8,18 @@
       "finish": 4,
       "faults": [
         {
-          "what": "The menu panel covers the foot of the stair and most of the lantern's reflection, the point where the steps enter the sea",
-          "where": "x 526-844, y 264-382",
-          "serious": false
-        },
-        {
-          "what": "The two menu rows run off the right edge without a margin and look cut",
-          "where": "x 800-844, y 264-382",
+          "what": "The menu panel covers the foot of the stair and nearly all of the lantern's reflection, the point where the steps enter the sea",
+          "where": "x 490-820, y 264-382",
           "serious": false
         },
         {
           "what": "The stair shows its side as a sawtooth and hardly any tread",
           "where": "x 475-844, y 70-300",
+          "serious": false
+        },
+        {
+          "what": "Stone joints, barnacles and kelp show through the translucent menu panel and make its lower row a little busy",
+          "where": "x 490-820, y 264-382",
           "serious": false
         }
       ]
