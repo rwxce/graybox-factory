@@ -1,0 +1,38 @@
+{
+  "order": 9,
+  "name": "The Thirteenth Bell",
+  "language": {
+    "key": "thirteenth-bell.settings",
+    "field": "lang"
+  },
+  "film": {
+    "file": "thirteenth-bell-film"
+  },
+  "texts": {
+    "en": {
+      "tagline": "Thirteen strokes before the sea closes",
+      "about": "Each night a bell of thirteen strokes holds the sea open over a drowned city. Go down with a lantern, bring back up to five embers and keep the five districts of your own city lit. One more ember, or home?",
+      "button": "Take the lantern",
+      "controls": "WASD and mouse · Click to strike · Right button to guard · Space to dodge · Hold E to take an ember",
+      "inList": "a drowned city that opens for thirteen strokes of a bell"
+    },
+    "ca": {
+      "tagline": "Tretze campanades abans que el mar es tanqui",
+      "about": "Cada nit, les tretze campanades mantenen el mar obert sobre una ciutat ofegada. Baixa-hi amb un fanal, torna amb cinc brases com a molt i mantén encesos els cinc barris de la teva ciutat. Una brasa més, o cap a casa?",
+      "button": "Agafa el fanal",
+      "controls": "WASD i ratolí · Clic per atacar · Botó dret per parar el cop · Espai per esquivar · Mantén E per agafar una brasa",
+      "inList": "una ciutat ofegada que s’obre durant tretze campanades"
+    },
+    "es": {
+      "tagline": "Trece campanadas antes de que el mar se cierre",
+      "about": "Cada noche, las trece campanadas mantienen el mar abierto sobre una ciudad ahogada. Baja con un farol, vuelve con cinco brasas como mucho y mantén encendidos los cinco barrios de tu ciudad. ¿Una brasa más, o a casa?",
+      "button": "Coge el farol",
+      "controls": "WASD y ratón · Clic para atacar · Botón derecho para parar el golpe · Espacio para esquivar · Mantén E para coger una brasa",
+      "inList": "una ciudad ahogada que se abre durante trece campanadas"
+    }
+  },
+  "readme": {
+    "about": "A bell of thirteen strokes holds the sea open over a drowned city: one more ember, or home?",
+    "picture": "a hand holds up a lantern in a flooded street at night, before one of the Drowned in a helmet grown over with coral"
+  }
+}
