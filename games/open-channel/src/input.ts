@@ -1,4 +1,5 @@
 // One input object. The keyboard, the mouse, the touch controls and window.__game.setInput all write here.
+import { calmMouse, secondFinger } from './hands'
 import { tune } from './tuning.js'
 
 export const input = {
@@ -17,6 +18,7 @@ function axes() {
   input.run = k('ShiftLeft') || k('ShiftRight')
 }
 export function setupInput(canvas: HTMLElement, onPause: () => void, active: () => boolean) {
+  secondFinger('button, #page'); calmMouse()
   // the mouse wheel turns the volume knob under the desk (down lowers it)
   addEventListener('wheel', (e) => { if (active()) input.volStep -= Math.sign(e.deltaY) * 0.06 }, { passive: true })
   addEventListener('keydown', (e) => {

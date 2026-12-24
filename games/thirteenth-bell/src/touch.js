@@ -1,5 +1,7 @@
 // The thumbs: a stick that starts where the left one lands, a drag on the right that looks, and buttons in an arc round the right one.
 // From the template (controls.md), with the look added. A finger's id can be any number, below zero too: "no finger" is null.
+import { secondFinger } from "./hands.js";
+
 const THROW = 46; // fixed: css pixels from rest to full push
 const EDGE = 1.55; // fixed: pushed this far beyond, she runs
 const HOME = { x: 74, y: 76, r: 140 }; // fixed: css pixels from the corner and across, where a thumb takes the stick; everywhere else a finger looks
@@ -11,7 +13,7 @@ const ICONS = { // drawn on 24 by 24
 };
 /** buttons: [{ name, label }], the most used first: it is the big one. onLook(dx, dy) in css pixels. onMove(x, y, run). */
 export function createTouch({ buttons, active, onMove, onLook, onPress, onRelease, onPause, words }) {
-  const root = document.createElement("div"); root.id = "touch"; root.hidden = true;
+  secondFinger("button, .talk"); const root = document.createElement("div"); root.id = "touch"; root.hidden = true;
   root.innerHTML = '<div class="stick"><i></i></div>'; document.body.append(root);
   const ring = root.querySelector(".stick"), knob = ring.firstElementChild, stick = { id: null, x: 0, y: 0 }, eye = { id: null, x: 0, y: 0 }, held = new Map();
   let on = matchMedia("(pointer: coarse)").matches;
@@ -29,11 +31,10 @@ export function createTouch({ buttons, active, onMove, onLook, onPress, onReleas
 
   function dropStick() { if (stick.id === null) return; stick.id = null; ring.style.translate = knob.style.translate = ""; ring.classList.remove("edge"); onMove(0, 0, false); }
   function dropButton(id) { const node = held.get(id); if (!held.delete(id)) return; node.classList.remove("held"); onRelease(node.dataset.name); }
-  let pausing = null; // the second finger that went down on the pause button
   addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "touch") return;
     on = true; if (!active()) return;
-    const node = e.target.closest?.("#touch button"); if (node?.classList.contains("pause")) { if (!e.isPrimary) pausing = e.pointerId; return; } // one finger is a plain click; browsers make no click for a second one
+    const node = e.target.closest?.("#touch button"); if (node?.classList.contains("pause")) return; // a click; hands.js makes the one of a second finger
     if (node) { held.set(e.pointerId, node); node.classList.add("held"); onPress(node.dataset.name); }
     // The thumb that guards can go on looking: any finger on the right that is not the stick turns the head.
     if (!node && stick.id === null && Math.hypot(e.clientX - HOME.x, e.clientY - innerHeight + HOME.y) < HOME.r) {
@@ -48,7 +49,7 @@ export function createTouch({ buttons, active, onMove, onLook, onPress, onReleas
     knob.style.translate = `${x * THROW * 0.6}px ${y * THROW * 0.6}px`; ring.classList.toggle("edge", push > EDGE);
     if (push < DEAD) onMove(0, 0, false); else onMove(x, y, push > EDGE);
   });
-  for (const type of ["pointerup", "pointercancel"]) addEventListener(type, (e) => { if (pausing !== null && e.pointerId === pausing) { pausing = null; if (type === "pointerup" && document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".pause") === pause) onPause(); } if (stick.id !== null && e.pointerId === stick.id) dropStick(); if (eye.id !== null && e.pointerId === eye.id) eye.id = null; dropButton(e.pointerId); });
+  for (const type of ["pointerup", "pointercancel"]) addEventListener(type, (e) => { if (stick.id !== null && e.pointerId === stick.id) dropStick(); if (eye.id !== null && e.pointerId === eye.id) eye.id = null; dropButton(e.pointerId); });
   addEventListener("touchmove", (e) => active() && e.cancelable && e.preventDefault(), { passive: false }); // no scroll, no zoom while playing
   addEventListener("contextmenu", (e) => e.preventDefault());
   return {

@@ -1,5 +1,6 @@
 // One input object for the simulation. The keyboard, the mouse, the touch controls and window.__game.setInput
 // all write here; the minigame overlay writes castPoint / castKey / castHit.
+import { calmMouse, secondFinger } from './hands.ts'
 import { newInput, type Input } from './sim.ts'
 import { tune } from './tuning.ts'
 
@@ -19,6 +20,7 @@ export function applyLook(casting: boolean) {
 
 type Hooks = { pause: () => void; active: () => boolean; casting: () => boolean; castKey: (k: number) => void; castHit: () => void }
 export function setupInput(canvas: HTMLElement, h: Hooks) {
+  secondFinger(); calmMouse()
   const axes = () => {
     const k = (c: string) => keys.has(c)
     if (h.casting()) { inp.mx = 0; inp.mz = 0; return }

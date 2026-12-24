@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { phone, thumb } from "./hands.js";
 
 const errorsOf = (page) => {
   const errors = [];
@@ -43,4 +44,32 @@ test("Seven Days Owed follows the language of the page, not the browser's, and k
   await page.reload();
   await expect(play("Play")).toBeVisible({ timeout: 60_000 });
   await context.close();
+});
+
+test("Seven Days Owed: with a thumb on the glass another finger hurries a talk, answers it, and leaves the pause", async ({ browser }) => {
+  const { page, errors, close } = await phone(browser, "/en/seven-days-owed/");
+  await page.waitForFunction(() => window.__game?.state.ready);
+  const walk = () => page.evaluate(() => { window.__game.world.choice = null; window.__game.go("grave", 1); });
+  await page.evaluate(() => window.__game.start("warrior", 7));
+  await walk();
+  await page.waitForTimeout(400);
+  const hand = await thumb(page, [150, 220]), title = () => page.evaluate(() => window.__game.world.choice?.title), screen = () => page.evaluate(() => window.__game.state.screen);
+  await page.evaluate(() => window.__game.start("warrior", 7)); // the talk opens with the thumb still down
+  await expect(page.locator(".choice.talk")).toBeVisible();
+  await page.waitForTimeout(600); // a panel takes no answer in its first moments
+  await expect(async () => { if (!(await page.locator(".choice.talk.asked").count())) await hand.tap(".choice.talk .line"); await expect(page.locator(".choice.talk.asked")).toBeVisible({ timeout: 200 }); }).toPass({ timeout: 20_000 });
+  const asked = await title();
+  await page.waitForTimeout(600);
+  await hand.tap(".answers .btn");
+  await expect.poll(title).not.toBe(asked);
+  await walk();
+  await page.waitForTimeout(400);
+  await hand.tap("[data-in=pause]");
+  await expect.poll(screen).toBe("pause");
+  await page.waitForTimeout(400);
+  await hand.tap(".screen.pause .btn");
+  await expect.poll(screen).toBe("play");
+  await hand.lift();
+  expect(errors).toEqual([]);
+  await close();
 });

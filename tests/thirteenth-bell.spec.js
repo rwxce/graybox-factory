@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { phone, thumb } from "./hands.js";
 
 test("The Thirteenth Bell opens in the visitor's language, and a held hand takes the first ember", async ({ browser }, info) => {
   test.setTimeout(240_000); // drawn without a graphics card
@@ -26,4 +27,20 @@ test("The Thirteenth Bell opens in the visitor's language, and a held hand takes
   await page.screenshot({ path: info.outputPath("thirteenth-bell.png") });
   expect(errors).toEqual([]);
   await context.close();
+});
+
+test("The Thirteenth Bell: with a thumb on the stick another finger pauses and goes on", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { page, errors, close } = await phone(browser, "/en/thirteenth-bell/");
+  await page.waitForFunction(() => window.__game?.state.ready, null, { timeout: 90_000 });
+  await page.evaluate(() => window.__game.start(2));
+  const hand = await thumb(page, [74, 314]), screen = () => page.evaluate(() => window.__game.menu.screen);
+  await hand.tap("#touch .pause");
+  await expect.poll(screen).toBe("pause");
+  await page.waitForTimeout(500);
+  await hand.tap("#menu button");
+  await expect.poll(screen).toBe("play");
+  await hand.lift();
+  expect(errors).toEqual([]);
+  await close();
 });

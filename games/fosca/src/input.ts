@@ -1,4 +1,5 @@
 // Keyboard, mouse and touch, reduced to what the sub understands.
+import { calmMouse, secondFinger } from './hands'
 import type { Controls } from './sub'
 
 export const controls: Controls = { thrust: 0, turn: 0, lift: 0, yaw: 0, pitch: 0, boost: false }
@@ -12,6 +13,7 @@ const stick = { x: 0, y: 0 }, mouse = { yaw: 0, pitch: 0 }, pad = { up: false, d
 export const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window
 
 export function setupInput() {
+  secondFinger(); calmMouse()
   document.body.classList.toggle('touch', touch)
   addEventListener('keydown', (e) => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
