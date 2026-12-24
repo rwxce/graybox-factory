@@ -1,5 +1,6 @@
 # The hands, the lantern and the blade, drawn from nothing.
 #   Blender --background --python-exit-code 1 --python models/hands.build.py -- src/assets/models/hands.glb
+#   and the same with  -- src/assets/models/hands-lite.glb --lite  for phones: run both after a change.
 #
 # All is placed in the space of the style picture's camera (design/references/hands/parts.md): P(px, py, d) is the pixel of the
 # picture at d metres from the eye. x right, y up, z towards us; it is turned to Blender's axes only when a mesh is written.
@@ -13,6 +14,8 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import delaunay_2d_cdt
 
 OUT = sys.argv[sys.argv.index("--") + 1]
+LITE = "--lite" in sys.argv                                 # for phones: the same drawing with about a quarter of the triangles
+def few(full, lite): return lite if LITE else full
 FOCAL, CX, CY = 1090.0, 836.0, 470.5
 rng = random.Random(13)
 V = lambda *a: np.array(a, float)
@@ -97,11 +100,13 @@ def sweep(m, path, section, color, up=None, closed=False, cap=True):
     f = [(i * s + j, i * s + (j + 1) % s, ((i + 1) % n) * s + (j + 1) % s, ((i + 1) % n) * s + j) for i in range(n if closed else n - 1) for j in range(s)]
     if cap and not closed: f += [tuple(reversed(range(s))), tuple((n - 1) * s + j for j in range(s))]
     k = len(m.f); return m.add(vs, f, cs).solid(k)
-def circle(r, k=10, squash=1): return [(r * math.cos(a * 2 * math.pi / k), r * squash * math.sin(a * 2 * math.pi / k)) for a in range(k)]
+def circle(r, k=10, squash=1):
+    k = few(k, max(5, round(k * .6))); return [(r * math.cos(a * 2 * math.pi / k), r * squash * math.sin(a * 2 * math.pi / k)) for a in range(k)]
 def tube(m, path, r, color, k=8, **o): return sweep(m, path, lambda i, t: circle(r(t) if callable(r) else r, k), color, **o)
 
 def lathe(m, at, axis, profile, color, k=32, arc=(0, 2 * math.pi), jitter=0, face=None):
     """profile: (radius, height along the axis)."""
+    k = few(k, max(6, round(k * .55)))
     axis = unit(axis); u = unit(np.cross(axis, V(0, 0, 1) if abs(axis[2]) < .9 else V(1, 0, 0))); w = np.cross(axis, u); full = arc[1] - arc[0] > 6.28; n = k if full else k + 1; vs, cs = [], []
     for a in range(n):
         q = arc[0] + (arc[1] - arc[0]) * a / k; d = u * math.cos(q) + w * math.sin(q); wob = 1 + jitter * (rng.random() - .5)
@@ -136,7 +141,7 @@ def curve(pts, n):
 
 def stroke(m, tree, pts, width, color=LINE, eye=True, n=None, taper=(0, 0), lift=LIFT):
     """A line that swells in the middle and dies at the ends. taper: how wide each end stays, 0 to 1."""
-    n = n or max(6, len(pts) * 4); hits = [onto(tree, p, eye) for p in curve(pts, n)]; run = []
+    n = few(n or max(6, len(pts) * 4), max(5, (n or len(pts) * 4) // 2)); hits = [onto(tree, p, eye) for p in curve(pts, n)]; run = []
     def flush():
         if len(run) < 3: run.clear(); return
         vs, ns = [], []
@@ -150,6 +155,7 @@ def stroke(m, tree, pts, width, color=LINE, eye=True, n=None, taper=(0, 0), lift
     flush()
 
 def patch(m, tree, pts, color, step=.006, rounded=3, eye=True, plane=None, lift=LIFT):
+    step *= few(1, 2)
     """A flat painted shape: an outline seen by the picture's camera (or on a plane: origin, u, w), filled and laid on the surface."""
     pts = [np.asarray(p, float) for p in pts]; k = len(pts); ring = []
     tip = [i for i in range(k) if np.dot(unit(pts[i - 1] - pts[i]), unit(pts[(i + 1) % k] - pts[i])) > -.25] or [0]     # tips stay sharp, the rest flows
@@ -177,6 +183,9 @@ def patch(m, tree, pts, color, step=.006, rounded=3, eye=True, plane=None, lift=
     if f: m.add(vs, f, lin(color) if isinstance(color, str) else color, ns)
 
 def blot(m, tree, at, n, size, color, long=1.0, along=None, k=9, lift=LIFT):
+    if LITE:
+        if rng.random() < .45: return
+        k, size = 6, size * 1.25
     """Rust, a pit, a scuff: an uneven flat spot."""
     u = unit(np.cross(n, V(0, 1, 0) if abs(n[1]) < .9 else V(1, 0, 0))) if along is None else unit(along - n * np.dot(along, n)); w = np.cross(n, u); ph = rng.random() * 6.28; ring = []
     for i in range(k): a = i / k * 6.283; r = size * (.42 + .8 * rng.random()); ring.append(at + u * math.cos(a) * r * long + w * math.sin(a) * r)
@@ -190,8 +199,8 @@ def drop(m, tree, at, size, trail=None, eye=True):
     if not h: return
     q, n = h; u = unit(np.cross(V(0, 1, 0), n)); w = np.cross(n, u)
     for r, c, up in ((1, "#7c4c3a", 1), (.74, "#e2b592", 1.5), (.34, WET, 2)):
-        ring = [q + (u * math.cos(a) * .72 + w * (math.sin(a) + (.55 if 1.2 < a < 1.9 else 0) + (.15 if r < .5 else 0))) * size * r for a in [i * 6.283 / 12 for i in range(12)]]
-        pts = [onto(tree, p, False) for p in ring]; m.add([p[0] + n * LIFT * up for p in pts], [tuple(range(12))], lin(c), [n] * 12)
+        ring = [q + (u * math.cos(a) * .72 + w * (math.sin(a) + (.55 if 1.2 < a < 1.9 else 0) + (.15 if r < .5 else 0))) * size * r for a in [i * 6.283 / few(12, 8) for i in range(few(12, 8))]]
+        pts = [onto(tree, p, False) for p in ring]; m.add([p[0] + n * LIFT * up for p in pts], [tuple(range(few(12, 8)))], lin(c), [n] * few(12, 8))
     if trail: stroke(m, tree, trail, size * .55, "#f0cfae", eye, taper=(0, .4))
 
 # ------------------------------------------------------------------ flesh: a distance field
@@ -232,7 +241,7 @@ class Flesh:
         for ax in range(3): F[1:-1, 1:-1, 1:-1] = (F[1:-1, 1:-1, 1:-1] * 2 + np.roll(F, 1, ax)[1:-1, 1:-1, 1:-1] + np.roll(F, -1, ax)[1:-1, 1:-1, 1:-1]) / 4
         g = openvdb.FloatGrid(.02); g.copyFromArray(F); v, t, q = g.convertToPolygons(0.0, 0.0); f = [tuple(int(i) for i in r) for r in list(t) + list(q)]
         me = bpy.data.meshes.new("raw"); me.from_pydata((v * s.h).tolist(), [], f); o = bpy.data.objects.new("raw", me); bpy.context.collection.objects.link(o)
-        md = o.modifiers.new("d", "DECIMATE"); md.ratio = min(1, target / (len(me.polygons) * 2)); md.use_collapse_triangulate = True
+        md = o.modifiers.new("d", "DECIMATE"); md.ratio = min(1, few(target, target * .18) / (len(me.polygons) * 2)); md.use_collapse_triangulate = True
         e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); pts = np.array([x.co for x in e.vertices]) / s.h; tris = [tuple(p.vertices) for p in e.polygons]; bpy.data.objects.remove(o)
         G = np.stack([np.zeros_like(F)] * 3, -1)
         for ax in range(3): G[..., ax] = np.gradient(F, axis=ax)
@@ -289,9 +298,9 @@ drop(pen, tL, Lp(737, 160, .48), .0024, [Lp(*q, .48) for q in ((764, 116), (750,
 # --- sash: strands round the wrist, a knot, two torn tails
 sash, dark = Mesh(), Mesh(); axis = unit(P(318, 492, .475) - P(228, 628, .445)); su = unit(np.cross(axis, V(0, 0, 1))); sw = np.cross(axis, su)
 def strand(c, ru, rv, width, thick, tilt, turn, ridges, tone):
-    n = 42; path, ax = [], unit(axis + su * tilt + sw * turn); u = unit(su - ax * np.dot(su, ax)); w = np.cross(ax, u)
+    n = few(42, 24); path, ax = [], unit(axis + su * tilt + sw * turn); u = unit(su - ax * np.dot(su, ax)); w = np.cross(ax, u)
     for i in range(n): a = i / n * 2 * math.pi; path.append(c + u * math.cos(a) * ru + w * math.sin(a) * rv + ax * .0016 * math.sin(a * 3 + ridges))
-    vs, cs, s = [], [], 8
+    vs, cs, s = [], [], few(8, 5)
     for i, p in enumerate(path):
         o = unit(p - c - ax * np.dot(p - c, ax)); g = .8 + .25 * math.sin(i / n * 6.283 * 2 + ridges)
         for j in range(s):
@@ -308,7 +317,7 @@ kt = knot.tree(); [stroke(pen, kt, [P(x, y, .43) for x, y in q], .0011, RED_DARK
 node("Tail", K + V(0, -.008, 0), "ArmL"); tail, tline = Mesh(), Mesh()
 def ribbon(line, widths, z, hem, tone):
     """A strip of cloth hanging: line of pixels down its middle, half widths in pixels, a torn hem."""
-    n, s = 22, 13; hem = [hem[i % len(hem)] * (.6 + .9 * rng.random()) for i in range(13)]; mid = curve([P(x, y, z) for x, y in line], n); vs, cs = [], []; wd = curve([V(w, 0, 0) for w in widths], n)
+    n, s = few(22, 11), few(13, 9); hem = [hem[i % len(hem)] * (.6 + .9 * rng.random()) for i in range(13)]; mid = curve([P(x, y, z) for x, y in line], n); vs, cs = [], []; wd = curve([V(w, 0, 0) for w in widths], n)
     for i in range(n):
         t = i / (n - 1)
         for j in range(s):
@@ -322,7 +331,7 @@ write(tline, "Tail", "line")
 
 # --- sleeves: a wide tube with heavy folds and a torn mouth
 def sleeve(name, path, radii, up, folds, tear):
-    n, s = 42, 48; mid = curve(path, n); m = Mesh(); F = frames(mid, up); vs, cs = [], []; t0 = [tear * (.35 + .3 * math.sin(j * .39 + 1) + .2 * math.sin(j * 1.05) + (.9 if j % 14 == 5 else .45 if j % 14 in (4, 6) else 0)) for j in range(s)]
+    n, s = few(42, 18), few(48, 22); mid = curve(path, n); m = Mesh(); F = frames(mid, up); vs, cs = [], []; t0 = [tear * (.35 + .3 * math.sin(j * few(.39, .85) + 1) + .2 * math.sin(j * few(1.05, 2.3)) + (.9 if j % few(14, 7) == few(5, 3) else .45 if j % 14 in (4, 6) and not LITE else 0)) for j in range(s)]
     rad = curve([V(*r, 0) for r in radii], n)
     def skin(i, a, inner=0):
         t, u, w = F[i]; along = i / (n - 1); r1, r2 = rad[i][0], rad[i][1]; g = 0
@@ -337,14 +346,14 @@ def sleeve(name, path, radii, up, folds, tear):
             if i < 3: p = p + F[0][0] * (t0[j] * (1 - i / 3))
             vs.append(p); cs.append(lin(CLOTH))
     k = n * s                                                # the inside, dark, a hand deep
-    for i in range(10):
+    for i in range(few(10, 4)):
         for j in range(s):
             a = j / s * 2 * math.pi; p = skin(i, a, .0022)
             if i < 3: p = p + F[0][0] * (t0[j] * (1 - i / 3))
             vs.append(p); cs.append(lin(CLOTH_DARK))
     fc = [(i * s + j, i * s + (j + 1) % s, (i + 1) * s + (j + 1) % s, (i + 1) * s + j) for i in range(n - 1) for j in range(s)]
-    fc += [(k + i * s + j, k + (i + 1) * s + j, k + (i + 1) * s + (j + 1) % s, k + i * s + (j + 1) % s) for i in range(9) for j in range(s)] + [(j, k + j, k + (j + 1) % s, (j + 1) % s) for j in range(s)]
-    a, b, c = (vs[q] for q in fc[s * 16][:3]); ok = np.dot(np.cross(b - a, c - a), a - mid[16]) > 0
+    fc += [(k + i * s + j, k + (i + 1) * s + j, k + (i + 1) * s + (j + 1) % s, k + i * s + (j + 1) % s) for i in range(few(9, 3)) for j in range(s)] + [(j, k + j, k + (j + 1) % s, (j + 1) % s) for j in range(s)]
+    a, b, c = (vs[q] for q in fc[s * few(16, 7)][:3]); ok = np.dot(np.cross(b - a, c - a), a - mid[few(16, 7)]) > 0
     m.add(vs, fc if ok else [q[::-1] for q in fc], cs); write(m, name, "sleeve", 70); return m.tree(), mid, F
 node("SleeveL", WL, "ArmL"); fold = Mesh()                                       # its own node: the game keeps it pointing at the shoulder
 CUFF = P(196, 716, .432); ARM = [CUFF, P(120, 800, .385), P(20, 910, .315), P(-170, 1120, .235), P(-520, 1500, .16)]
@@ -358,33 +367,36 @@ for q in ([(215, 608), (268, 600), (322, 607), (368, 634), (404, 680), (416, 726
 for q in ([(86, 804), (130, 792), (180, 794), (216, 786), (224, 800), (200, 812), (246, 838), (252, 850), (214, 842), (190, 862), (176, 892), (162, 888), (176, 850), (158, 822), (120, 808)], [(250, 596), (300, 580), (350, 572), (384, 584), (420, 612), (380, 598), (330, 590), (280, 602)], [(96, 634), (150, 612), (206, 600), (180, 614), (130, 630)]): spatch(tSL, q, CLOTH_PALE)
 for q in ([(330, 500), (352, 512), (372, 546), (352, 560), (322, 580), (336, 546)], [(420, 470), (440, 492), (452, 540), (436, 560), (428, 520)], [(262, 470), (300, 452), (326, 448), (300, 470), (262, 490)]): spatch(tSL, q, "#5a4d3f")
 def seam(tree, pts, conv, d=.4):
-    for a, b in zip(*(lambda c: (c[::3], c[1::3]))(curve([conv(x, y, d) for x, y in pts], 45))): stroke(fold, tree, [a, (a + b) / 2, b], .0009, "#8a7c69", n=3, taper=(.8, .8))
+    for a, b in zip(*(lambda c: (c[::3], c[1::3]))(curve([conv(x, y, d) for x, y in pts], few(45, 24)))): stroke(fold, tree, [a, (a + b) / 2, b], .0009, "#8a7c69", n=3, taper=(.8, .8))
 seam(tSL, [(468, 470), (490, 530), (496, 600), (494, 680), (486, 760)], Lp)
 write(pen, "ArmL", "line"); write(fold, "SleeveL", "line")
 
 # ================================================================== the lantern
 GRIP = P(446, 474, .512); node("Lantern", GRIP); iron, lp, glass, barn = Mesh(), Mesh(), Mesh(), Mesh(); UP = V(0, 1, 0); X0, Z0 = P(467, 500, .5)[0], -.5
 O = V(X0, 0, Z0); fy = lambda py, d=.449: (CY - py) / FOCAL * d
-hoop = V(X0 + .002, P(0, 510, .505)[1], -.505); hr = .0212; n = 40
+hoop = V(X0 + .002, P(0, 510, .505)[1], -.505); hr = .0212; n = few(40, 22)
 sweep(iron, [hoop + V(math.cos(a), math.sin(a), .10 * math.cos(a)) * hr for a in [i / n * 2 * math.pi for i in range(n)]], lambda i, t: circle(.0050 + .0004 * math.sin(i * 1.7), 9), lin(IRON), closed=True, up=V(0, 0, 1))
 sy = hoop[1] - hr                                                                    # the strap that holds the ring
 sweep(iron, [O + V(0, sy + dy, dz) for dy, dz in ((-.0078, .0085), (-.002, .0085), (.0045, .0066), (.0078, 0), (.0045, -.0066), (-.002, -.0085), (-.0078, -.0085))], lambda i, t: [(-.0068, -.0013), (.0068, -.0013), (.0068, .0013), (-.0068, .0013)], lin(IRON, 1.15), up=V(0, 0, 1))
 yc = sy - .0068; yb = fy(636); y1, y2, ym, y3, y4 = fy(628), fy(664), fy(760), fy(838), fy(886)
 lathe(iron, O, UP, [(0, yc + .001), (.012, yc), (.0145, yc - .0016), (.0225, yc - .0036), (.0255, yc - .0050), (.0255, yc - .0080), (.0230, yc - .0084), (.02, yc - .0070)], lin(IRON), 32)
 R = .0480
-def band(r, a, b, w=.0024): lathe(iron, O, UP, [(r - w * 1.5, a), (r + w * .5, a), (r + w, a - .0010), (r + w, b + .0010), (r + w * .5, b), (r - w * 1.5, b), (r - w * 1.5, a)], lin(IRON), 48)
+def band(r, a, b, w=.0024): lathe(iron, O, UP, [(r - w * 1.5, a), (r + w * .5, a), (r + w, a - .0010), (r + w, b + .0010), (r + w * .5, b), (r - w * 1.5, b)] + few([(r - w * 1.5, a)], []), lin(IRON), 48)
 band(R, y1, y2); band(R, ym + .0032, ym - .0032, .0016); band(R + .0004, y3, y4, .0030)
 lathe(glass, O, UP, [(R - .002, y3 - .002), (.030, y3 - .0024), (.018, y3 - .003), (0, y3 - .003)], [lin(h) for h in ("#5b3a24", "#6e4424", "#a8642a", "#d08a3a")], 32, face=UP); lathe(iron, O, UP, [(R, y4 + .001), (0, y4 + .0005)], lin(IRON_DARK), 32, face=-UP)
 lathe(glass, O, UP, [(R - .0065, y3 + .0008), (R - .0085, y3 + .0014), (R - .0115, y3 - .002)], lin("#e0913a"), 32, face=UP)
+def pane(c, x, y, z):
+    if not LITE: box(glass, c, x, y, z, lin("#e8963c"), .0002); return
+    glass.add([c - x - z, c + x - z, c + x + z, c - x + z], [(0, 1, 2, 3), (3, 2, 1, 0)], lin("#e8963c"))
 bars = [math.radians(a) for a in (27, 64, 116, 153, 207, 244, 296, 333)]                # a wide opening in front
 for i, a in enumerate(bars):
     d, s = V(math.sin(a), 0, math.cos(a)), V(math.cos(a), 0, -math.sin(a)); wide = .0040 if i in (0, 7) else .0034
     box(iron, O + d * R + UP * (y2 + y3) / 2, s * wide, d * .0019, UP * (y2 - y3 + .006) / 2, lin(IRON))
-    for y in (ym, (y1 + y2) / 2, (y3 + y4) / 2): lathe(iron, O + d * (R + .0024) + UP * y, d, [(.0026, 0), (.0022, .0010), (.0010, .0017), (0, .0018)], lin(RUST if i % 3 == 0 else IRON, 1.15), 7)
-    path = curve([O + d * .021 + UP * (yc - .006), O + d * .032 + UP * (yc - .0095), O + d * (R - .0075) + UP * (y1 + .0055), O + d * (R + .0005) + UP * (y1 - .002)], 8)
+    for y in (ym, (y1 + y2) / 2, (y3 + y4) / 2)[:few(3, 1 if 1 < i < 6 else 3)]: lathe(iron, O + d * (R + .0024) + UP * y, d, [(.0026, 0), (.0022, .0010), (.0010, .0017), (0, .0018)], lin(RUST if i % 3 == 0 else IRON, 1.15), 7)
+    path = curve([O + d * .021 + UP * (yc - .006), O + d * .032 + UP * (yc - .0095), O + d * (R - .0075) + UP * (y1 + .0055), O + d * (R + .0005) + UP * (y1 - .002)], few(8, 5))
     sweep(iron, path, lambda i, t: [(-.0042, -.0012), (.0042, -.0012), (.0042, .0012), (-.0042, .0012)], lin(IRON), up=d)
     for k in (-1, 1):                                                                # a gold edge of glass beside each bar, and across the panes
-        for lo, hi in ((ym + .004, y2 - .0005), (y3 + .0005, ym - .004)): box(glass, O + d * (R - .0036) + s * k * (wide + .0014) + UP * (lo + hi) / 2, s * .0013, d * .0006, UP * (hi - lo) / 2, lin("#e8963c"), .0002)
+        for lo, hi in ((ym + .004, y2 - .0005), (y3 + .0005, ym - .004)): pane(O + d * (R - .0036) + s * k * (wide + .0014) + UP * (lo + hi) / 2, s * .0013, d * .0006, UP * (hi - lo) / 2)
 k0 = len(glass.f); lathe(glass, O, UP, [(R - .0065, y3 - .001), (R - .0055, y3 + .014), (R - .0055, ym), (R - .0055, y2), (R - .012, y1 + .002), (.030, yc - .009), (.012, yc - .006)], [lin(h) for h in ("#c8762e", "#96603a", "#5d4a3e", "#453d39", "#3a3634", "#302d2d", "#262526")], 40); glass.f[k0:] = [q[::-1] for q in glass.f[k0:]]
 ti = iron.tree(); seen = lambda a, y, r: O + V(math.sin(a), 0, math.cos(a)) * r + UP * y
 for (lo, hi, r, c) in ((y1, y2, R + .0024, 60), (y3, y4, R + .003, 66)):
@@ -397,7 +409,7 @@ for _ in range(16): a = rng.random() * 6.283; o = V(math.cos(a), math.sin(a), 0)
 def barnacle(m, at, n, r):
     lathe(m, at, n + V(rng.random() - .5, rng.random() - .5, 0) * .5, [(r * 1.05, -r * .3), (r * .92, r * .35), (r * .66, r * .85), (r * .46, r * .9), (r * .34, r * .45), (0, r * .35)], [lin("#6f6557"), lin("#a99e89"), lin("#d3c8b0"), lin("#b9ad96"), lin("#51443a"), lin("#3a2f2a")], 8, jitter=.35)
 for a0, y0, c in ((.72, (y1 + y2) / 2, 19), (.42, (y3 + y4) / 2, 19), (3.4, (y3 + y4) / 2, 5), (-1.6, (y1 + y2) / 2, 5)):
-    for i in range(c): a = a0 + (rng.random() - .5) * .62; y = y0 + (rng.random() - .5) * .017 + (a - a0) * .02; barnacle(barn, seen(a, y, R + .0022), V(math.sin(a), .1, math.cos(a)), .0019 + .0022 * rng.random())
+    for i in range(few(c, c // 2 + 1)): a = a0 + (rng.random() - .5) * .62; y = y0 + (rng.random() - .5) * .017 + (a - a0) * .02; barnacle(barn, seen(a, y, R + .0022), V(math.sin(a), .1, math.cos(a)), few(.0019, .0027) + .0022 * rng.random())
 def drip(m, p, size, long):
     lathe(m, p, -UP, [(size * .22, -.001), (size * .16, long * .45), (size * .42, long * .72), (size * .62, long * .88), (size * .42, long), (0, long * 1.04)], [lin(c) for c in ("#a9b8ac", "#cfd3c2", "#efe2c8", "#fff0d0", "#efe2c8", "#cfd3c2")], 7)
 for a, l in ((-.42, .016), (.06, .022), (.56, .012), (.72, .018), (2.4, .015), (-2, .012)): drip(lp, seen(a, y4 + .001, R + .001), .0033, l)
@@ -414,12 +426,12 @@ for i, (x, up, z, s) in enumerate(spots):                                       
             m3 = sum(vs[j] for j in t) / 3 - at; hot = m3[1] / .008 + m3[2] * 25 + (rng.random() - .5) * 1.3; e.add([vs[j] for j in t][::-1], [(0, 1, 2)], lin("#fff0b0" if hot > 1.05 else "#ffc154" if hot > .7 else "#ff7a26" if hot > .3 else "#e8431f" if hot > -.2 else "#9c2418" if hot > -.6 else "#4a1a16"))
     write(e, f"Ember{i + 1}", "ember", 1)
 # the cloth that falls over it
-node("Cover", O + UP * (yc + .004), "Lantern"); cl, cline = Mesh(), Mesh(); n, s = 14, 70; vs = []
+node("Cover", O + UP * (yc + .004), "Lantern"); cl, cline = Mesh(), Mesh(); n, s = few(14, 9), few(70, 38); vs = []
 fall = curve([V(.0115, yc + .004, 0), V(.031, yc + .001, 0), V(.047, yc - .010, 0), V(.0580, y1 + .004, 0), V(.0600, y2 - .02, 0), V(.0625, ym - .02, 0), V(.0650, y4 - .006, 0)], n)
 for i, (r0, y0, _) in enumerate(fall):
     t = i / (n - 1)
     for j in range(s):
-        a = j / s * 6.283; g = math.sin(a * 7 + 1.3 * math.sin(a * 2) + t); vs.append(O + V(math.sin(a), 0, math.cos(a)) * (r0 + (.0030 + .0080 * t) * g * min(1, i / 3) + .003 * t * math.sin(a * 3)) + UP * (y0 - (.006 * rng.random() + .009 * math.sin(a * 4) + (.014 if j % 19 == 4 else 0) if i == n - 1 else 0)))
+        a = j / s * 6.283; g = math.sin(a * 7 + 1.3 * math.sin(a * 2) + t); vs.append(O + V(math.sin(a), 0, math.cos(a)) * (r0 + (.0030 + .0080 * t) * g * min(1, i / 3) + .003 * t * math.sin(a * 3)) + UP * (y0 - (.006 * rng.random() + .009 * math.sin(a * 4) + (.014 if j % few(19, 10) == 4 else 0) if i == n - 1 else 0)))
 cl.add(vs, [(i * s + j, (i + 1) * s + j, (i + 1) * s + (j + 1) % s, i * s + (j + 1) % s) for i in range(n - 1) for j in range(s)], lin(CLOTH)); write(cl, "Cover", "sleeve", 80); tc = cl.tree()
 for j in range(14): a = (j + .5) / 14 * 6.283; h = .10 + .4 * rng.random(); stroke(cline, tc, [seen(a + .06 * math.sin(k + j), yc - .13 * (h + (1 - h) * k / 4), (.05 + .02 * (h + (1 - h) * k / 4))) for k in range(5)], .0100, CLOTH_DARK, eye=False, taper=(0, .8))
 write(cline, "Cover", "line")
@@ -427,30 +439,30 @@ write(cline, "Cover", "line")
 # ================================================================== the blade
 AX0, AX1 = P(1262, 712, .560), P(1346, 902, .474); ha = unit(AX1 - AX0); HL = np.linalg.norm(AX1 - AX0); WR = P(1436, 838, .435)
 node("ArmR", WR); node("Blade", mixv(AX0, AX1, .5), "ArmR"); steel, brass, wrap, bl = Mesh(), Mesh(), Mesh(), Mesh(); GR = .0150
-n = 64; path = [AX0 + ha * HL * i / (n - 1) for i in range(n)]
-sweep(wrap, path, lambda i, t: circle(GR * (.96 + .10 * math.sin(t * 3.1)) + .0009 * abs(math.sin(i * .75)), 14), lambda i, j: lin(LEATHER, .55 if i % 4 == 0 else .85 + .3 * ((i // 4 * 7) % 4) / 3))
+n = few(64, 24); path = [AX0 + ha * HL * i / (n - 1) for i in range(n)]
+sweep(wrap, path, lambda i, t: circle(GR * (.96 + .10 * math.sin(t * 3.1)) + .0009 * abs(math.sin(i * .75)), 14), lambda i, j: lin(LEATHER, .8 if LITE else .55 if i % 4 == 0 else .85 + .3 * ((i // 4 * 7) % 4) / 3))
 tw = wrap.tree(); fu = unit(np.cross(ha, V(0, 0, 1))); fv = np.cross(ha, fu)
 for i in range(17):
-    p0 = path[3 + i * 3]; pts = [p0 + (fu * math.cos(a) + fv * math.sin(a)) * GR * 1.2 + ha * .0035 * math.sin(a + i) for a in [k / 12 * 6.283 for k in range(13)]]; stroke(bl, tw, pts, .0010, "#100b0b" if i % 3 else "#6e5442", eye=False, n=26, taper=(.8, .8))
+    p0 = path[few(3 + i * 3, 1 + round(i * 1.15))]; pts = [p0 + (fu * math.cos(a) + fv * math.sin(a)) * GR * 1.2 + ha * .0035 * math.sin(a + i) for a in [k / 12 * 6.283 for k in range(13)]]; stroke(bl, tw, pts, .0010, "#100b0b" if i % 3 else "#6e5442", eye=False, n=26, taper=(.8, .8))
 for at, r, w in ((AX0, .0222, .0078), (AX1, .0176, .0095)):
-    lathe(brass, at, ha, [(0, -w - .001), (r * .7, -w - .001), (r * .92, -w), (r, -w + .0012), (r, -w * .35), (r * .93, -w * .2), (r * .93, w * .2), (r, w * .35), (r, w - .0012), (r * .92, w), (r * .7, w + .001), (0, w + .001)], lin(BRASS), 36)
+    lathe(brass, at, ha, [(0, -w - .001), (r * .7, -w - .001), (r * .92, -w), (r, -w + .0012), (r, -w * .35), (r * .93, -w * .2), (r * .93, w * .2), (r, w * .35), (r, w - .0012), (r * .92, w), (r * .7, w + .001), (0, w + .001)], lin(BRASS), few(36, 25))
 tb = brass.tree()
 for at, r, w in ((AX0, .0222, .0078), (AX1, .0176, .0095)):
-    for _ in range(26): a = rng.random() * 6.283; o = fu * math.cos(a) + fv * math.sin(a); blot(bl, tb, at + o * r + ha * (rng.random() - .5) * 1.5 * w, o, .0012 + .0022 * rng.random(), rng.choice([RUST, "#553524", "#b98a52", IRON_DARK]), 1.6, np.cross(o, ha), 7)
+    for _ in range(few(26, 14)): a = rng.random() * 6.283; o = fu * math.cos(a) + fv * math.sin(a); blot(bl, tb, at + o * r + ha * (rng.random() - .5) * 1.5 * w, o, .0012 + .0022 * rng.random(), rng.choice([RUST, "#553524", "#b98a52", IRON_DARK]), 1.6, np.cross(o, ha), 7)
 left = [(278, 512), (232, 460), (176, 392), (130, 326), (106, 256), (103, 196), (118, 146), (152, 98), (200, 58), (246, 42)]; right = [(392, 420), (346, 372), (296, 316), (252, 256), (230, 200), (221, 160), (220, 122), (226, 88), (234, 62), (246, 42)]
-D0, D1 = .562, .600; N = 40; Lc, Rc = curve([V(*p, 0) for p in left], N), curve([V(*p, 0) for p in right], N); vs, cs = [], []; bn = unit(V(.10, .25, 1))
+D0, D1 = .562, .600; N = few(40, 22); Lc, Rc = curve([V(*p, 0) for p in left], N), curve([V(*p, 0) for p in right], N); vs, cs = [], []; bn = unit(V(.10, .25, 1))
 for i in range(N):
     t = i / (N - 1); d = D0 + (D1 - D0) * t; a, b = Rp(Lc[i][0], Lc[i][1], d), Rp(Rc[i][0], Rc[i][1], d); th = .0026 * (1 - .75 * t)
     nick = .0010 * max(0, math.sin(i * 2.3) * math.sin(i * .9)) ; b2 = mixv(a, b, .09); warm_ = smooth(1.25 - t * 1.9); edge = tuple(x + (y - x) * warm_ for x, y in zip(lin(STEEL_EDGE), lin('#c98c58')))
     e = a + unit(b - a) * nick                                                       # edge, bevel, flat, spine; then the other face
     for p, h, c in ((e, 0, None), (b2, 1, None), (b2 + (b - a) * .001, 1, STEEL), (mixv(a, b, .55), 1.25, STEEL), (mixv(a, b, .90), 1, STEEL), (b, .55, "#a59a8e"), (b, -.55, STEEL), (mixv(a, b, .55), -1.25, STEEL), (b2, -1, None)): vs.append(p + bn * th * h); cs.append(lin(c) if c else edge)
 s = 9; steel.add(vs, [(i * s + j, i * s + (j + 1) % s, (i + 1) * s + (j + 1) % s, (i + 1) * s + j) for i in range(N - 1) for j in range(s)] + [tuple(range(s))], cs); ts = steel.tree()
-for _ in range(230):
+for _ in range(few(230, 100)):
     t = rng.random() ** 1.25 * .92; i = int(t * (N - 1)); d = D0 + (D1 - D0) * t; x = .10 + .84 * rng.random(); q = Rp(*(Lc[i] + (Rc[i] - Lc[i]) * x)[:2], d); low = rng.random() < .85 - t * .8
     blot(bl, ts, q + bn * .004, bn, (.0009 + .0034 * rng.random() ** 3) * (1.1 - .55 * t), rng.choice(["#7d4c30", "#8d5a38", "#5f3b2b", STEEL_DARK, "#544a46"] if low else [STEEL_DARK, "#544a46", "#2b2526"]), 1.0 + rng.random(), Rp(*Lc[min(N - 1, i + 1)][:2], d) - Rp(*Lc[i][:2], d), 8, LIFT * (1 + rng.random()))
-for _ in range(40): t = rng.random() * .8; i = int(t * (N - 1)); d = D0 + (D1 - D0) * t; blot(bl, ts, Rp(*(Lc[i] + (Rc[i] - Lc[i]) * (.15 + .75 * rng.random()))[:2], d) - bn * .004, -bn, .003 * rng.random() + .001, rng.choice([STEEL_DARK, "#8a5230"]), 1.4)
-stroke(bl, ts, [Rp(Rc[i][0] - 9, Rc[i][1] + 5, .52) for i in range(4, N - 4, 5)], .0012, "#e4dccd", lift=LIFT * 3)
-for i, l in ((13, .016), (9, .013), (4, .013)): drip(bl, Rp(Lc[i][0] + 3, Lc[i][1], D0 + (D1 - D0) * i / N), .0030, l)
+for _ in range(few(40, 16)): t = rng.random() * .8; i = int(t * (N - 1)); d = D0 + (D1 - D0) * t; blot(bl, ts, Rp(*(Lc[i] + (Rc[i] - Lc[i]) * (.15 + .75 * rng.random()))[:2], d) - bn * .004, -bn, .003 * rng.random() + .001, rng.choice([STEEL_DARK, "#8a5230"]), 1.4)
+stroke(bl, ts, [Rp(Rc[i][0] - 9, Rc[i][1] + 5, .52) for i in range(few(4, 2), N - few(4, 2), few(5, 3))], .0012, "#e4dccd", lift=LIFT * 3)
+for i, l in (few((13, .016), (7, .016)), few((9, .013), (5, .013)), few((4, .013), (2, .013))): drip(bl, Rp(Lc[i][0] + 3, Lc[i][1], D0 + (D1 - D0) * i / N), .0030, l)
 drip(bl, Rp(293, 566, .545), .0032, .014); cb = Mesh()
 for x, y, q in ((294, 490, .0052), (316, 470, .0066), (346, 454, .0060), (372, 444, .0042)): barnacle(cb, Rp(x, y, .543), unit(V(-.2, .5, 1)), q)
 write(steel, "Blade", "steel", 25); write(brass, "Blade", "iron"); write(wrap, "Blade", "leather", 50); write(cb, "Blade", "coral", 50); write(bl, "Blade", "line")

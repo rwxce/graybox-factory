@@ -11,7 +11,7 @@ export async function shot(id, game, { newRun }) {
   };
   const put = (f, x, z, p, more) => Object.assign(f, { x, z, yaw: yawTo({ x, z }, p), ...more });
   const [name, size] = id.split("-"); void size;
-  if (name === "street") still(2, (w, p) => { Object.assign(p, { x: -1.1, z: -53.7, yaw: Math.PI, pitch: 0 }); w.embers = 1; w.water = 0.17; w.foes.length = 1; put(w.foes[0], -0.55, -49.6, p, { state: "idle", t: 0.4 }); });
+  if (name === "street") still(2, (w, p) => { Object.assign(p, { x: -1.1, z: -53.7, yaw: Math.PI, pitch: 0 }); w.embers = 1; w.water = 0.17; w.foes.length = 1; put(w.foes[0], -1.35, -49.4, p, { state: "idle", t: 0.4 }); });
   else if (name === "rising") still(3, (w, p) => { Object.assign(p, { x: 0.6, z: -40, yaw: 0.05, pitch: -0.03 }); w.embers = 5; w.water = 0.92; w.stroke = 11; w.foes.length = 2; put(w.foes[0], -1.5, -46.2, p, { state: "come", t: 0.5, notice: 1 }); put(w.foes[1], 1.5, -49.5, p, { state: "come", t: 0.9, notice: 1, armour: 1, sunk: 0.25 }); });
   else if (name === "fight") still(2, (w, p) => { Object.assign(p, { x: 0.3, z: -30, yaw: Math.PI, pitch: 0 }); w.embers = 5; w.water = 0.5; w.foes.length = 1; put(w.foes[0], 0.2, -27.6, p, { state: "wind", kind: "light", t: 0.75, length: 0.95, notice: 1 }); w.turnOf = w.foes[0].id; });
   else if (name === "duel") still("tower", (w, p) => { Object.assign(p, { x: 0, z: 2.2, yaw: 0, pitch: 0.02 }); put(w.foes[0], 0.3, -0.9, p, { state: "circle", t: 0.3 }); });
@@ -20,6 +20,8 @@ export async function shot(id, game, { newRun }) {
   else if (name === "dawn") game.dawn(4, 3);
   else if (name === "day") { game.dawn(4, 3); await wait(500); game.menu.data.talk?.then?.(); }
   else if (name === "talk") game.talk("day2");
+  else if (name === "knees") game.talk("knees");
+  else if (name === "nil") { game.talk("knees"); const d = game.menu.data.talk; d.at = Math.max(0, d.lines.findIndex((l) => l.who === "nil")); game.menu.show(); }
   else game.menu.only("title", null, { wait: 0 });
   void newRun; await wait(900);
 }

@@ -29,7 +29,7 @@ const canvas = document.getElementById("game"), hudRoot = document.getElementByI
 const quality = Number(query.get("quality")) || (phone ? 1 : 2), frame = createFrame(canvas, { quality });
 const view = await createView({ frame, quality, grey: query.has("grey") }); feel.attach(view);
 
-let run = null, world = null, mode = "title", stage = { place: "title", about: null }, clock = 0, veil = { a: 0, to: 0, speed: 2, then: null, color: [0.02, 0.05, 0.08] }, ghost = null, taught = new Set(), lastStroke = 0, shots = null, playedSince = 0;
+let run = null, world = null, mode = "title", stage = { place: "title", about: null }, clock = 0, veil = { a: 0, to: 0, speed: 2, then: null, color: [0.02, 0.05, 0.08] }, ghost = null, taught = new Set(), lastStroke = 0, shots = null, playedSince = 0, hurry = 1;
 const state = { ready: false, screen: "title", night: 0, stroke: 0, water: 0, wounds: 0, breath: 100, embers: 0, covered: false, seen: false, foes: [], broken: 0, spared: 0, finished: 0, homesDark: 0, districts: {}, captain: "", ending: "", over: false, elapsed: 0, place: "", hand: "" };
 
 for (const type of ["keydown", "pointerdown", "touchend", "click"]) addEventListener(type, () => audio.unlock(), { passive: true });
@@ -125,10 +125,10 @@ let was = performance.now(), owed = 0, last = null;
 function drawFrame(now) {
   const real = Math.min(0.1, (now - was) / 1000); was = now; clock += real;
   const running = playing() && !shots, moves = feel.update(real) && running && world;
-  if (moves) { owed = Math.min(owed + real, 0.12); while (owed >= DT && world && !world.frozen) { owed -= DT; tick(); if (world?.outcome) { owed = 0; break; } } }
+  if (moves) { owed = Math.min(owed + real, 0.12); if (hurry > 1) owed = hurry * DT; while (owed >= DT && world && !world.frozen) { owed -= DT; tick(); if (world?.outcome) { owed = 0; break; } } }
   if (veil.a !== veil.to) { const d = veil.speed * real; veil.a = veil.a < veil.to ? Math.min(veil.to, veil.a + d) : Math.max(veil.to, veil.a - d); if (veil.a === veil.to) { const f = veil.then; veil.then = null; f?.(); } }
   input.mouse.update(); const w = mode === "night" ? world : null; document.body.classList.toggle("touching", input.used === "touch");
-  if (w) { if (!shots) view.update(w, menu.screen === "play" ? real : 0, input.input, feel); hud.wounds(w.wounds, w.maxWounds); if (running) { teach(w); } audio.listen(w.player.x, w.player.z, w.player.yaw); }
+  if (w) { if (!shots) view.update(w, menu.screen === "play" ? real : 0, input.input, feel); hud.wounds(w.wounds, w.maxWounds); hud.danger((w.seen || w.wounds > 0) && !w.alive); if (running) { teach(w); } audio.listen(w.player.x, w.player.z, w.player.yaw); }
   else if (!shots) view.stand(stage.place, stage.about ?? (mode === "day" ? menu.data.day : null), real);
   if (shots) shots(real);
   hudRoot.hidden = !w || menu.screen !== "play" || !!shots?.bare; hud.update();
@@ -148,6 +148,7 @@ addEventListener("resize", resize); resize(); document.documentElement.lang = se
 window.__game = {
   state, input: input.input, feel: feel.report, menu, view: null, tune,
   get world() { return world; }, get run() { return run; }, position: () => (world ? { x: world.player.x, z: world.player.z, yaw: world.player.yaw } : null),
+  ownDoor: () => HOMES.find((h) => h.id === "own").door,
   setInput(partial) { input.script(partial); },
   /** start(): night 1 without the talk. start(3): night 3, after two nights played by the careful bot, as a player would arrive. */
   start(n = 1, { bare = false, seed = 7 } = {}) {
@@ -161,6 +162,8 @@ window.__game = {
     Object.assign(w.player, { x: 0, z: -30 }); w.foes.forEach((f, i) => Object.assign(f, { x: i * 1.6 - 0.4, z: -19 + i * 3, need, state: "come", lost: -30 })); for (const f of w.foes) f.goal = { x: 0, z: -30 }; begin(w); veil.a = veil.to = 0; w.water = water;
   },
   /** A player made of code takes the hands: ghost({ reads: 0.9 }), ghost(null). */
+  /** Tests: so many steps in every picture. */
+  hurry(n = 1) { hurry = n; },
   ghost(o) { ghost = o ? bot(o, rngOf(o.seed ?? 5)) : null; }, bare(on = true) { document.body.classList.toggle("bare", on); }, audio, frame, viewer: view, stage: (fn) => { shots = fn; },
 };
 /** What the earlier nights would have left, played at once by the careful bot. */

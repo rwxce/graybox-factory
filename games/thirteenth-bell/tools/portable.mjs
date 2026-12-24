@@ -1,9 +1,28 @@
-// Folds the build into one file, dist/NightHex.html, that opens straight from disk.
-import { readFileSync as read, writeFileSync } from 'node:fs'
-const inline = (file, type) => 'data:' + type + ';base64,' + read('dist/' + file).toString('base64')
-const html = read('dist/index.html', 'utf8')
-  .replaceAll(/(href|src)="(?:\.\/|\/)?icon\.png"/g, (_, attr) => attr + '="' + inline('icon.png', 'image/png') + '"')
-  .replace(/<script[^>]+src="(?:\.\/|\/)?([^"]+)"[^>]*><\/script>/, (_, path) => '<script type="module">' + read('dist/' + path, 'utf8').replace(/<\/script/gi, '<\\/script') + '</script>')
-  .replace(/<link[^>]+href="(?:\.\/|\/)?([^"]+\.css)"[^>]*>/, (_, path) => '<style>' + read('dist/' + path, 'utf8').replace(/url\((?:\.\/|\/)?(?:assets\/)?([^)]+\.(woff2?))\)/g, (_, file, ext) => 'url(' + inline('assets/' + file, 'font/' + ext) + ')') + '</style>')
-if (!html.includes('data:image/png') || !html.includes('data:font/woff2') || /(src|href)="(\.\/|\/)?assets\//.test(html)) throw new Error('Missing inline assets')
-writeFileSync('dist/NightHex.html', html)
+// Folds the build into one file, dist/ThirteenthBell.html, that opens straight from disk.   node tools/portable.mjs
+import { existsSync, readFileSync as read, readdirSync, writeFileSync } from 'node:fs'
+import { extname, join, resolve } from 'node:path'
+
+const dist = resolve(import.meta.dirname, '../dist'), TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json', '.glb': 'model/gltf-binary' }
+const inline = (file) => `data:${TYPES[extname(file)]};base64,${read(file).toString('base64')}`
+const files = existsSync(join(dist, 'assets')) ? readdirSync(join(dist, 'assets')).filter((f) => TYPES[extname(f)]) : []
+// Vite writes an asset as new URL("name.png", import.meta.url).href, as ""+new URL(...) or as a plain path: only the first two need the wrapper gone.
+function fold(code) {
+  for (const f of files) {
+    const name = f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), data = inline(join(dist, 'assets', f))
+    code = code.replace(new RegExp(`new URL\\((["'\`])(?:\\.?/)?(?:assets/)?${name}\\1,\\s*import\\.meta\\.url\\)(?:\\.href)?`, 'g'), () => JSON.stringify(data)).replace(new RegExp(`(?:\\.?/)?(?:assets/)?${name}`, 'g'), () => data)
+  }
+  return code
+}
+let html = read(join(dist, 'index.html'), 'utf8')
+html = html.replace(/<link[^>]+rel="modulepreload"[^>]*>/g, '')
+  .replace(/<script[^>]+src="(?:\.?\/)?([^"]+)"[^>]*><\/script>/g, (_, path) => '<script type="module">' + fold(read(join(dist, path), 'utf8')).replace(/<\/script/gi, '<\\/script') + '</script>')
+  .replace(/<link[^>]+href="(?:\.?\/)?([^"]+\.css)"[^>]*>/g, (_, path) => '<style>' + fold(read(join(dist, path), 'utf8')) + '</style>')
+const icon = join(dist, 'favicon.png') // the big one is for the site
+if (existsSync(icon)) {
+  html = html.replaceAll(/(href|src)="(?:\.?\/)?(?:fav)?icon\.png"/g, (_, attr) => `${attr}="${inline(icon)}"`)
+  if (!/rel="(?:shortcut )?icon"/.test(html)) html = html.replace('</head>', () => `<link rel="icon" href="${inline(icon)}"></head>`)
+} else console.warn('portable: public/favicon.png does not exist, so the page has no icon')
+const left = [...html.matchAll(/(?:src|href)="(?:\.?\/)?assets\/[^"]*"|import\((["'`])\.\/[^"'`]+\1\)/g)].map((m) => m[0]), loose = files.filter((f) => html.includes(f))
+if (left.length || loose.length) throw new Error('not inlined: ' + [...left, ...loose].join(', '))
+writeFileSync(join(dist, 'ThirteenthBell.html'), html)
+console.log(`dist/ThirteenthBell.html  ${(html.length / 1e6).toFixed(1)} MB, ${files.length} pictures inside`)

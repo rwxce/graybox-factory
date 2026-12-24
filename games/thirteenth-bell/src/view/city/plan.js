@@ -2,10 +2,10 @@
 import { BLOCKS, HOMES, ROOM, SPACES } from "../../sim/map.js";
 
 const DEEP = 5; // fixed: how deep the house fronts are built in Blender
-const WIDE = { bayA: 3.2, bayB: 3.8, bayC: 3.0, bayD: 3.6, bayE: 3.4, bayF: 3.4 };
-const TALL = { bayA: 7.4, bayB: 9.6, bayC: 10, bayD: 6.2, bayE: 6.6, bayF: 9.4, pier: 5.8, home: 7.4 };
+const WIDE = { bayA: 3.2, bayB: 3.8, bayC: 3.0, bayD: 3.6, bayE: 3.4, bayF: 3.4, bayG: 3.4, bayH: 3.6, bayI: 3.3 };
+const TALL = { bayA: 7.4, bayB: 9.6, bayC: 10, bayD: 6.2, bayE: 6.6, bayF: 9.4, bayG: 5.8, bayH: 3.7, bayI: 3.6, pier: 5.8, home: 7.4 };
 /** Which fronts each street likes: low ones where the sky and the wall must be seen. */
-const TASTE = { steps: ["bayD"], chandlers: ["bayD", "bayA", "bayE", "bayD", "bayA", "bayC", "bayE"], cross: ["bayB", "bayA", "bayF", "bayC"], market: ["bayB", "bayA", "bayD", "bayF", "bayE", "bayC"], canal: ["bayC", "bayF", "bayB", "bayA", "bayD"], stair: ["bayA", "bayC"], alleyWest: ["bayC", "bayB"], alleyEast: ["bayB", "bayF"], square: ["bayF", "bayB", "bayC", "bayA", "bayB"], bellstreet: ["bayC", "bayF", "bayB", "bayC"] };
+const TASTE = { steps: ["bayD"], chandlers: ["bayG", "bayD", "bayA", "bayE", "bayG", "bayD"], low: ["bayH", "bayI", "bayH"], cross: ["bayB", "bayA", "bayF", "bayC"], market: ["bayB", "bayA", "bayD", "bayF", "bayE", "bayC"], canal: ["bayC", "bayF", "bayB", "bayA", "bayD"], stair: ["bayA", "bayC"], alleyWest: ["bayC", "bayB"], alleyEast: ["bayB", "bayF"], square: ["bayF", "bayB", "bayC", "bayA", "bayB"], bellstreet: ["bayC", "bayF", "bayB", "bayC"] };
 /** What is behind each big window, besides a light. */
 export const TALES = { table: "table", net: "table", cradle: "cradle", letter: "letter", wax: "wax", bread: "bread", scales: "scales", height: "toy", toy: "toy", own: "table", oar: "oar", dress: "dress", slates: "slates", glass: "glass", twins: "cradle", choir: "music", doctor: "glass", widow: "letter", guard: "oar", judge: "scales", kitchen: "bread", ringer: "net", diver: "net", mirror: "mirror" };
 const SIGNS = { table: "shell", net: "fish", cradle: "shell", letter: "ship", wax: "candle", bread: "shell", scales: "ship", height: "trident", toy: "shell", oar: "fish", dress: "shell", slates: "ship", glass: "trident", twins: "fish", choir: "candle", doctor: "trident", judge: "trident", kitchen: "fish", ringer: "candle", diver: "shell", mirror: "ship" };
@@ -43,8 +43,8 @@ export function layout() {
     // The parlour goes to the side with room for it.
     const tryOn = (s) => { const d = right * s, a = h.at + (d > 0 ? -2.6 : -5.8), b = h.at + (d > 0 ? 5.8 : 2.6), box = rect(w, a, b, 5.6); return a >= w.a - 0.01 && b <= w.b + 0.01 && !taken.get(w).some(([p, q]) => p < b && q > a) && !SPACES.some((q) => meet(q, box, 0.02)) && !others.some((o) => meet(o.room, box)) ? [s, a, b, box] : null; };
     const first = ["net", "candle", "wax", "cradle"].includes(h.id) ? 1 : h.id === "letter" || h.id === "glass" || h.id === "twins" ? -1 : r() < 0.5 ? 1 : -1, ok = tryOn(first) ?? tryOn(-first); if (!ok) throw new Error(`no room for the home ${h.id}`);
-    const [s, a, b, box] = ok, [x, z] = spot(w, h.at); taken.get(w).push([a, b]); homes.push({ ...h, flip: s, box, wall: w }); solid.push({ ...box, high: TALL.home, home: h.id });
-    put("home", x, h.y, z, turnOf(w.out), { night: h.night, home: h.id, flip: s, tale: h.tale, kind: "home" });
+    const [s, a, b, box] = ok, [x, z] = spot(w, h.at); taken.get(w).push([a, b]); homes.push({ ...h, flip: s, box, wall: w }); solid.push({ ...box, high: h.street === "chandlers" && h.side === "w" && h.at > -45 ? 5.3 : TALL.home, home: h.id });
+    const low = h.street === "chandlers" && h.side === "w" && h.at > -45; put(low ? "homeLow" : "home", x, h.y, z, turnOf(w.out), { night: h.night, home: h.id, flip: s, tale: h.tale, kind: "home" });
     const [sx, sz] = spot(w, h.at + right * s * 2.02); put(`sign_${SIGNS[h.tale] ?? "shell"}`, sx, h.y + 4.2, sz, turnOf(w.out), { night: h.night, kind: "sign" });
   }
   const crowd = [...HOMES.map((h) => h.room), ...homes.map((h) => h.box)];
@@ -55,7 +55,8 @@ export function layout() {
       const long = b - a; if (long < 0.02) continue; const names = [];
       if (s.id === "steps") { if (w.side === "s") continue; const n = Math.ceil(long / 1.5); for (let i = 0; i < n; i++) { const m = a + (long * (i + 0.5)) / n, [x, z] = spot(w, m), top = heightAt(s, x, z) + 1.35; put("pier", x, 0, z, turn, { sx: long / n + 0.02, sy: top / 5.7, sz: 0.12 }); solid.push({ ...rect(w, m - 0.75, m + 0.75, 0.6), high: top }); } continue; }
       if (long < 2.5) { const n = Math.max(1, Math.round(long / 1.4)); for (let i = 0; i < n; i++) names.push(["pier", 1]); }
-      else { let sum = 0; while (sum < long - 1.6) { const p = taste[Math.floor(r() * taste.length)]; if (names.length && names.at(-1)[0] === p) continue; names.push([p, WIDE[p]]); sum += WIDE[p]; } }
+      else { let sum = 0; while (sum < long - 1.6) { const low = s.id === "chandlers" && w.side === "w" && a + sum > -48.5, set = low ? TASTE.low : taste, p = set[Math.floor(r() * set.length)]; // low, so the sea stands over them
+        if (names.length && names.at(-1)[0] === p) continue; names.push([p, WIDE[p]]); sum += WIDE[p]; } }
       const k = long / names.reduce((q, p) => q + p[1], 0); let run = a;
       for (const [piece, wide] of w.out[0] ? names : names.reverse()) {
         const p = run, q = run + wide * k, m = (p + q) / 2; run = q; let deep = 0.7;
@@ -63,27 +64,27 @@ export function layout() {
         const [x, z] = spot(w, m), [x0, z0] = spot(w, p), [x1, z1] = spot(w, q), y = Math.min(heightAt(s, x0, z0), heightAt(s, x1, z1)), tall = 0.94 + r() * 0.16;
         put(piece, x, y, z, turn, { sx: k * (piece === "pier" ? 1 : 1) + 0.004, sy: tall, sz: deep / DEEP, night: s.night, wall: w, from: p, to: q }); solid.push({ ...rect(w, p, q, deep), high: TALL[piece] * tall });
         // Now and then another sign.
-        if (piece !== "pier" && r() < 0.3) { const [i, j] = spot(w, p + (q - p) * (r() < 0.5 ? 0.06 : 0.94)); put(`sign_${["ship", "shell", "trident", "candle", "fish"][Math.floor(r() * 5)]}`, i, y + 3.6 + r() * 0.5, j, turn, { night: s.night, kind: "sign" }); }
+        if (piece !== "pier" && r() < 0.3 && !homes.some((h) => h.wall === w && Math.abs(h.at - m) < 9)) { const [i, j] = spot(w, p + (q - p) * (r() < 0.5 ? 0.06 : 0.94)); put(`sign_${["ship", "shell", "trident", "candle", "fish"][Math.floor(r() * 5)]}`, i, y + 3.6 + r() * 0.5, j, turn, { night: s.night, kind: "sign" }); }
       }
     }
     // The second row: roofs behind the roofs.
-    for (let m = w.a + 2; m < w.b - 1; m += 5.5 + r() * 3) { const back = 7 + r() * 4, box = rect({ ...w, line: w.line - (w.out[0] || w.out[1]) * back }, m - 2.6, m + 2.6, 6), [x, z] = spot(w, m, -back); if (s.id === "steps" || [...SPACES, ...crowd].some((o) => meet(o, box, -0.4))) continue; const p = ["bayB", "bayC", "bayE", "bayA", "bayF"][Math.floor(r() * 5)], tall = (s.id === "chandlers" ? 0.7 : 1.15) + r() * 0.25; put(`${p}_far`, x, heightAt(s, x, z), z, turn + (r() - 0.5) * 0.3, { sx: 1.35, sy: tall, sz: 1.1, night: s.night, kind: "back" }); solid.push({ ...box, high: TALL[p] * tall, soft: true }); }
+    for (let m = w.a + 2; m < w.b - 1; m += 5.5 + r() * 3) { const back = 7 + r() * 4, box = rect({ ...w, line: w.line - (w.out[0] || w.out[1]) * back }, m - 2.6, m + 2.6, 6), [x, z] = spot(w, m, -back); if (s.id === "steps" || s.id === "chandlers" || [...SPACES, ...crowd].some((o) => meet(o, box, -0.4))) continue; const p = ["bayB", "bayC", "bayE", "bayA", "bayF"][Math.floor(r() * 5)], tall = (s.id === "chandlers" ? 0.7 : 1.15) + r() * 0.25; put(`${p}_far`, x, heightAt(s, x, z), z, turn + (r() - 0.5) * 0.3, { sx: 1.35, sy: tall, sz: 1.1, night: s.night, kind: "back" }); solid.push({ ...box, high: TALL[p] * tall, soft: true }); }
   }
   // Growths and rubble along every wall, by its own dice.
   const g = random(77);
   for (const w of lines) {
-    if (w.space.id === "steps") continue; const turn = turnOf(w.out), night = w.space.night, door = (m) => homes.some((h) => h.wall === w && Math.abs(h.at - m) < 1.35), pane = (m) => homes.some((h) => { if (h.wall !== w) return false; const c = h.at + sense(w) * h.flip * 3.75; return Math.abs(c - m) < 1.7; });
-    const grow = (piece, m, y, o, size = 1) => { const [x, z] = spot(w, m, o); put(piece, x, y + heightAt(w.space, x, z), z, turn + (g() - 0.5) * 0.2, { sx: size * (g() < 0.5 ? 1 : 1), sy: size, sz: size, night, kind: "growth" }); };
-    for (let m = w.a + 0.5; m < w.b - 0.3; m += 0.55 + g() * 1.35) {
+    if (w.space.id === "steps") continue; const turn = turnOf(w.out), night = w.space.night, door = (m) => homes.some((h) => h.wall === w && Math.abs(h.at - m) < 1.35), pane = (m) => homes.some((h) => { if (h.wall !== w) return false; const c = h.at + sense(w) * h.flip * 3.75; return Math.abs(c - m) < 1.8; });
+    const grow = (piece, m, y, o, size = 1) => { const [x, z] = spot(w, m, o); if (w.space.id === "chandlers" && w.side === "w" && m > -48.5) y = Math.min(y, 2.55); /* nothing hangs over the low roofs */ put(piece, x, y + heightAt(w.space, x, z), z, turn + (g() - 0.5) * 0.2, { sx: size * (g() < 0.5 ? 1 : 1), sy: size, sz: size, night, kind: "growth" }); };
+    for (let m = w.a + 0.5; m < w.b - 0.3; m += w.space.id === "chandlers" ? 0.3 + g() * 0.6 : 0.4 + g() * 0.95) {
       const d = door(m), q = pane(m), k = g();
       if (k < 0.42) grow(["weedA", "weedB", "weedC", "weedA"][Math.floor(g() * 4)], m, d || q ? 4.4 + g() * 0.6 : 2.7 + g() * 3, 0.09, d ? 0.42 : q ? 0.4 : 0.75 + g() * 0.5);
-      if (k > 0.25 && k < 0.72 && !d) grow(g() < 0.6 ? "shellsA" : "shellsB", m, q ? 0.7 + g() * 0.4 : 0.25 + g() * g() * 3.4, 0.05, 0.8 + g() * 0.7);
+      if (k > 0.25 && k < 0.72 && !d) grow(g() < 0.6 ? "shellsA" : "shellsB", m, q ? 0.7 + g() * 0.4 : 0.25 + g() * g() * 3.4, 0.05, 0.95 + g() * 0.85);
       if (k > 0.66 && !d) grow(g() < 0.55 ? "rubbleB" : "rubbleA", m, -0.05, 0.16, 0.7 + g() * 0.4);
       if (k > 0.84 && !d) grow("coral", m, 0.05, 0.2, 0.7 + g() * 0.6);
       if (g() < 0.34 && !d) grow("mound", m, 0.0, 0.6 + g() * 2.2, 0.7 + g() * 0.5);
       if (g() < 0.07 && !d) grow("post", m, -0.05, 0.22);
     }
-    for (const h of homes) if (h.wall === w) { const c = h.at + sense(w) * h.flip * 3.75; for (const [o, y, piece, size] of [[-1.95, 3.9, "weedA", 0.9], [1.8, 4.0, "weedA", 0.75], [-1.75, 1.9, "shellsB", 1.1], [1.7, 1.5, "shellsB", 1.1], [-0.6, 1.1, "shellsA", 1.0], [0.8, 1.15, "shellsA", 1.2]]) grow(piece, c + o, y, 0.1, size); }
+    for (const h of homes) if (h.wall === w) { const c = h.at + sense(w) * h.flip * 3.75; for (const [o, y, piece, size] of [[-2.35, 4.0, "weedA", 0.9], [2.1, 4.1, "weedA", 0.75], [-1.95, 1.9, "shellsB", 1.4], [1.95, 1.6, "shellsB", 1.4], [-1.9, 3.1, "shellsA", 1.0], [1.95, 2.9, "shellsB", 1.1], [-1.1, 1.0, "shellsA", 1.3], [-0.1, 0.95, "shellsA", 1.1], [0.9, 1.02, "shellsA", 1.4]]) grow(piece, c + o, y, 0.1, size); }
   }
   put("sign_shell", -4.1, 3.75, -45.4, Math.PI / 2, { kind: "sign" }); // across from the ship, as in the picture
   // What stands on the floors.

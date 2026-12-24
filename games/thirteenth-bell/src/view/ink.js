@@ -73,19 +73,22 @@ vec3 mist(vec3 c, vec3 world, float dist) {
   return mix(c, uMistLow, clamp(low * (0.6 + wob), 0.0, 0.6));
 }
 // The warm lights: 0 dark, then a dim ring and a bright one, with edges you can see.
-float warm(vec3 world, vec3 n, float rough) {
+float warmth(vec3 world, vec3 n, float rough, int first) {
   float sum = 0.0;
-  for (int i = -1; i < LAMPS; i++) {
+  for (int i = first; i < LAMPS; i++) {
     vec4 l = i < 0 ? uEmber : uLamps[i];
     if (l.w <= 0.0) continue;
     vec3 d = l.xyz - world; float r = length(d);
     float a = max(0.0, 1.0 - r / l.w);
-    sum += a * a * (0.35 + 0.65 * max(0.0, dot(n, d / max(r, 0.001))));
+    sum += a * a * (i < 0 ? 0.3 + 0.7 * max(0.0, dot(n, d / max(r, 0.001))) : 0.06 + 0.94 * max(0.0, dot(n, d / max(r, 0.001))));
   }
   sum += (rough - 0.5) * 0.05 * step(0.001, sum);
   float w = fwidth(sum) * 0.75 + 0.002;
   return 0.4 * smoothstep(0.05 - w, 0.05 + w, sum) + 0.35 * smoothstep(0.17 - w, 0.17 + w, sum) + 0.25 * smoothstep(0.42 - w, 0.42 + w, sum) + 0.25 * sum;
 }
+float warm(vec3 world, vec3 n, float rough) { return warmth(world, n, rough, -1); }
+// Firelight on a colour: warmer, never dyed. Stone loses its green before it takes the orange.
+vec3 fired(vec3 base) { float l = dot(base, vec3(0.3, 0.59, 0.11)); return mix(base, vec3(l), 0.6) * vec3(1.12, 0.80, 0.52); }
 void put(vec4 color, vec3 viewNormal, float viewDepth, float id) { outColor = color; outInk = vec4(normalize(viewNormal).xy, viewDepth, id); }
 `;
 
@@ -147,11 +150,13 @@ void main() {
 
 const FRAG = /* glsl */ `
 ${AIR}
-flat varying float vShift; uniform float uTile, uPatch, uPlaster, uDamp, uQuiet;
+flat varying float vShift; uniform float uTile, uPatch, uPlaster, uDamp, uQuiet, uLantern; uniform vec4 uPale;
 varying vec3 vWorld, vNormalW, vNormalV; varying vec2 vUv2; varying vec3 vTint; varying float vDepth;
 uniform vec3 uColor, uGlow; uniform sampler2D uMap; uniform float uHasMap, uPainted, uRim, uId, uEdge, uCut, uWet, uFade, uGlowing;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Going into the mist: whole patches leave, the feet first, with a pale edge.
+float gone() { return 0.62 * smoothstep(0.28, 0.72, texture(uPaint, vWorld.xy * 0.55 + vWorld.zy * 0.31).r) + 0.38 * (1.0 - clamp(vWorld.y * 0.5, 0.0, 1.0)); }
 void main() {
+  float left = uFade < 1.0 ? gone() : 1.0; if (uFade < 1.0 && left >= uFade) discard;
   #ifdef HULL
   outColor = vec4(mist(uInk, vWorld, vDepth), 0.0); outInk = vec4(0.0, 0.0, vDepth, uId); return;
   #endif
@@ -163,14 +168,13 @@ void main() {
     tex = textureGrad(uMap, flatAt / uTile + vec2(vShift * 0.37, vShift * 0.125), up ? gx.xz : side ? gx.zy : gx.xy, up ? gy.xz : side ? gy.zy : gy.xy);
   }
   if (tex.a < uCut) discard;
-  if (uFade < 1.0 && hash(floor(gl_FragCoord.xy * 0.5)) > uFade) discard;
-  vec3 base = uColor * vTint * tex.rgb;
+  vec3 base = uColor * vTint * tex.rgb; base = mix(base, uPale.rgb * (0.55 + 0.75 * max(base.r, max(base.g, base.b))), uPale.a);
   // Three sides at once, so the brush never stretches.
   vec3 k = abs(n); k /= k.x + k.y + k.z;
   vec3 brush = texture(uPaint, vWorld.zy * 0.23).rgb * k.x + texture(uPaint, vWorld.xz * 0.23).rgb * k.y + texture(uPaint, vWorld.xy * 0.23).rgb * k.z;
   base *= 1.0 + uPainted * ((brush.r - 0.5) * 0.5 + (brush.b - 0.5) * 0.45);
   if (uPlaster > 0.0) { // old render, fallen off in pieces: a flat tone with a dark edge over the stones
-    float m = texture(uPaint, flatAt * 0.045 + vShift * 0.13).b + (texture(uPaint, flatAt * 0.21).r - 0.5) * 0.15 + smoothstep(1.0, 5.0, vWorld.y) * 0.1, w = fwidth(m) + 0.002, at = 1.0 - uPlaster;
+    float m = texture(uPaint, flatAt * 0.045 + vShift * 0.13).b + (texture(uPaint, flatAt * 0.21).r - 0.5) * 0.15 + smoothstep(1.0, 5.0, vWorld.y) * 0.04, w = fwidth(m) + 0.002, at = 1.0 - uPlaster;
     vec3 coat = uColor * vTint * mix(vec3(0.42, 0.52, 0.52), vec3(0.5, 0.58, 0.56), smoothstep(0.5 - w, 0.5 + w, texture(uPaint, flatAt * vec2(0.13, 0.09)).r));
     base = mix(base, coat, smoothstep(at - w, at + w, m)); base *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.004 + w, abs(m - at)));
   }
@@ -181,21 +185,27 @@ void main() {
   }
   if (uDamp > 0.0) { // how high the sea stood last, in two lines, and the green it left
     float rough = texture(uPaint, flatAt * vec2(0.35, 0.12)).r - 0.5, y = vWorld.y + rough * 1.5, w = fwidth(y) + 0.01;
-    base *= mix(vec3(1.0), vec3(0.62, 0.74, 0.74), uDamp * (1.0 - smoothstep(1.35 - w, 1.35 + w, y))); base *= mix(vec3(1.0), vec3(0.62, 0.74, 0.65), uDamp * (1.0 - smoothstep(0.55 - w, 0.55 + w, y)));
+    base *= mix(vec3(1.0), vec3(0.62, 0.74, 0.74), uDamp * (1.0 - smoothstep(1.35 - w, 1.35 + w, y))); base *= mix(vec3(1.0), vec3(0.64, 0.72, 0.70), uDamp * (1.0 - smoothstep(0.55 - w, 0.55 + w, y)));
   }
   float lit = dot(n, uMoonDir) + (brush.r - 0.5) * 0.7 * uPainted;
   float e = fwidth(lit) * 0.75 + 0.004 + 0.05 * uPainted;
-  float day = smoothstep(uEdge - e, uEdge + e, lit);
+  float day = smoothstep(uEdge - e, uEdge + e, lit); if (uPatch > 0.0 && vUv2.x > 0.5) day = max(day, 0.62); // shell is pale even in the shade
   vec3 c = base * mix(uShade, uLight, day);
-  float fire = warm(vWorld, n, mix(0.5, brush.r, 0.4 + uPainted));
-  c = mix(c, base * mix(uEmberColor, vec3(1.0, 0.86, 0.66), 0.35) * 1.12 + c * 0.12, clamp(fire, 0.0, 1.0));
+  if (uLantern > 0.0) {
+    // Figures: the lantern hangs low on her left, so it takes the side turned to it and leaves the other to the moon. The colour under it stays.
+    vec3 d = uEmber.xyz - vWorld; float r = length(d), near = uEmber.w > 0.0 ? 1.0 - smoothstep(0.55, 2.3, r / uEmber.w) : 0.0;
+    vec3 to = normalize(mat3(viewMatrix) * d / max(r, 0.001) + vec3(-1.7, -0.1, -0.5)); float s = dot(normalize(vNormalV) * (gl_FrontFacing ? 1.0 : -1.0), to), w = fwidth(s) * 0.75 + 0.006;
+    float side = 0.72 * smoothstep(0.30 - w, 0.30 + w, s) + 0.28 * smoothstep(0.70 - w, 0.70 + w, s), k = side * near * uLantern;
+    c = mix(c, base * vec3(1.10, 0.90, 0.66) + vec3(0.085, 0.045, 0.016), k);
+    c = mix(c, base * vec3(1.05, 0.88, 0.66), 0.45 * clamp(warmth(vWorld, n, 0.5, 0), 0.0, 1.0) * (1.0 - k));
+  } else { float fire = warm(vWorld, n, mix(0.5, brush.r, 0.4 + uPainted)); c = mix(c, (uTile + uPatch > 0.0 ? fired(base) * 0.92 : base * mix(uEmberColor, vec3(1.0, 0.86, 0.66), 0.35) * 1.12) + c * 0.12, clamp(fire, 0.0, 1.0)); }
   // A hard edge of moonlight on figures.
   vec3 toEye = normalize(cameraPosition - vWorld);
   float rim = 1.0 - max(0.0, dot(n, toEye)), rw = fwidth(rim) + 0.01;
   c += uRim * uLight * 0.45 * smoothstep(0.66 - rw, 0.66 + rw, rim) * smoothstep(-0.1, 0.35, dot(n, uMoonDir));
   // Wet: one flat glint, cut with a knife.
   if (uWet > 0.0) { float s = dot(n, normalize(uMoonDir + toEye)) + (brush.g - 0.5) * 0.05; float sw = fwidth(s) + 0.002; c += uLight * uWet * 0.5 * smoothstep(0.965 - sw, 0.965 + sw, s); }
-  c += uGlow * tex.rgb;
+  c += uGlow * tex.rgb; if (uFade < 1.0) c = mix(c, uMistLow, max(1.0 - uFade, smoothstep(uFade - 0.09, uFade - 0.05, left)));
   put(vec4(mist(c, vWorld, vDepth), uGlowing * smoothstep(0.35, 0.9, tex.r)), vNormalV, vDepth, uId);
   if (uQuiet > 0.0) outInk.xy *= (1.0 - uQuiet) * mix(1.0, 0.45, smoothstep(8.0, 30.0, vDepth)) * (vUv2.y < 0.995 ? mix(1.0, 0.3, smoothstep(4.0, 12.0, vDepth)) : 1.0);
 }`;
@@ -208,6 +218,7 @@ const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
  * rim 0-1 moon edge; edge -1..1 where shadow begins; glow "#rrggbb" its own light; wet 0-1 glint; sway metres;
  * tile: metres the map covers, laid by world position; plaster, patch, damp 0-1: old render, flat gouache patches, tide marks;
  * quiet 0-1: fewer ink lines from its own corners, for surfaces that come with their lines painted;
+ * lantern 0-1: a figure, lit by the ember on one side only; pale ["#rrggbb", 0-1]: a colour laid over its own;
  * near: hands; vertexColors; linearTint: the colours come from Blender; cut: alpha test; id: same id, no ink line between.
  */
 export function ink(o = {}) {
@@ -219,7 +230,7 @@ export function ink(o = {}) {
       uColor: { value: v3(o.color ?? "#ffffff") }, uGlow: { value: o.glow ? v3(o.glow) : new THREE.Vector3() }, uMap: { value: o.map ?? white }, uHasMap: { value: o.map ? 1 : 0 },
       uRepeat: { value: new THREE.Vector2(...(o.repeat ?? [1, 1])) }, uPainted: { value: o.painted ?? 0 }, uRim: { value: o.rim ?? 0 }, uEdge: { value: o.edge ?? 0.12 }, uId: { value: o.id ?? (nextId = (nextId % 1000) + 1) },
       uCut: { value: o.cut ?? 0 }, uWet: { value: o.wet ?? 0 }, uSway: { value: o.sway ?? 0 }, uNear: { value: o.near ? 1 : 0 }, uHull: { value: o.hull ?? 0 }, uFade: { value: 1 }, uGlowing: { value: o.glow ? (o.bloom ?? 1) : 0 }, uTintLinear: { value: o.linearTint ? 1 : 0 },
-      uTile: { value: o.tile ?? 0 }, uPatch: { value: o.patch ?? 0 }, uPlaster: { value: o.plaster ?? 0 }, uDamp: { value: o.damp ?? 0 }, uQuiet: { value: o.quiet ?? 0 },
+      uTile: { value: o.tile ?? 0 }, uPatch: { value: o.patch ?? 0 }, uPlaster: { value: o.plaster ?? 0 }, uDamp: { value: o.damp ?? 0 }, uQuiet: { value: o.quiet ?? 0 }, uLantern: { value: o.lantern ?? 0 }, uPale: { value: o.pale ? new THREE.Vector4(...v3(o.pale[0]).toArray(), o.pale[1]) : new THREE.Vector4(0, 0, 0, 0) },
     },
   });
   return m;

@@ -13,10 +13,10 @@ import { dress, hex3 } from "./ink.js";
 import file from "../assets/models/drowned.glb?url";
 
 export const LOOKS = {
-  cloth: { rim: 0.35, quiet: 0.25, edge: 0.1, contour: 0.0018 },
-  helm: { rim: 0.9, wet: 0.35, edge: 0.14, contour: 0.0018 },
-  coral: { rim: 0.8, quiet: 0.45, edge: 0.14, contour: 0.0012 },
-  sword: { rim: 0.8, quiet: 0.6, wet: 0.5, edge: 0.05, contour: 0.0008 },
+  cloth: { rim: 0.35, quiet: 0.25, edge: 0.1, contour: 0.0018, lantern: 1 },
+  helm: { rim: 0.9, wet: 0.35, edge: 0.14, contour: 0.0018, lantern: 1 },
+  coral: { rim: 0.6, quiet: 0.6, edge: 0.14, contour: 0.0007, lantern: 1, pale: ["#d9cdb4", 0.35] },
+  sword: { rim: 0.9, quiet: 0.8, wet: 0.5, edge: -0.35, contour: 0.0008, lantern: 1, pale: ["#e4dfd0", 0.75] },
   eyes: { color: "#8fa8a4", glow: "#7f9f9b", contour: 0 },
 };
 export const CLIPS = ["Idle", "Walk", "Search", "LightWind", "LightBlow", "HeavyWind", "HeavyBlow", "Open", "Kneel", "End", "Spared"];
@@ -25,17 +25,9 @@ const SETS = ["ArmourA", "ArmourB", "ArmourC"];
 const PLATES = [["Break1a", "Break1b"], ["Break2a", "Break2b"]]; // what each opening tears off
 const FLASHES = { hit: ["#ffffff", 0.1, 0.5], guard: ["#cfe6df", 0.12, 0.35], break: ["#e9f4ee", 0.2, 0.7] }; // colour, seconds, strength
 
-// Going into the mist: whole patches leave, the feet first, with a pale edge. If ink.js changes these lines, its own fade stays.
-const GONE = "float gone = 0.62 * smoothstep(0.28, 0.72, texture(uPaint, vWorld.xy * 0.55 + vWorld.zy * 0.31).r) + 0.38 * (1.0 - clamp(vWorld.y * 0.5, 0.0, 1.0)); if (uFade < 1.0 && gone >= uFade) discard;";
-function dissolve(m) {
-  if (m.fragmentShader.includes("float gone")) return;
-  m.fragmentShader = m.fragmentShader.replace("if (uFade < 1.0 && hash(floor(gl_FragCoord.xy * 0.5)) > uFade) discard;", GONE).replace("#ifdef HULL\n", `#ifdef HULL\n  { ${GONE} }\n`).replace("  c += uGlow * tex.rgb;", "  c += uGlow * tex.rgb; if (uFade < 1.0) c = mix(c, uMistLow, max(1.0 - uFade, smoothstep(uFade - 0.09, uFade - 0.05, gone)));");
-}
-
 /** quality 1 (phones) leaves out the hull lines of the cloth; the lines of the frame stay. */
 export async function createDrowned({ quality = 2 } = {}) {
   const gltf = await new GLTFLoader().loadAsync(file), master = gltf.scene, materials = dress(master, { looks: quality > 1 ? LOOKS : { ...LOOKS, cloth: { ...LOOKS.cloth, contour: 0 } } });
-  master.traverse((n) => { if (n.isMesh) dissolve(n.material); });
   const tracks = Object.fromEntries(gltf.animations.map((c) => [c.name, { length: c.duration, tracks: c.tracks.filter((t) => !t.name.endsWith(".scale")).map((t) => { const dot = t.name.lastIndexOf("."); return { bone: t.name.slice(0, dot), path: t.name.slice(dot + 1), track: t }; }) }]));
   const noGlow = new THREE.Vector3();
 

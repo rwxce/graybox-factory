@@ -13,10 +13,18 @@
   },
   "families": {
     "walls": {
-      "sample": "wall"
+      "sample": "wall",
+      "approved": {
+        "take": 1,
+        "shot": "design/art/sizes/wall-in-game.png"
+      }
     },
     "portraits": {
-      "sample": "nil"
+      "sample": "nil",
+      "approved": {
+        "take": 1,
+        "shot": "design/art/sizes/nil-in-game.png"
+      }
     }
   },
   "reserve": {
@@ -94,7 +102,7 @@
       "background": "#00ff00",
       "for": "the one you are, seen only in scenes",
       "why": "without her face the player never knows who speaks",
-      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A young woman of nineteen, a diver, with chin-length wet black hair, one strand over the brow, steady grey eyes, a small straight nose, a cut on the lower lip. A dark waxed-canvas diving coat with a high collar, a coil of thin rope across one shoulder, a dark red sash knotted at the collar. Guarded and tired, not pretty on purpose."
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The shoulders and chest run off the bottom edge of the picture, full width there, with no torn or floating lower edge; the ink outline is closed everywhere else and no part of the head is cut off. A young woman of nineteen, a diver, with chin-length wet black hair, one strand over the brow, steady grey eyes, a small straight nose, a cut on the lower lip. A dark waxed-canvas diving coat with a high collar, a coil of thin rope across one shoulder, a dark red sash knotted at the collar. Guarded and tired, not pretty on purpose."
     },
     {
       "id": "oda",
@@ -108,7 +116,7 @@
       "background": "#00ff00",
       "for": "who leads the Lighthouse and lies out of love",
       "why": "same",
-      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A tall woman of about seventy, Mother Oda, keeper of the Lighthouse, in a heavy plain white wool mantle with a wide hood lying back on her shoulders, white hair in one thick braid, deep lines, pale blind-looking left eye and a clear dark right eye, a small unlit iron lantern pendant on her chest. Kind and unbending at once."
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The shoulders and chest run off the bottom edge of the picture, full width there, with no torn or floating lower edge; the ink outline is closed everywhere else and no part of the head is cut off. A tall woman of about seventy, Mother Oda, keeper of the Lighthouse, in a heavy plain white wool mantle with a wide hood lying back on her shoulders, white hair in one thick braid, deep lines, pale blind-looking left eye and a clear dark right eye, a small unlit iron lantern pendant on her chest. Kind and unbending at once."
     },
     {
       "id": "elna",
@@ -122,7 +130,7 @@
       "background": "#00ff00",
       "for": "the mother who lays the table every evening in the city below; the fifth portrait",
       "why": "night 4 needs one person of the city below with a name and a face",
-      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A woman of about forty-five, Elna, with black hair going grey pinned up loosely, the same grey eyes and straight nose as her daughter, a plain dark blue dress with rolled sleeves and a linen apron, one hand raised to her collarbone holding a folded napkin, warm light on one side of the face. She has just seen something she cannot believe: fear first, and hope behind it."
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The shoulders and chest run off the bottom edge of the picture, full width there, with no torn or floating lower edge; the ink outline is closed everywhere else and no part of the head is cut off. A woman of about forty-five, Elna, with black hair going grey pinned up loosely, the same grey eyes and straight nose as her daughter, a plain dark blue dress with rolled sleeves and a linen apron, one hand raised to her collarbone holding a folded napkin, warm light on one side of the face. She has just seen something she cannot believe: fear first, and hope behind it."
     },
     {
       "id": "corb",
@@ -136,7 +144,7 @@
       "background": "#00ff00",
       "for": "the deaf boy of the harbour who draws streets he never walked",
       "why": "same",
-      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A thin boy of about fifteen, Corb, with rough short brown hair, a strip of grey bandage tied round his head over both ears, freckles, charcoal smudges on cheek and fingers, a large patched oilskin jacket, a flat drawing board held against his chest with one hand, its back towards us. Watchful, a little defiant."
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The shoulders and chest run off the bottom edge of the picture, full width there, with no torn or floating lower edge; the ink outline is closed everywhere else and no part of the head is cut off. A thin boy of about fifteen, Corb, with rough short brown hair, a strip of grey bandage tied round his head over both ears, freckles, charcoal smudges on cheek and fingers, a large patched oilskin jacket, a flat drawing board held against his chest with one hand, its back towards us. Watchful, a little defiant."
     },
     {
       "id": "plaster",
@@ -171,5 +179,6 @@
       "draw": "The logo of the attached second image, redrawn alone, large and clean, on a transparent background. Three centred lines of tall serif capitals in bone coral white, spelled exactly: THE small on top, THIRTEENTH wide in the middle, BELL largest below. The word BELL stands ON the still water: every letter of BELL is whole, with its complete feet above the waterline, the lower arm of the E and the feet of both letters L clearly visible, so that it reads BELL even when very small. Straight under the feet of BELL runs one thin horizontal line of water a little wider than the word, and below it only the broken reflections of the four letters: short wavering horizontal strokes in teal and pale mist, and exactly one reflection, the one under the letter E, in ember orange. No flame, no bell, nothing else. The letters have slightly worn, hand-cut edges. Generous empty margin all round, nothing touches the edge."
     }
   ],
-  "gameModel": "gpt-6.3-astra"
+  "gameModel": "gpt-6.3-astra",
+  "sizesSeen": "design/art/sizes/dialogue.png"
 }

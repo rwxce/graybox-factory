@@ -1,0 +1,19 @@
+Make one picture with your image generation tool. One picture, then stop; only if the tool answers with an error about how it was called, correct the call and try once more. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.
+
+The picture: Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The shoulders and chest run off the bottom edge of the picture, full width there, with no torn or floating lower edge; the ink outline is closed everywhere else and no part of the head is cut off. A thin boy of about fifteen, Corb, with rough short brown hair, a strip of grey bandage tied round his head over both ears, freckles, charcoal smudges on cheek and fingers, a large patched oilskin jacket, a flat drawing board held against his chest with one hand, its back towards us. Watchful, a little defiant.
+
+What it is for: the deaf boy of the harbour who draws streets he never walked
+
+Attached: image 1 is the approved piece of the same family: same hand, same level of detail, same light and colours, but not the same subject; image 2 is the style of the whole game: take its look, not its subject.
+
+Style: hand-painted anime feature-film look: clean ink outlines of varying weight, two-step cel shading on figures, painterly gouache backgrounds, volumetric mist, restrained detail in the shadows; sober and melancholic, never cute, never glossy, no text
+
+Palette, with darker and lighter steps of the same colours: #0b1622 deep night #1f4a57 wet stone teal #7fa8a3 pale mist #d9cdb4 bone coral #ffab3d ember light #a3283a sash red.
+
+Shape of the whole picture: 512:640, at the largest size the tool gives. In the game it is only 512x640 pixels, so it must read at that size: a strong silhouette, big shapes, no tiny details.
+
+Background: flat pure #00ff00 everywhere, edge to edge. No ground, no shadow, no haze over it, and none of that colour in the drawing.
+
+No text, letters or numbers.
+
+No watermark, no logos of others, no real people, no characters from other games.

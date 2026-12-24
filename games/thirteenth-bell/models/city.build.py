@@ -22,8 +22,8 @@ def shade(c, k): return tuple(min(1.0, v * k) for v in lin(c))
 
 # Colours before the moon: the game multiplies them by its light or its shadow.
 DRESS, DRESS2, WOOD, WOOD2, IRON, RUST = "#8a9d98", "#6f8682", "#6a6258", "#4d4a47", "#3c4248", "#6b4f42"
-WEED, WEED2, SHELL, SHELL2, FRAME = "#5a6440", "#3c4730", "#ddd2ba", "#b9ae98", "#46505c"
-PLASTER, PLASTER2, CLOTH, CHAIR, OAK, BRASS = "#c9a878", "#a98558", "#efe0c4", "#5a3324", "#8a5c38", "#c08a3e"
+WEED, WEED2, SHELL, SHELL2, FRAME = "#66734a", "#47553a", "#ddd2ba", "#b9ae98", "#46505c"
+PLASTER, PLASTER2, CLOTH, CHAIR, OAK, BRASS = "#c9a878", "#a98558", "#efe0c4", "#33201c", "#8a5c38", "#c08a3e"
 
 class Piece:
     def __init__(s, name): s.name, s.f = name, []  # (material, points, colour, uvs, smooth)
@@ -128,7 +128,7 @@ def wall(p, x0, x1, z0, z1, holes, y=0.0, deep=0.3, step=1.1):
             if any(abs(mx - h[0]) < h[2] / 2 and h[1] < mz < h[1] + h[3] for h in holes): continue
             p.poly("stone", [(a, y, c), (b, y, c), (b, y, d), (a, y, d)], "#ffffff")
     for c, b, w, h, a in holes:
-        l, r, t = c - w / 2, c + w / 2, b + h - a; dk = "#9fb0ac"
+        l, r, t = c - w / 2, c + w / 2, b + h - a; dk = "#5c6b69"
         p.poly("stone", [(l, y, b), (l, y, t), (l, y + deep, t), (l, y + deep, b)][::-1], dk); p.poly("stone", [(r, y, b), (r, y, t), (r, y + deep, t), (r, y + deep, b)], dk)
         p.poly("stone", [(l, y, b), (r, y, b), (r, y + deep, b), (l, y + deep, b)], "#ffffff")
         n = 7 if a else 1; arc = [(c - w / 2 * math.cos(math.pi * i / n), t + a * math.sin(math.pi * i / n)) for i in range(n + 1)]
@@ -141,13 +141,13 @@ def surround(p, c, b, w, h, a, y=0.0, sill=True):
     z = b; t = b + h - a; i = 0
     while z < t - 0.1:
         k = min(R.uniform(0.26, 0.42), t - z)
-        for s in (-1, 1): q = R.choice((0.2, 0.3)); p.box("paint", (c + s * (w / 2 + q / 2 - 0.02), y - 0.01, z + k / 2), (q, 0.12, k - 0.015), DRESS, 0.02, wob=0.008, back=False)
+        for s in (-1, 1): q = R.choice((0.22, 0.27)); p.box("paint", (c + s * (w / 2 + q / 2 - 0.02), y + 0.025, z + k / 2), (q, 0.09, k - 0.006), DRESS2, 0.016, wob=0.004, back=False)
         z += k; i += 1
     n = 7
     if a:
         for i in range(n):
             g = math.pi * (i + 0.5) / n; x, zz = -math.cos(g), math.sin(g); ln = 0.3 if i != n // 2 else 0.42
-            p.box("paint", (c + x * (w / 2 + ln / 2 - 0.02), y - 0.015, t + zz * (a + ln / 2 - 0.02)), (math.pi * w / 2 / n + 0.02, 0.14, ln), DRESS, 0.02, rot=(0, math.atan2(x, zz), 0), wob=0.008, back=False)
+            p.box("paint", (c + x * (w / 2 + ln / 2 - 0.02), y + 0.015, t + zz * (a + ln / 2 - 0.02)), (math.pi * w / 2 / n + 0.05, 0.11, ln), DRESS2, 0.016, rot=(0, math.atan2(x, zz), 0), wob=0.008, back=False)
     else:
         for i in range(3): p.box("paint", (c + (i - 1) * (w + 0.4) / 3, y - 0.015, t + 0.13), ((w + 0.4) / 3 - 0.01, 0.13, 0.27), DRESS, 0.02, rot=(0, (i - 1) * 0.06, 0), wob=0.01, back=False)
     if sill: p.box("paint", (c, y - 0.06, b - 0.06), (w + 0.42, 0.28, 0.13), DRESS, 0.03, rot=(0, R.uniform(-0.02, 0.02), 0), wob=0.01)
@@ -158,11 +158,11 @@ def window(p, c, b, w, h, a=0.0, cols=2, rows=3, y=0.0, shutters=0.4, pane=True,
     if pane:
         n = 6 if a else 1; t = b + h - a; arc = [(c - w / 2 * math.cos(math.pi * i / n), t + a * math.sin(math.pi * i / n)) for i in range(n + 1)] if a else [(c - w / 2, t), (c + w / 2, t)]
         p.poly("inside", [(c - w / 2, fy + 0.03, b), (c + w / 2, fy + 0.03, b)] + [(x, fy + 0.03, z) for x, z in arc[::-1]], "#ffffff", [(1, 0), (1, 0)] + [(1, 1)] * len(arc))
-    k = 0.07 if w < 1.6 else 0.1
+    k = 0.07
     for s in (-1, 1): p.box("paint", (c + s * (w / 2 - k / 2), fy, b + h / 2), (k, 0.09, h), FRAME, 0.012)
     for z in (b + k / 2, b + h - k / 2): p.box("paint", (c, fy, z), (w, 0.1, k), FRAME, 0.012)
-    for i in range(1, cols): p.box("paint", (c + w * (i / cols - 0.5), fy, b + h / 2), (0.045 if cols > 2 or i != 1 else 0.06, 0.06, h - k), FRAME, 0.01)
-    for i in range(1, rows): p.box("paint", (c, fy, b + h * i / rows), (w - k, 0.055, 0.04), FRAME, 0.01)
+    for i in range(1, cols): p.box("paint", (c + w * (i / cols - 0.5), fy, b + h / 2), (0.04, 0.05, h - k), FRAME, 0.01)
+    for i in range(1, rows): p.box("paint", (c, fy, b + h * i / rows), (w - k, 0.045, 0.036), FRAME, 0.01)
     for s in (-1, 1):
         if R.random() < shutters:
             hang = R.choice((0, 0, 0.09)); q = Piece("")
@@ -173,9 +173,9 @@ def window(p, c, b, w, h, a=0.0, cols=2, rows=3, y=0.0, shutters=0.4, pane=True,
             p.add(q, (c + s * (w / 2 + 0.3), y - 0.06, b + h / 2 - abs(hang) * 0.6))
 
 def door(p, c, w, h, a, y=0.0):
-    for i in range(5): p.box("paint", (c + (i - 2) * w / 5, y + 0.24, h / 2), (w / 5 - 0.012, 0.05, h - R.uniform(0, 0.03)), WOOD2, 0.012, back=False)
-    for z in (0.5, h * 0.62): p.box("paint", (c - w * 0.1, y + 0.2, z), (w * 0.75, 0.025, 0.07), IRON, 0.01)
-    p.tube("paint", [(c + w * 0.3, y + 0.17, 1.1), (c + w * 0.3, y + 0.12, 1.02), (c + w * 0.3, y + 0.17, 0.95)], 0.014, RUST, 5)
+    for i in range(5): p.box("paint", (c + (i - 2) * w / 5, y + 0.12, h / 2), (w / 5 - 0.012, 0.05, h - R.uniform(0, 0.03)), WOOD2, 0.012, back=False)
+    for z in (0.5, h * 0.62): p.box("paint", (c - w * 0.1, y + 0.08, z), (w * 0.75, 0.025, 0.07), IRON, 0.01)
+    p.tube("paint", [(c + w * 0.3, y + 0.08, 1.1), (c + w * 0.3, y + 0.03, 1.02), (c + w * 0.3, y + 0.08, 0.95)], 0.014, RUST, 5)
     p.box("paint", (c, y - 0.13, 0.07), (w + 0.5, 0.4, 0.15), DRESS2, 0.04, wob=0.02)
 
 def body(p, x0, x1, top, deep, y=0.0, base=0.0, sides=(0, 0)):
@@ -191,7 +191,7 @@ def quoins(p, x, side, top, y=0.0, base=0.0):
     z = base; i = 0
     while z < top - 0.2:
         k = R.uniform(0.34, 0.5); w = (0.24, 0.4)[i % 2]
-        if R.random() < 0.88: p.box("paint", (x - side * w / 2, y - 0.02, z + k / 2), (w, 0.1, k - 0.02), DRESS, 0.022, wob=0.01, back=False)
+        if R.random() < 0.88: p.box("paint", (x - side * w / 2, y + 0.005, z + k / 2), (w, 0.07, k - 0.008), DRESS2, 0.016, wob=0.005, back=False)
         z += k; i += 1
 
 def cornice(p, x0, x1, z, y=0.0, out=0.12):
@@ -288,20 +288,30 @@ bay("bayD", 3.6, [2.8, 5.2], "eaves", 1.7, ("arch", -0.4), -0.018, 4.1, cols=2, 
 bay("bayE", 3.4, [3.1, 5.8], "ruin", 0, ("arch", 0.0), 0.01, 5.9)
 bay("bayF", 3.4, [3.0, 5.6, 8.0], "eaves", 2.3, ("shop", 0.1), 0.02, 6.4, cols=2, chim=(0.5, 2.5, 9.8), shut=0.7)
 
+bay("bayG", 3.4, [2.8, 4.4], "eaves", 1.4, ("arch", -0.5, 0.95), -0.01, 7.7, cols=2, chim=(0.8, 2.5, 5.2), shut=0.5)
+bay("bayH", 3.6, [2.75], "eaves", 0.95, ("door", -0.75, 0.75), 0.012, 8.3, chim=(0.2, 3.2, 3.5), shut=0.5)
+bay("bayI", 3.3, [2.5], "ruin", 0, ("arch", 0.2), -0.01, 9.1)
+
 # A strip to close what is left between two fronts.
 p = Piece("pier"); wall(p, -0.5, 0.5, 0, 5.6, []); body(p, -0.5, 0.5, 5.6, 5.0); quoins(p, 0.47, 1, 5.6); quoins(p, -0.47, -1, 5.6)
 for i in range(4): p.box("paint", (R.uniform(-0.25, 0.25), 0.3 + i * 1.3, 5.7), (0.7, 1.1, 0.3 + R.uniform(0, 0.3)), DRESS2, 0.05, wob=0.05)
 done(p)
 
 # ---------- a home: the room you walk into (x -2.3..2.3) and, beyond a low rail, the parlour behind the big window ----------
-p = Piece("home"); WX, WB, WW, WH = 3.75, 1.42, 2.4, 2.35
-wall(p, -2.6, 1.7, 0, 5.2, [(0, 0, 1.5, 2.6, 0.55), (-0.95, 3.75, 0.75, 1.0, 0), (0.75, 3.75, 0.75, 1.0, 0)], deep=0.4); surround(p, 0, 0, 1.5, 2.6, 0.55, sill=False); surround(p, -0.95, 3.75, 0.75, 1.0, 0); window(p, -0.95, 3.75, 0.75, 1.0); surround(p, 0.75, 3.75, 0.75, 1.0, 0); window(p, 0.75, 3.75, 0.75, 1.0)
-wall(p, 1.66, 5.8, 0, 6.5, [(WX, WB, WW, WH, 0), (2.8, 4.75, 0.85, 1.25, 0), (4.7, 4.75, 0.85, 1.25, 0)], deep=0.4); surround(p, WX, WB, WW, WH, 0); window(p, WX, WB, WW, WH, cols=4, rows=4, shutters=0, pane=False)
-for h in ((2.8, 4.75, 0.85, 1.25, 0.0), (4.7, 4.75, 0.85, 1.25, 0.0)): surround(p, *h); window(p, *h, shutters=0.5)
-body(p, -2.6, 1.72, 5.2, 5.35, sides=(0, 9)); body(p, 1.68, 5.8, 6.5, 5.35, sides=(4.05, 0)); p.poly("stone", [(1.7, 0, 5.2), (1.7, 0, 6.5), (1.7, 5.35, 6.5), (1.7, 5.35, 5.2)], "#dfe6e4")
-quoins(p, -2.57, -1, 5.2); quoins(p, 5.77, 1, 6.5); cornice(p, -2.6, 1.6, 3.35); cornice(p, 1.8, 5.8, 4.25); cornice(p, 1.8, 5.8, 6.4, out=0.16); cornice(p, -2.6, 1.6, 5.1, out=0.16)
-roofed(p, -2.6, 1.7, 5.2, 5.35, "eaves", 1.7); roofed(p, 1.7, 5.8, 6.5, 5.35, "gable", 2.3); chimney(p, 0.9, 3.4, 6.0, 1.7)
-p.crook(0.0, 8.8, 0.02)
+WX, WB, WW, WH = 3.75, 1.27, 2.8, 2.6
+def outside(name, low):
+    """low: no upper floor, for the side of the street where the sea must stand over the roofs."""
+    p = Piece(name); t0, t1 = (3.7, 4.5) if low else (5.2, 6.5); ups = [] if low else [(-0.95, 3.75, 0.75, 1.0, 0), (0.75, 3.75, 0.75, 1.0, 0)]; high = [] if low else [(2.8, 4.75, 0.85, 1.25, 0.0), (4.7, 4.75, 0.85, 1.25, 0.0)]
+    wall(p, -2.6, 1.7, 0, t0, [(0, 0, 1.5, 2.6, 0.55), *ups], deep=0.4); surround(p, 0, 0, 1.5, 2.6, 0.55, sill=False)
+    for h in ups: surround(p, *h); window(p, *h[:4])
+    wall(p, 1.66, 5.8, 0, t1, [(WX, WB, WW, WH, 0), *high], deep=0.4); surround(p, WX, WB, WW, WH, 0); window(p, WX, WB, WW, WH, cols=3, rows=3, shutters=0, pane=False)
+    for h in high: surround(p, *h); window(p, *h, shutters=0.5)
+    body(p, -2.6, 1.72, t0, 5.35, sides=(0, 9)); body(p, 1.68, 5.8, t1, 5.35, sides=(4.05, 0)); p.poly("stone", [(1.7, 0, t0), (1.7, 0, t1), (1.7, 5.35, t1), (1.7, 5.35, t0)], "#dfe6e4")
+    quoins(p, -2.57, -1, t0); quoins(p, 5.77, 1, t1); cornice(p, 1.8, 5.8, t1 - 0.1, out=0.16); cornice(p, -2.6, 1.6, t0 - 0.1, out=0.16)
+    if not low: cornice(p, -2.6, 1.6, 3.35); cornice(p, 1.8, 5.8, 4.25)
+    roofed(p, -2.6, 1.7, t0, 5.35, "eaves", 0.8 if low else 1.7); roofed(p, 1.7, 5.8, t1, 5.35, "eaves" if low else "gable", 0.8 if low else 2.3); chimney(p, 0.9, 3.4, 4.1 if low else 6.0, 1.0 if low else 1.7)
+    p.crook(0.0, 8.8, 0.02); return p
+p = outside("home", False)
 q = Piece(""); I = "inside"
 def face(pts, c, n=3):  # a wall of the room, in patches so its light has where to fall
     a, b, c2, d = [Vector(v) for v in pts]
@@ -312,16 +322,15 @@ face([(2.3, 5.2, 0), (2.3, 3.6, 0), (2.3, 3.6, 2.95), (2.3, 5.2, 2.95)], PLASTER
 q.poly(I, [(-2.3, 0.4, 2.95), (-2.3, 5.2, 2.95), (2.3, 5.2, 2.95), (2.3, 0.4, 2.95)], PLASTER2); q.poly(I, [(2.3, 0.4, 4.0), (2.3, 3.6, 4.0), (5.5, 3.6, 4.0), (5.5, 0.4, 4.0)], PLASTER2); q.poly(I, [(2.3, 3.6, 2.95), (2.3, 0.4, 2.95), (2.3, 0.4, 4.0), (2.3, 3.6, 4.0)], PLASTER2)
 for a, b in ((-2.3, -0.75), (0.75, 2.3)): q.poly(I, [(b, 0.41, 0), (a, 0.41, 0), (a, 0.41, 2.95), (b, 0.41, 2.95)], PLASTER2)
 q.poly(I, [(0.75, 0.41, 2.6), (-0.75, 0.41, 2.6), (-0.75, 0.41, 2.95), (0.75, 0.41, 2.95)], PLASTER2)
-for x0, x1, z0, z1 in ((2.3, 2.55, 0, 4.0), (4.95, 5.5, 0, 4.0), (2.55, 4.95, 0, 1.42), (2.55, 4.95, 3.77, 4.0)): q.poly(I, [(x1, 0.41, z0), (x0, 0.41, z0), (x0, 0.41, z1), (x1, 0.41, z1)], PLASTER2)
+for x0, x1, z0, z1 in ((2.3, 2.35, 0, 4.0), (5.15, 5.5, 0, 4.0), (2.35, 5.15, 0, 1.27), (2.35, 5.15, 3.87, 4.0)): q.poly(I, [(x1, 0.41, z0), (x0, 0.41, z0), (x0, 0.41, z1), (x1, 0.41, z1)], PLASTER2)
 for y in (1.2, 2.4, 3.6, 4.7): q.box(I, (0, y, 2.87), (4.6, 0.18, 0.2), OAK, 0.02)
 for y in (1.2, 2.4): q.box(I, (3.9, y, 3.92), (3.2, 0.16, 0.18), OAK, 0.02)
-for i in range(8): q.box(I, (3.9, 0.6 + i * 0.4, 0.95), (3.2, 0.385, 0.1), OAK, 0.012)
-q.box(I, (2.32, 2.0, 0.5), (0.1, 3.2, 1.0), OAK, 0.02); q.box(I, (2.32, 2.0, 1.02), (0.18, 3.2, 0.08), CHAIR, 0.02)
-for y in (0.5, 3.55): q.box(I, (2.32, y, 1.48), (0.16, 0.16, 2.95), OAK, 0.03)
-for i in range(3): q.box(I, (2.1 - i * 0.26, 3.1, 0.36 - i * 0.12), (0.28, 0.8, 0.72 - i * 0.24), OAK, 0.02)
-for y in (0.95, 1.45, 1.95, 2.45): q.box(I, (2.32, y, 1.28), (0.05, 0.05, 0.46), CHAIR, 0.01)
-q.box(I, (2.32, 1.6, 1.53), (0.09, 2.1, 0.07), CHAIR, 0.02)
+for i in range(8): q.box(I, (3.9, 0.6 + i * 0.4, 0.73), (3.2, 0.385, 0.1), OAK, 0.012)
+q.box(I, (2.32, 2.0, 0.39), (0.1, 3.2, 0.78), OAK, 0.02); q.box(I, (2.32, 2.0, 0.82), (0.2, 3.2, 0.09), CHAIR, 0.02)
+for y in (3.55,): q.box(I, (2.32, y, 1.48), (0.16, 0.16, 2.95), OAK, 0.03)
+for i in range(3): q.box(I, (2.1 - i * 0.26, 3.1, 0.27 - i * 0.09), (0.28, 0.8, 0.54 - i * 0.18), OAK, 0.02)
 q.box(I, (0, 5.16, 0.5), (4.6, 0.08, 1.0), OAK, 0.02); q.box(I, (3.9, 3.56, 1.45), (3.2, 0.08, 1.0), OAK, 0.02); q.box(I, (3.9, 3.53, 1.97), (3.2, 0.1, 0.06), CHAIR, 0.015)
+q.box(I, (3.45, 1.15, 0.84), (2.2, 2.0, 0.12), OAK, 0.01)
 # hearth
 for s in (-1, 1): q.box(I, (s * 0.72, 4.8, 0.55), (0.34, 0.8, 1.1), "#8c7a68", 0.03, wob=0.015)
 q.box(I, (0, 4.78, 1.2), (1.95, 0.9, 0.2), "#a08c74", 0.03, wob=0.01); q.box(I, (0, 4.95, 2.1), (1.35, 0.55, 1.7), "#9a846a", 0.04, taper=0.82); q.box(I, (0, 5.05, 0.5), (1.1, 0.3, 1.0), "#2a1d1a", 0.02); q.box(I, (0, 4.7, 0.06), (1.7, 0.95, 0.12), "#6b5c50", 0.03)
@@ -334,14 +343,15 @@ q.box(I, (3.15, 3.54, 2.65), (0.95, 0.06, 0.72), CHAIR, 0.02); q.box(I, (3.15, 3
 q.box(I, (4.75, 3.35, 1.95), (1.1, 0.4, 1.9), CHAIR, 0.03); q.box(I, (4.75, 3.14, 2.45), (0.95, 0.02, 0.7), "#3d2118", 0.01)
 for z in (2.2, 2.55):
     for i in range(4): q.lathe(I, (4.4 + i * 0.23, 3.12, z), [(0.02, 0), (0.08, 0.03), (0.09, 0.1), (0, 0.1)], CLOTH, 6)
-q.box(I, (-2.2, 2.9, 1.75), (0.16, 1.4, 0.05), OAK, 0.01)
-for i in range(4): q.lathe(I, (-2.18, 2.4 + i * 0.32, 1.78), [(0.07, 0), (0.09, 0.12), (0.05, 0.2), (0, 0.2)], (BRASS, "#8fa39a", CLOTH, "#6b4f42")[i], 7)
-q.box(I, (-2.24, 1.5, 1.3), (0.06, 0.5, 1.0), "#31505f", 0.05, taper=0.6)
-for x, s in ((2.5, 1), (5.0, -1)):
-    for i in range(3): q.box(I, (x + s * i * 0.085, 0.52 + (i % 2) * 0.05, 2.5), (0.1, 0.07, 2.6), "#c98f4e", 0.03)
+q.box(I, (-2.2, 2.4, 1.75), (0.16, 1.4, 0.05), OAK, 0.01)
+for i in range(4): q.lathe(I, (-2.18, 1.9 + i * 0.32, 1.78), [(0.07, 0), (0.09, 0.12), (0.05, 0.2), (0, 0.2)], (BRASS, "#8fa39a", CLOTH, "#6b4f42")[i], 7)
+q.box(I, (-2.24, 1.2, 1.3), (0.06, 0.5, 1.0), "#31505f", 0.05, taper=0.6)
+q.box(I, (-2.26, 3.9, 2.5), (0.06, 1.15, 0.85), CHAIR, 0.02); q.box(I, (-2.225, 3.9, 2.5), (0.02, 0.98, 0.68), "#5f7a72", 0.005); q.box(I, (-2.21, 3.75, 2.35), (0.01, 0.4, 0.22), "#d9cdb4", 0.004)
+for x, s in ((2.42, 1), (5.12, -1)):
+    for i in range(3): q.box(I, (x + s * i * 0.085, 0.52 + (i % 2) * 0.05, 2.55), (0.1, 0.07, 2.65), "#c98f4e", 0.03)
 for i in range(4): q.box("paint", (-0.86 - 0.02 * i, 0.55 + i * 0.32, 1.15), (0.06, 0.31, 2.25), WOOD2, 0.012)
 for z in (0.5, 1.7): q.box("paint", (-0.8, 1.0, z), (0.03, 1.1, 0.08), IRON, 0.01)
-p.add(q); done(p)
+p.add(q); done(p); p = outside("homeLow", True); p.add(q); done(p)
 
 # ---------- what tells whose home it was: stands in the parlour, origin on its floor behind the window ----------
 def chair(p, at, turn):
@@ -352,18 +362,19 @@ def chair(p, at, turn):
     for x in (-0.09, 0, 0.09): c.box(I, (x, 0.2, 0.74), (0.035, 0.03, 0.5), CHAIR, 0.006)
     p.add(c, at, turn)
 def candles(p, at, n=3):
+    big = n > 1
     x, y, z = at; p.lathe(I, at, [(0.1, 0), (0.09, 0.03), (0.02, 0.06), (0.025, 0.2), (0.015, 0.3)], BRASS, 7)
     for i in range(n):
-        dx = (i - (n - 1) / 2) * 0.15; h = z + 0.3 + (0.06 if dx == 0 else 0)
-        p.tube(I, [(x, y, z + 0.24), (x + dx * 0.7, y, z + 0.2), (x + dx, y, h)], 0.012, BRASS, 5); p.tube(I, [(x + dx, y, h), (x + dx, y, h + 0.17)], 0.018, CLOTH, 6); p.lathe(I, (x + dx, y, h + 0.18), [(0, 0), (0.034, 0.05), (0.022, 0.1), (0, 0.18)], "#ffe2a0", 5, kind=2, smooth=False)
-def table(p, w=1.7, d=0.95, cloth=True):
+        dx = (i - (n - 1) / 2) * (0.2 if big else 0.15); h = z + (0.36 if big else 0.3) + (0.1 if dx == 0 else 0)
+        p.tube(I, [(x, y, z + 0.24), (x + dx * 0.7, y, z + 0.2), (x + dx, y, h)], 0.02 if big else 0.012, CHAIR if big else BRASS, 5); p.tube(I, [(x + dx, y, h), (x + dx, y, h + 0.2)], 0.03 if big else 0.018, "#fff3d6", 6); p.lathe(I, (x + dx, y, h + 0.2), [(0, 0), (0.045, 0.06), (0.03, 0.12), (0, 0.22)], "#ffe2a0", 5, kind=2, smooth=False)
+def table(p, w=1.6, d=0.8, cloth=True):
     for x in (-1, 1):
         for y in (-1, 1): p.box(I, (x * (w / 2 - 0.1), y * (d / 2 - 0.1), 0.38), (0.07, 0.07, 0.76), CHAIR, 0.01)
     p.box(I, (0, 0, 0.77), (w, d, 0.05), CLOTH if cloth else OAK, 0.015)
     if cloth:
         n = 14
         for s in (-1, 1):
-            for i in range(n): a, b = (i / n - 0.5) * w, ((i + 1) / n - 0.5) * w; z = lambda k: 0.4 + 0.05 * math.sin(k * 2.3); y = lambda k: s * (d / 2 + 0.02 + 0.025 * (k % 2)); f = [(a, s * d / 2, 0.79), (b, s * d / 2, 0.79), (b, y(i + 1), z(i + 1)), (a, y(i), z(i))]; p.poly(I, f if s > 0 else f[::-1], shade(CLOTH, 0.94 if i % 2 else 0.78))
+            for i in range(n): a, b = (i / n - 0.5) * w, ((i + 1) / n - 0.5) * w; z = lambda k: 0.36 + 0.04 * math.sin(k * 2.3); y = lambda k: s * (d / 2 + 0.02 + 0.025 * (k % 2)); f = [(a, s * d / 2, 0.79), (b, s * d / 2, 0.79), (b, y(i + 1), z(i + 1)), (a, y(i), z(i))]; p.poly(I, f if s > 0 else f[::-1], shade(CLOTH, 1.0 if i % 2 else 0.88))
         for s in (-1, 1): f = [(s * w / 2, -d / 2, 0.79), (s * w / 2, d / 2, 0.79), (s * (w / 2 + 0.03), d / 2, 0.42), (s * (w / 2 + 0.03), -d / 2, 0.42)]; p.poly(I, f if s < 0 else f[::-1], shade(CLOTH, 0.85))
 def small(name, w=1.0): p = Piece(name); table(p, w, 0.6, False); candles(p, (-w * 0.3, 0.05, 0.8), 1); return p
 p = Piece("prop_table"); table(p); candles(p, (0.05, 0.05, 0.8))
@@ -371,7 +382,7 @@ for x, y in ((-0.5, -0.28), (0.5, -0.28), (-0.5, 0.28), (0.5, 0.28)): p.lathe(I,
 p.lathe(I, (0.36, 0.0, 0.8), [(0.17, 0), (0.2, 0.03), (0, 0.03)], BRASS, 10); p.lathe(I, (0.36, 0, 0.83), [(0.15, 0), (0.14, 0.07), (0.07, 0.12), (0, 0.13)], "#c57a35", 9)
 p.lathe(I, (-0.36, 0.08, 0.8), [(0.05, 0), (0.07, 0.08), (0.035, 0.17), (0.05, 0.2)], "#b8c4bc", 7)
 for i in range(9): a = i * 0.7; p.lathe(I, (-0.36 + math.cos(a) * 0.1, 0.08 + math.sin(a) * 0.08, 1.04 + (i % 3) * 0.05), [(0, -0.04), (0.045, 0), (0, 0.04)], "#f1ead2" if i % 3 else "#7d8a4a", 5)
-for x, y, t in ((-1.0, -0.1, 1.7), (1.02, -0.12, -1.5), (-0.5, 0.75, 0), (0.5, 0.78, 0.1)): chair(p, (x, y, 0), t)
+for x, y, t in ((-0.42, -0.5, math.pi), (0.5, -0.52, math.pi - 0.15), (-0.4, 0.62, 0), (0.45, 0.62, 0.1)): chair(p, (x, y, 0), t)
 done(p)
 p = Piece("prop_cradle"); 
 for s in (-1, 1): p.slab(I, [(-0.32, 0.12), (0.32, 0.12), (0.4, 0.75 + (0.25 if s > 0 else 0)), (-0.4, 0.75 + (0.25 if s > 0 else 0))], s * 0.5 - 0.03, s * 0.5 + 0.03, OAK); p.slab(I, [(math.sin(a) * 0.55, 0.62 - math.cos(a) * 0.6) for a in (i * 0.2 - 0.8 for i in range(9))] + [(math.sin(a) * 0.55, 0.7 - math.cos(a) * 0.6) for a in (0.8 - i * 0.2 for i in range(9))], s * 0.52 - 0.03, s * 0.52 + 0.03, CHAIR)
@@ -382,11 +393,11 @@ for i in range(9): p.tube(I, [(-1.1 + i * 0.27, 1.32, 2.7 - 0.02 * i), (-0.95 + 
 for z, k in ((2.4, 0.98), (2.05, 0.88), (1.7, 0.78), (1.35, 0.68)): p.tube(I, [(-1.1 * k + 2.2 * k * t / 6, 1.28 - (2.7 - z) * 0.1, z - 0.12 * math.sin(math.pi * t / 6)) for t in range(7)], 0.012, "#a89a78", 4, cap=False)
 for i in range(4): p.lathe(I, (0.1 + i * 0.13, -0.1 + (i % 2) * 0.12, 0.8), [(0, 0), (0.06, 0.03), (0.06, 0.09), (0, 0.12)], "#b5653a", 7)
 chair(p, (0.2, -0.65, 0), math.pi - 0.3); done(p)
-p = Piece("prop_letter"); table(p); candles(p, (0.05, 0.12, 0.8))  # laid for one who did not come, and the letter that says why
+p = Piece("prop_letter"); table(p); candles(p, (-0.08, 0.12, 0.8))  # laid for one who did not come, and the letter that says why
 p.lathe(I, (-0.5, -0.2, 0.8), [(0.06, 0), (0.14, 0.02), (0, 0.02)], "#d9d2c0", 10); p.lathe(I, (-0.5, -0.2, 0.82), [(0.1, 0), (0.09, 0.07), (0, 0.1)], "#c57a35", 8); p.box(I, (0.42, -0.22, 0.805), (0.22, 0.3, 0.006), "#fff4d8", 0.001, rot=(0, 0, 0.3)); p.box(I, (0.62, 0.0, 0.808), (0.2, 0.26, 0.006), "#e8d9b4", 0.001, rot=(0, 0, -0.3))
-p.lathe(I, (-0.32, 0.18, 0.8), [(0.05, 0), (0.075, 0.09), (0.035, 0.18), (0.05, 0.21)], "#b8c4bc", 7)
-for i in range(11): a = i * 0.7; p.lathe(I, (-0.32 + math.cos(a) * 0.11, 0.18 + math.sin(a) * 0.09, 1.06 + (i % 3) * 0.06), [(0, -0.05), (0.055, 0), (0, 0.05)], "#f1ead2" if i % 3 else "#7d8a4a", 5)
-for x, y, t in ((-0.95, -0.15, 1.75), (1.05, -0.1, -1.45), (0.0, 0.8, 0)): chair(p, (x, y, 0), t)
+p.lathe(I, (-0.46, 0.14, 0.8), [(0.05, 0), (0.075, 0.09), (0.035, 0.18), (0.05, 0.21)], "#b8c4bc", 7)
+for i in range(11): a = i * 0.7; p.lathe(I, (-0.46 + math.cos(a) * 0.11, 0.14 + math.sin(a) * 0.09, 1.06 + (i % 3) * 0.06), [(0, -0.05), (0.055, 0), (0, 0.05)], "#f1ead2" if i % 3 else "#7d8a4a", 5)
+for x, y, t in ((-0.42, -0.5, math.pi), (0.5, -0.52, math.pi - 0.15), (0.05, 0.62, 0)): chair(p, (x, y, 0), t)
 done(p)
 p = Piece("prop_wax"); table(p, 1.6, 0.6, False)
 for i in range(9): x = -0.68 + i * 0.17; h = R.uniform(0.12, 0.4); p.tube(I, [(x, (i % 2) * 0.16 - 0.08, 0.8), (x, (i % 2) * 0.16 - 0.08, 0.8 + h)], 0.035, CLOTH, 6); (i % 3 == 1) and p.lathe(I, (x, (i % 2) * 0.16 - 0.08, 0.81 + h), [(0, 0), (0.024, 0.04), (0, 0.13)], "#ffe2a0", 5, kind=2)
@@ -460,10 +471,10 @@ weed("weedA", 1.5, 2.6, 17, 1); weed("weedB", 0.8, 1.4, 9, 2); weed("weedC", 2.2
 def barnacles(p, n, w, h, r, size=1.0):
     for i in range(n):
         a = r.random() * 6.28; d = math.sqrt(r.random()); x, z = math.cos(a) * d * w, math.sin(a) * d * h; k = r.uniform(0.026, 0.062) * size * (1.25 - d * 0.6); M = Matrix.Rotation(math.pi / 2 + r.uniform(-0.45, 0.45), 4, "X") @ Matrix.Rotation(r.uniform(-0.45, 0.45), 4, "Y")
-        p.lathe("paint", (x, 0.01, z), [(k * 1.05, 0), (k * 0.95, k * 0.7), (k * 0.62, k * 1.2), (k * 0.45, k * 0.9), (0, k * 0.55)], SHELL, 8, M=M, smooth=True, cols=[SHELL2, SHELL, "#f3ead6", "#232b2f"])
+        p.lathe("paint", (x, 0.01, z), [(k * 1.05, 0), (k * 0.95, k * 0.7), (k * 0.62, k * 1.2), (k * 0.45, k * 0.9), (0, k * 0.55)], SHELL, 8, kind=1, M=M, smooth=True, cols=[SHELL2, SHELL, "#f3ead6", "#232b2f"])
 def coral(p, at, h, r, M=None, col=SHELL):
     def grow(a, d, l, w, k):
-        b = a + d * l; p.tube("paint", [a, (a + b) / 2 + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * l * 0.12, b], w, col, 4, r2=w * 0.72, cap=not k)
+        b = a + d * l; p.tube("paint", [a, (a + b) / 2 + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * l * 0.12, b], w, col, 4, kind=1, r2=w * 0.72, cap=not k)
         if k:
             for _ in range(r.choice((2, 2, 3))): grow(b, (d + Vector((r.uniform(-1, 1), r.uniform(-0.8, 0.5), r.uniform(-0.2, 1))) * 0.75).normalized(), l * r.uniform(0.6, 0.8), w * 0.7, k - 1)
     grow(Vector(at), Vector((0, -0.45, 0.9)).normalized(), h * 0.3, h * 0.07, 3)
@@ -521,12 +532,13 @@ q = Piece(""); n = 9; rows = []
 for j in range(n + 1):
     t = j / n * 2 - 1; w = 0.95 * (1 - abs(t) ** 2.6) + 0.03; k = 0.15 + 0.45 * abs(t) ** 2.5; rows.append([(s * w * f, t * 2.2 * (1 + 0.03 * f), z * 0.75 + k * (0.4 + z)) for s, f, z in ((-1, 1, 1), (-1, 0.86, 0.5), (-1, 0.5, 0.1), (0, 0, 0), (1, 0.5, 0.1), (1, 0.86, 0.5), (1, 1, 1))])
 for A, B in zip(rows, rows[1:]):
-    for i in range(6): f = [A[i], B[i], B[i + 1], A[i + 1]]; c = shade(WOOD if i not in (0, 5) else "#4f6b6c", R.uniform(0.85, 1.1)); q.poly("paint", f, c); q.poly("paint", [(x * 0.94, y * 0.98, z + 0.03) for x, y, z in f[::-1]], shade(WOOD2, R.uniform(0.85, 1.1)))
+    for i in range(6): f = [A[i], B[i], B[i + 1], A[i + 1]]; c = shade("#7b7266" if i not in (0, 5) else "#6d8f8e", R.uniform(0.85, 1.1)); q.poly("paint", f, c); q.poly("paint", [(x * 0.94, y * 0.98, z + 0.03) for x, y, z in f[::-1]], shade(WOOD2, R.uniform(0.85, 1.1)))
 for s in (0, 6): q.tube("paint", [r[s] for r in rows], 0.045, WOOD2, 5)
 for y in (-0.9, 0.3, 1.2): q.box("paint", (0, y, 0.62), (1.6, 0.26, 0.05), WOOD, 0.015)
 for m, pts, *_ in q.f:
-    for v in pts: v.rotate(Matrix.Rotation(0.28, 3, "Y"))
-p.add(q, (0.05, 0, 0.12)); w = Piece(""); barnacles(w, 18, 0.7, 0.18, random.Random(12)); p.add(w, (-0.86, 0.3, 0.55), -math.pi / 2); done(p)
+    for v in pts: v.rotate(Matrix.Rotation(0.07, 3, "Y")); v.z *= 0.62
+for s in (-1, 1): q.tube("paint", [(s * 0.25, -1.5, 0.52), (s * 0.45, 1.6, 0.6)], 0.03, WOOD, 5); q.box("paint", (s * 0.47, 1.85, 0.61), (0.16, 0.55, 0.03), WOOD, 0.01)
+p.add(q, (0.05, 0, 0.04)); w = Piece(""); barnacles(w, 18, 0.7, 0.18, random.Random(12)); p.add(w, (-0.92, 0.3, 0.32), -math.pi / 2); done(p)
 p = Piece("curb")  # 1 m of canal edge: its face looks at the water, down to 1.6 m
 for i in range(2): p.box("paint", (-0.25 + i * 0.5, 0.17, 0.1), (0.49, 0.4, 0.3), DRESS, 0.04, wob=0.015)
 p.poly("stone", [(-0.5, 0.02, -1.6), (0.5, 0.02, -1.6), (0.5, 0.02, 0), (-0.5, 0.02, 0)], "#9fb0ac"); done(p)

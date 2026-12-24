@@ -48,7 +48,9 @@ One or two at a time, three at most. A Drowned shows the blow with the body, the
 3. **Strike** the opening. Two or three openings break them to their knees.
 4. **Finish, or lower the blade.** Finishing gives a piece of coral that mends you. A spared Drowned gives nothing, and no longer attacks you on later nights.
 
-Three wounds and you fall.
+Three wounds and you fall. **A wound also knocks one ember out of the lantern**, and it goes out in the water. The fuller the lantern, the harder and faster they fight.
+
+**The light calls them.** When a street has been quiet for a while somebody rises from the water between you and the steps: sooner with a full lantern, two at once with five embers, much later with the lantern covered.
 
 ## The day, two minutes
 
@@ -125,3 +127,9 @@ Pieces: hands, lantern and blade (the most careful, always in view); one rigged 
 - First person: the lantern and the blade are your two hands, so what you carry is always in view, and the water climbs *you*. The cost is that blows from behind are unseen: the Drowned are always heard first, and only one attacks at a time.
 - No timer on screen: the thirteen strokes are the clock.
 - Night 5 works because the player already knows the trade: the same gesture that took a light can give it back.
+- **A wound knocks an ember out of the lantern** (added while building). In simulated lives a greedy player lost almost nothing by staying: only the sea threatened them. Now a full lantern can be lost piece by piece, and turning round to guard with five embers is the tensest moment there is.
+- **Somebody rises when it is quiet** (added while building). The way home could be 110 seconds with nothing to decide; now it is 27 at most. Covering the lantern holds them down. Those who rise leave no healing coral.
+- **18 seconds between strokes**, not 30: with 30 nobody ever hurried. A night is 3 minutes 54.
+- Needs: one opening more than first written for each Drowned, because the Forge takes one away.
+- Embers you do not share out stay in the lantern for the next night.
+- The fifth portrait is Elna, Iria's mother, who lays the table every evening in the city below.

@@ -6,16 +6,17 @@ import { AIR, air, hex3, ink } from "./ink.js";
 import { clouds, rampart, vesper } from "./city/paint.js";
 
 const WALL_Z = 62; // fixed: the foot of the great wall, behind the steps
-const WALL_X = [-2, 114]; // fixed: where it stops and the sea begins, as in the picture
-const WALL_HIGH = 31; // fixed: metres, seen from 90 m away
-const SEA_HIGH = 35; // fixed: taller than the wall
-const FOLLOW = 0.3; // fixed: the horizon walks a little with you, so it is never far nor reached
-export const MOON = new THREE.Vector3(-0.062, 0.383, 1).normalize(); // where it is drawn: south, over the end of the wall
+const WALL_X = [-11.5, 112]; // fixed: where it stops and the sea begins, as in the picture
+const WALL_HIGH = 39; // fixed: metres, seen from 110 m away
+const SEA_HIGH = 44; // fixed: taller than the wall
+const FOLLOW = { x: 0.3, south: 0.85, north: 0.3 }; // fixed: the horizon walks with you, so it always towers and is never reached
+const STILL = -53.7; // fixed: from here, the target shot, it stands where it is written
+export const MOON = new THREE.Vector3(-0.165, 0.401, 1).normalize(); // where it is drawn: south, over the end of the wall
 
 /** What the water needs to know of the sky it reflects. */
 export const heavens = { uTop: { value: hex3("#0b1a28") }, uLow: { value: hex3("#2c5964") }, uCloud: { value: hex3("#2c4a59") }, uCloudEdge: { value: hex3("#6f9199") }, uMoonColor: { value: hex3("#eaf6ee") }, uMoonAt: { value: MOON }, uMoonOut: { value: 1 }, uSeaDeep: { value: hex3("#0c3440") }, uSeaMid: { value: hex3("#17636a") }, uSeaLit: { value: hex3("#4da79f") }, uFoam: { value: hex3("#d5ebe2") }, uFar: { value: hex3("#3a6873") } };
 const HOURS = {
-  night: { top: "#0a1826", low: "#2f5f6a", cloud: "#2c4a57", edge: "#4d6d78", moon: 1, deep: "#0a2d39", mid: "#134f5a", lit: "#3a8a88", far: "#386672", light: "#a3bac0", shade: "#3c5868", mist: "#2e5a66", mistLow: "#7aa6a6", range: [8, 88], bank: [3.4, 1.1], dir: [-0.5, 0.78, -0.12] },
+  night: { top: "#0a1826", low: "#2f5f6a", cloud: "#2c4a57", edge: "#4d6d78", moon: 1, deep: "#0a2f3b", mid: "#145059", lit: "#37857f", far: "#386672", light: "#a3bac0", shade: "#3c5868", mist: "#2e5a66", mistLow: "#7aa6a6", range: [8, 88], bank: [3.4, 1.1], dir: [-0.5, 0.78, -0.12] },
   dawn: { top: "#7f9fa6", low: "#e6cfae", cloud: "#a9b8b2", edge: "#f0dcbc", moon: 0, deep: "#3c6f78", mid: "#6ba09f", lit: "#b5d0c0", far: "#c3c9b8", light: "#e6e2d0", shade: "#8198a0", mist: "#b9c4b8", mistLow: "#ead9bd", range: [16, 130], bank: [5, 0.6], dir: [0.6, 0.5, 0.5] },
   alive: { top: "#141d33", low: "#7a5a4a", cloud: "#3b3a4b", edge: "#a87f5e", moon: 1, deep: "#14313f", mid: "#2b5f68", lit: "#74a598", far: "#6b5f5c", light: "#d8c8ad", shade: "#6f6a74", mist: "#5a4f55", mistLow: "#a67e5c", range: [18, 120], bank: [3, 0.35], dir: [-0.35, 0.75, 0.55] },
 };
@@ -28,21 +29,19 @@ export const SKYNAMES = NAMES;
 
 /** The sea standing up. at: metres along, y: metres up, high: how tall it stands here, size: 1 for the horizon, less when it is near. */
 export const SEA = /* glsl */ `
-vec4 standing(float at, float y, float high, float size, float turn) {
-  vec2 q = vec2(at, y) / size;
+vec3 standing(float at, float y, float high, float size, float turn) {
+  vec2 q = vec2(at, y) / size; float down = (high - y) / size, up = clamp(y / high, 0.0, 1.0);
   float slow = texture(uPaint, vec2(q.x * 0.011 + 0.3, q.y * 0.004 + uTime * 0.012)).r;
-  float fall = texture(uPaint, vec2(q.x * 0.034 + slow * 0.12, q.y * 0.0045 + uTime * 0.045)).r;
-  float fine = texture(uPaint, vec2(q.x * 0.11 + slow * 0.2, q.y * 0.011 + uTime * 0.085)).r;
-  float up = clamp(y / high, 0.0, 1.0), body = up * 0.62 + (fall - 0.5) * 0.95 + (slow - 0.5) * 0.5 + turn;
-  float w = fwidth(body) * 0.7 + 0.004;
-  vec3 c = mix(uSeaDeep, mix(uSeaDeep, uSeaMid, 0.55), smoothstep(0.2 - w, 0.2 + w, body)); c = mix(c, uSeaMid, smoothstep(0.38 - w, 0.38 + w, body)); c = mix(c, mix(uSeaMid, uSeaLit, 0.5), smoothstep(0.58 - w, 0.58 + w, body)); c = mix(c, uSeaLit, smoothstep(0.76 - w, 0.76 + w, body));
-  // Veins of foam that fall, thicker towards the crest where it breaks.
-  float vein = abs(fine - 0.5 + (fall - 0.5) * 0.35), thick = 0.004 + 0.022 * up * up + 0.02 * smoothstep(0.62, 0.72, fall), vw = fwidth(vein) * 0.8 + 0.001;
-  c = mix(c, mix(uSeaLit, uFoam, 0.3 + 0.6 * up), (1.0 - smoothstep(thick - vw, thick + vw, vein)) * (0.25 + 0.42 * up));
-  float lip = high - y - (fine - 0.3) * 5.5 * size - (slow - 0.5) * 4.0 * size, lw = fwidth(lip) + 0.02;
-  c = mix(c, uFoam, (1.0 - smoothstep(0.9 * size - lw, 0.9 * size + lw, lip)) * 0.6); c = mix(c, uSeaLit, (1.0 - smoothstep(2.6 * size - lw, 2.6 * size + lw, lip)) * 0.3);
-  float cutoff = high - y - (fine - 0.42) * 3.2 * size - (slow - 0.5) * 3.0 * size;
-  return vec4(c, cutoff);
+  float fall = texture(uPaint, vec2(q.x * 0.030 + slow * 0.12, q.y * 0.0036 + uTime * 0.040)).r;
+  float fine = texture(uPaint, vec2(q.x * 0.085 + slow * 0.25, q.y * 0.0075 + uTime * 0.075)).r;
+  float body = up * 0.62 + (fall - 0.5) * 0.95 + (slow - 0.5) * 0.5 + turn, w = fwidth(body) * 0.7 + 0.012;
+  vec3 c = mix(uSeaDeep, mix(uSeaDeep, uSeaMid, 0.55), smoothstep(0.2 - w, 0.2 + w, body)); c = mix(c, uSeaMid, smoothstep(0.38 - w, 0.38 + w, body)); c = mix(c, mix(uSeaMid, uSeaLit, 0.5), smoothstep(0.58 - w, 0.58 + w, body)); c = mix(c, uSeaLit, smoothstep(0.80 - w, 0.80 + w, body));
+  // Foam combed down from the crest: long strands that thin out as they fall.
+  float strand = abs(fine - 0.5 + (fall - 0.5) * 0.35), thick = 0.004 + 0.040 * exp(-down * 0.22) + 0.012 * up, vw = fwidth(strand) * 0.9 + 0.002;
+  c = mix(c, mix(uSeaLit, uFoam, 0.25 + 0.5 * up), (1.0 - smoothstep(thick - vw, thick + vw, strand)) * (0.2 + 0.55 * up));
+  // The lip: a soft pale roll, thicker here than there, with the light through it below.
+  float roll = down - 0.7 - fall * 1.6, lw = fwidth(roll) * 0.8 + 0.05; c = mix(c, uSeaLit * 1.08, (1.0 - smoothstep(-lw, lw, roll - 1.5 - slow * 3.0)) * 0.55); c = mix(c, uFoam, (1.0 - smoothstep(-lw, lw, roll)) * 0.78);
+  return c;
 }`;
 
 const shader = (fragment, uniforms, extra = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: FLAT, fragmentShader: `${AIR}\nin vec3 vWorld, vNormalV; in vec2 vUv2; in float vDepth, vSpan; ${NAMES}\n${fragment}`, uniforms: { ...air, ...heavens, ...uniforms }, ...extra });
@@ -53,11 +52,11 @@ const SINK = /* glsl */ `vec3 sink(vec3 c, float y, float foot, float much) {
   return mix(c, uFar, clamp(much + (1.0 - much) * steps, 0.0, 1.0)); }`;
 
 /** A band that stands on a line: points are x, z; `span` is the metres walked along it. */
-function band(points, high, rows, lean = () => 0) {
+function band(points, high, rows, lean = () => 0, crest = () => 0) {
   const pos = [], uv = [], span = [], nor = [], index = []; let far = 0;
   points.forEach((p, i) => {
     const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y), nx = -(b.y - a.y) / l, nz = (b.x - a.x) / l; if (i) far += p.distanceTo(points[i - 1]);
-    for (let j = 0; j <= rows; j++) { const v = j / rows, o = lean(v); pos.push(p.x + nx * o, v * high, p.y + nz * o); uv.push(i / (points.length - 1), v); span.push(far); nor.push(nx, 0, nz); }
+    for (let j = 0; j <= rows; j++) { const v = j / rows, o = lean(v); pos.push(p.x + nx * o, v * (high + crest(far)), p.y + nz * o); uv.push(i / (points.length - 1), v); span.push(far); nor.push(nx, 0, nz); }
     if (i) for (let j = 0; j < rows; j++) { const q = i * (rows + 1) + j, o = q - rows - 1; index.push(o, q, q + 1, o, q + 1, o + 1); }
   });
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("span", new THREE.Float32BufferAttribute(span, 1)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(index); return g;
@@ -86,11 +85,10 @@ void main() {
   dome.geometry.setAttribute("span", new THREE.BufferAttribute(new Float32Array(dome.geometry.attributes.position.count), 1)); dome.renderOrder = -10; dome.frustumCulled = false; group.add(dome);
 
   // The sea round the city, from one end of the wall to the other. It leans over at the top.
-  const line = new THREE.CatmullRomCurve3([[WALL_X[0] + 2, WALL_Z - 1], [-14, 42], [-46, 20], [-74, -8], [-86, -50], [-88, -120], [-60, -186], [0, -206], [66, -190], [104, -130], [112, -60], [118, 14], [WALL_X[1] - 2, WALL_Z - 1]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal");
-  const curtain = new THREE.Mesh(band(line.getSpacedPoints(90).map((p) => new THREE.Vector2(p.x, p.z)), SEA_HIGH + 4, 8, (v) => -5 * v * v + 3 * (1 - v) ** 3), shader(/* glsl */ `${SEA}${SINK}
+  const line = new THREE.CatmullRomCurve3([[WALL_X[0] + 2, WALL_Z - 1], [-24, 55], [-43, 43], [-68, 18], [-88, -20], [-94, -70], [-90, -140], [-62, -214], [0, -242], [66, -220], [106, -150], [114, -60], [118, 14], [WALL_X[1] - 2, WALL_Z - 1]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal");
+  const curtain = new THREE.Mesh(band(line.getSpacedPoints(quality > 1 ? 330 : 170).map((p) => new THREE.Vector2(p.x, p.z)), SEA_HIGH, 8, (v) => -6 * v * v + 3 * (1 - v) ** 3, (m) => 0.8 * Math.sin(m * 0.11) + 0.5 * Math.sin(m * 0.29 + 1) + 0.28 * Math.sin(m * 0.83 + 2)), shader(/* glsl */ `${SEA}${SINK}
 void main() {
-  float high = ${SEA_HIGH.toFixed(1)}; vec4 s = standing(vSpan, vWorld.y, high, 1.0, 0.05); if (s.a < 0.0) discard;
-  vec3 c = sink(s.rgb, vWorld.y, 27.0, 0.08);
+  float high = ${SEA_HIGH.toFixed(1)}; vec3 c = standing(vSpan, vUv2.y * high, high, 1.0, -0.06); c = sink(c, vWorld.y, 36.0, 0.05);
   // Spray thrown up where it strikes the ground, in flat clouds.
   float puff = texture(uPaint, vec2(vSpan * 0.012, vWorld.y * 0.016 - uTime * 0.01)).b * 26.0 - vWorld.y, w = fwidth(puff) + 0.1; c = mix(c, mix(uFar, uFoam, 0.18), smoothstep(-w, w, puff - 2.0) * 0.55);
   put(vec4(c, 0.0), vNormalV, vDepth, 901.0);
@@ -122,7 +120,7 @@ void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at)
     wallShade.uniforms.uTone.value.copy(hex3(name === "dawn" ? "#f0e6d2" : name === "alive" ? "#a08c86" : "#6f8f9a"));
   };
   setHour("night");
-  return { group, setHour, update(dt, { x = 0, z = 0 } = {}) { dome.position.set(x, 0, z); far.position.set(x * FOLLOW, 0, Math.min(0, z + 30) * FOLLOW); } };
+  return { group, setHour, update(dt, { x = 0, z = 0 } = {}) { dome.position.set(x, 0, z); far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
 }
 
 function join(list) {

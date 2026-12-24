@@ -13,7 +13,7 @@ export function createFrame(canvas, { quality = 2 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.autoClear = false;
   const target = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: quality > 1 ? 4 : 2, type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-  target.textures[1].minFilter = target.textures[1].magFilter = THREE.NearestFilter;
+  // Both are read between pixels: a line found on hard steps would be stepped too.
   const small = [0, 1, 2, 3].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }));
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flat = new THREE.Scene().add(quad), eye = new THREE.Camera();
   quad.frustumCulled = false;
@@ -30,22 +30,25 @@ export function createFrame(canvas, { quality = 2 } = {}) {
   };
   const last = pass(/* glsl */ `
 uniform sampler2D tColor, tInk, tGlow, tGlow2, uPaint; uniform vec2 px; uniform float uTime, uLine, uGlowAmount, uVignette, uGrain, uBlood, uBlind, uDrown; uniform vec4 uFade; uniform vec3 uInk; uniform vec2 uSide;
-float edge(vec2 uv, vec2 s, vec4 c) {
-  vec4 a = texture(tInk, uv + vec2(s.x, 0.0)), b = texture(tInk, uv - vec2(s.x, 0.0)), d = texture(tInk, uv + vec2(0.0, s.y)), e = texture(tInk, uv - vec2(0.0, s.y));
-  float z = max(c.z, 0.3), curve = abs(a.z + b.z - 2.0 * c.z) + abs(d.z + e.z - 2.0 * c.z);
-  float dep = smoothstep(0.02, 0.06, curve / z);
-  float nor = smoothstep(0.35, 0.8, length(a.xy - b.xy) * 0.6 + length(d.xy - e.xy) * 0.6);
-  return max(dep, nor * 0.85);
+// How much ink at a point: where depth breaks (a silhouette) and, near by, where a surface turns. Far away only silhouettes are left, thin and pale.
+float edge(vec2 uv, vec2 s) {
+  vec4 c = texture(tInk, uv), a = texture(tInk, uv + vec2(s.x, 0.0)), b = texture(tInk, uv - vec2(s.x, 0.0)), d = texture(tInk, uv + vec2(0.0, s.y)), e = texture(tInk, uv - vec2(0.0, s.y));
+  vec4 z4 = vec4(a.z, b.z, d.z, e.z); z4 = mix(vec4(400.0), z4, step(0.01, z4)); float cz = c.z < 0.01 ? 400.0 : c.z, z = max(min(cz, min(min(z4.x, z4.y), min(z4.z, z4.w))), 0.3);
+  float curve = abs(z4.x + z4.y - 2.0 * cz) + abs(z4.z + z4.w - 2.0 * cz), away = smoothstep(6.0, 40.0, z), at = mix(0.02, 0.14, away);
+  float dep = smoothstep(at, at * 3.0, curve / z) * mix(1.0, 0.42, smoothstep(9.0, 34.0, z)) * (1.0 - smoothstep(45.0, 85.0, z));
+  float nor = smoothstep(0.32, 0.85, length(a.xy - b.xy) * 0.6 + length(d.xy - e.xy) * 0.6) * 0.8 * (1.0 - smoothstep(5.0, 19.0, z));
+  return max(dep, nor);
 }
 void main() {
   vec2 uv = vUv;
   if (uDrown > 0.0) uv += vec2(sin(uv.y * 14.0 + uTime * 1.7), cos(uv.x * 11.0 + uTime * 1.3)) * 0.006 * uDrown;
   vec3 c = texture(tColor, uv).rgb; vec4 g = texture(tInk, uv);
   float hand = texture(uPaint, uv * vec2(3.1, 2.3)).r; // the line is drawn by a hand: it presses more here than there
-  float wide = mix(1.7, 0.8, smoothstep(2.0, 26.0, g.z)) * (0.7 + 0.6 * hand);
-  float line = g.z > 0.0 ? edge(uv, px * wide, g) : 0.0;
-  line *= uLine * mix(1.0, 0.0, smoothstep(14.0, 75.0, g.z)) * (0.65 + 0.5 * hand);
-  c = mix(c, mix(uInk, c * 0.25, 0.35), clamp(line, 0.0, 1.0));
+  float wide = mix(1.35, 0.7, smoothstep(2.0, 20.0, g.z)) * (0.7 + 0.6 * hand);
+  // Asked at four points inside the pixel, so the line has a soft edge like the drawn contour of the hands.
+  vec2 s = px * wide; float line = 0.25 * (edge(uv + px * vec2(0.18, 0.42), s) + edge(uv + px * vec2(-0.42, 0.18), s) + edge(uv + px * vec2(0.42, -0.18), s) + edge(uv + px * vec2(-0.18, -0.42), s));
+  line *= uLine * (0.72 + 0.4 * hand);
+  c = mix(c, mix(uInk, c * 0.3, mix(0.3, 0.85, smoothstep(5.0, 30.0, g.z))), clamp(line, 0.0, 1.0));
   c += (texture(tGlow, uv).rgb * 0.6 + texture(tGlow2, uv).rgb * 0.75) * uGlowAmount;
   float grain = texture(uPaint, uv * vec2(5.0, 2.8)).g - 0.5; c *= 1.0 + grain * uGrain * 2.0;
   vec2 q = vUv - 0.5; float v = dot(q, q);

@@ -27,7 +27,7 @@ export async function createView({ frame, quality, grey }) {
 
   /** A night begins: the streets that are dry, the windows that are lit. */
   function enter(w) {
-    world = w; place = null; time = 0; parry = null; wounded = 0; lastYaw = w.player.yaw; for (const f of foes.values()) f.dispose(); foes.clear(); for (const f of folk.values()) f.dispose?.(); folk.clear(); homes = {};
+    world = w; place = null; time = 0; parry = null; wounded = 0; lastYaw = w.player.yaw; for (const q of foes.values()) { q.fig.dispose?.(); q.fig.group.removeFromParent(); } foes.clear(); for (const f of folk.values()) { f.dispose?.(); f.group.removeFromParent(); } folk.clear(); homes = {};
     const tower = w.night === "tower"; city.group.visible = !tower || !!sky; city.sea(tower ? 5 : w.night); sky?.setHour(w.alive ? "alive" : "night"); places?.show(tower ? "tower" : null); hands.group.visible = true; windows(w, true);
   }
   function windows(w, at) { for (const [id, h] of Object.entries(w.homes)) { const s = w.alive ? "lit" : h.state; if (homes[id] !== s) { homes[id] = s; city.home(id, s, at); } } }
@@ -62,7 +62,7 @@ export async function createView({ frame, quality, grey }) {
     const open = w.covered ? 0 : 1, power = w.night === "tower" ? 5 : w.alive ? 0 : (2.6 + w.embers * 1.45) * open; lantern.set(-0.32, -0.28, -0.75).applyMatrix4(camera.matrixWorld); air.uEmber.value.set(lantern.x, lantern.y, lantern.z, power * (0.97 + 0.03 * Math.sign(Math.sin(time * 11))));
     lamps(p.x, p.z);
     const s = w.swing.t / SWING_SECONDS, hand = w.hand.kind ? Math.min(1, w.hand.t / 0.25) : 0, turned = Math.atan2(Math.sin(p.yaw - lastYaw), Math.cos(p.yaw - lastYaw)); lastYaw = p.yaw;
-    hands.update(dt, { embers: w.night === "tower" ? 1 : w.embers, covered: w.covered, guard: w.guard.up ? 1 : 0, parry, swing: s < 1 ? s : null, swingSide: w.swing.side, reach: w.hand.kind && w.hand.kind !== "spare" ? hand : 0, lowered: w.hand.kind === "spare" ? hand : 0, dodge: w.dodge.t < tune.dodgeSafe ? w.dodge.side || -0.4 : 0, wounded, breath: w.breath / 100, walk: { phase: bob, amount: sway }, turned: turned / Math.max(dt, 0.001), coral: w.alive || w.night === 5 || w.night === "tower" ? 1 : 0, time, aspect: camera.aspect, drown: 0 });
+    hands.update(dt, { embers: w.night === "tower" ? 1 : w.embers, covered: w.covered, guard: w.guard.up ? 1 : 0, parry, swing: s < 1 ? s : null, swingSide: w.swing.side, reach: w.hand.kind && w.hand.kind !== "spare" ? hand : 0, lowered: w.hand.kind === "spare" ? hand : 0, dodge: w.dodge.t < tune.dodgeSafe ? w.dodge.side || -0.4 : 0, wounded, breath: w.breath / 100, walk: { phase: bob, amount: sway }, turned: turned / Math.max(dt, 0.001), coral: w.alive || w.night === 5 || w.night === "tower" ? 1 : 0, time, aspect: camera.aspect, drown: 0, touch: document.body.classList.contains("touching") });
     if (hands.light) { air.uEmber.value.x = hands.light.x; air.uEmber.value.y = hands.light.y; air.uEmber.value.z = hands.light.z; lantern.copy(hands.light); }
     fx.update(dt);
     const deep = w.water > (w.night === "tower" ? 99 : p.y) + EYE - 0.1 || w.outcome === "sea" || w.outcome === "drowned" ? 1 : 0, look = frame.look; look.uDrown.value += (deep - look.uDrown.value) * Math.min(1, dt * 4); look.uBlind.value += ((w.covered ? 1 : 0) - look.uBlind.value) * Math.min(1, dt * 12);

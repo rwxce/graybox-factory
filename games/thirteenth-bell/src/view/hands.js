@@ -2,12 +2,14 @@
 // Models: models/hands.build.py, drawn in the space of the style picture's camera, so at rest the arms are where the picture has them.
 //
 //   const hands = await createHands(); camera.add(hands.group); scene.add(camera); each frame: hands.update(dt, s)
+//   s.touch: true where the touch buttons are shown: the right arm works clear of them (THUMBS).
 //   hands.light: world position of the embers, for air.uEmber.
 //
 // Moves are held poses with very fast changes between them. The numbers of the poses are drawings, not settings.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import url from "../assets/models/hands.glb?url";
+import lite from "../assets/models/hands-lite.glb?url";
 import { air, dress, hex3, ink, mulberry } from "./ink.js";
 
 /** Ink options by material name. */
@@ -29,6 +31,7 @@ const PICTURE = { x: 0.767, y: 0.4317, z: 0.48 }; // half sizes of the style pic
 // Poses: [x, y, z, turn x, turn y, turn z] away from rest, metres and radians.
 const REST = [0, 0, 0, 0, 0, 0];
 const POSES = {
+  rest: REST, open: REST,
   guard: [-0.135, 0.1, 0.065, 0.1, -0.1, 1.1],
   guardLeft: [-0.05, -0.035, 0.03, 0, 0.1, 0.12],
   parry: [-0.1, 0.085, 0.12, -0.05, -0.2, 1.24],
@@ -38,6 +41,18 @@ const POSES = {
   cover: [0.02, -0.045, 0.02, 0.05, 0.1, -0.05],
   wind: { 1: [0.01, 0.17, 0.03, -0.2, -0.3, -0.5], "-1": [-0.2, 0.01, 0.03, 0.1, 0.4, 1.6] },
   end: { 1: [-0.17, -0.01, 0.04, 0.2, 0.35, 1.75], "-1": [0.02, 0.14, 0.02, -0.2, -0.3, -0.4] },
+};
+// With touch buttons on the screen the right arm has poses of its own, clear of them. Where the fist is, in css pixels from the
+// right and bottom edges; its distance; its turn; and which way the forearm leaves (right, up, back).
+const THUMBS = {
+  wide: {
+    rest: [262, 62, 0.52, 0.05, 0, -0.2, 0.75, -0.42, 0.5], guard: [196, 246, 0.5, 0.1, -0.1, 1.0, 0.9, 0.02, 0.4], parry: [206, 238, 0.45, -0.05, -0.2, 1.14, 0.9, 0.02, 0.4], lowered: [262, 130, 0.52, 0.1, 0.1, 1.95, 0.6, -0.8, 0.35],
+    wind: { 1: [176, 262, 0.5, -0.1, -0.2, -0.3, 0.9, 0.0, 0.4], "-1": [330, 74, 0.5, 0.1, 0.35, 1.6, 0.7, -0.66, 0.35] }, end: { 1: [350, 60, 0.5, 0.2, 0.35, 1.75, 0.7, -0.66, 0.35], "-1": [184, 256, 0.5, -0.1, -0.2, -0.2, 0.9, 0.0, 0.4] }, open: [330, 110, 0.5],
+  },
+  tall: {
+    rest: [96, 250, 0.52, 0.05, 0, -0.1, 0.45, -0.75, 0.5], guard: [92, 330, 0.5, 0.1, -0.1, 1.0, 0.75, -0.35, 0.5], parry: [100, 322, 0.45, -0.05, -0.2, 1.14, 0.75, -0.35, 0.5], lowered: [110, 290, 0.52, 0.1, 0.1, 1.95, 0.7, -0.5, 0.5],
+    wind: { 1: [62, 400, 0.5, -0.1, -0.2, -0.3, 0.6, -0.6, 0.5], "-1": [140, 318, 0.5, 0.1, 0.35, 1.6, 0.7, -0.6, 0.4] }, end: { 1: [146, 310, 0.5, 0.2, 0.35, 1.75, 0.7, -0.6, 0.4], "-1": [66, 390, 0.5, -0.1, -0.2, -0.2, 0.6, -0.6, 0.5] }, open: [110, 290, 0.5],
+  },
 };
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const toward = (out, to, k) => { for (let i = 0; i < 6; i++) out[i] += (to[i] - out[i]) * k; return out; };
@@ -75,10 +90,11 @@ function crescent() {
   return g;
 }
 
-export async function createHands() {
-  const gltf = await new GLTFLoader().loadAsync(url), root = gltf.scene, find = (name) => root.getObjectByName(name), group = new THREE.Group();
+/** quality 1: the light model, for phones. */
+export async function createHands({ quality = 2 } = {}) {
+  const gltf = await new GLTFLoader().loadAsync(quality > 1 ? url : lite), root = gltf.scene, find = (name) => root.getObjectByName(name), group = new THREE.Group();
   group.name = "hands";
-  dress(root, { looks: LOOKS, contour: CONTOUR, all: { near: true } });
+  dress(root, { looks: quality > 1 ? LOOKS : { ...LOOKS, leather: { ...LOOKS.leather, contour: 0 }, coral: { ...LOOKS.coral, contour: 0 } }, contour: CONTOUR, all: { near: true } });
 
   // The hands keep a light of their own: the moon's follows the eye, so they are always lit as drawn, and the ember's is small enough to draw its edge.
   const lit = { moon: { value: new THREE.Vector3() }, light: { value: new THREE.Vector3(1, 1, 1) }, shade: { value: new THREE.Vector3() }, ember: { value: new THREE.Vector4() }, iron: { value: new THREE.Vector4() }, glass: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3(1, 1, 1) }, one: { value: new THREE.Vector3(1, 1, 1) }, none: { value: new THREE.Vector4() }, blush: { value: hex3("#ffc894") } };
@@ -113,10 +129,23 @@ export async function createHands() {
   const put = (arm, pose, extra) => { const h = homes.get(arm); arm.position.set(h.x + pose[0] + extra[0], h.y + pose[1] + extra[1], h.z + pose[2] + extra[2]); arm.quaternion.setFromEuler(e.set(pose[3] + extra[3], pose[4] + extra[4], pose[5] + extra[5])); };
   const add = [0, 0, 0, 0, 0, 0];
 
+  // The same poses as offsets from the drawing at rest, worked out again whenever the screen changes.
+  const FIST = new THREE.Vector3(0.226, -0.133, -0.485).sub(homes.get(armR)), PALM = new THREE.Vector3(-0.0157, 0.0185, -0.049), aim = new THREE.Vector3(0.75, -0.42, 0.5), aimed = new THREE.Vector3();
+  let set = POSES, thumbs = "";
+  function thumbPoses(tx, ty) {
+    const height = globalThis.innerHeight || 390, key = `${tx.toFixed(3)} ${ty.toFixed(3)} ${height}`; if (key === thumbs) return; thumbs = key;
+    const table = ty > tx ? THUMBS.tall : THUMBS.wide, px = (2 * ty) / height;
+    const place = (arm, hold, [x, y, d, a = 0, b = 0, c = 0, ...elbow]) => { v.set((tx - x * px) * d, (y * px - ty) * d, -d).sub(right.position).divideScalar(right.scale.x).sub(homes.get(arm)).sub(aimed.copy(hold).applyEuler(e.set(a, b, c))); return [v.x, v.y, v.z, a, b, c, ...elbow]; };
+    const fist = (row) => place(armR, FIST, row), both = (pair) => ({ 1: fist(pair[1]), "-1": fist(pair["-1"]) });
+    set = { ...POSES, rest: fist(table.rest), guard: fist(table.guard), parry: fist(table.parry), lowered: fist(table.lowered), wind: both(table.wind), end: both(table.end), open: place(open, PALM, table.open) };
+  }
+
   let tall = 0; // 1 on a phone held upright: the right hand works higher and does not cross the lantern
   function frame(s) { // keeps each arm in its corner, whatever the shape of the screen
     const cam = group.parent?.isCamera ? group.parent.projectionMatrix.elements : null, ty = cam ? 1 / cam[5] : PICTURE.y, tx = cam ? 1 / cam[0] : ty * (s.aspect ?? 16 / 9), size = clamp(tx / 0.62, 0.62, 1), z = PICTURE.z; tall = 1 - step(0.36, 0.66, tx);
-    for (const [side, g] of [[-1, left], [1, right]]) { const ax = side * PICTURE.x * z, ay = -PICTURE.y * z; g.scale.setScalar(size); g.position.set(side * tx * z - ax * size, -ty * z - ay * size + tall * 0.05, -z + z * size); }
+    const touch = !!s.touch; if (!touch && thumbs) { set = POSES; thumbs = ""; }
+    for (const [side, g] of [[-1, left], [1, right]]) { const ax = side * PICTURE.x * z, ay = -PICTURE.y * z, k = touch && side > 0 ? 0.74 : size; g.scale.setScalar(k); g.position.set(side * tx * z - ax * k, -ty * z - ay * k + tall * 0.05, -z + z * k); }
+    if (touch) thumbPoses(tx, ty);
   }
 
   function update(dt, s) {
@@ -141,31 +170,33 @@ export async function createHands() {
     put(armL, L, add);
 
     // Right: the blade, or the open hand.
-    const k = s.swing; let speed = 24, cut = -1;
+    const k = s.swing, home = set.rest; let speed = 24, cut = -1, elbow = guard > 0.5 ? set.guard : home;
     if (k != null) {
-      const side = s.swingSide === -1 ? -1 : 1, a = POSES.wind[side], b = POSES.end[side];
+      const side = s.swingSide === -1 ? -1 : 1, a = set.wind[side], b = set.end[side];
+      elbow = k < 0.2 ? a : k < 0.72 ? b : elbow;
       if (k < 0.2) { for (let i = 0; i < 6; i++) want[i] = a[i]; speed = 45; }
       else if (k < 0.44) { cut = (k - 0.2) / 0.24; const t = 1 - (1 - cut) ** 3; for (let i = 0; i < 6; i++) R[i] = want[i] = a[i] + (b[i] - a[i]) * t; R[2] -= Math.sin(Math.PI * t) * 0.1; }
-      else if (k < 0.72) for (let i = 0; i < 6; i++) want[i] = b[i] * (1 + 0.04 * (k - 0.44));
-      else for (let i = 0; i < 6; i++) want[i] = POSES.guard[i] * guard;
+      else if (k < 0.72) for (let i = 0; i < 6; i++) want[i] = b[i] * (s.touch ? 1 : 1 + 0.04 * (k - 0.44));
+      else for (let i = 0; i < 6; i++) want[i] = home[i] + (set.guard[i] - home[i]) * guard;
     } else {
-      const p = s.parry; for (let i = 0; i < 6; i++) want[i] = POSES.guard[i] * guard;
-      if (p != null && p < 0.22) { for (let i = 0; i < 6; i++) want[i] = POSES.parry[i]; speed = 70; }
+      const p = s.parry; for (let i = 0; i < 6; i++) want[i] = home[i] + (set.guard[i] - home[i]) * guard;
+      if (p != null && p < 0.22) { for (let i = 0; i < 6; i++) want[i] = set.parry[i]; speed = 70; elbow = set.parry; }
     }
-    const low = step(0, 0.6, s.lowered ?? 0); for (let i = 0; i < 6; i++) want[i] += (POSES.lowered[i] - want[i]) * low;
+    const low = step(0, 0.6, s.lowered ?? 0); for (let i = 0; i < 6; i++) want[i] += (set.lowered[i] - want[i]) * low; if (low > 0.5) elbow = set.lowered;
     const gone = step(0, 0.35, reach); for (let i = 0; i < 6; i++) want[i] += (POSES.away[i] - want[i]) * gone;
     if (cut < 0) toward(R, want, 1 - Math.exp(-dt * speed));
     add[0] = -bx + lagX - dodge * 0.035 + hurt * 0.03; add[1] = by + lagY - hurt * 0.04 + drown * 0.04 - float - Math.abs(dodge) * 0.02; add[2] = hurt * 0.03 + drown * -0.02; add[3] = -float * 2; add[4] = -dodge * 0.12; add[5] = -dodge * 0.14 - bx * 1.5 - hurt * 0.15;
-    add[0] -= Math.min(0, R[0]) * 0.75 * tall; add[1] += tall * (0.1 * clamp(-R[0] / 0.13));
+    if (!s.touch) add[0] -= Math.min(0, R[0]) * 0.75 * tall; if (!s.touch) add[1] += tall * (0.1 * clamp(-R[0] / 0.13));
     put(armR, R, add); armR.visible = gone < 0.97 || R[1] > -0.24;
-    const out = step(0.15, 0.85, reach); for (let i = 0; i < 6; i++) want[i] = POSES.openAway[i] * (1 - out);
-    toward(O, want, 1 - Math.exp(-dt * 22)); add[0] = lagX * 0.5 + tall * 0.11 * out; add[1] = by + lagY + tall * 0.1 * out; add[2] = 0; put(open, O, add); open.visible = reach > 0.12 || O[1] > -0.22;
+    const out = step(0.15, 0.85, reach); for (let i = 0; i < 6; i++) want[i] = set.open[i] * out + POSES.openAway[i] * (1 - out);
+    toward(O, want, 1 - Math.exp(-dt * 22)); const free = s.touch ? 0 : tall * out; add[0] = lagX * 0.5 + free * 0.11; add[1] = by + lagY + free * 0.1; add[2] = 0; put(open, O, add); open.visible = reach > 0.12 || O[1] > -0.22;
 
     // A cut leaves one flat shape for two or three frames; a perfect guard, a star.
     smear.visible = cut > 0.12 && cut < 0.85; if (smear.visible) { const d = cut < 0.35 ? [0.82, 1.25] : cut < 0.6 ? [1, 1] : [1.08, 0.45]; const fit = 1 - tall * 0.45; smear.position.set(0.02 * fit, -0.02 - tall * 0.07, -0.5); smear.scale.set((s.swingSide === -1 ? 1 : -1) * d[0] * fit, d[1] * fit, 1); smear.rotation.z = 0.42; }
     const p = s.parry; star.visible = p != null && p < 0.1; if (star.visible) { star.scale.setScalar(p < 0.035 ? 0.1 : p < 0.07 ? 0.065 : 0.035); star.rotation.z = p < 0.035 ? 0 : 0.5; star.position.copy(heart).applyQuaternion(armR.quaternion).add(armR.position); star.position.z += 0.03; }
     tug.bend += ((k == null ? 0.45 : 0.08) - tug.bend) * (1 - Math.exp(-dt * 30)); // a guard bends half at the elbow and half at the wrist; a blow keeps the arm down
-    for (const { arm, sleeve, shoulder, rest } of arms) { v.copy(shoulder).sub(arm.position).normalize(); sleeve.quaternion.copy(q.copy(arm.quaternion).invert()).multiply(q2.setFromUnitVectors(rest, v)).slerp(q.identity(), tug.bend); }
+    if (s.touch) aim.lerp(aimed.set(elbow[6], elbow[7], elbow[8]), 1 - Math.exp(-dt * (cut < 0 ? 40 : 90)));
+    for (const { arm, sleeve, shoulder, rest } of arms) { const own = s.touch && arm === armR; if (own) v.copy(aim).normalize(); else v.copy(shoulder).sub(arm.position).normalize(); sleeve.quaternion.copy(q.copy(arm.quaternion).invert()).multiply(q2.setFromUnitVectors(rest, v)).slerp(q.identity(), own ? 0.05 : tug.bend); }
 
     // The lantern hangs: a pendulum pushed by steps, turns and the arm itself.
     const ax = dt > 0 ? (armL.position.x - was.lx) * rate : 0, ay = dt > 0 ? (armL.position.y - was.ly) * rate : 0; was.lx = armL.position.x; was.ly = armL.position.y;

@@ -41,9 +41,9 @@ void main() {
     float fold = step(0.5, texture(uPaint, vec2(at.x * 0.9, 0.2)).r); vec3 hot = mix(vec3(0.78, 0.40, 0.17), vec3(1.0, 0.74, 0.36), floor(vKind.y * 4.0) / 4.0 + 0.12) * mix(0.88, 1.0, fold); c = mix(cold, hot, lit); glow = lit * 0.35;
   } else {
     // Two lights that belong to the room: the candles on the table and the hearth. Four flat tones.
-    vec3 m = vHere - vec3(3.5, 2.35, -1.5), h = vHere - vec3(0.0, 0.75, -4.1); float a = max(0.0, 1.0 - length(m) / 4.6), b = max(0.0, 1.0 - length(h) / 4.4);
+    vec3 m = vHere - vec3(3.0, 2.3, -1.1), h = vHere - vec3(0.0, 0.75, -4.1); float a = max(0.0, 1.0 - length(m) / 4.6), b = max(0.0, 1.0 - length(h) / 4.4);
     // The normal in the room's own frame is not carried: the brush and the distance shape the light enough, with the top planes lifted.
-    float sum = a * a * 1.15 + b * b * 0.95 + (brush - 0.5) * 0.16 + n.y * 0.05, w = fwidth(sum) * 0.7 + 0.004;
+    float sum = a * a * 1.15 + b * b * 0.95 + (brush - 0.5) * 0.05 + n.y * 0.05, w = fwidth(sum) * 0.7 + 0.004;
     float tone = 0.17 + 0.23 * smoothstep(0.10 - w, 0.10 + w, sum) + 0.26 * smoothstep(0.27 - w, 0.27 + w, sum) + 0.24 * smoothstep(0.50 - w, 0.50 + w, sum) + 0.16 * smoothstep(0.82 - w, 0.82 + w, sum);
     vec3 hot = vTint * mix(vec3(0.62, 0.36, 0.30), vec3(1.12, 0.88, 0.60), tone) * (0.28 + tone * 0.86);
     vec3 cold = vTint * mix(vec3(0.085, 0.15, 0.185), vec3(0.15, 0.24, 0.275), step(0.52, brush + n.y * 0.15 - vHere.z * -0.02)); c = mix(cold, hot, lit);
@@ -94,7 +94,7 @@ export function createCity({ quality = 2 } = {}) {
   const group = new THREE.Group(); group.name = "city";
   const { items, solid, homes } = layout(), small = plan(solid), chart = new THREE.DataTexture(small.data, small.w, small.h); Object.assign(chart, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
   const water = createWater({ plan: { ...small, texture: chart }, cobbles: cobbles(quality > 1 ? 1024 : 512), quality }), ground = water.floor(groundOf()); group.add(water.surface, ground); ground.frustumCulled = water.surface.frustumCulled = false;
-  const stone = ink({ color: "#dccdc6", map: handPainted ? null : paintedWall(), vertexColors: true, tile: WALL_TILE, plaster: 0.4, damp: 1, painted: 0.12, edge: 0.05, quiet: 0.3 });
+  const stone = ink({ color: "#dccdc6", map: handPainted ? null : paintedWall(), vertexColors: true, tile: WALL_TILE, plaster: 0.24, damp: 1, painted: 0.12, edge: 0.05, quiet: 0.3 });
   stone.uniforms.uHasMap.value = 1;
   const art = handPainted ? new THREE.TextureLoader().loadAsync(handPainted).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; stone.uniforms.uMap.value = t; }) : null;
   const materials = { stone, roof: ink({ color: "#c9d6d8", map: slates(quality > 1 ? 1024 : 512), vertexColors: true, painted: 0.15, edge: 0.45, quiet: 0.4 }), paint: ink({ color: "#d2cac4", vertexColors: true, patch: 0.5, damp: 0.6, painted: 0.1, sway: 0.09, side: THREE.DoubleSide, edge: 0.05, quiet: 0.42 }), inside: insides() };
@@ -116,10 +116,10 @@ export function createCity({ quality = 2 } = {}) {
     const made = new Map(), geometry = (key, material, build) => { const k = `${key}|${material}`; if (!made.has(k)) made.set(k, build()); return made.get(k); };
     const jobs = { stone: [], roof: [], paint: [], inside: [] };
     for (const it of items) {
-      const key = it.piece === "home" ? `home:${TALES[it.tale] ?? "table"}:${it.flip}` : it.piece, parts = pieces.get(it.piece); if (!parts) throw new Error(`no piece called ${it.piece}`);
+      const key = it.kind === "home" ? `${it.piece}:${TALES[it.tale] ?? "table"}:${it.flip}` : it.piece, parts = pieces.get(it.piece); if (!parts) throw new Error(`no piece called ${it.piece}`);
       const lighter = pieces.get(`${it.piece}_far`);
       for (const material in parts) {
-        const g = geometry(key, material, () => { let list = parts[material]; if (it.piece === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.3, 1.0, -1.35] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; });
+        const g = geometry(key, material, () => { let list = parts[material]; if (it.kind === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.04, 0.9, -1.12] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; });
         const less = lighter?.[material] ? geometry(`${it.piece}_far`, material, () => toGeometry(lighter[material])) : null; jobs[material].push({ it, g, less });
       }
     }

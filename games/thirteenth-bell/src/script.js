@@ -20,7 +20,7 @@ export const SCENES = {
     L("corb", "Hi havia algú al fons del carrer. T'he dibuixat a tu, i t'he dibuixat mirada.", "Había alguien al fondo de la calle. Te he dibujado a ti, y te he dibujado mirada.", "There was somebody at the end of the street. I drew you, and I drew you being watched.", (r) => here(r, "harbour")),
   ] },
   day2: { place: "wall", lines: [
-    L("oda", "Ja has vist els Negats. Defensen el que és mort.", "Ya has visto a los Ahogados. Defienden lo que está muerto.", "So you have met the Drowned. They guard what is dead."),
+    L("oda", "Ja has vist els Ofegats. Defensen el que és mort.", "Ya has visto a los Ahogados. Defienden lo que está muerto.", "So you have met the Drowned. They guard what is dead."),
     L("iria", "Casa meva és allà baix. Hi ha quatre plats a taula.", "Mi casa está ahí abajo. Hay cuatro platos en la mesa.", "My house is down there. There are four plates on the table.", (r) => r.tales.includes("own")),
     L("iria", "Quan cauen, diuen alguna cosa.", "Cuando caen, dicen algo.", "When they fall, they say something.", (r) => r.finished.length + r.spared.length > 0),
     L("oda", "Els ofegats també mouen els llavis.", "Los ahogados también mueven los labios.", "The drowned move their lips too.", (r) => r.finished.length + r.spared.length > 0),
