@@ -27,3 +27,16 @@ Round 2 (same critic): reads 5, palette 5, light 4, depth 4, finish 4. The table
 | street, boat | too dark, touches the silhouette | 2 | |
 
 Round 3 (same critic): 5, 5, 4, 4, 4, **no serious fault: the street passes**. The sea is now a heavy fall. Small faults left for the final polish, in the critic's order: coral on the Drowned like pieces laid on cloth (third time); faceted barnacles at the right edge, one cluster floating in front of a window; reflections as flat dashes, no houses in the water; straight cut at the foot of the sea; spray like smoke; right row even in value; thin growth; stepped far roofs and cloud; dark boat touching the figure.
+
+## The whole look
+
+Round 4 (a new critic, all ten pictures). Street passes on both lists. Serious:
+
+| Shot, place | Critic's words | Round | What was changed |
+|---|---|---|---|
+| rising, the way out | "a flat, pale, stepped wall closes the street, no visible treads, light or landmark" | 4 | treads and risers, copings that climb, a lamp at the top lit every night with its streak on the water |
+| title, Play | small, on an almost invisible plate, like Options; on a phone the plates cover the lamp and the steps | 4 | larger; on a phone the menu goes down to the wall |
+| title, upper stair | "dark recessed panels with pale bars": the hollow undersides of the steps | 4 | solid stone under every step |
+| duel, floor | "dry and flat", hardly a shadow under Nil or the bell | 4 | puddles that mirror moon, windows, sea, bell and Nil; contact and moon shadows |
+| dawn, Oda | twice side by side, straight cut edge | 4 | the figures are not on the wall while their portraits speak; the edge fades |
+| phone fight, stick | covers the hand and the ember | 4 | a thin ring with nothing behind it |

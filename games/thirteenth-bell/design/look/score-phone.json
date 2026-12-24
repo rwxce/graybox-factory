@@ -5,26 +5,21 @@
       "palette": 5,
       "light": 4,
       "depth": 4,
-      "finish": 3,
+      "finish": 4,
       "faults": [
         {
-          "what": "The menu plates lie over the lamp post and the steps, the two things the scene is about, and cut through the lantern",
-          "where": "x 512-826, y 125-250",
-          "serious": true
-        },
-        {
-          "what": "The see-through plates let step edges and stone joints run behind the words, so the buttons look like bare rectangles instead of part of the picture",
-          "where": "x 527-826, y 140-250",
+          "what": "The see-through plates let stone joints, weed and barnacles run behind the words, so the buttons look like bare rectangles laid on the picture",
+          "where": "x 527-826, y 272-382",
           "serious": false
         },
         {
-          "what": "The ruin and top steps are plain stacked blocks",
-          "where": "x 695-844, y 45-140",
+          "what": "The plates cut off the lamp's reflection in a straight line and sit almost on the bottom edge",
+          "where": "x 500-530, y 272-390",
           "serious": false
         },
         {
-          "what": "Weed is flat olive strips with angular ends",
-          "where": "x 665-755, y 285-390",
+          "what": "The ruin behind the stair is plain stacked blocks",
+          "where": "x 695-825, y 45-145",
           "serious": false
         }
       ]
@@ -59,24 +54,24 @@
       ]
     },
     "rising": {
-      "reads": 3,
+      "reads": 4,
       "palette": 5,
       "light": 4,
-      "depth": 4,
+      "depth": 5,
       "finish": 4,
       "faults": [
-        {
-          "what": "The way out does not read as steps: a flat, pale, stepped wall closes the street and looks like a dead end, smaller still on a phone",
-          "where": "x 378-480, y 130-220",
-          "serious": true
-        },
         {
           "what": "The far Drowned is tiny and close to the blade, with a black outline and no mist, so it reads as a small near object",
           "where": "x 502-553, y 192-244",
           "serious": false
         },
         {
-          "what": "The right-hand houses are one long low, dark wall with little to look at",
+          "what": "The glow of the far lamp is two flat discs with visible edges",
+          "where": "x 408-482, y 72-150",
+          "serious": false
+        },
+        {
+          "what": "The right-hand houses are one long, low, dark wall with little to look at",
           "where": "x 610-844, y 90-265",
           "serious": false
         }
@@ -85,18 +80,23 @@
     "duel": {
       "reads": 4,
       "palette": 5,
-      "light": 3,
+      "light": 4,
       "depth": 4,
       "finish": 4,
       "faults": [
         {
-          "what": "The floor is dry, flat grey slabs with no reflection and hardly a shadow under Nil",
-          "where": "x 60-790, y 290-390",
-          "serious": true
+          "what": "The reflections of lit windows in the puddles are hard, flat orange scraps that look like torn paper",
+          "where": "x 550-595, y 340-385",
+          "serious": false
         },
         {
           "what": "The hanging city is cut to a strip of roofs at the top, and the moon is out of the picture: the city above is easily missed",
           "where": "x 245-630, y 0-112",
+          "serious": false
+        },
+        {
+          "what": "Nil has hardly a shadow on the floor",
+          "where": "x 380-590, y 300-390",
           "serious": false
         },
         {
@@ -119,14 +119,9 @@
       "finish": 4,
       "faults": [
         {
-          "what": "At arm's length the Drowned is a tangle of coral and plates: the head, chest and free arm are hard to tell apart, though the shining sword is clear",
+          "what": "At arm's length the Drowned is a tangle of coral and plates: head, chest and free arm are hard to tell apart, though the shining sword is clear",
           "where": "x 385-535, y 140-390",
           "serious": false
-        },
-        {
-          "what": "The movement stick covers the left hand and the lantern, so the ember cannot be seen",
-          "where": "x 22-190, y 262-390",
-          "serious": true
         },
         {
           "what": "The free arm of the Drowned runs into the player's blade and reads as joined to it",
@@ -134,13 +129,28 @@
           "serious": false
         },
         {
-          "what": "The instruction is thin light text straight on the wall's arches and town lights, without a plate",
+          "what": "The lantern is cut by the bottom edge, so its glow is seen but hardly the ember",
+          "where": "x 75-192, y 300-390",
+          "serious": false
+        },
+        {
+          "what": "The movement stick is now so faint over the hand and sash that a new player may miss it",
+          "where": "x 22-127, y 262-366",
+          "serious": false
+        },
+        {
+          "what": "The instruction is thin light text straight on the arches and town lights, without a plate",
           "where": "x 335-510, y 18-38",
           "serious": false
         },
         {
-          "what": "Unlit buttons are thin outlines with small words over busy stone and barnacles; Dodge is no stronger than Lantern in a fight",
+          "what": "Unlit buttons are thin outlines with small words over busy stone and barnacles",
           "where": "x 617-810, y 183-276",
+          "serious": false
+        },
+        {
+          "what": "A small black speck shows on the skin of each hand, like a hole",
+          "where": "x 45-50, y 276-282 and x 596-600, y 323-328",
           "serious": false
         }
       ]

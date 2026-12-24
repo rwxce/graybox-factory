@@ -5,26 +5,21 @@
       "palette": 5,
       "light": 4,
       "depth": 4,
-      "finish": 3,
+      "finish": 4,
       "faults": [
         {
-          "what": "Play is not found first: it is small cream text on a nearly invisible dark plate in the bottom corner, the same style as Options and Credits, while the logo and the orange reflection take the eye",
+          "what": "Play is still not found first: small cream text on a nearly invisible dark plate in the bottom corner, in the same style as Options and Credits, while the logo and the orange reflection take the eye",
           "where": "x 78-380, y 553-677",
           "serious": true
         },
         {
-          "what": "The upper stair is broken to look at: dark blue recessed panels with pale bars show under the treads where solid stone should be, like a hole in the model",
-          "where": "x 1110-1232, y 262-328",
-          "serious": true
-        },
-        {
-          "what": "The ruin behind the stair is stacked plain blocks with a much finer brick pattern than the steps, and merges with them into one confusing outline",
-          "where": "x 1055-1255, y 130-290",
+          "what": "The foot of the sea wall is a hard straight white edge that slopes against the level logo and its drawn reflections, so the horizon seems tilted",
+          "where": "x 0-840, y 380-430",
           "serious": false
         },
         {
-          "what": "The foot of the sea wall is a hard straight white edge that slopes against the level logo and its drawn reflections, so the horizon seems tilted",
-          "where": "x 0-840, y 380-430",
+          "what": "The ruin behind the stair is plain stacked blocks with a much finer brick pattern than the steps",
+          "where": "x 1055-1255, y 130-290",
           "serious": false
         },
         {
@@ -69,25 +64,20 @@
       ]
     },
     "rising": {
-      "reads": 3,
+      "reads": 5,
       "palette": 5,
       "light": 4,
-      "depth": 4,
+      "depth": 5,
       "finish": 4,
       "faults": [
         {
-          "what": "The way out does not read as steps: the end of the street is a flat, pale, stepped stone wall with no treads, light or landmark, so it looks like a dead end",
-          "where": "x 585-735, y 260-395",
-          "serious": true
-        },
-        {
-          "what": "The far Drowned has a thick black outline and full contrast with no mist on it, so it looks pasted in and as near as the first",
-          "where": "x 762-840, y 355-435",
+          "what": "The glow of the far lamp is two flat discs with visible edges, more like a target than light in mist",
+          "where": "x 622-735, y 178-290",
           "serious": false
         },
         {
-          "what": "The end wall and both gable houses are nearly one value and carry the same small brick pattern: an empty middle in the picture",
-          "where": "x 480-830, y 120-395",
+          "what": "The far Drowned has a thick black outline and full contrast with no mist on it, so it looks pasted in and nearer than it is",
+          "where": "x 762-840, y 355-435",
           "serious": false
         },
         {
@@ -101,13 +91,13 @@
       "reads": 4,
       "palette": 4,
       "light": 4,
-      "depth": 4,
-      "finish": 3,
+      "depth": 3,
+      "finish": 4,
       "faults": [
         {
-          "what": "Oda is shown twice side by side, and the portrait covers part of Oda's own figure; its straight cut left edge at the cloak shows as a pasted rectangle",
-          "where": "x 35-440, y 330-706",
-          "serious": true
+          "what": "With nobody standing on it, the terrace is an empty stage: bare, blotchy grey-green slabs and parapet over the lower half, without props, wetness or cast shadows",
+          "where": "x 0-1280, y 380-720",
+          "serious": false
         },
         {
           "what": "The two dark districts are not told: dome and docks only have fewer lit windows in the same warm daylight, so the loss is not noticed",
@@ -115,23 +105,13 @@
           "serious": false
         },
         {
-          "what": "The terrace and parapet are large, bare, blotchy grey-green slabs across half the picture, without wetness, props or cast shadows",
-          "where": "x 0-1280, y 380-720",
-          "serious": false
-        },
-        {
-          "what": "The two standing figures have no clear shadow on the floor and very thick outlines, so they look like cut-outs",
-          "where": "x 35-165, y 330-612 and x 990-1085, y 325-555",
+          "what": "The portrait now fades at the sides but ends in a hard straight line above the bottom of the screen, with floor showing under it",
+          "where": "x 150-440, y 700-720",
           "serious": false
         },
         {
           "what": "An open joint in the parapet shows the city and an orange window through a thin slit, and smoke seems to rise from it",
           "where": "x 598-612, y 375-460",
-          "serious": false
-        },
-        {
-          "what": "The hair of the standing figures breaks into noisy black and white stripes",
-          "where": "x 60-106, y 328-372 and x 1032-1076, y 325-358",
           "serious": false
         }
       ]
@@ -139,14 +119,19 @@
     "duel": {
       "reads": 4,
       "palette": 5,
-      "light": 3,
+      "light": 4,
       "depth": 4,
       "finish": 4,
       "faults": [
         {
-          "what": "The floor is dry, flat grey slabs with no reflection and hardly a shadow under Nil or the bell; the wet, reflective ground of the look is missing",
-          "where": "x 90-1190, y 515-720",
-          "serious": true
+          "what": "The reflections of lit windows in the puddles are hard, flat orange scraps, cut off at the puddle edges; they look like torn paper on the floor",
+          "where": "x 835-905, y 585-642 and x 505-615, y 680-720",
+          "serious": false
+        },
+        {
+          "what": "Nil and the bell still have hardly a shadow on the floor",
+          "where": "x 560-900, y 600-720",
+          "serious": false
         },
         {
           "what": "Nil's face is evenly orange, without the cool moonlight that falls on the rest, so it looks like a drawing set on the model",
@@ -169,7 +154,7 @@
           "serious": false
         },
         {
-          "what": "Coral on the hands is white lumps lying on the skin without shadow, more like chewed paper than growth",
+          "what": "Coral on the hands is white lumps lying on the skin without shadow",
           "where": "x 45-120, y 462-608 and x 1005-1090, y 532-595",
           "serious": false
         }
