@@ -291,7 +291,7 @@ skinL = f.mesh(hand, 7000, blush([(q + back * .009, .010) for q in MCP] + [(curl
 write(skinL, "ArmL", "skin"); tL = skinL.tree(); pen = Mesh()
 def lstroke(pts, w=.0011, c=LINE, **o): stroke(pen, tL, [Lp(x, y, .48) for x, y in pts], w, c, **o)
 for pts, w in [([(868, 88), (860, 118), (846, 146)], .0012), ([(786, 40), (752, 56), (724, 84), (712, 104)], .0011), ([(690, 62), (660, 90), (642, 110)], .0010),
-               ([(720, 376), (694, 408), (668, 436)], .0011), ([(722, 326), (748, 330)], .0007), ([(532, 268), (508, 292)], .0007), ([(708, 132), (738, 136)], .0005), ([(858, 338), (884, 318), (900, 300)], .0008),
+               ([(720, 376), (694, 408), (668, 436)], .0011), ([(532, 268), (508, 292)], .0007), ([(858, 338), (884, 318), (900, 300)], .0008),
                ([(905, 192), (922, 204), (930, 222)], .0008)]: lstroke(pts, w)
 drop(pen, tL, Lp(737, 160, .48), .0024, [Lp(*q, .48) for q in ((764, 116), (750, 134), (740, 150))]); drop(pen, tL, Lp(569, 234, .48), .0030, [Lp(*q, .48) for q in ((606, 190), (592, 208), (576, 224))]); drop(pen, tL, Lp(754, 286, .48), .0024, [Lp(*q, .48) for q in ((748, 190), (752, 230), (746, 262), (752, 280))])
 
@@ -368,6 +368,23 @@ for q in ([(86, 804), (130, 792), (180, 794), (216, 786), (224, 800), (200, 812)
 for q in ([(330, 500), (352, 512), (372, 546), (352, 560), (322, 580), (336, 546)], [(420, 470), (440, 492), (452, 540), (436, 560), (428, 520)], [(262, 470), (300, 452), (326, 448), (300, 470), (262, 490)]): spatch(tSL, q, "#5a4d3f")
 def seam(tree, pts, conv, d=.4):
     for a, b in zip(*(lambda c: (c[::3], c[1::3]))(curve([conv(x, y, d) for x, y in pts], few(45, 24)))): stroke(fold, tree, [a, (a + b) / 2, b], .0009, "#8a7c69", n=3, taper=(.8, .8))
+def around(tree, mid, F, along, a):
+    """The point of a sleeve at a place along it (0 cuff, 1 shoulder) and an angle round it."""
+    x = min(max(along, 0), .999) * (len(mid) - 1); i = int(x); p = mid[i] + (mid[i + 1] - mid[i]) * (x - i); t, u, w = F[i]; out = u * math.cos(a) + w * math.sin(a); q, nn = onto(tree, p + out * .065, False); return q, nn, np.dot(nn, out) > .5
+def ribbon(sl, pts, width, color, n=9, ends=(0, 0), lift=few(LIFT * 1.6, LIFT * 3), lean=1):
+    """A crescent of shadow round a sleeve: pts are (along, angle). One side is a clean curve, the other swells away from it."""
+    n = few(n, max(2, round(n * .7))); k_ = 1 + (width > .012) + few(width > .035, 0); c = curve([V(x, a, 0) for x, a in pts], n); vs, ns, ok = [], [], True     # laid in strips, or the cloth would come up through it
+    for i, q in enumerate(c):
+        k = i / (n - 1); w = width * (ends[0] * (1 - k) + ends[1] * k + (1 - max(ends)) * math.sin(k * math.pi) ** .8)
+        for x in [q[0] + lean * w * z / k_ for z in range(k_ + 1)]: h = around(*sl, x, q[1]); ok = ok and h[2]; vs.append(h[0] + h[1] * lift); ns.append(h[1])
+    if not ok and n < 3: return                          # a stitch that would hang over a tear
+    s = k_ + 1; fold.add(vs, [(s * i + j, s * i + j + 1, s * i + s + j + 1, s * i + s + j) for i in range(n - 1) for j in range(k_)], lin(color), ns)
+def cuff(sl, a0, turns=1.0, hem=.078):
+    """The turned hem, all the way round: a worn band, the ink line under it, its stitches, and a few frayed bites."""
+    m = few(4, 3)
+    for i in range(m): b0 = a0 + turns * 6.283 * i / m; b1 = b0 + turns * 6.283 / m; ribbon(sl, [(hem, b0), (hem + .002, (b0 + b1) / 2), (hem, b1)], .0055, LINE, 11, (1, 1))
+    for i in range(few(26, 13)): a = a0 + turns * 6.283 * i / few(26, 13); ribbon(sl, [(hem - .013, a), (hem - .013, a + few(.13, .24))], .0045, "#8a7c69", 2, (1, 1))
+    for i, (x, l, w) in enumerate(((.2, .5, .016), (1.5, .8, .012), (2.7, .4, .018), (3.9, .7, .014), (5.2, .5, .016))): ribbon(sl, [(.054, a0 + x), (.056, a0 + x + l / 2), (.054, a0 + x + l)], w, "#6a5b4a" if i % 2 else "#5a4d3f", 7)
 seam(tSL, [(468, 470), (490, 530), (496, 600), (494, 680), (486, 760)], Lp)
 write(pen, "ArmL", "line"); write(fold, "SleeveL", "line")
 
@@ -484,18 +501,25 @@ T = [P(1398, 832, .446), P(1340, 806, .454), P(1290, 789, .470), P(1244, 797, .4
 f.bone(thumb, T[0], T[1], tup, (.0150, .0130), (.0122, .0115), .006); f.bone(thumb, T[1], T[2], tup, (.0116, .0110), (.0102, .0096), .005); f.bone(thumb, T[2], T[3] - unit(T[3] - T[2]) * .008, tup, (.0102, .0094), (.0090, .0076), .004)
 f.lump(thumb, T[2] + V(0, .0012, .001), (.0106, .0106, .0102), .004); f.lump(thumb, T[1], .0124, .006); f.lump(hand, P(1338, 768, .482), (.015, .017, .011), .010); hand = Flesh.blend(hand, thumb, .0085)
 skinR = f.mesh(hand, 7000, blush([(q + back * .009, .010) for q in MCP] + [(T[3], .013), (T[2], .009)] + [(p[3], .009) for p in curlR])); write(skinR, "ArmR", "skin"); tR = skinR.tree(); pen = Mesh()
-for pts, w in [([(498, 492), (492, 528), (474, 552), (482, 582), (466, 600), (440, 606)], .0014), ([(592, 482), (612, 502), (640, 520)], .0011), ([(652, 556), (672, 582), (692, 604)], .0008), ([(694, 624), (716, 644), (746, 662)], .0008), ([(696, 548), (716, 566), (738, 582)], .0011), ([(346, 682), (374, 692), (400, 684)], .0009), ([(396, 706), (412, 726), (440, 744)], .0009), ([(560, 796), (584, 810), (606, 838)], .0010), ([(608, 690), (640, 684)], .0005)]: stroke(pen, tR, [Rp(x, y, .46) for x, y in pts], w)
+for pts, w in [([(498, 492), (492, 528), (474, 552), (482, 582), (466, 600), (440, 606)], .0014), ([(592, 482), (612, 502), (640, 520)], .0011), ([(652, 556), (672, 582), (692, 604)], .0008), ([(694, 624), (716, 644), (746, 662)], .0008), ([(696, 548), (716, 566), (738, 582)], .0011), ([(346, 682), (374, 692), (400, 684)], .0009), ([(396, 706), (412, 726), (440, 744)], .0009), ([(560, 796), (584, 810), (606, 838)], .0010)]: stroke(pen, tR, [Rp(x, y, .46) for x, y in pts], w)
 drop(pen, tR, Rp(539, 600, .46), .0026, [Rp(*q, .46) for q in ((548, 574), (545, 584), (541, 592))]); drop(pen, tR, Rp(519, 752, .46), .0020, [Rp(*q, .46) for q in ((524, 640), (512, 690), (512, 730), (518, 746))]); stroke(pen, tR, [Rp(*q, .46) for q in ((646, 684), (634, 700), (628, 716))], .0010, "#f0cfae")
 node("SleeveR", WR, "ArmR"); fold = Mesh()
 CUFR = P(1494, 908, .408); ARMR = [CUFR, P(1570, 935, .365), P(1690, 1000, .30), P(1900, 1130, .225), P(2260, 1450, .16)]
 FR = [(.10, .05, .0050, .05, 1.6, 1.3), (.21, -.07, .0065, .05, .6, 1.0), (.31, .06, .0070, .06, 2.2, 1.2), (.44, -.05, .0075, .06, 1.0, 1.4), (.58, .05, .0080, .07, 1.8, 1.5)]
 RR = [(.043, .043), (.050, .047), (.055, .052), (.062, .060), (.07, .07)]
-arm = Mesh(); fa = unit(P(1560, 905, .375) - WR); sweep(arm, [WR + fa * x for x in (-.010, -.006, .002, .012, .03, .06, .10)], lambda i, t: circle((.006, .014, .0205, .0225, .0235, .0245, .027)[i], 20, .80), lin(SKIN), up=back); write(arm, "SleeveR", "skin")   # the forearm follows the sleeve
-tSR, *_ = sleeve("SleeveR", ARMR, RR, unit(V(-1, 1, 0)), FR, .010)
-for q in ([(776, 868), (806, 838), (872, 806), (960, 790), (1062, 778), (980, 812), (900, 842), (846, 876), (800, 940), (782, 990), (760, 990)], [(946, 1000), (974, 930), (1010, 876), (1070, 846), (1160, 838), (1260, 850), (1180, 862), (1100, 876), (1040, 908), (1004, 970), (990, 1010)], [(676, 720), (700, 712), (690, 760), (668, 830), (664, 900), (676, 980), (652, 980), (640, 900), (646, 800)], [(1060, 1010), (1100, 930), (1180, 892), (1300, 880), (1260, 960), (1180, 1010)], [(840, 1000), (850, 930), (900, 880), (960, 860), (920, 920), (900, 1000)]): spatch(tSR, q, CLOTH_DARK, .38, Rp)
-for q in ([(742, 768), (770, 770), (756, 790), (738, 806), (728, 836), (716, 832), (724, 790)], [(812, 834), (850, 790), (900, 768), (1000, 768), (1060, 776), (960, 786), (880, 806), (840, 834), (806, 868), (782, 880)]): spatch(tSR, q, CLOTH_PALE, .38, Rp)
+DRAPE = [(.10, .3, .09, 1.1, .050), (.17, 1.7, -.06, 1.0, .040), (.11, 2.9, .10, 1.2, .050), (.18, 4.2, -.07, 1.1, .045), (.12, 5.2, .06, .9, .040),
+         (.30, .9, -.09, 1.2, .060), (.27, 2.3, .09, 1.1, .055), (.33, 3.6, -.08, 1.2, .060), (.28, 5.0, .10, 1.2, .055), (.47, .2, .08, 1.3, .070), (.45, 1.9, -.08, 1.2, .070), (.49, 3.3, .08, 1.3, .070), (.46, 4.8, -.07, 1.2, .070)]
+SEAMS = (1.45, 4.6)
+arm = Mesh(); fa = unit(P(1560, 905, .375) - WR); sweep(arm, [WR + fa * x for x in (-.010, -.006, .002, .012, .03, .06, .10)], lambda i, t: circle((.004, .009, .0140, .0175, .0210, .0235, .027)[i], 20, .80), lin("#6e4636"), up=back); write(arm, "SleeveR", "skin")   # the forearm follows the sleeve
+tSR, *sR = sleeve("SleeveR", ARMR, RR, unit(V(-1, 1, 0)), FR, .010)
+for q in ([(776, 868), (806, 838), (872, 806), (960, 790), (1062, 778), (980, 812), (900, 842), (846, 876), (800, 940), (782, 990), (760, 990)], [(946, 1000), (974, 930), (1010, 876), (1070, 846), (1160, 838), (1260, 850), (1180, 862), (1100, 876), (1040, 908), (1004, 970), (990, 1010)], [(1060, 1010), (1100, 930), (1180, 892), (1300, 880), (1260, 960), (1180, 1010)], [(840, 1000), (850, 930), (900, 880), (960, 860), (920, 920), (900, 1000)]): spatch(tSR, q, CLOTH_DARK, .38, Rp)
+for q in ([(812, 834), (850, 790), (900, 768), (1000, 768), (1060, 776), (960, 786), (880, 806), (840, 834), (806, 868), (782, 880)],): spatch(tSR, q, CLOTH_PALE, .38, Rp)
 for q in ([(780, 700), (830, 684), (880, 700), (930, 730), (870, 722), (820, 716)], [(660, 900), (690, 880), (700, 930), (690, 960), (668, 950)]): spatch(tSR, q, "#5a4d3f", .38, Rp)
-seam(tSR, [(690, 690), (660, 750), (640, 830), (632, 920)], Rp); write(pen, "ArmR", "line"); write(fold, "SleeveR", "line")
+sR = (tSR, *sR); cuff(sR, .4)
+for i, (x, a, dx, da, w) in enumerate(DRAPE): ribbon(sR, [(x, a), (x + dx * .35, a + da * .5), (x + dx, a + da)], w, CLOTH_DARK, 10, lean=1 if i % 3 else -1); i % 2 or ribbon(sR, [(x - .022, a + da * .15), (x - .022 + dx * .35, a + da * .45), (x - .022 + dx * .7, a + da * .75)], .010, CLOTH_PALE, 7)
+for a in SEAMS:
+    for i in range(few(18, 9)): x = .07 + .60 * i / few(18, 9); ribbon(sR, [(x, a - .012), (x, a + .012)], few(.016, .03), "#8a7c69", 2, (1, 1))
+write(pen, "ArmR", "line"); write(fold, "SleeveR", "line")
 
 # ================================================================== the same arm, open: the palm that takes an ember
 WO = P(1020, 812, .455); node("ArmROpen", WO); fw = unit(V(-.28, .33, -.88)); pn = unit(V(-.10, .84, .50)); pn = unit(pn - fw * np.dot(pn, fw)); rt = np.cross(fw, pn)      # forward, out of the palm, thumb side
@@ -523,16 +547,39 @@ for q in ([(1050, 960), (1090, 900), (1150, 862), (1120, 905), (1088, 960), (108
 spatch(tSO, [(1100, 846), (1140, 838), (1170, 852), (1130, 854), (1106, 868)], CLOTH_PALE, .40, P); write(pen, "ArmROpen", "line")
 
 # ================================================================== night 4: coral on the backs of the hands
-def grow(name, arm, tree, seeds, d, conv):
-    hits = [h for h in (onto(tree, conv(x, y, d)) for x, y in seeds) if h]; node(name, hits[0][0], arm); at = np.array([h[0] for h in hits]); g = Flesh(at.min(0) - .034, at.max(0) + .034, .0008); F = g.empty()
-    def branch(p, way, n, r, L, depth):
-        mid = p + way * L * .5 + unit(np.cross(way, n)) * L * .16 * rng.choice((-1, 1)); end = p + way * L; g.bone(F, p, mid, n, (r, r), (r * .86, r * .86), .003, .95); g.bone(F, mid, end, n, (r * .86, r * .86), (r * .8, r * .8), .003, .95); g.lump(F, end, r * .98, .002)
+BONE, BONE_LOW, BONE_TIP, ROOT = "#d6cab1", "#a8987f", "#e8dfc9", "#4b2a24"       # the coral of the Drowned (drowned.build.py), and the sore line where it leaves the skin
+def grow(name, arm, tree, colonies, d, conv):
+    """Thin branches that come up through the skin, creep along it and lift their ends. colonies: root and heading in the picture, reach, thickness, forks."""
+    first = onto(tree, conv(*colonies[0][0], d)); node(name, first[0], arm); m = Mesh(); k = few(6, 3)
+    def rod(pts, rad, cols):
+        n = len(pts); T = [unit(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]) for i in range(n)]; vs, ns, cs = [], [], []
+        for p, r, t, c in zip(pts, rad, T, cols):
+            u = unit(np.cross(t, V(.31, .2, .93))); w = np.cross(t, u)
+            for j in range(k): o = u * math.cos(j * 6.283 / k) + w * math.sin(j * 6.283 / k); vs.append(p + o * r); ns.append(o); cs.append(c)
+        vs.append(pts[-1] + T[-1] * rad[-1] * .8); ns.append(T[-1]); cs.append(cols[-1]); e = (n - 1) * k
+        m.add(vs, [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(n - 1) for j in range(k)] + [(e + j, e + (j + 1) % k, e + k) for j in range(k)], cs, ns)
+    def branch(q, way, L, r, depth, rise, root):
+        n = few(6, 3); pts, rad, cols, skin_, way = [], [], [], [], unit(way); p = q
+        for i in range(n):
+            t = i / (n - 1); s_, nn = onto(tree, p, False); nn = nn if np.dot(nn, first[1]) > -.3 else -nn; up = rise + (r * -.4 if root else 0) + L * (.30 if depth else .42) * t ** 1.6; pts.append(s_ + nn * up); rad.append(r * (1.25 if root and i == 0 else 1 - .36 * t)); skin_.append((s_, nn))
+            c = np.array(lin(BONE)); low, tip = (max(0, 1 - t * 2.2) if root else 0), (max(0, t - .5) * 2 if depth == 0 else 0); c = c + (np.array(lin(BONE_LOW)) - c) * low; cols.append(tuple(c + (np.array(lin(BONE_TIP)) - c) * tip))
+            way = unit(way - nn * np.dot(way, nn) + np.cross(nn, way) * (rng.random() - .5) * .45); p = s_ + way * L / (n - 1)
+        rod(pts, rad, cols)
+        if root:                                                       # the dark line: the skin has closed round the foot, and split a little ahead of it
+            vs, ns, g = [q + skin_[0][1] * LIFT * 1.2], [skin_[0][1]], few(11, 7); w0 = unit(pts[1] - pts[0]); s0 = np.cross(skin_[0][1], w0)
+            for i in range(g): a = i * 6.283 / g; h = onto(tree, q + (w0 * (math.cos(a) * 1.9 + .8) + s0 * math.sin(a) * 1.35) * r * (.95 + .5 * rng.random()), False); vs.append(h[0] + h[1] * LIFT * 1.2); ns.append(h[1])
+            m.add(vs, [(0, 1 + i, 1 + (i + 1) % g) for i in range(g)], lin(ROOT), ns)
+            stroke(m, tree, [x[0] for x in skin_], r * 2.8, ROOT, eye=False, n=8, taper=(1, 0))
+            for a in (2.2, 3.7, 5.0)[:few(3, 2)]: v_ = w0 * math.cos(a) + s0 * math.sin(a); stroke(m, tree, [q + v_ * r * x + s0 * r * .5 * (x > 3) for x in (1, 2, 3)], r * .55, ROOT, eye=False, n=5, taper=(1, 0))
         if depth:
-            for q, turn in ((mid, 1), (end, -1), (end, .7)): s_ = unit(np.cross(way, n)); branch(q, unit(way * .7 + s_ * turn * (.7 + .4 * rng.random()) + n * .25 * rng.random()), n, r * .80, L * .66, depth - 1)
-    for i, (q, n) in enumerate(hits): u = unit(np.cross(n, V(0, 0, 1))); a = i * 2.1 + .6; branch(q - n * .002, unit(n * .75 + V(math.cos(a), math.sin(a), 0) * .8), n, .0026, .0120, 2)
-    m = g.mesh(F, 2200, lambda p, n: lin(CORAL))
+            nn = skin_[-1][1]; sd = np.cross(nn, way); f = few(3, 1); lift = lambda i: float(np.dot(pts[i] - skin_[i][0], skin_[i][1])); turn = rng.choice((-1, 1))
+            branch(skin_[f][0], way * .55 + sd * turn, L * .62, r * .74, depth - 1, lift(f), False)
+            for z, l in ((-.62 * turn, .74), (.55 * turn, .62)): branch(skin_[-1][0], way + sd * z, L * l, r * .72, depth - 1, lift(-1), False)
+    for at, to, L, r, depth in colonies:
+        q, n = onto(tree, conv(*at, d)); branch(q, onto(tree, conv(*to, d))[0] - q, L, r, few(depth, min(depth, 1)), 0, True)
     write(m, name, "coral", 60)
-grow("CoralL", "ArmL", tL, [(632, 235), (700, 140), (585, 285), (690, 225)], .48, Lp); grow("CoralR", "ArmR", tR, [(600, 600), (650, 570), (560, 555), (640, 650)], .46, Rp)
+grow("CoralL", "ArmL", tL, [((590, 262), (690, 150), .018, .0029, 2), ((668, 262), (740, 205), .013, .0023, 1), ((640, 140), (690, 80), .012, .0021, 1)], .48, Lp)
+grow("CoralR", "ArmR", tR, [((655, 655), (590, 560), .016, .0028, 2), ((575, 650), (520, 610), .012, .0021, 1), ((700, 590), (650, 520), .012, .0021, 1)], .46, Rp)
 
 total = 0
 for w, m, n in PIECES: total += n; print(f"{w:10s} {m:8s} {n:6d}")

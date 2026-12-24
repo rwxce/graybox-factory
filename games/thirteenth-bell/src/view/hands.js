@@ -47,7 +47,7 @@ const POSES = {
 // right and bottom edges; its distance; its turn; and which way the forearm leaves (right, up, back).
 const THUMBS = {
   wide: {
-    rest: [262, 62, 0.52, 0.05, 0, -0.2, 0.75, -0.42, 0.5], guard: [196, 246, 0.5, 0.1, -0.1, 1.0, 0.9, 0.02, 0.4], parry: [206, 238, 0.45, -0.05, -0.2, 1.14, 0.9, 0.02, 0.4], lowered: [262, 130, 0.52, 0.1, 0.1, 1.95, 0.6, -0.8, 0.35],
+    rest: [256, 54, 0.52, 0.05, 0, -0.34, 0.75, -0.42, 0.5], guard: [196, 246, 0.5, 0.1, -0.1, 1.0, 0.9, 0.02, 0.4], parry: [206, 238, 0.45, -0.05, -0.2, 1.14, 0.9, 0.02, 0.4], lowered: [262, 130, 0.52, 0.1, 0.1, 1.95, 0.6, -0.8, 0.35],
     wind: { 1: [176, 262, 0.5, -0.1, -0.2, -0.3, 0.9, 0.0, 0.4], "-1": [330, 74, 0.5, 0.1, 0.35, 1.6, 0.7, -0.66, 0.35] }, end: { 1: [350, 60, 0.5, 0.2, 0.35, 1.75, 0.7, -0.66, 0.35], "-1": [184, 256, 0.5, -0.1, -0.2, -0.2, 0.9, 0.0, 0.4] }, open: [330, 110, 0.5],
   },
   tall: {
@@ -217,7 +217,7 @@ export async function createHands({ quality = 2 } = {}) {
     if (sparks.visible) for (let i = 0; i < SPARKS; i++) { const [a, b, d, f] = seeds[i], t = (Math.floor((time * (0.35 + b * 0.3) + a) * 14) / 14) % 1, on = i < 3 + n && t < 0.9 ? 1 - t * 0.6 : 0; m4.makeScale(on, on, on); m4.setPosition(homeEmber.x + (d - 0.5) * 0.035 + Math.sin(t * 7 + f * 6) * 0.004, homeEmber.y + 0.012 + t * 0.075, homeEmber.z + (f - 0.5) * 0.03 + 0.008); sparks.setMatrixAt(i, m4); }
     if (sparks.visible) sparks.instanceMatrix.needsUpdate = true;
 
-    grow.v += ((s.coral ?? 0) - grow.v) * Math.min(1, dt * 3); for (const x of corals) { x.visible = grow.v > 0.02; x.scale.setScalar(Math.max(0.01, grow.v)); }
+    grow.v += ((s.coral ?? 0) - grow.v) * Math.min(1, dt * 3); for (const x of corals) { x.visible = grow.v > 0.3; x.scale.setScalar(Math.max(0.3, grow.v)); }
 
     // Light.
     group.updateMatrixWorld(true); embers[0].getWorldPosition(world); out3.copy(world); const strong = n ? dim * tick : 0;

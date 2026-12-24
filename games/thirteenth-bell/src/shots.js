@@ -6,7 +6,7 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 export async function shot(id, game, { newRun }) {
   game.ghost(null); game.stage(null); document.body.classList.remove("bare");
   const still = (night, set) => {
-    game.start(night, { bare: true, seed: 7 }); const w = game.world, p = w.player; w.frozen = true; game.bare(true);
+    game.start(night, { bare: true, seed: 7 }); if (innerHeight < 500 || innerWidth < 500) game.thumbs(); const w = game.world, p = w.player; w.frozen = true; game.bare(true);
     set(w, p); p.y = ground(p.x, p.z, w.night); game.input.yaw = p.yaw; game.input.pitch = p.pitch; w.seen = false; return w;
   };
   const put = (f, x, z, p, more) => Object.assign(f, { x, z, yaw: yawTo({ x, z }, p), ...more });
