@@ -7,6 +7,8 @@ description: Make characters talk in a Three.js game. Turns a voice recording in
 
 The GPU is needed **once, while making the game**. Audio2Face-3D turns a voice file into numbers (how open the jaw is, 30 times a second); the game ships those numbers and the voice. Players need no GPU and download no AI model.
 
+No recording, or several languages and nobody to record them? A synthesized voice that says only the vowels may be enough: `make-game/feel.md`, part 4.
+
 Do this in the art step, after the game is fun. Start with route 1 even when the user wants route 2: it proves the model, the audio and the dialogue flow first.
 
 ## Pick a route

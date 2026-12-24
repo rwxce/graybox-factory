@@ -9,7 +9,7 @@ import { Player } from './play.ts'
 import type { UiKind } from './sfx.ts'
 import { createMixer } from './synth.ts'
 
-export type Cue = { at: number } & ({ e: Ev } | { ui: UiKind } | { hit: [force: number, on: 'table' | 'die', heavy: boolean] } | { voice: [RivalId, number] } | { his: boolean })
+export type Cue = { at: number } & ({ e: Ev } | { ui: UiKind } | { hit: [force: number, on: 'table' | 'die', heavy: boolean] } | { voice: [id: RivalId, text: string, lang: string] } | { his: boolean })
 export type Job = { seconds: number; mode?: Mode; table?: number; bar?: number; suspicion?: number | [number, number]; air?: Place; cues?: Cue[]; seed?: number } // suspicion: one value, or from and to
 export async function render(job: Job): Promise<Float32Array[]> {
   const ctx = new OfflineAudioContext(10, 48000 * job.seconds, 48000), merge = ctx.createChannelMerger(10); merge.connect(ctx.destination)

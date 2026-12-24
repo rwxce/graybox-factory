@@ -99,7 +99,7 @@ dice.onHit = (f, on, heavy, x, z) => { audio.hit(f, on, heavy, x); fx.dust(x, z,
 // Nobody talks over a decision, so the frequent ones are only said now and then.
 const SAYS: Partial<Record<EventName, [Moment, number]>> = { seen: ['seen', 1], nearly: ['nearly', 1], handsUp: ['handsUp', 1], sorry: ['sorry', 1], caught: ['caught', 1], swallow: ['swallow', 1], right: ['accused', 1], wrong: ['innocent', 1], distract: ['distract', 1], pleased: ['pleased', 1], offended: ['offended', 1], cheat: ['cheat', 1], away: ['away', 0.3], turn: ['suspicious', 0.35], winHand: ['loseHand', 0.7], loseHand: ['winHand', 0.7], double: ['double', 1], fold: ['fold', 1], win: ['lost', 1], lose: ['won', 1] }
 let last = -9, still = false
-function speak(m: Moment, always: boolean) { if (coach.teaching) return; if (!always && time - last < 3) return; const id = RIVALS[run.table].id, s = line(id, m); if (!s) return; last = time; hud.say(s); audio.voice(id, s.length) }
+function speak(m: Moment, always: boolean) { if (coach.teaching) return; if (!always && time - last < 3) return; const id = RIVALS[run.table].id, s = line(id, m); if (!s) return; last = time; hud.say(s); audio.voice(id, s) }
 function events(d: Duel) {
   for (const e of d.events.splice(0)) {
     coach.fix(e, d)

@@ -3,7 +3,7 @@
 // says the vowels of every word and nothing else (vowels.ts); the radio chain then crushes it. Subtitles carry meaning.
 import { tune } from './tuning.js'
 import type { Who } from './lines'
-import { langIndex } from './strings'
+import { lang } from './strings'
 import { vowels } from './vowels'
 
 type Bus = 'desk' | 'hand' | 'room' | 'whisper' | 'far'
@@ -167,7 +167,7 @@ export class Sound {
   speak(text: string, who: Who, bus: Bus, seconds: number) {
     if (!this.live || who === 'me') return
     const ctx = this.ctx!, v = VOICES[who] ?? VOICES.jan, out = this.buses[bus], t0 = ctx.currentTime + 0.05
-    const syl: { v: string; gap: number }[] = [], lang = ['ca', 'es', 'en'][langIndex]
+    const syl: { v: string; gap: number }[] = []
     for (const w of text.split(/\s+/).filter(Boolean)) {
       const said = vowels(w, lang)
       said.forEach((v, i) => syl.push({ v, gap: i < said.length - 1 ? 0 : /[.,:?!…]$/.test(w) ? 0.28 : 0.09 }))

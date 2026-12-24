@@ -140,7 +140,7 @@ Phone upright is the main layout; sideways, the buttons go to the right edge.
 6. Seven rivals, small talk, the clothes, the ending
 7. Title, menus, sound, saving, three languages
 
-**Not in it:** money, chips, cards, purchases, multiplayer, voices, gore, filmed cinematics, endless mode.
+**Not in it:** money, chips, cards, purchases, multiplayer, recorded voices (the rivals say only the vowels of their lines), gore, filmed cinematics, endless mode.
 **The first grey box must answer:** is it fun to tip a die while a box with two eyes looks away?
 **We rethink if:** waiting for the eyes to move feels like waiting, or a crooked set wins without nerves.
 

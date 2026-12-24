@@ -30,7 +30,7 @@ export class Player {
   }
   ui(kind: UiKind, now = this.m.ctx.currentTime) { this.patch(kind, UI[kind], (v) => UI[kind].play(v, { type: 'hand' }), now) }
   hit(force: number, on: 'table' | 'die', heavy: boolean, x?: number, at?: number) { this.dice.hit(force, on, heavy, this.his, x, at) }
-  voice(id: RivalId, seconds: number, now = this.m.ctx.currentTime) { this.talking?.hush(now); this.talking = mumble(this.m, id, seconds, now + 0.03); this.m.duck(now, 0.72, this.talking.end - now) }
+  voice(id: RivalId, text: string, lang: string, now = this.m.ctx.currentTime) { this.talking?.hush(now); this.talking = mumble(this.m, id, text, lang, now + 0.03); this.m.duck(now, 0.72, this.talking.end - now) }
   private patch(key: string, p: Patch, play: (v: Voice) => void, at: number, trim = 1) {
     const { ctx, rng } = this.m, before = this.last[key] ?? -9, gap = p.gap ?? 0.03; at += 0.004
     if (at - before < gap) at = Math.min(before + gap, at + 0.6) // rats come in threes: one after another

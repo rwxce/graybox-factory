@@ -198,7 +198,7 @@ export class Road {
     await new Promise<void>((done) => {
       let i = again ? GIFT.length - 1 : 0; const b = button('rd-next', '', () => next(), foot, null)
       const words = () => { b.textContent = t(i === GIFT.length - 1 ? 'gift.keep' : 'btn.next'); talk.querySelectorAll('p').forEach((p) => { p.textContent = t(p.dataset.key!) }) }; this.say.push(words)
-      const show = () => { l.focus({ preventScroll: true }); const g = GIFT[i], old = [...talk.children]; if (old.length > 1) old[0].remove(); const p = el('p', `rd-says rd-${g.who}`, '', talk); p.dataset.key = g.key; l.dataset.step = String(i); if (g.who === 'pim') audio.voice('pim', 0.6); words(); this.press = i === GIFT.length - 1 ? null : next }
+      const show = () => { l.focus({ preventScroll: true }); const g = GIFT[i], old = [...talk.children]; if (old.length > 1) old[0].remove(); const p = el('p', `rd-says rd-${g.who}`, '', talk); p.dataset.key = g.key; l.dataset.step = String(i); if (g.who === 'pim') audio.voice('pim', t(g.key)); words(); this.press = i === GIFT.length - 1 ? null : next }
       const next = () => { if (++i < GIFT.length) { audio.ui('press'); show() } else { audio.ui('prize'); done() } }; show()
     }); this.finish(false)
   }
