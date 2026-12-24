@@ -14,6 +14,7 @@ import {echo,mute,ping,wake} from './echo'
 import {worlds,globe} from './planets'
 import {briefing} from './brief'
 import {jump} from './finale'
+import {secondFinger} from './hands'
 const outcome=story.outcomes[decision??0]
 let departing=debrief
 let port=0,interrupted=false,closing=false
@@ -207,6 +208,7 @@ el('kit').onclick=kit
 const atmosphere=echo(scene,pilot.root)
 
 addEventListener('pointerdown',wake)
+secondFinger()
 addEventListener('keydown',wake,true)
 const found=new Set<number>()
 let note=-1,timer=0

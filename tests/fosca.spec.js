@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { farHand, phone, thumb } from "./hands.js";
 
 const errorsOf = (page) => {
   const errors = [];
@@ -132,4 +133,32 @@ test("on a phone a beacon lights by itself when you get there, and no message co
   await page.screenshot({ path: info.outputPath("fosca-phone.png") });
   expect(errors).toEqual([]);
   await context.close();
+});
+
+test("Fosca: with a thumb on the stick another finger works the buttons, and the menu too", async ({ browser }) => {
+  test.slow();
+  const { page, errors, close } = await phone(browser, "/en/fosca/");
+  await page.locator("#panel button").first().click({ timeout: 90_000 });
+  const hand = await thumb(page, "#stick"), lamp = () => page.evaluate(() => window.fosca.sub.state.lamp), mode = () => page.evaluate(() => window.fosca.run.mode), was = await lamp();
+  await hand.tap("#t-lamp");
+  await expect.poll(lamp).toBe(!was);
+  await hand.tap("#pause");
+  await expect.poll(mode).toBe("pause");
+  await hand.tap("#panel button");
+  await expect.poll(mode).toBe("play");
+  await hand.lift();
+  expect(errors).toEqual([]);
+  await close();
+});
+
+test("Fosca: the first movement after the mouse is caught does not turn the sub", async ({ page }) => {
+  test.slow();
+  await page.goto("/en/fosca/");
+  await page.locator("#panel button").first().click({ timeout: 90_000 });
+  const yaw = () => page.evaluate(() => window.fosca.sub.state.yaw), time = () => page.evaluate(() => window.fosca.run.time), from = await yaw(), at = await time();
+  await farHand(page, "#world");
+  await expect.poll(time, { timeout: 90_000 }).toBeGreaterThan(at + 0.1);
+  expect(Math.abs((await yaw()) - from)).toBeLessThan(0.02);
+  await page.evaluate(() => window.nudge());
+  await expect.poll(yaw, { timeout: 90_000 }).toBeLessThan(from - 0.02);
 });

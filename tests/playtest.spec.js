@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { phone, thumb } from "./hands.js";
 import { stickToSteer } from "../demo/src/touch.js";
 
 // The site's own copy, so rewording a string does not break a test that only checks it is shown.
@@ -563,4 +564,22 @@ test.describe("mobile game showcase", () => {
     await page.waitForFunction(() => window.__game.state.throttle === 0);
     expect(errors).toEqual([]);
   });
+});
+
+test("Brick Rally: while a thumb steers another finger opens the help, closes it and turns the sound off", async ({ browser }) => {
+  const { page, errors, close } = await phone(browser, "/en/play.html");
+  await page.waitForFunction(() => window.__game?.state, null, { timeout: 90_000 });
+  await expect(page.locator("[data-sound]")).toBeVisible({ timeout: 30_000 });
+  const hand = await thumb(page, ".stick-base", [30, -20]), help = page.locator(".help");
+  await hand.tap("[data-help]");
+  await expect(help).toBeVisible();
+  await page.locator("[data-help-close]").scrollIntoViewIfNeeded();
+  await hand.tap("[data-help-close]");
+  await expect(help).toBeHidden();
+  await hand.tap("[data-sound]");
+  await expect(page.locator("[data-sound]")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".game"), "the thumb still steers").toHaveClass(/is-steering/);
+  await hand.lift();
+  expect(errors).toEqual([]);
+  await close();
 });

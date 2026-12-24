@@ -2,6 +2,7 @@
 import { angle, clamp, newInput, turn, type Input, type World } from './sim/core.ts'
 import { away, bodyCentre } from './sim/body.ts'
 import { grab } from './capture.ts'
+import { calmMouse, secondFinger } from './hands.ts'
 import { settings } from './settings.ts'
 import { H, W } from './view/pal.ts'
 import { at as camera, screen } from './view/stage.ts'
@@ -16,6 +17,7 @@ const REACH = 170, TOUCH_CONE = 0.22, WALK_CONE = 0.7, PAD_CONE = 0.3, KEEP = 12
 type Hooks = { active(): boolean; pause(): void; world(): World }
 
 export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
+  secondFinger('button, .choice.talk'); calmMouse()
   const playing = () => h.active() && !h.world().choice, isTouch = () => document.body.classList.contains('touch')
   const down = (...c: string[]) => c.some((k) => keys.has(k))
   let keyAim = false // attacking with the keyboard alone: the aim finds the nearest monster

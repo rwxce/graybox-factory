@@ -10,6 +10,7 @@ import { covered, screenKey, sprite, topScreen } from './ui/screens.ts'
 import { drawFx, initFx, sizeFx } from './ui/fx.ts'
 import { paintWall } from './ui/wall.ts'
 import { heard, initAudio } from './audio.ts'
+import { secondFinger } from './hands.ts'
 import { tr } from './settings.ts'
 import { S } from './strings.ts'
 
@@ -17,7 +18,7 @@ const table = new Table(), road = new Road(table), $ = <E extends HTMLElement>(q
 addEventListener('error', (e) => { errors.push(e.message) }); addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)) })
 $('#finger').style.backgroundImage = $('#ghost').style.backgroundImage = `url("${hand}")`
 $('#present .ico').append(sprite('regal')); $('#coal .ico').append(sprite('carbo')); $('#orders').append(sprite('ord-paper')); $('#drop').append(sprite('regal', '', 'p'), sprite('carbo', '', 'c'))
-initFx($('#fx')); initAudio(); road.look()
+initFx($('#fx')); initAudio(); secondFinger(); road.look()
 const relabel = () => { $('#orders').setAttribute('aria-label', tr(S.orders)); $('#menu').setAttribute('aria-label', tr(S.pause)); const n = $('#nougat'); n.replaceChildren(sprite('ord-nougat'), tr(S.takeNougat)) }
 relabel()
 $('#menu').addEventListener('click', () => { emit('press'); road.pause() }); $('#orders').addEventListener('click', () => { if (covered() || road.phase !== 'case') return; table.paused = true; road.orders(() => { table.paused = false }) })

@@ -2,6 +2,8 @@
 // and a full screen mode that turns the phone sideways where the browser allows it.
 // Every control tracks its own pointerId, so steering, throttle and drift work at the same time.
 
+import { secondFinger } from "./hands.js";
+
 const DEAD_ZONE = 0.1; // fixed: ignores a resting thumb
 const CURVE = 2.2; // fixed: >1 softens corrections near the centre (half way is ~17% lock), full lock is still at the edge for drifts
 const LEFTY_KEY = "brick-rally:lefty";
@@ -44,6 +46,7 @@ export const touchMarkup = (t, attr) => `
 
 export function setupTouch(root, game, t, { onTouchStart, wholePage = false }) {
   const $ = (sel) => root.querySelector(sel);
+  secondFinger(root);
   const setInput = (next) => game.setInput(next);
   const portrait = window.matchMedia("(orientation: portrait)");
   // The stick is live straight away when the game is the whole page or full screen. As a preview in a page

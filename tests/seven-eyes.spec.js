@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { phone, thumb } from "./hands.js";
 
 const errorsOf = (page) => {
   const errors = [];
@@ -48,4 +49,18 @@ test("Seven Eyes follows the language of the page, not the browser's, and keeps 
   await page.reload();
   await expect(start).toHaveText("Play", { timeout: 60_000 });
   await context.close();
+});
+
+test("Seven Eyes: with a finger holding the time another one shows what is chosen, and opens the menu", async ({ browser }) => {
+  const { page, errors, close } = await phone(browser, "/en/seven-eyes/?case=gat&fast");
+  await page.waitForFunction(() => window.__game?.state.mode === "look", null, { timeout: 60_000 });
+  const hand = await thumb(page, "#rail", [40, 0]);
+  await page.evaluate(() => window.__game.table.choose("cat")); // after the time has moved
+  await hand.tap("#show");
+  await expect.poll(() => page.evaluate(() => window.__game.state.mode)).not.toBe("look");
+  await hand.tap("#menu");
+  await expect.poll(() => page.evaluate(() => window.__game.state.screen)).toBeTruthy();
+  await hand.lift();
+  expect(errors).toEqual([]);
+  await close();
 });
