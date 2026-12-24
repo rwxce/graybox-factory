@@ -4,7 +4,7 @@
 // finds a house or the sky, and adds broken streaks for the moon, the windows and the carried ember.
 import * as THREE from "three";
 import { AIR, LAMPS, air, hex3 } from "./ink.js";
-import { SEA, SKYNAMES, heavens } from "./sky.js";
+import { LAY, SEA, SKYNAMES, VEIL, heavens } from "./sky.js";
 
 const RINGS = 12, BODIES = 4; // fixed: sizes of arrays in the shader
 const LIFE = 2.6; // fixed: seconds a ring takes to open and fade
@@ -49,9 +49,9 @@ void main() {
   float s = 0.35, hit = 0.0, top = 0.0, reach = 90.0;
   for (int i = 0; i < STEPS; i++) { vec3 o = vWorld + R * s; float roof = plan(o.xz).r * 16.0; if (o.y > 17.0) break; if (roof > max(0.3, o.y + 0.05)) { hit = clamp((roof - o.y) * 1.2 + 0.25, 0.0, 1.0); top = max(o.y, 0.0) / roof; reach = s; break; } s *= GROW; s += 0.12; }
   float sky = smoothstep(0.0, 0.7, R.y);
-  vec3 above = mix(mix(uLow, uFar, 0.2) * 0.72, uTop * 0.9, smoothstep(0.0, 0.42, R.y));
+  vec3 above = mix(mix(uLow, uFar, 0.3) * 0.92, uTop * 1.05, smoothstep(0.0, 0.42, R.y));
   float seaward = smoothstep(0.55, 0.9, dot(normalize(R.xz), normalize(uMoonAt.xz + vec2(-0.25, 0.0)))); above = mix(above, uSeaMid * 0.62, smoothstep(0.46, 0.30, R.y) * seaward * 0.6);
-  vec3 house = mix(uSeaDeep * 0.42, uSeaDeep * 0.85, top);
+  vec3 at3 = vWorld + R * s; float bay = soft(vec2((at3.x + at3.z) * 0.55, 3.0)), pane = smoothstep(0.58, 0.64, soft(vec2((at3.x + at3.z) * 1.3, floor(at3.y * 0.45) * 5.0))); vec3 house = mix(uSeaDeep * 0.30, uSeaDeep * 0.62 + uShade * 0.10, 0.25 + 0.5 * bay + 0.25 * top) * mix(1.0, 0.72, pane); // fronts of different tones, with their windows
   vec3 mirror = mix(above, mix(house, uMist, 0.62 * smoothstep(8.0, 60.0, reach + dist)), hit); float glow = 0.0, moonlit = 0.0;
   // The moon: a path of its own light straight under it, in strokes, wider where it is near you.
   vec2 under2 = normalize(uMoonAt.xz); float ahead = dot(-eye.xz, under2), aside = dot(-eye.xz, vec2(-under2.y, under2.x));
@@ -70,15 +70,15 @@ void main() {
     burn = strokes(off, rows, (0.012 + 0.055 * min(q, 0.8)) * (0.75 + 0.5 * big), 5.0, 0.28) * fade; glow += burn * 0.22;
   }
   // Whoever stands in it: a dark shape hanging from the feet.
-  for (int i = 0; i < BODIES; i++) { vec4 q4 = uBodies[i]; if (q4.w <= 0.0) continue; vec2 d = q4.xy - p, rx = normalize(R.xz); float k = dot(d, rx), side = abs(dot(d, vec2(-rx.y, rx.x))), y = k * R.y / max(0.02, length(R.xz)); if (k > 0.0) mirror = mix(mirror, vec3(0.045, 0.075, 0.095), smoothstep(q4.z * 1.15, q4.z * 0.85, side + shove * 0.3) * smoothstep(q4.w + 0.1, q4.w - 0.1, y) * 0.9); }
+  for (int i = 0; i < BODIES; i++) { vec4 q4 = uBodies[i]; if (q4.w <= 0.0) continue; vec2 d = q4.xy - p, rx = normalize(R.xz); float k = dot(d, rx), side = abs(dot(d, vec2(-rx.y, rx.x))), y = k * R.y / max(0.02, length(R.xz)); if (k > 0.0) mirror = mix(mirror, mix(vec3(0.030, 0.045, 0.060), vec3(0.42, 0.41, 0.36), smoothstep(0.60, 0.70, soft(vec2(rows * 0.35, side * 9.0 + float(i)))) * smoothstep(0.35, 0.7, y) * 0.55), smoothstep(q4.z * 1.15, q4.z * 0.85, side + shove * 0.3) * smoothstep(q4.w + 0.1, q4.w - 0.1, y) * 0.9); }
 
   // The cobbles lie under it: dark, clearest at your feet and where it is shallow, gone a few metres away.
   vec3 n = vec3(0.0, 1.0, 0.0); float fire = warm(vWorld, n, 0.5); vec3 rock = stone.rgb * mix(uShade, uLight, 0.12) * mix(1.0, 0.8, smoothstep(0.48, 0.52, big));
   rock = mix(rock, fired(stone.rgb) * 0.8, fire * 0.65);
   float lens = 1.0 - pow(clamp(1.0 - V.y, 0.0, 1.0), 2.4); vec3 deep = uSeaDeep * mix(0.42, 0.62, far);
-  vec3 under = mix(rock * vec3(0.52, 0.68, 0.72), deep, 1.0 - exp(-depth * (2.2 + 4.0 * far)));
+  vec3 under = mix(rock * vec3(0.92, 1.12, 1.14), deep, 1.0 - exp(-depth * (2.2 + 4.0 * far)));
   float film = smoothstep(stone.a * 0.075 + 0.006, stone.a * 0.075 - 0.016, depth - 0.02 + (big - 0.5) * 0.05); // 1 where the crown is dry
-  float shine = mix(0.96, 0.42, lens) * mix(1.0, mix(0.30, 0.8, far), film); shine *= 1.0 - uDry * mix(0.93, 0.6, film < 0.5 ? 1.0 : 0.0);
+  float shine = mix(0.96, 0.24, lens) * mix(1.0, mix(0.30, 0.8, far), film); shine *= 1.0 - uDry * mix(0.93, 0.6, film < 0.5 ? 1.0 : 0.0);
   float laid = (1.0 - film * 0.75) * (1.0 - uDry * 0.85);
   vec3 c = mix(mix(under, rock, film), mirror, shine);
   // Pen strokes of pale sky on the crests, sparse.
@@ -105,15 +105,25 @@ export function createWater({ plan, cobbles, quality = 2 }) {
     mouth(wide) {
       const high = wide > 9 ? 15 : 9.5, g = new THREE.PlaneGeometry(wide, high, Math.ceil(wide) * 4, 14).translate(0, high / 2, 0), at = g.attributes.position; // fixed: over the roofs of its street
       for (let i = 0; i < at.count; i++) { const v = at.getY(i) / high, u = at.getX(i) / wide; at.setZ(i, -0.55 + 0.75 * (1 - v) ** 3 + 0.5 * v ** 4 + 0.16 * Math.sin(u * 9 + v * 4)); at.setY(i, at.getY(i) * (1 + 0.022 * Math.sin(at.getX(i) * 1.1) + 0.013 * Math.sin(at.getX(i) * 2.9 + 1) + 0.006 * Math.sin(at.getX(i) * 6.7))); } g.computeVertexNormals();
-      const drop = { value: 0 }, material = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { ...air, ...heavens, uDrop: drop, uFootAt: level }, vertexShader: "out vec3 vWorld, vNormalV; out float vDepth, vAt, vUp; uniform float uDrop; void main() { vAt = position.x; vUp = uv.y; vec4 w = modelMatrix * vec4(position.x, position.y * (1.0 - uDrop), position.z, 1.0); vWorld = w.xyz; vNormalV = normalMatrix * normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }",
-        fragmentShader: `${AIR}\nin vec3 vWorld, vNormalV; in float vDepth, vAt, vUp; uniform float uDrop, uFootAt; ${SKYNAMES}\n${SEA}
-void main() { vec3 c = standing(vAt + 31.0, vUp * ${high.toFixed(1)} + uDrop * 9.0, ${high.toFixed(1)} + uDrop * 9.0, 0.3, -0.08);
+      for (let i = 0; i < at.count; i++) { const x = at.getX(i), rib = (q) => 0.22 * Math.sin(q * 1.15 + 1.6 * Math.sin(q * 0.3)) + 0.12 * Math.sin(q * 2.7 + 1), v = g.attributes.uv.getY(i); at.setZ(i, at.getZ(i) + rib(x) * (1 - v * v)); g.attributes.uv.setX(i, Math.max(-1, Math.min(1, (rib(x + 0.15) - rib(x - 0.15)) * 3.2))); } g.computeVertexNormals();
+      const drop = { value: 0 }, material = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { ...air, ...heavens, uDrop: drop, uFootAt: level }, vertexShader: "out vec3 vWorld, vNormalV; out float vDepth, vAt, vUp, vRib; uniform float uDrop; void main() { vAt = position.x; vUp = uv.y; vRib = uv.x; vec4 w = modelMatrix * vec4(position.x, position.y * (1.0 - uDrop), position.z, 1.0); vWorld = w.xyz; vNormalV = normalMatrix * normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }",
+        fragmentShader: `${AIR}\nin vec3 vWorld, vNormalV; in float vDepth, vAt, vUp, vRib; uniform float uDrop, uFootAt; ${SKYNAMES}\n${SEA}
+void main() { vec3 c = standing(vAt + 31.0, vUp * ${high.toFixed(1)} + uDrop * 9.0, ${high.toFixed(1)} + uDrop * 9.0, 0.3, vRib, 0.25);
   // Inside, dark shapes of the street still under it.
   float street = step(0.0, 0.5 + 0.5 * sin(vAt * 0.9 + 2.0) * 0.4 + texture(uPaint, vec2(floor(vAt * 0.45) * 0.17, 0.4)).r * 9.0 - vWorld.y + 1.0) ; c = mix(c, uSeaDeep * 0.8, street * 0.35);
   float fire = warm(vWorld, vec3(0.0, 0.3, 0.0), 0.5); c = mix(c, c * 0.5 + uEmberColor * 0.35, fire * 0.5);
   float puff = texture(uPaint, vec2(vAt * 0.07, vWorld.y * 0.05 - uTime * 0.05)).b, foot = vWorld.y - uFootAt - puff * 1.1 - texture(uPaint, vec2(vAt * 0.23 + 0.1, vWorld.y * 0.13 - uTime * 0.16)).r * 1.5 - texture(uPaint, vec2(vAt * 0.9, vWorld.y * 0.5 - uTime * 0.3)).r * 0.5 + 1.15, w = fwidth(foot) + 0.01; c = mix(c, mix(uSeaLit, uMistLow, 0.6), (1.0 - smoothstep(-w, w, foot - 0.45)) * 0.6); c = mix(c, uFoam * 0.8, (1.0 - smoothstep(-w, w, foot)) * 0.85);
   put(vec4(mist(c, vWorld, vDepth * 0.7), 0.0), vNormalV, vDepth, 904.0); }` });
-      const mesh = new THREE.Mesh(g, material); mesh.drop = drop; mouths.push(mesh); return mesh;
+      const mesh = new THREE.Mesh(g, material); mesh.drop = drop;
+      // Its foot: foam thrown out on the water, and mist standing over it, so there is no line where one ends and the other begins.
+      const foot = new THREE.PlaneGeometry(wide, 1, 1, 8), fp = foot.attributes.position; for (let i = 0; i < fp.count; i++) { const v = foot.attributes.uv.getY(i); fp.setY(i, v < 0.5 ? 0.04 : (v - 0.5) * 9); fp.setZ(i, v < 0.5 ? 1 + (0.5 - v) * 18 : 1); }
+      const haze = new THREE.Mesh(foot, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...VEIL, uniforms: material.uniforms, vertexShader: "out vec3 vWorld; out vec2 vAt; uniform float uFootAt; void main() { vAt = vec2(position.x, uv.y); vec4 w = modelMatrix * vec4(position, 1.0); w.y += uFootAt; vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+        fragmentShader: `${AIR}\nin vec3 vWorld; in vec2 vAt; uniform float uDrop, uFootAt; ${SKYNAMES}\n${SEA}${LAY}
+void main() { float t = uTime, out2 = clamp((0.5 - vAt.y) * 2.0, 0.0, 1.0), rise = clamp((vAt.y - 0.5) * 2.0, 0.0, 1.0), far2 = out2 * 9.0, y = rise * 4.5; vec3 pale = mix(uMistLow, uFoam, 0.25);
+  float n = 0.6 * seaN(vec2(vAt.x * 0.45 - y * 0.2, y * 0.5 - t * 0.3)) + 0.4 * seaN(vec2(vAt.x * 1.3, y * 1.2 - t * 0.8)), mistA = vAt.y > 0.5 ? smoothstep(0.0, 0.7, 0.85 - rise * 1.25 + (n - 0.5) * 1.1) : smoothstep(1.0, 0.0, out2) * 0.75;
+  float f = 0.6 * seaN(vec2(vAt.x * 0.8, far2 * 1.5 - t * 0.7)) + 0.4 * seaN(vec2(vAt.x * 2.3, far2 * 4.0 - t * 1.4)), e = f - 0.30 - out2 * 0.55, w = fwidth(e) + 0.02, foam = vAt.y > 0.5 ? 0.0 : smoothstep(-w, w, e) * 0.8;
+  lay(mix(mist(pale, vWorld, distance(vWorld, cameraPosition) * 0.7), uFoam * 0.86, foam * 0.8), max(mistA * 0.75, foam) * (1.0 - uDrop)); }` })); haze.renderOrder = 4; haze.frustumCulled = false; mesh.add(haze);
+       mouths.push(mesh); return mesh;
     },
     ripple(x, z, strength = 1) { const r = rings[next = (next + 1) % RINGS]; r.set(x, z, 0.001, Math.min(1.5, strength)); },
     update(dt, height, dry) { surface.position.y = level.value = height; shared.uDry.value = dry ? 1 : 0; for (const r of rings) if (r.w > 0) { r.z += dt; if (r.z > LIFE) r.w = 0; } },

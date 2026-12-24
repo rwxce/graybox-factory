@@ -46,6 +46,8 @@ void main() {
   float hand = texture(uPaint, uv * vec2(3.1, 2.3)).r; // the line is drawn by a hand: it presses more here than there
   float wide = mix(1.35, 0.7, smoothstep(2.0, 20.0, g.z)) * (0.7 + 0.6 * hand);
   // Asked at four points inside the pixel, so the line has a soft edge like the drawn contour of the hands.
+  // What sits on something else throws a small flat shadow on it, down and away from the moon: coral on cloth, shells on stone.
+  if (g.z > 1.3 && g.z < 26.0 && g.w < 899.5) { vec2 to = vec2(0.030 * px.x / px.y, 0.045) / g.z; float dark = 0.0; for (int i = 0; i < 2; i++) { vec4 h = texture(tInk, uv + to * (i == 0 ? 1.0 : 0.5)); float d = g.z - h.z; dark += 0.5 * step(0.5, abs(h.w - g.w)) * smoothstep(0.004, 0.02, d) * (1.0 - smoothstep(0.22, 0.34, d)); } c *= 1.0 - 0.52 * dark * (1.0 - smoothstep(12.0, 26.0, g.z)); }
   vec2 s = px * wide; float line = 0.25 * (edge(uv + px * vec2(0.18, 0.42), s) + edge(uv + px * vec2(-0.42, 0.18), s) + edge(uv + px * vec2(0.42, -0.18), s) + edge(uv + px * vec2(-0.18, -0.42), s));
   line *= uLine * (0.72 + 0.4 * hand);
   c = mix(c, mix(uInk, c * 0.3, mix(0.3, 0.85, smoothstep(5.0, 30.0, g.z))), clamp(line, 0.0, 1.0));

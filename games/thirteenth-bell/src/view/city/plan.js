@@ -5,6 +5,7 @@ const DEEP = 5; // fixed: how deep the house fronts are built in Blender
 const WIDE = { bayA: 3.2, bayB: 3.8, bayC: 3.0, bayD: 3.6, bayE: 3.4, bayF: 3.4, bayG: 3.4, bayH: 3.6, bayI: 3.3 };
 const TALL = { bayA: 7.4, bayB: 9.6, bayC: 10, bayD: 6.2, bayE: 6.6, bayF: 9.4, bayG: 5.8, bayH: 3.7, bayI: 3.6, pier: 5.8, home: 7.4 };
 /** Which fronts each street likes: low ones where the sky and the wall must be seen. */
+const LEDGE = { bayA: [3.1, 6.2], bayB: [2.9, 8.2], bayC: [3.2, 8.5], bayD: [2.8, 5.1], bayE: [3.1, 5.7], bayF: [3.0, 7.9], bayG: [2.8, 4.3], bayH: [2.7], bayI: [2.45], pier: [5.5] }, DOOR = { bayA: 0.35, bayB: -0.9, bayC: 0, bayD: -0.4, bayE: 0, bayF: 0.1, bayG: -0.5, bayH: -0.75, bayI: 0.2 };
 const TASTE = { steps: ["bayD"], chandlers: ["bayG", "bayD", "bayA", "bayE", "bayG", "bayD"], low: ["bayH", "bayI", "bayH"], cross: ["bayB", "bayA", "bayF", "bayC"], market: ["bayB", "bayA", "bayD", "bayF", "bayE", "bayC"], canal: ["bayC", "bayF", "bayB", "bayA", "bayD"], stair: ["bayA", "bayC"], alleyWest: ["bayC", "bayB"], alleyEast: ["bayB", "bayF"], square: ["bayF", "bayB", "bayC", "bayA", "bayB"], bellstreet: ["bayC", "bayF", "bayB", "bayC"] };
 /** What is behind each big window, besides a light. */
 export const TALES = { table: "table", net: "table", cradle: "cradle", letter: "letter", wax: "wax", bread: "bread", scales: "scales", height: "toy", toy: "toy", own: "table", oar: "oar", dress: "dress", slates: "slates", glass: "glass", twins: "cradle", choir: "music", doctor: "glass", widow: "letter", guard: "oar", judge: "scales", kitchen: "bread", ringer: "net", diver: "net", mirror: "mirror" };
@@ -74,10 +75,14 @@ export function layout() {
   const g = random(77);
   for (const w of lines) {
     if (w.space.id === "steps") continue; const turn = turnOf(w.out), night = w.space.night, door = (m) => homes.some((h) => h.wall === w && Math.abs(h.at - m) < 1.35), pane = (m) => homes.some((h) => { if (h.wall !== w) return false; const c = h.at + sense(w) * h.flip * 3.75; return Math.abs(c - m) < 1.8; });
-    const grow = (piece, m, y, o, size = 1) => { const [x, z] = spot(w, m, o); if (w.space.id === "chandlers" && w.side === "w" && m > -48.5) y = Math.min(y, 2.55); /* nothing hangs over the low roofs */ put(piece, x, y + heightAt(w.space, x, z), z, turn + (g() - 0.5) * 0.2, { sx: size * (g() < 0.5 ? 1 : 1), sy: size, sz: size, night, kind: "growth" }); };
+    const grow = (piece, m, y, o, size = 1) => { const [x, z] = spot(w, m, o); if (w.space.id === "chandlers" && w.side === "w" && m > -48.5) y = Math.min(y, 2.7); /* nothing hangs over the low roofs */ put(piece, x, y + heightAt(w.space, x, z), z, turn + (g() - 0.5) * 0.2, { sx: size * (g() < 0.5 ? 1 : 1), sy: size, sz: size, night, kind: "growth" }); };
     for (let m = w.a + 0.5; m < w.b - 0.3; m += w.space.id === "chandlers" ? 0.3 + g() * 0.6 : 0.4 + g() * 0.95) {
       const d = door(m), q = pane(m), k = g();
-      if (k < 0.42) grow(["weedA", "weedB", "weedC", "weedA"][Math.floor(g() * 4)], m, d || q ? 4.4 + g() * 0.6 : 2.7 + g() * 3, 0.09, d ? 0.42 : q ? 0.4 : 0.75 + g() * 0.5);
+      if (k < 0.42) { // it hangs from a ledge or an eave, short where there is a door under it
+        const front = items.find((i) => i.wall === w && m >= i.from && m < i.to), kind = ["weedA", "weedB", "weedC", "weedA"][Math.floor(g() * 4)], pick = g(), size = 0.6 + g() * 0.45;
+        if (d || q || !front) grow(kind, m, 4.4 + g() * 0.6, 0.09, 0.42);
+        else { const list = LEDGE[front.piece] ?? [3], y = list[Math.floor(pick * list.length)] * front.sy, over = Math.abs((m - (front.from + front.to) / 2) * sense(w) - (DOOR[front.piece] ?? 9)) < 1.0; grow(over ? "weedB" : kind, m, y + 0.02, 0.17, over && y < 3.7 ? 0.45 : Math.min(size, y / 3.2)); }
+      }
       if (k > 0.25 && k < 0.72 && !d) grow(g() < 0.6 ? "shellsA" : "shellsB", m, q ? 0.7 + g() * 0.4 : 0.25 + g() * g() * 3.4, 0.05, 0.95 + g() * 0.85);
       if (k > 0.66 && !d) grow(g() < 0.55 ? "rubbleB" : "rubbleA", m, -0.05, 0.16, 0.7 + g() * 0.4);
       if (k > 0.84 && !d) grow("coral", m, 0.05, 0.2, 0.7 + g() * 0.6);

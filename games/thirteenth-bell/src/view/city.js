@@ -10,6 +10,7 @@ import { cobbles, slates, wall as paintedWall } from "./city/paint.js";
 import { TALES, heightAt, layout, plan, random } from "./city/plan.js";
 import { createWater } from "./water.js";
 
+const coatUrl = Object.values(import.meta.glob("../assets/art/plaster.webp", { eager: true, query: "?url", import: "default" }))[0];
 const handPainted = Object.values(import.meta.glob("../assets/art/wall.webp", { eager: true, query: "?url", import: "default" }))[0];
 const WALL_TILE = 3.2; // fixed: metres one copy of the painted wall covers
 const NEAR = 24; // fixed: from here the lighter version of a front is enough
@@ -22,7 +23,7 @@ const PULL = 4; // fixed: seconds the sea takes to leave a street
 /** Rooms and panes. uv.x: 0 a surface, 1 a pane, 2 a flame. The batch colour says how lit it is (r) and which way the room is turned (g). */
 function insides() {
   return new THREE.ShaderMaterial({
-    glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { ...air, uAlive: { value: 0 } },
+    glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { ...air, uAlive: { value: 0 }, uCoat: { value: new THREE.Texture() } },
     vertexShader: `#include <common>
 #include <batching_pars_vertex>
 in vec3 tint; out vec3 vWorld, vNormalV, vNormalW, vHere, vOwn, vTint; out vec2 vKind; out float vDepth, vLine;
@@ -31,7 +32,7 @@ void main() { float id = getIndirectIndex(gl_DrawID); mat4 M = modelMatrix * get
   // From the street a room is a painting: its depth is pressed flat, or the ink would swallow the candles.
   float house = -(viewMatrix * M * vec4(2.0, 1.5, -2.5, 1.0)).z; vLine = mix(vDepth, mix(house, vDepth, 0.12), smoothstep(3.0, 6.0, house)); }`,
     fragmentShader: `${AIR}
-in vec3 vWorld, vNormalV, vNormalW, vHere, vOwn, vTint; in vec2 vKind; in float vDepth, vLine;
+in vec3 vWorld, vNormalV, vNormalW, vHere, vOwn, vTint; in vec2 vKind; in float vDepth, vLine; uniform sampler2D uCoat;
 void main() {
   float lit = vOwn.r; vec3 n = normalize(vNormalW), toEye = normalize(cameraPosition - vWorld); if (!gl_FrontFacing) n = -n;
   vec2 at = abs(n.x) > abs(n.z) ? vWorld.zy : vWorld.xy; float brush = texture(uPaint, at * 0.4).r, blot = texture(uPaint, at * 0.17).b; vec3 c; float glow = 0.0;
@@ -45,8 +46,9 @@ void main() {
     // The normal in the room's own frame is not carried: the brush and the distance shape the light enough, with the top planes lifted.
     float sum = a * a * 1.15 + b * b * 0.95 + (brush - 0.5) * 0.05 + n.y * 0.05, w = fwidth(sum) * 0.7 + 0.004;
     float tone = 0.17 + 0.23 * smoothstep(0.10 - w, 0.10 + w, sum) + 0.26 * smoothstep(0.27 - w, 0.27 + w, sum) + 0.24 * smoothstep(0.50 - w, 0.50 + w, sum) + 0.16 * smoothstep(0.82 - w, 0.82 + w, sum);
-    vec3 hot = vTint * mix(vec3(0.62, 0.36, 0.30), vec3(1.12, 0.88, 0.60), tone) * (0.28 + tone * 0.86);
-    vec3 cold = vTint * mix(vec3(0.085, 0.15, 0.185), vec3(0.15, 0.24, 0.275), step(0.52, brush + n.y * 0.15 - vHere.z * -0.02)); c = mix(cold, hot, lit);
+    vec3 skin = vTint; if (vKind.y < 0.9) skin *= mix(vec3(1.0), texture(uCoat, vec2(at.x / 3.3, vHere.y / 3.3 + 0.02)).rgb / vec3(0.62, 0.58, 0.51), 0.85);
+    vec3 hot = skin * mix(vec3(0.62, 0.36, 0.30), vec3(1.12, 0.88, 0.60), tone) * (0.28 + tone * 0.86);
+    vec3 cold = skin * mix(vec3(0.085, 0.15, 0.185), vec3(0.15, 0.24, 0.275), step(0.52, brush + n.y * 0.15 - vHere.z * -0.02)); c = mix(cold, hot, lit);
     c = mix(c, vTint * mix(uEmberColor, vec3(1.0, 0.86, 0.66), 0.35), clamp(warm(vWorld, n, brush), 0.0, 1.0) * mix(0.75, 0.12, lit));
   }
   put(vec4(mist(c, vWorld, vDepth), glow), vNormalV * vec3(0.55, 0.55, 1.0), vLine, 905.0);
@@ -94,9 +96,10 @@ export function createCity({ quality = 2 } = {}) {
   const group = new THREE.Group(); group.name = "city";
   const { items, solid, homes } = layout(), small = plan(solid), chart = new THREE.DataTexture(small.data, small.w, small.h); Object.assign(chart, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
   const water = createWater({ plan: { ...small, texture: chart }, cobbles: cobbles(quality > 1 ? 1024 : 512), quality }), ground = water.floor(groundOf()); group.add(water.surface, ground); ground.frustumCulled = water.surface.frustumCulled = false;
-  const stone = ink({ color: "#dccdc6", map: handPainted ? null : paintedWall(), vertexColors: true, tile: WALL_TILE, plaster: 0.24, damp: 1, painted: 0.12, edge: 0.05, quiet: 0.3 });
+  const stone = ink({ color: "#dccdc6", map: handPainted ? null : paintedWall(), vertexColors: true, tile: WALL_TILE, plaster: 0.24, rich: [-25, -128, 25, -82], damp: 1, painted: 0.12, edge: 0.05, quiet: 0.3 });
   stone.uniforms.uHasMap.value = 1;
   const art = handPainted ? new THREE.TextureLoader().loadAsync(handPainted).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; stone.uniforms.uMap.value = t; }) : null;
+  const coat = coatUrl ? new THREE.TextureLoader().loadAsync(coatUrl).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; stone.uniforms.uCoat.value = materials.inside.uniforms.uCoat.value = t; }) : null;
   const materials = { stone, roof: ink({ color: "#c9d6d8", map: slates(quality > 1 ? 1024 : 512), vertexColors: true, painted: 0.15, edge: 0.45, quiet: 0.4 }), paint: ink({ color: "#d2cac4", vertexColors: true, patch: 0.5, damp: 0.6, painted: 0.1, sway: 0.09, side: THREE.DoubleSide, edge: 0.05, quiet: 0.42 }), inside: insides() };
 
   // A wall of sea in every mouth that is still closed.
@@ -109,7 +112,7 @@ export function createCity({ quality = 2 } = {}) {
   const relamp = () => { lamps.length = 0; for (const r of rooms.values()) if (r.lit > 0.03 && r.night <= night) for (const l of r.lamps) { l.reach = l.far * r.lit; lamps.push(l); } if (alive) for (const l of every) if (l.night <= night) lamps.push(l); };
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const ready = Promise.all([loader.loadAsync(cityUrl), art]).then(([gltf]) => {
+  const ready = Promise.all([loader.loadAsync(cityUrl), art, coat]).then(([gltf]) => {
     const pieces = new Map(); gltf.scene.updateMatrixWorld(true);
     for (const node of gltf.scene.children) { const parts = {}; node.traverse((m) => { if (m.isMesh) (parts[m.material.name] ??= []).push({ data: read(m, m.material.name === "inside") }); }); pieces.set(node.name, parts); }
     // Every tale has its own room: the parlour is dressed before it goes in the batch.

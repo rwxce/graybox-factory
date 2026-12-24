@@ -15,7 +15,7 @@ import file from "../assets/models/drowned.glb?url";
 export const LOOKS = {
   cloth: { rim: 0.35, quiet: 0.25, edge: 0.1, contour: 0.0018, lantern: 1 },
   helm: { rim: 0.9, wet: 0.35, edge: 0.14, contour: 0.0018, lantern: 1 },
-  coral: { rim: 0.6, quiet: 0.6, edge: 0.14, contour: 0.0007, lantern: 1, pale: ["#d9cdb4", 0.35] },
+  coral: { rim: 0.6, quiet: 0.6, edge: 0.14, contour: 0.0016, lantern: 1, pale: ["#cfc3aa", 0.35] },
   sword: { rim: 0.9, quiet: 0.8, wet: 0.5, edge: -0.35, contour: 0.0008, lantern: 1, pale: ["#e4dfd0", 0.75] },
   eyes: { color: "#8fa8a4", glow: "#7f9f9b", contour: 0 },
 };

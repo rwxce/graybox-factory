@@ -25,3 +25,5 @@ Round 2 (same critic): reads 5, palette 5, light 4, depth 4, finish 4. The table
 | street, the Drowned | second time: coral like pieces laid on the cloak | 2 | |
 | street, water | reflections flat dashes, no houses in it, no cobbles | 2 | |
 | street, boat | too dark, touches the silhouette | 2 | |
+
+Round 3 (same critic): 5, 5, 4, 4, 4, **no serious fault: the street passes**. The sea is now a heavy fall. Small faults left for the final polish, in the critic's order: coral on the Drowned like pieces laid on cloth (third time); faceted barnacles at the right edge, one cluster floating in front of a window; reflections as flat dashes, no houses in the water; straight cut at the foot of the sea; spray like smoke; right row even in value; thin growth; stepped far roofs and cloud; dark boat touching the figure.

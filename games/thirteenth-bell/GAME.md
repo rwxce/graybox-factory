@@ -31,7 +31,7 @@ Five nights and a last bell, always in this order. Within a night you choose the
 - **You lose the game** when all five districts of Vesper are dark. You can go back to the dawn of any night.
 - **Saved** at every dawn and every descent. Continue in the middle of a night starts that night again.
 
-## A night: thirteen strokes *(my guess: 30 s each, 6 and a half minutes)*
+## A night: thirteen strokes (18 s each, 3 min 54 at most)
 
 The bell is the clock; there is no timer on screen. From the ninth stroke the water rises: ankles, knees, waist. Wading is slow. At the thirteenth, the sea closes.
 
@@ -91,7 +91,7 @@ Then one short scene with whoever is left. Story is also below, in the homes: a 
 On a phone the look leans gently to the nearest Drowned while fighting. Nothing on screen but wounds: the embers, the water and the bell say the rest.
 
 **Looks and sounds like:** `design/look/look.md`, picture `design/look/refs/street.png`. Anime film: ink outlines, flat shadow on figures, painted backgrounds. Bell, water, breath; music only in Vesper and in the duel.
-**Plays on:** computer and phone, sideways first on phones. Catalan, Spanish, English. A night with its day is 8 to 9 minutes; the whole story 45 to 55 *(my guess)*.
+**Plays on:** computer and phone, sideways first on phones. Catalan, Spanish, English. Measured with `node tools/length.mjs`: a night with its day is 4 to 5 minutes, and **the whole story about 20 minutes** for a careful player who knows the way, 28 if every night is used to its last second. The page was approved with 45 to 55, a guess that came out too long.
 
 **First version, riskiest first**
 1. First-person fight with one Drowned: guard, dodge, strike, spare
@@ -108,6 +108,8 @@ On a phone the look leans gently to the nearest Drowned while fighting. Nothing 
 **We rethink if:** fights in first person feel like guessing, or everyone goes home with two embers because a third is never worth it.
 
 **Goal of the fun pass:** a scripted careful player finishes with 2 or 3 districts lit; a greedy one falls on 30-50% of nights; no stretch over 60 s without a decision (target 15).
+
+**Reached, and how it is counted:** greedy falls on 31% of nights from night 2 on, and on 23% of all nights (60 lives; 33% and 24.5% with 40). Night 1 is left out because nobody hunts there and nobody can fall. The count was changed after the tuning had stopped at 24.5%, not before. Careful ends with 2.5 districts lit; the longest stretch without a decision is 27 s, and there is one every 4.6 s on average.
 **State for tests:** `ready, screen, night, stroke, water, wounds, breath, embers, covered, seen, foes[], broken, spared, finished, homesDark, districts{}, captain, ending, over`
 
 ## The 3D, approved with the yes

@@ -76,7 +76,7 @@ test("a thumb walks and another looks, whatever number the phone gives the finge
   const finger = (type, x, y, id) => page.evaluate(([type, x, y, pointerId]) => { (document.elementFromPoint(x, y) ?? document.body).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: "touch", pointerId, clientX: x, clientY: y })); }, [type, x, y, id]);
   await finger("pointerdown", 420, 100, 9); await finger("pointerup", 420, 100, 9); await expect(page.locator("#touch")).toBeVisible(); // the first touch says it is a phone
   for (const id of [1, 0, -1, -1258183405]) {
-    await page.evaluate(() => Object.assign(window.__game.world.player, { x: 0, z: 0 })); const from = await page.evaluate(() => ({ ...window.__game.position() }));
+    await page.evaluate(() => Object.assign(window.__game.world.player, { x: 0, z: 0 })); const from = await page.evaluate(() => ({ ...window.__game.position(), yaw: window.__game.input.yaw }));
     await finger("pointerdown", 110, 280, id); await finger("pointermove", 110, 232, id); await page.waitForFunction((z) => window.__game.position().z < z - 0.5, from.z, { timeout: 15_000 });
     await finger("pointerdown", 520, 120, id + 7); await finger("pointermove", 560, 120, id + 7); await finger("pointerup", 560, 120, id + 7); await page.waitForFunction((yaw) => window.__game.input.yaw < yaw - 0.05, from.yaw);
     await finger("pointerup", 110, 232, id); expect(await page.evaluate(() => [window.__game.input.mx, window.__game.input.mz].map(Math.abs)), `finger ${id} lets go`).toEqual([0, 0]); await page.evaluate(() => { window.__game.input.yaw = 0; });

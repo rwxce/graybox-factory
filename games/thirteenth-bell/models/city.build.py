@@ -27,7 +27,7 @@ PLASTER, PLASTER2, CLOTH, CHAIR, OAK, BRASS = "#c9a878", "#a98558", "#efe0c4", "
 
 class Piece:
     def __init__(s, name): s.name, s.f = name, []  # (material, points, colour, uvs, smooth)
-    def poly(s, mat, pts, col, uv=None, smooth=False): s.f.append((mat, [Vector(p) for p in pts], lin(col), uv or [(0, 1)] * len(pts), smooth))
+    def poly(s, mat, pts, col, uv=None, smooth=False): s.f.append((mat, [Vector(p) for p in pts], lin(col), uv or [(0, 0.25 if mat == "inside" and col in (PLASTER, PLASTER2) else 1)] * len(pts), smooth))
     def box(s, mat, c, size, col, bevel=0.02, rot=(0, 0, 0), taper=1.0, wob=0.0, kind=0, back=True, uv=False):
         """A box with its edges cut and its corners a little off: 44 triangles, or 12 when it is thin or far."""
         if FAR and max(size) < 0.35: return
@@ -39,7 +39,7 @@ class Piece:
             for a, sgn in enumerate((i, j, k)):
                 if a != axis: p[a] -= sgn * b
             return M @ (Vector(p) + off[i, j, k])
-        col = shade(col, R.uniform(0.9, 1.08)); edge = shade(col, 1.25)
+        col = shade(col, R.uniform(0.9, 1.08)); edge = shade(col, 1.1)
         def face(pts, cl, n):
             n = M.to_3x3() @ Vector(n)
             if (pts[1] - pts[0]).cross(pts[2] - pts[0]).dot(n) < 0: pts = pts[::-1]
@@ -273,8 +273,8 @@ def front(name, w, floors, kind, rise, ground, lean, seed, cols=1, jut=0.0, chim
     cornice(p, x0, x1, top - 0.1, y=-jut, out=0.16)
     if kind == "ruin":
         for i in range(9):
-            hh = R.uniform(0.0, 1.9) * (1 if i not in (3, 4) else 0.15); x = x0 + w * (i + 0.5) / 9; z = top
-            while z < top + hh: k = R.uniform(0.3, 0.42); p.box("paint", (x + R.uniform(-0.05, 0.05), 0.2, z + k / 2), (w / 9 + 0.06, 0.42, k), DRESS2, 0.035, rot=(0, R.uniform(-0.05, 0.05), 0), wob=0.03); z += k
+            hh = (0.35 + 1.15 * abs(math.sin(i * 0.75 + seed))) * (1 if len(floors) > 1 else 0.5); x = x0 + w * (i + 0.5) / 9; z = top
+            while z < top + hh: k = R.uniform(0.3, 0.42); p.box("paint", (x, 0.2, z + k / 2), (w / 9 + 0.02, 0.42, k + 0.02), DRESS2, 0.02, wob=0.008); z += k
         p.poly("stone", [(x0, 0.4, top), (x1, 0.4, top), (x1, D, top - 0.8), (x0, D, top - 0.8)], "#5f7370")
         for i in range(3): p.box("paint", (x0 + w * (i + 0.7) / 3.5, 1.6, top + 0.2), (0.16, 3.2, 0.18), WOOD2, 0.03, rot=(R.uniform(0.1, 0.3), 0, R.uniform(-0.1, 0.1)))
     else: roofed(p, x0, x1, top, D, kind, rise)
@@ -461,13 +461,13 @@ for n, f in (("ship", ship), ("shell", shell), ("trident", trident), ("candle", 
 def weed(name, w, h, n, seed):
     p = Piece(name); r = random.Random(seed)
     for i in range(n):
-        x = (r.random() - 0.5) * w; l = h * r.uniform(0.35, 1) * (1 - 0.5 * abs(x / w)); y = -r.uniform(0.02, 0.16); b = r.uniform(0.05, 0.1); c = shade(r.choice((WEED, WEED, WEED2, "#6d7348")), r.uniform(0.7, 1.3)); ph = r.random() * 6; k = 8
-        pts = [(x + math.sin(ph + j * 1.1) * 0.05, y - 0.06 * math.sin(j / k * 3.1), -l * j / k, b * (1 + 0.5 * math.sin(ph + j * 2.2) + r.uniform(-0.25, 0.35)) * (1 - 0.8 * (j / k) ** 2.5)) for j in range(k + 1)]
+        x = (int(r.random() * 5) / 4 - 0.5) * w * 0.9 + r.gauss(0, 0.055); l = h * r.uniform(0.18, 1) ** 1.2; y = -r.uniform(0.02, 0.16); b = r.uniform(0.028, 0.065); z0 = r.uniform(-0.12, 0.05); c = shade(r.choice((WEED, WEED, WEED2, "#6d7348")), r.uniform(0.7, 1.3)); ph = r.random() * 6; k = 7
+        pts = [(x + math.sin(ph + j * 1.1) * 0.05, y - 0.06 * math.sin(j / k * 3.1), z0 - l * j / k, b * (1 + 0.5 * math.sin(ph + j * 2.2) + r.uniform(-0.25, 0.35)) * (1 - 0.8 * (j / k) ** 2.5)) for j in range(k + 1)]
         for j in range(k):
             A, B = pts[j], pts[j + 1]; u = lambda q: 1 - q / k * 0.9
             for s, sh in ((-1, 0.72), (1, 1.1)): f = [(A[0], A[1] - 0.01, A[2]), (B[0], B[1] - 0.01, B[2]), (B[0] + s * B[3], B[1], B[2]), (A[0] + s * A[3], A[1], A[2])]; v = [(0, u(j)), (0, u(j + 1)), (0, u(j + 1)), (0, u(j))]; p.poly("paint", f if s > 0 else f[::-1], shade(c, sh * r.uniform(0.92, 1.05)), v if s > 0 else v[::-1], True)
     done(p)
-weed("weedA", 1.5, 2.6, 17, 1); weed("weedB", 0.8, 1.4, 9, 2); weed("weedC", 2.2, 4.2, 15, 3)
+weed("weedA", 1.5, 2.4, 19, 1); weed("weedB", 0.8, 1.4, 11, 2); weed("weedC", 2.2, 3.4, 19, 3)
 def barnacles(p, n, w, h, r, size=1.0):
     for i in range(n):
         a = r.random() * 6.28; d = math.sqrt(r.random()); x, z = math.cos(a) * d * w, math.sin(a) * d * h; k = r.uniform(0.026, 0.062) * size * (1.25 - d * 0.6); M = Matrix.Rotation(math.pi / 2 + r.uniform(-0.45, 0.45), 4, "X") @ Matrix.Rotation(r.uniform(-0.45, 0.45), 4, "Y")
