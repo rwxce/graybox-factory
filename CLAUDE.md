@@ -23,5 +23,5 @@ The repository itself has to get better with each game, and the person chooses h
 - When a game is wrong, look for the same mistake in the other games, the template and the guides. Fix the games; what the guides need goes in the report.
 - Workers do not see the memory or the chat: make their brief with `skills/orchestrate-work/kit/brief.mjs`, which carries every preference whole.
 - Fixes are published alone, without waiting for tuning or pictures. Say when it is live without being asked.
-- Checks run here, not on GitHub: push, open the pull request, then `pnpm ci:local --merge` merges it only if everything passes. Never merge without a green `ci-local`.
+- Checks run here, not on GitHub: push, open the pull request with `gh pr create --assignee @me`, then `pnpm ci:local --merge` merges it only if everything passes. Never merge without a green `ci-local`.
 - Changing a shared control or menu: run `pnpm check:tuning`, `pnpm check:template` and `tests/controls-kit.spec.js`.

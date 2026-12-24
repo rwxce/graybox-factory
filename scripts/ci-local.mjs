@@ -30,6 +30,14 @@ export const unlock = (file, pid = process.pid) => { if (holder(file) === pid) r
 
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
 const status = (sha, state, description) => execFileSync("gh", ["api", "--method", "POST", `repos/{owner}/{repo}/statuses/${sha}`, "-f", `state=${state}`, "-f", `context=${CONTEXT}`, "-f", `description=${description}`, "--silent"], { stdio: ["ignore", "ignore", "inherit"] });
+/** A pull request of yours with nobody assigned is yours to look after. Never worth stopping the checks for. */
+function assign() {
+  const gh = (...a) => execFileSync("gh", a, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    const { number, author, assignees } = JSON.parse(gh("pr", "view", "--json", "number,author,assignees")), me = gh("api", "user", "--jq", ".login");
+    if (author.login === me && !assignees.length) { gh("api", "--method", "POST", `repos/{owner}/{repo}/issues/${number}/assignees`, "-f", `assignees[]=${me}`); console.log(`#${number} assigned to ${me}`); }
+  } catch { console.log("No pull request to assign yet"); }
+}
 const stop = (text) => { console.error(text); return 2; };
 
 async function main() {
@@ -43,6 +51,7 @@ async function main() {
     if (!git("branch", "--remotes", "--contains", sha)) { sha = null; return stop("Push first: GitHub can only mark a commit it has."); }
     if (spawnSync("git", ["merge-base", "--is-ancestor", "origin/main", "HEAD"]).status !== 0) { sha = null; return stop("Merge origin/main into the branch first: nothing is checked again after the merge."); }
     status(sha, "pending", "Running on a developer machine");
+    assign();
     if (spawnSync("pnpm", ["install", "--frozen-lockfile", "--prefer-offline"], { stdio: "inherit" }).status !== 0) state = "failure";
     else {
       const code = await new Promise((ok) => { child = spawn(process.execPath, [join(import.meta.dirname, "ci.mjs"), "--changed"], { stdio: "inherit" }); child.on("close", ok); });
