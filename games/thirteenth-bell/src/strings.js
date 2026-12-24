@@ -24,6 +24,7 @@ const T = {
   hLeft: ["N'hi ha un a l'esquerra: gira't", "Hay uno a la izquierda: gírate", "One on your left: turn"], hRight: ["N'hi ha un a la dreta: gira't", "Hay uno a la derecha: gírate", "One on your right: turn"], hNear: ["Massa a prop: t'ha vist igualment", "Demasiado cerca: te ha visto igual", "Too close: he saw you all the same"], hTaken: ["Brases: {n}. Vesper té cinc barris, i cadascun en vol una", "Brasas: {n}. Vesper tiene cinco barrios, y cada uno quiere una", "Embers: {n}. Vesper has five districts, and each one needs one"],
   willWait: ["A les fosques des d'ahir: aguanta una nit més", "A oscuras desde ayer: aguanta una noche más", "Dark since yesterday: it can hold one more night"],
   lightKeeps: ["El Far se'n queda una: demà els Ofegats trigaran més a sortir de l'aigua.", "El Faro se queda una: mañana los Ahogados tardarán más en salir del agua.", "The Lighthouse keeps one: tomorrow the Drowned will be slower to rise from the water."],
+  hLast: ["Una campanada més i el mar es tanca", "Una campanada más y el mar se cierra", "One more stroke and the sea closes"],
   hShort: ["Acosta't més a la flama", "Acércate más a la llama", "Come closer to the flame"],
   hNowGuard: ["Ara: {guard}", "Ahora: {guard}", "Now: {guard}"],
   hNow: ["Ara: {dodge} i una direcció", "Ahora: {dodge} y una dirección", "Now: {dodge} and a direction"], dawnLast: ["El vespre abans de l'última campana", "La tarde antes de la última campana", "The evening before the last bell"],

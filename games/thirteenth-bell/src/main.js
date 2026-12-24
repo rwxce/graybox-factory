@@ -103,7 +103,7 @@ function teach(w) {
   if (w.night === 1 && w.time > 3 && w.time < 11 && once("walk", 1)) return hud.hint("hWalk", names);
   if (w.night >= 2 && w.embers > 0 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered) return hud.hint("hCover", names, 0.5);
   if (w.night === 1 && knows(w) && !w.taken && !w.seen) return hud.hint("hLights"); if (w.night === 2 && w.time > 3 && w.time < 10 && once("map", 1)) return hud.hint("hMap", names);
-  if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint("hBack"); if (w.night === 1 && w.embers >= 1 && once("home", 1) && !w.seen) hud.hint("hHome"); void learnt;
+  if (w.stroke === 12 && !w.sealed && w.time % tune.strokeSeconds < 6) return hud.hint("hLast"); if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint("hBack"); if (w.night === 1 && w.embers >= 1 && once("home", 1) && !w.seen) hud.hint("hHome"); void learnt;
 }
 const mark = (k) => taught.add(`${k}:${[...taught].filter((x) => x.startsWith(`${k}:`)).length}`);
 function hear(e, w) {

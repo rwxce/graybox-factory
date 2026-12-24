@@ -47,7 +47,7 @@ const gentle = (w, f) => !f.captain && !learnt(w) && (f.teacher || w.lesson.trie
 const byDoor = (id) => { const h = HOMES.find((q) => q.id === id); return [h.door.x + h.out.x * 1.3, h.door.z + 2.3]; };
 
 export function createNight(run, night, rnd) {
-  const give = boons(run), tower = night === "tower", start = tower ? { x: 0, z: 5, yaw: 0 } : START;
+  const give = boons(run), tower = night === "tower", start = tower ? { x: 0, z: 5, yaw: 0 } : night >= 3 ? { ...START, z: -22 } : START; // from the third night the dead street she knows is behind her
   const w = {
     night, time: 0, stroke: 0, water: 0, outcome: null, hard: HARD[night], give,
     player: { x: start.x, z: start.z, y: ground(start.x, start.z, night), yaw: start.yaw, pitch: 0, vx: 0, vz: 0, stride: 0 },
