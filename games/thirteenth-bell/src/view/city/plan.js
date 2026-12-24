@@ -1,5 +1,5 @@
 // Where every piece of the city goes, worked out from src/sim/map.js and nothing else. Plain numbers: runs in Node too.
-import { BLOCKS, HOMES, ROOM, SPACES } from "../../sim/map.js";
+import { BLOCKS, HOMES, ROOM, ROPES, SPACES } from "../../sim/map.js";
 
 const DEEP = 5; // fixed: how deep the house fronts are built in Blender
 const WIDE = { bayA: 3.2, bayB: 3.8, bayC: 3.0, bayD: 3.6, bayE: 3.4, bayF: 3.4, bayG: 3.4, bayH: 3.6, bayI: 3.3 };
@@ -32,6 +32,10 @@ export function walls() {
 /** The flame of the lamp at the top of the steps. */
 export const WAY = { x: -1.4, y: 8.3, z: 8.4 }; // fixed: over the steps, between the streak of the moon and the one of the ember
 export const heightAt = (s, x, z) => { if (!s.along) return s.ground[0]; const [a, b] = s[s.along], t = Math.min(1, Math.max(0, ((s.along === "z" ? z : x) - a) / (b - a))); return s.ground[0] + (s.ground[1] - s.ground[0]) * t; };
+
+/** Where the rope of each night hangs: on the nearest real wall to its point in the sim. The number moves it along the wall, off a door that is painted there. */
+const ON = { 1: ["e", -0.6], 2: ["n", 0], 3: ["e", 0], 4: ["e", -1.2], 5: ["e", -1.2] }; // fixed: which wall of its street
+export const HANGS = Object.fromEntries(Object.entries(ROPES).map(([n, q]) => { const s = SPACES.find((o) => has(o, q.x, q.z)), [side, off] = ON[n], [ox, oz] = SIDES[side].out, x = ox ? s.x[side === "w" ? 0 : 1] : q.x + off, z = ox ? q.z + off : s.z[side === "n" ? 0 : 1]; return [n, { x, y: heightAt(s, x, z), z, turn: Math.atan2(ox, oz), out: [ox, oz], night: s.night }]; }));
 
 /** Everything to place: { piece, x, y, z, turn, sx, sy, sz, night, kind, home?, flip? }, and the solid boxes { x, z, high }. */
 export function layout() {
@@ -115,6 +119,8 @@ export function layout() {
   put("tower", 0, -0.4, -160, 0, { night: 1, kind: "far" }); solid.push({ x: [-3.5, 3.5], z: [-167, -160], high: 16 });
   // Ruins on the horizon, so no street ends in nothing.
   const far = random(23); for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2 + far() * 0.1, x = 6 + Math.cos(a) * (72 + far() * 9), z = -76 + Math.sin(a) * (100 + far() * 9); if (z > 6 && Math.abs(x) < 26) continue; const p = ["bayE_far", "bayC_far", "arch", "bayB_far", "bayE_far"][Math.floor(far() * 5)], k = 1.5 + far() * 0.9; put(p, x, -0.6, z, -a - Math.PI / 2 + (far() - 0.5) * 0.7, { sx: k, sy: k * (0.85 + far() * 0.4), sz: k, kind: "back" }); }
+  // The ropes, last, so the dice of the rest stay as they were. Only the one of tonight is ever shown.
+  for (const [n, h] of Object.entries(HANGS)) if (Number(n) < 5) put("rope", h.x, h.y, h.z, h.turn, { night: h.night, kind: "rope", rope: n === "4" ? [4, 5] : [Number(n)] });
   return { items, solid, homes };
 }
 

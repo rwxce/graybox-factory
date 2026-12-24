@@ -444,16 +444,16 @@ def pauldron(shape, k, seed, big, tris, r_=.0112, c=PC, rr=PR):
     def P_at(q, t): q = q + .28; return f(c + V(math.sin(t) * math.cos(q * .75), -math.sin(q), math.cos(t) * math.cos(q * .75)))  # q front to back, t from the neck out over the shoulder and down
     def S(u, v): q = P_at(u / rr[1], v / rr[0] - (.10 if big else .10)); return q, nn(q)
     thin = tris < 2000; W = .165 if big else .150; rows = ((-.010, .080), (.062, .142), (.122, .204), (.184, .262), (.242, .318)) if big else ((-.010, .080), (.062, .146), (.126, .210), (.190, .270)); flip = lambda L: [(MIR(a, s), MIR(b, s), ra, rb, None if n is None else MIR(n, s), lv) for a, b, ra, rb, n, lv in L]
-    F2 = lambda q: f(q) + nn(q) * .008; k_ = .62 if thin else 1; r_ *= 1.02; spots = [(-.095, .075, .10, -1, .085, r_ * 1.05, 2), (.005, .150, -.15, -1, .090, r_ * 1.15, 2), (.100, .110, .15, -1, .080, r_, 2)] + ([(-.050, .290, -.3, -1, .070, r_, 2), (.075, .290, .4, -1, .070, r_, 2)] if big else [(-.060, .250, -.3, -1, .062, r_, 2)])
+    F2 = lambda q: f(q) + nn(q) * .008; k_ = .62 if thin else 1; r_ *= 1.02; spots = [(-.080, .080, .10, -1, .085, r_ * 1.25, 1), (.060, .140, .15, -1, .085, r_ * 1.25, 1)] + ([] if big else [(-.060, .250, -.3, -1, .062, r_, 2)])
     buds = sum([edge_buds(g, -W * .85, W * .8, b, 2, .0072 * (.8 if thin else 1)) for _, b in rows], []); limbs = colony(g, S, spots, F2, nn, .016, buds)
     for i, (v0, v1) in enumerate(rows): lame(shape, S, -W * (1 - .10 * i), W * (1 - .10 * i), v0, v1, seed + i, rigid("Pauld" + k), limbs, .015 if big else .012, 12 if big else 10, fix=lambda G: G * V(s, 1, 1), ragged=.022)
     rods(shape, flip(limbs), rigid("Pauld" + k), seed); return g, f, nn, flip
 g, f, nn, flip = pauldron(A, "L", 21, True, 3300)
 up = []
-for q, dx, L in ((-.95, .30, .075), (-.35, .15, .085)): p = f(PC + V(.05, math.sin(-q) * -1, .7)); up += roots(g, p, nn(p), .0135) + grow(g, p, V(dx, .35 * q, 1), L * 1.1, .0118, 2, spread=.6, twig=.8, keep=.74, normal=lambda q: unit(V(.25, -1, .1)))
+for q, dx, L in ((-.55, .45, .066),): p = f(PC + V(.05, math.sin(-q) * -1, .7)); up += roots(g, p, nn(p), .0135) + grow(g, p, V(dx, .35 * q, 1), L * 1.1, .0118, 2, spread=.6, twig=.8, keep=.74, normal=lambda q: unit(V(.25, -1, .1)))
 cast(A, up, 1350, rigid("Break1a"), 5, .005, .006)
 up = []
-for q, dx, L in ((.25, .55, .085), (.7, .95, .080)): p = f(PC + V(.35, math.sin(q) * .8 - .3, .6)); up += roots(g, p, nn(p), .0135) + grow(g, p, V(dx, .1, .8), L * 1.1, .0118, 2, spread=.6, twig=.8, keep=.74, normal=lambda q: unit(V(.15, -1, .1)))
+for q, dx, L in ((.45, .80, .085),): p = f(PC + V(.35, math.sin(q) * .8 - .3, .6)); up += roots(g, p, nn(p), .0135) + grow(g, p, V(dx, .1, .8), L * 1.1, .0118, 2, spread=.6, twig=.8, keep=.74, normal=lambda q: unit(V(.15, -1, .1)))
 cast(A, up, 1350, rigid("Break1b"), 6, .005, .006)
 g, f, nn, flip = pauldron(A, "R", 33, False, 2500)
 up = []
@@ -466,7 +466,7 @@ def bough(rng, pts, r0, r1, twigs_, off=.030):
     return out
 def cuirass(shape, seed, limbs=()):
     def S(u, v): a = u; z = 1.505 - v; t = on_torso(.010 + .012 * math.exp(-(a / .16) ** 2)); q = t(V(.19 * math.sin(a), -.13 * math.cos(a), z)); return q, torso_n(q)
-    for i, (w, v0, v1) in enumerate(((1.16, .305, .372), (1.18, .232, .322), (1.22, -.010, .250))): lame(shape, S, -w, w, v0, v1, seed + i, w_torso, limbs, .011, 17, 4 if i < 2 else 6, ragged=.020 if i < 2 else .026, round_=.25 if i < 2 else .35, base=.004 * i, tone=.70)
+    for i, (w, v0, v1) in enumerate(((1.16, .305, .372), (1.18, .232, .322), (1.22, -.010, .250))): lame(shape, S, -w, w, v0, v1, seed + i, w_torso, limbs, .011, 17, 4 if i < 2 else 6, ragged=.020 if i < 2 else .026, round_=.25 if i < 2 else .35, base=.004 * i, tone=1.12)
     return S
 def rag(shape, a, b, w0, w1, seed, nu=6, nv=6, color=TUNIC, off=.026):
     """A strip of the coat still hanging over the plate, from a to b (x, z on the chest)."""
@@ -474,13 +474,13 @@ def rag(shape, a, b, w0, w1, seed, nu=6, nv=6, color=TUNIC, off=.026):
     for i in range(nu):
         for j in range(nv): v = j / (nv - 1); q = a + d * v * L[i] + x * u[i] * lerp(w0, w1, v) * .5 * (1 + .12 * math.sin(v * 9 + u[i])); G[i, j] = on_torso(off + ple[i] * .005 - .006 * abs(u[i]))(V(q[0], -.13, q[1]))
     P, F = sheet(G, .005); shape.add(P, F, cloth(color, seed), w_torso, out=np.concatenate([torso_n(V(0, -1, 0)) + 0 * P[:len(P) // 2], torso_n(V(0, 1, 0)) + 0 * P[:len(P) // 2]]))
-RAGS = (((.115, 1.520), (-.085, 1.235), .120, .085, 301), ((-.145, 1.525), (-.150, 1.345), .100, .060, 302), ((.165, 1.50), (.165, 1.27), .070, .050, 303))
+RAGS = (((-.145, 1.525), (-.150, 1.345), .100, .060, 302), ((.165, 1.50), (.165, 1.27), .070, .050, 303))
 CU = lambda u, v: (lambda q: (q, torso_n(q)))(on_torso(.018)(V(.19 * math.sin(u), -.13 * math.cos(u), 1.505 - v)))
 foot = lambda x, z, r, seed: roots(R(seed), on_torso(.026)(V(x, -.12, z)), torso_n(on_torso(.026)(V(x, -.12, z))), r)
 FEET = foot(-.060, 1.36, .0145, 201) + foot(-.150, 1.165, .0160, 202) + foot(.035, 1.268, .0130, 203) + foot(.055, 1.425, .0125, 204); cuirass(A, 210, FEET); [rag(A, *q) for q in RAGS]; cast(A, FEET + colony(R(205), CU, (), None, None, buds=[(R(206).uniform(-.9, .9), v, .0075) for v in (.23, .24, .245, .315, .32, .365)] + [(u, v, .008) for u, v in ((.62, .20), (-.8, .12), (.75, .06), (-.62, .236), (.3, .24))]), 1000, w_torso, 207, .005, .006)
 g = R(8); cast(A, bough(g, ((-.155, 1.265), (-.12, 1.305), (-.085, 1.335), (-.055, 1.365)), .0085, .0115, ((1, -.7, .9, .04, 0),)), 500, w_torso, 9, .005, .005)
-cast(A, bough(g, ((-.060, 1.36), (-.030, 1.385), (.010, 1.405), (.055, 1.425), (.095, 1.455), (.115, 1.495)), .0135, .0095, ((0, -.12, 1, .060, 1), (2, .05, 1, .050, 1), (3, .55, .95, .050, 1), (3, 1, -.25, .050, 1), (4, 1, .10, .040, 0))), 1900, rigid("Break2a"), 10, .005, .0055)
-cast(A, bough(g, ((-.150, 1.165), (-.115, 1.195), (-.070, 1.222), (-.020, 1.250), (.035, 1.268), (.090, 1.262), (.135, 1.240)), .0155, .0110, ((1, -.45, 1, .055, 1), (2, -.05, 1, .050, 1), (3, .30, 1, .062, 1), (4, .75, .8, .058, 1), (5, .8, .75, .040, 1), (6, 1, .1, .030, 0), (5, .5, -.8, .030, 0))), 2500, w_torso, 11, .005, .006)
+cast(A, bough(g, ((-.060, 1.36), (-.030, 1.385), (.010, 1.405), (.055, 1.425), (.095, 1.455), (.115, 1.495)), .0150, .0078, ((0, -.12, 1, .062, 1), (3, 1, -.25, .055, 0))), 1500, rigid("Break2a"), 10, .005, .0055)
+cast(A, bough(g, ((-.150, 1.165), (-.115, 1.195), (-.070, 1.222), (-.020, 1.250), (.035, 1.268), (.090, 1.262), (.135, 1.240)), .0160, .0080, ((1, -.45, 1, .055, 0), (3, .30, 1, .062, 1))), 1700, w_torso, 11, .005, .006)
 # belt: buckle and the knot at the right hip
 g = R(17); k_, kn = on_skirt(.026), skirt_n; bk = FR(8, 1.15); L = [(k_(bk + V(.040 * math.cos(q), 0, .032 * math.sin(q))), k_(bk + V(.040 * math.cos(q + .9), 0, .032 * math.sin(q + .9))), .009, .010, None, 1) for q in np.arange(7) * .9] + grow(g, k_(FR(-28, 1.16)), V(-.6, 0, -.7), .06, .0105, 2, k_, kn, .7, .9) + grow(g, k_(FR(-28, 1.16)), V(.9, 0, -.1), .06, .009, 1, k_, kn); cast(A, web(g, L, .04, .5), 1500, lambda p: {"Hips": np.ones(len(p))}, 12, .005, .006)
 # tongues over the skirt, full of holes
@@ -488,10 +488,10 @@ def tongue(shape, plates, seed, tris, r_=.0122, off=.024, rows=3):
     g = R(seed); limbs = []; made = []
     for ang, z, wd, ln in plates:
         def S(u, v, ang=ang, z=z, wd=wd): zz = z - v; rx, ry = skirt_r(zz); a = ang * D + u / math.hypot(rx * math.cos(ang * D), ry * math.sin(ang * D)); q = skirt_pt(np.array(a), zz, off + .016 * math.cos(np.clip(u / wd, -.5, .5) * math.pi)); return q, skirt_n(q)
-        f = on_skirt(off + .020); h_ = ln / rows; sp = [(g.uniform(-.28, -.1) * wd, h_ * 1.35, .25, -1, .078, r_, 2), (g.uniform(.1, .25) * wd, h_ * 2.05, -.15, -1, .084, r_ * 1.05, 2), (g.uniform(-.2, .0) * wd, h_ * 2.9, .1, -1, .070, r_ * .95, 2)][:rows]
+        f = on_skirt(off + .020); h_ = ln / rows; sp = [(g.uniform(-.28, -.1) * wd, h_ * 1.35, .25, -1, .078, r_, 2), (g.uniform(.1, .25) * wd, h_ * 2.05, -.15, -1, .084, r_ * 1.05, 2), (g.uniform(-.2, .0) * wd, h_ * 2.9, .1, -1, .070, r_ * .95, 2)][1:2]
         L = colony(g, S, sp, f, skirt_n, .012, sum([edge_buds(g, -wd * .42, wd * .42, h_ * (i + 1), 2, .0068) for i in range(rows)], [])); limbs += L; made.append((S, wd, h_, L))
     for q, (S, wd, h_, L) in enumerate(made):
-        for i in range(rows): k = 1 - .13 * i; lame(shape, S, -wd * .5 * k, wd * .5 * k, h_ * i - .012, h_ * (i + 1) + .010, seed + 7 * q + i, w_skirt, L, .013, 10, ragged=.024, round_=.42)
+        for i in range(rows): k = 1 - .13 * i; lame(shape, S, -wd * .5 * k, wd * .5 * k, h_ * i - .012, h_ * (i + 1) + .010, seed + 7 * q + i, w_skirt, L, .013, 10, ragged=.024, round_=.42, tone=.78)
     rods(shape, limbs, w_skirt, seed)
 tongue(A, ((-52, 1.13, .180, .32),), 51, 1700); tongue(A, ((-70, .83, .130, .24),), 53, 900, off=.030, rows=2); tongue(A, ((56, 1.13, .170, .27), (38, .99, .140, .30)), 55, 2700)
 # forearms
@@ -499,8 +499,8 @@ def bracer(shape, k, seed, tris, r_=.0094, wd=.110, n_=4):
     s = 1 if k == "L" else -1; g = R(seed); a, b = SH + ADIR * (ARM + .02), SH + ADIR * (ARM + FORE - .012); out = V(S7, 0, S7); T_ = V(0, -1, 0)
     def S(u, v): v = FORE - .035 - v; q = u / .052 + .40; rr = lerp(.058, .043, np.clip(v / FORE, 0, 1)); nn_ = out * math.cos(q) + T_ * math.sin(q) * 1.0; return a + ADIR * v + nn_ * rr, nn_
     f, nn = on_limb(a, b, .066, .052); L_ = FORE - .02; m = lambda L: [(MIR(p, s), MIR(q, s), ra, rb, None if n is None else MIR(n, s), lv) for p, q, ra, rb, n, lv in L]
-    limbs = colony(g, S, ((-.012, L_ * .92, .15, -1, .070, r_ * 1.0, 2), (.018, L_ * .52, -.2, -1, .060, r_ * 1.0, 1)), f, nn, .010, edge_buds(g, -.05, .05, L_ * .36, 2, .006) + edge_buds(g, -.05, .05, L_ * .70, 2, .006))
-    for i in range(3): lame(shape, S, -.092 + .008 * i, .092 - .008 * i, L_ * i / 3 - .010, L_ * (i + 1) / 3 + .010, seed + i, lambda p: {"Fore" + k: np.ones(len(p))}, limbs, .010, 11, ragged=.014, round_=.25, thick=.006, fix=lambda G: G * V(s, 1, 1))
+    limbs = colony(g, S, ((-.012, L_ * .92, .15, -1, .060, r_ * 1.15, 1),) if k == "R" else (), f, nn, .010, edge_buds(g, -.05, .05, L_ * .36, 2, .008) + edge_buds(g, -.05, .05, L_ * .70, 2, .008))
+    for i in range(3): lame(shape, S, -.092 + .008 * i, .092 - .008 * i, L_ * i / 3 - .010, L_ * (i + 1) / 3 + .010, seed + i, lambda p: {"Fore" + k: np.ones(len(p))}, limbs, .010, 11, ragged=.014, round_=.25, thick=.006, tone=.58, fix=lambda G: G * V(s, 1, 1))
     rods(shape, m(limbs), lambda p: {"Fore" + k: np.ones(len(p))}, seed)
 bracer(A, "L", 61, 1300); bracer(A, "R", 63, 1300)
 # left knee, shin, toe cap
@@ -719,7 +719,7 @@ def walk(fr):
              RH=("w", (-.37, .10 - .05 * c, .885 - .012 * dip), (-.62, .42, -.665)), LH=("w", (.33, .03 + .20 * c, .87 + .03 * abs(c))), drift=.10); return mix(k, k, 0)
 SEEK = P_(hip=(0, 0, -.05), hipR=(3, 0, 0), spine=(3, 0, 0), chest=(4, 0, 0), neck=(4, 0, 0), head=(2, 0, 0), fL=(.15, -.16, 0, 16, 0), fR=(-.15, .12, 0, -24, 0), RH=("w", (-.40, -.18, 1.00), (-.30, -.86, -.42)), LH=("w", (.40, -.14, 1.04)), curl=.15)
 def seek(s): return {**SEEK, "hipR": (3, 5 * s, 0), "spine": (3, 6 * s, 0), "chest": (4, 10 * s, 2 * s), "neck": (3, 14 * s, 0), "head": (1, 30 * s, 6 * s), "RH": ("w", (-.40 + .05 * s, -.18 - .06 * s, 1.0), (-.30 + .25 * s, -.86, -.42))}
-LW = P_(hip=(-.05, .05, -.17), hipR=(4, -38, 0), spine=(4, -14, 5), chest=(0, -20, 11), neck=(0, 30, -6), head=(-2, 42, -8), fL=(.20, -.36, 0, 4, 0), fR=(-.30, .30, 0, -62, 0), kR=(-.8, -.8, 0), RH=("w", (-.46, .14, 1.52), (-.84, .36, .40)), LH=("w", (.36, -.42, 1.34)), eR=(-.2, .9, .3), eL=(.8, 0, -.7), curl=.1)
+LW = P_(hip=(-.05, .05, -.17), hipR=(4, -38, 0), spine=(4, -14, 5), chest=(0, -20, 11), neck=(0, 30, -6), head=(-2, 42, -8), fL=(.20, -.36, 0, 4, 0), fR=(-.30, .30, 0, -62, 0), kR=(-.8, -.8, 0), RH=("w", (-.46, .14, 1.52), (-.84, .36, .40)), LH=("w", (.10, -.33, .93)), eR=(-.2, .9, .3), eL=(.8, .5, -.2), curl=.35)
 LW0 = {**LW, "hip": (-.02, .02, -.09), "RH": ("w", (-.44, .0, 1.30), (-.80, .1, -.30)), "hipR": (4, -20, 0)}
 LB = P_(hip=(.03, -.20, -.19), hipR=(10, 24, 0), spine=(8, 14, 0), chest=(8, 24, 4), neck=(0, -22, 0), head=(4, -28, 0), fL=(.12, -.56, 0, 4, 0), fR=(-.17, .32, .045, -40, 40), kR=(-.4, -1, 0), RH=("w", (.36, -.66, 1.08), (.84, -.34, -.22)), LH=("w", (.44, .06, 1.10)), eR=(-.6, .2, -.6), eL=(.7, .6, 0), curl=.2)
 LB1 = {**LB, "hip": (0, -.08, -.17), "hipR": (8, -8, 0), "chest": (6, 2, 0), "spine": (6, 0, 0), "neck": (0, 0, 0), "head": (4, 2, 0), "RH": ("w", (-.26, -.60, 1.36), (-.42, -.90, .10)), "fL": (.11, -.48, .02, 0, -8)}
@@ -737,7 +737,11 @@ EN = P_(hip=(.26, .10, -.865), hipR=(8, 0, 80), spine=(12, 0, 5), chest=(12, 0, 
 EN_ = {**EN, "hip": (.16, .08, -.60), "hipR": (8, 0, 46), "RH": ("w", (.30, -.44, .42), (-.40, -.55, -.60), (-.2, -.5, .5)), "LH": ("w", (.66, -.36, .20)), "tilt": .6, "fL": (.08, .46, -.02, -12, 80), "fR": (-.12, .42, .02, -16, 80)}
 SP1 = {**KN, "chest": (2, 0, 0), "spine": (4, 0, 0), "neck": (-6, 0, 0), "head": (-24, 0, 4), "hip": (0, .05, -.54)}
 SP2 = {**KN, "hip": (.03, .02, -.44), "hipR": (14, 0, 0), "spine": (12, 0, 0), "chest": (10, 0, 0), "neck": (0, 0, 0), "head": (-8, 0, 0), "fL": (.15, -.30, 0, 8, 0), "kL": (.15, -1, .1), "fR": (-.14, .44, .0, -8, 74), "RH": ("w", (-.02, -.46, .96), (0, .0, -1), (0, .15, 1))}
-SP3 = P_(hip=(.02, .0, -.015), hipR=(0, -2, 0), spine=(3, 0, 0), chest=(3, -2, 0), neck=(5, 0, 0), head=(2, -3, 2))
+CUP = ("c", (-.045, -.262, 1.315), (.47, -.86, .20), (.96, -.20, .18)); CUPL = ("c", (.050, -.268, 1.270))  # both hands closed round the light she left him, at the breast
+SP3 = P_(hip=(.0, .015, -.035), hipR=(2, 0, 0), spine=(7, 0, 0), chest=(11, 0, 0), neck=(15, 0, 0), head=(21, 0, 3), fL=(.095, -.06, 0, 12, 0), fR=(-.095, .06, 0, -12, 0), RH=CUP, LH=CUPL, eR=(-.75, .35, -.9), eL=(.75, .35, -.9), curl=.45)
+def calm(fr): b = math.sin(fr / 72 * 2 * math.pi); k = {**SP3, "chest": (11 - 1.8 * b, 0, 0), "neck": (15 + 1.2 * b, 0, 0), "hip": (0, .015, -.036 + .003 * b)}; return mix(k, k, 0)
+def carry(fr): k = walk(fr); u = mix(SP3, SP3, 0); T = {**k, "spine": (8, k["spine"][1] * .5, 0), "chest": (12, k["chest"][1] * .35, 0), "neck": (14, 0, 0), "head": (19, 0, 2), "eR": u["eR"], "eL": u["eL"], "curl": .45, "RH": CUP, "LH": CUPL}; del T["H"]; T["H"] = hands(T, torso(T)); return T
+YD = P_(hip=(-.01, -.03, -.06), hipR=(6, 0, 0), spine=(9, 0, 0), chest=(10, -6, 0), neck=(10, 0, 0), head=(14, 0, 0), fL=(.12, -.14, 0, 12, 0), fR=(-.12, .10, 0, -18, 0), RH=("w", (-.17, -.44, .97), (0, -.04, -1), (0, -.3, .9)), LH=("w", (.32, -.08, .90)))  # the teacher gives in on his feet: the point goes into the ground
 SP25 = {**SP2, "hip": (.04, -.05, -.20), "hipR": (16, 0, 0), "fR": (-.13, .22, .03, -14, 30), "kR": (-.15, -1, 0), "RH": ("w", (-.16, -.36, 1.0), (-.12, -.12, -.98), (-.1, -.3, .8)), "grip": 0, "LH": ("w", (.30, -.28, .86)), "curl": .3}
 HWE = {**HW, "chest": (-11, 10, 6), "RH": ("w", (-.10, -.02, 2.125), (.87, .42, -.20))}
 def tremble(f, a, f0):  # the strain of a held blow, growing
@@ -755,7 +759,8 @@ CLIPS = [  # name, frames, loop, pose at a frame, the clip it comes out of
     ("Open", 28.8, 0, keyed([(0, LB1, ""), (2.6, OP, "out"), (9, {**OP, "hip": (0, .20, -.10), "head": (-22, 8, 6)}, "out"), (28.8, OP2, "io")]), None),
     ("Kneel", 24, 0, keyed([(0, OP2, ""), (7, KN0, "io"), (12, {**KN, "hip": (0, .06, -.575), "chest": (24, 0, 0)}, "in"), (17, KN, "io"), (24, {**KN, "chest": (18, 0, 0), "head": (29, 0, 0)}, "io")]), "Open"),
     ("End", 38.4, 0, keyed([(0, {**KN, "chest": (18, 0, 0), "head": (29, 0, 0)}, ""), (11, EN1, "io"), (16, EN_, "in"), (20, EN, "lin"), (23, {**EN, "chest": (12, 0, -2), "head": (14, 0, 1)}, "out"), (27, EN, "io"), (38.4, EN, "lin")]), "Kneel"),
-    ("Spared", 57.6, 0, keyed([(0, {**KN, "chest": (18, 0, 0), "head": (29, 0, 0)}, ""), (14, SP1, "io"), (25, SP1, "lin"), (35, SP2, "io"), (45, SP25, "io"), (54, SP3, "io"), (57.6, SP3, "lin")]), "Kneel"),
+    ("Spared", 57.6, 0, keyed([(0, {**KN, "chest": (18, 0, 0), "head": (29, 0, 0)}, ""), (14, SP1, "io"), (25, SP1, "lin"), (36, SP2, "io"), (44, SP25, "io"), (55, SP3, "io"), (57.6, SP3, "lin")]), "Kneel"),  # he lets go of the sword at frame 36: RELEASE in src/view/drowned.js
+    ("Yield", 28.8, 0, keyed([(0, FROM, ""), (10, YD, "io"), (14, YD, "lin"), (28.8, SP3, "io")]), None), ("Calm", 72, 1, calm, None), ("Carry", 38.4, 1, carry, None),
 ]
 PARENT = {n_: b[0] for n_, b in BONES.items()}; order = list(BONES); cloth_after = {}; low = {}
 def D4(J, b): R_, h = J[b]; M_ = np.eye(4); M_[:3, :3] = R_; M_[:3, 3] = h - R_ @ BONES[b][1]; return M_
@@ -802,7 +807,8 @@ def slim(path):
         ch = []
         for c in a["channels"]:
             s_ = a["samplers"][c["sampler"]]; path_ = c["target"]["path"]
-            if path_ == "rotation": small(s_["output"], np.round(thin(s_["output"], get(s_["output"])) * 32767).astype("<i2"), 5122, True); ch.append(c)
+            if s_["output"] in A_: ch.append(c)  # two clips that share the legs share the numbers
+            elif path_ == "rotation": small(s_["output"], np.round(thin(s_["output"], get(s_["output"])) * 32767).astype("<i2"), 5122, True); ch.append(c)
             elif path_ == "translation" and j["nodes"][c["target"]["node"]]["name"] == "Hips": A_[s_["output"]] = thin(s_["output"], get(s_["output"])); ch.append(c)
         for i in {a["samplers"][c["sampler"]]["input"] for c in ch}:
             if i not in A_: A_[i] = thin(i, get(i))

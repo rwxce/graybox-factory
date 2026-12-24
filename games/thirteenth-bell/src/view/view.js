@@ -30,21 +30,25 @@ export async function createView({ frame, quality, grey }) {
   /** A night begins: the streets that are dry, the windows that are lit. */
   function enter(w) {
     world = w; place = null; time = 0; parry = null; wounded = 0; lastYaw = w.player.yaw; for (const q of foes.values()) { q.fig.dispose?.(); q.fig.group.removeFromParent(); } foes.clear(); for (const f of folk.values()) { f.dispose?.(); f.group.removeFromParent(); } folk.clear(); homes = {}; falling.length = 0; ready = 0;
-    const tower = w.night === "tower"; city.group.visible = !tower || !!sky; city.sea(tower ? 5 : w.night); sky?.setHour(w.alive ? "alive" : "night"); places?.show(tower ? "tower" : null); hands.group.visible = true; windows(w, true);
+    const tower = w.night === "tower"; city.group.visible = !tower || !!sky; city.sea(tower ? 5 : w.night); city.rope(!tower && w.give.ropewalk && !w.sealed ? w.night : null); sky?.setHour(w.alive ? "alive" : "night"); places?.show(tower ? "tower" : null); hands.group.visible = true; windows(w, true);
   }
   function windows(w, at) { for (const [id, h] of Object.entries(w.homes)) { const s = w.alive ? "lit" : h.state, left = w.alive ? undefined : h.left, key = `${s}${left}`; if (homes[id] !== key) { homes[id] = key; city.home(id, s, at, left); } } }
   function lamps(x, z) { const near = city.lamps.filter((l) => l.reach > 0).sort((a, b) => !!b.way - !!a.way || (a.x - x) ** 2 + (a.z - z) ** 2 - (b.x - x) ** 2 - (b.z - z) ** 2); for (let i = 0; i < LAMPS; i++) { const l = near[i], u = air.uLamps.value[i]; if (l && (!place || place.lamps !== false)) u.set(l.x, l.y, l.z, l.reach); else u.set(0, -100, 0, 0); } }
 
-  const CLIP = { idle: "Idle", walk: "Walk", search: "Search", come: "Walk", circle: "Idle", open: "Open", kneel: "Kneel", ending: "End", spared: "Idle", gone: "Idle" }, LONG = { Idle: 3, Walk: 1.6, Search: 2.4 };
+  const CLIP = { idle: "Idle", walk: "Walk", search: "Search", come: "Walk", circle: "Idle", open: "Open", kneel: "Kneel", ending: "End", spared: "Idle", gone: "Idle" }, LONG = { Idle: 3, Walk: 1.6, Search: 2.4, Calm: 3 };
   function pose(f, q, dt) {
     let clip = CLIP[f.state] ?? "Idle", at = LONG[clip] ? ((time + q.offset) / LONG[clip]) % 1 : Math.min(1, f.t / f.length);
     if (f.state === "come" || f.state === "walk") { q.step = (q.step ?? 0) + dt * (f.state === "come" ? 1.45 : 0.62); at = q.step % 1; }
     if (f.state === "wind") { clip = f.kind === "heavy" ? "HeavyWind" : "LightWind"; at = f.t / f.length; }
     if (f.state === "blow") { clip = f.kind === "heavy" ? "HeavyBlow" : "LightBlow"; at = f.t / f.length; }
-    if (f.state === "rest") { const held = f.missed ? 1.1 : 0.3; clip = f.t < held && f.breaks === q.breaks ? (f.kind === "heavy" ? "HeavyBlow" : "LightBlow") : f.breaks !== q.breaks && f.t < 0.6 ? "Open" : "Idle"; if (clip !== "Idle") at = clip === "Open" ? 0.2 + f.t * 0.3 : 1; if (f.t > 0.6) q.breaks = f.breaks; }
+    if (f.state === "rest") { const held = f.missed ? 1.1 : 0.3; clip = f.t < held && f.breaks === q.breaks ? (f.kind === "heavy" ? "HeavyBlow" : "LightBlow") : f.breaks !== q.breaks && f.t < 0.28 ? "Open" : "Idle"; if (clip !== "Idle") at = clip === "Open" ? 0.2 + f.t * 0.3 : 1; if (f.t > 0.28) q.breaks = f.breaks; }
     if (f.state === "kneel") at = Math.min(1, f.t); if (f.state === "ending") at = Math.min(1, f.t / 1.6);
-    if (f.state === "spared" && !f.teacher) { clip = "Spared"; at = f.breaks > 0 ? Math.min(1, f.t / 2.4) : 1; } // on his knees for good: whoever sees him knows
-    if (f.state === "spared" && f.leaves) { clip = "Walk"; q.step = (q.step ?? 0) + dt * 0.7; at = q.step % 1; }
+    if (f.state === "spared" && f.captain) { if (world.night === "tower") { clip = "Spared"; at = Math.min(1, f.t / 2.4); } } // Nil keeps the sword for the tower
+    else if (f.state === "spared") { // he leaves the sword in the ground and stands for good with her light in his hands: whoever sees him knows
+      const rise = f.teacher ? "Yield" : "Spared", takes = f.teacher ? 1.2 : 2.4; clip = "Calm"; at = ((time + q.offset) / LONG.Calm) % 1; // fixed: the length of each clip, in seconds
+      if (!q.met && f.t < takes) { clip = rise; at = f.t / takes; }
+      if (f.leaves) { clip = "Carry"; q.step = (q.step ?? 0) + dt * 0.7; at = q.step % 1; }
+    }
     q.fig.pose(clip, Math.max(0, Math.min(1, at)), dt); q.fig.eyes?.(hunting(f) ? 1 : f.notice ?? 0);
     const gone = f.state === "gone" ? 1 : f.state === "ending" ? Math.max(0, (f.t - 2) / 2.4) : f.captain && f.state === "spared" ? Math.max(0, (f.t - 2.5) / 2.5) : 0; if (gone !== q.gone) { q.gone = gone; q.fig.fade?.(1 - gone); } q.fig.group.visible = gone < 1;
   }
@@ -57,7 +61,7 @@ export async function createView({ frame, quality, grey }) {
     face.value.set(-0.45 * Math.cos(p.yaw) + 0.5 * Math.sin(p.yaw), 0.72, 0.45 * Math.sin(p.yaw) + 0.5 * Math.cos(p.yaw)).normalize(); let shadow = 0; for (const b of city.bodies ?? []) b.set(0, 0, 0, 0);
     let warned = null, close = 0, coming = null;
     for (const f of w.foes) {
-      let q = foes.get(f.id); if (!q) { q = { fig: makeFoe.spawn({ armour: f.armour, captain: f.captain, helmet: !!f.captain && w.night !== "tower", id: f.id }), offset: f.id.length * 0.77, breaks: 0, gone: 0 }; foes.set(f.id, q); scene.add(q.fig.group); q.fig.group.traverse((n) => { for (const m of [n.material].flat()) if (m?.uniforms?.uMoonDir) m.uniforms.uMoonDir = face; }); }
+      let q = foes.get(f.id); if (!q) { q = { fig: makeFoe.spawn({ armour: f.armour, captain: f.captain, helmet: !!f.captain && w.night !== "tower", id: f.id }), offset: f.id.length * 0.77, breaks: 0, gone: 0, met: f.state === "spared" }; foes.set(f.id, q); scene.add(q.fig.group); q.fig.group.traverse((n) => { for (const m of [n.material].flat()) if (m?.uniforms?.uMoonDir) m.uniforms.uMoonDir = face; }); }
       q.fig.group.position.set(f.x, up + (w.night === "tower" ? 0 : ground(f.x, f.z, w.night)) - 2 * (f.sunk ?? 0), f.z); q.fig.group.rotation.y = f.yaw + Math.PI; const off = Math.hypot(f.x - p.x, f.z - p.z), near = off < 55 && (off < 3 || (f.x - p.x) * -Math.sin(p.yaw) + (f.z - p.z) * -Math.cos(p.yaw) > -1.5); q.fig.group.visible = near; if (near || ["wind", "blow"].includes(f.state)) { pose(f, q, dt); if (!near) q.fig.group.visible = false; const lines = off < 15; if (q.lines !== lines) { q.lines = lines; q.hulls ??= hullsOf(q.fig.group); for (const h of q.hulls) h.visible = lines; } // behind her nobody is drawn, and far off the pen of the frame is enough
       if (["wind", "blow"].includes(f.state) && f.cued && !(f.state === "blow" && f.hit)) warned = { f, q }; if (f.state === "wind" && !f.cued && w.turnOf === f.id) coming = { f, q }; if (hunting(f) && Math.hypot(f.x - p.x, f.z - p.z) < 5.5) close = 1; if (q.fig.group.visible && Math.hypot(f.x - p.x, f.z - p.z) < 26 && city.bodies?.[shadow]) city.bodies[shadow++].set(f.x, f.z, 0.36, 1.95 - 2 * (f.sunk ?? 0)); }
     }

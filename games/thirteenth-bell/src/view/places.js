@@ -209,7 +209,7 @@ title() {
       // The city below, upside down in the sky over the sea: the roofs point at you.
       const kinds = ["bayB_far", "bayC_far", "bayD_far", "bayA_far", "bayE_far", "bayF_far"], over = (x, y, z, p, k, lit, turn = 0) => items.push({ piece: p, at: [x, TOP + y, z], roll: Math.PI, turn, scale: k, lit, tint: [0.60, 0.76, 0.84] });
       const rows = fine ? 5 : 3, cols = fine ? 20 : 11, sharp = ["bayD_far", "bayA_far", "bayC_far"], hang = (x) => Math.min(3.5, 0.011 * (x - 13) * (x - 13)); // lowest in the middle, gone in the mist at both ends
-      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = -16 + i * ((fine ? 68 : 49) / cols) + r() * 1.6 + (j % 2) * 1.6, front = j > rows - 3; over(x, (fine ? 29.5 : 31.5) - (j + 5 - rows) * 1.7 + (r() - 0.5) * 2.6 + hang(x), -45 - (rows - j) * 1.9, (front ? sharp : kinds)[Math.floor(r() * (front ? 3 : 6))], fine ? [0.8, 0.85 + r() * 0.5, 0.7] : [1.25, 1.2 + r() * 0.45, 0.7], r() < 0.82 ? 1 : 0, (r() - 0.5) * 0.5); }
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = -16 + i * ((fine ? 68 : 49) / cols) + r() * 1.6 + (j % 2) * 1.6, front = j > rows - 3, y = (fine ? 29.5 : 31.5) - (j + 5 - rows) * 1.7 + (r() - 0.5) * 2.6 + hang(x); over(x, x > 19.5 && x < 32 ? Math.max(y, 26) : y, /* behind the bell no roof comes out under its rim, where it looked like a broken piece of it */ -45 - (rows - j) * 1.9, (front ? sharp : kinds)[Math.floor(r() * (front ? 3 : 6))], fine ? [0.8, 0.85 + r() * 0.5, 0.7] : [1.25, 1.2 + r() * 0.45, 0.7], r() < 0.82 ? 1 : 0, (r() - 0.5) * 0.5); }
       over(12.5, 24.5, -44, "tower", 0.42, 1);
       // Roofs in the mist far under the parapet.
       for (let i = 0; i < (fine ? 26 : 7); i++) { const a = (i / (fine ? 26 : 7)) * Math.PI * 2, d = 19 + r() * 26; items.push({ piece: kinds[Math.floor(r() * 6)], at: [Math.cos(a) * d, TOP - 24 + r() * 3, Math.sin(a) * d], turn: r() * 6, scale: 1.5, lit: r() < 0.3 ? 1 : 0 }); }
@@ -234,7 +234,7 @@ title() {
       g.add(falling({ box: [26, 18, 34], at: [-13, 0, -20], colors: ["#cfe6df", "#fff0cf"], size: 0.016, speed: 9, long: 30, glow: 0.2, count: fine ? MOTES : MOTES / 2 })); return g;
     },
   };
-  function lantern(g, at) { const l = stand([{ piece: "lantern", at: [0, 0, 0], lit: 1, scale: 1.15 }]); l.position.set(...at); g.add(l); return l; }
+  function lantern(g, at) { const l = stand([{ piece: "lantern", at: [0, 0, 0], lit: 1, scale: 1.15 }]); l.position.set(...at); const h = kit.glow(2.6, 2, 0.8); h.position.y = -0.48; l.add(h); g.add(l); return l; }
   /** Nil out of the fight: people.js makes him with the body of the Drowned. */
   function nil(g, at, turn, pose) { const p = person(g, "nil", at, turn, pose); if (p) p.nil = true; return p; }
 

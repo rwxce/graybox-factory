@@ -567,7 +567,21 @@ p = Piece("waylamp")  # the light Vesper keeps at the top of the steps. Its lant
 p.box("paint", (0, 0, 0.18), (0.62, 0.62, 0.5), DRESS2, 0.05, wob=0.02); p.tube("paint", [(0, 0, 0.3), (0, 0, 4.15)], 0.09, IRON, 7, r2=0.07); p.tube("paint", [(0, 0, 3.75), (0.35, 0, 4.25), (0.95, 0, 4.3), (1.25, 0, 4.05)], 0.055, IRON, 6); p.tube("paint", [(0, 0, 3.1), (0.4, 0, 3.6), (0.55, 0, 4.2)], 0.035, IRON, 5)
 p.lathe("paint", (1.25, 0, 3.55), [(0.42, 0), (0.42, 0.05), (0.2, 0.28), (0.07, 0.36), (0.05, 0.5)], RUST, 8, smooth=False); p.lathe("paint", (1.25, 0, 2.62), [(0, 0), (0.33, 0), (0.36, 0.09), (0.28, 0.12)], RUST, 8, smooth=False)
 for i in range(6): a = (i + 0.5) * math.tau / 6; p.box("paint", (1.25 + math.cos(a) * 0.33, math.sin(a) * 0.33, 3.14), (0.035, 0.035, 0.86), IRON, 0.004)
-p.lathe(I, (1.25, 0, 2.74), [(0, 0), (0.25, 0.02), (0.27, 0.4), (0.25, 0.78), (0, 0.8)], "#ffb648", 8, kind=3); done(p); R = keep
+p.lathe(I, (1.25, 0, 2.74), [(0, 0), (0.25, 0.02), (0.27, 0.4), (0.25, 0.78), (0, 0.8)], "#ffb648", 8, kind=3); done(p)
+p = Piece("rope")  # the ropewalkers' way out: a beam from the wall, the lamp at its end as over the steps, and a thick pale rope down to the hand. Origin at the foot of the wall, -y out of it
+HEMP, HEMP2 = "#eadfc4", "#b9ab8b"
+p.box("paint", (0, -0.45, 5.25), (0.2, 1.75, 0.2), WOOD, 0.03, wob=0.01); p.tube("paint", [(0, 0.02, 4.45), (0, -0.62, 5.2)], 0.06, WOOD2, 6); p.box("paint", (0, -0.03, 4.95), (0.36, 0.12, 1.2), WOOD2, 0.03); p.lathe("paint", (0, -0.5, 5.02), [(0.13, 0), (0.15, 0.05), (0.13, 0.1)], IRON, 8)
+p.tube("paint", [(0, -0.5, 5.12), (0.02, -0.5, 4.2), (-0.03, -0.49, 3.2), (0.02, -0.5, 2.2), (0.0, -0.5, 1.45)], 0.062, HEMP, 7)
+for z in (3.95, 3.1, 2.35, 1.62): p.lathe("paint", (-0.01, -0.5, z), [(0.05, -0.12), (0.125, -0.05), (0.13, 0.05), (0.05, 0.12)], HEMP, 8)
+p.tube("paint", [(math.sin(a * math.tau / 12) * 0.19, -0.5 + math.sin(a * math.tau / 12) * 0.03, 1.26 - math.cos(a * math.tau / 12) * 0.24) for a in range(13)], 0.052, HEMP, 6, cap=False)  # the loop for the hand
+p.tube("paint", [(0.03, -0.5, 1.5), (0.10, -0.52, 1.0), (0.05, -0.55, 0.4), (0.2, -0.6, 0.06)], 0.05, HEMP2, 6)
+for i in range(4): k = 0.34 - 0.03 * (i % 2); p.tube("paint", [(0.12 + math.cos(a * math.tau / 14) * k, -0.55 + math.sin(a * math.tau / 14) * k * 0.9, 0.05 + i * 0.085) for a in range(15)], 0.05, HEMP if i % 2 else HEMP2, 6, cap=False)
+p.box("paint", (0.62, -0.08, 1.95), (0.07, 0.22, 0.07), WOOD2, 0.01)  # and one more on its peg
+for i in range(3): p.tube("paint", [(0.62 + math.sin(a * math.tau / 14) * (0.2 + 0.02 * i), -0.10 - 0.05 * i, 1.62 + math.cos(a * math.tau / 14) * (0.33 + 0.02 * i)) for a in range(15)], 0.042, HEMP2 if i % 2 else HEMP, 6, cap=False)
+L = Vector((0, -1.2, 4.05)); p.tube("paint", [(0, -1.2, 5.2), (0, -1.2, 4.98)], 0.025, IRON, 5)
+p.lathe("paint", L + Vector((0, 0, 0.66)), [(0.30, 0), (0.30, 0.04), (0.14, 0.20), (0.05, 0.27)], RUST, 8, smooth=False); p.lathe("paint", L, [(0, 0), (0.24, 0), (0.26, 0.06), (0.20, 0.09)], RUST, 8, smooth=False)
+for i in range(6): a = (i + 0.5) * math.tau / 6; p.box("paint", L + Vector((math.cos(a) * 0.24, math.sin(a) * 0.24, 0.37)), (0.03, 0.03, 0.62), IRON, 0.004)
+p.lathe(I, L + Vector((0, 0, 0.08)), [(0, 0), (0.18, 0.02), (0.195, 0.29), (0.18, 0.56), (0, 0.57)], "#ffb648", 8, kind=3); done(p); R = keep
 def archway(name, w, h, top, ruin):
     p = Piece(name); leg = 1.0; D = 0.9
     for s in (-1, 1):

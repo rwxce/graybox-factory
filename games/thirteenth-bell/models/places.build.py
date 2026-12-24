@@ -188,7 +188,7 @@ done(p)
 p = Piece("lantern")  # hangs from its ring at the origin, 0.62 tall
 p.tube("paint", [(0.07 * math.sin(a), 0, -0.07 + 0.07 * math.cos(a)) for a in (i * math.tau / 10 for i in range(11))], 0.012, RUST, 5, cap=False); p.lathe("paint", (0, 0, -0.62), [(0, 0), (0.17, 0), (0.18, 0.05), (0.15, 0.06)], RUST, 8, smooth=False); p.lathe("paint", (0, 0, -0.27), [(0.18, 0), (0.18, 0.03), (0.09, 0.12), (0.03, 0.14)], RUST, 8, smooth=False)
 for i in range(8): a = (i + 0.5) * math.tau / 8; p.box("paint", (math.cos(a) * 0.155, math.sin(a) * 0.155, -0.41), (0.02, 0.02, 0.3), IRON, 0.004)
-p.lathe("inside", (0, 0, -0.56), [(0, 0), (0.09, 0.03), (0.1, 0.07), (0, 0.09)], "#ff7a2a", 7, kind=2); p.lathe("inside", (0, 0, -0.5), [(0, 0), (0.055, 0.04), (0.03, 0.12), (0, 0.19)], "#ffd27a", 6, kind=2); done(p)
+p.lathe("inside", (0, 0, -0.56), [(0, 0), (0.09, 0.03), (0.1, 0.07), (0, 0.09)], "#ff7a2a", 7, kind=2); p.lathe("inside", (0, 0, -0.5), [(0, 0), (0.055, 0.04), (0.03, 0.12), (0, 0.19)], "#ffd27a", 6, kind=2); p.lathe("inside", (0, 0, -0.55), [(0, 0), (0.115, 0.01), (0.125, 0.13), (0.115, 0.27), (0, 0.275)], "#ffb648", 8, kind=3); done(p)  # the glass is full of light, as in the lamp over the steps
 p = Piece("lamppost"); p.tube("paint", [(0, 0, 0), (0, 0, 2.9)], 0.06, IRON, 7, r2=0.045); p.tube("paint", [(0, 0, 2.7), (-0.35, 0, 2.98), (-0.85, 0, 2.95), (-0.95, 0, 2.83)], 0.035, IRON, 6); p.tube("paint", [(0, 0, 2.2), (-0.3, 0, 2.5), (-0.45, 0, 2.93)], 0.022, IRON, 5); p.box("paint", (0, 0, 0.1), (0.42, 0.42, 0.3), DRESS2, 0.05, wob=0.02); done(p)
 
 # ---------- her own house, alive: open towards the camera ----------

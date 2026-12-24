@@ -59,7 +59,7 @@ export const MOUTHS = [
 /** The way out: up the steps, past here. The ropewalkers' rope hangs in the newest street. */
 export const EXIT = { x: [-3, 3], z: 4.5 };
 export const START = { x: 0, z: 2, yaw: 0 }; // yaw 0 looks north, down the street
-export const ROPES = { 1: { x: 7.6, z: -74 }, 2: { x: -44, z: -78.5 }, 3: { x: 54.5, z: -63.2 }, 4: { x: 17, z: -120 }, 5: { x: 17, z: -120 } };
+export const ROPES = { 1: { x: 7.6, z: -74 }, 2: { x: -44, z: -78.5 }, 3: { x: 54.5, z: -63.2 }, 4: { x: 17.9, z: -121 }, 5: { x: 17.9, z: -121 } };
 /** The top of the bell tower, for the duel: a floor of its own, far from the rest. */
 export const TOWER = { x: [-7, 7], z: [-7, 7] };
 

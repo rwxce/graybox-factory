@@ -9,7 +9,7 @@ import { bot } from "./sim/bots.js";
 import { HOMES } from "./sim/map.js";
 import { back, keep } from "./sim/points.js";
 import { DISTRICTS, NIGHTS, endNight, goesOn, litDistricts, newRun, rngOf, shareOut } from "./sim/run.js";
-import { createAlive, createNight, exposed, hunting, inView, learnt as knows, step, yawTo } from "./sim/world.js";
+import { createAlive, createNight, exposed, guards, hunting, inView, learnt as knows, step, yawTo } from "./sim/world.js";
 import { t } from "./strings.js";
 import { tune } from "./tuning.js";
 import { createHud } from "./ui/hud.js";
@@ -95,6 +95,7 @@ function teach(w) {
   const other = w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 5); if (w.can?.kind === "spare" && !other) return hud.hint("hSpare", names); if (w.can?.kind === "full") return hud.hint("hFull");
   const f = w.foes.find((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 4.5 && w.turnOf === q.id) ?? w.foes.find((q) => exposed(q) && Math.hypot(q.x - p.x, q.z - p.z) < 3.2);
   const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
+  if (blow === "light" && f.cued && !inView(p, f) && guards(p, f)) return hud.hint("hNowGuard", names); // the guard covers more than the picture shows
   if (blow && !inView(p, f)) return hud.hint(Math.sin(yawTo(p, f) - p.yaw) > 0 ? "hLeft" : "hRight"); // the arrow shows the side
   const hid = !f && w.foes.find((q) => hunting(q) && !inView(p, q) && Math.hypot(q.x - p.x, q.z - p.z) < 9); if (hid) return hud.hint(Math.sin(yawTo(p, hid) - p.yaw) > 0 ? "hLeft" : "hRight"); // seen by somebody she does not see
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
@@ -112,6 +113,7 @@ function hear(e, w) {
   if (["take", "parry", "slip"].includes(e.name)) mark(e.name); if (e.name === "break") mark("strike"); if (e.name === "cover" && w.night > 1) mark("cover"); if (e.name === "block") hud.hint("hEarly", {}, 2.2); if (e.name === "clang" && !e.peace) hud.hint("hShut", {}, 1.8); if (e.name === "winded" || e.name === "guardBroken") hud.hint("hWinded", {}, 1.4); if (e.name === "wound" && e.unguardable) hud.hint("hDodge", input.names(), 2.6);
   if (e.name === "noticed" && w.covered) hud.hint("hNear", {}, 2.6); if (e.name === "take" && w.night === 1) hud.hint("hTaken", { n: w.embers }, 4);
   if (e.name === "parry" && e.on) hud.hint("hOn", {}, 0.9);
+  if (e.name === "short") hud.hint("hShort", {}, 2);
   if (e.name === "spill") hud.hint("hSpill", { n: e.left }, 3); if (e.name === "yields") hud.say(pick(LINES.yields, lang), "", 4.5);
   if (e.name === "tale") { const h = HOMES.find((q) => q.id === e.id); if (!w.alive) hud.say(pick(TALES[h.tale], lang)); if (!run.tales.includes(e.id)) run.tales.push(e.id); }
   if (e.name === "captain") hud.say(pick(LINES.captain, lang)); if (e.name === "captainStops") hud.say(pick(LINES.captainStops, lang), "", 4); if (e.name === "take" && w.night === 1) mark("home");

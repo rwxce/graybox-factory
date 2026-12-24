@@ -40,3 +40,15 @@ Round 4 (a new critic, all ten pictures). Street passes on both lists. Serious:
 | duel, floor | "dry and flat", hardly a shadow under Nil or the bell | 4 | puddles that mirror moon, windows, sea, bell and Nil; contact and moon shadows |
 | dawn, Oda | twice side by side, straight cut edge | 4 | the figures are not on the wall while their portraits speak; the edge fades |
 | phone fight, stick | covers the hand and the ember | 4 | a thin ring with nothing behind it |
+
+## The clean critic (scores everything once, without seeing earlier scores)
+
+Every score 3 or more and every shot 4.0 or more; three different faults called serious.
+
+| Fault | What was done |
+|---|---|
+| Duel: the tip of the hanging tower sticks out under the bell | sent to the city worker |
+| Phone fight: the Drowned at arm's length is a tangle | sent to the people worker |
+| Dawn: Oda fades out over the floor and the words | the portraits have a plain dark frame, no fading edge |
+| Duel: the lantern is cut by the bottom edge | left: it goes down on purpose when somebody is close, or it hides the blade |
+| Title: the lantern looks unlit | sent to the city worker |

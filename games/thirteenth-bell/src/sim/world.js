@@ -51,7 +51,7 @@ export function createNight(run, night, rnd) {
   const w = {
     night, time: 0, stroke: 0, water: 0, outcome: null, hard: HARD[night], give,
     player: { x: start.x, z: start.z, y: ground(start.x, start.z, night), yaw: start.yaw, pitch: 0, vx: 0, vz: 0, stride: 0 },
-    wounds: 0, maxWounds: 3 + (give.infirmary ? 1 : 0), breath: 100, embers: tower ? 0 : run.carried, covered: false, seen: false,
+    wounds: 0, maxWounds: 3 + (give.infirmary ? 1 : 0), breath: 100, embers: tower ? 0 : run.carried, beam: !!run.kept, covered: false, seen: false,
     guard: { up: false, since: 9, down: 9 }, dodge: { t: 9, x: 0, z: 0, next: 0 }, swing: { t: 9, hit: true, side: 1, stun: 0 }, hurt: 9,
     hand: { kind: null, id: null, t: 0, need: 1 }, can: null, broken: 0, spared: 0, finished: 0, foes: [], turnOf: null, wait: 0,
     homes: Object.fromEntries(Object.entries(run.homes).map(([id, h]) => [id, { ...h }])), taken: 0, given: 0, captain: "", captainAt: null, calm: 0, risen: 0, sealed: night === 4, tales: [...run.tales], lesson: { ...(run.lesson ?? LEARNT) }, slow: false, events: [], was: { strike: false, dodge: false, guard: false }, decisions: 0,
@@ -194,6 +194,8 @@ function fight(w, input, dt) {
   Object.assign(was, { strike: !!input.strike, dodge: !!input.dodge });
 }
 
+/** Whether her guard, held as she looks now, covers that one. */
+export const guards = (p, f) => facing(p, f) < 1.15;
 const facing = (a, b) => Math.abs(turn(yawTo(a, b) - a.yaw));
 function land(w) {
   const p = w.player, f = w.foes.filter((q) => !q.spared && !["gone", "ending", "spared"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75).sort((a, b) => (b.state !== "kneel") - (a.state !== "kneel") || facing(p, a) - facing(p, b))[0]; // while another stands, no cut falls on the one who kneels
@@ -223,7 +225,7 @@ function arrive(w, f) {
   const p = w.player, d = far(p, f), heavy = f.kind === "heavy", at = { x: p.x + (f.x - p.x) * 0.35, z: p.z + (f.z - p.z) * 0.35, y: 1.35 };
   if (d > REACH + 0.25 || facing(f, p) > 0.9 || !sees(f, p, w.night)) { f.missed = heavy || d > REACH + 0.25; if (heavy && w.dodge.t < 1) w.lesson.dodge++; say(w, "whiff", f, { kind: f.kind }); return; }
   if (w.dodge.t < tune.dodgeSafe + tune.dodgeGrace) { f.missed = heavy; if (heavy) w.lesson.dodge++; say(w, "slip", at, { kind: f.kind }); return; }
-  const g = w.guard, faces = facing(p, f) < 1.15;
+  const g = w.guard, faces = guards(p, f);
   if (!heavy && g.up && faces) {
     if (g.good && g.since <= tune.parryWindow) { w.breath = Math.min(100, w.breath + 12); f.combo = 0; w.lesson.guard++;
       // On the tower one good guard is not enough: the more coral he loses, the longer he goes on before he opens, and the last of it cannot be guarded.
@@ -249,7 +251,7 @@ export function handFor(w) {
   if (k) return { kind: "spare", id: k.id, need: 0.9 };
   if (w.night === "tower") return null;
   const h = homeAt(p.x, p.z);
-  if (h && Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 2.4) {
+  if (h && Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 3.3) {
     const q = w.homes[h.id];
     if (q.left > 0) return w.embers < LANTERN ? { kind: "take", id: h.id, need: tune.takeSeconds } : { kind: "full", id: h.id, need: 0 };
     if (w.night >= 5 && w.embers > 0 && ["taken", "cold"].includes(q.state)) return { kind: "give", id: h.id, need: tune.giveSeconds };
@@ -264,6 +266,7 @@ function hands(w, input, dt) {
   if (here && !w.tales.includes(here.id)) { w.tales.push(here.id); say(w, "tale", here.hearth, { id: here.id }); }
   if (!input.hand || !can || can.kind === "full" || w.swing.t < SWING || w.guard.up || w.dodge.t < tune.dodgeSafe) {
     if (input.hand && can?.kind === "full" && !w.was.full) say(w, "full");
+    if (input.hand && !can && here && w.homes[here.id]?.left > 0 && !w.was.short) say(w, "short"); w.was.short = !!input.hand && !can;
     w.was.full = !!input.hand && can?.kind === "full";
     if (h.kind) { h.kept = { kind: h.kind, id: h.id, t: h.t }; h.kind = null; h.t = 0; } else if (h.kept) { h.kept.t -= dt * 0.35; if (h.kept.t <= 0) h.kept = null; } return;
   }
@@ -290,7 +293,7 @@ function surface(w, dt) {
   const p = w.player, busy = w.hand.kind || w.foes.some((f) => hunting(f) || ["surface", "kneel", "search"].includes(f.state));
   if (busy) { w.calm = 0; return; }
   w.calm += dt * (w.covered ? 0.3 : 1);
-  if (w.calm < tune.surfaceAfter - tune.surfaceEmber * w.embers || homeAt(p.x, p.z) || p.z > -14) return;
+  if (w.calm < tune.surfaceAfter + (w.beam ? tune.beamCalm : 0) - tune.surfaceEmber * w.embers || homeAt(p.x, p.z) || p.z > -14) return;
   w.calm = 0; const many = w.embers >= 5 ? 2 : 1;
   for (let k = 0; k < many; k++) rise(w, 11 + (w.risen % 3) * 1.5 + k * 2.5);
 }

@@ -64,11 +64,11 @@ button, input { font: inherit; color: inherit; }
 /* a scene */
 .screen-talk { display: grid; align-items: end; justify-items: center; padding-bottom: env(safe-area-inset-bottom); }
 .talk { display: grid; grid-template-columns: auto 1fr; width: min(980px, 100%); align-items: end; cursor: pointer; }
-.talk .face { width: clamp(120px, 24vw, 290px); max-height: 62vh; aspect-ratio: 4 / 5; background: center bottom / contain no-repeat; margin-right: -18px; z-index: 1; filter: drop-shadow(0 0 1px #050a10); mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.talk .face { width: clamp(120px, 24vw, 290px); max-height: 62vh; aspect-ratio: 4 / 5; background: center bottom / contain no-repeat; z-index: 1; background-color: #10202b; border: 1px solid rgba(217, 205, 180, 0.45); border-bottom: 0; }
 .talk .said { position: relative; background: var(--panel); border-top: 1px solid rgba(217, 205, 180, 0.45); padding: 16px 24px 12px 38px; min-height: 148px; display: grid; grid-template-rows: auto 1fr auto; gap: 4px; }
 .talk .name { color: var(--mist); font-weight: 700; letter-spacing: 0.04em; } .talk .words { font-size: clamp(18px, 2.2vw, 23px); min-height: 3em; color: var(--ink); max-width: none; }
 .talk .tools { display: flex; justify-content: space-between; gap: 10px; } .talk .tools button { min-height: 44px; font-size: 15px; }
-.talk[data-who="iria"] { grid-template-columns: 1fr auto; } .talk[data-who="iria"] .face { order: 2; margin: 0 0 0 -18px; } .talk[data-who="iria"] .said { padding: 16px 38px 12px 24px; }
+.talk[data-who="iria"] { grid-template-columns: 1fr auto; } .talk[data-who="iria"] .face { order: 2; margin: 0; } .talk[data-who="iria"] .said { padding: 16px 38px 12px 24px; }
 
 /* the day */
 .screen-day { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; }
