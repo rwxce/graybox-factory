@@ -135,6 +135,7 @@ function teach(w) {
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
   if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names);
   if (hud.told) return; // an answer to something just done stays until it has been read
+  if (w.lamp.lit && !w.seen && (w.stroke === tune.riseFrom || (w.stroke === 12 && !w.sealed)) && w.time % tune.strokeSeconds < 6) return hud.hint(w.stroke === 12 ? "hLast" : w.give.ropewalk && !w.sealed ? "hBackRope" : "hBack"); // the sea does not wait for a lesson to be learnt
   if (wantsLight(w)) return hud.hint("hLight", names); if (!did.lit && !w.lamp.on) return; // the lantern is told first
   if (w.lamp.on && !w.lamp.lit) return; // she is lighting it: that is what there is to look at
   if (w.night === 1 && !w.seen && !knows(w)) { if (once("walk")) return hud.hint("hWalk", names); if (once("look")) return hud.hint("hLook", names); if (once("pause") && lasts("pause", 6)) return hud.hint("hPause", names); }

@@ -18,8 +18,8 @@ export async function shot(id, game, { newRun }) {
   else if (name === "home") still(2, (w, p) => { Object.assign(p, { x: -6.6, z: -31, yaw: Math.PI / 2, pitch: -0.05 }); w.embers = 1; w.homes.cradle = { state: "lit", left: 1 }; });
   else if (["lampdown", "lamphalf", "lamplit"].includes(name)) { // at the top of the steps: before, the match at the wick, and after
     game.start(1, { bare: true, seed: 7 }); const w = game.world, l = w.lamp; if (innerHeight < 500 || innerWidth < 500) game.thumbs(); w.lesson.lamp = 0;
-    if (name !== "lampdown") { game.setInput({ lamp: true }); await wait(80); game.setInput({ lamp: false }); while (l.t < (name === "lamphalf" ? 2.06 : 3.6)) await wait(8); } else await wait(1300); w.frozen = true; game.setInput(null); }
-  else if (name === "film") { const t = { vesper: 6.4, ebb: 4.3, divers: 4.4, ember: 2.7, climb: 6.2, grip: 2.4, gone: 4.6, oda: 3, hook: 2.35, down: 3.3 }[size] ?? 1; await game.film(size, t); if (innerHeight < 500 || innerWidth < 500) game.thumbs(); }
+    if (name !== "lampdown") { game.setInput({ lamp: true }); await wait(80); game.setInput({ lamp: false }); while (l.t < (name === "lamphalf" ? 2.18 : 3.6)) await wait(8); } else await wait(1300); w.frozen = true; game.setInput(null); }
+  else if (name === "film") { const t = { vesper: 6.4, ebb: 4.3, divers: 4.4, ember: 2.7, climb: 6.2, grip: 2.4, gone: 4.6, oda: 3, hook: 2.0, down: 3.3 }[size] ?? 1; await game.film(size, t); if (innerHeight < 500 || innerWidth < 500) game.thumbs(); }
   else if (name === "alive") { game.start("alive"); const w = game.world, p = w.player; w.frozen = true; game.bare(true); Object.assign(p, { x: -12, z: -67, yaw: Math.PI / 2 }); p.y = ground(p.x, p.z, 4); }
   else if (name === "dawn") game.dawn(4, 3);
   else if (name === "day") { game.dawn(4, 3); await wait(500); game.menu.data.talk?.then?.(); }

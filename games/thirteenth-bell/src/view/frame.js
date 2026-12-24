@@ -37,7 +37,8 @@ float edge(vec2 uv, vec2 s) {
   float curve = abs(z4.x + z4.y - 2.0 * cz) + abs(z4.z + z4.w - 2.0 * cz), away = smoothstep(6.0, 40.0, z), at = mix(0.02, 0.14, away);
   float dep = smoothstep(at, at * 3.0, curve / z) * mix(1.0, 0.42, smoothstep(9.0, 34.0, z)) * (1.0 - smoothstep(45.0, 85.0, z));
   float nor = smoothstep(0.32, 0.85, length(a.xy - b.xy) * 0.6 + length(d.xy - e.xy) * 0.6) * 0.8 * (1.0 - smoothstep(5.0, 19.0, z));
-  return max(dep, nor);
+  vec4 front = a.z > 0.01 && a.z < c.z ? a : c; if (b.z > 0.01 && b.z < front.z) front = b; if (d.z > 0.01 && d.z < front.z) front = d; if (e.z > 0.01 && e.z < front.z) front = e; // water has no contour: where a wall of sea is what stands in front, no line
+  return max(dep, nor) * (abs(front.w - 904.0) < 0.5 ? 0.08 : 1.0);
 }
 void main() {
   vec2 uv = vUv;

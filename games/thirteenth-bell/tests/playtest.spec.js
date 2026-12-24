@@ -213,3 +213,8 @@ test("on a phone the look does not lean to somebody behind a wall, and in front 
   });
   expect(turned.by, `turned ${turned.by}`).toBeLessThan(0.05); expect(turned.can).toBe("take"); expect(turned.hint).toMatch(/ember/i); await context.close();
 });
+
+test("the warning that the sea comes back does not wait behind the lesson of walking", async ({ page }) => {
+  await open(page); await page.evaluate(() => { const g = window.__game; g.start(1); const w = g.world; w.foes = []; Object.assign(w.lamp, { on: true, lit: true, t: 9 }); }); await expect(page.locator("#hint")).toContainText("to walk");
+  await page.evaluate(() => { const w = window.__game.world; w.time = 8 * window.__game.tune.strokeSeconds + 0.5; }); await page.waitForFunction(() => window.__game.world.stroke === 9); await expect(page.locator("#hint")).toContainText(/ninth/i);
+});

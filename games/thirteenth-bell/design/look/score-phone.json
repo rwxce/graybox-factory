@@ -4,93 +4,93 @@
    "reads": 4,
    "palette": 5,
    "light": 4,
-   "depth": 4,
+   "depth": 3,
    "finish": 4,
    "faults": [
     {
-     "what": "the menu lies over the lower steps and hides where they enter the sea",
-     "where": "x 490-820, y 212-382",
+     "what": "the menu covers the foot of the steps, so where they enter the sea is not seen",
+     "where": "x 490-820, y 212-385",
      "serious": false
     }
    ]
   },
   "street": {
    "reads": 4,
-   "palette": 4,
+   "palette": 5,
    "light": 4,
    "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "moon and crest of the sea are out of the picture; the sea is a strip at the top",
-     "where": "x 475-680, y 0-90",
+     "what": "two flames in the lantern where there is one ember",
+     "where": "x 222-255, y 250-330",
      "serious": false
     },
     {
-     "what": "the sword, the lantern and the feet are cut or nearly cut by the lower edge",
-     "where": "x 180-515, y 280-390",
+     "what": "the Drowned's sword and feet are cut by the bottom edge",
+     "where": "x 345-510, y 285-390",
      "serious": false
     },
     {
-     "what": "two equal flames: one ember is not read at once",
-     "where": "x 220-255, y 255-330",
+     "what": "the held-back sea is cut at its top and is only a strip of curtain",
+     "where": "x 470-680, y 0-120",
      "serious": false
     }
    ]
   },
   "rising": {
    "reads": 4,
-   "palette": 4,
+   "palette": 5,
    "light": 4,
    "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "the blade almost touches the far figure, which is small and hard to make out",
-     "where": "x 500-580, y 190-300",
+     "what": "the five embers are one pile of fire and cannot be counted",
+     "where": "x 215-260, y 265-335",
      "serious": false
     },
     {
-     "what": "the five embers melt into one fire",
-     "where": "x 215-260, y 265-340",
+     "what": "the farther figure is small, right over the blade's tip",
+     "where": "x 500-575, y 190-245",
      "serious": false
     }
    ]
   },
   "duel": {
    "reads": 4,
-   "palette": 4,
+   "palette": 5,
    "light": 4,
    "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "the stick covers the lantern and the hand, so its flame is hard to find",
-     "where": "x 22-190, y 262-390",
+     "what": "the stick lies over the lantern hand and the lantern",
+     "where": "x 22-127, y 262-367",
      "serious": false
     },
     {
-     "what": "blade and hand stand against Nil's side and join his outline",
-     "where": "x 520-600, y 222-390",
+     "what": "the city above is cut by the top edge and can be taken for a castle",
+     "where": "x 245-630, y 0-115",
      "serious": false
     }
    ]
   },
   "fight": {
    "reads": 4,
-   "palette": 4,
+   "palette": 5,
    "light": 4,
    "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "the stick lies on the left hand and the lantern",
-     "where": "x 22-190, y 205-390",
+     "what": "the stick lies over the lantern hand and the lantern",
+     "where": "x 22-127, y 262-367",
      "serious": false
     },
     {
-     "what": "the label of the hand button is lost on the pale shells and the stone",
-     "where": "x 755-810, y 192-248",
+     "what": "the Drowned's body is a crowded mix of coral, plates and cloth at this size",
+     "where": "x 385-530, y 230-390",
      "serious": false
     }
    ]
@@ -99,22 +99,17 @@
    "reads": 4,
    "palette": 4,
    "light": 4,
-   "depth": 3,
-   "finish": 3,
+   "depth": 4,
+   "finish": 4,
    "faults": [
     {
-     "what": "the sea wall stops in the air over flat haze and a small straight-sided fall hangs under it",
-     "where": "x 310-535, y 90-215",
+     "what": "the small fall of water at the street end has straight sides",
+     "where": "x 397-445, y 145-210",
      "serious": false
     },
     {
-     "what": "far houses are flat blue cut-outs against the detailed water",
-     "where": "x 235-285, y 105-140 and x 412-435, y 100-150",
-     "serious": false
-    },
-    {
-     "what": "shells behind the buttons muddle their labels",
-     "where": "x 680-800, y 215-300",
+     "what": "the shells on the wall run behind the buttons",
+     "where": "x 735-815, y 195-300",
      "serious": false
     }
    ]
@@ -122,42 +117,32 @@
   "lamphalf": {
    "reads": 4,
    "palette": 4,
-   "light": 4,
-   "depth": 3,
-   "finish": 3,
+   "light": 3,
+   "depth": 4,
+   "finish": 4,
    "faults": [
     {
-     "what": "the buttons are half faded: broken words and rings over the shells look like a drawing fault",
-     "where": "x 617-820, y 190-366",
+     "what": "the new flame throws no light on the hands, the bars or the sleeves",
+     "where": "x 240-450, y 165-310",
      "serious": false
     },
     {
-     "what": "the sea wall ends in the air over haze",
-     "where": "x 340-535, y 90-215",
-     "serious": false
-    },
-    {
-     "what": "the big plain sleeves take a third of the picture and the flame is small",
-     "where": "x 0-700, y 160-390",
+     "what": "the faded buttons lie half visible over the shells and look like dirt",
+     "where": "x 615-820, y 185-365",
      "serious": false
     }
    ]
   },
   "lamplit": {
    "reads": 4,
-   "palette": 4,
+   "palette": 5,
    "light": 4,
-   "depth": 3,
+   "depth": 4,
    "finish": 4,
    "faults": [
     {
-     "what": "the sea wall ends in the air over haze with a small straight-sided fall under it",
-     "where": "x 310-535, y 90-215",
-     "serious": false
-    },
-    {
-     "what": "the stick lies on the sleeve and the sash",
-     "where": "x 22-165, y 262-366",
+     "what": "the warm ground ends in a nearly straight line across the street",
+     "where": "x 290-560, y 305-320",
      "serious": false
     }
    ]
@@ -165,71 +150,56 @@
   "film-ebb": {
    "reads": 4,
    "palette": 4,
-   "light": 3,
+   "light": 4,
    "depth": 4,
    "finish": 3,
    "faults": [
     {
-     "what": "the houses are plain boxes without windows, set on the water with a sharp straight base",
-     "where": "x 45-250, y 65-165 and x 505-815, y 65-145",
+     "what": "the middle houses are plain boxes with one texture and no windows",
+     "where": "x 50-350, y 65-170; x 510-820, y 65-155",
      "serious": false
     },
     {
-     "what": "foam lies in loose patches on open water and is missing round most houses",
-     "where": "x 0-430, y 140-300",
-     "serious": false
-    },
-    {
-     "what": "even grey-teal light with no ink or deep shadow, unlike the other shots",
-     "where": "x 0-844, y 90-390",
+     "what": "the foam breaks into pixelled crumbs",
+     "where": "x 60-420, y 170-330",
      "serious": false
     }
    ]
   },
   "film-divers": {
    "reads": 4,
-   "palette": 4,
+   "palette": 5,
    "light": 4,
    "depth": 4,
-   "finish": 4,
+   "finish": 3,
    "faults": [
     {
-     "what": "the three stand stiff in the same coat, posing more than coming down",
-     "where": "x 135-585, y 60-270",
-     "serious": false
-    },
-    {
-     "what": "the subtitle box covers most of the lanterns' light in the water",
-     "where": "x 78-766, y 298-368",
+     "what": "the same smooth, simple doll three times, plainer than the stone round it",
+     "where": "x 150-300, y 60-270; x 320-380, y 128-248; x 488-580, y 110-255",
      "serious": false
     }
    ]
   },
   "film-climb": {
-   "reads": 3,
+   "reads": 4,
    "palette": 4,
    "light": 4,
    "depth": 4,
    "finish": 3,
    "faults": [
     {
-     "what": "the steps are not recognised: a paved slab, most of it under the subtitle",
-     "where": "x 350-844, y 240-390",
+     "what": "the two hands only meet at the fists; no grip is drawn",
+     "where": "x 500-535, y 190-210",
      "serious": false
     },
     {
-     "what": "she leans back with a foot hanging over the water: floating or falling, not pulling",
-     "where": "x 500-622, y 138-322",
+     "what": "the young woman reads as a young man, leaning back more than pulling",
+     "where": "x 520-690, y 125-330",
      "serious": false
     },
     {
-     "what": "the subtitle touches her feet",
-     "where": "x 515-595, y 300-335",
-     "serious": false
-    },
-    {
-     "what": "the wave is a far curtain behind calm water",
-     "where": "x 85-415, y 0-145",
+     "what": "the wall of water stands far behind like a curtain and does not chase them",
+     "where": "x 90-440, y 0-150",
      "serious": false
     }
    ]
@@ -242,13 +212,13 @@
    "finish": 4,
    "faults": [
     {
-     "what": "his sleeve is a stiff, straight tube",
-     "where": "x 288-418, y 185-328",
+     "what": "the sleeve is a stiff, angular tube",
+     "where": "x 285-420, y 185-328",
      "serious": false
     },
     {
-     "what": "the subtitle covers the place where the arm leaves the water",
-     "where": "x 293-550, y 318-370",
+     "what": "the subtitle covers the front of the ripples close under the sleeve",
+     "where": "x 295-550, y 325-370",
      "serious": false
     }
    ]
@@ -261,18 +231,8 @@
    "finish": 4,
    "faults": [
     {
-     "what": "black slits in the joints of the steps like holes in the model",
-     "where": "x 312-324, y 142-242",
-     "serious": false
-    },
-    {
-     "what": "the figure is very dark and the pose is between sitting and crouching",
-     "where": "x 405-482, y 192-306",
-     "serious": false
-    },
-    {
-     "what": "the subtitle covers most of the still water under her",
-     "where": "x 307-537, y 326-370",
+     "what": "the pose is between sitting and stepping",
+     "where": "x 405-480, y 245-305",
      "serious": false
     }
    ]
@@ -281,22 +241,17 @@
    "reads": 3,
    "palette": 4,
    "light": 4,
-   "depth": 4,
+   "depth": 3,
    "finish": 3,
    "faults": [
     {
-     "what": "the water fills the street and its foot is out of the picture: it reads as a wave rising on her, not as a wall falling; no street shows over it",
-     "where": "x 60-770, y 45-390",
-     "serious": false
+     "what": "the falling water has an ink outline and a cut side: it reads as a painted cloth across the street",
+     "where": "x 60-778, y 88-368",
+     "serious": true
     },
     {
-     "what": "the right side ends on a straight cut before the wall",
-     "where": "x 725-785, y 130-390",
-     "serious": false
-    },
-    {
-     "what": "the inked, notched crest looks like cut paper",
-     "where": "x 120-740, y 45-140",
+     "what": "the wave hides nearly all of the street and the far sea is cut off, so 'falling' is not clear",
+     "where": "x 60-778, y 0-368",
      "serious": false
     }
    ]
