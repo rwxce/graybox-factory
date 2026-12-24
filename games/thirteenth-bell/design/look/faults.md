@@ -64,3 +64,16 @@ Third look, all pictures taken again with the controls on in every phone shot: b
 After it, both sets of target shots were taken and scored again: both gates pass.
 
 Last look, after the door frames: both gates pass, no serious fault. Left, small: the open door inside the houses is a plain brown sheet without planks; two strands of seaweed hang across one doorway; a slab of stone fills half the lit doorway in the phone fight.
+
+## The opening (eight rounds, each with a critic who had not seen the game)
+
+The last round names **no serious fault**, but the gate stays red: finish 3 in the shots below, and reads 3 in film-down. The scores are the critic's own. What is left:
+
+| Shot | Critic's words | Where |
+|---|---|---|
+| film-down | a low hump with sloping ends; in a still picture it can be taken for a wave that comes; an ink line on its crest; drops without direction | computer, phone |
+| film-climb | the foam is flat pale sheets, like ice; the clasped hands are small; the boy's face is dark | computer, phone |
+| film-grip | his wet sleeve is stiff and cracked, like a log; her wrist is a straight block | computer, phone |
+| film-gone | the hips hang in the air, the feet are in front of the riser; the dark figure is one shape | computer, phone |
+| film-ebb | the houses at the sides are plain boxes alike, with black windows; foam in hard patches; on the phone only a strip of the wall of sea | computer, phone |
+| film-hook | her open hand lies over the ring and does not close on it; the old woman's braid is beads, a hard shadow cuts her face | computer |
