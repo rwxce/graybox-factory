@@ -1,8 +1,10 @@
 // All sound is made here with Web Audio: wind, static, the generator, steps, doors, and the voices.
 // A voice is a buzzing source pushed through three formant filters that follow the vowels of the line, so it
-// speaks in the rhythm of the words without being words; the radio chain then crushes it. Subtitles carry meaning.
+// says the vowels of every word and nothing else (vowels.ts); the radio chain then crushes it. Subtitles carry meaning.
 import { tune } from './tuning.js'
 import type { Who } from './lines'
+import { langIndex } from './strings'
+import { vowels } from './vowels'
 
 type Bus = 'desk' | 'hand' | 'room' | 'whisper' | 'far'
 const VOICES: Record<string, { f0: number; form: number; wave: OscillatorType; wobble: number; rough: number }> = {
@@ -20,7 +22,7 @@ const VOICES: Record<string, { f0: number; form: number; wave: OscillatorType; w
   whisper: { f0: 0, form: 1.0, wave: 'sawtooth', wobble: 0, rough: 0 },
 }
 const VOWEL: Record<string, [number, number, number]> = {
-  a: [800, 1250, 2600], e: [500, 1850, 2550], i: [300, 2250, 2950], o: [500, 900, 2450], u: [330, 800, 2300], y: [300, 2100, 2800],
+  a: [800, 1250, 2600], e: [500, 1850, 2550], i: [300, 2250, 2950], o: [500, 900, 2450], u: [330, 800, 2300],
 }
 
 export class Sound {
@@ -161,15 +163,14 @@ export class Sound {
   }
   private click(peak: number, f: number, dur: number) { if (!this.live) return; this.burst(this.ctx!.currentTime, dur, peak, 'highpass', f, 0.7) }
 
-  // Speak `text` over `seconds`. The rhythm follows the syllables, the colour follows the vowels.
+  // Speak `text` over `seconds`: its vowels, joined inside a word and apart between words.
   speak(text: string, who: Who, bus: Bus, seconds: number) {
     if (!this.live || who === 'me') return
     const ctx = this.ctx!, v = VOICES[who] ?? VOICES.jan, out = this.buses[bus], t0 = ctx.currentTime + 0.05
-    const words = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean)
-    const syl: { v: string; c: string; gap: number }[] = []
-    for (const w of words) {
-      const groups = w.match(/[^aeiouy]*[aeiouy]+/g) ?? [w]
-      groups.forEach((g, i) => syl.push({ v: g.replace(/[^aeiouy]/g, '')[0] ?? 'e', c: g.replace(/[aeiouy]/g, ''), gap: i === groups.length - 1 ? (/[.,?!…]$/.test(w) ? 0.28 : 0.06) : 0 }))
+    const syl: { v: string; gap: number }[] = [], lang = ['ca', 'es', 'en'][langIndex]
+    for (const w of text.split(/\s+/).filter(Boolean)) {
+      const said = vowels(w, lang)
+      said.forEach((v, i) => syl.push({ v, gap: i < said.length - 1 ? 0 : /[.,:?!…]$/.test(w) ? 0.28 : 0.09 }))
     }
     const total = syl.reduce((s, x) => s + 1 + x.gap * 6, 0), unit = (seconds * 0.92) / Math.max(1, total)
     const whisper = who === 'whisper' || v.f0 === 0
@@ -190,9 +191,7 @@ export class Sound {
       filters[0].frequency.setTargetAtTime(f1 * v.form, t, 0.02); filters[1].frequency.setTargetAtTime(f2 * v.form, t, 0.02); filters[2].frequency.setTargetAtTime(f3 * v.form, t, 0.03)
       if (freq) { const decl = 1 - 0.18 * (i / syl.length), q = /\?$/.test(text.trim()) && i > syl.length - 3 ? 1.25 : 1; freq.setTargetAtTime(v.f0 * decl * q * (1 + (Math.random() - 0.5) * v.wobble * 2), t, 0.03) }
       const peak = whisper ? 0.5 : 0.5 + Math.random() * 0.2
-      amp.gain.setTargetAtTime(peak, t, 0.015); amp.gain.setTargetAtTime(0.02, t + d * 0.7, 0.03)
-      if (/[sfxzc]/.test(s.c)) this.burst(t, d * 0.35, 0.12, 'highpass', 3800, 0.8, out)
-      else if (/[tkpbdg]/.test(s.c)) this.burst(t, 0.03, 0.18, 'bandpass', 1800, 1, out)
+      amp.gain.setTargetAtTime(peak, t, 0.015); amp.gain.setTargetAtTime(s.gap ? 0.02 : 0.2, t + d * (s.gap ? 0.7 : 0.8), 0.03)
       t += d + s.gap * unit * 6
     })
     amp.gain.setTargetAtTime(0, t, 0.05)
