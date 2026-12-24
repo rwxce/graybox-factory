@@ -30,8 +30,9 @@ export function createInput(canvas, { active, choosing, pause }) {
   // The mouse was lost to a window or a remote desktop: a click on the picture asks for it again.
   canvas.addEventListener("click", () => { if (active() && used === "keys" && !document.pointerLockElement) mouse.grab(); });
   const turn = (dx, dy, k) => { const s = settings.sensitivity * k * 0.001; input.yaw -= dx * s; input.pitch = Math.max(-STEEP, Math.min(STEEP, input.pitch - dy * s * (settings.invertY ? -1 : 1))); };
-  addEventListener("mousemove", (e) => { if (active() && !choosing() && document.pointerLockElement === canvas && !(performance.now() - locked < 150 && Math.hypot(e.movementX, e.movementY) > 80)) turn(e.movementX, e.movementY, tune.lookSpeed); });
-  let locked = -1e9; document.addEventListener("pointerlockchange", () => { locked = performance.now(); }); // the first move after the mouse is taken can carry the whole way it went outside
+  // The first movement after the mouse is taken, however late it comes, can carry the whole way it went while it was free: it never turns the view.
+  let fresh = false; document.addEventListener("pointerlockchange", () => { fresh = document.pointerLockElement === canvas; });
+  addEventListener("mousemove", (e) => { if (document.pointerLockElement !== canvas) return; const first = fresh; fresh = false; if (active() && !choosing() && !(first && Math.hypot(e.movementX, e.movementY) > 30)) turn(e.movementX, e.movementY, tune.lookSpeed); });
   const letGo = () => { since.guard = -1e9; keys.clear(); held.clear(); tapped.clear(); legs(); }; addEventListener("blur", letGo);
   const touch = createTouch({
     buttons: [{ name: "strike", label: "bStrike" }, { name: "guard", label: "bGuard" }, { name: "dodge", label: "bDodge" }, { name: "hand", label: "bHand" }, { name: "cover", label: "bCover" }],
