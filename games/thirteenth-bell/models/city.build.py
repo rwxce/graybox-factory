@@ -256,12 +256,10 @@ def front(name, w, floors, kind, rise, ground, lean, seed, cols=1, jut=0.0, chim
     if ground[0] == "shop": holes.append((ground[1], 0.9, 1.7, 1.5, 0.0))
     if len(ground) > 2: holes.append((ground[2], 1.15, 0.75, 1.15, 0.0))
     low = list(holes); f0 = floors[0]; up = []
-    if FAR:  # seen from behind too, when the sea goes down: dark windows on its back and its sides
+    if FAR:  # seen from behind too, when the sea goes down: dark windows on its back
         for a, b in zip(floors, floors[1:]):
             z = a + .62 + min(1.45, b - a - 1.0) / 2; hh = min(1.45, b - a - 1.0)
-            for x in (-w * .24, w * .24): p.box("paint", (x, D + .02, z), (.85, .10, hh), "#1b2a31"); p.box("paint", (x, D + .05, z - hh / 2 - .06), (1.05, .16, .12), "#8fa09c")
-            for sx in (x0, x1):
-                for y in (D * .30, D * .70): p.box("paint", (sx, y, z), (.10, .80, hh), "#1b2a31")
+            for x in (-w * .24, w * .24): p.box("paint", (x, D + .002, z), (.85, .03, hh), "#1b2a31"); p.box("paint", (x, D + .01, z - hh / 2 - .06), (1.05, .06, .12), "#8fa09c")
     for a, b in zip(floors, floors[1:]):
         for i in range(cols): c = (i - (cols - 1) / 2) * w / cols * 0.95 + R.uniform(-0.12, 0.12); hh = min(1.55, b - a - 1.0); up.append((c, a + 0.62, 0.85, hh, R.choice((0.0, 0.0, 0.2))))
     wall(p, x0, x1, 0, f0, low); wall(p, x0, x1, f0, top, up, y=-jut)

@@ -36,7 +36,7 @@ button, input { font: inherit; color: inherit; }
 #touch button.main { width: 84px; height: 84px; } #touch button.main svg { width: 34px; height: 34px; } #touch button.main span { font-size: 12px; }
 #touch button.pause { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 46px; height: 46px; }
 #touch button.ready { border-color: var(--bone); border-width: 3px; background: rgba(217, 205, 180, 0.24); }
-#touch { transition: opacity 0.25s; } #touch.aside { opacity: 0.22; } /* both hands are at the lantern: the buttons stand back, and still work */
+#touch button:not(.pause) > *, #touch .stick i { transition: opacity 0.25s; } #touch.aside button:not(.pause) > *, #touch.aside .stick i { opacity: 0; } #touch.aside button:not(.pause), #touch.aside .stick { background: none; border: 1.5px solid rgba(217, 205, 180, 0.2); } /* both hands are at the lantern: only the rings stay, and still work */
 #touch button.burns svg { color: var(--ember); }
 #touch button.held { background: rgba(217, 205, 180, 0.45); }
 
