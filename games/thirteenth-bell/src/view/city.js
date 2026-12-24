@@ -198,7 +198,7 @@ export function createCity({ quality = 2 } = {}) {
   return {
     group, ready, lamps, water, sight, bodies: water.bodies, ripple: water.ripple, materials,
     /** "lit" and "given" burn; "taken" goes dark over half a second; "cold" was dark already. */
-    home(id, state, now, left) { const r = rooms.get(id); if (!r) return; r.left = state === "given" ? 1 : state === "lit" ? left ?? r.most : 0; if (now) r.bowls.forEach((b, i) => { b.lit = i < r.left ? 1 : 0; paintBowl(b); }); r.want = state === "lit" || state === "given" ? 1 : 0; if (state === "cold" || state === "lit") r.lit = r.want; paintRoom(r); relamp(); },
+    home(id, state, now, left, bright = 1) { const r = rooms.get(id); if (!r) return; r.left = state === "given" ? 1 : state === "lit" ? left ?? r.most : 0; if (now) r.bowls.forEach((b, i) => { b.lit = i < r.left ? 1 : 0; paintBowl(b); }); r.want = state === "lit" || state === "given" ? bright : 0; if (state === "cold" || state === "lit") r.lit = r.want; paintRoom(r); relamp(); },
     /** The streets that are open on that night; the sea stands in the mouths of the others. */
     sea(n) { night = n; for (const m of mouths) { m.visible = m.userData.night > n; m.userData.gone = 0; m.drop.value = 0; } clock = 9; relamp(); },
     /** The ropewalkers' rope of that night, with its lamp, or null when there is none. */

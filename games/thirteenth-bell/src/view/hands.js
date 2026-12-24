@@ -126,7 +126,7 @@ export async function createHands({ quality = 2 } = {}) {
   const heart = new THREE.Vector3(0.194, -0.069, -0.58).sub(homes.get(armR)); // the middle of the steel, from the wrist
 
   const L = [...REST], R = [...POSES.away], O = [...POSES.openAway], M = [0, 0, 0], goal = new THREE.Vector3(), tipAt = new THREE.Vector3(), want = [...REST];
-  const swing = { x: 0, z: 0, vx: 0, vz: 0 }, tug = { x: 0, vx: 0, bend: 0.45 }, match = { out: 1, burns: 0 }, was = { yaw: 0, pitch: 0, set: false, lx: 0, ly: 0 }, turn = { yaw: 0, pitch: 0 };
+  const swing = { x: 0, z: 0, vx: 0, vz: 0 }, tug = { x: 0, vx: 0, bend: 0.45 }, match = { out: 1, burns: 0, nearer: 0 }, was = { yaw: 0, pitch: 0, set: false, lx: 0, ly: 0 }, turn = { yaw: 0, pitch: 0 };
   const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), m4 = new THREE.Matrix4(), hang = new THREE.Quaternion(), world = new THREE.Vector3(), cool = hex3("#31505f"), day = hex3("#a9c4bd");
   const luma = (c) => c.x * 0.3 + c.y * 0.59 + c.z * 0.11, base = luma(day), rnd = mulberry(5), grow = { v: 0 };
   const seeds = Array.from({ length: SPARKS }, () => [rnd(), rnd(), rnd(), rnd()]);
@@ -201,8 +201,9 @@ export async function createHands({ quality = 2 } = {}) {
 
     // The match: struck low between the two hands, carried to the wick, held there until it catches, and shaken out on the way back. Three held places.
     match.out += dt; { const lit = work !== null && work >= at.strike, k = work === null ? 0 : (work - at.strike) / (at.catch - at.strike), near = lit && k > 0.42 && work < at.catch + (at.end - at.catch) * 0.22;
-      armL.updateMatrixWorld(true); wick.getWorldPosition(goal); right.updateMatrixWorld(true); right.worldToLocal(goal); armM.position.copy(homes.get(armM)); armM.rotation.set(0, 0, 0); armM.updateMatrix(); tipAt.copy(tip.position).applyMatrix4(armM.matrix); goal.sub(tipAt);
-      const [x, y, z] = !busy ? [0.2, -0.3, 0.12] : near ? [0.012, 0.0, 0.016] : lit ? [0.1, -0.012, 0.05] : [0.15 - 0.05 * Math.min(1, (work / at.strike) ** 4), -0.05, 0.07];
+      armL.updateMatrixWorld(true); wick.getWorldPosition(goal); match.nearer += ((near ? 0.17 : 0) - match.nearer) * (1 - Math.exp(-dt * 14)); group.worldToLocal(goal).multiplyScalar(1 - match.nearer); group.localToWorld(goal); right.updateMatrixWorld(true); // it goes in by the front, towards the eye: over the wick in the picture, and the shelf of the lantern does not cover the stick
+      right.worldToLocal(goal); armM.position.copy(homes.get(armM)); armM.rotation.set(0, 0, 0); armM.updateMatrix(); tipAt.copy(tip.position).applyMatrix4(armM.matrix); goal.sub(tipAt);
+      const [x, y, z] = !busy ? [0.2, -0.3, 0.12] : near ? [0.004, 0.002, 0] : lit ? [0.1, -0.012, 0.05] : [0.15 - 0.05 * Math.min(1, (work / at.strike) ** 4), -0.05, 0.07];
       const speed2 = busy ? (l.full ? (near ? 9 : 16) : 30) : 13, k2 = 1 - Math.exp(-dt * speed2); if (!busy && M[1] < -0.29) { M[0] = x; M[1] = y; M[2] = z; } else { M[0] += (x - M[0]) * k2; M[1] += (y - M[1]) * k2; M[2] += (z - M[2]) * k2; }
       armM.position.x += goal.x + M[0]; armM.position.y += goal.y + M[1]; armM.position.z += goal.z + M[2]; armM.rotation.z = !busy && match.burns > 0 ? Math.sin(time * 38) * 0.12 : 0; armM.visible = busy || M[1] > -0.24;
       if (lit && busy) match.burns = Math.min(1, match.burns + dt * 9); else match.burns = Math.max(0, match.burns - dt * 8); spill.visible = armM.visible && match.burns > 0.02; }
@@ -241,7 +242,7 @@ export async function createHands({ quality = 2 } = {}) {
     const sky = luma(air.uLight.value) / base; lit.light.value.copy(air.uLight.value).multiplyScalar(0.22).add(v.set(0.8, 0.76, 0.74)).multiplyScalar(0.45 + 0.55 * sky); lit.shade.value.copy(air.uShade.value).multiplyScalar(0.55).add(v.set(0.42, 0.33, 0.33)).multiplyScalar(0.45 + 0.55 * sky);
   }
   const out3 = new THREE.Vector3(), homeEmber = embers[0].position.clone();
-  const api = { group, update, light: out3, flare: 0, /** At once in its place: no arm travels when a night begins or is taken up again. */ settle(on, unarmed = false) { if (unarmed) R.splice(0, 6, ...POSES.away); L.splice(0, 6, ...(on ? REST : POSES.down)); M.splice(0, 3, 0.2, -0.3, 0.12); match.burns = 0; } };
+  const api = { group, update, light: out3, flare: 0, /** At once in its place: no arm travels when a night begins or is taken up again. */ settle(on, unarmed = false) { if (unarmed) R.splice(0, 6, ...POSES.away); L.splice(0, 6, ...(on ? REST : POSES.down)); M.splice(0, 3, 0.2, -0.3, 0.12); match.burns = match.nearer = 0; } };
   update(0, {}); R.splice(0, 6, ...REST);
   return api;
 }

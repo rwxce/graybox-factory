@@ -16,7 +16,7 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 | One lost fight ended the story, and going back led to the same hopeless morning | the tests played people who win, or finished the night by hand | a player who loses everything from the real start, twice running, and then uses each way back |
 | The first enemy did nothing and was walked through | it was there for mood | whatever has a body answers to being touched and struck. A figure who only watches is the best teacher: it can show the fight without hurting |
 | The map was mirrored | it was turned to fit the page by hand | a test that moves the player to the left and looks where the mark goes |
-| No tool could play a first-person game by hand | `play.mjs` cannot hold the mouse, and an agent needs seconds to think where a person has half a one | `dev/stranger.mjs`: a real held mouse, keys and fingers, **time stands still between commands**, and `film 6 150` shows a movement as a sheet. Worth joining to the kit |
+| No tool could play a first-person game by hand | `play.mjs` cannot hold the mouse, and an agent needs seconds to think where a person has half a one | a tool of our own, now part of the kit's `play.mjs` (`--freeze`): a real held mouse, keys and fingers, **time stands still between commands** |
 | The look check kept things of the shot before | all its shots run in the same page | each shot starts by leaving whatever was on, or loads the page again |
 | Measures cut at 64 KB | the script left with `process.exit` before the pipe was empty | set `process.exitCode`, or wait for the write |
 | One fault three looks in a row: coral "like pieces laid on cloth" | repairs moved and trimmed the pieces; the way of making them was the fault | the second time a critic repeats a fault, change the method and not the numbers. That is what turned the sea from a flat panel into a waterfall |
@@ -62,3 +62,13 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 - **A hand answers from where a person sees the thing**, not from where the simulated player stands: a flame, a rope. Just beyond it says "closer". The simulated players walked to 1.5 m before pressing, so no measure could notice.
 - **An answer to what was just done must not be covered by general advice.** One line of words needs an order: danger, what the hand can do, an answer, advice.
 - **What ends in a square corner looks like an error.** Mist and foam were flat sheets cut off at the width of the street. The gate's pictures never looked at a closed street: photograph also what is not a target shot.
+
+## From the opening and the lantern
+
+- **Two pictures of each shot, side by side, show the ones where nothing happens.** "One ember, one district" was only said: no district changed. Mother Oda stood still through a whole shot. A line of the story needs its event in the picture.
+- **Two hooked hands are not a grip.** The first clasp was one hand turned round. A wrist held in a closed hand, his arm across her palm at 45 degrees, is read at once. Turn the model and look from eight sides before placing the camera.
+- **A body tested on four sides lets the corner of a frame reach her eyes.** The four diagonals too. Then measure doors with whoever does not steer: they lost 3 points in 100, and one more step of help at the frame gave them back.
+- **What is on a raised floor may hang over its edge** into where one walks. The plan was right, the furniture was not.
+- **`solid.mjs` takes about 1.2 s a place** in a city of 60,000 triangles: 291 places were six minutes without a word. In five parts at once it took one and a half. It should print as it goes, and take a part of the list.
+- **A film that hands over the control must already be the game**: the last shot is drawn by the game's own view with the night that waits. Two things still jumped: the water, which the rules only set on their first step, and the hints, hidden until then behind a dark veil.
+- **The seam of an angle is wherever the camera did not look before.** The painted sea was drawn by the angle round the eye, and its seam stood straight ahead as soon as a shot looked south.

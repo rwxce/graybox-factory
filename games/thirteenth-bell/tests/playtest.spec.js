@@ -69,7 +69,7 @@ test("Escape pauses, nothing is chosen until the player moves, and a slide off a
 });
 
 test("the story is saved at every descent and every dawn", async ({ page }) => {
-  await open(page); await page.evaluate(() => window.__game.start(3)); await page.reload(); await page.waitForFunction(() => window.__game?.state.ready); await press(page, "Continue"); await on(page, "play"); expect((await state(page)).night).toBe(3);
+  await open(page); await page.evaluate(() => window.__game.start(3)); await page.reload(); await page.waitForFunction(() => window.__game?.state.ready); await press(page, "Continue"); await on(page, "play"); await expect.poll(async () => (await state(page)).night).toBe(3);
 });
 
 test("a thumb walks and another looks, whatever number the phone gives the finger", async ({ browser }) => {
@@ -202,4 +202,14 @@ test("with less motion the opening stands still inside each shot and still ends 
   const errors = await open(page); await page.evaluate(() => { window.__game.settings.calm = true; }); await press(page, "Go down"); await film(page, 1); const eye = () => page.evaluate(() => window.__game.eye());
   for (const at of [2, 12, 36, 55]) { await page.evaluate((t) => window.__game.seek(t), at); await page.waitForTimeout(200); const a = await eye(); await page.waitForTimeout(500); const b = await eye(); for (let i = 0; i < a.length; i++) expect(Math.abs(a[i] - b[i]), `moves at ${at}`).toBeLessThan(0.02); }
   await page.evaluate(() => window.__game.seek(70)); await below(page); expect(errors).toEqual([]);
+});
+
+test("on a phone the look does not lean to somebody behind a wall, and in front of the ember it says how to take it", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } }), page = await context.newPage(); await open(page); await page.evaluate(() => window.__game.start(1)); await page.touchscreen.tap(300, 250);
+  const turned = await page.evaluate(async () => {
+    const g = window.__game, w = g.world, p = w.player, f = w.foes[0]; w.lamp.on = w.lamp.lit = true; w.seen = true; w.foes.length = 1;
+    const hold = () => { Object.assign(p, { x: -8.2, z: -31 }); Object.assign(f, { x: -8.4, z: -26.6, state: "circle", spared: false, notice: 1, t: 0 }); }; hold(); // he is on the other side of the wall
+    g.input.yaw = Math.PI - 0.8; const from = g.input.yaw, end = performance.now() + 2500; while (performance.now() < end) { hold(); await new Promise(requestAnimationFrame); } return { by: Math.abs(g.input.yaw - from), can: w.can?.kind, hint: document.getElementById("hint")?.textContent, state: f.state };
+  });
+  expect(turned.by, `turned ${turned.by}`).toBeLessThan(0.05); expect(turned.can).toBe("take"); expect(turned.hint).toMatch(/ember/i); await context.close();
 });

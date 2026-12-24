@@ -12,7 +12,8 @@ export const SHOTS = [
     L(0.5, 6.8, "iria", "Cada nit la campana toca tretze cops, i el mar es retira.", "Cada noche la campana da trece toques, y el mar se retira.", "Every night the bell strikes thirteen, and the sea draws back.")] },
   { id: "divers", long: 6.4, place: "below", water: 0.3, stroke: 2, sounds: [bell(0), hear(1.2, "step", { deep: true }), hear(2.3, "step", { deep: true }), hear(3.4, "step", { deep: true }), hear(4.5, "step", { deep: true })], lines: [
     L(0.5, 5.9, "iria", "A sota hi ha la ciutat que es va empassar. Els Bussejadors hi baixem a buscar brases.", "Debajo está la ciudad que se tragó. Los Buceadores bajamos a buscar brasas.", "Beneath it is the city it swallowed. We Divers go down there for embers.")] },
-  { id: "ember", long: 5.4, place: "home", sounds: [bell(0), hear(2.5, "take")], lines: [] },
+  { id: "ember", long: 5.4, place: "home", sounds: [bell(0), hear(2.5, "take")], lines: [
+    L(0.6, 4.6, "iria", "Són el foc que el mar no ha sabut apagar.", "Son el fuego que el mar no ha sabido apagar.", "They are the fire the sea could not put out.")] },
   { id: "relit", long: 4.4, dip: [0, 0.5], place: "title", sounds: [bell(0), hear(1.0, "placed", { district: "forge" }), hear(1.7, "placed", { district: "harbour" }), hear(2.3, "placed", { district: "archive" })], lines: [
     L(0.5, 4.1, "iria", "Una brasa, un barri, una nit més.", "Una brasa, un barrio, una noche más.", "One ember, one district, one more night.")] },
   { id: "climb", long: 6.6, dip: [0.5, 0], place: "below", water: 1.15, stroke: 11, sounds: [bell(0, true), hear(0.4, "seaParts"), hear(2.0, "spill"), bell(3.6, true)], lines: [
@@ -24,7 +25,7 @@ export const SHOTS = [
   { id: "oda", long: 5.8, dip: [0.8, 0], place: "vesper", sounds: [], lines: [
     L(1.0, 5.6, "oda", "Avui baixes tu, Iria. Tretze tocs: o els comptes tu, o els compta el mar.", "Hoy bajas tú, Iria. Trece toques: o los cuentas tú, o los cuenta el mar.", "Tonight it is you, Iria. Thirteen strokes: you count them, or the sea does.")] },
   { id: "hook", long: 5.4, place: "vesper", sounds: [hear(1.5, "lampUp")], lines: [
-    L(0.5, 2.7, "iria", "I a baix no hi ha ningú.", "Y abajo no hay nadie.", "And there is nobody down there."), L(2.9, 5.3, "oda", "Només el que el mar s'ha quedat.", "Solo lo que el mar se quedó.", "Only what the sea has kept.")] },
+    L(0.5, 2.7, "iria", "I a baix, no hi ha ningú?", "Y abajo, ¿no hay nadie?", "And there is nobody down there?"), L(2.9, 5.3, "oda", "Només el que el mar s'ha quedat.", "Solo lo que el mar se quedó.", "Only what the sea has kept.")] },
   { id: "down", long: 6.6, place: "below", water: 0.2, stroke: 1, sounds: [bell(0), hear(0.5, "seaParts")], lines: [] },
 ];
 export const LENGTH = SHOTS.reduce((a, s) => a + s.long, 0);

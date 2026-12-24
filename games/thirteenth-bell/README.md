@@ -6,6 +6,8 @@ A first-person story with the look of an anime film, for desktop and mobile brow
 
 ## Play
 
+A new story begins with an opening of 71 seconds; Space, Enter, Esc or its button skips it, and the title shows it again.
+
 Use a current browser with sound on. From this directory run `npm ci` and `npm run dev -- --host`, then open the URL Vite prints. For a standalone copy run `npm run build` and open `dist/ThirteenthBell.html`; everything is inside the file.
 
 Go down when the sea opens. Every home with a lit window holds an ember: take it, and count the strokes. From the ninth the water rises; at the thirteenth the sea closes. A full lantern lights the street and calls those who guard it. At dawn, share what you brought among five districts. You rarely have enough.
@@ -40,7 +42,8 @@ The rules are in `src/sim/`, without browser code; `src/view/` only draws them. 
 - `node tools/fight.mjs` compares players who read the blows with players who guess. `npm run measure` plays whole stories against `dev/goal.json`. `node tools/length.mjs` says how long the story is.
 - `node tools/fear.mjs` says whether a full lantern still frightens; `node tools/dodge.mjs` tries every dodge at the light; `node tools/mousejump.mjs` checks that the view stays still when the mouse is caught again; `node dev/blows.mjs` films the blows in real time.
 - `node dev/look.mjs shots <url>` takes the pictures of the look gate.
-- `node dev/stranger.mjs` plays from the shell, with time standing still between commands.
+- `node ../../skills/make-game/kit/play.mjs open --pc --freeze` plays from the shell, with time standing still between commands.
+- `node dev/film.mjs <out.png>` puts the shots of the opening in one sheet; `src/film.js` is its list of shots. `node ../../skills/make-game/kit/solid.mjs` walks into everything that is drawn.
 - `npm run models` builds the models again from their scripts in `models/`, with Blender.
 
 The design is in `GAME.md`; credits are in `CREDITS.md`.

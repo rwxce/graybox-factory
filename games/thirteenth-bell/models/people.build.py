@@ -453,7 +453,7 @@ def folk(i):
 
 def diver(kind):
     """The three of the opening: Iria, her brother three years ago, and a Diver whose face nobody sees. The same coat, because it is the trade's."""
-    i = ("iria", "brother", "diver").index(kind); s = Shape(kind); g = np.random.default_rng(60 + i); U = g.uniform; H, k, sw = ((1.68, 1.0, .165), (1.79, 1.02, .186), (1.75, 1.02, .188))[i]; r = Rig(kind, H, k, sw); sz, q = r.sz, H / 1.7; W = r.body(.5); NAVY, INK, SHEEN = ("#2b3242", "#2f3748", "#33383c")[i], "#22252f", "#566a7e"
+    i = ("iria", "brother", "diver").index(kind); s = Shape(kind); g = np.random.default_rng(60 + i); U = g.uniform; H, k, sw = ((1.68, 1.0, .165), (1.79, 1.02, .186), (1.75, 1.02, .188))[i]; r = Rig(kind, H, k, sw); sz, q = r.sz, H / 1.7; W = r.body(.5); NAVY, INK, SHEEN = ("#2b3242", "#6a5a3c", "#33383c")[i], "#22252f", "#566a7e"
     h = Head(r.eye, *((1.0, .96, .94, 0, .92, .9), (1.02, 1.0, 1.04, 1.5, 1.0), (1.02, 1.0, 1.0, 0))[i], slot=(8, 9, 4)[i]); h.skin(s, HEAD, COLS, ROWS, ((40, 45, 1.1), (47, 52, 1.1), (46, 50, 1.1))[i], nz=-215); uv = h.uv(V(-85, 0, -112))
     # the coat: to the middle of the thigh, belted, its collar standing
     T = [(sz + .035, .078, .076, .010), (sz, .74 * sw, .096 * q, .008), (sz - .05 * q, sw + .014, .120 * q, .006), (sz - .18 * q, sw * 1.0, .136 * q, 0), (sz - .32 * q, sw * .86, .116 * q, .002), (r.hip + .02, sw * 1.08, .144 * q, .004), (.40 * H, sw * 1.30, .186 * q, .008)]
