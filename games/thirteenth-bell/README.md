@@ -27,7 +27,7 @@ Go down when the sea opens. Every home with a lit window holds an ember: take it
 - **The bell is the clock.** There is no timer on the screen: thirteen strokes, eighteen seconds each.
 - **Five embers fit in the lantern.** Each one makes you slower and easier to see, and those you fight harder. A wound knocks one out.
 - **Guard late, not early.** A guard at the right moment opens them. Two or three openings bring them to their knees; then finish, or hold the hand and spare them.
-- **Falling does not repeat the night.** The story goes on with fewer lights. Five dark districts end it; you can go back to any dawn.
+- **A fall goes back to the last ember** you took or gave, or you can let the night go: the story then goes on with fewer lights. Five empty districts end it; you can go back to any evening.
 - **Saving** is automatic, at every dawn and every descent.
 
 ## Build notes

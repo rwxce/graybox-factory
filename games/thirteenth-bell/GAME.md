@@ -25,7 +25,7 @@ Five nights and a last bell, always in this order. Within a night you choose the
 
 ## Coming back *(my guess)*
 
-- **If you fall below, or the water takes you:** you lose the embers you carry and wake on the wall at dawn. The night is **not** repeated: the story goes on with fewer lights.
+- **If you fall below, or the water takes you,** you choose. First: go back to the last point, in seconds, with the embers and wounds of that moment and never fewer than two wounds left. Second: let the night go and wake on the wall at dawn with one ember; the story goes on with fewer lights. A point is kept at the steps on the way down and at every ember taken or given back. It is never a trap: with somebody after her, one within 6 m in sight, or too little time to walk back, the point waits until that has passed or the one before serves. From the second fall at the same point the steps are offered too. Continue uses the same points. On the tower Nil keeps most of the coral lost.
 - **If the Captain beats you**, he does not kill you. He leaves you on the steps. You do not know why yet.
 - **The last duel** restarts at the duel.
 - **You lose the game** when all five districts of Vesper have emptied. You can go back to the dawn of any night.
@@ -54,7 +54,7 @@ Three wounds and you fall. **A wound also knocks one ember out of the lantern**,
 
 ## The day, two minutes
 
-Five districts, one ember each to stay lit until tomorrow. You rarely have five. A district left in the dark empties for good, the longest dark first: one a dawn at the beginning, two from the fourth night. A fall costs the lantern but one ember, so there is always something to share.
+Five districts, one ember each to stay lit until tomorrow. You rarely have five. A district left in the dark empties for good, the longest dark first: one a dawn at the beginning, two from the fourth night. A night let go leaves one ember, so there is always something to share.
 
 | District | While it is lit |
 |---|---|
@@ -136,7 +136,8 @@ Pieces: hands, lantern and blade (the most careful, always in view); one rigged 
 - Embers you do not share out stay in the lantern for the next night.
 - **The sign is on the blade, 0.6 s before it lands** (after two strangers could not tell when to guard). It was 0.35 s and floated over the head. Answering it at once or late is always good; answering the pose is too early. How long the pose is held changes each time, so counting does not help. Measured on film at real speed with `node dev/blows.mjs`: 0.53 to 0.58 s from the sign to the last moment to guard or dodge.
 - **The one who watches on night 1 teaches the fight.** He comes, shows one blow at a time, slowly the first time, pushes and never wounds, and goes back when you have guarded twice and dodged once. Whoever goes home without meeting him is only pushed by the first blows of night 2. "He could have hurt me. He chose not to."
-- **One or two falls do not end the story.** Two strangers lost everything at the third dawn. The person had approved that a night is never repeated and that the story goes on with fewer lights; that stays. What changed: a fall leaves one ember, districts empty a few at a time, and the title offers the evening *before* a fall. A simulated player who falls on 56% of the nights reached the last bell in all 80 lives, with about one district lit. The dark ending is still there for whoever climbs with nothing or keeps the light.
+- **Points to go back to** (the person's request while building: dying must not frustrate). It replaces the older rule that a night is never repeated. Measured with `tools/fear.mjs`, the same hands asking for more embers each time: 3 embers, 3 falls in 100 nights and 1 fight a night; 4 embers, 8 falls and 3 fights; 5 embers, 16 falls and 4.3 fights. So a full lantern still frightens. What a fall costs now is about 100 seconds of the night, and the walk home has no point of its own.
+- **One or two falls do not end the story.** Two strangers lost everything at the third dawn. A night let go still means fewer lights. What changed: it leaves one ember, districts empty a few at a time, and the title offers the evening *before* a fall. A simulated player who falls on 56% of the nights reached the last bell in all 80 lives, with about one district lit. The dark ending is still there for whoever climbs with nothing or keeps the light.
 - **Nobody strikes from out of the picture without telling.** Whoever she looks at goes first; from behind they wait 1.6 s, wind up a third longer, and an arrow with words shows the side. On a phone the turn towards that side counts nearly double.
 - **On the tower one good guard is not enough.** The more coral Nil loses the longer the series before he opens, and the last blow of it cannot be guarded.
 - **The tap that opens a Drowned never kills him.** For 0.9 s after he kneels a strike is not heard.

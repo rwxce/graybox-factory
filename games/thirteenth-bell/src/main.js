@@ -2,11 +2,12 @@
 import { createFeel } from "./feel.js";
 import { createInput } from "./input.js";
 import { createMenu } from "./menu.js";
-import { clearDawns, dawns, hasSave, load, save } from "./save.js";
+import { clearDawns, dawns, hasSave, load, points as savedPoints, save } from "./save.js";
 import { DROWNED, EVENINGS, LINES, TALES, linesOf, SCENES, pick } from "./script.js";
 import { saveSettings, settings } from "./settings.js";
 import { bot } from "./sim/bots.js";
 import { HOMES } from "./sim/map.js";
+import { back, keep } from "./sim/points.js";
 import { DISTRICTS, NIGHTS, endNight, goesOn, litDistricts, newRun, rngOf, shareOut } from "./sim/run.js";
 import { createAlive, createNight, exposed, hunting, inView, learnt as knows, step, yawTo } from "./sim/world.js";
 import { t } from "./strings.js";
@@ -29,7 +30,7 @@ const canvas = document.getElementById("game"), hudRoot = document.getElementByI
 const quality = Number(query.get("quality")) || (phone ? 1 : 2), frame = createFrame(canvas, { quality });
 const view = await createView({ frame, quality, grey: query.has("grey") }); feel.attach(view);
 
-let run = null, world = null, mode = "title", stage = { place: "title", about: null }, clock = 0, veil = { a: 0, to: 0, speed: 2, then: null, color: [0.02, 0.05, 0.08] }, ghost = null, taught = new Set(), lastStroke = 0, shots = null, playedSince = 0, hurry = 1;
+let run = null, world = null, mode = "title", stage = { place: "title", about: null }, clock = 0, veil = { a: 0, to: 0, speed: 2, then: null, color: [0.02, 0.05, 0.08] }, ghost = null, taught = new Set(), lastStroke = 0, shots = null, points = [], tries = 0, playedSince = 0, hurry = 1;
 const state = { ready: false, screen: "title", night: 0, stroke: 0, water: 0, wounds: 0, breath: 100, embers: 0, covered: false, seen: false, foes: [], broken: 0, spared: 0, finished: 0, homesDark: 0, districts: {}, captain: "", ending: "", over: false, elapsed: 0, place: "", hand: "" };
 
 for (const type of ["keydown", "pointerdown", "touchend", "click"]) addEventListener(type, () => audio.unlock(), { passive: true });
@@ -41,7 +42,7 @@ const input = createInput(canvas, { active: () => playing() && world && !world.o
 const act = {
   hasSave, hasDawns: () => act.dawnList().length > 0, dawnList: () => Object.entries(dawns()).filter(([, r], _, all) => goesOn(r) && (!["sea", "fallen"].includes(r.last) || all.every(([, q]) => ["sea", "fallen"].includes(q.last)))).map(([n]) => Number(n)).sort((a, b) => a - b),
   fresh() { input.mouse.grab(); clearDawns(); run = newRun(Number(query.get("seed")) || 1 + Math.floor(Math.random() * 1e6)); taught = new Set(); talk("intro", () => night(1)); },
-  carryOn() { input.mouse.grab(); run = load(); taught = new Set(run.hints); if (run.phase === "day") dawn(true); else if (run.phase === "alive") alive(); else if (run.phase === "tower") tower(); else if (run.phase === "choice") menu.only("choice"); else night(run.night); if (run.phase === "choice") stage = { place: "tower", about: { knees: true } }; },
+  carryOn() { input.mouse.grab(); run = load(); taught = new Set(run.hints); if (run.phase === "day") dawn(true); else if (run.phase === "alive") alive(); else if (run.phase === "tower") tower(); else if (run.phase === "choice") menu.only("choice"); else if (savedPoints().length && savedPoints()[0].night === run.night) { points = savedPoints(); tries = 0; act.back(); } else night(run.night); if (run.phase === "choice") stage = { place: "tower", about: { knees: true } }; },
   toDawn(n) { input.mouse.grab(); run = structuredClone(dawns()[n]); taught = new Set(run.hints); dawn(true); },
   again() { menu.close(); input.mouse.grab(); if (world.night === "tower") duel(); else if (world.alive) alive(); else night(run.night); },
   quit() { input.mouse.release(); hud.clear(); world = null; mode = "title"; stage = { place: "title", about: null }; audio.hush(); menu.only("title", null, { wait: 0 }); },
@@ -55,7 +56,10 @@ const act = {
     save(run); const line = EVENINGS.find((l) => l.when(run, gone)), next = () => (run.phase === "tower" ? tower() : night(run.night));
     if (line) menu.only("talk", { lines: [line], then: next }); else { menu.close(); next(); }
   },
-  wake() { menu.close(); input.mouse.grab(); if (menu.data.fell.duel) duel(); else dawn(); },
+  wake() { menu.close(); input.mouse.grab(); if (menu.data.fell.duel) return duel(); endNight(run, world ?? points.at(-1)); run.hints = [...taught]; points = []; dawn(); },
+  /** The last point again, or the steps where the night began. */
+  back(first = false) { menu.close(); input.mouse.grab(); if (first) points.length = 1; const since = world; begin(back(points.at(-1), since && since.night === points[0].night ? since : null)); tries++; save(run, points); },
+  points: () => ({ many: points.length > 1, tries, stroke: points.at(-1)?.stroke ?? 1, embers: points.at(-1)?.embers ?? 0 }),
   choose(k) { run.ending = k; run.over = true; const scene = { vesper: "endVesper", below: "endBelow", break: "endBreak" }[k]; talk(scene, () => finale(k)); },
 };
 const menu = createMenu({ root: document.getElementById("menu"), act, faces, drawMap: (c) => drawMap(c, { night: world.night === "tower" ? 5 : world.night, homes: world.homes, foes: world.foes, player: world.night === "tower" ? null : world.player, archive: world.give.archive || world.alive, harbour: world.give.harbour, ropewalk: world.give.ropewalk && !world.sealed }), sound: (name) => feel.emit({ name }), touching: () => input.used === "touch" });
@@ -64,24 +68,24 @@ const menu = createMenu({ root: document.getElementById("menu"), act, faces, dra
 function talk(id, then) { mode = "talk"; hud.clear(); world = null; stage = { place: SCENES[id].place, about: { scene: id, run } }; menu.only("talk", { lines: linesOf(id, run), then }); }
 function begin(w) { world = w; mode = "night"; lastStroke = 0; playedSince = 0; menu.close(); input.letGo(); input.input.yaw = w.player.yaw; input.input.pitch = 0; view.enter(w); hud.clear(); veil.a = 1; veilTo(0, 1.4); input.mouse.grab(); }
 function night(n) {
-  run.phase = "night"; run.night = n; save(run); const w = createNight(run, n, rngOf(run.seed * 31 + n + run.falls)); w.seed = run.seed + n; begin(w); hud.say(t("night", { n }), "", 2.6);
+  run.phase = "night"; run.night = n; points = []; tries = 0; save(run); const w = createNight(run, n, rngOf(run.seed * 31 + n + run.falls)); w.seed = run.seed + n; begin(w); hud.say(t("night", { n }), "", 2.6);
   if (n === 1) hud.say(pick(LINES.watcher, settings.lang), "", 4);
 }
 function alive() { run.phase = "alive"; save(run); begin(createAlive(run, rngOf(run.seed))); hud.say(pick(LINES.aliveStart, settings.lang), "", 4); }
 function dawn(again = false) { if (!again) save(run); talk(`day${run.night}`, () => { mode = "day"; stage = { place: "wall", about: { scene: "day", run } }; menu.only("day", { run, given: new Set() }); }); if (again) save(run); }
 function tower() { run.phase = "tower"; save(run); talk("tower", duel); }
-function duel() { const w = createNight(run, "tower", rngOf(run.seed + 99 + (run.falls || 0))); w.seed = run.seed + run.falls; begin(w); hud.say(t("lastBell"), "", 2.4); }
+function duel() { const w = createNight(run, "tower", rngOf(run.seed + 99 + (run.falls || 0))); w.seed = run.seed + run.falls; w.foes[0].breaks = run.duelBreaks ?? 0; begin(w); hud.say(t("lastBell"), "", 2.4); }
 function finale(k) { run.ending = k; run.over = true; save(run); mode = "end"; input.mouse.release(); stage = { place: k === "dark" ? "wall" : { vesper: "wall", below: "alive", break: "both" }[k], about: { scene: k, run } }; menu.only("end", { run }); }
 
 /** The night is over, one way or another. */
 function over() {
   const how = world.outcome, w = world;
-  if (w.night === "tower") { if (how === "won") { run.captain = "beaten"; run.phase = "choice"; save(run); return talk("knees", () => { stage = { place: "tower", about: { knees: true } }; mode = "talk"; menu.only("choice"); }); } run.falls++; save(run); mode = "fell"; stage = { place: "tower", about: null }; return menu.only("fell", { how, duel: true }); }
+  if (w.night === "tower") { if (how === "won") { run.captain = "beaten"; run.phase = "choice"; save(run); return talk("knees", () => { stage = { place: "tower", about: { knees: true } }; mode = "talk"; menu.only("choice"); }); } run.falls++; run.duelBreaks = Math.max(run.duelBreaks ?? 0, w.foes[0].breaks - 1); save(run); mode = "fell"; stage = { place: "tower", about: null }; return menu.only("fell", { how, duel: true }); }
   if (how === "met") { run.below = true; return talk("alive", () => { run.phase = "day"; dawn(); }); }
+  if (["sea", "fallen"].includes(how)) { mode = "fell"; stage = { place: "steps", about: null }; save(run, points); return menu.only("fell", { how, ...act.points() }); }
   endNight(run, w); run.hints = [...taught];
   if (how === "below") { run.last = "below"; return alive(); }
-  if (how === "home" || how === "rope") return dawn();
-  mode = "fell"; stage = { place: "steps", about: null }; save(run); menu.only("fell", { how });
+  dawn();
 }
 
 // ---- hints: each verb is told the first times it is needed, by the name of what is in your hands ----
@@ -122,7 +126,7 @@ function tick() {
   const w = world; let use = input.read(); if (ghost) use = { ...use, ...ghost(w, DT) }; else lean(w);
   const unseen = w.foes.find((f) => f.state === "wind" && w.turnOf === f.id && !inView(w.player, f)); input.help(unseen ? (Math.sin(yawTo(w.player, unseen) - w.player.yaw) > 0 ? -1 : 1) : 0);
   step(w, use, DT); if (ghost) { input.input.yaw = w.player.yaw; input.input.pitch = 0; } state.elapsed += DT;
-  for (const e of w.events) hear(e, w);
+  for (const e of w.events) hear(e, w); if (keep(points, w)) { tries = 0; run.hints = [...taught]; save(run, points); hud.saved(); }
   if (w.says) { hud.say(pick(LINES[w.says], settings.lang)); w.says = null; }
   if (w.stroke !== lastStroke) lastStroke = w.stroke;
   if (w.outcome && !w.ending) { w.ending = true; const slow = w.outcome === "won" ? 0.45 : ["sea", "fallen", "below"].includes(w.outcome) ? 0.6 : 0.9; if (w.outcome === "below") hud.say(pick(LINES.sealed, settings.lang), "", 3); const dark = w.outcome === "fallen" ? [0.2, 0.03, 0.05] : w.outcome === "met" ? [0.35, 0.2, 0.08] : [0.02, 0.05, 0.08]; veil.color = dark; veilTo(1, slow, () => { over(); veil.color = [0.02, 0.05, 0.08]; veilTo(0, 1.6); }); }
@@ -162,7 +166,7 @@ window.__game = {
     run = newRun(seed); taught = new Set(); if (!bare) arrive(run, n); input.touch.update(); if (n === "alive") { run.night = 4; return alive(); } if (n === "tower" || n > NIGHTS) { run.phase = "tower"; return duel(); }
     run.night = n; if (n > 1) run.lesson = null; night(n); veil.a = veil.to = 0;
   },
-  dawn(n = 2, embers = 3) { run = newRun(7); arrive(run, n); run.night = n; run.carried = embers; run.last = "home"; run.phase = "day"; dawn(true); }, talk(id) { run ??= newRun(7); talk(id, () => act.quit()); }, choice() { run ??= newRun(7); stage = { place: "tower", about: { knees: true } }; mode = "talk"; menu.only("choice"); }, fell() { run ??= newRun(7); menu.only("fell", { how: "sea" }); mode = "fell"; }, finale(k = "vesper") { run ??= newRun(7); finale(k); },
+  dawn(n = 2, embers = 3) { run = newRun(7); arrive(run, n); run.night = n; run.carried = embers; run.last = "home"; run.phase = "day"; dawn(true); }, talk(id) { run ??= newRun(7); talk(id, () => act.quit()); }, choice() { run ??= newRun(7); stage = { place: "tower", about: { knees: true } }; mode = "talk"; menu.only("choice"); }, fell() { run ??= newRun(7); points = [createNight(run, 1, rngOf(1))]; menu.only("fell", { how: "sea", many: true, tries: 1, stroke: 6, embers: 3 }); mode = "fell"; }, finale(k = "vesper") { run ??= newRun(7); finale(k); },
   home: (id) => HOMES.find((h) => h.id === id).hearth,
   title() { act.quit(); }, /** Pictures of a phone: as if a finger had touched it. */ thumbs() { for (const type of ["pointerdown", "pointerup"]) document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", pointerId: 77, clientX: innerWidth * 0.7, clientY: innerHeight * 0.4 })); },
   /** The first question of the game (GAME.md): a full lantern, water at the knees, and one behind you. */

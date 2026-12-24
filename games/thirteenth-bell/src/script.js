@@ -14,7 +14,7 @@ export const SCENES = {
   day1: { place: "wall", lines: [
     L("oda", "Sents? Criden el teu nom.", "¿Oyes? Gritan tu nombre.", "Do you hear? They are calling your name.", (r) => safe(r) && r.carried > 0),
     L("oda", "Has tornat sense res. Avui no preguntaran. Demà sí.", "Has vuelto sin nada. Hoy no preguntarán. Mañana sí.", "You came back with nothing. Today they will not ask. Tomorrow they will.", (r) => safe(r) && !r.carried),
-    L("oda", "T'hem tret de l'escala amb els ganxos. El fanal era buit.", "Te sacamos de la escalera con los ganchos. El farol estaba vacío.", "We pulled you off the steps with the hooks. The lantern was empty.", (r) => !safe(r)),
+    L("oda", "T'hem tret de l'escala amb els ganxos. Al fanal només hi quedava una brasa.", "Te sacamos de la escalera con los ganchos. En el farol solo quedaba una brasa.", "We pulled you off the steps with the hooks. There was one ember left in the lantern.", (r) => !safe(r)),
     L("iria", "Les taules estaven parades, Oda. Com si haguessin d'arribar.", "Las mesas estaban puestas, Oda. Como si fueran a llegar.", "The tables were laid, Oda. As if they were expected."),
     L("oda", "L'aigua guarda les coses quietes. No t'hi asseguis.", "El agua guarda las cosas quietas. No te sientes.", "Water keeps things still. Do not sit down."),
     L("corb", "Hi havia algú al fons del carrer. T'he dibuixat a tu, i t'he dibuixat mirada.", "Había alguien al fondo de la calle. Te he dibujado a ti, y te he dibujado mirada.", "There was somebody at the end of the street. I drew you, and I drew you being watched.", (r) => here(r, "harbour")),

@@ -1,0 +1,179 @@
+{
+  "shots": {
+    "title": {
+      "reads": 3,
+      "palette": 5,
+      "light": 4,
+      "depth": 4,
+      "finish": 3,
+      "faults": [
+        {
+          "what": "Play is not found first: it is small cream text on a nearly invisible dark plate in the bottom corner, the same style as Options and Credits, while the logo and the orange reflection take the eye",
+          "where": "x 78-380, y 553-677",
+          "serious": true
+        },
+        {
+          "what": "The upper stair is broken to look at: dark blue recessed panels with pale bars show under the treads where solid stone should be, like a hole in the model",
+          "where": "x 1110-1232, y 262-328",
+          "serious": true
+        },
+        {
+          "what": "The ruin behind the stair is stacked plain blocks with a much finer brick pattern than the steps, and merges with them into one confusing outline",
+          "where": "x 1055-1255, y 130-290",
+          "serious": false
+        },
+        {
+          "what": "The foot of the sea wall is a hard straight white edge that slopes against the level logo and its drawn reflections, so the horizon seems tilted",
+          "where": "x 0-840, y 380-430",
+          "serious": false
+        },
+        {
+          "what": "Weed is a few flat olive strips with angular ends stuck on the wall, below the finish of the stone",
+          "where": "x 1010-1145, y 495-700 and x 1225-1280, y 410-715",
+          "serious": false
+        },
+        {
+          "what": "A flat navy patch with a hard curved edge lies on the water at the bottom",
+          "where": "x 860-1010, y 685-720",
+          "serious": false
+        }
+      ]
+    },
+    "street": {
+      "reads": 4,
+      "palette": 5,
+      "light": 4,
+      "depth": 5,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "The Drowned's dark cloak and skirt are close in value to the wet street and the boat; only helmet and coral separate, weaker than the pale coral figure of the reference",
+          "where": "x 605-780, y 370-650",
+          "serious": false
+        },
+        {
+          "what": "The laid table is hard to read: a strip of cloth and one chair in the bottom panes, below large vague orange shapes",
+          "where": "x 25-160, y 130-388",
+          "serious": false
+        },
+        {
+          "what": "The right-hand houses sink into one dark grey-green mass, without the moonlit edges of the reference",
+          "where": "x 940-1280, y 200-520",
+          "serious": false
+        },
+        {
+          "what": "Barnacles on the right wall are oversized pale rings that look stuck on, some hanging over the window opening",
+          "where": "x 1185-1280, y 295-600",
+          "serious": false
+        }
+      ]
+    },
+    "rising": {
+      "reads": 3,
+      "palette": 5,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "The way out does not read as steps: the end of the street is a flat, pale, stepped stone wall with no treads, light or landmark, so it looks like a dead end",
+          "where": "x 585-735, y 260-395",
+          "serious": true
+        },
+        {
+          "what": "The far Drowned has a thick black outline and full contrast with no mist on it, so it looks pasted in and as near as the first",
+          "where": "x 762-840, y 355-435",
+          "serious": false
+        },
+        {
+          "what": "The end wall and both gable houses are nearly one value and carry the same small brick pattern: an empty middle in the picture",
+          "where": "x 480-830, y 120-395",
+          "serious": false
+        },
+        {
+          "what": "The big door on the left is a flat, smudged brown shape without planks or iron, close to the camera",
+          "where": "x 52-145, y 232-465",
+          "serious": false
+        }
+      ]
+    },
+    "dawn": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 3,
+      "faults": [
+        {
+          "what": "Oda is shown twice side by side, and the portrait covers part of Oda's own figure; its straight cut left edge at the cloak shows as a pasted rectangle",
+          "where": "x 35-440, y 330-706",
+          "serious": true
+        },
+        {
+          "what": "The two dark districts are not told: dome and docks only have fewer lit windows in the same warm daylight, so the loss is not noticed",
+          "where": "x 800-1280, y 50-375",
+          "serious": false
+        },
+        {
+          "what": "The terrace and parapet are large, bare, blotchy grey-green slabs across half the picture, without wetness, props or cast shadows",
+          "where": "x 0-1280, y 380-720",
+          "serious": false
+        },
+        {
+          "what": "The two standing figures have no clear shadow on the floor and very thick outlines, so they look like cut-outs",
+          "where": "x 35-165, y 330-612 and x 990-1085, y 325-555",
+          "serious": false
+        },
+        {
+          "what": "An open joint in the parapet shows the city and an orange window through a thin slit, and smoke seems to rise from it",
+          "where": "x 598-612, y 375-460",
+          "serious": false
+        },
+        {
+          "what": "The hair of the standing figures breaks into noisy black and white stripes",
+          "where": "x 60-106, y 328-372 and x 1032-1076, y 325-358",
+          "serious": false
+        }
+      ]
+    },
+    "duel": {
+      "reads": 4,
+      "palette": 5,
+      "light": 3,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "The floor is dry, flat grey slabs with no reflection and hardly a shadow under Nil or the bell; the wet, reflective ground of the look is missing",
+          "where": "x 90-1190, y 515-720",
+          "serious": true
+        },
+        {
+          "what": "Nil's face is evenly orange, without the cool moonlight that falls on the rest, so it looks like a drawing set on the model",
+          "where": "x 692-745, y 325-375",
+          "serious": false
+        },
+        {
+          "what": "The hanging city is cut by the top of the picture and by the bell; it takes a moment to understand it is a city upside down",
+          "where": "x 370-960, y 0-235",
+          "serious": false
+        },
+        {
+          "what": "A dark roof of the hanging city shows just under the bell's rim and reads as a broken piece of the bell",
+          "where": "x 990-1030, y 240-272",
+          "serious": false
+        },
+        {
+          "what": "The sea is smooth, blurred vertical bands like a curtain, softer than the inked stone around it",
+          "where": "x 850-1190, y 230-478",
+          "serious": false
+        },
+        {
+          "what": "Coral on the hands is white lumps lying on the skin without shadow, more like chewed paper than growth",
+          "where": "x 45-120, y 462-608 and x 1005-1090, y 532-595",
+          "serious": false
+        }
+      ]
+    }
+  }
+}

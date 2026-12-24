@@ -56,7 +56,7 @@ test("the other two endings, and all five districts dark", async ({ page }) => {
 
 test("falling leaves one ember and the story goes on", async ({ page }) => {
   await open(page); await page.evaluate(() => { const g = window.__game; g.start(2, { bare: true }); g.world.embers = 3; g.world.time = g.tune.strokeSeconds * 12.95; }); await on(page, "fell");
-  await press(page, "Get up"); await page.waitForFunction(() => ["talk", "day"].includes(window.__game.menu.screen)); expect((await state(page)).carried).toBe(1);
+  await press(page, "Let the night go"); await page.waitForFunction(() => ["talk", "day"].includes(window.__game.menu.screen)); expect((await state(page)).carried).toBe(1);
 });
 
 test("Escape pauses, nothing is chosen until the player moves, and a slide off a button chooses nothing", async ({ page }) => {
@@ -108,7 +108,7 @@ test("two falls running do not end it: one ember is always left to share, and go
   await open(page); await page.evaluate(() => window.__game.start(1)); const night = (n) => page.waitForFunction((k) => window.__game.state.night === k && window.__game.world && window.__game.state.screen === "play", n);
   const share = async () => { await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await page.waitForTimeout(450); await click(page, page.locator(".district:not([disabled])").first()); await press(page, "Let the night fall"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); };
   await night(1); await page.evaluate(() => { const w = window.__game.world; w.embers = 2; w.player.z = 5; }); await share();
-  for (const n of [2, 3]) { await night(n); await page.evaluate(() => { const w = window.__game.world; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell"); await press(page, "Get up"); expect((await state(page)).carried).toBe(1); await share(); }
+  for (const n of [2, 3]) { await night(n); await page.evaluate(() => { const w = window.__game.world; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell"); await press(page, "Let the night go"); await page.waitForFunction(() => window.__game.state.carried === 1); await share(); }
   await night(4); expect((await state(page)).over).toBe(false);
   await page.evaluate(() => window.__game.title()); await press(page, "Go back to an evening"); const list = page.getByRole("button", { name: /evening before/ }); await expect(list).toHaveCount(1); await expect(list).toContainText("night 2"); await click(page, list); await share(); await night(2);
 });
@@ -129,4 +129,12 @@ test("after the teacher somebody new knows where to go: he stands by a lit door,
   await expect(page.locator("#hint")).toContainText("Hold E"); await page.evaluate(() => window.__game.setInput({ hand: true })); await page.waitForFunction(() => window.__game.world.hand.t > 1.5); await expect(hold).toHaveCSS("opacity", "1");
   await page.evaluate(() => window.__game.setInput({ hand: false })); await page.waitForTimeout(150); await page.evaluate(() => window.__game.setInput({ hand: true })); await page.waitForFunction(() => window.__game.world.hand.t > 0); expect(await page.evaluate(() => window.__game.world.hand.t)).toBeGreaterThan(1); await page.waitForFunction(() => window.__game.world.embers === 1);
   await page.evaluate(() => window.__game.setInput(null)); await page.keyboard.press("Tab"); await on(page, "map"); await page.keyboard.press("Tab"); await on(page, "play");
+});
+
+test("a fall goes back to the last ember with what she had then, and Continue does too", async ({ page }) => {
+  await open(page); await page.evaluate(() => { const g = window.__game; g.start(2); const w = g.world, h = g.home("candle"); w.foes = []; w.homes.candle = { state: "lit", left: 1 }; Object.assign(w.player, { x: h.x + 1.2, z: h.z }); g.setInput({ hand: true }); });
+  await page.waitForFunction(() => window.__game.world.embers >= 1); await page.evaluate(() => { const g = window.__game; g.setInput(null); g.world.wounds = 2; }); await page.waitForTimeout(300);
+  const before = await page.evaluate(() => ({ e: window.__game.world.embers, t: window.__game.world.time })); await page.evaluate(() => { const w = window.__game.world; w.embers = 0; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell");
+  await page.screenshot({ path: "shots/fell.png" }); await press(page, "Go back"); await on(page, "play"); const now = await page.evaluate(() => ({ e: window.__game.world.embers, t: window.__game.world.time, z: window.__game.world.player.z })); expect(now.e).toBe(before.e); expect(now.t).toBeLessThan(before.t + 1); expect(now.z).toBeLessThan(-8);
+  await page.reload(); await page.waitForFunction(() => window.__game?.state.ready); await press(page, "Continue"); await on(page, "play"); expect(await page.evaluate(() => window.__game.world.embers)).toBe(before.e);
 });

@@ -4,7 +4,7 @@ import { t } from "../strings.js";
 // Her sash, a strip for each wound she can still take. A wound tears one off.
 const WHOLE = '<svg viewBox="0 0 22 46"><path d="M6 3c5-2 8 0 9 3 1 9-3 13-2 21 0 6 3 9 3 15l-4-3-2 5-3-5-3 3c2-7-1-10-1-17C3 17 7 12 6 3z"/><path class="fold" d="M9 7c1 8-3 13-2 20 0 5 1 7 1 10"/></svg>', CUT = '<svg class="cut" viewBox="0 0 22 46"><path d="M6 3c5-2 8 0 9 3 0 3 0 5-1 8l-3-3-1 5-3-4-2 3c0-4 2-7 1-12z"/></svg>';
 export function createHud(root) {
-  const wounds = root.querySelector("#wounds"), hint = root.querySelector("#hint"), line = root.querySelector("#line"), hold = root.querySelector("#hold"); let drawn = "", hinted = "", until = 0, lineUntil = 0, queue = [];
+  const wounds = root.querySelector("#wounds"), hint = root.querySelector("#hint"), line = root.querySelector("#line"), hold = root.querySelector("#hold"), kept = root.querySelector("#kept"); let drawn = "", hinted = "", until = 0, lineUntil = 0, queue = [];
   const mark = (s) => s.replace(/[<>&]/g, "").replace(/\{b\}(.*?)\{\/b\}/g, "<b>$1</b>");
   return {
     wounds(n, max) { const k = `${n}/${max}`; if (k === drawn) return; drawn = k; wounds.innerHTML = Array.from({ length: max }, (_, i) => (i < n ? CUT : WHOLE)).join(""); wounds.setAttribute("aria-label", t("wounds", { n, m: max })); },
@@ -14,6 +14,8 @@ export function createHud(root) {
     hint(key, names = {}, seconds = 0.25) { const s = key ? mark(t(key, Object.fromEntries(Object.entries(names).map(([k, v]) => [k, `{b}${v}{/b}`])))) : ""; if (key && s !== hinted) { hinted = s; hint.innerHTML = s; } if (key) until = Math.max(until, performance.now() + seconds * 1000); },
     /** How much of a held action is done, 0 to 1. */
     hold(k) { hold.style.opacity = k > 0 ? 1 : 0; if (k > 0) hold.firstElementChild.style.scale = `${Math.min(1, k)} 1`; },
+    /** A point to come back to. */
+    saved() { kept.textContent = t("kept"); kept.getAnimations().forEach((a) => a.cancel()); kept.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 2600); },
     clearHint() { until = 0; },
     say(words, who = "", seconds = Math.max(2.6, words.length * 0.062)) { queue.push({ words, who, seconds }); if (queue.length > 2) queue.splice(0, queue.length - 2); },
     update() {

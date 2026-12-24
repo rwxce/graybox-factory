@@ -6,6 +6,9 @@ export const hasSave = () => { const s = read(); return !!s?.now && !s.now.over;
 export const load = () => read()?.now ?? null;
 /** Dawns by night: { 1: run, 2: run }. */
 export const dawns = () => read()?.dawns ?? {};
-export function save(run) { const s = read() ?? { v: 1, dawns: {} }; s.now = structuredClone(run); if (run.phase === "day" && !run.over) s.dawns[run.night] = structuredClone(run); write(s); }
+/** points: the points of the night that is on (sim/points.js); without them the old ones go. */
+export function save(run, points = null) { const s = read() ?? { v: 1, dawns: {} }; s.now = structuredClone(run); s.points = points; if (run.phase === "day" && !run.over) s.dawns[run.night] = structuredClone(run); write(s); }
+/** The points of the night that was on when the game was left. */
+export const points = () => read()?.points ?? [];
 export function forget() { try { localStorage.removeItem(KEY); } catch { /* nothing to forget */ } }
 export function clearDawns() { const s = read(); if (s) { s.dawns = {}; write(s); } }
