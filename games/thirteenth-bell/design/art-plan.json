@@ -1,0 +1,18 @@
+{
+  "style": {
+    "words": "hand-painted anime feature-film look: clean ink outlines of varying weight, two-step cel shading on figures, painterly gouache backgrounds, volumetric mist, restrained detail in the shadows; sober and melancholic, never cute, never glossy, no text",
+    "palette": ["#0b1622 deep night", "#1f4a57 wet stone teal", "#7fa8a3 pale mist", "#d9cdb4 bone coral", "#ffab3d ember light", "#a3283a sash red"],
+    "picture": "design/look/refs/street.png"
+  },
+  "families": {},
+  "reserve": { "calls": 1, "why": "one edit if the first-person hands come out wrong" },
+  "changes": [],
+  "pieces": [
+    {
+      "id": "street", "role": "style", "maker": "codex", "size": [1280, 720],
+      "for": "the look everything else follows: the busiest moment of play in a first-person action game",
+      "why": "it is the decision itself",
+      "draw": "First-person view, eye height, standing in a street of a drowned city at night after the sea has withdrawn. Exactly two hands are visible, both belonging to the viewer, a young adult woman diver in dark waxed-canvas sleeves with a thin red sash tied round the left wrist. Bottom left: the left hand holds up a small iron cage lantern with one glowing ember inside, the only warm light nearby. Bottom right: the right hand grips one short curved salvage blade, wet, held ready. In the middle distance, about eight metres away, one tall armoured warrior stands in the street facing us, half in shadow: armour grown from bone-coloured coral over dark cloth, a closed helmet with a narrow eye slit, one long straight sword held low and pointing at the ground, a posture of sorrow rather than rage. Only his near side catches the ember light. The street: tall narrow old stone houses with seaweed and barnacles, hanging iron signs, wet cobbles with ankle-deep black water that reflects the ember. In one house on the left a window glows softly warm, and through it a table laid for dinner is visible. Far behind, above the rooftops, stands an immense dark sea wall with tiny warm city lights along its top, and beside it a towering vertical curtain of held-back sea under a cold moon. Strong depth: hands near, warrior in the middle, wall far away. No user interface, no letters."
+    }
+  ]
+}
