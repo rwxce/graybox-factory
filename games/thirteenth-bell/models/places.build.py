@@ -135,7 +135,7 @@ done(p)
 p = Piece("walk"); x = -11.0
 while x < 11: k = R.uniform(0.9, 1.4); [p.box("paint", (x + k / 2, 0.55 + j * 1.05, -0.15), (k - 0.02, 1.03, 0.3), R.choice((DRESS, DRESS2)), 0.03, wob=0.012) for j in range(6)]; x += k
 for i in range(8): x = -9.8 + i * 2.8; p.box("paint", (x, 6.0, 0.3), (2.76, 0.7, 0.62), DRESS2, 0.05, wob=0.02); p.box("paint", (x, 6.0, 0.68), (2.72, 0.86, 0.16), DRESS, 0.04, wob=0.015)
-p.poly("stone", [(-11, 6.3, -20), (11, 6.3, -20), (11, 6.3, 0), (-11, 6.3, 0)][::-1], "#dfe6e4"); done(p)
+p.box("paint", (0, 6.12, 0.3), (22, 0.3, 0.6), shade(DRESS2, 0.4), 0); p.poly("stone", [(-11, 6.3, -20), (11, 6.3, -20), (11, 6.3, 0), (-11, 6.3, 0)][::-1], "#dfe6e4"); done(p)
 
 # ---------- the top of the bell tower ----------
 p = Piece("belfry"); n = 10
@@ -223,6 +223,43 @@ for x, y in ((-0.72, -0.33), (0.72, -0.33), (-0.72, 0.36), (0.72, 0.36)): t.lath
 t.lathe(I, (0.36, 0.0, 0.8), [(0.15, 0), (0.18, 0.03), (0, 0.03)], BRASS, 10); t.lathe(I, (0.36, 0, 0.83), [(0.13, 0), (0.12, 0.07), (0.06, 0.11), (0, 0.12)], "#c57a35", 9); t.lathe(I, (-0.36, 0, 0.8), [(0.13, 0), (0.17, 0.11), (0.15, 0.13), (0, 0.10)], "#b8c4bc", 10)
 for x, y, a in ((-0.7, -0.85, math.pi), (0.75, -0.87, math.pi - 0.2), (-0.7, 0.85, 0.1), (0.7, 0.88, 0)): chair(t, (x, y, 0), a)
 q.add(t, (2.7, 1.5, 0)); done(p)
+
+# ---------- what those who live by the lantern leave on the wall. Origin at the foot of the parapet, -y towards you ----------
+R = random.Random("terrace")
+def leaves(name, spots, y=-0.22):
+    """A district without light has closed its shutters: two leaves of slats over every opening, painted a cold blue."""
+    p = Piece(name)
+    for c, b, w, h in spots:
+        k = R.uniform(0.88, 1.08)
+        for s in (-1, 1):
+            p.box("paint", (c + s * (w + 0.2) / 4, y, b + h / 2), ((w + 0.2) / 2 - 0.05, 0.08, h + 0.15), shade("#71838d", k), 0)
+            for i in range(3): p.box("paint", (c + s * (w + 0.2) / 4, y - 0.05, b + h * (0.18 + 0.32 * i)), ((w + 0.2) / 2 - 0.12, 0.05, 0.13), shade("#51626d", k), 0)
+    done(p)
+leaves("forge_closed", [(x, 0.05, 3.0, 4.4) for x in (-4.4, 0, 4.4)]); leaves("infirmary_closed", [(-8.75 + i * 3.5, 0.1, 2.5, 3.5) for i in range(6)] + [(-8.75 + i * 3.5, 6.2, 1.3, 2.2) for i in range(6)])
+leaves("ropewalk_closed", [(-17 + (i * 2 + 1) * 17 / 11, 0.1, 34 / 11 - 0.6, 3.7) for i in range(11)], y=0.0); leaves("archive_closed", [(s * 10.6 + t * 1.3, 1.2, 1.2, 2.2) for s in (-1, 1) for t in (-1, 1)], y=3.7)
+leaves("harbour_closed", [(-14.5, 1.0, 1.3, 1.3), (-16.7, 3.7, 1.0, 1.4), (-14.5, 3.7, 1.0, 1.4), (15.5, 1.0, 1.3, 1.3), (13.3, 3.7, 1.0, 1.4), (15.5, 3.7, 1.0, 1.4)], y=1.0)
+ROPE, ROPE2 = "#8d8470", "#6d6758"
+def coil(p, c, r, n, col=ROPE):
+    for i in range(n): k = r * (1 - 0.05 * (i % 2)) + R.uniform(-0.02, 0.02); a0 = R.random() * 6; p.tube("paint", [(c[0] + math.cos(a0 + a * math.tau / 14) * k + (i % 2) * 0.03, c[1] + math.sin(a0 + a * math.tau / 14) * k, c[2] + 0.045 + i * 0.075) for a in range(15)], 0.045, col if i % 2 else shade(col, 0.82), 6, cap=False)
+def pole(p, a, b, hook=True):
+    a, b = Vector(a), Vector(b); d = (b - a).normalized(); p.tube("paint", [a, b], 0.04, "#a2947c", 6)
+    p.tube("paint", [b - d * 0.35, b + d * 0.02], 0.045, IRON, 6); p.tube("paint", [b, b + d * 0.32], 0.026, IRON, 5)
+    if hook: p.tube("paint", [b + d * 0.02, b + d * 0.10 + Vector((0.16, 0, 0)), b + d * 0.02 + Vector((0.27, 0, 0)), b - d * 0.12 + Vector((0.27, 0, 0)), b - d * 0.19 + Vector((0.20, 0, 0))], 0.024, IRON, 5)
+p = Piece("hooks")  # what they pull her out with: three long boathooks against the wall, and their rope
+for x, t, h in ((-0.32, 0.10, 2.75), (0.02, -0.06, 2.45), (0.40, 0.16, 2.95)): pole(p, (x, -0.85, 0.02), (x + t, 0.30 + 0.25 * (h - 2.4), h))
+coil(p, (0.05, -0.55, 0), 0.24, 2, ROPE2); done(p)
+p = Piece("coil"); coil(p, (0, -0.62, 0), 0.40, 5); p.tube("paint", [(0.38, -0.62, 0.36), (0.52, -0.35, 0.40), (0.55, -0.10, 0.72), (0.56, 0.10, 0.83), (0.60, 0.5, 0.82), (0.62, 0.9, 0.55)], 0.045, ROPE, 6); p.tube("paint", [(-0.36, -0.75, 0.05), (-0.62, -0.98, 0.045), (-0.85, -0.85, 0.045), (-1.02, -1.0, 0.045)], 0.045, ROPE2, 6); done(p)
+p = Piece("brazier")  # cold: iron, ash and black coal
+for i in range(3): a = i * math.tau / 3 + 0.5; p.tube("paint", [(math.cos(a) * 0.40, -0.6 + math.sin(a) * 0.40, 0), (math.cos(a) * 0.20, -0.6 + math.sin(a) * 0.20, 0.55), (math.cos(a) * 0.34, -0.6 + math.sin(a) * 0.34, 0.98)], 0.028, IRON, 5)
+p.lathe("paint", (0, -0.6, 0.55), [(0, 0), (0.22, 0.02), (0.36, 0.20), (0.40, 0.36), (0.42, 0.38), (0.36, 0.36), (0.30, 0.26), (0, 0.30)], "#4b4f52", 12, smooth=False)
+for i in range(11): a = i * 2.4; d = 0.27 * math.sqrt(i / 11); p.box("paint", (math.cos(a) * d, -0.6 + math.sin(a) * d, 0.87 + R.uniform(0, 0.05)), (0.13, 0.11, 0.10), "#2b2e31" if i % 3 else "#a3a39c", 0.02, rot=(R.random(), R.random(), a))
+done(p)
+p = Piece("crate")  # with the blanket that waits for her
+for z in (0.10, 0.31, 0.52): p.box("paint", (0, -0.92, z), (0.92, 0.04, 0.19), R.choice((WOOD, WOOD2)), 0.012, wob=0.008); [p.box("paint", (s * 0.45, -0.6, z), (0.04, 0.62, 0.19), R.choice((WOOD, WOOD2)), 0.012, wob=0.008) for s in (-1, 1)]
+for x in (-0.40, 0.40): p.box("paint", (x, -0.95, 0.31), (0.09, 0.04, 0.62), WOOD2, 0.012)
+for i in range(3): p.box("paint", (0, -0.81 + i * 0.21, 0.64), (0.98, 0.20, 0.04), WOOD, 0.012, wob=0.006)
+for i in range(3): p.box("paint", (-0.05 + i * 0.02, -0.60, 0.70 + i * 0.075), (0.62 - i * 0.03, 0.46, 0.07), ("#8c9a9c", "#a9b0ab", "#7f8f94")[i], 0.03, wob=0.012)
+p.box("paint", (0.12, -0.86, 0.60), (0.30, 0.05, 0.36), "#a9b0ab", 0.02, wob=0.012); done(p)
 
 for k, v in TOTAL.items(): print(f"  {k:14} {v}")
 print("PIECES", len(TOTAL), "TRIANGLES", sum(TOTAL.values()))

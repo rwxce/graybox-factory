@@ -51,17 +51,19 @@ void main() {
   if (R.z < -0.02) {
     float s = (-45.0 - vWorld.z) / R.z, x = vWorld.x + R.x * s, y = T.y * s; float ridge = 21.0 + 0.011 * (x - 13.0) * (x - 13.0) + 3.4 * abs(fract(x * 0.21) - 0.5);
     float sea = smoothstep(12.0, 13.0, x) * step(y, 19.0); m = mix(m, mix(uSeaMid, uSeaLit, 0.3 * soft(vec2(x * 1.2, 2.0))) * 0.75, sea);
-    float hang = smoothstep(-0.4, 0.4, y - ridge) * smoothstep(-15.0, -13.0, x) * smoothstep(62.0, 50.0, y); vec2 cell = vec2(x * 0.40, y * 0.17), f = fract(cell); float pane = step(0.34, f.x) * step(f.x, 0.66) * step(0.20, f.y) * step(f.y, 0.80) * step(0.38, dice(floor(cell.x) + floor(cell.y) * 31.0));
-    m = mix(m, mix(mix(uSeaDeep * 0.62, uShade * 0.42, 0.5), vec3(0.86, 0.52, 0.22), pane * 0.88), hang * 0.92);
+    float hang = smoothstep(-0.4, 0.4, y - ridge) * smoothstep(-15.0, -13.0, x) * smoothstep(62.0, 50.0, y);
+    m = mix(m, mix(uSeaDeep * 0.62, uShade * 0.42, 0.5), hang * 0.92);
   }
   // The bell: a dark skirt with a line of moon down its side.
   { vec2 d = uBellAt.xy - p, h = normalize(R.xz); float k = dot(d, h), y = k * T.y / max(0.02, length(R.xz)), side = dot(d, vec2(-h.y, h.x)), wide = mix(1.42, 0.62, smoothstep(3.3, 6.4, y)); if (k > 0.0) m = mix(m, mix(vec3(0.075, 0.115, 0.105), vec3(0.34, 0.42, 0.34), smoothstep(0.55, 0.75, side / wide)), smoothstep(wide + 0.06, wide - 0.06, abs(side)) * smoothstep(3.2, 3.35, y) * smoothstep(6.95, 6.8, y)); }
   // The moon: its own path of strokes, as on the sea.
   vec2 to = normalize(uMoonAt.xz); float path = strokes(dot(-eye.xz, vec2(-to.y, to.x)) / max(0.3, far), rows, 0.020 + 0.085 * pow(min(q, 0.9), 0.75), 3.0, 0.26) * step(0.0, dot(-eye.xz, to)) * uMoonOut;
+  // The windows that hang over the sea: a few broken warm strokes, each on the line to its light.
+  float lights = 0.0; for (int i = 0; i < 4; i++) { vec2 l = vec2(-7.0 + 8.5 * float(i), -45.0) - cameraPosition.xz; float far2 = length(l), high = 27.0 + 3.0 * dice(float(i) + 4.0), at = 2.3 * far2 * eye.y / high; l /= far2; float run = dot(-eye.xz, l); if (run > 0.0) lights = max(lights, strokes(dot(-eye.xz, vec2(-l.y, l.x)) / max(0.3, far), rows, 0.017, 23.0 + float(i) * 5.0, 0.34) * smoothstep(at * 0.50, at * 0.75, run) * smoothstep(at * 1.45, at * 1.15, run)); }
   // Nil, hanging from his feet: coat, scarf, face.
   float own = 0.0; if (uNilAt.z > 0.0) { vec2 d = uNilAt.xy - p, h = normalize(R.xz); float k = dot(d, h), y = k * R.y / max(0.02, length(R.xz)), side = abs(dot(d, vec2(-h.y, h.x))) + wave * 0.10; own = k > 0.0 ? smoothstep(0.03, -0.03, side - mix(0.44, 0.14, smoothstep(1.40, 1.56, y))) * smoothstep(1.98, 1.92, y) : 0.0; m = mix(m, mix(mix(vec3(0.050, 0.060, 0.075), vec3(0.42, 0.42, 0.36), step(0.62, soft(vec2(side * 14.0, y * 5.0))) * step(y, 1.4) * 0.55), vec3(0.56, 0.07, 0.10), step(abs(y - 1.32), 0.14) * step(side, 0.17)), own); }
   float lens = 1.0 - pow(clamp(1.0 - V.y, 0.0, 1.0), 2.4); vec3 c = mix(m, uSeaDeep * 0.30, lens * 0.45); c = mix(c, uMoonColor * vec3(0.66, 0.90, 0.92), path * 0.86 * (1.0 - own));
-  c = mix(c, uMistLow, rim * 0.30);
+  c = mix(c, vec3(0.90, 0.54, 0.22), lights * 0.82 * (1.0 - own)); c = mix(c, uMistLow, rim * 0.30);
   // Shadows. The moon stands behind him, so his falls towards you; the bell has the dark straight under it.
   float dark = 0.0; if (uNilAt.z > 0.0) { vec2 d = p - uNilAt.xy; float k = dot(d, -to), s = abs(dot(d, vec2(-to.y, to.x))) + (soft(p * 5.0) - 0.5) * 0.07, e = 0.012 + px; dark = max(0.62 * smoothstep(e, -e, s - mix(0.46, 0.20, smoothstep(1.5, 3.4, k))) * smoothstep(-0.2, -0.05, k) * smoothstep(4.2, 4.0, k), 0.86 * smoothstep(0.62 + e, 0.62 - e, length(d * vec2(1.0, 1.35)) + (soft(p * 4.0) - 0.5) * 0.10)); dark = max(dark, 0.55 * smoothstep(1.25 + e, 1.25 - e, length(d) + (soft(p * 2.6) - 0.5) * 0.22)); }
   { vec2 d = p - vec2(uBellAt.x, max(uBellAt.y, -5.9)); float r = length(d * vec2(1.0, 1.5)) + (soft(p * 3.0) - 0.5) * 0.14; dark = max(dark, 0.48 * smoothstep(1.95 + px, 1.95 - px, r) + 0.24 * smoothstep(1.35 + px, 1.35 - px, r)); }
@@ -69,6 +71,28 @@ void main() {
   float sheen = path * smoothstep(0.35, 0.65, soft(p * vec2(6.0, 9.0))) * (1.0 - dark), stoneA = max(dark, damp * 0.30); vec3 stone = mix(uInk, uMoonColor * vec3(0.52, 0.72, 0.74), sheen * 0.8); stoneA = max(stoneA, sheen * 0.42);
   c *= 1.0 - 0.35 * dark * (1.0 - own); lay(mix(stone, c, pool), mix(stoneA, 0.94, pool));
 }`, { uNilAt: { value: nilAt }, uBellAt: { value: bellAt } }, { ...VEIL, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+
+/** The walk on the great wall after the night: the long shadow of the parapet and of all that stands there, pools that mirror the pale sky, moss in the joints. uOrigin: where the walk is; uMarks: x, z, half as wide, how high (0: nobody); uCalm: half the width in the middle that stays dry for the cards. */
+const SHADES = 8; // fixed: the size of an array in the shader
+const morning = (origin, marks, calmly, map) => paint(/* glsl */ `uniform vec3 uOrigin; uniform vec4 uMarks[${SHADES}]; uniform float uCalm; uniform sampler2D uMap; ${STROKES}\n${LAY}
+void main() {
+  vec3 eye = cameraPosition - vWorld; vec2 p = vWorld.xz - uOrigin.xz; float far = length(eye.xz), t = uTime, q = max(0.05, eye.y) / max(0.2, far), rows = 105.0 * pow(q, 0.68), wall = p.y + 4.12, px = 0.004 + far * 0.002;
+  vec2 away = -normalize(uMoonAt.xz), side = vec2(-away.y, away.x); float rough = soft(p * 3.1) - 0.5;
+  // Shadows: hard at the foot, softer the farther they fall.
+  float dark = smoothstep(0.22, -0.22, wall / away.y - 1.45 + rough * 0.25);
+  for (int i = 0; i < ${SHADES}; i++) { vec4 k = uMarks[i]; if (k.w <= 0.0) continue; vec2 d = p - k.xy; float run = dot(d, away), long2 = 1.6 + k.w * 1.7, e = 0.015 + px + max(0.0, run) * 0.035; dark = max(dark, smoothstep(e, -e, abs(dot(d, side)) + rough * 0.05 - k.z * (1.0 - 0.25 * smoothstep(0.0, long2, run))) * smoothstep(-0.10, 0.0, run) * smoothstep(long2, long2 * 0.72, run)); dark = max(dark, 0.0); }
+  // Water left in the hollows, at the sides and along the parapet.
+  float open2 = smoothstep(uCalm * 1.35, uCalm * 0.55, abs(p.x + 0.3)) * smoothstep(0.7, 1.5, wall), hollow = 0.62 * soft(p * vec2(0.55, 0.95) + 5.3) + 0.28 * soft(p * vec2(1.4, 2.2) + 2.1) + 0.10 * soft(p * 5.3), h = hollow - 0.50 + 0.10 * smoothstep(1.1, 0.1, wall) - 0.45 * open2, w = fwidth(h) + 0.004, pool = smoothstep(-w, w, h), rim = pool * (1.0 - smoothstep(w, w * 3.0, h)), damp = smoothstep(-0.10 - w, -0.10 + w, h);
+  vec2 along = normalize(eye.xz + 1e-4), across = vec2(-along.y, along.x); float wave = soft(vec2(dot(p, across) * 1.7, rows * 0.35 - t * 0.2)) - 0.5; vec3 V = normalize(eye), N = normalize(vec3(along.x * wave * 0.03 + across.x * wave * 0.05, 1.0, along.y * wave * 0.03 + across.y * wave * 0.05)), R = reflect(-V, N); R.y = abs(R.y) + 0.004; vec2 go = normalize(R.xz); float climb = R.y / max(0.02, length(R.xz));
+  vec3 c = mix(uLow, uTop, smoothstep(0.10, 0.75, R.y)); float over = wall / max(0.05, -go.y) * climb; c = mix(c, uShade * 0.62, smoothstep(0.80, 0.76, over) * step(go.y, -0.05));
+  for (int i = 0; i < ${SHADES}; i++) { vec4 k = uMarks[i]; if (k.w <= 0.0) continue; vec2 d = k.xy - p; float run = dot(d, go); if (run > 0.0) c = mix(c, uShade * 0.45, smoothstep(0.02, -0.02, abs(dot(d, vec2(-go.y, go.x))) + wave * 0.08 - k.z * 0.8) * smoothstep(k.w + 0.04, k.w - 0.04, run * climb) * 0.85); }
+  vec2 to = -away; float glint = strokes(dot(-eye.xz, vec2(-to.y, to.x)) / max(0.3, far), rows, 0.05, 3.0, 0.36) * step(0.0, dot(-eye.xz, to)); c = mix(c, vec3(1.0, 0.95, 0.83), glint * 0.75); c = mix(c, vec3(0.97, 0.95, 0.87), rim * 0.45);
+  // Moss: in the joints of the painted stone and along the foot of the parapet.
+  vec3 slab = texture(uMap, vWorld.xz / 3.2).rgb; float joint = smoothstep(0.34, 0.20, dot(slab, vec3(0.333))), grow = smoothstep(0.42, 0.62, soft(p * vec2(0.9, 1.3) + 11.0) + 0.25 * smoothstep(1.4, 0.0, wall) - 0.30 * open2), tuft = smoothstep(0.02, -0.02, wall - 0.05 - 0.20 * soft(vec2(p.x * 3.3, 7.0)) * soft(vec2(p.x * 0.8, 2.0)) - 0.10 * soft(p * 14.0)), moss = max(joint * grow, tuft);
+  vec3 green = mix(vec3(0.27, 0.36, 0.20), vec3(0.44, 0.53, 0.28), step(0.52, soft(p * 11.0))) * mix(1.0, 0.72, dark);
+  vec3 stone = mix(vec3(1.0, 0.93, 0.78), uShade * vec3(0.42, 0.50, 0.56), dark); float a = mix(0.20, 0.56, dark); stone = mix(stone, uShade * 0.35, damp * 0.6 * (1.0 - dark)); a = max(a, damp * 0.34);
+  stone = mix(stone, green, moss); a = max(a, moss * 0.86); c *= 1.0 - 0.18 * dark; lay(mist(mix(stone, c, pool * (1.0 - moss)), vec3(vWorld.x, 9.0, vWorld.z), vDepth), mix(a, 0.93, pool * (1.0 - moss)));
+}`, { uOrigin: { value: origin }, uMarks: { value: marks }, uCalm: calmly, uMap: map }, { ...VEIL, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
 /** Smoke of every chimney in one mesh: plume = { x, y, z, d }, d the district it belongs to. uLit[d] 0 to 1. */
 function smoke(plumes, lit) {
@@ -115,7 +139,7 @@ export async function createPlaces({ quality = 2, people = null, sky = null } = 
     }
     out.userData.entries = entries; return out;
   }
-  function tone(e, lit, k, cold = 0) { if (e.name === "inside") color.setRGB(lit, 1, 0.5); else { const [r, g, b] = e.it.tint ?? [1, 1, 1]; color.setRGB(r * k * (1 - 0.16 * cold), g * k, b * k * (1 + 0.10 * cold)); } e.batch.setColorAt(e.id, color); }
+  function tone(e, lit, k, cold = 0) { if (e.name === "inside") color.setRGB(lit, 1, 0.5); else { const [r, g, b] = e.it.tint ?? [1, 1, 1]; color.setRGB(r * k * (1.05 - 0.48 * cold), g * k * (1 - 0.26 * cold), b * k * (0.98 + 0.24 * cold)); } e.batch.setColorAt(e.id, color); }
   /** A block of stone or earth between two corners, for terraces and walls. */
   function block(list, x0, x1, y0, y1, z0, z1, k = 1) {
     const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), n = g.attributes.position.count, c = new Uint8Array(n * 3).fill(Math.round(255 * k)); g.setAttribute("color", new THREE.BufferAttribute(c, 3, true)); g.attributes.uv.array.fill(1); list.push(g);
@@ -156,7 +180,7 @@ title() {
       const shelf = (z) => 3 + Math.max(0, Math.round((-z - 34) / 9)) * 1.55;
       for (let z = -34; z > -112; z -= 9) { const y = shelf(z - 1), w = 62 - Math.max(0, -z - 80) * 0.7; block(solid, -w, z > -72 ? 33 : w * 0.8, -6, y, z - 9, z, 0.82 + r() * 0.14); }
       names.forEach((d, i) => {
-        const [x, y, z, turn] = spots[i]; items.push({ piece: d, at: [x, y, z], turn, d: i, tint: [[0.92, 0.86, 0.82], [1.18, 1.16, 1.1], [1.02, 0.96, 0.86], [1.06, 1.06, 1.0], [0.96, 1.0, 1.02]][i] }); for (const s of d === "archive" ? ["archive_shut", "archive_shut2"] : [`${d}_shut`]) items.push({ piece: s, at: [x, y, z], turn, d: i, shut: true });
+        const [x, y, z, turn] = spots[i]; items.push({ piece: d, at: [x, y, z], turn, d: i, tint: [[0.92, 0.86, 0.82], [1.18, 1.16, 1.1], [1.02, 0.96, 0.86], [1.06, 1.06, 1.0], [0.96, 1.0, 1.02]][i] }); for (const s of d === "archive" ? ["archive_shut", "archive_shut2"] : [`${d}_shut`]) items.push({ piece: s, at: [x, y, z], turn, d: i, shut: true }); items.push({ piece: `${d}_closed`, at: [x, y, z], turn, d: i, closed: true });
         if (i < 4) block(solid, x - 14 - (i === 2 ? 7 : 0), x + 14 + (i === 2 ? 7 : 0), -6, y, z - 14, z + (i === 2 ? 5.5 : 5), 0.9);
         const c = Math.cos(turn), s = Math.sin(turn), out = (lx, ly, lz, k) => plumes.push({ x: x + lx * c + lz * s, y: y + ly, z: z - lx * s + lz * c, d: i, r: k });
         for (const p of [[[-9.4, 21, -5, 1.35], [9.2, 17.5, -3.5, 1.1], [5, 24, -9.5, 1.5]], [[-8, 12.4, -4, 0.5], [7, 12.4, -4, 0.5]], [[-12, 6.4, -3, 0.5], [9, 6.4, -3, 0.45]], [[-10.6, 7, -7, 0.5], [10.6, 7, -7, 0.45]], [[-15.6, 8, -3, 0.5], [14.4, 8, -3.5, 0.5]]][i]) out(...p);
@@ -169,7 +193,12 @@ title() {
         if (r() < 0.14) plumes.push({ x: x + 0.6, y: y + 6.5 * k, z: z - 3, d, r: 0.5 });
       }
       items.push({ piece: "lighthouse", at: [7, 14, -104], d: -1, lit: 1 }); block(solid, -4, 18, -6, 14, -114, -98, 0.9);
-      g.add(stand(items), blocks(solid)); const walk = (g.userData.walk = new THREE.Group()); walk.userData.cast = g.userData.cast; walk.add(stand([{ piece: "walk", at: [0, 0, 1.5] }, { piece: "walk", at: [0, 0, 1.5], turn: Math.PI }])); g.add(walk); const lit = (g.userData.lit = { value: [0, 0, 0, 0, 0] }); g.add(smoke(plumes, lit)); g.userData.now = [];
+      g.add(stand(items), blocks(solid)); const walk = (g.userData.walk = new THREE.Group()); walk.userData.cast = g.userData.cast; walk.add(stand([{ piece: "walk", at: [0, 0, 1.5] }, { piece: "walk", at: [0, 0, 1.5], turn: Math.PI }])); g.add(walk);
+      // What stands on it: piece, x on a wide screen, x on an upright one, half its width and its height for the shadow. The middle stays empty for the text and the cards.
+      walk.userData.things = [["hooks", -5.45, -1.62, 0.40, 2.6], ["coil", -4.1, -0.95, 0.42, 0.42], ["brazier", 4.35, 1.05, 0.40, 0.95], ["crate", 5.55, 1.78, 0.48, 0.85]].map(([piece, wide, up, half, high]) => { const o = stand([{ piece, at: [0, 0, 0] }]); o.position.z = -4.12; walk.add(o); return { o, wide, up, half, high }; });
+      walk.userData.row = [0, 1, 2].map((i) => { const o = stand([{ piece: "lantern", at: [0, 0.60, -3.86 + 0.1 * (i % 2)], turn: i * 0.7, lit: 0, scale: 0.96, tint: [0.62, 0.80, 0.92] }]); walk.add(o); return o; });
+      walk.add(stand([[-6.3, 0.80, 1.2], [6.35, 0.80, 1.1], [2.75, 0.79, 0.6]].map(([x, y, k]) => ({ piece: "weedA", at: [x, y, -4.0], scale: k }))));
+      walk.userData.origin = new THREE.Vector3(); walk.userData.marks = Array.from({ length: SHADES }, () => new THREE.Vector4()); walk.userData.calm = { value: 3 }; const wetted = plane(21, 9, 0, 0.006, 0.4, morning(walk.userData.origin, walk.userData.marks, walk.userData.calm, kit.materials.stone.uniforms.uMap)); wetted.renderOrder = 1; walk.add(wetted); const lit = (g.userData.lit = { value: [0, 0, 0, 0, 0] }); g.add(smoke(plumes, lit)); g.userData.now = [];
       g.userData.oda = person(walk, "oda", [-3.1, 0, -1.6], Math.PI - 0.55); g.userData.corb = person(walk, "corb", [3.2, 0, -2.2], Math.PI + 0.5); return g;
     },
     // The open top of the bell tower. Vesper to the left on its wall, the sea to the right, and the city below hanging over it.
@@ -232,7 +261,7 @@ title() {
     want.forEach((v, d) => { u.lit.value[d] += (Math.max(0, v) - u.lit.value[d]) * (u.now.length ? 0.06 : 1); if (Math.abs(u.lit.value[d] - Math.max(0, v)) < 0.01) u.lit.value[d] = Math.max(0, v); });
     const talking = /^day\d/.test(ending ?? ""); // while their portraits speak they do not stand there twice
     const stamp = want.map((v, d) => `${v}:${u.lit.value[d].toFixed(2)}`).join() + talking; if (stamp === u.stamp) return; u.stamp = stamp; u.now = want;
-    for (const c of g.children) for (const e of c.userData.entries ?? []) { const d = e.it.d; if (d === undefined || d < 0) continue; const v = u.lit.value[d], gone = want[d] < 0; if (e.it.shut) e.batch.setVisibleAt(e.id, gone); tone(e, v, gone ? 0.56 : 0.60 + 0.44 * v, gone ? 1 : 1 - v); }
+    for (const c of g.children) for (const e of c.userData.entries ?? []) { const d = e.it.d; if (d === undefined || d < 0) continue; const v = u.lit.value[d], gone = want[d] < 0; if (e.it.shut) e.batch.setVisibleAt(e.id, gone); if (e.it.closed) e.batch.setVisibleAt(e.id, !gone && v < 0.5); tone(e, v, gone ? 0.30 : 0.42 + 0.66 * v, gone ? 1.35 : 1 - v); }
     if (u.corb) u.corb.fig.group.visible = want[4] >= 0 && !talking; if (u.oda) u.oda.fig.group.visible = !talking;
   }
   const swung = (x, y, z, t) => [x + Math.sin(swing(t)) * 0.45, y - 0.5, z];
@@ -255,7 +284,9 @@ title() {
     },
     update(dt, about) {
       const g = made.get(shown); if (!g) return; const lamps = air.uLamps.value;
-      if (shown === "wall") { const up = tall(); g.userData.walk.position.set(0, up ? 22.3 : 17, up ? 83 : 0); g.userData.walk.scale.setScalar(1); const [a, b] = g.userData.cast; a?.fig.group.position.setX(up ? -1.45 : -3.1); b?.fig.group.position.setX(up ? 1.55 : 3.2); light(g, about); for (let i = 0; i < LAMPS; i++) { const l = DAWN_LIGHTS[i]; if (l) lamps[i].set(l[0], l[1], l[2], l[3] * g.userData.lit.value[i]); } }
+      if (shown === "wall") { const up = tall(); g.userData.walk.position.set(0, up ? 22.3 : 17, up ? 83 : 0); g.userData.walk.scale.setScalar(1); const [a, b] = g.userData.cast; a?.fig.group.position.setX(up ? -1.45 : -3.1); b?.fig.group.position.setX(up ? 1.55 : 3.2); light(g, about);
+        const u = g.userData.walk.userData; u.origin.copy(g.userData.walk.position); u.calm.value = up ? 1.0 : 3.2; u.things.forEach((h, i) => { const x = up ? h.up : h.wide; h.o.position.x = x; u.marks[i].set(x, -4.12 + 0.6, h.half, h.high); }); u.row.forEach((o, i) => { o.position.x = (up ? -0.15 : -1.85) + i * (up ? 0.27 : 0.44); }); [a, b].forEach((c, i) => { const f = c?.fig.group, on = f?.visible; u.marks[4 + i].set(f?.position.x ?? 0, f?.position.z ?? 0, 0.36, on ? 1.7 : 0); });
+        for (let i = 0; i < LAMPS; i++) { const l = DAWN_LIGHTS[i]; if (l) lamps[i].set(l[0], l[1], l[2], l[3] * g.userData.lit.value[i]); } }
       if (shown === "home") { lamps[0].set(2.7, 1.5, -1.5, 4.2); lamps[1].set(0, 0.8, -4.2, 3.6); for (let i = 2; i < LAMPS; i++) lamps[i].set(0, -100, 0, 0); }
       if (shown === "tower") { let n = g.userData.nil; const scene = !!about; if (scene && !n) n = g.userData.nil = nil(g, [0.2, TOP, -1.7], 0.15, "Stand"); if (n) { n.fig.group.visible = scene; n.pose = about?.knees || about?.scene === "knees" ? "Kneel" : "Stand"; } }
       move();

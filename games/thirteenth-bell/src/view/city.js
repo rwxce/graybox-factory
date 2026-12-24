@@ -112,9 +112,9 @@ export function createCity({ quality = 2 } = {}) {
   const coat = coatUrl ? new THREE.TextureLoader().loadAsync(coatUrl).then((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace; stone.uniforms.uCoat.value = materials.inside.uniforms.uCoat.value = t; }) : null;
   const materials = { stone, roof: ink({ color: "#c9d6d8", map: slates(quality > 1 ? 1024 : 512), vertexColors: true, painted: 0.15, edge: 0.45, quiet: 0.4 }), paint: ink({ color: "#d2cac4", vertexColors: true, patch: 0.5, damp: 0.6, painted: 0.1, sway: 0.09, side: THREE.DoubleSide, edge: 0.05, quiet: 0.42 }), inside: insides() };
 
-  // The mist round the lamp of the way out, warm in two flat rings.
+  // The mist round the lamp of the way out, warm, laid on in broken dabs that thin out to nothing.
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...VEIL, uniforms: air, vertexShader: "out vec2 vAt; out float vNear; void main() { vAt = uv * 2.0 - 1.0; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vNear = smoothstep(6.0, 13.0, -mv.z); mv.xy += position.xy; gl_Position = projectionMatrix * mv; }",
-    fragmentShader: `${AIR}\nin vec2 vAt; in float vNear; ${LAY}\nvoid main() { float r = length(vAt) + (texture(uPaint, vAt * 0.22 + uTime * 0.006).b - 0.5) * 0.22, w = fwidth(r) + 0.015, beat = 0.94 + 0.06 * sin(uTime * 2.3); lay(vec3(0.98, 0.62, 0.26), (0.13 * smoothstep(0.86 + w, 0.86 - w, r) + 0.17 * smoothstep(0.52 + w, 0.52 - w, r) + 0.20 * smoothstep(0.42, 0.05, r)) * beat * vNear); }` }));
+    fragmentShader: `${AIR}\nin vec2 vAt; in float vNear; ${LAY}\nvoid main() { float r = length(vAt) + (texture(uPaint, vAt * 0.22 + uTime * 0.006).b - 0.5) * 0.34, dab = texture(uPaint, vec2(atan(vAt.y, vAt.x) * 0.16, r * 0.35 - uTime * 0.012)).r, beat = 0.94 + 0.06 * sin(uTime * 2.3); lay(vec3(0.98, 0.62, 0.26), (0.85 * pow(max(0.0, 1.0 - r), 2.0) * (0.72 + 0.56 * dab) + 0.10 * smoothstep(0.30, 0.0, r)) * beat * vNear); }` }));
   halo.position.set(WAY.x, WAY.y, WAY.z - 0.1); halo.frustumCulled = false; halo.renderOrder = 3; halo.name = "halo"; group.add(halo);
 
   // A wall of sea in every mouth that is still closed.
