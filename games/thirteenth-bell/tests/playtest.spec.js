@@ -73,7 +73,7 @@ test("the story is saved at every descent and every dawn", async ({ page }) => {
 test("a thumb walks and another looks, whatever number the phone gives the finger", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: browser.browserType().name() === "chromium" }), page = await context.newPage(); await open(page);
   await page.evaluate(() => { const g = window.__game; g.start(1); }); await on(page, "play");
-  const finger = (type, x, y, id) => page.evaluate(([type, x, y, pointerId]) => { (document.elementFromPoint(x, y) ?? document.body).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: "touch", pointerId, clientX: x, clientY: y })); }, [type, x, y, id]);
+  const finger = (type, x, y, id, isPrimary = true) => page.evaluate(([type, x, y, pointerId, isPrimary]) => { (document.elementFromPoint(x, y) ?? document.body).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: "touch", pointerId, isPrimary, clientX: x, clientY: y })); }, [type, x, y, id, isPrimary]);
   await finger("pointerdown", 420, 100, 9); await finger("pointerup", 420, 100, 9); await expect(page.locator("#touch")).toBeVisible(); // the first touch says it is a phone
   for (const id of [1, 0, -1, -1258183405]) {
     await page.evaluate(() => Object.assign(window.__game.world.player, { x: 0, z: 0 })); const from = await page.evaluate(() => ({ ...window.__game.position(), yaw: window.__game.input.yaw }));
@@ -82,6 +82,10 @@ test("a thumb walks and another looks, whatever number the phone gives the finge
     const was = await page.evaluate(() => window.__game.input.yaw); await finger("pointerdown", 260, 120, id + 9); await finger("pointermove", 320, 120, id + 9); await finger("pointerup", 320, 120, id + 9); await page.waitForFunction((yaw) => window.__game.input.yaw < yaw - 0.05, was); // on the left too, away from the stick
     await finger("pointerup", 110, 232, id); expect(await page.evaluate(() => [window.__game.input.mx, window.__game.input.mz].map(Math.abs)), `finger ${id} lets go`).toEqual([0, 0]); await page.evaluate(() => { window.__game.input.yaw = 0; });
   }
+  // The pause answers a second finger too, with the thumb on the stick: browsers make no click for that one.
+  const at = await page.locator("#touch .pause").boundingBox(), px = at.x + at.width / 2, py = at.y + at.height / 2;
+  await finger("pointerdown", px, py, -7, false); await finger("pointerup", px - 200, py + 100, -7, false); expect(await page.evaluate(() => window.__game.menu.screen)).toBe("play"); // slid off: nothing
+  await finger("pointerdown", px, py, -7, false); await finger("pointerup", px, py, -7, false); await on(page, "pause"); await page.evaluate(() => window.__game.menu.close());
   await page.locator("#touch .pause").tap(); await on(page, "pause"); await context.close();
 });
 

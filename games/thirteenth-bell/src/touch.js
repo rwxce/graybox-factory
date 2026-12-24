@@ -29,10 +29,11 @@ export function createTouch({ buttons, active, onMove, onLook, onPress, onReleas
 
   function dropStick() { if (stick.id === null) return; stick.id = null; ring.style.translate = knob.style.translate = ""; ring.classList.remove("edge"); onMove(0, 0, false); }
   function dropButton(id) { const node = held.get(id); if (!held.delete(id)) return; node.classList.remove("held"); onRelease(node.dataset.name); }
+  let pausing = null; // the second finger that went down on the pause button
   addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "touch") return;
     on = true; if (!active()) return;
-    const node = e.target.closest?.("#touch button"); if (node?.classList.contains("pause")) return; // a plain click
+    const node = e.target.closest?.("#touch button"); if (node?.classList.contains("pause")) { if (!e.isPrimary) pausing = e.pointerId; return; } // one finger is a plain click; browsers make no click for a second one
     if (node) { held.set(e.pointerId, node); node.classList.add("held"); onPress(node.dataset.name); }
     // The thumb that guards can go on looking: any finger on the right that is not the stick turns the head.
     if (!node && stick.id === null && Math.hypot(e.clientX - HOME.x, e.clientY - innerHeight + HOME.y) < HOME.r) {
@@ -47,7 +48,7 @@ export function createTouch({ buttons, active, onMove, onLook, onPress, onReleas
     knob.style.translate = `${x * THROW * 0.6}px ${y * THROW * 0.6}px`; ring.classList.toggle("edge", push > EDGE);
     if (push < DEAD) onMove(0, 0, false); else onMove(x, y, push > EDGE);
   });
-  for (const type of ["pointerup", "pointercancel"]) addEventListener(type, (e) => { if (stick.id !== null && e.pointerId === stick.id) dropStick(); if (eye.id !== null && e.pointerId === eye.id) eye.id = null; dropButton(e.pointerId); });
+  for (const type of ["pointerup", "pointercancel"]) addEventListener(type, (e) => { if (pausing !== null && e.pointerId === pausing) { pausing = null; if (type === "pointerup" && document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".pause") === pause) onPause(); } if (stick.id !== null && e.pointerId === stick.id) dropStick(); if (eye.id !== null && e.pointerId === eye.id) eye.id = null; dropButton(e.pointerId); });
   addEventListener("touchmove", (e) => active() && e.cancelable && e.preventDefault(), { passive: false }); // no scroll, no zoom while playing
   addEventListener("contextmenu", (e) => e.preventDefault());
   return {

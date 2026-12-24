@@ -53,3 +53,12 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 - **Things of one scene left in the next.** Coral that shrank to almost nothing kept its ink outline and looked like dirt on the hands. Hide what is nearly gone.
 - **`npm run build` changes the game under whoever plays it.** The browser tests build too. Give each player a copy of the built file.
 - **Say that a gate is green after reading its answer.** A commit here said it one round too early.
+
+## From strangers 5, the hand-over players
+
+- **What is drawn solid must be solid in the plan.** Four strangers stood before a fireplace that one could walk into; the fifth was blind inside it and lost two ribbons, and the save point brought them back there. Walk and push a body into everything drawn, in small steps: big steps slid round it, and the first version of the rule passed on the broken game.
+- **Try a new rule on the old code first.** The rule about chimneys said "fine" to both. Only one that fails before and holds after says anything.
+- **A second finger makes no click.** The pause did nothing while a thumb was on the stick. The template's `touch.js` has the same button. Test every button on the glass with the stick held, too.
+- **A hand answers from where a person sees the thing**, not from where the simulated player stands: a flame, a rope. Just beyond it says "closer". The simulated players walked to 1.5 m before pressing, so no measure could notice.
+- **An answer to what was just done must not be covered by general advice.** One line of words needs an order: danger, what the hand can do, an answer, advice.
+- **What ends in a square corner looks like an error.** Mist and foam were flat sheets cut off at the width of the street. The gate's pictures never looked at a closed street: photograph also what is not a target shot.

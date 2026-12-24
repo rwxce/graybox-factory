@@ -57,3 +57,13 @@ A dodge pressed within 0.05 s of the light could wound: found with `tools/dodge.
 | longest quiet stretch | 27 s | 27 s |
 
 The Lighthouse keeps one of a full lantern (`lighthouseFrom` 5) and its beam pays with `beamCalm` 8 s. Keeping one from two or three embers was tried and left: see GAME.md. From the third night she starts past the dead street (18 s of walking less).
+
+After strangers 5: the hand reaches the flame from 3.9 m and the rope from 3.2 m, and chimneys are solid.
+
+| Measure | Before | Now |
+|---|---|---|
+| greedy falls, from night 2 / all nights | 37.5% / 30% | 36.3% / 29% |
+| careful, districts lit | 3.05 | 3.1 |
+| clumsy: falls / reaches the last bell | 49.5% / all | 50% / all |
+| skilled: mornings with a choice | 100% | 100% |
+| longest quiet stretch | 27 s | 32 s |
