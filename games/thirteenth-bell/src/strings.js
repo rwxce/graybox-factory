@@ -31,6 +31,7 @@ const T = {
   hCut: ["Aquí penjava la corda. L'han tallada des de dalt", "Aquí colgaba la cuerda. La han cortado desde arriba", "The rope hung here. It was cut from above"],
   hEmpty: ["Encara no portes cap brasa nova", "Aún no llevas ninguna brasa nueva", "You have taken no ember tonight yet"],
   hBackRope: ["La campana va per la novena. L'aigua puja: torna a la corda o a l'escala", "La campana va por la novena. El agua sube: vuelve a la cuerda o a la escalera", "The ninth stroke. The water is rising: back to the rope or the steps"],
+  hHis: ["Aquesta llum és seva: se la queda", "Esta luz es suya: se la queda", "This light is his own: he keeps it"],
   hShortRope: ["Acosta't més a la corda", "Acércate más a la cuerda", "Come closer to the rope"],
   hShort: ["Acosta't més a la flama de la llar", "Acércate más a la llama de la chimenea", "Come closer to the flame over the hearth"],
   hNowGuard: ["Ara: {guard}", "Ahora: {guard}", "Now: {guard}"],

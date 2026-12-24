@@ -129,6 +129,7 @@ function hear(e, w) {
   if (["take", "parry", "slip"].includes(e.name)) mark(e.name); if (e.name === "break") mark("strike"); if (e.name === "cover" && w.night > 1) mark("cover"); if (e.name === "block") hud.hint("hEarly", {}, 1.5); if (e.name === "clang" && !e.peace) hud.hint("hShut", {}, 1.8); if (e.name === "winded" || e.name === "guardBroken") hud.hint("hWinded", {}, 1.4); if (e.name === "wound" && e.unguardable) hud.hint("hDodge", input.names(), 1.8);
   if (e.name === "noticed" && w.covered) hud.hint("hNear", {}, 2.6); if (e.name === "take" && w.night === 1) hud.hint("hTaken", { n: w.embers }, 4);
   if (e.name === "parry" && e.on) hud.hint("hOn", {}, 0.9);
+  if (e.name === "his") hud.hint("hHis", {}, 2.4);
   if (e.name === "early") hud.hint("hEmpty", {}, 2.4);
   if (e.name === "short") hud.hint(e.id === "rope" ? "hShortRope" : "hShort", {}, 2);
   if (e.name === "spill") hud.hint("hSpill", { n: e.left }, 3); if (e.name === "yields") hud.say(pick(LINES.yields, lang), "", 4.5);

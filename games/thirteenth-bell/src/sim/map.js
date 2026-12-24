@@ -63,6 +63,8 @@ export const ROPES = { 1: { x: 7.6, z: -74 }, 2: { x: -44, z: -78.5 }, 3: { x: 5
 /** The top of the bell tower, for the duel: a floor of its own, far from the rest. */
 export const TOWER = { x: [-7, 7], z: [-7, 7] };
 
+/** The fireplace against the far wall, as wide as it is drawn, and a hand deeper so that the bowls do not fill the eye: a blow must not leave anybody inside it. */
+const chimney = (h) => { const front = 0.42, back = -0.75, half = 1, span = (at, o) => (o ? [Math.min(at + o * front, at + o * back), Math.max(at + o * front, at + o * back)] : [at - half, at + half]); return { x: span(h.hearth.x, h.out.x), z: span(h.hearth.z, h.out.z) }; };
 const HIGH = new Set(["stall", "cart"]);
 const inside = (r, x, z) => x >= r.x[0] && x <= r.x[1] && z >= r.z[0] && z <= r.z[1];
 const FLOORS = [...SPACES.map((s) => ({ ...s, floor: s })), ...HOMES.flatMap((h) => [{ ...h.room, night: h.night, home: h.id }, { ...h.sill, night: h.night, home: h.id }])];
@@ -73,6 +75,7 @@ function plan(night) {
   if (plans.has(night)) return plans.get(night);
   const g = new Uint8Array(WIDE * HIGH_), fill = (r, v) => { const x0 = Math.round((r.x[0] - LEFT) * FINE), x1 = Math.round((r.x[1] - LEFT) * FINE), z0 = Math.round((r.z[0] - TOP) * FINE), z1 = Math.round((r.z[1] - TOP) * FINE); for (let z = z0; z < z1; z++) g.fill(v, z * WIDE + x0, z * WIDE + x1); };
   for (const f of FLOORS) if (f.night <= night) fill(f, 1); for (const b of BLOCKS) fill(b, HIGH.has(b.kind) ? 0 : 2); // 2: too low to hide behind
+  for (const h of HOMES) if (h.night <= night) fill(chimney(h), 2); // eyes find the flame, nobody stands in it
   plans.set(night, g); return g;
 }
 const cell = (g, x, z) => { const i = Math.floor((x - LEFT) * FINE), j = Math.floor((z - TOP) * FINE); return i < 0 || j < 0 || i >= WIDE || j >= HIGH_ ? 0 : g[j * WIDE + i]; };

@@ -274,7 +274,8 @@ function hands(w, input, dt) {
   if (!input.hand) h.done = null; // one hold goes on taking from a bowl, but never runs into something else: that needs a new press
   if (!input.hand || !can || can.kind === "full" || (h.done && h.done !== can.kind) || w.swing.t < SWING || w.guard.up || w.dodge.t < tune.dodgeSafe) {
     if (input.hand && can?.kind === "full" && !w.was.full) say(w, "full");
-    if (input.hand && !can && !w.was.short && w.night !== "tower" && !w.alive && HOMES.some((q) => w.homes[q.id]?.left > 0 && (here ? here.id === q.id : far(w.player, q.hearth) < 5.6 && facing(w.player, q.hearth) < 0.6))) say(w, "short"); if (input.hand && !can && !here && w.give.ropewalk && !w.sealed && !w.was.short && w.night !== "tower" && ropeNear(w.player, ROPES[w.night], 6)) say(w, "short", w.player, { id: "rope" }); w.was.short = !!input.hand && !can;
+    if (input.hand && !can && !w.was.short && w.night !== "tower" && !w.alive && HOMES.some((q) => w.homes[q.id]?.left > 0 && (here ? here.id === q.id : far(w.player, q.hearth) < 5.6 && facing(w.player, q.hearth) < 0.6))) say(w, "short"); if (input.hand && !can && !here && w.give.ropewalk && !w.sealed && !w.was.short && w.night !== "tower" && ropeNear(w.player, ROPES[w.night], 6)) say(w, "short", w.player, { id: "rope" }); if (input.hand && !can && !w.was.short && !w.alive && w.foes.some((f) => f.spared && f.state !== "gone" && far(w.player, f) < 2.8 && facing(w.player, f) < 0.7)) say(w, "his"); // the light he holds is not an ember to take
+    w.was.short = !!input.hand && !can;
     w.was.full = !!input.hand && can?.kind === "full";
     if (h.kind) { h.kept = { kind: h.kind, id: h.id, t: h.t }; h.kind = null; h.t = 0; } else if (h.kept) { h.kept.t -= dt * 0.35; if (h.kept.t <= 0) h.kept = null; } return;
   }

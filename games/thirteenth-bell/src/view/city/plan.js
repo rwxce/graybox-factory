@@ -81,7 +81,7 @@ export function layout() {
   const g = random(77);
   for (const w of lines) {
     if (w.space.id === "steps") continue; const turn = turnOf(w.out), night = w.space.night, door = (m) => homes.some((h) => h.wall === w && Math.abs(h.at - m) < 1.35), pane = (m) => homes.some((h) => { if (h.wall !== w) return false; const c = h.at + sense(w) * h.flip * 3.75; return Math.abs(c - m) < 1.8; });
-    const grow = (piece, m, y, o, size = 1) => { const [x, z] = spot(w, m, o); if (w.space.id === "chandlers" && w.side === "w" && m > -48.5) y = Math.min(y, 2.7); /* nothing hangs over the low roofs */ put(piece, x, y + heightAt(w.space, x, z), z, turn + (g() - 0.5) * 0.2, { sx: size * (g() < 0.5 ? 1 : 1), sy: size, sz: size, night, kind: "growth" }); };
+    const grow = (piece, m, y, o, size = 1) => { if (w.b - w.a > 2) m = Math.min(w.b - 0.8, Math.max(w.a + 0.8, m)); /* nothing hangs past a corner */ const [x, z] = spot(w, m, o); if (w.space.id === "chandlers" && w.side === "w" && m > -48.5) y = Math.min(y, 2.7); /* nothing hangs over the low roofs */ put(piece, x, y + heightAt(w.space, x, z), z, turn + (g() - 0.5) * 0.2, { sx: size * (g() < 0.5 ? 1 : 1), sy: size, sz: size, night, kind: "growth" }); };
     for (let m = w.a + 0.5; m < w.b - 0.3; m += w.space.id === "chandlers" ? 0.3 + g() * 0.6 : 0.4 + g() * 0.95) {
       const d = door(m), q = pane(m), k = g();
       if (k < 0.42) { // it hangs from a ledge or an eave, short where there is a door under it
