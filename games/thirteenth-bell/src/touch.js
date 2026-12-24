@@ -2,6 +2,7 @@
 // From the template (controls.md), with the look added. A finger's id can be any number, below zero too: "no finger" is null.
 const THROW = 46; // fixed: css pixels from rest to full push
 const EDGE = 1.55; // fixed: pushed this far beyond, she runs
+const HOME = { x: 74, y: 76, r: 140 }; // fixed: css pixels from the corner and across, where a thumb takes the stick; everywhere else a finger looks
 const DEAD = 0.18; // fixed: a resting thumb trembles this much
 const RINGS = [{ r: 104, from: 4, holds: 3 }, { r: 172, from: 40, holds: 2 }]; // fixed: small buttons round the big one, never touching
 
@@ -34,7 +35,7 @@ export function createTouch({ buttons, active, onMove, onLook, onPress, onReleas
     const node = e.target.closest?.("#touch button"); if (node?.classList.contains("pause")) return; // a plain click
     if (node) { held.set(e.pointerId, node); node.classList.add("held"); onPress(node.dataset.name); }
     // The thumb that guards can go on looking: any finger on the right that is not the stick turns the head.
-    if (!node && stick.id === null && e.clientX < innerWidth * 0.42) {
+    if (!node && stick.id === null && Math.hypot(e.clientX - HOME.x, e.clientY - innerHeight + HOME.y) < HOME.r) {
       Object.assign(stick, { id: e.pointerId, x: e.clientX, y: e.clientY }); root.hidden = false; ring.style.translate = "";
       const box = ring.getBoundingClientRect(); ring.style.translate = `${e.clientX - box.left - box.width / 2}px ${e.clientY - box.top - box.height / 2}px`;
     } else if (eye.id === null || !node) Object.assign(eye, { id: e.pointerId, x: e.clientX, y: e.clientY });

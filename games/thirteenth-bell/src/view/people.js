@@ -20,8 +20,15 @@ export const KINDS = ["nil", "oda", "corb", "elna", "folk0", "folk1", "folk2", "
 export const PERSON = { rim: 0.35, quiet: 0.55, edge: -0.05, contour: 0.0014, lantern: 1 }, SKIN = { rim: 0.25, quiet: 0.95, edge: -0.28, contour: 0.0014, lantern: 1 };
 
 let loading = null;
+/** Smaller copies of a picture, each one step sharper than the usual ones: lids and mouths keep their line when a face is 30 pixels high. */
+function crisp(map) {
+  const from = map.image, draw = (image, w, h, smooth) => { const c = document.createElement("canvas"), g = Object.assign(c, { width: w, height: h }).getContext("2d"); Object.assign(g, { imageSmoothingEnabled: smooth, imageSmoothingQuality: "high" }); g.drawImage(image, 0, 0, w, h); return c; };
+  let w = from.width, h = from.height, big = draw(from, w, h, false); const list = [big];
+  while (w > 1 || h > 1) { const W = Math.max(1, w >> 1), H = Math.max(1, h >> 1); list.push(draw(big, W, H, false)); big = draw(big, W, H, true); w = W; h = H; }
+  map.mipmaps = list; map.generateMipmaps = false;
+}
 /** The file, read once whoever asks. The picture of the faces is in display colours like everything else. */
-const load = () => (loading ??= new GLTFLoader().loadAsync(file).then((g) => { g.scene.traverse((n) => { if (n.material?.map) { n.material.map.colorSpace = THREE.NoColorSpace; n.material.map.anisotropy = 4; n.material.map.needsUpdate = true; } }); return g.scene; }));
+const load = () => (loading ??= new GLTFLoader().loadAsync(file).then((g) => { g.scene.traverse((n) => { if (n.material?.map) { n.material.map.colorSpace = THREE.NoColorSpace; n.material.map.anisotropy = 4; crisp(n.material.map); n.material.map.needsUpdate = true; } }); return g.scene; }));
 /** Head and sash of Nil, for drowned.js to hang on its bones. */
 export async function nilParts() {
   const all = await load(), root = new THREE.Group();
@@ -51,6 +58,7 @@ export async function createPeople({ quality = 2 } = {}) {
   }
   function nil(o) {
     const foe = drowned.spawn({ captain: true, helmet: !!o?.helmet }), length = drowned.clips; let clock = 0, name = null;
+   
     return { ...foe, pose(asked, t, dt = 0) { const clip = length[NIL[asked] ?? asked] ? (NIL[asked] ?? asked) : "Idle"; if (clip !== name) { name = clip; clock = t; } const p = (t - clock) / length[clip]; foe.pose(clip, clip === "Idle" || clip === "Walk" ? ((p % 1) + 1) % 1 : clip === "Kneel" ? 1 : p, dt); } };
   }
   function spawn(kind, o) {

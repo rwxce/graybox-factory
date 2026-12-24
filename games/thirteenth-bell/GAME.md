@@ -54,7 +54,7 @@ Three wounds and you fall. **A wound also knocks one ember out of the lantern**,
 
 ## The day, two minutes
 
-Five districts, one ember each to stay lit until tomorrow. You rarely have five. A district dark for two nights empties for good.
+Five districts, one ember each to stay lit until tomorrow. You rarely have five. A district left in the dark empties for good, the longest dark first: one a dawn at the beginning, two from the fourth night. A fall costs the lantern but one ember, so there is always something to share.
 
 | District | While it is lit |
 |---|---|
@@ -136,6 +136,9 @@ Pieces: hands, lantern and blade (the most careful, always in view); one rigged 
 - Embers you do not share out stay in the lantern for the next night.
 - **The sign is on the blade, 0.6 s before it lands** (after two strangers could not tell when to guard). It was 0.35 s and floated over the head. Answering it at once or late is always good; answering the pose is too early. How long the pose is held changes each time, so counting does not help. Measured on film at real speed with `node dev/blows.mjs`: 0.53 to 0.58 s from the sign to the last moment to guard or dodge.
 - **The one who watches on night 1 teaches the fight.** He comes, shows one blow at a time, slowly the first time, pushes and never wounds, and goes back when you have guarded twice and dodged once. Whoever goes home without meeting him is only pushed by the first blows of night 2. "He could have hurt me. He chose not to."
-- **A dark dawn is not the end.** The story ends when the five districts have emptied, which takes two dark dawns running; before, one lost night was enough. "Go back to a dawn" only offers dawns from which the story can go on.
+- **One or two falls do not end the story.** Two strangers lost everything at the third dawn. The person had approved that a night is never repeated and that the story goes on with fewer lights; that stays. What changed: a fall leaves one ember, districts empty a few at a time, and the title offers the evening *before* a fall. A simulated player who falls on 56% of the nights reached the last bell in all 80 lives, with about one district lit. The dark ending is still there for whoever climbs with nothing or keeps the light.
+- **Nobody strikes from out of the picture without telling.** Whoever she looks at goes first; from behind they wait 1.6 s, wind up a third longer, and an arrow with words shows the side. On a phone the turn towards that side counts nearly double.
+- **On the tower one good guard is not enough.** The more coral Nil loses the longer the series before he opens, and the last blow of it cannot be guarded.
+- **The tap that opens a Drowned never kills him.** For 0.9 s after he kneels a strike is not heard.
 - Nobody is walked through; the spared stay on their knees; a cut at an opening carries you the last step.
 - The fifth portrait is Elna, Iria's mother, who lays the table every evening in the city below.

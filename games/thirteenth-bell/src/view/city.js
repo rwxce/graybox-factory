@@ -14,7 +14,8 @@ const coatUrl = Object.values(import.meta.glob("../assets/art/plaster.webp", { e
 const handPainted = Object.values(import.meta.glob("../assets/art/wall.webp", { eager: true, query: "?url", import: "default" }))[0];
 const WALL_TILE = 3.2; // fixed: metres one copy of the painted wall covers
 const NEAR = 24; // fixed: from here the lighter version of a front is enough
-const FAR = { growth: 46, sign: 60, home: 90, house: 105, block: 80, step: 90, back: 260, far: 260 }; // fixed: beyond this the mist has them
+const FAR = { bowl: 40, growth: 46, sign: 60, home: 90, house: 105, block: 80, step: 90, back: 260, far: 260 }; // fixed: beyond this the mist has them
+const SHELF = { y: 1.635, z: -4.53, gap: 0.42 }; // fixed: where the bowls of embers stand in every home, over the highest sea; models/city.build.py
 const FADE = 0.5; // fixed: seconds a home takes to go dark, from the contract
 const EYE = 1.6; // fixed: the eye of the player, from the contract
 const SLICES = 12; // fixed: frames to look over the whole city once
@@ -49,8 +50,10 @@ void main() {
     vec3 skin = vTint; if (vKind.y < 0.9) skin *= mix(vec3(1.0), texture(uCoat, vec2(at.x / 3.3, vHere.y / 3.3 + 0.02)).rgb / vec3(0.62, 0.58, 0.51), 0.85);
     vec3 hot = skin * mix(vec3(0.62, 0.36, 0.30), vec3(1.12, 0.88, 0.60), tone) * (0.28 + tone * 0.86);
     vec3 cold = skin * mix(vec3(0.085, 0.15, 0.185), vec3(0.15, 0.24, 0.275), step(0.52, brush + n.y * 0.15 - vHere.z * -0.02)); c = mix(cold, hot, lit);
+    // Her lantern. In a room whose fire is gone it lights only what is near it, and the plaster stays grey: a dark home must look dark with a full lantern too.
+    float lantern = clamp(warm(vWorld, n, brush), 0.0, 1.0), near = 1.0 - smoothstep(0.7, 2.6, distance(vWorld, uEmber.xyz) + (brush - 0.5) * 0.9);
+    c = mix(c, mix(fired(skin) * 0.62, vTint * mix(uEmberColor, vec3(1.0, 0.86, 0.66), 0.35), lit), lantern * mix(0.12 + 0.63 * near, 0.12, lit));
     if (vKind.y > 2.0) { float side = dot(normalize(vNormalV), vec3(-0.62, 0.55, 0.56)) + (brush - 0.5) * 0.2, k = fwidth(side) + 0.01; c *= mix(vec3(0.42, 0.38, 0.46), vec3(1.0), smoothstep(0.42 - k, 0.42 + k, side)); c *= 1.0 + smoothstep(0.93 - k, 0.93 + k, side) * 0.45; }
-    c = mix(c, vTint * mix(uEmberColor, vec3(1.0, 0.86, 0.66), 0.35), clamp(warm(vWorld, n, brush), 0.0, 1.0) * mix(0.75, 0.12, lit));
   }
   put(vec4(mist(c, vWorld, vDepth), glow), vNormalV * vec3(0.55, 0.55, 1.0), vLine, 905.0);
   outInk.xy *= vKind.x > 1.5 ? 0.0 : 0.7;
@@ -135,15 +138,23 @@ export function createCity({ quality = 2 } = {}) {
     const tone = random(31), shades = new Map();
     for (const material in jobs) {
       const used = new Set(jobs[material].flatMap((j) => (j.less ? [j.g, j.less] : [j.g]))); let v = 0, i = 0; for (const g of used) { v += g.attributes.position.count; i += g.index.count; }
-      const batch = new THREE.BatchedMesh(jobs[material].length, v, i, materials[material]), ids = new Map(); batch.name = material; batch.sortObjects = false; batch.frustumCulled = false; batches[material] = batch; group.add(batch);
+      const bowl = material === "inside" ? toGeometry(pieces.get("bowl").inside) : null, most = bowl ? homes.reduce((a, h) => a + h.embers, 0) : 0; if (bowl) { v += bowl.attributes.position.count; i += bowl.index.count; }
+      const batch = new THREE.BatchedMesh(jobs[material].length + most, v, i, materials[material]), ids = new Map(); batch.name = material; batch.sortObjects = false; batch.frustumCulled = false; batches[material] = batch; group.add(batch);
       for (const g of used) ids.set(g, batch.addGeometry(g));
       for (const { it, g, less } of jobs[material]) {
         const id = batch.addInstance(ids.get(g)); dummy.position.set(it.x, it.y, it.z); dummy.rotation.set(0, it.turn, 0); dummy.scale.set(it.sx, it.sy, it.sz); dummy.updateMatrix(); batch.setMatrixAt(id, dummy.matrix);
         if (!shades.has(it)) { const k = it.kind === "house" || it.kind === "back" || it.kind === "home" ? 0.84 + tone() * 0.3 : 0.95 + tone() * 0.1, w = (tone() - 0.5) * 0.12; shades.set(it, [k * (1 + w), k, k * (1 - w)]); }
         if (material === "inside") batch.setColorAt(id, color.setRGB(0, it.flip === -1 ? 0 : 1, 0.5)); else batch.setColorAt(id, color.setRGB(...shades.get(it)));
         placed.push({ batch, id, it, material, x: it.x, z: it.z, night: it.night, far: FAR[it.kind], growth: it.kind === "growth", marks: marksOf(it), full: ids.get(g), less: less ? ids.get(less) : -1, now: -1, shown: null });
-        if (it.home && material === "inside") rooms.get(it.home).id = id;
+        if (it.home && material === "inside") {
+          const r = rooms.get(it.home), full = ids.get(bowl) ?? ids.set(bowl, batch.addGeometry(bowl)).get(bowl); r.id = id;
+          for (let k = 0; k < r.most; k++) { // one bowl for each ember of the house
+            const one = batch.addInstance(full), M = new THREE.Matrix4().makeTranslation((k - (r.most - 1) / 2) * SHELF.gap, SHELF.y, SHELF.z).premultiply(dummy.matrix); batch.setMatrixAt(one, M); const b = { id: one, lit: k < r.left ? 1 : 0 }; r.bowls.push(b); paintBowl(b);
+            placed.push({ batch, id: one, it, bowl: true, material, x: it.x, z: it.z, night: it.night, far: FAR.bowl, marks: marksOf(it), full, less: -1, now: -1, shown: null });
+          }
+        }
       }
+      bowl?.dispose();
       for (const g of used) g.dispose();
     }
     for (const r of rooms.values()) paintRoom(r); clock = 9;
@@ -151,10 +162,11 @@ export function createCity({ quality = 2 } = {}) {
 
   for (const h of homes) { // the light behind the window and the one at the door
     const { out, line } = h.wall, right = out[0] ? -out[0] : out[1], along = h.at + right * h.flip * 3.75, at = (m, f) => (out[0] ? { x: line + out[0] * f, z: m } : { x: m, z: line + out[1] * f });
-    rooms.set(h.id, { night: h.night, lit: 0, want: 0, slow: FADE, id: -1, lamps: [{ ...at(along, -0.5), y: h.y + 2.5, reach: 0, far: 3.6 }, { ...at(h.at, -1.2), y: h.y + 1.3, reach: 0, far: 3.6 }] });
+    rooms.set(h.id, { bowls: [], most: h.embers, left: 0, night: h.night, lit: 0, want: 0, slow: FADE, id: -1, lamps: [{ ...at(along, -0.5), y: h.y + 2.5, reach: 0, far: 3.6 }, { ...at(h.at, -1.2), y: h.y + 1.3, reach: 0, far: 3.6 }] });
   }
   for (const it of items) if (it.kind === "house" && it.piece !== "pier" && it.wall) every.push({ x: it.x + it.wall.out[0] * 0.3, z: it.z + it.wall.out[1] * 0.3, y: it.y + 4, reach: 3.4, night: it.night });
   const paintRoom = (r) => { const b = batches.inside; if (!b || r.id < 0) return; b.getColorAt(r.id, color); color.r = Math.max(r.lit, alive ? 1 : 0); b.setColorAt(r.id, color); };
+  const paintBowl = (b) => batches.inside?.setColorAt(b.id, color.setRGB(alive ? 1 : b.lit, 1, 0.5));
   // What the mist, the calendar and the houses in between let you see. A slice of the list each frame, all of it five times a second.
   const roofAt = (x, z) => { const i = Math.floor(((x - small.x) / small.wide) * small.w), j = Math.floor(((z - small.z) / small.deep) * small.h); return i < 0 || j < 0 || i >= small.w || j >= small.h ? 0 : (small.data[(j * small.w + i) * 4] / 255) * 16; };
   const clear = (ex, ez, x, y, z) => { const d = Math.hypot(x - ex, z - ez), n = Math.ceil(d / 0.6); for (let i = 1; i < n; i++) { const t = i / n; if (roofAt(ex + (x - ex) * t, ez + (z - ez) * t) * 0.75 > EYE + (y - EYE) * t + 0.2) return false; } return true; };
@@ -173,15 +185,16 @@ export function createCity({ quality = 2 } = {}) {
   return {
     group, ready, lamps, water, sight, bodies: water.bodies, ripple: water.ripple, materials,
     /** "lit" and "given" burn; "taken" goes dark over half a second; "cold" was dark already. */
-    home(id, state) { const r = rooms.get(id); if (!r) return; r.want = state === "lit" || state === "given" ? 1 : 0; if (state === "cold" || state === "lit") r.lit = r.want; paintRoom(r); relamp(); },
+    home(id, state, now, left) { const r = rooms.get(id); if (!r) return; r.left = state === "given" ? 1 : state === "lit" ? left ?? r.most : 0; if (now) r.bowls.forEach((b, i) => { b.lit = i < r.left ? 1 : 0; paintBowl(b); }); r.want = state === "lit" || state === "given" ? 1 : 0; if (state === "cold" || state === "lit") r.lit = r.want; paintRoom(r); relamp(); },
     /** The streets that are open on that night; the sea stands in the mouths of the others. */
     sea(n) { night = n; for (const m of mouths) { m.visible = m.userData.night > n; m.userData.gone = 0; m.drop.value = 0; } clock = 9; relamp(); },
     /** The sea leaves the streets that open tonight: the walls of water that have just gone fall back over four seconds. */
     pull() { pulling = PULL; for (const m of mouths) if (m.userData.night === night) { m.visible = true; m.userData.gone = 1; m.drop.value = 0; } },
     update(dt, v = view) {
       view = v; if (v.night !== undefined && v.night !== night) this.sea(v.night);
-      if (!!v.alive !== alive) { alive = !!v.alive; stone.uniforms.uDamp.value = alive ? 0 : 1; materials.paint.uniforms.uDamp.value = alive ? 0 : 0.6; for (const p of placed) if (p.material === "inside") { p.batch.getColorAt(p.id, color); color.r = alive ? 1 : rooms.get(p.it.home)?.lit ?? 0; p.batch.setColorAt(p.id, color); } clock = 9; relamp(); }
+      if (!!v.alive !== alive) { alive = !!v.alive; stone.uniforms.uDamp.value = alive ? 0 : 1; materials.paint.uniforms.uDamp.value = alive ? 0 : 0.6; for (const r of rooms.values()) r.bowls.forEach(paintBowl); for (const p of placed) if (p.material === "inside" && !p.bowl) { p.batch.getColorAt(p.id, color); color.r = alive ? 1 : rooms.get(p.it.home)?.lit ?? 0; p.batch.setColorAt(p.id, color); } clock = 9; relamp(); }
       let moved = false; for (const r of rooms.values()) if (r.lit !== r.want) { r.lit = r.want > r.lit ? Math.min(1, r.lit + dt / FADE) : Math.max(0, r.lit - dt / FADE); paintRoom(r); moved = true; } if (moved) relamp();
+      for (const r of rooms.values()) r.bowls.forEach((b, i) => { const want = i < r.left ? 1 : 0; if (b.lit !== want) { b.lit = want > b.lit ? Math.min(1, b.lit + dt / FADE) : Math.max(0, b.lit - dt / FADE); paintBowl(b); } });
       if (pulling > 0) { pulling -= dt; const k = 1 - Math.max(0, pulling) / PULL; for (const m of mouths) if (m.userData.gone) { m.drop.value = k * k; if (pulling <= 0) { m.visible = false; m.userData.gone = 0; } } }
       water.update(dt, alive ? -0.45 : Math.max(0, v.water ?? 0), alive); // fixed: on the living night only the canal holds water
       ahead.x += (view.x + (view.x - lastX) * 24 - ahead.x) * 0.3; ahead.z += (view.z + (view.z - lastZ) * 24 - ahead.z) * 0.3; const jump = Math.hypot(view.x - lastX, view.z - lastZ) > 2; lastX = view.x; lastZ = view.z; // fixed: where you will be in a moment

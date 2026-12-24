@@ -20,23 +20,28 @@ export const alive = (run) => DISTRICTS.filter((d) => !run.districts[d].gone);
 /** After a night: what came back, and how. outcome: home, rope, below (night 4), sea, fallen. */
 export function endNight(run, world) {
   const safe = ["home", "rope", "below"].includes(world.outcome);
-  run.last = world.outcome; run.carried = safe ? world.embers : 0; if (!safe) run.falls++;
+  run.last = world.outcome; run.carried = safe ? world.embers : 1; /* one is always left in the ashes: a fall costs the rest, never the whole evening */ if (!safe) run.falls++;
   for (const [id, h] of Object.entries(world.homes)) run.homes[id] = { state: h.state, left: h.left };
   run.homesDark = Object.values(run.homes).filter((h) => h.state === "taken").length; run.givenBack += world.given; run.tales = [...world.tales]; run.lesson = { ...world.lesson, tries: 0 };
   for (const f of world.foes) { if (f.captain || f.id === "watcher") continue; const add = (list) => { if (!list.includes(f.id)) list.push(f.id); }; if (f.spared) add(run.spared); if (f.state === "ending" || (f.state === "gone" && !f.spared)) add(run.finished); }
   if (world.captain) run.metCaptain = true;
   run.phase = "day";
 }
-/** Dawn: the embers go to the districts named. The rest stay in the lantern. A district dark two nights running empties for good. */
+/** Who empties tomorrow if tonight's light goes to `given`: those already dark, the longest first. One a dawn to begin with, two from the fourth night. */
+export function emptying(run, given = []) {
+  const dark = DISTRICTS.filter((d) => !run.districts[d].gone && !given.includes(d) && run.districts[d].dark >= 1).sort((a, b) => run.districts[b].dark - run.districts[a].dark);
+  return dark.slice(0, run.night < 4 ? 1 : 2);
+}
+/** Dawn: the embers go to the districts named. The rest stay in the lantern. */
 export function shareOut(run, names) {
   const given = names.filter((n) => run.districts[n] && !run.districts[n].gone).slice(0, run.carried);
-  const emptied = [];
-  for (const d of DISTRICTS) { const q = run.districts[d]; if (q.gone) continue; q.lit = given.includes(d); q.dark = q.lit ? 0 : q.dark + 1; if (q.dark >= 2) { q.gone = true; emptied.push(d); } }
+  const emptied = emptying(run, given);
+  for (const d of DISTRICTS) { const q = run.districts[d]; if (q.gone) continue; q.lit = given.includes(d); q.dark = q.lit ? 0 : q.dark + 1; if (emptied.includes(d)) q.gone = true; }
   run.carried -= given.length; run.night++; run.phase = run.night > NIGHTS ? "tower" : "night";
   if (!alive(run).length) { run.over = true; run.ending = "dark"; }
   return emptied;
 }
 /** Can the story go on from this dawn, sharing as well as one can? */
-export const goesOn = (run) => alive(run).some((d) => run.districts[d].dark < 1) || (run.carried > 0 && alive(run).length > 0);
+export const goesOn = (run) => alive(run).length > (run.carried > 0 ? 0 : emptying(run).length);
 /** What the districts lend you tonight. */
 export const boons = (run) => ({ forge: run.districts.forge.lit, infirmary: run.districts.infirmary.lit, ropewalk: run.districts.ropewalk.lit, archive: run.districts.archive.lit, harbour: run.districts.harbour.lit });

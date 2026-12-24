@@ -54,9 +54,9 @@ test("the other two endings, and all five districts dark", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("falling loses the embers and the story goes on", async ({ page }) => {
+test("falling leaves one ember and the story goes on", async ({ page }) => {
   await open(page); await page.evaluate(() => { const g = window.__game; g.start(2, { bare: true }); g.world.embers = 3; g.world.time = g.tune.strokeSeconds * 12.95; }); await on(page, "fell");
-  await press(page, "Get up"); await page.waitForFunction(() => ["talk", "day"].includes(window.__game.menu.screen)); expect((await state(page)).carried).toBe(0);
+  await press(page, "Get up"); await page.waitForFunction(() => ["talk", "day"].includes(window.__game.menu.screen)); expect((await state(page)).carried).toBe(1);
 });
 
 test("Escape pauses, nothing is chosen until the player moves, and a slide off a button chooses nothing", async ({ page }) => {
@@ -79,6 +79,7 @@ test("a thumb walks and another looks, whatever number the phone gives the finge
     await page.evaluate(() => Object.assign(window.__game.world.player, { x: 0, z: 0 })); const from = await page.evaluate(() => ({ ...window.__game.position(), yaw: window.__game.input.yaw }));
     await finger("pointerdown", 110, 280, id); await finger("pointermove", 110, 232, id); await page.waitForFunction((z) => window.__game.position().z < z - 0.5, from.z, { timeout: 15_000 });
     await finger("pointerdown", 520, 120, id + 7); await finger("pointermove", 560, 120, id + 7); await finger("pointerup", 560, 120, id + 7); await page.waitForFunction((yaw) => window.__game.input.yaw < yaw - 0.05, from.yaw);
+    const was = await page.evaluate(() => window.__game.input.yaw); await finger("pointerdown", 260, 120, id + 9); await finger("pointermove", 320, 120, id + 9); await finger("pointerup", 320, 120, id + 9); await page.waitForFunction((yaw) => window.__game.input.yaw < yaw - 0.05, was); // on the left too, away from the stick
     await finger("pointerup", 110, 232, id); expect(await page.evaluate(() => [window.__game.input.mx, window.__game.input.mz].map(Math.abs)), `finger ${id} lets go`).toEqual([0, 0]); await page.evaluate(() => { window.__game.input.yaw = 0; });
   }
   await page.locator("#touch .pause").tap(); await on(page, "pause"); await context.close();
@@ -103,15 +104,13 @@ test("the one of night 1 teaches: a guard and a dodge, each told by its own line
   expect(r.wounds).toBe(0); expect(r.light.join()).toMatch(/blade shines/); expect(r.heavy.join()).toMatch(/cannot be guarded/); expect(r.heavy.join()).not.toMatch(/blade shines/); expect(errors).toEqual([]);
 });
 
-test("two dark dawns running end it, and the dawn offered afterwards can be played", async ({ page }) => {
-  await open(page); await page.evaluate(() => window.__game.start(1));
-  for (let n = 1; n <= 2; n++) {
-    await page.waitForFunction((k) => window.__game.state.night === k && window.__game.world, n); await page.evaluate(() => { const w = window.__game.world; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell"); await press(page, "Get up");
-    await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await press(page, "Let the night fall"); await page.waitForTimeout(300);
-    if (n === 1) { if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); await on(page, "play"); }
-  }
-  await on(page, "end"); await page.evaluate(() => window.__game.title()); await press(page, "Go back to a dawn"); const dawns = page.getByRole("button", { name: /Dawn of night/ }); await expect(dawns).toHaveCount(1);
-  await click(page, dawns.first()); await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await press(page, "Let the night fall"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); await on(page, "play"); expect((await state(page)).night).toBe(2);
+test("two falls running do not end it: one ember is always left to share, and going back offers the evening before the fall", async ({ page }) => {
+  await open(page); await page.evaluate(() => window.__game.start(1)); const night = (n) => page.waitForFunction((k) => window.__game.state.night === k && window.__game.world && window.__game.state.screen === "play", n);
+  const share = async () => { await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await page.waitForTimeout(450); await click(page, page.locator(".district:not([disabled])").first()); await press(page, "Let the night fall"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); };
+  await night(1); await page.evaluate(() => { const w = window.__game.world; w.embers = 2; w.player.z = 5; }); await share();
+  for (const n of [2, 3]) { await night(n); await page.evaluate(() => { const w = window.__game.world; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell"); await press(page, "Get up"); expect((await state(page)).carried).toBe(1); await share(); }
+  await night(4); expect((await state(page)).over).toBe(false);
+  await page.evaluate(() => window.__game.title()); await press(page, "Go back to an evening"); const list = page.getByRole("button", { name: /evening before/ }); await expect(list).toHaveCount(1); await expect(list).toContainText("night 2"); await click(page, list); await share(); await night(2);
 });
 
 test("the map is not mirrored: what is on the left when you go down is on the left of the way down", async ({ page }) => {

@@ -1,12 +1,31 @@
 {
-  "size": [1280, 720],
+  "size": [
+    1280,
+    720
+  ],
   "pass": 4,
   "style": "design/look/refs/street.png",
   "shots": [
-    { "id": "street", "ref": "design/look/refs/street.png", "see": "both hands, one ember, a Drowned waits in the street, a laid table behind a lit window, the wall and the held-back sea far off" },
-    { "id": "rising", "see": "five embers, water at the waist, the steps far off, two coral figures behind in the mist" },
-    { "id": "dawn", "see": "Vesper from the wall, five districts, two of them dark, Mother Oda in white" },
-    { "id": "duel", "see": "the bell tower, Nil without his helmet, one city above and one below" },
-    { "id": "title", "see": "steps going down into the held-back sea, the logo over the water, Play is the first thing the eye finds" }
+    {
+      "id": "title",
+      "see": "steps going down into the held-back sea, the logo over the water, Play is the first thing the eye finds"
+    },
+    {
+      "id": "street",
+      "ref": "design/look/refs/street.png",
+      "see": "both hands, one ember, a Drowned waits in the street, a laid table behind a lit window, the wall and the held-back sea far off"
+    },
+    {
+      "id": "rising",
+      "see": "five embers, water at the waist, the way out is the steps far off, two coral figures stand in the way"
+    },
+    {
+      "id": "dawn",
+      "see": "Vesper from the wall, five districts, two of them dark, Mother Oda in white"
+    },
+    {
+      "id": "duel",
+      "see": "the bell tower, Nil without his helmet, one city above and one below"
+    }
   ]
 }

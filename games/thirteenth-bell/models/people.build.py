@@ -61,15 +61,20 @@ def draw_eye(p, side, iris, lash="#15161c", white="#d3cac2", cx=31., cz=2., half
 
 faces = {}
 def nil():
-    p = Paint("#b0846b"); dark = p.skin * V(.66, .60, .60)
-    p.lay(p.inside([(-52, 14), (-14, 9), (-9, -2), (-15, 4), (-30, 10), (-50, 6)], 1.2, closed="round"), dark, .5); p.lay(p.inside([(52, 14), (14, 9), (9, -2), (15, 4), (30, 10), (50, 6)], 1.2, closed="round"), dark, .5)
+    # Drawn for 3 m away, where one pixel is 4 mm on a computer and 8 on a phone: few shapes, large and dark. Nothing here is finer than that needs
+    p = Paint("#b4876d"); dark = p.skin * V(.66, .60, .60); INKY = "#12131a"; LIP = "#35171a"
     for s in (1, -1):
-        draw_eye(p, s, "#5f7079", white="#b9b0a8", half=15.5, top=3.7, low=4.9, r=6.6, tilt=-1.2, look=(1.0, -.9), lid=3.5, bag=dark * .84, crease=3.8, cz=.5)
-        p.lay(p.inside([(s * 7, 9.6), (s * 20, 12.0), (s * 37, 14.6), (s * 55, 11.0), (s * 39, 20.2), (s * 21, 19.4), (s * 8, 16.8)], .4), "#17181f")
-        for i in range(5): p.lay(p.line([(s * (8 + i * 7), 10.6 + i * .7), (s * (12 + i * 8), 19.4 + i * .4)], [.3, 1.1, .1]), "#17181f")
-    p.lay(p.inside([(1.5, 8), (4.5, -8), (9.5, -27), (12, -33), (7, -34), (3, -33.5), (4, -25), (2.2, -8)], .5), dark, .55)  # the shadow side of the nose
-    p.lay(p.line([(-9, -33), (-5.5, -35), (-3, -34.2)], [.4, 1.5, .4]), "#4a2c28"); p.lay(p.line([(9, -33), (5.5, -35), (3, -34.2)], [.4, 1.5, .4]), "#4a2c28"); p.lay(p.line([(-11.5, -27), (-12.6, -31), (-10, -34)], [.2, .9, .3]), dark * .8)
-    p.lay(p.line([(-22, -58.8), (-13, -55.8), (-4, -54.2), (0, -55.0), (4, -54.2), (13, -55.8), (22, -58.8)], [.7, 1.5, 1.6, 1.7, 1.6, 1.5, .7]), "#4b2a28"); p.lay(p.inside([(-15, -56), (0, -55.5), (15, -56), (8, -61.5), (0, -62.6), (-8, -61.5)], .8), "#9c665a", .55); p.lay(p.inside([(-9, -65.2), (0, -66.4), (9, -65.2), (6, -68.4), (0, -69.2), (-6, -68.4)], .5, closed="round"), dark, .75)
+        p.lay(p.inside([(s * 9, 4), (s * 15, 13), (s * 40, 14), (s * 40, 8), (s * 24, 9)], 1.2, closed="round"), dark, .2)
+        draw_eye(p, s, "#3a525d", lash=INKY, white="#f4eee6", cx=33., cz=-2., half=18.5, top=4.6, low=7.4, r=9.4, tilt=-2.6, look=(.8, -1.4), lid=7.4, crease=6.6, lower=2.4, shade="#bdbbbd", outer=1.3)
+        ix, iz = s * 33 + .8, -4.6; d = np.hypot(p.x - ix, p.z - iz); under = ss(-.6, -1.6, p.z) * ss(-9.9, -9.1, p.z)  # what the lid leaves of the eye
+        p.lay(under * ss(7.6, 7.0, d), "#1b2830"); p.lay(under * ss(5.9, 5.3, d) * ss(iz + 1, iz - 1.5, p.z), "#58747f"); p.lay(under * ss(3.4, 2.8, d), "#0a0c11"); p.lay(ss(2.5, 1.8, np.hypot(p.x - ix + 3.6, p.z - iz - 1.0)), "#ffffff"); p.lay(p.line([(s * 20, -13.5), (s * 32, -17), (s * 45, -14)], [.5, 2.2, .4]), dark, .8)
+        p.lay(p.inside([(s * 8, 17.0), (s * 22, 18.6), (s * 40, 18.6), (s * 59, 10.0), (s * 43, 27.0), (s * 22, 28.5), (s * 8.5, 27.0)], .5), INKY)
+    p.lay(p.inside([(2.5, 8), (5, -8), (10.5, -27), (14, -33), (8, -36), (1, -35), (4, -25), (2.6, -8)], .5), dark, .75)  # the shadow side of the nose
+    p.lay(p.line([(-9, -33.5), (-4, -36), (2, -35.6), (9, -33.5)], [.6, 2.6, 2.8, .8]), "#5a322b")
+    p.lay(p.inside([(-15, -57), (0, -56), (15, -57), (9, -64.5), (0, -65.8), (-9, -64.5)], .8), "#a0655a", .75)
+    p.lay(p.line([(-24, -60.2), (-13, -56.6), (-4, -55.0), (0, -56.0), (4, -55.0), (13, -56.6), (24, -60.2)], [1.4, 4.2, 5.0, 5.2, 5.0, 4.2, 1.4]), LIP)
+    p.lay(p.inside([(-12, -69), (0, -70.2), (12, -69), (8, -74), (0, -75.2), (-8, -74)], .6, closed="round"), dark, .85)
+    p.lay(p.inside([(46, -12), (80, 0), (80, -90), (34, -96), (44, -66), (56, -40)], .6), dark, .55)  # the far cheek turns away
     sc = [(63, -37), (55, -52), (47, -64), (41, -78), (33, -92)]; p.lay(p.line(sc, [.3, 2.8, 2.0, 2.8, .5], .5), "#bd8875"); p.lay(p.line(sc, [.2, 1.2, .8, 1.3, .3]), "#8e3f38")
     for a, b in (((56, -47), (60, -51)), ((49, -61), (44, -65)), ((43, -74), (47, -78))): p.lay(p.line([a, b], [.2, .9]), "#8e3f38")
     return p
@@ -211,6 +216,8 @@ shapes = []
 # ================================================================ NIL: only what the Drowned lacks. In his rest pose, hung from his bones by the game
 def make_nil():
     head = Shape("NilHead"); g = np.random.default_rng(4); h = Head((0, -.006, 1.792), 1.03, 1.0, 1.06, 2.0, 1.0, slot=0); h.skin(head, None, neck=(50, 56, 1.12), nz=-215); INK, SHEEN = "#262a36", "#56687a"
+    # One light for the whole face, as in a drawing: its normals lean to his right, where the lantern always is, so the shadow starts at the far cheek and not at the nose
+    P0, N0 = head.P[0], head.N[0]; low = h.world(V(0, 0, -108))[2]; on = (ss(low - .004, low + .010, P0[:, 2]) * ss(.045, -.015, P0[:, 1]))[:, None]; head.N[0] = unit(lerp(N0, unit(N0 * V(.6, 1, .5) + V(-.72, -.15, .10)), on))
 
     G = np.stack([h.pt(a * D, np.linspace(113.5, np.interp(abs(a), [0, 40, 62, 75, 95, 110, 180], [66, 60, 32, 6, 8, -52, -66]) - (9 if int(round(a / 15)) % 2 else -4) * (abs(a) < 60), 7), 2.2, 0) for a in np.linspace(-180, 180, 25)[:-1]]); m = 7; F = [(i * m + j, ((i + 1) % 24) * m + j, ((i + 1) % 24) * m + j + 1, i * m + j + 1) for i in range(24) for j in range(m - 1)] + [tuple(i * m for i in range(24))]; head.add(h.world(G), F, srgb("#1b1e28"), None, None, None, unit(G.reshape(-1, 3)))
     def L(a0, a1, z1, w, bow=0, out=8., z0=106, top=9., hook=0., n=6, z=None):
@@ -221,8 +228,8 @@ def make_nil():
     for i, a in enumerate(np.linspace(94, 268, 10)): L(a + U(-14, 14), a + U(-8, 8), U(-48, -22), U(28, 36), alt(i) * U(7, 15), U(10, 21), 96, 11, alt(i) * U(4, 12))
     for i, a in enumerate(np.linspace(78, 282, 11)): L(a + U(-22, 22), a + U(-10, 10), U(2, 32), U(29, 37), alt(i) * U(8, 17), U(15, 26), 109, 14, alt(i) * U(5, 14))
     for a0, a1, z1, w, bow, o, hk in ((-62, -72, -46, 22, -7, 7, 4), (-54, -66, -28, 21, 6, 13, -7), (-72, -82, -20, 23, -9, 17, -8), (56, 66, -14, 19, 7, 7, -5), (62, 74, 10, 22, 9, 16, 8), (76, 86, 22, 24, 8, 20, 9)): L(a0, a1, z1, w, bow, o, 98, 11, hk)      # by the ears; his left ear stays free
-    # the fringe: parted over his left eye, one long lock down between the eyes
-    for a0, a1, z1, w, bow, o, hk in ((-46, -58, -8, 21, -12, 15, -8), (-40, -48, 6, 15, 7, 17, 5), (-34, -40, 10, 16, -8, 12, -4), (-28, -29, 21, 17, -13, 19, -7), (-20, -23, 6, 13, 8, 14, -3), (-14, -15, 14, 16, -11, 19, 5), (-8, -4, -19, 14, -12, 17, 4), (-2, 1, 6, 10, -9, 14, 3), (2, 6, 26, 14, -7, 18, -5), (22, 13, 36, 14, 12, 15, -6), (28, 25, 30, 13, 9, 18, -5), (36, 36, 24, 16, 12, 15, 7), (42, 44, 14, 13, -7, 18, 4), (47, 53, 4, 20, 10, 14, 7)): L(a0, a1, z1, w, bow, o, 104, 13, hk)
+    # the fringe: it opens over both eyes; one lock falls between them, the long ones at the temples
+    for a0, a1, z1, w, bow, o, hk in ((-54, -69, -14, 21, -6, 13, -6), (-46, -61, 10, 17, -7, 15, -5), (-36, -47, 22, 17, -8, 13, -4), (-28, -36, 31, 17, -9, 17, -6), (-21, -25, 34, 14, -6, 14, -4), (-14, -15, 30, 15, -8, 17, 4), (-5, 4, 17, 12, -4, 14, 3), (-2, 2, 14, 10, -6, 13, 3), (3, 8, 32, 14, -5, 16, -4), (20, 17, 37, 14, 9, 14, 4), (27, 28, 34, 13, 7, 16, 5), (35, 39, 29, 16, 9, 14, 6), (42, 49, 16, 14, 6, 16, 5), (48, 58, 0, 20, 9, 13, 6)): L(a0, a1, z1, w, bow, o, 104, 13, hk)
     for a0, a1, z1, w, bow, o, hk in ((-72, -54, 44, 28, -18, 24, -11), (-24, -38, 47, 25, -14, 23, 9), (36, 20, 50, 22, 15, 22, -9), (66, 60, 40, 28, 14, 24, 11), (6, -11, 52, 21, -13, 21, -9), (90, 84, 36, 28, 12, 27, 11), (-96, -86, 30, 28, -14, 29, -12), (140, 128, 26, 28, 12, 26, 12), (-146, -132, 22, 28, -12, 28, -12), (178, 178, 20, 28, 10, 26, 8)): L(a0, a1, z1, w, bow, o, 112, 18, hk)
     # thin ends that leave the shape: what makes it wet and uncombed
     for a, z, o, up, hk in ((-88, -30, 34, -4, -10), (-80, 4, 38, -2, -9), (-98, 34, 40, 4, -12), (92, 30, 38, 3, 12), (104, -2, 34, -5, 10), (112, -44, 30, -6, 10), (-110, -58, 30, -6, -10), (150, -30, 34, -6, 12), (-150, -34, 34, -6, -12), (-120, 66, 36, 12, -14), (70, 74, 36, 12, 14), (30, 96, 32, 9, 16)): lock(head, h, [(a, z + 34, 11), (a + hk * .2, z + 18, 16), (a + hk * .6, z + 5, 24), (a + hk, z + up, o)], 13, INK, None, 5, twist=.4, root=.8)

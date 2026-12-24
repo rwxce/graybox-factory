@@ -29,3 +29,13 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 - **Players that guess, beside players that read**: if guessing wins, the fight is wrong.
 - **The brief for the next makers written while the critic looks**, so that they start the minute the gate opens.
 - **The icon is a picture of the game's own model.**
+
+## From the second strangers
+
+- **A sign on the blade needs a second sign for the blade you cannot see.** The same star at the edge of the picture was read as "in front". Off the picture it needs another shape, words the first time, and time to turn.
+- **Measure a clumsy player too.** The careful, the greedy and the timid were all fine, and two real strangers lost the whole story at the third dawn. The measure should always have one who fails about half the time and still sees the end.
+- **What teaches must also say what comes next.** The teacher worked at once; both strangers were then lost, because the one they had just learned to trust walked to a dead end. Now he walks to the next thing to do.
+- **A held action needs a bar.** Both let go at 2.9 of 3 seconds, several times.
+- **A picture for a phone gate must be taken with touch on.** Ours showed the words for a mouse and no buttons, and a gate could have passed it.
+- **Stage the target shots and look at them once before calling a critic.** One looked the wrong way and hid both figures behind a hand.
+- **A gesture that ends one thing must not begin another.** The tap still running from the fight answered "kill or spare".

@@ -25,7 +25,7 @@ export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers =
     if (f && far(p, f) < 6 && (tower || sees(p, f, w.night)) && fights && !(f.teacher && homeAt(p.x, p.z)) && !(hurry && far(p, f) > 3.2)) {
       const off = aim(yawTo(p, f)), d = far(p, f);
       if (f.state === "kneel") {
-        if (spares && w.wounds < 2) { if (d > 2) { out.mz = 1; } else out.hand = true; } else { if (d > 2) out.mz = 1; else out.strike = off < 0.4 && w.swing.t > 0.4; }
+        if (spares && w.wounds < 2) { if (d > 2) { out.mz = 1; } else out.hand = true; } else { if (d > 2) out.mz = 1; else out.strike = f.t > 1 && off < 0.4 && w.swing.t > 0.4; }
         return out;
       }
       if (["wind", "blow"].includes(f.state)) {

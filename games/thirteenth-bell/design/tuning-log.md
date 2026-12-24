@@ -32,3 +32,15 @@ The sign of a blow was 0.35 s before it landed, and over the head. Changed by ha
 | longest quiet stretch | 27 s | 27 s |
 
 A guess wins more often against one than it did: the price of a sign that a person can answer.
+
+## After the second strangers
+
+| | before | after |
+|---|---|---|
+| greedy falls, from night 2 / all nights | 38% / 30% | 38% / 31% |
+| careful, districts lit | 2.25 | 2.83 |
+| clumsy (new): falls / reaches the last bell | not measured | 56% of nights / 80 of 80 |
+| longest quiet stretch | 27 s | 27 s |
+| what the embers of a careful player pay over guessing | 45 | 36 |
+
+A dodge pressed within 0.05 s of the light could wound: found with `tools/dodge.mjs`, 284 wounds in 2640 tries, now none.

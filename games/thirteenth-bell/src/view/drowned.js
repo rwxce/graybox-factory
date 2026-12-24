@@ -21,6 +21,7 @@ export const LOOKS = {
   sword: { rim: 0.9, quiet: 0.8, wet: 0.5, edge: -0.35, contour: 0.0008, lantern: 1, pale: ["#e4dfd0", 0.75] },
   eyes: { color: "#8fa8a4", glow: "#7f9f9b", contour: 0 },
 };
+const LOOK_UP = { Spine: [-0.6, 0.38], Neck: [0, -0.1], Head: [-0.3, -0.12] }; // fixed: radians up and to his left; on his knees he straightens and lifts his face to Iria, who stands
 export const CLIPS = ["Idle", "Walk", "Search", "LightWind", "LightBlow", "HeavyWind", "HeavyBlow", "Open", "Kneel", "End", "Spared"];
 const SNAP = 0.08; // fixed: seconds between two poses, a frame or two of film
 const SETS = ["ArmourA", "ArmourB", "ArmourC"];
@@ -71,6 +72,9 @@ export async function createDrowned({ quality = 2 } = {}) {
     const all = Object.values(bones), was = all.map((b) => ({ q: b.quaternion.clone(), p: b.position.clone() })), home = Object.fromEntries(PLATES.flat().map((n) => [n, bones[n]?.position.clone()]));
     const flying = []; let clip = null, snap = 0, broken = 0;
     const lift = (x) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, 0)), up = lift(-0.3), upKneeling = lift(-0.8); // fixed: radians the face is lifted from where the helmet hangs; on his knees he looks up at her
+    const raise = Object.entries(LOOK_UP).map(([b, [x, y]]) => [bones[b], new THREE.Euler(x, y, 0)]), arms = ["UpArmL", "UpArmR"].map((b) => [bones[b], new THREE.Quaternion()]), q = new THREE.Quaternion(), e = new THREE.Euler();
+    /** His back and head rise; his arms keep the way they pointed, so the hands stay on the sword and the sword stays upright. */
+    const lookUp = (k) => { group.updateWorldMatrix(true, true); for (const [b, was] of arms) b.getWorldQuaternion(was); for (const [b, by] of raise) b.quaternion.multiply(q.setFromEuler(e.set(by.x * k, by.y * k, 0))); group.updateWorldMatrix(false, true); for (const [b, was] of arms) b.quaternion.copy(b.parent.getWorldQuaternion(q).invert().multiply(was)); };
     const down = new THREE.Vector3(), turn = new THREE.Quaternion(), step = new THREE.Vector3();
 
     const foe = {
@@ -81,6 +85,7 @@ export async function createDrowned({ quality = 2 } = {}) {
         const t = Math.min(Math.max(phase, 0), 1) * c.length;
         for (const { bone, turn: isTurn, at } of c.list) { const v = at.evaluate(t); if (isTurn) bone.quaternion.fromArray(v).normalize(); else bone.position.fromArray(v); }
         if (captain && !helmet) bones.Head.quaternion.multiply(name === "Kneel" || name === "Spared" ? upKneeling : up); // he lets himself be seen
+        if (captain && !helmet && name === "Kneel") lookUp(Math.min(1, Math.max(0, phase)));
         snap = Math.max(0, snap - dt);
         if (snap > 0) { const k = snap / SNAP; for (let i = 0; i < all.length; i++) if (!all[i].name.startsWith("Break")) { all[i].quaternion.slerp(was[i].q, k); all[i].position.lerp(was[i].p, k); } }
         if (me.flash > 0) { me.flash = Math.max(0, me.flash - dt / me.lasts); me.glow.copy(me.tone).multiplyScalar(me.flash * me.force); }

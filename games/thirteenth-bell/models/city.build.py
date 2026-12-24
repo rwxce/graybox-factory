@@ -336,8 +336,10 @@ for s in (-1, 1): q.box(I, (s * 0.72, 4.8, 0.55), (0.34, 0.8, 1.1), "#8c7a68", 0
 breast = Piece(""); q.box(I, (0, 4.78, 1.23), (1.95, 0.9, 0.14), "#6b4a34", 0.03, wob=0.01); breast.box(I, (0, 4.95, 2.1), (1.35, 0.55, 1.7), "#9a846a", 0.04, taper=0.82); breast.f = [(m, pts, c, [(0, 0.25)] * len(u), sm) for m, pts, c, u, sm in breast.f]; q.add(breast); q.box(I, (0, 5.05, 0.5), (1.1, 0.3, 1.0), "#2a1d1a", 0.02); q.box(I, (0, 4.7, 0.06), (1.7, 0.95, 0.12), "#6b5c50", 0.03)
 for i in range(3): q.tube(I, [(-0.32, 4.62 + i * 0.1, 0.2 + (i % 2) * 0.08), (0.32, 4.7 + i * 0.08, 0.22 + ((i + 1) % 2) * 0.08)], 0.055, "#3a2018", 6)
 for i in range(7): q.box(I, (R.uniform(-0.28, 0.28), 4.6 + R.uniform(0, 0.25), 0.22 + R.uniform(0, 0.14)), (0.13, 0.11, 0.1), "#ffb347", 0.03, rot=(R.random(), R.random(), 0), kind=2)
-for x, h in ((-0.16, 0.34), (0.02, 0.5), (0.17, 0.3)): q.lathe(I, (x, 4.7, 0.26), [(0.0, 0), (0.09, 0.1), (0.06, h * 0.55), (0.0, h)], "#ffc864", 5, kind=2, smooth=False)
-for x, h, c in ((-0.62, 0.2, "#5f7a72"), (-0.42, 0.13, "#d9cdb4"), (0.58, 0.24, "#8fa39a")): q.lathe(I, (x, 4.5, 1.3), [(0.05, 0), (0.08, h * 0.22), (0.085, h * 0.45), (0.04, h * 0.78), (0.035, h * 0.88), (0.05, h), (0, h * 0.96)], c, 12)
+for x, h in ((-0.16, 0.17), (0.02, 0.24), (0.17, 0.15)): q.lathe(I, (x, 4.7, 0.26), [(0.0, 0), (0.07, h * 0.3), (0.045, h * 0.6), (0.0, h)], "#ff9a35", 5, kind=2, smooth=False)
+for x, h, c in ((-0.84, 0.2, "#5f7a72"), (-0.7, 0.13, "#d9cdb4"), (0.8, 0.24, "#8fa39a")): q.lathe(I, (x, 4.5, 1.3), [(0.05, 0), (0.08, h * 0.22), (0.085, h * 0.45), (0.04, h * 0.78), (0.035, h * 0.88), (0.05, h), (0, h * 0.96)], c, 12)
+# The shelf of the embers, over the highest sea: 1.15 m, and some floors lie 0.4 m lower. It uses its own dice, so the rest of the room stays as it was.
+dice = R.getstate(); q.box(I, (0, 4.53, 1.6), (1.34, 0.34, 0.07), "#6b4a34", 0.02); [q.box(I, (s * 0.52, 4.6, 1.47), (0.07, 0.2, 0.2), CHAIR, 0.01) for s in (-1, 1)]; R.setstate(dice)
 # a picture, a coat on its nail, a shelf, curtains, a door left open
 q.box(I, (3.15, 3.54, 2.65), (0.95, 0.06, 0.72), CHAIR, 0.02); q.box(I, (3.15, 3.5, 2.65), (0.8, 0.02, 0.57), "#5f7a72", 0.005); q.box(I, (3.05, 3.485, 2.55), (0.3, 0.01, 0.2), "#d9cdb4", 0.004); q.box(I, (3.3, 3.485, 2.47), (0.4, 0.01, 0.1), "#31505f", 0.004)
 q.box(I, (4.75, 3.35, 1.95), (1.1, 0.4, 1.9), CHAIR, 0.03); q.box(I, (4.75, 3.14, 2.45), (0.95, 0.02, 0.7), "#3d2118", 0.01)
@@ -577,6 +579,12 @@ for x0, x1, z0, z1, y in ((-3.2, 3.2, 9, 20, 0.3), (-3.0, 3.0, 20, 26, 0.5)):
 p.poly("paint", [(-3, 1.2, 20), (3, 1.2, 20), (3, 1.2, 26), (-3, 1.2, 26)], "#0b1622"); p.lathe("paint", (0, 3.5, 22), [(1.3, 0), (1.05, 0.5), (0.8, 1.4), (0.4, 1.9), (0, 2)], RUST, 12)
 for a, b in (((-3.3, 0.2), (3.3, 0.2)), ((3.3, 0.2), (3.3, 6.8)), ((3.3, 6.8), (-3.3, 6.8)), ((-3.3, 6.8), (-3.3, 0.2))): p.poly("roof", [(*a, 26), (*b, 26), (0, 3.5, 32)], "#ffffff", [(0, 0), (2.2, 0), (1.1, 2.2)])
 done(p)
+
+# ---------- a bowl of embers: what one goes down for. Origin at its foot; the game lights as many as there are embers ----------
+keep, R = R, random.Random("bowl"); p = Piece("bowl"); p.lathe(I, (0, 0, 0), [(0.07, 0), (0.075, 0.025), (0.13, 0.06), (0.165, 0.12), (0.175, 0.135), (0.15, 0.135), (0.12, 0.10), (0, 0.10)], "#5b6468", 12)
+for i in range(9): a = i * 2.4; d = 0.035 + 0.075 * (i / 9); p.box(I, (math.cos(a) * d, math.sin(a) * d, 0.125 + R.uniform(0, 0.025)), (0.06, 0.05, 0.045), "#ff8a2e" if i % 3 else "#ffc864", 0.02, rot=(R.random(), R.random(), a), kind=2)
+for x, y, h, r, c in ((0.0, 0.0, 0.42, 0.085, "#ff9426"), (-0.07, 0.02, 0.22, 0.05, "#ff7a1c"), (0.075, 0.01, 0.26, 0.05, "#ff8420"), (0.0, -0.04, 0.23, 0.045, "#ffd27a")): p.lathe(I, (x, y, 0.13), [(0, 0), (r, h * 0.25), (r * 0.62, h * 0.6), (0, h)], c, 6, kind=2, smooth=False)
+done(p); R = keep  # places.build.py goes on with the same dice
 
 for k, v in TOTAL.items(): print(f"  {k:14} {v}")
 print("PIECES", len(TOTAL), "TRIANGLES", sum(TOTAL.values()))

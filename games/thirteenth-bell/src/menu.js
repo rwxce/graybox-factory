@@ -5,7 +5,7 @@ import logoUrl from "./assets/art/logo.webp";
 import { LANGS, saveSettings, settings } from "./settings.js";
 import { t } from "./strings.js";
 import { CHOICES, NAMES, pick } from "./script.js";
-import { DISTRICTS } from "./sim/run.js";
+import { DISTRICTS, emptying } from "./sim/run.js";
 
 const SLIDERS = [["music", 0, 1, 0.05], ["sfx", 0, 1, 0.05], ["shake", 0, 1, 0.1], ["sensitivity", 0.2, 3, 0.1]];
 const LANG_NAMES = { ca: "Català", es: "Español", en: "English" };
@@ -31,9 +31,9 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     ]), el("div", { className: "langs", role: "group", ariaLabel: t("language") }, LANGS.map((l) => { const b = button(LANG_NAMES[l], () => { settings.lang = l; saveSettings(); act.language(); show(); }, { lang: l }); b.setAttribute("aria-pressed", settings.lang === l); return b; })), el("nav", {}, [button(t("controls"), () => open("controls")), toBack()]))],
     controls: () => { const touch = touching(), row = (k, v) => [el("dt", { textContent: k }), el("dd", { textContent: v })]; return [sheet(el("h2", { textContent: t("controls") }), el("dl", { className: "keys" }, touch
       ? [...row(t("cWalk"), t("tMove")), ...row(t("cRun"), t("cStickEdge")), ...row(t("cLook"), t("tLook")), ...row(t("cStrike"), t("bStrike")), ...row(t("cGuard"), t("bGuard")), ...row(t("cDodge"), t("bDodge")), ...row(t("cHand"), t("bHand")), ...row(t("cCover"), t("bCover"))]
-      : [...row(t("cWalk"), t("kMove")), ...row(t("cRun"), t("kRun")), ...row(t("cLook"), t("kLook")), ...row(t("cStrike"), t("kStrike")), ...row(t("cGuard"), t("kGuard")), ...row(t("cDodge"), t("kDodge")), ...row(t("cHand"), t("kHand")), ...row(t("cCover"), t("kCover")), ...row(t("paused"), t("kPause"))]), el("nav", {}, [toBack()]))]; },
+      : [...row(t("cWalk"), t("kMove")), ...row(t("cRun"), t("kRun")), ...row(t("cLook"), t("kLook")), ...row(t("cStrike"), t("kStrike")), ...row(t("cGuard"), t("kGuard")), ...row(t("cDodge"), t("kDodge")), ...row(t("cHand"), t("kHand")), ...row(t("cCover"), t("kCover")), ...row(t("map"), "Tab"), ...row(t("paused"), t("kPause"))]), el("nav", {}, [toBack()]))]; },
     credits: () => [sheet(el("h2", { textContent: t("credits") }), text(t("creditsText")), el("nav", {}, [toBack()]))],
-    dawns: () => [sheet(el("h2", { textContent: t("dawns") }), el("nav", {}, [...act.dawnList().map((n) => button(t("dawnOf", { n }), () => act.toDawn(n))), toBack()]))],
+    dawns: () => [sheet(el("h2", { textContent: t("dawns") }), el("nav", {}, [...act.dawnList().map((n) => button(t(n >= 5 ? "dawnLast" : "dawnOf", { n: n + 1 }), () => act.toDawn(n))), toBack()]))],
     pause: () => [sheet(el("h2", { textContent: t("paused") }), el("nav", {}, [button(t("resume"), resume), act.inNight() && button(t("map"), () => open("map")), act.inNight() && button(t("again"), act.again), button(t("settings"), () => open("settings")), button(t("quit"), act.quit)]))],
     map: () => { const c = el("canvas"), k = drawMap(c); return [sheet(el("h2", { textContent: t("map") }), c, text(k ? t("mapKey") : t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
     talk: () => {
@@ -44,12 +44,12 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
       typeOut(words, pick([line.ca, line.es, line.en], settings.lang), line.who); return [box];
     },
     day: () => {
-      const { run, given } = data.day, left = run.carried - given.size, waste = [...DISTRICTS].filter((d) => !run.districts[d].gone);
+      const { run, given } = data.day, left = run.carried - given.size, lost = emptying(run, [...given]), waste = [...DISTRICTS].filter((d) => !run.districts[d].gone);
       const lamp = () => el("i", { className: "lamp" });
       return [el("div", { className: "day-head" }, [el("h2", { textContent: t("share") }), el("p", { className: "help", textContent: `${t("shareHelp")} ${run.carried > given.size ? t("keepHelp") : !run.carried ? t("nothingBack") : ""}` }), el("div", { className: "lantern", ariaLabel: t("inLantern", { n: left }) }, [el("span", { textContent: left || run.carried ? t("inLantern", { n: left }) : t("noneLeft") }), ...Array.from({ length: run.carried }, (_, i) => el("i", { className: i < left ? "on" : "" }))])]), el("span"),
         el("div", { style: "display:grid;gap:10px;align-self:end" }, [el("div", { className: "districts" }, DISTRICTS.map((d) => {
-          const q = run.districts[d], lit = given.has(d), b = button("", () => act.give(d), { disabled: q.gone, className: `district${lit ? " lit" : ""}${q.gone ? " gone" : ""}${!lit && q.dark === 1 ? " last" : ""}` });
-          b.dataset.id = d; b.append(el("b", { textContent: t(d) }, [lamp()]), el("small", { textContent: t(`${d}Does`) }), el("em", { textContent: q.gone ? t("gone") : lit ? t("willBeLit") : q.dark === 1 ? t("lastDark") : t("willBeDark") })); return b;
+          const q = run.districts[d], lit = given.has(d), b = button("", () => act.give(d), { disabled: q.gone, className: `district${lit ? " lit" : ""}${q.gone ? " gone" : ""}${lost.includes(d) ? " last" : ""}` });
+          b.dataset.id = d; b.append(el("b", { textContent: t(d) }, [lamp()]), el("small", { textContent: t(`${d}Does`) }), el("em", { textContent: q.gone ? t("gone") : lit ? t("willBeLit") : lost.includes(d) ? t("lastDark") : q.dark ? t("willWait") : t("willBeDark") })); return b;
         })), el("div", { className: "day-foot" }, [button(t("fall"), () => (given.size || !waste.length || !run.carried ? act.nightfall() : open("dark")), { className: "first" })])])];
     },
     dark: () => [sheet(text(t("sureDark")), el("nav", {}, [toBack(), button(t("yesDark"), act.nightfall)]))],

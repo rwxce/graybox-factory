@@ -1,4 +1,5 @@
 // The sign that a blow is about to land, on the blade itself and over everything else, so that no hand or lantern hides it.
+//   somebody out of the picture: an arrow at that edge from the moment the blow is chosen, and the star with it when it is time.
 //   light: the edge turns white and a star opens on it: guard now.     heavy: a cold double edge and a circle on the water: get out of it.
 import * as THREE from "three";
 import { hex3 } from "./ink.js";
@@ -15,20 +16,23 @@ export function createSign() {
   for (let i = 0; i < 16; i++) { const r = i % 2 ? 0.13 : i % 4 ? 0.46 : 1, a = (i / 16) * Math.PI * 2; shape[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
   const starBack = add(new THREE.ShapeGeometry(shape), dark, 22), star = add(new THREE.ShapeGeometry(shape), white, 23);
   const ring = add(new THREE.RingGeometry(0.88, 1, 56).rotateX(-Math.PI / 2), cold, 19), ring2 = add(new THREE.RingGeometry(0.95, 1, 56).rotateX(-Math.PI / 2), cold, 19);
+  const chevron = new THREE.Shape([[0.95, 0], [0.1, 0.95], [-0.35, 0.95], [0.42, 0], [-0.35, -0.95], [0.1, -0.95]].map(([x, y]) => new THREE.Vector2(x, y))), arrowBack = add(new THREE.ShapeGeometry(chevron), dark, 24), arrow = add(new THREE.ShapeGeometry(chevron), white, 25), bone = flat("#d9cdb4");
   const a = new THREE.Vector3(), b = new THREE.Vector3(), way = new THREE.Vector3(), eye = new THREE.Vector3(), side = new THREE.Vector3(), c = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Quaternion(); let id = "", t = 0;
   function lay(mesh, from, to, wide) { side.copy(to).sub(from).cross(way.copy(from).sub(eye)).normalize().multiplyScalar(wide); const p = mesh.geometry.attributes.position; p.setXYZ(0, from.x - side.x, from.y - side.y, from.z - side.z); p.setXYZ(1, from.x + side.x, from.y + side.y, from.z + side.z); p.setXYZ(2, to.x - side.x * 0.3, to.y - side.y * 0.3, to.z - side.z * 0.3); p.setXYZ(3, to.x + side.x * 0.3, to.y + side.y * 0.3, to.z + side.z * 0.3); p.needsUpdate = true; }
   return { group, get on() { return group.visible; }, update(dt, now, camera) {
     if (!now) { group.visible = false; id = ""; return; }
     if (now.id !== id) { id = now.id; t = 0; } else t += dt;
-    const bone = now.fig.bones?.Blade; group.visible = true; const heavy = now.kind === "heavy"; eye.copy(camera.position);
-    if (bone) { bone.updateWorldMatrix(true, false); bone.getWorldPosition(a); bone.getWorldQuaternion(q); way.set(0, 1, 0).applyQuaternion(q); b.copy(a).addScaledVector(way, TO); a.addScaledVector(way, FROM); }
+    const hilt = now.fig.bones?.Blade; group.visible = true; const heavy = now.kind === "heavy"; eye.copy(camera.position);
+    if (hilt) { hilt.updateWorldMatrix(true, false); hilt.getWorldPosition(a); hilt.getWorldQuaternion(q); way.set(0, 1, 0).applyQuaternion(q); b.copy(a).addScaledVector(way, TO); a.addScaledVector(way, FROM); }
     else { a.set(now.x, now.ground + 1.5, now.z); b.set(now.x + 0.3, now.ground + 2.2, now.z); }
     // Behind her, or past the edge: the sign waits at that edge of the picture, so nobody is struck without being told.
     c.copy(a).lerp(b, 0.72); v.copy(c).applyMatrix4(camera.matrixWorldInverse); const ty = 1 / camera.projectionMatrix.elements[5], tx = 1 / camera.projectionMatrix.elements[0], depth = Math.max(0.01, -v.z), nx = v.x / (depth * tx), ny = v.y / (depth * ty), away = v.z > -0.3 || Math.abs(nx) > 0.86 || Math.abs(ny) > 0.86;
-    if (away) { const sx = v.z > -0.3 ? Math.sign(v.x || 1) * 0.86 : Math.max(-0.86, Math.min(0.86, nx)), sy = v.z > -0.3 ? 0.1 : Math.max(-0.8, Math.min(0.8, ny)); c.set(sx * tx * 2, sy * ty * 2, -2).applyMatrix4(camera.matrixWorld); }
+    if (away) { const sx = v.z > -0.3 ? Math.sign(v.x || 1) * 0.74 : Math.max(-0.74, Math.min(0.74, nx)), sy = v.z > -0.3 ? 0.3 : Math.max(-0.8, Math.min(0.8, ny)); c.set(sx * tx * 2, sy * ty * 2, -2).applyMatrix4(camera.matrixWorld); }
     const pop = t < 0.07 ? 1.45 : 1 + 0.12 * Math.sin(t * 40), far = eye.distanceTo(a); edge.material = heavy ? cold : white;
     lay(back, a, b, 0.05 * pop); lay(edge, a, b, (heavy ? 0.024 : 0.03) * pop);
-    for (const [m, k] of [[star, 1], [starBack, 1.28]]) { m.material = m === star ? (heavy ? cold : white) : dark; m.visible = !heavy || away; m.position.copy(c); m.quaternion.copy(camera.quaternion); m.rotateZ(t < 0.07 ? 0.4 : 0); m.scale.setScalar((away ? 0.24 : 0.105 * far) * pop * k); }
-    for (const [m, k] of [[ring, 1], [ring2, 0.8]]) { m.visible = heavy; m.position.set(now.x, now.ground + 0.03, now.z); m.scale.setScalar(Math.min(1, 0.35 + t * 3) * 2.9 * k); }
+    for (const [m, k] of [[star, 1], [starBack, 1.28]]) { m.material = m === star ? (heavy ? cold : white) : dark; m.visible = !now.early && (!heavy || away); m.position.copy(c); m.quaternion.copy(camera.quaternion); m.rotateZ(t < 0.07 ? 0.4 : 0); m.scale.setScalar((away ? 0.24 : 0.105 * far) * pop * k); }
+    back.visible = edge.visible = !now.early; const beyond = away && (v.z > -0.3 || Math.abs(nx) > 0.86), way2 = v.z > -0.3 ? Math.sign(v.x || 1) : Math.sign(nx), beat = now.early ? 1 + 0.12 * Math.sin(t * 14) : 1.25;
+    for (const [m, k] of [[arrow, 1], [arrowBack, 1.35]]) { m.visible = beyond; if (m === arrow) m.material = now.early ? bone : heavy ? cold : white; m.position.set(way2 * tx * 2 * 0.9, 0.3 * ty * 2, -2).applyMatrix4(camera.matrixWorld); m.quaternion.copy(camera.quaternion); m.scale.set(0.13 * way2 * beat * k, 0.13 * beat * k, 1); }
+    for (const [m, k] of [[ring, 1], [ring2, 0.8]]) { m.visible = heavy && !now.early; m.position.set(now.x, now.ground + 0.03, now.z); m.scale.setScalar(Math.min(1, 0.35 + t * 3) * 2.9 * k); }
   } };
 }

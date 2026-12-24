@@ -92,6 +92,8 @@ const say = (w, name, at, more) => w.events.push({ name, x: at?.x ?? w.player.x,
 const go = (f, state, length = 1) => { f.state = state; f.t = 0; f.length = length; f.hit = false; };
 const HUNTING = new Set(["come", "circle", "wind", "blow", "rest", "open"]);
 export const hunting = (f) => HUNTING.has(f.state);
+/** Is somebody in the picture, or nearly? Nobody out of it strikes without giving her time to turn. */
+export const inView = (p, f) => Math.abs(turn(yawTo(p, f) - p.yaw)) < 0.7;
 /** A foe who can be struck to some effect right now. */
 export const exposed = (f) => f.state === "open" || (f.state === "rest" && f.missed);
 
@@ -139,6 +141,8 @@ function bodies(w) {
     slide(p, x * lack * me, z * lack * me, w.night); slide(f, -x * lack * (1 - me), -z * lack * (1 - me), w.night, BODY);
     if (!f.touched) { f.touched = true; say(w, "bump", { x: f.x, z: f.z, y: 1.2 }, { id: f.id }); if (!f.spared && ["idle", "walk", "search"].includes(f.state)) f.notice = 1; }
   }
+  const up = w.foes.filter((f) => !f.spared && !["gone", "ending"].includes(f.state)); // nor stands inside another: the one further from her gives way, so two never jam a door
+  for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) { const [a, b] = far(p, up[i]) < far(p, up[j]) ? [up[i], up[j]] : [up[j], up[i]], d = far(a, b), lack = TOUCH - d; if (lack <= 0) continue; const x = d > 0.01 ? (b.x - a.x) / d : 1, z = d > 0.01 ? (b.z - a.z) / d : 0; slide(b, x * lack * 0.6, z * lack * 0.6, w.night, BODY); }
   for (const f of w.foes) if (f.touched && far(p, f) > TOUCH + 0.4) f.touched = false;
 }
 
@@ -162,7 +166,7 @@ function move(w, input, dt, depth) {
   if (w.running) w.breath -= tune.breathRun * dt; else if (!w.guard.up && w.dodge.t > 0.5 && w.swing.t > 0.5) w.breath += tune.breathBack * dt * (depth > 0.6 ? 0.75 : 1);
   w.breath = clamp(w.breath, 0, 100); w.hurt += dt;
   // How loud you are, in metres.
-  w.noise = w.dodge.t < 0.3 || w.swing.t < 0.3 ? 8 : went < 0.002 ? 0 : w.running ? 12 : depth > 0.35 ? 6 : 3.2;
+  w.noise = w.dodge.t < 0.3 || w.swing.t < 0.3 ? 8 : went < 0.002 ? 0 : w.running ? 12 : (depth > 0.35 ? 6 : 3.2) * (w.covered ? 0.5 : 1); // under cover she goes softly too
 }
 
 function spend(w, cost) { if (w.breath < cost) { say(w, "winded"); return false; } w.breath -= cost; return true; }
@@ -176,11 +180,14 @@ function fight(w, input, dt) {
     Object.assign(d, { t: 0, x: mx * c - mz * sn, z: -mx * sn - mz * c, side: mx, next: 0.6 }); g.up = false; say(w, "dodge", p);
   }
   // A guard thrown up again and again is not a guard: it has to rest a moment before it can be good.
-  const up = !!input.guard && free && d.t > tune.dodgeSafe * 0.7 && s.t > 0.2;
+  const up = !!input.guard && !(s.want > 0 && !g.up && s.t < 0.5) && free && d.t > tune.dodgeSafe * 0.7 && s.t > 0.2;
   if (up && !g.up) { g.good = g.down > 0.3; g.since = 0; say(w, "guard", p); }
   if (!up && g.up) g.down = 0;
   g.up = up;
-  if (press("strike") && free && !g.up && s.t > SWING && d.t > 0.15 && spend(w, tune.breathStrike)) { Object.assign(s, { t: 0, hit: false, side: -s.side }); say(w, "swing", p);
+  // A cut asked for while the arm is busy comes as soon as it can; at somebody who is open it lowers the guard.
+  const falls = w.foes.some((q) => q.state === "kneel" && !q.captain && q.t < 0.9 && far(p, q) < REACH + 0.5); // the tap that opened the coral does not kill him
+  s.want = falls ? 0 : press("strike") ? 0.3 : (s.want ?? 0) - dt; const wide = s.want > 0 && g.up && g.since > 0.12 && w.foes.some((q) => exposed(q) && far(p, q) < REACH + 0.5 && facing(p, q) < 0.8); if (wide) { g.up = false; g.down = 0; }
+  if (s.want > 0 && free && !g.up && s.t > SWING && d.t > 0.15 && spend(w, tune.breathStrike)) { s.want = 0; Object.assign(s, { t: 0, hit: false, side: -s.side }); say(w, "swing", p);
     s.at = w.foes.filter((q) => exposed(q) && far(p, q) < REACH + 1.5 && facing(p, q) < 0.8).sort((a, b) => far(p, a) - far(p, b))[0] ?? null; }
   if (s.at && s.t < SWING_HIT && far(p, s.at) > REACH - 0.5) { const away = far(p, s.at), by = Math.min(away - REACH + 0.5, 16 * dt); slide(p, ((s.at.x - p.x) / away) * by, ((s.at.z - p.z) / away) * by, w.night); } // she throws herself at an opening: a dodge carried her off
   if (!s.hit && s.t >= SWING_HIT) { s.hit = true; land(w); }
@@ -195,13 +202,14 @@ function land(w) {
     if (calm) { w.swing.stun = 0.35; say(w, "clang", { x: calm.x - (calm.x - p.x) * 0.25, z: calm.z - (calm.z - p.z) * 0.25, y: 1.25 }, { peace: true }); } return;
   }
   const at = { x: f.x - (f.x - p.x) * 0.25, z: f.z - (f.z - p.z) * 0.25, y: 1.25 };
+  if (f.state === "kneel" && f.t < 0.9) return;
   if (f.state === "kneel") { go(f, "ending", 1.6); w.finished++; if (!f.risen) w.wounds = Math.max(0, w.wounds - 1); w.decisions++; say(w, "finish", at, { id: f.id }); return; }
   if (exposed(f) || !hunting(f)) return crack(w, f, at);
   // Coral that is not open turns the blade.
   w.swing.stun = 0.35; w.breath = Math.max(0, w.breath - 8); say(w, "clang", at);
 }
 function crack(w, f, at) {
-  f.breaks++; w.broken++; f.missed = false; w.turnOf = null; w.wait = 0.7;
+  f.breaks++; f.chain = 0; w.broken++; f.missed = false; w.turnOf = null; w.wait = 0.7;
   const need = Math.max(1, f.need - (w.give.forge && !f.captain && !f.teacher ? 1 : 0));
   say(w, "break", at, { id: f.id, breaks: f.breaks, need });
   if (f.breaks < need) { go(f, "rest", 1.1); f.push = 1; return; }
@@ -214,10 +222,14 @@ function crack(w, f, at) {
 function arrive(w, f) {
   const p = w.player, d = far(p, f), heavy = f.kind === "heavy", at = { x: p.x + (f.x - p.x) * 0.35, z: p.z + (f.z - p.z) * 0.35, y: 1.35 };
   if (d > REACH + 0.25 || facing(f, p) > 0.9 || !sees(f, p, w.night)) { f.missed = heavy || d > REACH + 0.25; if (heavy && w.dodge.t < 1) w.lesson.dodge++; say(w, "whiff", f, { kind: f.kind }); return; }
-  if (w.dodge.t < tune.dodgeSafe) { f.missed = heavy; if (heavy) w.lesson.dodge++; say(w, "slip", at, { kind: f.kind }); return; }
+  if (w.dodge.t < tune.dodgeSafe + tune.dodgeGrace) { f.missed = heavy; if (heavy) w.lesson.dodge++; say(w, "slip", at, { kind: f.kind }); return; }
   const g = w.guard, faces = facing(p, f) < 1.15;
   if (!heavy && g.up && faces) {
-    if (g.good && g.since <= tune.parryWindow) { w.breath = Math.min(100, w.breath + 12); f.combo = 0; w.lesson.guard++; go(f, "open", tune.openSeconds * (f.teacher ? 1.5 : 1)); say(w, "parry", at, { id: f.id }); return; }
+    if (g.good && g.since <= tune.parryWindow) { w.breath = Math.min(100, w.breath + 12); f.combo = 0; w.lesson.guard++;
+      // On the tower one good guard is not enough: the more coral he loses, the longer he goes on before he opens, and the last of it cannot be guarded.
+      const goesOn = f.captain && w.night === "tower" ? Math.min(2, f.breaks) : 0;
+      if ((f.chain ?? 0) < goesOn) { f.chain = (f.chain ?? 0) + 1; f.kind = f.breaks >= 3 && f.chain === goesOn ? "heavy" : "light"; f.blow++; f.cued = false; say(w, "parry", at, { id: f.id, on: true }); go(f, "wind", (f.kind === "heavy" ? tune.windHeavy * 0.8 : tune.windLight * 0.85)); say(w, f.kind === "heavy" ? "windHeavy" : "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id }); return; }
+      go(f, "open", tune.openSeconds * (f.teacher ? 1.5 : 1)); say(w, "parry", at, { id: f.id }); return; }
     if (w.breath >= tune.breathBlock) { w.breath -= tune.breathBlock; say(w, "block", at); return; }
     w.breath = 0; say(w, "guardBroken", at);
   }
@@ -352,18 +364,19 @@ function think(w, f, dt) {
     }
     case "circle": {
       look(f, yawTo(f, p), 4 * dt); w.wait -= dt / Math.max(1, w.foes.filter((q) => q.state === "circle").length);
-      const free = !w.turnOf || !w.foes.some((q) => q.id === w.turnOf && ["wind", "blow", "circle", "come"].includes(q.state));
-      if (free && w.wait <= 0) w.turnOf = f.id;
+      const free = !w.turnOf || !w.foes.some((q) => q.id === w.turnOf && (["wind", "blow", "circle"].includes(q.state) || (q.state === "come" && far(p, q) < d + 0.2))); // one who cannot get past loses the turn
+      const shown = inView(p, f), better = !shown && w.foes.some((q) => q !== f && q.state === "circle" && inView(p, q)); f.unseen = shown ? 0 : (f.unseen ?? 0) + dt;
+      if (better && w.turnOf === f.id) w.turnOf = null; else if (free && !better && w.wait <= 0) w.turnOf = f.id; // whoever she is looking at goes first
       const near = w.turnOf === f.id ? STAND : STEP_BACK;
       if (d > near + 0.9) { go(f, "come"); return; }
       if (w.turnOf === f.id && (d > STAND + 0.45 || !sees(f, p, w.night))) { walkTo(w, f, p, tune.foeWalk * 1.2, dt, false); return; } // round the door, not into its frame
       const side = f.id.length % 2 ? 1 : -1, a = yawTo(f, p), push = clamp((d - near) * 2, -1, 1); // forward is (−sin, −cos)
       slide(f, (-Math.sin(a) * push + Math.cos(a) * side * 0.35) * dt * 1.2, (-Math.cos(a) * push - Math.sin(a) * side * 0.35) * dt * 1.2, w.night);
-      if (f.t > f.length && w.turnOf === f.id && d < STAND + 0.6 && sees(f, p, w.night)) {
+      if (f.t > f.length && (shown || f.unseen > 1.6) && w.turnOf === f.id && d < STAND + 0.6 && sees(f, p, w.night)) {
         // Never two heavies running, and the first blow of anybody is a light one: that is how it is learned.
         const heavy = gentle(w, f) ? w.lesson.guard >= LEARNT.guard : f.blow > 0 && f.kind !== "heavy" && pick(w, f) < tune.heavyChance + 0.1 * hot;
         f.kind = heavy ? "heavy" : "light"; f.blow++; f.missed = false; f.cued = false;
-        go(f, "wind", (heavy ? tune.windHeavy : tune.windLight) * (1 - 0.16 * hot) * (0.88 + 0.36 * pick(w, { ...f, blow: f.blow + 50 }))); say(w, heavy ? "windHeavy" : "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id });
+        go(f, "wind", (heavy ? tune.windHeavy : tune.windLight) * (1 - 0.16 * hot) * (0.88 + 0.36 * pick(w, { ...f, blow: f.blow + 50 })) * (shown ? 1 : 1.35)); say(w, heavy ? "windHeavy" : "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id });
       } return;
     }
     case "wind":

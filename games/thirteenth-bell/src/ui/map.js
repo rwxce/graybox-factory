@@ -15,6 +15,6 @@ export function drawMap(canvas, { night, homes, foes, player, archive, harbour, 
   if (harbour) for (const f of foes) if (f.spared && f.at?.length) { g.strokeStyle = "rgba(217,205,180,.7)"; g.lineWidth = 2; g.beginPath(); g.arc(X(f.z), Y(f.x), 7, 0, 7); g.stroke(); } // on his knees: an empty ring
   const cross = (p) => { g.strokeStyle = "#f0e7d3"; g.lineWidth = 4; const x = X(p.z), y = Y(p.x); g.beginPath(); g.moveTo(x - 9, y - 9); g.lineTo(x + 9, y + 9); g.moveTo(x + 9, y - 9); g.lineTo(x - 9, y + 9); g.stroke(); };
   cross({ x: 0, z: EXIT.z }); if (ropewalk && ROPES[night]) cross(ROPES[night]);
-  if (player) { const x = X(player.z), y = Y(player.x); g.save(); g.translate(x, y); g.rotate(Math.PI - player.yaw); g.fillStyle = "#a3283a"; g.strokeStyle = "#f0e7d3"; g.lineWidth = 2; g.beginPath(); g.moveTo(15, 0); g.lineTo(-9, 9); g.lineTo(-4, 0); g.lineTo(-9, -9); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  if (player) { const x = X(player.z), y = Y(player.x); g.save(); g.translate(x, y); g.rotate(Math.PI - player.yaw); g.fillStyle = "#a3283a"; g.strokeStyle = "#f0e7d3"; g.lineWidth = 2; g.beginPath(); g.moveTo(27, 0); g.lineTo(-12, 13); g.lineTo(-5, 0); g.lineTo(-12, -13); g.closePath(); g.fill(); g.stroke(); g.restore(); }
   return archive;
 }

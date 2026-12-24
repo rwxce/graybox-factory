@@ -30,14 +30,17 @@ export function createInput(canvas, { active, choosing, pause }) {
   // The mouse was lost to a window or a remote desktop: a click on the picture asks for it again.
   canvas.addEventListener("click", () => { if (active() && used === "keys" && !document.pointerLockElement) mouse.grab(); });
   const turn = (dx, dy, k) => { const s = settings.sensitivity * k * 0.001; input.yaw -= dx * s; input.pitch = Math.max(-STEEP, Math.min(STEEP, input.pitch - dy * s * (settings.invertY ? -1 : 1))); };
-  addEventListener("mousemove", (e) => { if (active() && !choosing() && document.pointerLockElement === canvas) turn(e.movementX, e.movementY, tune.lookSpeed); });
+  addEventListener("mousemove", (e) => { if (active() && !choosing() && document.pointerLockElement === canvas && !(performance.now() - locked < 150 && Math.hypot(e.movementX, e.movementY) > 80)) turn(e.movementX, e.movementY, tune.lookSpeed); });
+  let locked = -1e9; document.addEventListener("pointerlockchange", () => { locked = performance.now(); }); // the first move after the mouse is taken can carry the whole way it went outside
   const letGo = () => { since.guard = -1e9; keys.clear(); held.clear(); tapped.clear(); legs(); }; addEventListener("blur", letGo);
   const touch = createTouch({
     buttons: [{ name: "strike", label: "bStrike" }, { name: "guard", label: "bGuard" }, { name: "dodge", label: "bDodge" }, { name: "hand", label: "bHand" }, { name: "cover", label: "bCover" }],
-    active: () => active() && !choosing(), words: t, onMove(x, y, run) { used = "touch"; Object.assign(thumbs, { x, y, run }); legs(); }, onLook(dx, dy) { used = "touch"; looked = performance.now(); turn(dx, dy, tune.touchLook); }, onPress(n) { used = "touch"; press(n); }, onRelease: release, onPause: pause,
+    active: () => active() && !choosing(), words: t, onMove(x, y, run) { used = "touch"; Object.assign(thumbs, { x, y, run }); legs(); }, onLook(dx, dy) { used = "touch"; looked = performance.now(); turn(dx * (helped && Math.sign(dx) === helped ? 1.9 : 1), dy, tune.touchLook); }, onPress(n) { used = "touch"; press(n); }, onRelease: release, onPause: pause,
   });
-  let scripted = null, looked = -1e9;
+  let scripted = null, looked = -1e9, helped = 0;
   return {
+    /** Somebody strikes from out of the picture: 1 on the right, -1 on the left, 0 nobody. A finger that turns that way turns nearly twice as far. */
+    help(side) { helped = side; },
     /** Seconds since a finger last turned the look. */
     get sinceLook() { return (performance.now() - looked) / 1000; }, input, mouse, touch, letGo, get used() { return used; }, turn,
     /** A test drives: what it says stays until it says otherwise. */

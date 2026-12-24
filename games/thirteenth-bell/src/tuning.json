@@ -16,6 +16,7 @@
   "breathStrike": { "group": "Iria", "label": "A strike costs", "value": 7, "min": 0, "max": 40, "step": 1, "unit": "" },
   "signSeconds": { "group": "The fight", "label": "The sign on the blade comes this long before the blow", "value": 0.6, "min": 0.3, "max": 1.2, "step": 0.05, "unit": "s" },
   "parryWindow": { "group": "The fight", "label": "A guard is good this long before the blow", "value": 0.62, "min": 0.1, "max": 1.2, "step": 0.02, "unit": "s" },
+  "dodgeGrace": { "group": "The fight", "label": "And a moment more after it", "value": 0.12, "min": 0, "max": 0.4, "step": 0.02, "unit": "s" },
   "dodgeSafe": { "group": "The fight", "label": "A dodge is safe for", "value": 0.5, "min": 0.1, "max": 0.8, "step": 0.02, "unit": "s" },
   "dodgeFar": { "group": "The fight", "label": "A dodge carries you", "value": 2.6, "min": 1, "max": 5, "step": 0.1, "unit": "m" },
   "windLight": { "group": "The fight", "label": "The light blow is announced", "value": 1.25, "min": 0.4, "max": 2, "step": 0.05, "unit": "s" },
