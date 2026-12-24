@@ -196,7 +196,7 @@ function fight(w, input, dt) {
 
 const facing = (a, b) => Math.abs(turn(yawTo(a, b) - a.yaw));
 function land(w) {
-  const p = w.player, f = w.foes.filter((q) => !q.spared && !["gone", "ending", "spared"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75).sort((a, b) => facing(p, a) - facing(p, b))[0];
+  const p = w.player, f = w.foes.filter((q) => !q.spared && !["gone", "ending", "spared"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75).sort((a, b) => (b.state !== "kneel") - (a.state !== "kneel") || facing(p, a) - facing(p, b))[0]; // while another stands, no cut falls on the one who kneels
   if (!f) {
     const calm = w.foes.find((q) => q.spared && !["gone", "ending"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75);
     if (calm) { w.swing.stun = 0.35; say(w, "clang", { x: calm.x - (calm.x - p.x) * 0.25, z: calm.z - (calm.z - p.z) * 0.25, y: 1.25 }, { peace: true }); } return;

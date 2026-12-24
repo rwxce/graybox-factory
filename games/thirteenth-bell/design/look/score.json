@@ -1,20 +1,25 @@
 {
   "shots": {
     "title": {
-      "reads": 3,
+      "reads": 4,
       "palette": 5,
       "light": 4,
       "depth": 4,
       "finish": 4,
       "faults": [
         {
-          "what": "Play is still not found first: small cream text on a nearly invisible dark plate in the bottom corner, in the same style as Options and Credits, while the logo and the orange reflection take the eye",
-          "where": "x 78-380, y 553-677",
-          "serious": true
+          "what": "Play is now clearly the first choice of the menu, with its ember and larger words, but its plate is still nearly invisible and the logo and the long orange reflection are seen before it",
+          "where": "x 78-380, y 530-623",
+          "serious": false
         },
         {
-          "what": "The foot of the sea wall is a hard straight white edge that slopes against the level logo and its drawn reflections, so the horizon seems tilted",
-          "where": "x 0-840, y 380-430",
+          "what": "The ember beside Play is a smooth, glowing egg shape, softer and simpler than the inked flame in the lamp",
+          "where": "x 98-130, y 556-596",
+          "serious": false
+        },
+        {
+          "what": "The foot of the sea wall is a hard straight white edge that slopes against the level logo, so the horizon seems tilted; the logo's drawn reflections now touch that edge",
+          "where": "x 0-840, y 380-445",
           "serious": false
         },
         {
@@ -23,7 +28,7 @@
           "serious": false
         },
         {
-          "what": "Weed is a few flat olive strips with angular ends stuck on the wall, below the finish of the stone",
+          "what": "Weed is a few flat olive strips with angular ends stuck on the wall",
           "where": "x 1010-1145, y 495-700 and x 1225-1280, y 410-715",
           "serious": false
         },
@@ -91,27 +96,27 @@
       "reads": 4,
       "palette": 4,
       "light": 4,
-      "depth": 3,
+      "depth": 4,
       "finish": 4,
       "faults": [
         {
-          "what": "With nobody standing on it, the terrace is an empty stage: bare, blotchy grey-green slabs and parapet over the lower half, without props, wetness or cast shadows",
-          "where": "x 0-1280, y 380-720",
+          "what": "The weed on the parapet is stiff, separate strips standing in a row with nothing holding them, two of them across the open joint",
+          "where": "x 848-958, y 392-480",
           "serious": false
         },
         {
-          "what": "The two dark districts are not told: dome and docks only have fewer lit windows in the same warm daylight, so the loss is not noticed",
-          "where": "x 800-1280, y 50-375",
+          "what": "The puddle at the right is a flat pale grey shape with a hard edge, more like spilt paint than water reflecting the sky",
+          "where": "x 998-1250, y 512-650",
           "serious": false
         },
         {
-          "what": "The portrait now fades at the sides but ends in a hard straight line above the bottom of the screen, with floor showing under it",
-          "where": "x 150-440, y 700-720",
+          "what": "The portrait covers the end of the rope coil and its sides fade to nothing over the floor, so Oda looks slightly ghostly",
+          "where": "x 150-440, y 370-720",
           "serious": false
         },
         {
-          "what": "An open joint in the parapet shows the city and an orange window through a thin slit, and smoke seems to rise from it",
-          "where": "x 598-612, y 375-460",
+          "what": "The brick-red chimneys are the strongest red in the picture, a colour the look keeps for the sash and wounds",
+          "where": "x 162-262, y 98-325",
           "serious": false
         }
       ]

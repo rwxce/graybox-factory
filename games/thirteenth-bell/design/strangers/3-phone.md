@@ -25,3 +25,6 @@ Pictures: `shots/strangers/nine/NNN`. (Written while playing.)
 - 312: "The lantern is full" at five. Clear.
 - 326-330: two of them came one exactly behind the other: I believed it was one until 328.
 - 340-356: one kneels, the other still fights. Two problems: (a) the view slides back by itself towards the kneeling one, against my finger, so the one who is about to hit me ends up behind the buttons Lantern/Dodge/Guard (346-352). MEDIUM. (b) After the guard, "Strike" is ringed for the open man while the words still say "Strike to finish it" about the kneeling one (354): I was afraid to kill the wrong one, so I turned first. It struck the right one. MEDIUM.
+- 367-376: the way out. The map has a cross, I stood two paces from it and saw only walls and shut doors. No rope is in any of my pictures (it may have been behind or above me: unsure). Only the words "Hold Hand to climb the rope" told me. MEDIUM: the most important place of the night does not look like one.
+- 379: "So you have met the Drowned. They guard what is dead." and they stand before lit houses with toys. I began to doubt Oda here. Good.
+- End of night 2, five embers, never hurt.

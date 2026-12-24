@@ -92,14 +92,15 @@ function over() {
 function teach(w) {
   const names = input.names(), p = w.player, once = (k, n = 1) => { const c = [...taught].filter((x) => x.startsWith(`${k}:`)).length; return c < n; }, learnt = (k) => taught.add(`${k}:${[...taught].filter((x) => x.startsWith(`${k}:`)).length}`);
   if (w.alive) { if (w.can) hud.hint("hKnock", names); else if (w.time < 40 || (w.time % 30) < 6) hud.hint("hOwn"); return; }
-  if (w.can?.kind === "spare") return hud.hint("hSpare", names); if (w.can?.kind === "full") return hud.hint("hFull");
+  const other = w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 5); if (w.can?.kind === "spare" && !other) return hud.hint("hSpare", names); if (w.can?.kind === "full") return hud.hint("hFull");
   const f = w.foes.find((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 4.5 && w.turnOf === q.id) ?? w.foes.find((q) => exposed(q) && Math.hypot(q.x - p.x, q.z - p.z) < 3.2);
   const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
   if (blow && !inView(p, f)) return hud.hint(Math.sin(yawTo(p, f) - p.yaw) > 0 ? "hLeft" : "hRight"); // the arrow shows the side
+  const hid = !f && w.foes.find((q) => hunting(q) && !inView(p, q) && Math.hypot(q.x - p.x, q.z - p.z) < 9); if (hid) return hud.hint(Math.sin(yawTo(p, hid) - p.yaw) > 0 ? "hLeft" : "hRight"); // seen by somebody she does not see
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
   if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give") return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
   if (w.night === 1 && w.time > 3 && w.time < 11 && once("walk", 1)) return hud.hint("hWalk", names);
-  if (w.night >= 2 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered) return hud.hint("hCover", names, 0.5);
+  if (w.night >= 2 && w.embers > 0 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered) return hud.hint("hCover", names, 0.5);
   if (w.night === 1 && knows(w) && !w.taken && !w.seen) return hud.hint("hLights"); if (w.night === 2 && w.time > 3 && w.time < 10 && once("map", 1)) return hud.hint("hMap", names);
   if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint("hBack"); if (w.night === 1 && w.embers >= 1 && once("home", 1) && !w.seen) hud.hint("hHome"); void learnt;
 }
@@ -118,7 +119,7 @@ function hear(e, w) {
 
 /** On a phone the look leans gently to the nearest one while fighting. */
 function lean(w) {
-  if (input.used !== "touch" || !tune.touchLean) return; const p = w.player, f = w.foes.filter((q) => hunting(q) || q.state === "kneel").map((q) => [Math.hypot(q.x - p.x, q.z - p.z), q]).sort((a, b) => a[0] - b[0])[0]; if (!f || f[0] > 5) return;
+  if (input.used !== "touch" || !tune.touchLean) return; const p = w.player, rank = (q) => (w.turnOf === q.id ? 0 : q.state === "kneel" ? 9 : 3), f = w.foes.filter((q) => hunting(q) || q.state === "kneel").map((q) => [Math.hypot(q.x - p.x, q.z - p.z), q]).filter((a) => a[0] <= 5).sort((a, b) => a[0] + rank(a[1]) - b[0] - rank(b[1]))[0]; if (!f) return; // whoever is about to strike first, the one on his knees last
   const d = Math.atan2(Math.sin(yawTo(p, f[1]) - input.input.yaw), Math.cos(yawTo(p, f[1]) - input.input.yaw)); if (input.sinceLook < 0.7 || input.input.run || input.input.mz < -0.5) return; if (Math.abs(d) < 1.1) input.input.yaw += d * Math.min(1, tune.touchLean * (exposed(f[1]) ? 3 : 1) * DT); input.input.pitch += (-0.06 - input.input.pitch) * DT * 0.8;
 }
 
