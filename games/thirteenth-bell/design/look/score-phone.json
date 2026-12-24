@@ -300,6 +300,74 @@
           "serious": false
         }
       ]
+    },
+    "map-second": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "The arrow's three points are almost equal; the direction depends on the cone",
+          "where": "x 161-186, y 176-208",
+          "serious": false
+        },
+        {
+          "what": "The L of streets leaves more than half of the sheet as empty sea",
+          "where": "x 260-585, y 145-370",
+          "serious": false
+        },
+        {
+          "what": "The exit label is tight under the street, touching its corner",
+          "where": "x 514-586, y 111-127",
+          "serious": false
+        }
+      ]
+    },
+    "map-last": {
+      "reads": 3,
+      "palette": 4,
+      "light": 4,
+      "depth": 3,
+      "finish": 3,
+      "faults": [
+        {
+          "what": "The exit label is printed over an ember home and hides its right side",
+          "where": "x 509-592, y 216-234",
+          "serious": true
+        },
+        {
+          "what": "Exit disc, a Drowned, its path, the arrow and an ember home crowd together; the arrow covers the start of the path and nearly touches the Drowned, just where the player looks first",
+          "where": "x 178-240, y 138-190",
+          "serious": false
+        },
+        {
+          "what": "Only one of the two exits carries its name; the western disc hangs off the corner of the square",
+          "where": "x 186-209, y 138-161",
+          "serious": false
+        },
+        {
+          "what": "The looking cone spills over the walls onto the sea, above and below the western street",
+          "where": "x 165-194, y 180-225",
+          "serious": false
+        },
+        {
+          "what": "The dots on the ember homes are tiny, three run together, and the legend does not explain them",
+          "where": "x 98-194, y 160-244",
+          "serious": false
+        },
+        {
+          "what": "Forgiven and Drowned differ only by a small dark centre",
+          "where": "x 321-337, y 252-269",
+          "serious": false
+        },
+        {
+          "what": "The exit disc is larger than its street end and covers its outline",
+          "where": "x 552-580, y 190-214",
+          "serious": false
+        }
+      ]
     }
   }
 }

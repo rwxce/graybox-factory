@@ -62,7 +62,7 @@ button, input { font: inherit; color: inherit; }
 .fields input[type="range"] { width: 100%; accent-color: var(--bone); height: 30px; } .fields input[type="checkbox"] { width: 26px; height: 26px; accent-color: var(--bone); justify-self: end; }
 .langs { display: flex; gap: 8px; justify-content: end; } .langs button { padding: 6px 12px; min-height: 40px; } .langs button[aria-pressed="true"] { border-color: var(--bone); background: var(--stone); }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; margin: 0; font-size: 15px; } .keys dt { color: var(--bone); font-weight: 700; } .keys dd { margin: 0; color: var(--dim); }
-.screen-map .sheet { width: auto; max-width: 100%; padding: 14px 20px; gap: 10px; grid-template-columns: auto auto; justify-content: space-between; align-items: center; } .screen-map .sheet > canvas, .screen-map .sheet > p { grid-column: 1 / -1; justify-self: center; } .screen-map canvas { display: block; }
+.screen-map .sheet { width: auto; max-width: 100%; padding: 14px 20px; gap: 10px; grid-template-columns: auto auto; justify-content: space-between; align-items: center; } .screen-map .sheet > canvas, .screen-map .sheet > p { grid-column: 1 / -1; justify-self: center; } .screen-map .sheet > p { justify-self: start; max-width: none; } .screen-map canvas { display: block; }
 .key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; } .key li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 @media (orientation: portrait) { .screen-map .sheet > * { grid-column: 1 / -1; } .key { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; } }
 

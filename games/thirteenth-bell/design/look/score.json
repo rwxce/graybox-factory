@@ -334,6 +334,74 @@
           "serious": false
         }
       ]
+    },
+    "map-second": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 3,
+      "faults": [
+        {
+          "what": "The note about the Archive is indented on its own, aligned with neither the title, the legend nor the button; it looks like a layout slip",
+          "where": "x 423-846, y 606-654",
+          "serious": false
+        },
+        {
+          "what": "The close button sits flush on the bottom edge of the panel with no margin, as if the panel were cut",
+          "where": "x 283-520, y 662-706",
+          "serious": false
+        },
+        {
+          "what": "The arrow's three points are almost equal, so its tip is unclear; only the pale cone tells which way she looks",
+          "where": "x 408-434, y 298-330",
+          "serious": false
+        },
+        {
+          "what": "The exit label touches the street outline and its first letter covers the corner",
+          "where": "x 909-981, y 198-216",
+          "serious": false
+        },
+        {
+          "what": "The L of streets leaves more than half of the sheet as empty sea",
+          "where": "x 540-990, y 245-550",
+          "serious": false
+        }
+      ]
+    },
+    "map-last": {
+      "reads": 4,
+      "palette": 4,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "Only one of the two exits carries its name; the western one has just the disc, on the corner of the square outside any street, so it is not clear how it is reached",
+          "where": "x 428-452, y 278-302",
+          "serious": false
+        },
+        {
+          "what": "The arrow's three points are almost equal; the direction depends on the cone",
+          "where": "x 465-496, y 317-346",
+          "serious": false
+        },
+        {
+          "what": "The looking cone spills over the wall onto the sea and a street corner",
+          "where": "x 418-436, y 336-350",
+          "serious": false
+        },
+        {
+          "what": "The dots (one, two, three) on the ember homes are not explained: the legend shows only one dot",
+          "where": "x 507-592, y 636-660",
+          "serious": false
+        },
+        {
+          "what": "Forgiven and Drowned differ only by a small dark centre, easy to miss among the other pale dots",
+          "where": "x 630-646, y 448-465",
+          "serious": false
+        }
+      ]
     }
   }
 }

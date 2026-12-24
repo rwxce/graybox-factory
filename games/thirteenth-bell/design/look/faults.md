@@ -77,3 +77,9 @@ The last round names **no serious fault**, but the gate stays red: finish 3 in t
 | film-gone | the hips hang in the air, the feet are in front of the riser; the dark figure is one shape | computer, phone |
 | film-ebb | the houses at the sides are plain boxes alike, with black windows; foam in hard patches; on the phone only a strip of the wall of sea | computer, phone |
 | film-hook | her open hand lies over the ring and does not close on it; the old woman's braid is beads, a hard shadow cuts her face | computer |
+
+## The map (one round, a critic who had not seen the game)
+
+Everything 4, except finish 3 in map-second on the computer, and reads, depth and finish 3 in map-last on the phone. The scores in `score.json` and `score-phone.json` are the critic's own and were not touched after the repairs, so the gate stays red for these too. One serious fault, repaired and not scored again: on a phone the words "the way out" were printed over a home. Repaired too: the note about the Archive stood alone, lined up with nothing; the arrow was as wide as it was long. And from the stranger: a Drowned was marked at his post while he was beside her; now the mark is where he stands.
+
+Left, all minor: on the second night the streets are an L and half the sheet is sea; the rope has the sign of the way out but no name of its own; the dots in a home (how many embers) are not explained; the spared and the Drowned differ only by a ring and a full dot; on a phone, on the last night, marks crowd round the square; the cone of her look falls on the sea when she is by a wall.

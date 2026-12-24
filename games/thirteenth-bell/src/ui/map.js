@@ -10,7 +10,7 @@ const MARKS = {
   you(g, x, y, a = -Math.PI / 2, cone = 0) {
     g.save(); g.translate(x, y); g.rotate(a);
     if (cone) { const glow = g.createRadialGradient(0, 0, 8, 0, 0, cone); glow.addColorStop(0, "rgba(240,231,211,.62)"); glow.addColorStop(1, "rgba(240,231,211,0)"); g.fillStyle = glow; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, cone, -0.6, 0.6); g.closePath(); g.fill(); }
-    g.beginPath(); g.moveTo(14, 0); g.lineTo(-9, 9.5); g.lineTo(-4.5, 0); g.lineTo(-9, -9.5); g.closePath(); g.lineJoin = "round"; g.strokeStyle = INK; g.lineWidth = 6; g.stroke(); g.strokeStyle = PALE; g.lineWidth = 3; g.stroke(); g.fillStyle = RED; g.fill(); g.restore();
+    g.beginPath(); g.moveTo(16, 0); g.lineTo(-9, 8); g.lineTo(-5, 0); g.lineTo(-9, -8); g.closePath(); g.lineJoin = "round"; g.strokeStyle = INK; g.lineWidth = 6; g.stroke(); g.strokeStyle = PALE; g.lineWidth = 3; g.stroke(); g.fillStyle = RED; g.fill(); g.restore();
   },
   /** Steps going up. */
   out(g, x, y) { circle(g, x, y, 11); g.fillStyle = PALE; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(x - 6, y + 5); for (const [i, j] of [[-2.5, 5], [-2.5, 1.5], [1, 1.5], [1, -2], [4.5, -2], [4.5, -5.5]]) g.lineTo(x + i, y + j); g.lineWidth = 2.4; g.stroke(); },
@@ -41,13 +41,13 @@ export function drawMap(canvas, { night, homes, foes, player, archive, harbour, 
   }
   for (const s of streets) box(s, STREET); for (const h of doors) box(h.sill, STREET);
   for (const b of BLOCKS) if (streets.some((s) => b.x[0] >= s.x[0] - 1 && b.x[1] <= s.x[1] + 1 && b.z[0] >= s.z[0] - 1 && b.z[1] <= s.z[1] + 1)) box(b, b.kind === "canal" ? SEA : "#214654");
-  const posts = harbour ? foes.filter((f) => f.at?.length) : [];
-  for (const f of posts) if (!f.spared && f.at.length > 1) { g.strokeStyle = "rgba(240,231,211,.6)"; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); for (const [x, z] of f.at) g.lineTo(...at(x, z)); g.stroke(); g.setLineDash([]); }
-  for (const f of posts) if (f.spared) put("spared", f.x, f.z); else put("foe", ...f.at[0]);
+  const posts = harbour ? foes.filter((f) => !["gone", "ending"].includes(f.state)) : [], calm = (f) => ["idle", "walk", "search", "wait"].includes(f.state);
+  for (const f of posts) if (!f.spared && calm(f) && f.at?.length > 1) { g.strokeStyle = "rgba(240,231,211,.6)"; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); for (const [x, z] of f.at) g.lineTo(...at(x, z)); g.stroke(); g.setLineDash([]); }
+  for (const f of posts) put(f.spared ? "spared" : "foe", f.x, f.z); // where he is now, not where he was put: one who has left his post for her is beside her
   if (!own) { put("out", 0, EXIT.z); if (ropewalk && ROPES[night]) put("out", ROPES[night].x, ROPES[night].z); }
   if (player) { const s = Math.sin(player.yaw), c = Math.cos(player.yaw); put("you", player.x, player.z, upright ? Math.atan2(-c, -s) : Math.atan2(s, -c), 62); }
   if (!own && words.out) { // the way out says so itself
-    g.font = `600 14px ${getComputedStyle(document.body).fontFamily}`; g.textBaseline = "middle"; const [x, y] = at(0, EXIT.z), long = g.measureText(words.out).width, to = upright ? [x + 18 + long < W ? x + 18 : x - 18 - long, y] : [Math.min(W - long - 6, x - long / 2), y + 3 * k + 15];
+    g.font = `600 14px ${getComputedStyle(document.body).fontFamily}`; g.textBaseline = "middle"; const [x, y] = at(0, EXIT.z), long = g.measureText(words.out).width, from = Math.min(W - long - 6, x - long / 2), to = upright ? [x + 18 + long < W ? x + 18 : x - 18 - long, y] : [from, y + (from < at(0, -8)[0] ? 9.7 * k + 13 : 3 * k + 17)]; // below the last homes when it reaches as far as them
     g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = SEA; g.strokeText(words.out, ...to); g.fillStyle = PALE; g.fillText(words.out, ...to); }
   return ["you", "out", "own", "ember", "foe", "spared"].filter((m) => marks.has(m));
 }

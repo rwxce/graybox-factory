@@ -234,6 +234,10 @@ for (const [name, viewport, pixels] of [["a computer", { width: 1280, height: 72
   expect(errors).toEqual([]);
 });
 
+test("the map marks a Drowned where he is, not where he began", async ({ page }) => {
+  await open(page); const [far, near] = await page.evaluate(() => { const g = window.__game; g.start(2); const w = g.world, f = w.foes[0], shot = () => { g.menu.only("map"); return document.querySelector(".screen-map canvas").toDataURL(); }; w.frozen = true; w.give.harbour = true; f.state = "circle"; const a = shot(); Object.assign(f, { x: w.player.x, z: w.player.z - 3 }); return [a, shot()]; }); expect(near === far).toBe(false);
+});
+
 /** Somebody of night 2 behind her, while she never turns: what the words said and for how long before his blow. first: another in front whose blow comes before. */
 const fromBehind = (page, { angle, first }) => page.evaluate(async ([a, ahead]) => {
   const g = window.__game; g.start(2); const w = g.world, p = w.player, [f, other] = w.foes, wide = innerWidth / innerHeight, up = Math.min(74, Math.max(38, (360 / Math.PI) * Math.atan(Math.tan((g.tune.fov * Math.PI) / 360) / wide))), half = Math.atan(Math.tan((up * Math.PI) / 360) * wide); w.lesson = { guard: 2, dodge: 1, tries: 5, lamp: 1 }; w.foes = ahead ? [f, other] : [f]; w.maxWounds = 99; Object.assign(w.lamp, { on: true, lit: true, t: 9 }); Object.assign(p, { x: 0, z: -68, yaw: 0 });
