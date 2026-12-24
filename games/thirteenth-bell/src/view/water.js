@@ -129,14 +129,14 @@ void main() { vec3 c = standing(vAt + 31.0, vUp * ${high.toFixed(1)} + uDrop * 9
   float puff = texture(uPaint, vec2(vAt * 0.07, vWorld.y * 0.05 - uTime * 0.05)).b, foot = vWorld.y - uFootAt - puff * 1.1 - texture(uPaint, vec2(vAt * 0.23 + 0.1, vWorld.y * 0.13 - uTime * 0.16)).r * 1.5 - texture(uPaint, vec2(vAt * 0.9, vWorld.y * 0.5 - uTime * 0.3)).r * 0.5 + 1.15, w = fwidth(foot) + 0.01; c = mix(c, mix(uSeaLit, uMistLow, 0.6), (1.0 - smoothstep(-w, w, foot - 0.45)) * 0.6); c = mix(c, uFoam * 0.8, (1.0 - smoothstep(-w, w, foot)) * 0.85);
   put(vec4(mist(c, vWorld, vDepth * 0.7), 0.0), vNormalV, vDepth, 904.0); }` });
       const mesh = new THREE.Mesh(g, material); mesh.drop = drop;
-      // Its foot: foam thrown out on the water, and mist standing over it, so there is no line where one ends and the other begins.
-      const foot = new THREE.PlaneGeometry(wide, 1, 1, 8), fp = foot.attributes.position; for (let i = 0; i < fp.count; i++) { const v = foot.attributes.uv.getY(i); fp.setY(i, v < 0.5 ? 0.04 : (v - 0.5) * 9); fp.setZ(i, v < 0.5 ? 1 + (0.5 - v) * 18 : 1); }
+      // Its foot, torn at the sides so that it never ends in a square corner: foam thrown out on the water, and mist standing over it, so there is no line where one ends and the other begins.
+      const out = Math.min(9, wide * 0.9), up = Math.min(4.5, wide * 0.8), foot = new THREE.PlaneGeometry(wide, 1, 1, 8), fp = foot.attributes.position; for (let i = 0; i < fp.count; i++) { const v = foot.attributes.uv.getY(i); fp.setY(i, v < 0.5 ? 0.04 : (v - 0.5) * 2 * up); fp.setZ(i, v < 0.5 ? 1 + (0.5 - v) * 2 * out : 1); }
       const haze = new THREE.Mesh(foot, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...VEIL, uniforms: material.uniforms, vertexShader: "out vec3 vWorld; out vec2 vAt; uniform float uFootAt; void main() { vAt = vec2(position.x, uv.y); vec4 w = modelMatrix * vec4(position, 1.0); w.y += uFootAt; vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
         fragmentShader: `${AIR}\nin vec3 vWorld; in vec2 vAt; uniform float uDrop, uFootAt; ${SKYNAMES}\n${SEA}${LAY}
-void main() { float t = uTime, out2 = clamp((0.5 - vAt.y) * 2.0, 0.0, 1.0), rise = clamp((vAt.y - 0.5) * 2.0, 0.0, 1.0), far2 = out2 * 9.0, y = rise * 4.5; vec3 pale = mix(uMistLow, uFoam, 0.25);
+void main() { float t = uTime, out2 = clamp((0.5 - vAt.y) * 2.0, 0.0, 1.0), rise = clamp((vAt.y - 0.5) * 2.0, 0.0, 1.0), far2 = out2 * ${out.toFixed(2)}, y = rise * ${up.toFixed(2)}; vec3 pale = mix(uMistLow, uFoam, 0.25);
   float n = 0.6 * seaN(vec2(vAt.x * 0.45 - y * 0.2, y * 0.5 - t * 0.3)) + 0.4 * seaN(vec2(vAt.x * 1.3, y * 1.2 - t * 0.8)), mistA = vAt.y > 0.5 ? smoothstep(0.0, 0.7, 0.85 - rise * 1.25 + (n - 0.5) * 1.1) : smoothstep(1.0, 0.0, out2) * 0.75;
   float f = 0.6 * seaN(vec2(vAt.x * 0.8, far2 * 1.5 - t * 0.7)) + 0.4 * seaN(vec2(vAt.x * 2.3, far2 * 4.0 - t * 1.4)), e = f - 0.30 - out2 * 0.55, w = fwidth(e) + 0.02, foam = vAt.y > 0.5 ? 0.0 : smoothstep(-w, w, e) * 0.8;
-  lay(mix(mist(pale, vWorld, distance(vWorld, cameraPosition) * 0.7), uFoam * 0.86, foam * 0.8), max(mistA * 0.75, foam) * (1.0 - uDrop)); }` })); haze.renderOrder = 4; haze.frustumCulled = false; mesh.add(haze);
+  lay(mix(mist(pale, vWorld, distance(vWorld, cameraPosition) * 0.7), uFoam * 0.86, foam * 0.8), max(mistA * 0.75, foam) * (1.0 - uDrop) * smoothstep(0.05, ${Math.min(1.5, wide * 0.4).toFixed(2)}, ${(wide / 2).toFixed(2)} - abs(vAt.x) - out2 * 0.5 + (n - 0.5) * 0.9 * step(0.05, ${(wide / 2).toFixed(2)} - abs(vAt.x)))); }` })); haze.renderOrder = 4; haze.frustumCulled = false; mesh.add(haze);
        mouths.push(mesh); return mesh;
     },
     ripple(x, z, strength = 1) { const r = rings[next = (next + 1) % RINGS]; r.set(x, z, 0.001, Math.min(1.5, strength)); },

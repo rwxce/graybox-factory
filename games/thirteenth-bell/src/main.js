@@ -109,15 +109,17 @@ function teach(w) {
   const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
   if (blow === "light" && f.cued && !inView(p, f) && guards(p, f)) return hud.hint("hNowGuard", names); // the guard covers more than the picture shows
   if (blow && !inView(p, f)) return hud.hint(Math.sin(yawTo(p, f) - p.yaw) > 0 ? "hLeft" : "hRight"); // the arrow shows the side
+  if (w.can?.kind === "rope") return hud.hint("hRope", names); // the way out wins over whoever is behind: the arrow still shows the side
   const hid = !f && [w.foes.find((q) => w.turnOf === q.id), ...w.foes].find((q) => q && hunting(q) && !inView(p, q) && Math.hypot(q.x - p.x, q.z - p.z) < 9 && (q.state === "wind" || sees(q, p, w.night))); if (hid) return hud.hint(Math.sin(yawTo(p, hid) - p.yaw) > 0 ? "hLeft" : "hRight"); // seen by somebody she does not see
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
-  if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
+  if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names);
+  if (hud.told) return; // an answer to something just done stays until it has been read
   if (w.night === 1 && w.time > 3 && w.time < 11 && once("walk", 1)) return hud.hint("hWalk", names);
-  if (w.night >= 2 && w.embers > 0 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered) return hud.hint("hCover", names, 0.5);
+  if (w.night >= 2 && w.embers > 0 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered && !w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 12)) return hud.hint("hCover", names, 0.5);
   if (w.night === 1 && knows(w) && !w.taken && !w.seen) return hud.hint("hLights"); if (w.night === 2 && w.time > 3 && w.time < 10 && once("map", 1)) return hud.hint("hMap", names);
   if (w.sealed && w.give.ropewalk && !w.seen && Math.hypot(p.x - ROPES[w.night].x, p.z - ROPES[w.night].z) < 5) return hud.hint("hCut");
   if (w.night <= 2 && w.stroke >= 5 && !w.seen && once("run", 1)) { if (w.running) mark("run"); else if (w.time % tune.strokeSeconds < 5) return hud.hint(input.used === "touch" ? "hRunTouch" : "hRunKeys"); }
-  if (w.stroke === 12 && !w.sealed && w.time % tune.strokeSeconds < 6) return hud.hint("hLast"); if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint("hBack"); if (w.night === 1 && w.embers >= 1 && once("home", 1) && !w.seen) hud.hint("hHome"); void learnt;
+  if (w.stroke === 12 && !w.sealed && w.time % tune.strokeSeconds < 6) return hud.hint("hLast"); if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint(w.give.ropewalk && !w.sealed ? "hBackRope" : "hBack"); if (w.night === 1 && w.embers >= 1 && once("home", 1) && !w.seen) hud.hint("hHome"); void learnt;
 }
 const mark = (k) => taught.add(`${k}:${[...taught].filter((x) => x.startsWith(`${k}:`)).length}`);
 function hear(e, w) {
@@ -128,7 +130,7 @@ function hear(e, w) {
   if (e.name === "noticed" && w.covered) hud.hint("hNear", {}, 2.6); if (e.name === "take" && w.night === 1) hud.hint("hTaken", { n: w.embers }, 4);
   if (e.name === "parry" && e.on) hud.hint("hOn", {}, 0.9);
   if (e.name === "early") hud.hint("hEmpty", {}, 2.4);
-  if (e.name === "short") hud.hint("hShort", {}, 2);
+  if (e.name === "short") hud.hint(e.id === "rope" ? "hShortRope" : "hShort", {}, 2);
   if (e.name === "spill") hud.hint("hSpill", { n: e.left }, 3); if (e.name === "yields") hud.say(pick(LINES.yields, lang), "", 4.5);
   if (e.name === "tale") { const h = HOMES.find((q) => q.id === e.id); if (!w.alive) hud.say(pick(TALES[h.tale], lang)); if (!run.tales.includes(e.id)) run.tales.push(e.id); }
   if (e.name === "captain") hud.say(pick(LINES.captain, lang)); if (e.name === "captainStops") hud.say(pick(LINES.captainStops, lang), "", 4); if (e.name === "take" && w.night === 1) mark("home");

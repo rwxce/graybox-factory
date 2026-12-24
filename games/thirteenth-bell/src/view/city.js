@@ -123,7 +123,7 @@ export function createCity({ quality = 2 } = {}) {
   // A wall of sea in every mouth that is still closed.
   const mouths = MOUTHS.map((m) => {
     const s = SPACES.find((q) => q.id === m.space), upright = m.x[0] === m.x[1], wide = upright ? m.z[1] - m.z[0] : m.x[1] - m.x[0], x = (m.x[0] + m.x[1]) / 2, z = (m.z[0] + m.z[1]) / 2, cx = (s.x[0] + s.x[1]) / 2, cz = (s.z[0] + s.z[1]) / 2;
-    const mesh = water.mouth(wide + 0.3); mesh.position.set(x, 0, z); mesh.rotation.y = upright ? (cx < x ? Math.PI / 2 : -Math.PI / 2) : cz < z ? 0 : Math.PI; mesh.userData = { night: s.night, gone: 0 }; group.add(mesh); return mesh;
+    const mesh = water.mouth(wide + 0.3); mesh.position.set(x, 0, z); mesh.rotation.y = upright ? (cx < x ? Math.PI / 2 : -Math.PI / 2) : cz < z ? 0 : Math.PI; if (wide < 9) mesh.translateZ(-0.8); /* in a narrow street it stands back between the corners */ mesh.userData = { night: s.night, gone: 0 }; group.add(mesh); return mesh;
   });
 
   const way = { ...WAY, reach: 8.5, way: true }, end = { x: 0, y: 0, z: 0, reach: 8, way: true }, lamps = [way], every = [], quay = [], rooms = new Map(), color = new THREE.Color(), dummy = new THREE.Object3D(), batches = {}; let hers = null, placed = [], hung = null, night = 1, alive = false, clock = 9, pulling = 0, view = { x: 0, z: 0 };

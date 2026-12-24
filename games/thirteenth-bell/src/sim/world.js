@@ -250,19 +250,21 @@ function arrive(w, f) {
 }
 
 // ---- the hand: take, give back, spare, climb the rope ----
+/** The rope answers from where a person sees it: a long step away and looking at it, or from under it. */
+const ropeNear = (p, r, reach) => { const d = Math.hypot(p.x - r.x, p.z - r.z); return d < 1.5 || (d < reach && facing(p, r) < 0.9); };
 export function handFor(w) {
   const p = w.player;
   const k = w.foes.find((f) => f.state === "kneel" && !f.captain && far(p, f) < 2.6 && facing(p, f) < 1.1);
   if (k) return { kind: "spare", id: k.id, need: 0.9 };
   if (w.night === "tower") return null;
   const h = homeAt(p.x, p.z);
-  if (h && Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 3.3) {
+  if (h && Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 3.9) {
     const q = w.homes[h.id];
     if (q.left > 0) return w.embers < LANTERN ? { kind: "take", id: h.id, need: tune.takeSeconds } : { kind: "full", id: h.id, need: 0 };
     if (w.night >= 5 && w.embers > 0 && ["taken", "cold"].includes(q.state)) return { kind: "give", id: h.id, need: tune.giveSeconds };
   }
   const r = ROPES[w.night];
-  if (w.give.ropewalk && !w.sealed && Math.hypot(p.x - r.x, p.z - r.z) < 1.5) return { kind: "rope", id: "rope", need: 1.6 };
+  if (w.give.ropewalk && !w.sealed && ropeNear(p, r, 3.2)) return { kind: "rope", id: "rope", need: 1.6 };
   return null;
 }
 function hands(w, input, dt) {
@@ -272,13 +274,13 @@ function hands(w, input, dt) {
   if (!input.hand) h.done = null; // one hold goes on taking from a bowl, but never runs into something else: that needs a new press
   if (!input.hand || !can || can.kind === "full" || (h.done && h.done !== can.kind) || w.swing.t < SWING || w.guard.up || w.dodge.t < tune.dodgeSafe) {
     if (input.hand && can?.kind === "full" && !w.was.full) say(w, "full");
-    if (input.hand && !can && here && w.homes[here.id]?.left > 0 && !w.was.short) say(w, "short"); w.was.short = !!input.hand && !can;
+    if (input.hand && !can && !w.was.short && w.night !== "tower" && !w.alive && HOMES.some((q) => w.homes[q.id]?.left > 0 && (here ? here.id === q.id : far(w.player, q.hearth) < 5.6 && facing(w.player, q.hearth) < 0.6))) say(w, "short"); if (input.hand && !can && !here && w.give.ropewalk && !w.sealed && !w.was.short && w.night !== "tower" && ropeNear(w.player, ROPES[w.night], 6)) say(w, "short", w.player, { id: "rope" }); w.was.short = !!input.hand && !can;
     w.was.full = !!input.hand && can?.kind === "full";
     if (h.kind) { h.kept = { kind: h.kind, id: h.id, t: h.t }; h.kind = null; h.t = 0; } else if (h.kept) { h.kept.t -= dt * 0.35; if (h.kept.t <= 0) h.kept = null; } return;
   }
   // A hand that let go too soon finds most of its work done.
   if (h.kind !== can.kind || h.id !== can.id) { const k = h.kept; Object.assign(h, { kind: can.kind, id: can.id, t: k && k.kind === can.kind && k.id === can.id ? k.t : 0, need: can.need, kept: null }); say(w, "reach"); }
-  h.t += dt; if (h.t < h.need) return; h.done = can.kind;
+  h.t += dt; if (h.t < h.need) return; h.done = can.kind; w.can = null; // done: nothing to offer until the next look
   const kind = h.kind, id = h.id; h.kind = null; h.t = 0;
   if (kind === "spare") { const f = w.foes.find((q) => q.id === id); f.spared = true; w.spared++; w.decisions++; go(f, "spared", 2.4); say(w, "spare", f, { id }); return; }
   if (kind === "rope") return finish(w, "rope");
