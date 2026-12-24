@@ -236,7 +236,7 @@ export async function createHands({ quality = 2 } = {}) {
 
     // Light.
     group.updateMatrixWorld(true); (spill.visible && glow < 0.3 ? spill : embers[0]).getWorldPosition(world); out3.copy(world); api.flare = spill.visible ? match.burns : 0; const strong = Math.max(dim, api.flare * 0.8) * tick;
-    lit.ember.value.set(world.x, world.y + 0.03, world.z, strong * (0.14 + 0.03 * n)); lit.iron.value.set(world.x, world.y + 0.012, world.z, strong * (0.1 + 0.012 * n));
+    lit.ember.value.set(world.x, world.y + 0.03, world.z, strong * (0.14 + 0.03 * n + 0.11 * api.flare)); lit.iron.value.set(world.x, world.y + 0.012, world.z, strong * (0.1 + 0.012 * n + 0.05 * api.flare));
     lit.glow.value.setScalar(0.9 + 0.12 * tick); const heat = dim * (0.42 + 0.17 * n) * tick; lit.glass.value.set(0.13 + heat, 0.17 + heat * 0.88, 0.24 + heat * 0.72);
     v.set(-0.36, 0.82, 0.44).transformDirection(group.matrixWorld); lit.moon.value.copy(air.uMoonDir.value).multiplyScalar(0.3).addScaledVector(v, 0.8).normalize();
     const sky = luma(air.uLight.value) / base; lit.light.value.copy(air.uLight.value).multiplyScalar(0.22).add(v.set(0.8, 0.76, 0.74)).multiplyScalar(0.45 + 0.55 * sky); lit.shade.value.copy(air.uShade.value).multiplyScalar(0.55).add(v.set(0.42, 0.33, 0.33)).multiplyScalar(0.45 + 0.55 * sky);

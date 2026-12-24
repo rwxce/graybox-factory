@@ -188,7 +188,7 @@ export function createCity({ quality = 2 } = {}) {
   const see = (slices) => {
     const size = Math.ceil(placed.length / slices), from = slices === 1 ? 0 : (turn = (turn + 1) % slices) * size, k = quality > 1 ? 1 : 0.62, calm = !sight.calm ? 1 : quality > 1 ? 0.45 : 0.12, near = (quality > 1 ? NEAR : NEAR * 0.35) * calm; // a scene is seen from above and does not walk: less of the small things
     for (let i = from; i < Math.min(placed.length, from + size); i++) {
-      const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * 0.65 : k) && !(p.growth && alive) && (alive || p.it.kind !== "door") && !(sight.open && p.it.own) && (p.it.rope ? !!hung && p.it.rope.includes(hung.n) : !(hung && p.growth && Math.hypot(p.x - hung.x, p.z - hung.z) < 1.1));
+      const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * (sight.far ? 1.7 : 0.65) : k) && !(p.growth && alive) && (alive || p.it.kind !== "door") && !(sight.open && p.it.own) && (p.it.rope ? !!hung && p.it.rope.includes(hung.n) : !(hung && p.growth && Math.hypot(p.x - hung.x, p.z - hung.z) < 1.1));
       if (show && d > 9 && p.marks && !sight.all && (view.y ?? 0) < 4) show = inSight(p, view.x, view.z) || inSight(p, ahead.x, ahead.z);
       if (show !== p.shown) p.batch.setVisibleAt(p.id, (p.shown = show));
       if (show && p.less >= 0) { const g = d > near ? p.less : p.full; if (g !== p.now) p.batch.setGeometryIdAt(p.id, (p.now = g)); }

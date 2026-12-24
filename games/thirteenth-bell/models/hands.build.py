@@ -598,6 +598,8 @@ for (pts, lat, w), ww in zip(FM, (.0011, .0010, .0010, .0009)):                 
     for i in (1, 2): o = unit(np.cross(lat, unit(pts[i + 1] - pts[i - 1]))); o = o if np.dot(o, unit(pts[i] - (pts[i - 1] + pts[i + 1]) / 2)) > 0 else -o; stroke(pen, tM, [pts[i] + o * w * 1.3 + lat * w * k for k in (-.7, 0, .7)], ww * .85, LINE, eye=False, n=8)
 for a, b in zip(FM, FM[1:]): m0 = (a[0][0] + b[0][0]) / 2; stroke(pen, tM, [m0 + bk * .012 + fw * d for d in (-.012, .000, .010)], .0011, LINE, eye=False, n=10)
 stroke(pen, tM, [T[2] + tup * .013 + unit(np.cross(T[3] - T[1], tup)) * .008 * k for k in (-1, 0, 1)], .0009, LINE, eye=False, n=8); stroke(pen, tM, [B(.034, .072, .004), B(.036, .060, -.004), B(.034, .048, -.006)], .0011, LINE, eye=False, n=12)
+for (a, _, wa), (b, _, wb) in zip(FM, FM[1:]):    # where one finger ends and the next begins, from the knuckle to the bend
+    stroke(pen, tM, [(a[k] * wb + b[k] * wa) / (wa + wb) + o for k, o in ((0, bk * .010 + fw * .008), (1, bk * .008 + fw * .006), (2, fw * .010))], .0012, LINE, eye=False, n=16)
 nail = T[3] - unit(T[3] - T[2]) * .006 + tup * .0085; blot(pen, tM, nail, tup, .0062, "#d9ab88", 1.25, T[3] - T[2]); drop(pen, tM, B(.004, .060, .02), .0026, None, False)
 PM = (FM[0][0][3] + T[3]) / 2; mw = unit(th * .42 + fw * .62 + bk * .66); stick = Mesh(); tube(stick, [PM - mw * .014, PM + mw * .030, PM + mw * .068], .0021, lin("#c9ab7c"), 6); tube(stick, [PM + mw * .066, PM + mw * .078], .0024, lin("#1c1512"), 6); write(stick, "ArmRMatch", "leather")
 node("MatchTip", PM + mw * .078, "ArmRMatch"); fold = pen; tSM, *_ = sleeve("ArmRMatch", ARMO, RR, unit(V(-1, 1, 0)), FR, .010)
