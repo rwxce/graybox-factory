@@ -47,8 +47,10 @@ Every score 3 or more and every shot 4.0 or more; three different faults called 
 
 | Fault | What was done |
 |---|---|
-| Duel: the tip of the hanging tower sticks out under the bell | sent to the city worker |
-| Phone fight: the Drowned at arm's length is a tangle | sent to the people worker |
+| Duel: the tip of the hanging tower sticks out under the bell | the roofs behind the bell are higher; gone |
+| Phone fight: the Drowned at arm's length is a tangle | fewer branches on chest and arm, the free hand low; no longer serious |
 | Dawn: Oda fades out over the floor and the words | the portraits have a plain dark frame, no fading edge |
 | Duel: the lantern is cut by the bottom edge | left: it goes down on purpose when somebody is close, or it hides the blade |
-| Title: the lantern looks unlit | sent to the city worker |
+| Title: the lantern looks unlit | a flame and a halo |
+
+Looked at again by the same critic, everything from the start: every shot 4.0 to 4.4, no serious fault. Left, all minor: black dots on the hands in the phone fight and a plain sleeve; the lantern's ember is off screen in the duel; the coral on the hands looks laid on; the portrait card is the darkest block of a pale dawn; Nil's shoulder touches the knife in the phone duel.
