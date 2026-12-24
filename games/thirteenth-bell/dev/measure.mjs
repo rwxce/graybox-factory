@@ -4,7 +4,8 @@
 //   careful   goes home in time with what it safely can     greedy    always one more, and leaves late
 //   greedyFalls counts from night 2, when somebody first hunts; greedyFallsAll counts night 1 too, where nobody can fall.
 //   skilled   reads almost every blow and wants a full lantern: skilledChooses is in how many mornings from the second it has fewer embers than districts
-//   timid     two embers and home                            without   as good as careful, but never covers the lantern, never guards
+//   mole      as good as careful, and never lights the lantern: it must not pay more than lighting it
+//   timid     two embers and home                            without   as good as careful, but never lowers the lantern, never guards
 import { spawn } from "node:child_process";
 import { bot } from "../src/sim/bots.js";
 import { DISTRICTS, NIGHTS, endNight, litDistricts, newRun, rngOf, shareOut } from "../src/sim/run.js";
@@ -17,6 +18,7 @@ export const PLAYERS = {
   greedy: { reads: 0.66, slip: 0.19, dither: 6, greed: 5, margin: 4, covers: false, spares: false },
   clumsy: { reads: 0.3, slip: 0.25, dither: 8, greed: 4, margin: 6, covers: false, spares: true },
   timid: { reads: 0.7, slip: 0.17, dither: 5, greed: 2, margin: 90, covers: true, spares: true },
+  mole: { reads: 0.76, slip: 0.16, dither: 5, greed: 4, margin: 60, dark: true, spares: true },
   without: { reads: 0, slip: 0.16, dither: 5, greed: 4, margin: 60, covers: false, spares: true },
 };
 const GOES = 4; // a person who falls four times in one night lets it go
@@ -24,7 +26,7 @@ const GOES = 4; // a person who falls four times in one night lets it go
 export function night(run, player, seed) {
   const rnd = rngOf(seed); let w = createNight(run, run.night, rnd), decide = bot(player, rnd), quiet = 0, longest = 0, marks = 0, fights = 0, hadSeen = false, falls = 0, lost = 0, stuckAt = 0, played = 0; w.seed = seed;
   const points = [], held = Array.from({ length: 6 }, () => ({ seconds: 0, falls: 0 }));
-  const DECISIONS = new Set(["take", "noticed", "parry", "wound", "slip", "finish", "spare", "cover", "uncover", "tale", "strokeLate", "give", "break", "stirs", "surfaces"]);
+  const DECISIONS = new Set(["take", "noticed", "parry", "wound", "slip", "finish", "spare", "lampUp", "lampDown", "tale", "strokeLate", "give", "break", "stirs", "surfaces"]);
   for (;;) {
     for (let i = 0; i < 60 * 420 && !w.outcome; i++) { const n = w.embers; step(w, decide(w, DT), DT); played += DT; held[n].seconds += DT; if (["sea", "fallen"].includes(w.outcome)) held[n].falls++; if (keep(points, w)) stuckAt = 0; quiet += DT; if (w.events.some((e) => DECISIONS.has(e.name))) { longest = Math.max(longest, quiet); quiet = 0; marks++; } if (w.seen && !hadSeen) fights++; hadSeen = w.seen; }
     if (!["sea", "fallen"].includes(w.outcome) || ++falls >= GOES) break;
@@ -52,6 +54,6 @@ async function table() {
     console.log(`\n${k}: ${lit(k).toFixed(2)} districts lit at the end, falls ${falls(k).toFixed(0)}% of nights, over early ${all[k].filter((l) => l.run.over).length}/${LIVES}`);
     for (let n = 0; n < NIGHTS; n++) { const q = all[k].map((l) => l.nights[n]).filter(Boolean); if (!q.length) continue; const how = {}; for (const x of q) how[x.how] = (how[x.how] ?? 0) + 1; console.log(`  night ${n + 1}: brought ${mean(q.map((x) => x.brought)).toFixed(1)}  lit ${mean(q.map((x) => x.lit)).toFixed(1)}  ${mean(q.map((x) => x.time)).toFixed(0)} s  wounds ${mean(q.map((x) => x.wounds)).toFixed(1)}  fights ${mean(q.map((x) => x.fights)).toFixed(1)}  spared ${mean(q.map((x) => x.spared)).toFixed(1)}  longest quiet ${Math.max(...q.map((x) => x.longest)).toFixed(0)} s, every ${mean(q.map((x) => x.every)).toFixed(1)} s  ${JSON.stringify(how)}`); }
   }
-  console.log(JSON.stringify({ greedyFalls: +(100 * mean(all.greedy.flatMap((l) => l.nights.slice(1)).map((n) => (n.falls ? 1 : 0)))).toFixed(1), greedyFallsAll: +falls("greedy").toFixed(1), carefulLit: +lit("careful").toFixed(2), carefulFalls: +falls("careful").toFixed(1), timidLit: +lit("timid").toFixed(2), quiet: +Math.max(...["careful", "greedy"].flatMap((k) => nights(k).map((n) => n.longest))).toFixed(1), every: +mean(nights("careful").map((n) => n.every)).toFixed(1), stuck: Object.keys(PLAYERS).reduce((s, k) => s + nights(k).filter((n) => n.how === "stuck").length, 0), ...fear(Object.values(all).flat().flatMap((l) => l.nights)), greedyLit: +lit("greedy").toFixed(2), lostNights: +(100 * mean(nights("clumsy").map((n) => (safe(n) ? 0 : 1)))).toFixed(1), secondsLost: +mean(["greedy", "clumsy"].flatMap((k) => nights(k).filter((n) => n.falls).map((n) => n.lost / n.falls))).toFixed(0), clumsyFalls: +falls("clumsy").toFixed(1), clumsyLast: +(100 * mean(all.clumsy.map((l) => (l.run.over ? 0 : 1)))).toFixed(1), mainPays: +(20 * (lit("careful") - lit("without"))).toFixed(1), skilledBrings: +mean(all.skilled.flatMap((l) => l.nights.slice(1)).map((n) => n.brought + 0)).toFixed(2), skilledChooses: +(100 * mean(all.skilled.flatMap((l) => l.nights.slice(1)).map((n) => (n.short ? 1 : 0)))).toFixed(1), skilledLit: +lit("skilled").toFixed(2), skilledFalls: +falls("skilled").toFixed(1), errors: 0 }));
+  console.log(JSON.stringify({ greedyFalls: +(100 * mean(all.greedy.flatMap((l) => l.nights.slice(1)).map((n) => (n.falls ? 1 : 0)))).toFixed(1), greedyFallsAll: +falls("greedy").toFixed(1), carefulLit: +lit("careful").toFixed(2), moleLit: +lit("mole").toFixed(2), moleFalls: +falls("mole").toFixed(1), carefulFalls: +falls("careful").toFixed(1), timidLit: +lit("timid").toFixed(2), quiet: +Math.max(...["careful", "greedy"].flatMap((k) => nights(k).map((n) => n.longest))).toFixed(1), every: +mean(nights("careful").map((n) => n.every)).toFixed(1), stuck: Object.keys(PLAYERS).reduce((s, k) => s + nights(k).filter((n) => n.how === "stuck").length, 0), ...fear(Object.values(all).flat().flatMap((l) => l.nights)), greedyLit: +lit("greedy").toFixed(2), lostNights: +(100 * mean(nights("clumsy").map((n) => (safe(n) ? 0 : 1)))).toFixed(1), secondsLost: +mean(["greedy", "clumsy"].flatMap((k) => nights(k).filter((n) => n.falls).map((n) => n.lost / n.falls))).toFixed(0), clumsyFalls: +falls("clumsy").toFixed(1), clumsyLast: +(100 * mean(all.clumsy.map((l) => (l.run.over ? 0 : 1)))).toFixed(1), mainPays: +(20 * (lit("careful") - lit("without"))).toFixed(1), skilledBrings: +mean(all.skilled.flatMap((l) => l.nights.slice(1)).map((n) => n.brought + 0)).toFixed(2), skilledChooses: +(100 * mean(all.skilled.flatMap((l) => l.nights.slice(1)).map((n) => (n.short ? 1 : 0)))).toFixed(1), skilledLit: +lit("skilled").toFixed(2), skilledFalls: +falls("skilled").toFixed(1), errors: 0 }));
 }
 void hunting;

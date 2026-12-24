@@ -16,7 +16,7 @@ Five nights and a last bell, always in this order. Within a night you choose the
 |---|---|---|---|
 | 1 | Chandlers' Street | take an ember, count the strokes, get back | the Lighthouse calls you a hero |
 | 2 | The market | the Drowned; guard and strike | your own house is here, with the table laid |
-| 3 | The canal quarter | covering the lantern; sparing | the Captain fights like your brother Nil |
+| 3 | The canal quarter | going dark; sparing | the Captain fights like your brother Nil |
 | 4 | The lower square | you miss the bell and stay below | the city is alive. To them, *you* are the drowned |
 | 5 | Any street, again | embers can be given back | Mother Oda always knew: each ember is the light of a home |
 | Last | The bell tower | the duel with Nil | there is light for one city |
@@ -30,6 +30,18 @@ Five nights and a last bell, always in this order. Within a night you choose the
 - **The last duel** restarts at the duel.
 - **You lose the game** when all five districts of Vesper have emptied. You can go back to the dawn of any night.
 - **Saved** at every dawn and every descent. Continue in the middle of a night starts that night again.
+
+## The lantern *(asked for after playing the first version)*
+
+It has a small flame of its own, apart from the embers. One press lights and raises it; another lowers it and puts it out. The first time of a story the whole gesture is seen (3 s): the arm comes up, the other hand strikes a match, brings it to the wick, it catches, the light grows. Later it takes under a second. A guard, a dodge or a strike comes first: the match goes out and she strikes another when the hand is free.
+
+- **Down** is a real state: the arm is out of the picture, the Drowned do not see her from afar and hear her less, and she is nearly blind. The embers stay inside, safe, but a wound still knocks one out.
+- **Every night begins at the steps with it down.** The moon is enough to see where one is there; the words say which key lights it until it is lit.
+- **Taking an ember** with it down: the lantern comes up to receive it and goes down again. The choice does not change.
+- **After a fall** it is as it was at the point one goes back to.
+- **In the living city** it does not catch: all the light there is theirs.
+- **On the tower** it is already burning; it can be lowered there too. At the endings there are no hands in the picture.
+- Never lighting it must not pay: `node dev/measure.mjs` plays a "mole" who stays in the dark, and it ends worse than the same player with a light.
 
 ## A night: thirteen strokes (18 s each, 3 min 54 at most)
 
@@ -50,7 +62,7 @@ One or two at a time, three at most. A Drowned shows the blow with the body, the
 
 Three wounds and you fall. **A wound also knocks one ember out of the lantern**, and it goes out in the water. The fuller the lantern, the harder and faster they fight.
 
-**The light calls them.** When a street has been quiet for a while somebody rises from the water between you and the steps: sooner with a full lantern, two at once with five embers, much later with the lantern covered.
+**The light calls them.** When a street has been quiet for a while somebody rises from the water between you and the steps: sooner with a full lantern, two at once with five embers, much later with the lantern down.
 
 ## The day, two minutes
 
@@ -70,7 +82,7 @@ Then one short scene with whoever is left. Story is also below, in the homes: a 
 
 **The secret:** when their bell rings, it is Vesper that lies under the sea, and *their* divers come up. Every ember you cheered for put out a home.
 
-**Every 30 seconds:** which door, which street, fight or cover the light, one more or back. **Every 5 minutes:** out alive, and a choice of who stays in the dark.
+**Every 30 seconds:** which door, which street, fight or put out the light, one more or back. **Every 5 minutes:** out alive, and a choice of who stays in the dark.
 
 **Like these, and why they work:** Pacific Drive (grab, then race the storm to the exit), DREDGE (time as the thing you spend in the dark), Frostpunk and This War of Mine (choices without a good side), NieR: Automata (a story that changes what you already did). Sources in `design/research.md`.
 
@@ -85,8 +97,10 @@ Then one short scene with whoever is left. Story is also below, in the homes: a 
 | Guard | right button | button beside it |
 | Dodge | Space + direction | button beside it |
 | Use the hand: take, open, give back, spare | hold E | hand button, always in sight |
-| Cover the lantern: unseen, and nearly blind | hold Q | lantern button |
+| Light and raise the lantern, or lower it and put it out: unseen, and nearly blind | Q, one press | lantern button, one tap |
 | Pause | Esc | top corner |
+
+Every verb is told on night 1 when it is first needed, and the words stay until it is done or no longer of use. **Controls** is a button of the title and of the pause; it shows the keys or the thumbs, whichever is in use.
 
 On a phone the look leans gently to the nearest Drowned while fighting. Nothing on screen but wounds: the embers, the water and the bell say the rest.
 
@@ -96,7 +110,7 @@ On a phone the look leans gently to the nearest Drowned while fighting. Nothing 
 **First version, riskiest first**
 1. First-person fight with one Drowned: guard, dodge, strike, spare
 2. The descent: strokes, rising water, the way back
-3. The lantern: weight, light, being seen, covering it
+3. The lantern: weight, light, being seen, lighting and lowering it
 4. Five streets and the homes with embers
 5. The day: five districts
 6. The story: five characters, the turn on night 4, the duel, three endings
@@ -110,7 +124,7 @@ On a phone the look leans gently to the nearest Drowned while fighting. Nothing 
 **Goal of the fun pass:** a scripted careful player finishes with 2 or 3 districts lit; a greedy one falls on 30-50% of nights; no stretch over 60 s without a decision (target 15).
 
 **Reached, and how it is counted:** greedy falls on 38% of nights from night 2 on, and on 30% of all nights (40 lives, after the changes to the fight; before them 31% and 23%). Night 1 is left out because nobody hunts there and nobody can fall. The count was changed after the tuning had stopped at 24.5%, not before. Careful ends with 2.3 districts lit; the longest stretch without a decision is 27 s, and there is one every 4.6 s on average.
-**State for tests:** `ready, screen, night, stroke, water, wounds, breath, embers, covered, seen, foes[], broken, spared, finished, homesDark, districts{}, captain, ending, over`
+**State for tests:** `ready, screen, night, stroke, water, wounds, breath, embers, lit, lamp, seen, foes[], broken, spared, finished, homesDark, districts{}, captain, ending, over`
 
 ## The 3D, approved with the yes
 

@@ -26,6 +26,18 @@
     {
       "id": "duel",
       "see": "the bell tower, Nil without his helmet, one city above and one below"
+    },
+    {
+      "id": "lampdown",
+      "see": "the top of the steps at night with no lantern in the picture: only the blade hand; dark, but the street, the wall of sea and the steps can be made out; the words say how to light the lantern"
+    },
+    {
+      "id": "lamphalf",
+      "see": "the lantern raised in the left hand while the right one holds a lit match at its wick, and the first flame catches"
+    },
+    {
+      "id": "lamplit",
+      "see": "the lantern raised and burning with its own small flame, no embers yet; its light on the hand, the iron and the ground"
     }
   ]
 }

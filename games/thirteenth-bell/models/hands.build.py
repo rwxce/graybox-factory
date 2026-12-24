@@ -442,16 +442,15 @@ for i, (x, up, z, s) in enumerate(spots):                                       
         for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
             m3 = sum(vs[j] for j in t) / 3 - at; hot = m3[1] / .008 + m3[2] * 25 + (rng.random() - .5) * 1.3; e.add([vs[j] for j in t][::-1], [(0, 1, 2)], lin("#fff0b0" if hot > 1.05 else "#ffc154" if hot > .7 else "#ff7a26" if hot > .3 else "#e8431f" if hot > -.2 else "#9c2418" if hot > -.6 else "#4a1a16"))
     write(e, f"Ember{i + 1}", "ember", 1)
-# the cloth that falls over it
-node("Cover", O + UP * (yc + .004), "Lantern"); cl, cline = Mesh(), Mesh(); n, s = few(14, 9), few(70, 38); vs = []
+# (a cloth that fell over it, until the lantern could be lowered: its dice are still thrown, so that every scratch after it stays where it was)
+cl, cline = Mesh(), Mesh(); n, s = few(14, 9), few(70, 38); vs = []
 fall = curve([V(.0115, yc + .004, 0), V(.031, yc + .001, 0), V(.047, yc - .010, 0), V(.0580, y1 + .004, 0), V(.0600, y2 - .02, 0), V(.0625, ym - .02, 0), V(.0650, y4 - .006, 0)], n)
 for i, (r0, y0, _) in enumerate(fall):
     t = i / (n - 1)
     for j in range(s):
         a = j / s * 6.283; g = math.sin(a * 7 + 1.3 * math.sin(a * 2) + t); vs.append(O + V(math.sin(a), 0, math.cos(a)) * (r0 + (.0030 + .0080 * t) * g * min(1, i / 3) + .003 * t * math.sin(a * 3)) + UP * (y0 - (.006 * rng.random() + .009 * math.sin(a * 4) + (.014 if j % few(19, 10) == 4 else 0) if i == n - 1 else 0)))
-cl.add(vs, [(i * s + j, (i + 1) * s + j, (i + 1) * s + (j + 1) % s, i * s + (j + 1) % s) for i in range(n - 1) for j in range(s)], lin(CLOTH)); write(cl, "Cover", "sleeve", 80); tc = cl.tree()
+cl.add(vs, [(i * s + j, (i + 1) * s + j, (i + 1) * s + (j + 1) % s, i * s + (j + 1) % s) for i in range(n - 1) for j in range(s)], lin(CLOTH)); tc = cl.tree()
 for j in range(14): a = (j + .5) / 14 * 6.283; h = .10 + .4 * rng.random(); stroke(cline, tc, [seen(a + .06 * math.sin(k + j), yc - .13 * (h + (1 - h) * k / 4), (.05 + .02 * (h + (1 - h) * k / 4))) for k in range(5)], .0100, CLOTH_DARK, eye=False, taper=(0, .8))
-write(cline, "Cover", "line")
 
 # ================================================================== the blade
 AX0, AX1 = P(1262, 712, .560), P(1346, 902, .474); ha = unit(AX1 - AX0); HL = np.linalg.norm(AX1 - AX0); WR = P(1436, 838, .435)
@@ -580,6 +579,32 @@ def grow(name, arm, tree, colonies, d, conv):
     write(m, name, "coral", 60)
 grow("CoralL", "ArmL", tL, [((590, 262), (690, 150), .018, .0029, 2), ((668, 262), (740, 205), .013, .0023, 1), ((640, 140), (690, 80), .012, .0021, 1)], .48, Lp)
 grow("CoralR", "ArmR", tR, [((655, 655), (590, 560), .016, .0028, 2), ((575, 650), (520, 610), .012, .0021, 1), ((700, 590), (650, 520), .012, .0021, 1)], .46, Rp)
+
+# ================================================================== the same arm with a match between thumb and finger: it lights the lantern
+WM = WO; node("ArmRMatch", WM); fw = unit(V(-.46, .40, -.79)); bk = unit(V(.06, .78, .62)); bk = unit(bk - fw * np.dot(bk, fw)); th = np.cross(bk, fw)      # forward, back of the hand, thumb side
+B = lambda x, y, z: WM + th * x + fw * y + bk * z
+f = Flesh(np.min([B(x, y, z) for x in (-.05, .075) for y in (-.07, .19) for z in (-.085, .035)], 0), np.max([B(x, y, z) for x in (-.05, .075) for y in (-.07, .19) for z in (-.085, .035)], 0), .0010); palm = f.empty()
+f.bone(palm, eO, WM, bk, (.028, .024), (.0235, .0170), .01, .95); fingers = f.empty(); FM = []
+base = [(.0265, .086, .000), (.0085, .091, .002), (-.0105, .086, .001), (-.0280, .076, -.003)]; ends = (.011, .004, -.004, -.0115)
+way = [[(.0310, .119, -.012), (.0350, .137, -.031), (.0385, .139, -.052)], [(.0100, .118, -.028), (.0130, .101, -.056), (.0165, .077, -.054)], [(-.0095, .108, -.031), (-.0055, .089, -.057), (.0000, .066, -.052)], [(-.0280, .092, -.030), (-.0215, .076, -.050), (-.0145, .058, -.044)]]
+for (x, y, z), o, w, rest in zip(base, ends, (.0092, .0094, .0088, .0078), way):
+    f.bone(palm, B(o, .004, 0), B(x, y - .004, z), bk, (.0130, .0120), (.0110, .0105), .012, .85); pts = [B(x, y, z)] + [B(*q) for q in rest]; c = unit(np.cross(pts[1] - pts[0], pts[2] - pts[1])); lat = c if np.dot(np.cross(c, unit(pts[1] - pts[0])), bk) > 0 else -c
+    FM.append((pts, lat, w)); fingers = Flesh.blend(fingers, f.finger(pts, lat, w), .0012); f.lump(fingers, pts[0] + bk * .0010, (w * .98, w * .98, w * .95), .005)
+f.lump(palm, B(.022, .036, -.012), (.0150, .0290, .0130), .009, (unit(th - fw * .45), unit(fw + th * .45), bk)); hand = Flesh.blend(palm, fingers, .006)
+T = [B(.020, .020, -.008), B(.046, .058, -.024), B(.0510, .096, -.043), B(.0400, .127, -.0575)]; thumb = f.empty(); tup = unit(th * .8 + bk * .45)
+f.bone(thumb, T[0], T[1], tup, (.0145, .0130), (.0115, .0110), .006); f.bone(thumb, T[1], T[2], tup, (.0110, .0106), (.0098, .0092), .005); f.bone(thumb, T[2], T[3] - unit(T[3] - T[2]) * .008, tup, (.0100, .0090), (.0086, .0070), .004); f.lump(thumb, T[2] + tup * .0016, (.0104, .0104, .0100), .004)
+hand = Flesh.blend(hand, thumb, .010); skinM = f.mesh(hand, 7000, blush([(p[0][0] + bk * .009, .011) for p in FM] + [(FM[0][0][1], .012), (FM[0][0][3], .012), (T[3], .012), (T[2], .010)])); write(skinM, "ArmRMatch", "skin"); tM = skinM.tree(); pen = Mesh()
+for (pts, lat, w), ww in zip(FM, (.0011, .0010, .0010, .0009)):                       # the creases over the joints, the fold between two knuckles
+    for i in (1, 2): o = unit(np.cross(lat, unit(pts[i + 1] - pts[i - 1]))); o = o if np.dot(o, unit(pts[i] - (pts[i - 1] + pts[i + 1]) / 2)) > 0 else -o; stroke(pen, tM, [pts[i] + o * w * 1.3 + lat * w * k for k in (-.7, 0, .7)], ww * .85, LINE, eye=False, n=8)
+for a, b in zip(FM, FM[1:]): m0 = (a[0][0] + b[0][0]) / 2; stroke(pen, tM, [m0 + bk * .012 + fw * d for d in (-.012, .000, .010)], .0011, LINE, eye=False, n=10)
+stroke(pen, tM, [T[2] + tup * .013 + unit(np.cross(T[3] - T[1], tup)) * .008 * k for k in (-1, 0, 1)], .0009, LINE, eye=False, n=8); stroke(pen, tM, [B(.034, .072, .004), B(.036, .060, -.004), B(.034, .048, -.006)], .0011, LINE, eye=False, n=12)
+nail = T[3] - unit(T[3] - T[2]) * .006 + tup * .0085; blot(pen, tM, nail, tup, .0062, "#d9ab88", 1.25, T[3] - T[2]); drop(pen, tM, B(.004, .060, .02), .0026, None, False)
+PM = (FM[0][0][3] + T[3]) / 2; mw = unit(th * .42 + fw * .62 + bk * .66); stick = Mesh(); tube(stick, [PM - mw * .014, PM + mw * .030, PM + mw * .068], .0021, lin("#c9ab7c"), 6); tube(stick, [PM + mw * .066, PM + mw * .078], .0024, lin("#1c1512"), 6); write(stick, "ArmRMatch", "leather")
+node("MatchTip", PM + mw * .078, "ArmRMatch"); fold = pen; tSM, *_ = sleeve("ArmRMatch", ARMO, RR, unit(V(-1, 1, 0)), FR, .010)
+for q in ([(1050, 960), (1090, 900), (1150, 862), (1120, 905), (1088, 960), (1080, 1020), (1060, 1020)], [(1140, 1000), (1170, 930), (1230, 890), (1200, 940), (1190, 1010), (1160, 1060)]): spatch(tSM, q, CLOTH_DARK, .40, P)
+spatch(tSM, [(1100, 846), (1140, 838), (1170, 852), (1130, 854), (1106, 868)], CLOTH_PALE, .40, P); write(pen, "ArmRMatch", "line")
+# a flame of its own for the lantern: a little cup of oil on a stem, behind the coals
+WICK = O + V(0, y3 + .034, -.012); cup = Mesh(); lathe(cup, WICK, UP, [(0, -.036), (.0030, -.036), (.0026, -.012), (.0105, -.008), (.0120, -.001), (.0095, -.001), (.0085, -.003), (0, -.003)], lin(BRASS, .8), 14); tube(cup, [WICK + V(0, -.004, 0), WICK + V(.0004, .004, 0)], .0016, lin("#17110f"), 5); write(cup, "Lantern", "iron", 40); node("Wick", drawn(WICK + V(0, .004, 0)), "Lantern")
 
 total = 0
 for w, m, n in PIECES: total += n; print(f"{w:10s} {m:8s} {n:6d}")

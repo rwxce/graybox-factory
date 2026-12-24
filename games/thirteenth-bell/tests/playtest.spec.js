@@ -125,7 +125,7 @@ test("the map is not mirrored: what is on the left when you go down is on the le
 });
 
 test("after the teacher somebody new knows where to go: he stands by a lit door, the words say it, the hold shows how much is left", async ({ page }) => {
-  await open(page); await page.evaluate(() => { const g = window.__game; g.start(1); const w = g.world; w.lesson.guard = 2; w.lesson.dodge = 1; Object.assign(w.player, { x: 0, z: -30 }); Object.assign(w.foes[0], { x: 0, z: -33, state: "come" }); });
+  await open(page); await page.evaluate(() => { const g = window.__game; g.start(1); const w = g.world; w.lesson.guard = 2; Object.assign(w.lamp, { on: true, lit: true }); w.lesson.dodge = 1; Object.assign(w.player, { x: 0, z: -30 }); Object.assign(w.foes[0], { x: 0, z: -33, state: "come" }); });
   await expect(page.locator("#hint")).toContainText("houses with a light"); await page.evaluate(() => window.__game.hurry(6));
   await page.waitForFunction(() => { const f = window.__game.world.foes[0]; return f.spared && f.leaves === false; }); const at = await page.evaluate(() => { const f = window.__game.world.foes[0]; return { x: f.x, z: f.z }; }); expect(Math.hypot(at.x + 7.7, at.z + 49.7)).toBeLessThan(6);
   // The hand lets go too soon, and finds what it had done.
@@ -141,4 +141,35 @@ test("a fall goes back to the last ember with what she had then, and Continue do
   const before = await page.evaluate(() => ({ e: window.__game.world.embers, t: window.__game.world.time })); await page.evaluate(() => { const w = window.__game.world; w.embers = 0; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell");
   await page.screenshot({ path: "shots/fell.png" }); await press(page, "Go back"); await on(page, "play"); const now = await page.evaluate(() => ({ e: window.__game.world.embers, t: window.__game.world.time, z: window.__game.world.player.z })); expect(now.e).toBe(before.e); expect(now.t).toBeLessThan(before.t + 1); expect(now.z).toBeLessThan(-8);
   await page.reload(); await page.waitForFunction(() => window.__game?.state.ready); await press(page, "Continue"); await on(page, "play"); expect(await page.evaluate(() => window.__game.world.embers)).toBe(before.e);
+});
+
+const lamp = (page) => page.evaluate(() => ({ ...window.__game.world.lamp }));
+test("night 1 begins in the dark and the words say how to light the lantern until it is done; the key lights it and lowers it", async ({ page }) => {
+  await open(page); await page.evaluate(() => { window.__game.start(1); window.__game.world.foes = []; }); await on(page, "play"); const hint = page.locator("#hint");
+  expect((await lamp(page)).on).toBe(false); await expect(hint).toHaveText("Press Q to light the lantern"); await page.waitForTimeout(6000); await expect(hint).toHaveText("Press Q to light the lantern"); await expect(hint).toHaveCSS("opacity", "1");
+  await page.keyboard.press("KeyQ"); await page.waitForFunction(() => window.__game.state.lamp > 0); expect((await lamp(page)).lit).toBe(false); // it answers at once, and the flame takes its time
+  await page.waitForFunction(() => window.__game.state.lit); await expect(hint).toHaveText("WASD to walk");
+  await page.keyboard.down("KeyW"); await expect(hint).toHaveText("the mouse to look around"); await page.keyboard.up("KeyW"); await page.evaluate(() => { window.__game.input.yaw += 0.7; }); await page.waitForTimeout(100); await page.evaluate(() => { window.__game.input.yaw += 0.7; }); await expect(hint).toHaveText("Esc: the map and all the controls");
+  await page.keyboard.press("KeyQ"); await page.waitForFunction(() => !window.__game.state.lit && window.__game.state.lamp === 0); await page.waitForTimeout(250);
+  await page.keyboard.press("KeyQ"); await page.waitForTimeout(100); await page.keyboard.press("Space"); await page.waitForFunction(() => window.__game.state.lit); // a dodge on the way only delays it
+});
+test("a thumb lights and lowers the lantern while the other thumb walks", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: browser.browserType().name() === "chromium" }), page = await context.newPage(); await open(page); await page.evaluate(() => { window.__game.start(1); window.__game.world.foes = []; }); await on(page, "play");
+  const finger = (type, x, y, id, isPrimary = true) => page.evaluate(([type, x, y, pointerId, isPrimary]) => { (document.elementFromPoint(x, y) ?? document.body).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: "touch", pointerId, isPrimary, clientX: x, clientY: y })); }, [type, x, y, id, isPrimary]);
+  await finger("pointerdown", 200, 200, 9); await finger("pointerup", 200, 200, 9); await expect(page.locator("#hint")).toHaveText("Press Lantern to light the lantern"); const button = page.locator('#touch [data-name="lamp"]'); await expect(button).toHaveClass(/ready/);
+  const box = await button.boundingBox(), at = [box.x + box.width / 2, box.y + box.height / 2]; await finger("pointerdown", 80, 760, -3); await finger("pointermove", 80, 720, -3); const z = await page.evaluate(() => window.__game.position().z);
+  await finger("pointerdown", ...at, -8, false); await finger("pointerup", ...at, -8, false); await page.waitForFunction(() => window.__game.state.lit); await expect(button).toHaveClass(/burns/);
+  await finger("pointerdown", ...at, -9, false); await finger("pointerup", ...at, -9, false); await page.waitForFunction(() => !window.__game.state.lit); await expect(button).not.toHaveClass(/burns/); expect(await page.evaluate(() => window.__game.position().z)).toBeLessThan(z - 1); await finger("pointerup", 80, 720, -3); await context.close();
+});
+test("a night saved before the lantern could be lowered is taken up again, with it lit", async ({ page }) => {
+  await open(page); await page.evaluate(() => { const g = window.__game; g.start(2); const w = g.world, h = g.home("candle"); w.foes = []; w.homes.candle = { state: "lit", left: 1 }; Object.assign(w.player, { x: h.x + 1.2, z: h.z }); g.setInput({ hand: true }); }); await page.waitForFunction(() => JSON.parse(localStorage.getItem("thirteenth-bell.save") ?? "{}").points?.length);
+  await page.evaluate(() => { const g = window.__game; g.setInput(null); g.menu.open("pause"); const key = "thirteenth-bell.save", s = JSON.parse(localStorage.getItem(key)); s.now.hints = ["cover:0", "walk:0"]; delete s.now.lesson?.lamp; for (const p of s.points ?? []) { delete p.lamp; delete p.was.lamp; p.covered = false; p.was.cover = false; } s.points = s.points?.length ? s.points : null; localStorage.setItem(key, JSON.stringify(s)); });
+  const had = await page.evaluate(() => JSON.parse(localStorage.getItem("thirteenth-bell.save")).points?.length ?? 0); expect(had).toBeGreaterThan(0);
+  const errors = await open(page); await press(page, "Continue"); await on(page, "play"); await page.waitForFunction(() => window.__game.state.lit); await page.waitForTimeout(300); expect((await state(page)).night).toBe(2); expect(errors).toEqual([]);
+});
+test("the controls are one press away in the title and in the pause, with the keys or with the thumbs", async ({ page, browser }) => {
+  await open(page); await press(page, "Controls"); await on(page, "controls"); const list = page.locator(".keys"); for (const words of ["WASD", "Light or lower the lantern", "Shift", "Space", "Tab", "Esc", "left button", "Right button", "Take, give back, spare"]) await expect(list).toContainText(words); await press(page, "Back"); await on(page, "title");
+  await page.evaluate(() => window.__game.start(1)); await on(page, "play"); await page.keyboard.press("Escape"); await press(page, "Controls"); await on(page, "controls"); await page.screenshot({ path: "shots/controls.png" }); await page.keyboard.press("Escape"); await on(page, "pause"); await press(page, "Resume"); await on(page, "play");
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: browser.browserType().name() === "chromium" }), phone = await context.newPage(); await open(phone); await phone.touchscreen.tap(600, 60); await phone.getByRole("button", { name: "Controls", exact: true }).tap(); await on(phone, "controls");
+  for (const words of ["left thumb", "Lantern", "Hand", "Strike", "Guard", "Dodge", "Pause"]) await expect(phone.locator(".keys")).toContainText(words); await expect(phone.locator(".keys")).not.toContainText("WASD"); await phone.screenshot({ path: "shots/controls-phone.png" }); await context.close();
 });

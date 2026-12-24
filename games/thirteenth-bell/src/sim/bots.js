@@ -6,15 +6,16 @@ import { STROKES, exposed, hunting, yawTo } from "./world.js";
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /**
  * reads: how well blows are read: 1 always in time, 0 presses by chance. slip: seconds of error either way. dither: seconds lost before each choice.
- * greed: embers wanted before going home. margin: seconds kept in hand for the way back. covers: uses the lantern's cover.
+ * greed: embers wanted before going home. margin: seconds kept in hand for the way back. covers: lowers the lantern when somebody is near who has not seen her. dark: never lights it.
  * spares, runsAway: as they say. fights: false never strikes nor guards.
  */
-export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers = true, spares = true, fights = true, avoids = false, react = 0.22, maxDeep = Infinity, dither = 2.2 } = {}, rnd = Math.random) {
-  let plan = null, blowKey = "", answer = null, turnSpeed = 5.2, still = 0, giveUp = new Set(), yaw = 0, idle = 0;
-  const out = { mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, strike: false, guard: false, dodge: false, hand: false, cover: false };
+export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers = true, spares = true, fights = true, dark = false, react = 0.22, maxDeep = Infinity, dither = 2.2 } = {}, rnd = Math.random) {
+  let plan = null, blowKey = "", answer = null, turnSpeed = 5.2, still = 0, giveUp = new Set(), yaw = 0, idle = 0, low = false, since = 0;
+  const out = { mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, strike: false, guard: false, dodge: false, hand: false, lamp: false };
   return function decide(w, dt) {
-    const p = w.player; Object.assign(out, { mx: 0, mz: 0, strike: false, dodge: false, guard: false, hand: false, run: false });
-    if (!w.time || w.time <= dt * 1.5) { yaw = p.yaw; plan = null; blowKey = ""; answer = null; still = 0; giveUp = new Set(); }
+    const p = w.player; Object.assign(out, { mx: 0, mz: 0, strike: false, dodge: false, guard: false, hand: false, run: false, lamp: false }); since += dt;
+    if (w.lamp.on === (low || dark) && since > 1) { since = 0; out.lamp = true; } if (w.seen) low = false;
+    if (!w.time || w.time <= dt * 1.5) { yaw = p.yaw; plan = null; blowKey = ""; answer = null; still = 0; giveUp = new Set(); low = false; since = 0.4; }
     const aim = (to) => { const d = turn(to - yaw); yaw += Math.max(-turnSpeed * dt, Math.min(turnSpeed * dt, d)); out.yaw = yaw; return Math.abs(d); };
     const walk = (goal, run) => { const dir = toward(p, goal, w.night), a = Math.atan2(-dir.x, -dir.z); aim(a); const r = turn(a - yaw); out.mz = Math.cos(r); out.mx = -Math.sin(r); out.run = run && w.breath > 25; };
     out.yaw = yaw;
@@ -30,7 +31,7 @@ export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers =
       }
       if (["wind", "blow"].includes(f.state)) {
         const key = `${f.id}${f.blow}`;
-        if (key !== blowKey) { blowKey = key; const knows = rnd() < reads; answer = { kind: knows ? f.kind : rnd() < 0.5 ? "light" : "heavy", at: knows ? (f.kind === "heavy" ? -0.24 : -0.27) + (rnd() * 2 - 1) * slip : -rnd() * f.length, done: false }; }
+        if (key !== blowKey) { blowKey = key; const knows = rnd() < reads * (w.lamp.lit ? 1 : 0.6); /* a blow is badly read in the dark */ answer = { kind: knows ? f.kind : rnd() < 0.5 ? "light" : "heavy", at: knows ? (f.kind === "heavy" ? -0.24 : -0.27) + (rnd() * 2 - 1) * slip : -rnd() * f.length, done: false }; }
         const land = f.state === "wind" ? f.t - f.length : f.t;
         if (f.state === "wind" && f.t < react) return out;
         if (answer.kind === "light") out.guard = land >= answer.at && f.state !== "rest";
@@ -54,13 +55,13 @@ export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers =
       }
     }
     const danger = w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && far(p, q) < 17 && far(p, q) > 3);
-    out.cover = covers && danger && !hurry && !w.seen;
+    low = covers && danger && !hurry && !w.seen;
     if (still > 0 && !w.seen && !hurry) { still -= dt; yaw += Math.sin(still * 4) * 1.1 * dt; return out; }
     if (plan.kind === "home") {
       if (exit === rope && far(p, rope) < 1.2) { out.hand = true; return out; }
       walk(exit, hurry || w.seen); return out;
     }
-    const h = plan.home; if (Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 1.5) { out.hand = true; out.cover = false; aim(yawTo(p, h.hearth)); idle += dt; if (idle > 20) { giveUp.add(h.id); plan = null; idle = 0; } return out; }
+    const h = plan.home; if (Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 1.5) { out.hand = true; aim(yawTo(p, h.hearth)); idle += dt; if (idle > 20) { giveUp.add(h.id); plan = null; idle = 0; } return out; }
     idle = 0; walk(h.hearth, w.seen && !fights); return out;
   };
 }

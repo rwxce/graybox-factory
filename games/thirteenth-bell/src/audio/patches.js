@@ -166,8 +166,12 @@ export const PATCHES = {
   },
   full(d) { const s = d.shot({ gain: 0.4, wet: 0.1 }); if (!s) return; [0, 0.1, 0.21].forEach((t, i) => s.play("iron", { t, g: 0.5 - 0.12 * i, rate: [0.8, 0.9, 0.76][i], cut: 0.05, d: 0.12 })); },
   tale(d) { const s = d.shot({ gain: 0.5, wet: 0.5, room: d.hall }); if (!s) return; s.play("string", { g: 0.9, rate: 1.498 }); s.play("string", { g: 0.4, rate: 1.498 }); },
-  cover(d) { const s = d.shot({ gain: 0.42, wet: 0.06 }); if (!s) return; s.noise({ f: 1500, f2: 420, q: 0.7, a: 0.05, d: 0.2, g: 0.75 }); s.play("iron", { t: 0.12, g: 0.3, rate: 0.72, cut: 0.02, d: 0.05 }); },
-  uncover(d) { const s = d.shot({ gain: 0.42, wet: 0.08 }); if (!s) return; s.play("iron", { g: 0.22, rate: 0.95, cut: 0.05, d: 0.1 }); s.noise({ f: 480, f2: 1700, q: 0.7, a: 0.1, d: 0.14, g: 0.7 }); },
+  // The lantern: iron comes up with the arm; a head scrapes and bursts; a small flame takes the oil; put out, a breath and iron again.
+  lampUp(d, e) { const s = d.shot({ gain: 0.42, wet: 0.08 }); if (!s) return; s.noise({ f: 480, f2: 1500, q: 0.7, a: 0.1, d: 0.16, g: 0.6 }); s.play("iron", { t: e.full ? 0.3 : 0.08, g: 0.26, rate: 0.95, cut: 0.05, d: 0.1 }); if (e.full) s.play("iron", { t: 0.52, g: 0.12, rate: 1.08, cut: 0.04, d: 0.08 }); },
+  match(d) { const s = d.shot({ gain: 0.6, wet: 0.14 }); if (!s) return; s.noise({ f: 2400, f2: 4200, q: 1.1, a: 0.012, d: 0.09, g: 0.75 }); s.noise({ type: "highpass", f: 3000, q: 0.6, t: 0.07, a: 0.015, d: 0.3, g: 0.55 }); s.noise({ f: 900, f2: 420, q: 0.7, t: 0.08, a: 0.03, d: 0.34, g: 0.5 }); s.play("fire", { t: 0.12, g: 0.3, a: 0.08, cut: 0.7, d: 0.4, offset: 0.4 }); },
+  lampLit(d, e) { const s = d.shot({ gain: 0.7, wet: 0.3 }); if (!s) return; breath(s, true, 0.34, e.full ? 0.8 : 0.35); s.play("fire", { t: 0.1, g: 0.32, a: 0.1, cut: e.full ? 1.5 : 0.5, d: 0.6, offset: 2 }); if (e.full) for (const [f, t] of [[293.7, 0.12], [440, 0.3]]) s.tone({ type: "triangle", f, t, a: 0.25, d: 1.3, g: 0.09 }); },
+  lampDown(d) { const s = d.shot({ gain: 0.5, wet: 0.12 }); if (!s) return; s.noise({ f: 1900, f2: 420, q: 0.8, a: 0.03, d: 0.22, g: 0.8 }); s.play("iron", { t: 0.24, g: 0.28, rate: 0.74, cut: 0.04, d: 0.09 }); s.noise({ f: 700, f2: 380, q: 0.8, t: 0.16, a: 0.08, d: 0.2, g: 0.4 }); },
+  lampNo(d) { const s = d.shot({ gain: 0.45, wet: 0.1 }); if (!s) return; s.noise({ f: 2300, f2: 3600, q: 1.2, a: 0.012, d: 0.07, g: 0.7 }); s.noise({ f: 1500, f2: 500, q: 0.9, t: 0.14, a: 0.03, d: 0.2, g: 0.5 }); },
 
   // captain and captainStops: the lullaby itself starts and breaks off in index.js; here is what surrounds it.
   captain(d, e) { const s = d.shot({ at: e, near: 10, gain: 0.5, wet: 0.5, deep: 0.4 }); if (!s) return; s.tone({ type: "triangle", f: 73.4, a: 1.2, hold: 0.6, d: 2, g: 0.2 }); s.noise({ f: 440, f2: 330, q: 3, a: 1.1, d: 1.8, g: 0.35 }); d.dip(1, 0, 0.45); },

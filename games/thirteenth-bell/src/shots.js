@@ -7,7 +7,7 @@ export async function shot(id, game, { newRun }) {
   game.ghost(null); game.stage(null); document.body.classList.remove("bare");
   const still = (night, set) => {
     game.start(night, { bare: true, seed: 7 }); if (innerHeight < 500 || innerWidth < 500) game.thumbs(); const w = game.world, p = w.player; w.frozen = true; game.bare(true);
-    set(w, p); p.y = ground(p.x, p.z, w.night); game.input.yaw = p.yaw; game.input.pitch = p.pitch; w.seen = false; return w;
+    Object.assign(w.lamp, { on: true, lit: true, struck: true, full: false, t: 9 }); set(w, p); p.y = ground(p.x, p.z, w.night); game.input.yaw = p.yaw; game.input.pitch = p.pitch; w.seen = false; return w;
   };
   const put = (f, x, z, p, more) => Object.assign(f, { x, z, yaw: yawTo({ x, z }, p), ...more });
   const [name, size] = id.split("-"); void size;
@@ -16,6 +16,9 @@ export async function shot(id, game, { newRun }) {
   else if (name === "fight") still(2, (w, p) => { Object.assign(p, { x: 0.3, z: -30, yaw: Math.PI, pitch: 0 }); w.embers = 5; w.water = 0.5; w.foes.length = 1; put(w.foes[0], 0.2, -27.6, p, { state: "wind", kind: "light", t: 0.75, length: 1.25, cued: true, notice: 1 }); w.turnOf = w.foes[0].id;  game.bare(false); game.menu.close?.(); if (innerHeight < 500) game.thumbs(); w.stroke = 6; document.getElementById("line").style.visibility = "hidden"; });
   else if (name === "duel") still("tower", (w, p) => { Object.assign(p, { x: 0, z: 2.2, yaw: 0, pitch: 0.02 }); put(w.foes[0], 0.3, -0.9, p, { state: "circle", t: 0.3 }); });
   else if (name === "home") still(2, (w, p) => { Object.assign(p, { x: -6.6, z: -31, yaw: Math.PI / 2, pitch: -0.05 }); w.embers = 1; w.homes.cradle = { state: "lit", left: 1 }; });
+  else if (["lampdown", "lamphalf", "lamplit"].includes(name)) { // at the top of the steps: before, the match at the wick, and after
+    game.start(1, { bare: true, seed: 7 }); const w = game.world, l = w.lamp; if (innerHeight < 500 || innerWidth < 500) game.thumbs(); w.lesson.lamp = 0;
+    if (name !== "lampdown") { game.setInput({ lamp: true }); await wait(80); game.setInput({ lamp: false }); while (l.t < (name === "lamphalf" ? 2.02 : 3.6)) await wait(8); } else await wait(1300); w.frozen = true; game.setInput(null); }
   else if (name === "alive") { game.start("alive"); const w = game.world, p = w.player; w.frozen = true; game.bare(true); Object.assign(p, { x: -12, z: -67, yaw: Math.PI / 2 }); p.y = ground(p.x, p.z, 4); }
   else if (name === "dawn") game.dawn(4, 3);
   else if (name === "day") { game.dawn(4, 3); await wait(500); game.menu.data.talk?.then?.(); }

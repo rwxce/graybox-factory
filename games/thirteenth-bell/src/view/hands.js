@@ -3,7 +3,8 @@
 //
 //   const hands = await createHands(); camera.add(hands.group); scene.add(camera); each frame: hands.update(dt, s)
 //   s.touch: true where the touch buttons are shown: the right arm works clear of them (THUMBS).
-//   hands.light: world position of the embers, for air.uEmber.
+//   s.lamp: the lantern as the sim has it ({ on, lit, t, full, times }) or null: up and lit. s.glow: 0 to 1, how much it lights.
+//   hands.light: world position of the light in her hands, the lantern or the match, for air.uEmber; hands.flare: how much the match lights, 0 to 1.
 //
 // Moves are held poses with very fast changes between them. The numbers of the poses are drawings, not settings.
 import * as THREE from "three";
@@ -39,7 +40,8 @@ const POSES = {
   away: [0.12, -0.3, 0.1, -0.5, 0, -0.3],
   openAway: [0.1, -0.24, 0.1, -0.5, 0, -0.2],
   ready: [-0.07, -0.085, 0.03, 0.1, 0.1, 0.16], // somebody is close: the lantern goes down, out of the way of the eyes
-  cover: [0.02, -0.045, 0.02, 0.05, 0.1, -0.05],
+  down: [-0.07, -0.4, 0.09, 0.5, 0.15, 0.3], // the arm at rest beside her, out of the picture
+  offer: [0.055, 0.05, -0.02, 0, 0.16, 0], // held still, a little nearer, while the match comes to it
   wind: { 1: [0.01, 0.17, 0.03, -0.2, -0.3, -0.5], "-1": [-0.2, 0.01, 0.03, 0.1, 0.4, 1.6] },
   end: { 1: [-0.17, -0.01, 0.04, 0.2, 0.35, 1.75], "-1": [0.02, 0.14, 0.02, -0.2, -0.3, -0.4] },
 };
@@ -103,12 +105,14 @@ export async function createHands({ quality = 2 } = {}) {
   root.traverse((n) => { if (n.isMesh) { n.frustumCulled = false; n.renderOrder = -1; if (n.material.name) light(n.material, n.material.name); } });
 
   const left = new THREE.Group(), right = new THREE.Group(); group.add(left, right);
-  const armL = find("ArmL"), armR = find("ArmR"), open = find("ArmROpen"), lantern = find("Lantern"), tail = find("Tail"), cover = find("Cover"), corals = [find("CoralL"), find("CoralR")], embers = [1, 2, 3, 4, 5].map((i) => find(`Ember${i}`));
-  const homes = new Map([armL, armR, open].map((a) => [a, a.position.clone()]));
-  left.add(armL); right.add(armR, open); lantern.position.sub(armL.position); armL.add(lantern);
+  const armL = find("ArmL"), armR = find("ArmR"), open = find("ArmROpen"), lantern = find("Lantern"), tail = find("Tail"), armM = find("ArmRMatch"), tip = find("MatchTip"), wick = find("Wick"), corals = [find("CoralL"), find("CoralR")], embers = [1, 2, 3, 4, 5].map((i) => find(`Ember${i}`));
+  const homes = new Map([armL, armR, open, armM].map((a) => [a, a.position.clone()]));
+  left.add(armL); right.add(armR, open, armM); lantern.position.sub(armL.position); armL.add(lantern);
 
   const flat = ink({ vertexColors: true, near: true, side: THREE.DoubleSide, glow: "#000000", bloom: 0.9 }); light(flat, "ember");
   const shapes = flames(), fires = embers.map((e, i) => { const m = new THREE.Mesh(shapes[0], flat); m.scale.setScalar(i ? 0.0105 : 0.0125); m.position.set(0, 0.003, 0.004); m.frustumCulled = false; e.add(m); return m; });
+  // The lantern's own small flame, on its wick behind the coals; and the one of the match.
+  const own = new THREE.Mesh(shapes[0], flat), spill = new THREE.Mesh(shapes[1], flat); for (const m of [own, spill]) m.frustumCulled = m.visible = false; wick.add(own); tip.add(spill);
   const SPARKS = 9; // fixed: a few, as in the picture
   const spark = ink({ color: "#ff9a3a", near: true, side: THREE.DoubleSide, glow: "#000000", bloom: 1 }); light(spark, "ember");
   const sparks = new THREE.InstancedMesh(new THREE.CircleGeometry(0.0017, 4).scale(0.8, 1.35, 1), spark, SPARKS); sparks.frustumCulled = false; lantern.add(sparks);
@@ -121,8 +125,8 @@ export async function createHands({ quality = 2 } = {}) {
   const arms = [[armL, armL.getObjectByName("SleeveL"), new THREE.Vector3(-0.22, -0.14, -0.235)], [armR, armR.getObjectByName("SleeveR"), new THREE.Vector3(0.22, -0.136, -0.225)]].map(([arm, sleeve, shoulder]) => ({ arm, sleeve, shoulder, rest: shoulder.clone().sub(homes.get(arm)).normalize() }));
   const heart = new THREE.Vector3(0.194, -0.069, -0.58).sub(homes.get(armR)); // the middle of the steel, from the wrist
 
-  const L = [...REST], R = [...POSES.away], O = [...POSES.openAway], want = [...REST];
-  const swing = { x: 0, z: 0, vx: 0, vz: 0 }, tug = { x: 0, vx: 0, bend: 0.45 }, cloth = { v: 0 }, was = { yaw: 0, pitch: 0, set: false, lx: 0, ly: 0 }, turn = { yaw: 0, pitch: 0 };
+  const L = [...REST], R = [...POSES.away], O = [...POSES.openAway], M = [0, 0, 0], goal = new THREE.Vector3(), tipAt = new THREE.Vector3(), want = [...REST];
+  const swing = { x: 0, z: 0, vx: 0, vz: 0 }, tug = { x: 0, vx: 0, bend: 0.45 }, match = { out: 1, burns: 0 }, was = { yaw: 0, pitch: 0, set: false, lx: 0, ly: 0 }, turn = { yaw: 0, pitch: 0 };
   const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), m4 = new THREE.Matrix4(), hang = new THREE.Quaternion(), world = new THREE.Vector3(), cool = hex3("#31505f"), day = hex3("#a9c4bd");
   const luma = (c) => c.x * 0.3 + c.y * 0.59 + c.z * 0.11, base = luma(day), rnd = mulberry(5), grow = { v: 0 };
   const seeds = Array.from({ length: SPARKS }, () => [rnd(), rnd(), rnd(), rnd()]);
@@ -164,11 +168,14 @@ export async function createHands({ quality = 2 } = {}) {
     const lagX = clamp(turn.yaw * 0.006, -0.03, 0.03), lagY = clamp(-turn.pitch * 0.006, -0.02, 0.02);
 
     // Left: the lantern.
-    const covered = s.covered ? 1 : 0;
-    for (let i = 0; i < 6; i++) want[i] = POSES.guardLeft[i] * guard * (1 - (s.ready ?? 0)) + POSES.ready[i] * (s.ready ?? 0) + POSES.cover[i] * covered;
-    toward(L, want, 1 - Math.exp(-dt * 20));
+    const l = s.lamp, at = l?.times, taking = reach > 0 && !s.lifted, up = !l || l.on || taking, work = l && l.on && !l.lit ? l.t : l && l.on && l.t < at.end ? l.t : null, offer = work !== null && work > at.strike * 0.45 && work < at.catch + (at.end - at.catch) * 0.35 ? 1 : 0, glow = s.glow ?? 1;
+    for (let i = 0; i < 6; i++) want[i] = POSES.guardLeft[i] * guard * (1 - (s.ready ?? 0)) + POSES.ready[i] * (s.ready ?? 0) * (1 - offer) + POSES.offer[i] * offer;
+    if (s.touch && offer) { want[1] += tall * 0.085; want[0] += tall * 0.02; } // on an upright phone it is lit above the buttons
+    if (!up) for (let i = 0; i < 6; i++) want[i] = POSES.down[i];
+    // Up in one pull that slows as it arrives; down it falls, after the light has gone.
+    if (up || l.t > 0.12) toward(L, want, 1 - Math.exp(-dt * (!up ? 9 : work !== null ? (l.full ? 5.5 : 17) : 20)));
     add[0] = bx + lagX - dodge * 0.035 - hurt * 0.03; add[1] = by + lagY - n * 0.0022 - hurt * 0.045 + drown * 0.05 + float - Math.abs(dodge) * 0.02; add[2] = hurt * 0.03 + drown * -0.03; add[3] = float * 2; add[4] = -dodge * 0.12; add[5] = -dodge * 0.14 + bx * 1.5 + hurt * 0.12;
-    put(armL, L, add);
+    put(armL, L, add); armL.visible = up || L[1] > -0.36;
 
     // Right: the blade, or the open hand.
     const k = s.swing, home = set.rest; let speed = 24, cut = -1, elbow = guard > 0.5 ? set.guard : home;
@@ -184,13 +191,21 @@ export async function createHands({ quality = 2 } = {}) {
       if (p != null && p < 0.22) { for (let i = 0; i < 6; i++) want[i] = set.parry[i]; speed = 70; elbow = set.parry; }
     }
     const low = step(0, 0.6, s.lowered ?? 0); for (let i = 0; i < 6; i++) want[i] += (set.lowered[i] - want[i]) * low; if (low > 0.5) elbow = set.lowered;
-    const gone = step(0, 0.35, reach); for (let i = 0; i < 6; i++) want[i] += (POSES.away[i] - want[i]) * gone;
+    const busy = work !== null && work > at.strike * 0.3 && work < at.catch + (at.end - at.catch) * 0.45, gone = Math.max(step(0, 0.35, reach), busy ? 1 : 0); for (let i = 0; i < 6; i++) want[i] += (POSES.away[i] - want[i]) * gone;
     if (cut < 0) toward(R, want, 1 - Math.exp(-dt * speed));
     add[0] = -bx + lagX - dodge * 0.035 + hurt * 0.03; add[1] = by + lagY - hurt * 0.04 + drown * 0.04 - float - Math.abs(dodge) * 0.02; add[2] = hurt * 0.03 + drown * -0.02; add[3] = -float * 2; add[4] = -dodge * 0.12; add[5] = -dodge * 0.14 - bx * 1.5 - hurt * 0.15;
     if (!s.touch) add[0] -= Math.min(0, R[0]) * 0.75 * tall; if (!s.touch) add[1] += tall * (0.1 * clamp(-R[0] / 0.13));
     put(armR, R, add); armR.visible = gone < 0.97 || R[1] > -0.24;
     const out = step(0.15, 0.85, reach); for (let i = 0; i < 6; i++) want[i] = set.open[i] * out + POSES.openAway[i] * (1 - out);
     toward(O, want, 1 - Math.exp(-dt * 22)); const free = s.touch ? 0 : tall * out; add[0] = lagX * 0.5 + free * 0.11; add[1] = by + lagY + free * 0.1; add[2] = 0; put(open, O, add); open.visible = reach > 0.12 || O[1] > -0.22;
+
+    // The match: struck low between the two hands, carried to the wick, held there until it catches, and shaken out on the way back. Three held places.
+    match.out += dt; { const lit = work !== null && work >= at.strike, k = work === null ? 0 : (work - at.strike) / (at.catch - at.strike), near = lit && k > 0.42 && work < at.catch + (at.end - at.catch) * 0.22;
+      armL.updateMatrixWorld(true); wick.getWorldPosition(goal); right.updateMatrixWorld(true); right.worldToLocal(goal); armM.position.copy(homes.get(armM)); armM.rotation.set(0, 0, 0); armM.updateMatrix(); tipAt.copy(tip.position).applyMatrix4(armM.matrix); goal.sub(tipAt);
+      const [x, y, z] = !busy ? [0.2, -0.3, 0.12] : near ? [0.012, 0.0, 0.016] : lit ? [0.1, -0.012, 0.05] : [0.15 - 0.05 * Math.min(1, (work / at.strike) ** 4), -0.05, 0.07];
+      const speed2 = busy ? (l.full ? (near ? 9 : 16) : 30) : 13, k2 = 1 - Math.exp(-dt * speed2); if (!busy && M[1] < -0.29) { M[0] = x; M[1] = y; M[2] = z; } else { M[0] += (x - M[0]) * k2; M[1] += (y - M[1]) * k2; M[2] += (z - M[2]) * k2; }
+      armM.position.x += goal.x + M[0]; armM.position.y += goal.y + M[1]; armM.position.z += goal.z + M[2]; armM.rotation.z = !busy && match.burns > 0 ? Math.sin(time * 38) * 0.12 : 0; armM.visible = busy || M[1] > -0.24;
+      if (lit && busy) match.burns = Math.min(1, match.burns + dt * 9); else match.burns = Math.max(0, match.burns - dt * 8); spill.visible = armM.visible && match.burns > 0.02; }
 
     // A cut leaves one flat shape for two or three frames; a perfect guard, a star.
     smear.visible = cut > 0.12 && cut < 0.85; if (smear.visible) { const d = cut < 0.35 ? [0.82, 1.25] : cut < 0.6 ? [1, 1] : [1.08, 0.45]; const fit = 1 - tall * 0.45; smear.position.set(0.02 * fit, -0.02 - tall * 0.07, -0.5); smear.scale.set((s.swingSide === -1 ? 1 : -1) * d[0] * fit, d[1] * fit, 1); smear.rotation.z = 0.42; }
@@ -207,26 +222,26 @@ export async function createHands({ quality = 2 } = {}) {
     lantern.quaternion.copy(q.copy(armL.quaternion).invert()).multiply(hang.setFromEuler(e.set(swing.x - clamp(pitch, -0.6, 0.6) * 0.45 - tall * 0.22, 0, swing.z + Math.sin(time * 1.1) * 0.012)));
     tug.vx += (-40 * tug.x - 4 * tug.vx - turn.yaw * 7 - clamp(ax, -2, 2) * 12 + Math.sin(ph + 0.6) * walk * 3) * dt; tug.x = clamp(tug.x + tug.vx * dt, -0.7, 0.7); tail.rotation.set(Math.sin(time * 1.4) * 0.03 + drown * 0.5, 0, tug.x - L[5] * 0.8 + Math.sin(time * 0.9) * 0.025 + drown * 0.6);
 
-    // The cloth falls in three drawings.
-    cloth.v = clamp(cloth.v + (covered ? 1 : -1) * dt * 7); cover.visible = cloth.v > 0.01; const c = cloth.v < 0.34 ? 0.35 : cloth.v < 0.7 ? 0.75 : cloth.v < 0.95 ? 1.08 : 1; cover.scale.set(cloth.v < 0.7 ? 1.12 : 1, c, cloth.v < 0.7 ? 1.12 : 1);
-
     // Fire: whole drawings on the beat, never noise.
-    const beat = Math.floor(time * 9), dim = 1 - 0.85 * cloth.v, tick = [1, 0.9, 1.05, 0.95, 1.08, 0.88, 1][(beat * 5) % 7];
+    const beat = Math.floor(time * 9), dim = glow, tick = [1, 0.9, 1.05, 0.95, 1.08, 0.88, 1][(beat * 5) % 7];
     for (let i = 0; i < 5; i++) { embers[i].visible = i < n; fires[i].geometry = shapes[(beat + i * 3 + ((beat * 7 + i) % 3)) % 4]; fires[i].scale.y = (i ? 0.0105 : 0.0125) * (0.95 + n * 0.09); fires[i].scale.x = ((beat + i) % 2 ? -1 : 1) * fires[i].scale.y; }
-    sparks.visible = n > 0 && cloth.v < 0.5;
+    own.visible = glow > 0.03; own.geometry = shapes[(beat + 2) % 4]; { const k = glow < 0.35 ? 0.55 : glow < 0.7 ? 1.25 : 1; own.scale.set((beat % 2 ? -1 : 1) * 0.0165 * k, 0.0195 * k, 0.0165); } // it jumps when it catches, then settles
+    if (spill.visible) { const fresh = work !== null && work - at.strike < 0.12 ? 1.7 : 1; spill.geometry = shapes[(beat + 1) % 4]; spill.scale.setScalar(0.0135 * match.burns * fresh); }
+    sparks.visible = glow > 0.4;
     if (sparks.visible) for (let i = 0; i < SPARKS; i++) { const [a, b, d, f] = seeds[i], t = (Math.floor((time * (0.35 + b * 0.3) + a) * 14) / 14) % 1, on = i < 3 + n && t < 0.9 ? 1 - t * 0.6 : 0; m4.makeScale(on, on, on); m4.setPosition(homeEmber.x + (d - 0.5) * 0.035 + Math.sin(t * 7 + f * 6) * 0.004, homeEmber.y + 0.012 + t * 0.075, homeEmber.z + (f - 0.5) * 0.03 + 0.008); sparks.setMatrixAt(i, m4); }
     if (sparks.visible) sparks.instanceMatrix.needsUpdate = true;
 
     grow.v += ((s.coral ?? 0) - grow.v) * Math.min(1, dt * 3); for (const x of corals) { x.visible = grow.v > 0.3; x.scale.setScalar(Math.max(0.3, grow.v)); }
 
     // Light.
-    group.updateMatrixWorld(true); embers[0].getWorldPosition(world); out3.copy(world); const strong = n ? dim * tick : 0;
+    group.updateMatrixWorld(true); (spill.visible && glow < 0.3 ? spill : embers[0]).getWorldPosition(world); out3.copy(world); api.flare = spill.visible ? match.burns : 0; const strong = Math.max(dim, api.flare * 0.8) * tick;
     lit.ember.value.set(world.x, world.y + 0.03, world.z, strong * (0.14 + 0.03 * n)); lit.iron.value.set(world.x, world.y + 0.012, world.z, strong * (0.1 + 0.012 * n));
-    lit.glow.value.setScalar(0.9 + 0.12 * tick); const heat = n ? (0.5 + 0.17 * n) * tick : 0; lit.glass.value.set(0.13 + heat, 0.17 + heat * 0.88, 0.24 + heat * 0.72);
+    lit.glow.value.setScalar(0.9 + 0.12 * tick); const heat = dim * (0.42 + 0.17 * n) * tick; lit.glass.value.set(0.13 + heat, 0.17 + heat * 0.88, 0.24 + heat * 0.72);
     v.set(-0.36, 0.82, 0.44).transformDirection(group.matrixWorld); lit.moon.value.copy(air.uMoonDir.value).multiplyScalar(0.3).addScaledVector(v, 0.8).normalize();
     const sky = luma(air.uLight.value) / base; lit.light.value.copy(air.uLight.value).multiplyScalar(0.22).add(v.set(0.8, 0.76, 0.74)).multiplyScalar(0.45 + 0.55 * sky); lit.shade.value.copy(air.uShade.value).multiplyScalar(0.55).add(v.set(0.42, 0.33, 0.33)).multiplyScalar(0.45 + 0.55 * sky);
   }
   const out3 = new THREE.Vector3(), homeEmber = embers[0].position.clone();
+  const api = { group, update, light: out3, flare: 0, /** At once in its place: no arm travels when a night begins or is taken up again. */ settle(on) { L.splice(0, 6, ...(on ? REST : POSES.down)); M.splice(0, 3, 0.2, -0.3, 0.12); match.burns = 0; } };
   update(0, {}); R.splice(0, 6, ...REST);
-  return { group, update, light: out3 };
+  return api;
 }

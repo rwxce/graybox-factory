@@ -17,10 +17,11 @@ async function open(page, url) {
 
 // Four moments of one night. Each sets the night as it would be by then; from there the game plays, with the hands scripted.
 function scenes() {
-  const g = window.__game, SOUTH = Math.PI, STILL = { mx: 0, mz: 0, pitch: 0, run: false, strike: false, guard: false, dodge: false, hand: false, cover: false };
+  const g = window.__game, SOUTH = Math.PI, STILL = { mx: 0, mz: 0, pitch: 0, run: false, strike: false, guard: false, dodge: false, hand: false, lamp: false };
   const cut = (stroke, into, embers, at, foe) => {
     const w = g.world, p = w.player;
     Object.assign(w, { time: g.tune.strokeSeconds * (stroke - 1) + into, stroke, embers, wounds: 0, breath: 100, calm: 0, turnOf: null, wait: 0, seen: false, can: null });
+    Object.assign(w.lamp, { on: true, lit: true, struck: true, full: false, t: 9 }); // every night begins with it down
     w.hand.kind = null; w.hand.t = 0; w.swing.t = 9; w.guard.since = w.guard.down = 9;
     Object.assign(p, { vx: 0, vz: 0, pitch: 0 }, at);
     w.foes.splice(0, 9, ...(foe ? [{ ...structuredClone(guard), yaw: Math.atan2(foe.x - at.x, foe.z - at.z), notice: 1, goal: { x: at.x, z: at.z }, ...foe }] : []));

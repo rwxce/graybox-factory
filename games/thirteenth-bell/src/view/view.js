@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { calm } from "../settings.js";
 import { ground } from "../sim/map.js";
-import { SWING_SECONDS, hunting } from "../sim/world.js";
+import { SWING_SECONDS, hunting, lampTimes } from "../sim/world.js";
 import { tune } from "../tuning.js";
 import { createFx } from "./fx.js";
 import { LAMPS, air } from "./ink.js";
@@ -12,6 +12,8 @@ import { greyCity, greyDrowned, greyHands } from "./grey.js";
 const EYE = 1.6; // fixed: the height of her eyes
 const TOWER_Y = 300; // fixed: the top of the tower stands far above everything else
 const real = import.meta.glob(["./city.js", "./sky.js", "./hands.js", "./drowned.js", "./places.js", "./people.js"]);
+/** How much the lantern lights, 0 to 1: it catches small and fills the street by the end of the gesture. */
+export const lampGlow = (l) => { const at = lampTimes(l); if (!l.lit) return 0; const k = Math.min(1, (l.t - at.catch) / (at.end - at.catch)); return k >= 1 ? 1 : 0.22 + 0.78 * k * k * (3 - 2 * k); };
 const hullsOf = (g) => { const out = []; g.traverse((n) => { if (n.isMesh && n.name.endsWith("-ink")) out.push(n); }); return out; };
 const load = (name) => real[`./${name}.js`]?.();
 
@@ -22,14 +24,14 @@ export async function createView({ frame, quality, grey }) {
   await city.ready; const face = { value: new THREE.Vector3(0, 1, 0) }; // the Drowned are drawn lit from her side, whichever way she turns: a black figure cannot be read
   const people = peopleMod ? await peopleMod.createPeople({ quality }) : null, places = placesMod ? await placesMod.createPlaces({ quality, people, sky }) : null;
   scene.add(city.group); if (sky) scene.add(sky.group); if (places) scene.add(places.group); camera.add(hands.group);
-  const foes = new Map(), folk = new Map(), lantern = new THREE.Vector3(), aside = new THREE.Vector3(), falling = []; let world = null, time = 0, bob = 0, amount = 0, parry = null, wounded = 0, lastYaw = 0, place = null, homes = {}, held = 0, ready = 0;
+  const foes = new Map(), folk = new Map(), lantern = new THREE.Vector3(), aside = new THREE.Vector3(), falling = []; let world = null, time = 0, bob = 0, amount = 0, parry = null, wounded = 0, lastYaw = 0, place = null, homes = {}, held = 0, ready = 0, burning = 1;
 
   function aspect(w, h) { camera.aspect = w / h; const wide = (tune.fov * Math.PI) / 180, v = 2 * Math.atan(Math.tan(wide / 2) / camera.aspect); camera.fov = Math.min(74, Math.max(38, (v * 180) / Math.PI)); camera.updateProjectionMatrix(); }
   const base = (w) => (w.night === "tower" ? TOWER_Y : 0);
 
   /** A night begins: the streets that are dry, the windows that are lit. */
   function enter(w) {
-    world = w; place = null; time = 0; parry = null; wounded = 0; lastYaw = w.player.yaw; for (const q of foes.values()) { q.fig.dispose?.(); q.fig.group.removeFromParent(); } foes.clear(); for (const f of folk.values()) { f.dispose?.(); f.group.removeFromParent(); } folk.clear(); homes = {}; falling.length = 0; ready = 0;
+    world = w; place = null; time = 0; parry = null; wounded = 0; lastYaw = w.player.yaw; for (const q of foes.values()) { q.fig.dispose?.(); q.fig.group.removeFromParent(); } foes.clear(); for (const f of folk.values()) { f.dispose?.(); f.group.removeFromParent(); } folk.clear(); homes = {}; falling.length = 0; ready = 0; burning = w.lamp?.lit ? 1 : 0; hands.settle?.(!!w.lamp?.on);
     const tower = w.night === "tower"; city.group.visible = !tower || !!sky; city.sea(tower ? 5 : w.night); city.rope(!tower && w.give.ropewalk && !w.sealed ? w.night : null); sky?.setHour(w.alive ? "alive" : "night"); places?.show(tower ? "tower" : null); hands.group.visible = true; windows(w, true);
   }
   function windows(w, at) { for (const [id, h] of Object.entries(w.homes)) { const s = w.alive ? "lit" : h.state, left = w.alive ? undefined : h.left, key = `${s}${left}`; if (homes[id] !== key) { homes[id] = key; city.home(id, s, at, left); } } }
@@ -69,14 +71,14 @@ export async function createView({ frame, quality, grey }) {
     if (w.folk && people) for (const f of w.folk) { let q = folk.get(f.id); if (!q) { q = people.spawn(`folk${f.kind % 4}`); folk.set(f.id, q); scene.add(q.group); } q.group.position.set(f.x, ground(f.x, f.z, 4), f.z); q.group.rotation.y = f.yaw + Math.PI; q.pose?.(f.afraid > 0.4 ? "Afraid" : "Stand", time + f.phase, dt); }
     windows(w); city.update(dt, { x: p.x, z: p.z, water: w.water, night: w.night === "tower" ? 5 : w.night, stroke: w.stroke, alive: !!w.alive }); sky?.update?.(dt, { x: p.x, y: up, z: p.z, stroke: w.stroke });
     // The lantern is a real light: it hangs ahead and to the left.
-    const open = w.covered ? 0 : 1, power = w.night === "tower" ? 5 : w.alive ? 0 : (2.6 + w.embers * 1.45) * open; lantern.set(-0.32, -0.28, -0.75).applyMatrix4(camera.matrixWorld); air.uEmber.value.set(lantern.x, lantern.y, lantern.z, power * (0.97 + 0.03 * Math.sign(Math.sin(time * 11))));
+    const l = w.lamp, wanted = l.lit ? lampGlow(l) : 0; burning = l.lit ? wanted : Math.max(0, burning - dt * 5); const power = Math.max((w.night === "tower" ? 5 : 7 + 1.45 * w.embers ** 0.8) * burning, 2.6 * (hands.flare ?? 0)); lantern.set(-0.32, -0.28, -0.75).applyMatrix4(camera.matrixWorld); air.uEmber.value.set(lantern.x, lantern.y, lantern.z, power * (0.97 + 0.03 * Math.sign(Math.sin(time * 11))));
     lamps(p.x, p.z);
     const s = w.swing.t / SWING_SECONDS, hand = w.hand.kind ? Math.min(1, w.hand.t / 0.25) : 0, turned = Math.atan2(Math.sin(p.yaw - lastYaw), Math.cos(p.yaw - lastYaw)); lastYaw = p.yaw;
-    hands.update(dt, { embers: w.night === "tower" ? 1 : w.embers, covered: w.covered, guard: w.guard.up ? 1 : 0, ready, parry, swing: s < 1 ? s : null, swingSide: w.swing.side, reach: w.hand.kind && w.hand.kind !== "spare" ? hand : 0, lowered: w.hand.kind === "spare" ? hand : 0, dodge: w.dodge.t < tune.dodgeSafe ? w.dodge.side || -0.4 : 0, wounded, breath: w.breath / 100, walk: { phase: bob, amount: sway }, turned: turned / Math.max(dt, 0.001), coral: w.alive || w.night === 5 || w.night === "tower" ? 1 : 0, time, aspect: camera.aspect, drown: 0, touch: document.body.classList.contains("touching") });
+    hands.update(dt, { embers: w.embers, lamp: { on: l.on, lit: l.lit, t: l.t, full: l.full, times: lampTimes(l) }, glow: burning, guard: w.guard.up ? 1 : 0, ready, parry, swing: s < 1 ? s : null, swingSide: w.swing.side, reach: w.hand.kind && w.hand.kind !== "spare" ? hand : 0, lowered: w.hand.kind === "spare" ? hand : 0, dodge: w.dodge.t < tune.dodgeSafe ? w.dodge.side || -0.4 : 0, wounded, breath: w.breath / 100, walk: { phase: bob, amount: sway }, turned: turned / Math.max(dt, 0.001), coral: w.alive || w.night === 5 || w.night === "tower" ? 1 : 0, time, aspect: camera.aspect, drown: 0, touch: document.body.classList.contains("touching") });
     if (hands.light) { air.uEmber.value.x = hands.light.x; air.uEmber.value.y = hands.light.y; air.uEmber.value.z = hands.light.z; lantern.copy(hands.light); }
     for (let i = falling.length - 1; i >= 0; i--) { const q = falling[i]; q.t += dt; q.vy -= 7 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y > q.floor) { fx.throwOut("mote", q, 1, { speed: 0.01, size: 0.034, life: 0.03, fall: 0, color: "#ff7a26", glow: 1, spread: 0.001 }); if (q.t % 0.05 < dt) fx.throwOut("mote", q, 1, { speed: 0.2, size: 0.01, life: 0.35, fall: 1, color: "#e8501c", glow: 0.7, spread: 0.01 }); } else { falling.splice(i, 1); city.ripple?.(q.x, q.z, 1); fx.throwOut("drop", q, 16, { speed: 1.8, up: 1.8, size: 0.022, life: 0.6, color: "#a9c4bd", spread: 0.06 }); fx.throwOut("mote", q, 10, { speed: 0.5, up: 1.6, size: 0.035, life: 1.1, fall: -0.6, color: "#c9d6d0", spread: 0.08 }); } }
     fx.update(dt);
-    const deep = w.water > (w.night === "tower" ? 99 : p.y) + EYE - 0.1 || w.outcome === "sea" || w.outcome === "drowned" ? 1 : 0, look = frame.look; look.uDrown.value += (deep - look.uDrown.value) * Math.min(1, dt * 4); look.uBlind.value += ((w.covered ? 1 : 0) - look.uBlind.value) * Math.min(1, dt * 12);
+    const deep = w.water > (w.night === "tower" ? 99 : p.y) + EYE - 0.1 || w.outcome === "sea" || w.outcome === "drowned" ? 1 : 0, look = frame.look; look.uDrown.value += (deep - look.uDrown.value) * Math.min(1, dt * 4); { const near = Math.min(1, Math.max(0.42, (-4 - p.z) / 14)), blind = w.alive ? 0 : (1 - Math.max(burning, 0.6 * (hands.flare ?? 0))) * (w.night === "tower" ? 1 : near); look.uBlind.value += (blind - look.uBlind.value) * Math.min(1, dt * 12); } // on the steps the moon helps; further down there is only what she carries
     if (feel) { look.uBlood.value = Math.max(feel.red, (w.maxWounds - w.wounds <= 1 && !w.alive ? 0.16 + 0.08 * Math.sin(time * 3.4) : 0)); look.uSide.value.set(feel.side.x, feel.side.y); }
   }
 
@@ -92,6 +94,8 @@ export async function createView({ frame, quality, grey }) {
     if (kind === "ripple" && world.water > 0.3) fx.throwOut("drop", { ...at, y: water + 0.03 }, 4, { speed: 1.2, up: 1.3, size: 0.014, life: 0.4, color: "#a9c4bd", spread: 0.15 });
     if (kind === "drip") fx.throwOut("drop", { ...at, y: at.y + 0.5 }, 12, { speed: 0.9, size: 0.016, life: 0.7, color: "#a9c4bd", spread: 0.35 });
     if (kind === "glint" && e.kind === "heavy") figure?.flash?.("heavy"); if (kind === "glint" && e.kind === "heavy" && world.night !== "tower") { city.ripple?.(at.x, at.z, 2); }
+    if (kind === "match" || kind === "flame") { const o = hands.light ?? lantern; fx.throwOut("spark", { x: o.x, y: o.y, z: o.z }, kind === "match" ? 9 : 7, { speed: 0.7, up: 0.3, size: 0.0035, life: 0.32, fall: 1.5, color: "#ffb347", glow: 1, spread: 0.008 }); }
+    if (kind === "smoke") fx.throwOut("mote", { ...lantern }, 6, { speed: 0.07, up: 0.5, size: 0.0045, life: 0.55, fall: -0.4, color: "#7fa8a3", spread: 0.008 });
     if (kind === "breath") fx.throwOut("mote", at, 5, { speed: 0.4, size: 0.03, life: 0.8, fall: -0.4, color: "#7fa8a3", spread: 0.1 });
     if (kind === "embers") fx.throwOut("mote", e.name === "take" || e.name === "give" ? { ...at, y: world.player.y + 1.8 } : at, 26, { speed: 1.4, size: 0.02, life: 0.8, fall: 0, color: "#ffab3d", glow: 1, spread: 0.12, to: e.name === "take" ? lantern : null });
     if (kind === "spill") { // out of the lantern, across the picture and into the water

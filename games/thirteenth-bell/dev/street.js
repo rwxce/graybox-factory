@@ -16,7 +16,7 @@ for (const id of (q.get("lit") ?? "letter").split(",")) city.home(id, "lit");
 const { HOMES } = await import("../src/sim/map.js"); if (q.get("lit") === "all") for (const h of HOMES) city.home(h.id, "lit");
 
 const there = import.meta.glob(["../src/view/hands.js", "../src/view/drowned.js"]), stand = (g, color, x, y, z, o = {}) => { const m = new THREE.Mesh(g, ink({ color, rim: 0.5, ...o })); m.position.set(x, y, z); return m; };
-const extra = {}, pose = { embers: Number(q.get("embers") ?? 1), covered: false, guard: 0, parry: null, swing: null, swingSide: 1, reach: 0, dodge: 0, wounded: 0, breath: 1, walk: { phase: 0, amount: 0 }, coral: 0, time: 0, aspect: innerWidth / innerHeight, drown: 0 };
+const extra = {}, pose = { embers: Number(q.get("embers") ?? 1), lamp: null, glow: 1, guard: 0, parry: null, swing: null, swingSide: 1, reach: 0, dodge: 0, wounded: 0, breath: 1, walk: { phase: 0, amount: 0 }, coral: 0, time: 0, aspect: innerWidth / innerHeight, drown: 0 };
 if (q.get("foe") !== "0") {
   const [x, z] = nums("foeat", SHOT.foe.join()), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI; scene.add(g); extra.foe = g; city.bodies[0].set(x, z, 0.36, 1.95);
   let real = null; if (there["../src/view/drowned.js"]) real = await there["../src/view/drowned.js"]().then(async (m) => (await m.createDrowned({ quality })).spawn({ armour: 0 })).catch((e) => console.warn(`stand-in for the Drowned: ${e.message}`));
