@@ -142,13 +142,13 @@ test("without a build it says so, and starts nothing", ({}, info) => {
   expect(t.run("list").text.trim()).toBe("none open");
 });
 
-// A small game that takes the mouse, turns with it, and hits whoever stands there after a second of play.
+// A small game that takes the mouse, drops a big first movement as kit/mouse.js does, turns with it, and hits whoever stands there after a second of play.
 const FIRST_PERSON = `<!doctype html><title>x</title><style>body{margin:0;background:#246}canvas{display:block;width:100vw;height:100vh}#ask{position:fixed;left:900px;top:500px;width:120px;height:60px}#pointer{position:fixed;left:0;top:0;width:10px;height:10px;background:#fff;pointer-events:none}[hidden]{display:none}</style>
 <canvas></canvas><button id="ask" hidden>Take it</button><div id="pointer" hidden></div>
-<script>const c=document.querySelector("canvas"),mark=document.getElementById("pointer"),ask=document.getElementById("ask");let x=600,y=100,was=performance.now(),lived=0;
+<script>const c=document.querySelector("canvas"),mark=document.getElementById("pointer"),ask=document.getElementById("ask");let x=600,y=100,fresh=true,was=performance.now(),lived=0;
 window.log=[];const s={ready:true,lives:3,yaw:0,frames:0,beats:0,taken:0};window.__game={state:s,ask(){ask.hidden=mark.hidden=false}};
 c.onclick=()=>document.pointerLockElement||c.requestPointerLock();
-addEventListener("mousemove",e=>{if(!document.pointerLockElement)return;if(ask.hidden)s.yaw+=e.movementX;else{x+=e.movementX;y+=e.movementY}});
+addEventListener("mousemove",e=>{if(!document.pointerLockElement)return;const leap=fresh&&Math.hypot(e.movementX,e.movementY)>30;if(e.movementX||e.movementY)fresh=false;if(leap)return;if(ask.hidden)s.yaw+=e.movementX;else{x+=e.movementX;y+=e.movementY}});
 addEventListener("mousedown",e=>log.push(["down",e.button,performance.now()]));addEventListener("mouseup",e=>{log.push(["up",e.button,performance.now()]);const r=ask.getBoundingClientRect();if(!ask.hidden&&x>r.x&&x<r.right&&y>r.y&&y<r.bottom)s.taken++});
 setInterval(()=>s.beats++,100);
 (function f(t){lived+=performance.now()-was;was=performance.now();s.lived=lived;s.frames++;s.lives=3-Math.floor(lived/2000);mark.style.transform="translate("+x+"px,"+y+"px)";requestAnimationFrame(f)})()</script>`;
