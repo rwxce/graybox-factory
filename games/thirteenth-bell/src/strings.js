@@ -29,6 +29,7 @@ const T = {
   hRunTouch: ["Empeny la palanca fins a la vora per córrer", "Empuja la palanca hasta el borde para correr", "Push the stick to its edge to run"], hRunKeys: ["Aguanta Maj per córrer", "Mantén Mayús para correr", "Hold Shift to run"],
   tLookLong: ["llisca el polze dret", "desliza el pulgar derecho", "slide your right thumb"], xStrike: ["quan s'obre", "cuando se abre", "when he is open"], xGuard: ["quan la fulla brilla de blanc", "cuando la hoja brilla en blanco", "when the blade shines white"], xDodge: ["quan brilla de blau, amb una direcció", "cuando brilla en azul, con una dirección", "when it shines blue, with a direction"], xHand: ["aguanta: agafar, tornar, perdonar", "mantén: coger, devolver, perdonar", "hold: take, give back, spare"], xCover: ["aguanta: de lluny no et veuen", "mantén: de lejos no te ven", "hold: from afar they do not see you"],
   hCut: ["Aquí penjava la corda. L'han tallada des de dalt", "Aquí colgaba la cuerda. La han cortado desde arriba", "The rope hung here. It was cut from above"],
+  hEmpty: ["Encara no portes cap brasa nova", "Aún no llevas ninguna brasa nueva", "You have taken no ember tonight yet"],
   hShort: ["Acosta't més a la flama", "Acércate más a la llama", "Come closer to the flame"],
   hNowGuard: ["Ara: {guard}", "Ahora: {guard}", "Now: {guard}"],
   hNow: ["Ara: {dodge} i una direcció", "Ahora: {dodge} y una dirección", "Now: {dodge} and a direction"], dawnLast: ["El vespre abans de l'última campana", "La tarde antes de la última campana", "The evening before the last bell"],

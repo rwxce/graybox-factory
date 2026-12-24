@@ -128,6 +128,8 @@ export function step(w, input, dt) {
   bodies(w);
   w.slow = w.foes.some((f) => f.teacher && f.state === "wind" && f.cued && (f.kind === "heavy" ? !w.lesson.dodge && w.dodge.t > 0.6 : !w.lesson.guard && !w.guard.up));
   w.seen = w.foes.some((f) => hunting(f));
+  // The steps are right behind her when she comes down: nobody ends a night by stepping back. With something done, or once the water rises, they are open.
+  if (!tower && p.z > EXIT.z && !w.outcome && !w.taken && !w.given && w.stroke < tune.riseFrom) { p.z = EXIT.z; if (!w.was.early) say(w, "early"); w.was.early = true; } else if (p.z < EXIT.z - 1) w.was.early = false;
   if (!tower && p.z > EXIT.z && !w.outcome) { finish(w, w.sealed ? "below" : "home"); }
 }
 function finish(w, outcome) { w.outcome = outcome; say(w, { sea: "drowned", fallen: "fallen", won: "nilKneels" }[outcome] ?? "out"); }
