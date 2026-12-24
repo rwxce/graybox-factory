@@ -1,0 +1,31 @@
+{
+  "name": "thirteenth-bell",
+  "version": "1.0.0",
+  "description": "First person, anime: each night the sea draws back for thirteen strokes of a bell, and you go down to a drowned city to steal the light that keeps yours alive.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node tools/portable.mjs",
+    "preview": "vite preview --port 4174 --strictPort",
+    "check:tuning": "node dev/check.mjs && node dev/check-fingers.mjs",
+    "rules": "node tools/rules.mjs",
+    "models": "node tools/models.mjs",
+    "measure": "node dev/measure.mjs",
+    "tune": "node dev/tune.mjs",
+    "playtest": "npm run check:tuning && npm run rules && playwright test --project=chromium",
+    "test:webkit": "playwright test --project=webkit --workers=2",
+    "finish": "node dev/finish.mjs"
+  },
+  "dependencies": {
+    "@fontsource/shippori-mincho": "5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "gltfpack": "1.3.0",
+    "tweakpane": "4.0.5",
+    "vite": "8.4.0"
+  }
+}
