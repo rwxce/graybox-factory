@@ -10,6 +10,8 @@ Do this after `genre-research` and before you show `GAME.md`. The user approves 
 
 Pick the three moments a player will remember and a stranger will see first: usually the opening view, the busiest moment of play, and the climax or the ending. Add a fourth, the **title screen**, designed with `menus.md`. For each, write one line: where the camera is, what is in frame, what is happening.
 
+Each ending is a target shot, judged as soon as it can be reached. So is the title with a saved game.
+
 ### 2. One style picture
 
 Draw **one** picture before the yes: the target shot that decides most, usually the busiest moment of play. Describe the other shots in words, in the same `look.md`: light, colours, what is in frame. One picture is enough to say "yes, like this" or "no", and the others would repeat its answer. Draw a second only when it settles something the first cannot, such as a second world with another light, and say which.
@@ -78,7 +80,7 @@ node dev/look.mjs shots http://localhost:4174
 
 It opens the built game in Chromium on the GPU (Metal, Direct3D or Vulkan), puts it in each shot, and saves the game picture, a side-by-side with the reference, and `sheet.png` with all of them in `design/look/check/`. The playtest's SwiftShader draws without a graphics card, so its screenshots are fine for rules and wrong for judging light. If only software drawing is available, `look.mjs` stops; `--software` goes on, and the critic must be told.
 
-A game for phones too has a second list, `design/look/shots-phone.json`, with its own `size`. Name it at the end of the command, for the pictures and for the gate. Its pictures go to `check/phone/` and its scores to `score-phone.json`, so both lists can run at the same time.
+A game for phones too has a second list, `design/look/shots-phone.json`, with its own `size`. Name it at the end of the command that takes the pictures. They go to `check/phone/` and its scores to `score-phone.json`, so both lists can run at the same time.
 
 ### The critic
 
@@ -106,10 +108,10 @@ A fault is serious when a player would notice it in the first ten seconds.
 ### The gate
 
 ```bash
-node dev/look.mjs gate                                   # and once more with design/look/shots-phone.json, if there is one
+node dev/look.mjs gate                                   # the computer's list and, if there is one, the phone's
 ```
 
-Passes only when every shot scores at least `pass` (4 by default) on every criterion, no serious fault is left, and the scores are newer than the pictures.
+Say "it passes" only of this command, without a name, and after reading its answer. It passes only when every shot of both lists scores at least `pass` (4 by default) on every criterion, no serious fault is left, and the scores are newer than the pictures.
 
 ### The rounds
 
@@ -118,6 +120,8 @@ Critics give opinions, each with a clean context. One reader, the lead or whoeve
 - **Before a repair, look there for the same place.** "A sticker", "a stuck-on stone" and "paper" on one corner are one fault in the words of three critics.
 - **A fault named twice is not retouched on the surface again.** Another tone, border or size will come back a third time. Open what draws it and make it another way, or do without it, and look at it in the running game before anyone judges it.
 - **After a repair, the same critic looks again**, only at the `<shot>.side.png` of the shots that failed, and changes only their scores. It is not told what you did. If your tool cannot wake it, a new one gets those shots alone.
+- **Before the last look, ten pictures from places nobody chose**: a closed street, a door from the side, a corner. Look for what floats, ends in a cut or was never finished.
 - **When all of them pass, one critic with a clean context judges everything, once**, and writes the scores from nothing, `score.json` and the phone's if it has its own list: those are the ones that count. What it fails is repaired and goes back to it alone, not to another new one. If only its taste is left, stop there: note it in `faults.md` and leave its scores as they are.
+- **If the art changes after the gate is green**, a new critic with a clean context judges the shots that changed and writes their scores. One that had scored them before does not.
 
 Repair the worst first, and several shots in one round when you can. Stop after eight rounds, counting every time a critic looks. If the gate is still red, tell the user what is left.

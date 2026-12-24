@@ -35,6 +35,8 @@ try {
     ["index.html", ".screen button { min-height", ".screen button { touch-action: none; min-height"], // or the page takes the slide for a scroll, and cancels it
     ["index.html", "#hud { position: fixed; top: 12px; left: 12px;", "#hud { position: fixed; top: 45%; left: 45%;"],
   ], 'npx playwright test --project=chromium -g "slid off|every panel"', [/slid off with a finger/, /slid off with a mouse/, /pause at 667x375: .+ is off the page/, /is over .+Score/]);
+  catches("buttons deaf to a second finger", [["src/touch.js", "  secondFinger();", "  void secondFinger;"]],
+    'npx playwright test --project=chromium -g "every button answers"', [/1 failed/]);
   catches("something Safari lacks", [["src/menu.js", "close(); onPlay();", "navigator.vibrate(10); close(); onPlay();"]],
     'npx playwright test --project=webkit -g "Escape pauses"', [/1 failed/]);
   catches("a main mechanic that does not pay: the coins come alone", [["src/main.js", "< tune.reach", "< 99"]],
