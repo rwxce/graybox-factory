@@ -1,0 +1,58 @@
+{
+  "shots": {
+    "street": {
+      "reads": 5,
+      "palette": 5,
+      "light": 4,
+      "depth": 4,
+      "finish": 4,
+      "faults": [
+        {
+          "what": "Coral on the Drowned still looks like separate cream pieces laid on a cloth cloak, not growth over armour; the figure is plainer and less imposing than the reference",
+          "where": "Drowned's chest, waist and hem, x 630-740 y 385-650",
+          "serious": false
+        },
+        {
+          "what": "Large barnacles and coral are faceted, smooth lumps with little ink; one cluster hangs in front of the window opening with single pieces that look detached, so it seems to float",
+          "where": "right edge, x 1185-1225 y 295-415 and x 1190-1280 y 445-600",
+          "serious": false
+        },
+        {
+          "what": "Moon and ember reflections are flat, hard-edged dashes, and the water shows almost no reflection of the houses or the figure",
+          "where": "water, x 510-570 y 510-720 and x 720-830 y 480-720",
+          "serious": false
+        },
+        {
+          "what": "The base of the sea still ends in a faint straight horizontal cut instead of dissolving into mist, most visible beside the roof",
+          "where": "x 850-1020 y 180-215",
+          "serious": false
+        },
+        {
+          "what": "The spray at the end of the wall rises as an upright smoky column above the parapet and looks more like smoke than falling water",
+          "where": "x 710-770 y 10-230",
+          "serious": false
+        },
+        {
+          "what": "Right house row is even in value, with little moonlight on edges, so doors, stones and weed separate weakly; the reference has clearer lit edges",
+          "where": "right third, x 800-1280 y 200-500",
+          "serious": false
+        },
+        {
+          "what": "Growth is thinner than in the reference, which is thick with coral and weed; the houses look less drowned",
+          "where": "both house fronts",
+          "serious": false
+        },
+        {
+          "what": "Slightly stepped or broken edges remain on the far roofs and the cloud",
+          "where": "x 390-480 y 170-240, cloud at x 415-640 y 0-60",
+          "serious": false
+        },
+        {
+          "what": "The boat is dark, hard to identify, and touches the Drowned's silhouette",
+          "where": "x 760-880 y 395-490",
+          "serious": false
+        }
+      ]
+    }
+  }
+}

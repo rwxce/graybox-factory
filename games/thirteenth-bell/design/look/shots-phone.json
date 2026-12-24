@@ -1,0 +1,31 @@
+{
+  "size": [
+    844,
+    390
+  ],
+  "pass": 4,
+  "style": "design/look/refs/street.png",
+  "shots": [
+    {
+      "id": "title",
+      "see": "steps going down into the held-back sea, the logo over the water, Play is the first thing the eye finds"
+    },
+    {
+      "id": "street",
+      "ref": "design/look/refs/street.png",
+      "see": "both hands, one ember, a Drowned waits in the street, a laid table behind a lit window, the wall and the held-back sea far off"
+    },
+    {
+      "id": "rising",
+      "see": "five embers, water at the waist, the way out is the steps far off, two coral figures stand in the way"
+    },
+    {
+      "id": "duel",
+      "see": "the bell tower, Nil without his helmet, one city above and one below"
+    },
+    {
+      "id": "fight",
+      "see": "a Drowned announces a light blow at arm's length, both hands and every touch button readable"
+    }
+  ]
+}

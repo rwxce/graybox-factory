@@ -1,0 +1,129 @@
+[
+  {
+    "kept": true,
+    "numbers": {
+      "greedyFalls": 17.2,
+      "carefulLit": 3.3,
+      "carefulFalls": 1,
+      "timidLit": 1,
+      "quiet": 27,
+      "every": 4.7,
+      "stuck": 0,
+      "errors": 0,
+      "mainPays": 66
+    },
+    "distance": 0.32,
+    "goal": {
+      "greedyFalls": [
+        30,
+        50
+      ]
+    }
+  },
+  {
+    "change": "strokeSeconds: 22 → 18",
+    "why": "the sea never presses a greedy one",
+    "kept": true,
+    "numbers": {
+      "greedyFalls": 24.4,
+      "carefulLit": 2.6,
+      "carefulFalls": 0.5,
+      "timidLit": 0.57,
+      "quiet": 27,
+      "every": 4.6,
+      "stuck": 0,
+      "errors": 0,
+      "mainPays": 52
+    },
+    "distance": 0.14000000000000004
+  },
+  {
+    "change": "emberFury: 0.1 → 0.16",
+    "why": "a full lantern should be frightening",
+    "kept": true,
+    "numbers": {
+      "greedyFalls": 24.5,
+      "carefulLit": 2.52,
+      "carefulFalls": 1,
+      "timidLit": 0.57,
+      "quiet": 27,
+      "every": 4.6,
+      "stuck": 0,
+      "errors": 0,
+      "mainPays": 50.5
+    },
+    "distance": 0.1375
+  },
+  {
+    "change": "emberWeight: 0.065 → 0.09",
+    "why": "a full lantern should be slow",
+    "kept": false,
+    "numbers": {
+      "greedyFalls": 24.5,
+      "carefulLit": 2.35,
+      "carefulFalls": 2,
+      "timidLit": 0.5,
+      "quiet": 27,
+      "every": 4.7,
+      "stuck": 0,
+      "errors": 0,
+      "mainPays": 47
+    },
+    "distance": 0.1375,
+    "reason": "no closer"
+  },
+  {
+    "change": "surfaceAfter: 27 → 21",
+    "why": "more company on the way home",
+    "kept": false,
+    "numbers": {
+      "greedyFalls": 24.5,
+      "carefulLit": 1.9,
+      "carefulFalls": 1.5,
+      "timidLit": 0.63,
+      "quiet": 23.2,
+      "every": 4.4,
+      "stuck": 0,
+      "errors": 0,
+      "mainPays": 38
+    },
+    "distance": 0.1375,
+    "reason": "breaks the limit on carefulLit"
+  },
+  {
+    "change": "riseFrom: 9 → 8",
+    "why": "the water arrives while a greedy one is still far",
+    "kept": false,
+    "numbers": {
+      "greedyFalls": 24.2,
+      "carefulLit": 2.52,
+      "carefulFalls": 1,
+      "timidLit": 0.57,
+      "quiet": 27,
+      "every": 4.6,
+      "stuck": 0,
+      "errors": 0,
+      "mainPays": 50.5
+    },
+    "distance": 0.14500000000000002,
+    "reason": "no closer"
+  },
+  {
+    "change": "emberFury: 0.16 → 0.22",
+    "why": "a full lantern should be frightening",
+    "kept": false,
+    "numbers": {
+      "greedyFalls": 23.4,
+      "carefulLit": 2.48,
+      "carefulFalls": 1,
+      "timidLit": 0.63,
+      "quiet": 27,
+      "every": 4.6,
+      "stuck": 0,
+      "errors": 0,
+      "mainPays": 49.5
+    },
+    "distance": 0.16500000000000004,
+    "reason": "no closer"
+  }
+]
