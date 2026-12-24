@@ -99,7 +99,7 @@ function teach(w) {
 const mark = (k) => taught.add(`${k}:${[...taught].filter((x) => x.startsWith(`${k}:`)).length}`);
 function hear(e, w) {
   const from = Math.atan2(Math.sin(yawTo(w.player, e) - w.player.yaw), Math.cos(yawTo(w.player, e) - w.player.yaw)), far = Math.hypot(e.x - w.player.x, e.z - w.player.z), lang = settings.lang, said = { noticed: DROWNED.noticed, kneel: DROWNED.kneel, spare: DROWNED.spare }[e.name], who = w.foes.find((f) => f.id === e.id);
-  if (said && !who?.captain) { const three = said[(e.id.length + w.night + (e.name === "spare" ? run.spared.length : 0)) % said.length]; e = { ...e, text: pick(three, lang), lang }; if (w.night >= 5) hud.say(e.text, "", 3); }
+  if (said && !who?.captain) { const three = said[(e.id.length + w.night + (e.name === "spare" ? run.spared.length : 0)) % said.length]; e = { ...e, text: pick(three, lang), lang, clear: w.night >= 5 }; if (w.night >= 5) hud.say(e.text, "", 3); }
   feel.emit(e, from, Math.max(0, 1 - far / 16));
   if (["take", "parry", "slip"].includes(e.name)) mark(e.name); if (e.name === "break") mark("strike"); if (e.name === "cover" && w.night > 1) mark("cover"); if (e.name === "block") hud.hint("hEarly", {}, 2.2); if (e.name === "clang") hud.hint("hShut", {}, 1.8); if (e.name === "winded" || e.name === "guardBroken") hud.hint("hWinded", {}, 1.4); if (e.name === "wound" && e.unguardable) hud.hint("hDodge", input.names(), 2.6);
   if (e.name === "tale") { const h = HOMES.find((q) => q.id === e.id); if (!w.alive) hud.say(pick(TALES[h.tale], lang)); if (!run.tales.includes(e.id)) run.tales.push(e.id); }
@@ -156,14 +156,15 @@ window.__game = {
     run.night = n; night(n); veil.a = veil.to = 0;
   },
   dawn(n = 2, embers = 3) { run = newRun(7); arrive(run, n); run.night = n; run.carried = embers; run.last = "home"; run.phase = "day"; dawn(true); }, talk(id) { run ??= newRun(7); talk(id, () => act.quit()); }, choice() { run ??= newRun(7); stage = { place: "tower", about: { knees: true } }; mode = "talk"; menu.only("choice"); }, fell() { run ??= newRun(7); menu.only("fell", { how: "sea" }); mode = "fell"; }, finale(k = "vesper") { run ??= newRun(7); finale(k); },
+  title() { act.quit(); },
   /** The first question of the game (GAME.md): a full lantern, water at the knees, and one behind you. */
   fight({ embers = 5, water = 0.55, need = 3, count = 1 } = {}) {
     run = newRun(7); run.night = 2; taught = new Set(); const w = createNight(run, 2, rngOf(3)); w.seed = 3; w.embers = embers; w.maxWounds = 3; w.time = tune.strokeSeconds * 9.2; w.foes = w.foes.slice(0, count);
     Object.assign(w.player, { x: 0, z: -30 }); w.foes.forEach((f, i) => Object.assign(f, { x: i * 1.6 - 0.4, z: -19 + i * 3, need, state: "come", lost: -30 })); for (const f of w.foes) f.goal = { x: 0, z: -30 }; begin(w); veil.a = veil.to = 0; w.water = water;
   },
-  /** A player made of code takes the hands: ghost({ reads: 0.9 }), ghost(null). */
   /** Tests: so many steps in every picture. */
   hurry(n = 1) { hurry = n; },
+  /** A player made of code takes the hands: ghost({ reads: 0.9 }), ghost(null). */
   ghost(o) { ghost = o ? bot(o, rngOf(o.seed ?? 5)) : null; }, bare(on = true) { document.body.classList.toggle("bare", on); }, audio, frame, viewer: view, stage: (fn) => { shots = fn; },
 };
 /** What the earlier nights would have left, played at once by the careful bot. */

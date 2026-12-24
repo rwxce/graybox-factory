@@ -1,0 +1,44 @@
+# THE THIRTEENTH BELL
+
+Each night the sea draws back for thirteen strokes of a bell, and you go down to a drowned city to steal the light that keeps yours alive.
+
+A first-person story with the look of an anime film, for desktop and mobile browsers. Five nights, a last bell and three endings; about 20 minutes. In Catalan, Spanish and English.
+
+## Play
+
+Use a current browser with sound on. From this directory run `npm ci` and `npm run dev -- --host`, then open the URL Vite prints. For a standalone copy run `npm run build` and open `dist/ThirteenthBell.html`; everything is inside the file.
+
+Go down when the sea opens. Every home with a lit window holds an ember: take it, and count the strokes. From the ninth the water rises; at the thirteenth the sea closes. A full lantern lights the street and calls those who guard it. At dawn, share what you brought among five districts. You rarely have enough.
+
+| Action | Mouse and keys | Touch |
+| --- | --- | --- |
+| Walk | WASD | Left thumb |
+| Look | Mouse, held by the game | Drag on the right |
+| Run | Shift | Push the stick to its edge |
+| Strike | Left button | Strike |
+| Guard, as the blow lands | Right button | Guard |
+| Dodge, the blow that cannot be guarded | Space and a direction | Dodge |
+| Use the hand: take, open, give back, spare | Hold E | Hold Hand |
+| Cover the lantern | Hold Q | Hold Lantern |
+| Pause and map | Escape | Top corner |
+
+## How it works
+
+- **The bell is the clock.** There is no timer on the screen: thirteen strokes, eighteen seconds each.
+- **Five embers fit in the lantern.** Each one makes you slower and easier to see, and those you fight harder. A wound knocks one out.
+- **Guard late, not early.** A guard at the right moment opens them. Two or three openings bring them to their knees; then finish, or hold the hand and spare them.
+- **Falling does not repeat the night.** The story goes on with fewer lights. Five dark districts end it; you can go back to any dawn.
+- **Saving** is automatic, at every dawn and every descent.
+
+## Build notes
+
+The rules are in `src/sim/`, without browser code; `src/view/` only draws them. Words are in `src/script.js` and `src/strings.js`, numbers to tune in `src/tuning.json`.
+
+- `npm run playtest` checks the tuning values and the fingers, proves the rules in Node (`tools/rules.mjs`) and plays in Chromium. `npm run test:webkit` plays the same in Safari's engine.
+- `node dev/hands-on.mjs` wins a fight with a real held mouse, and with fingers.
+- `node tools/fight.mjs` compares players who read the blows with players who guess. `npm run measure` plays whole stories against `dev/goal.json`. `node tools/length.mjs` says how long the story is.
+- `node dev/look.mjs shots <url>` takes the pictures of the look gate.
+- `node dev/stranger.mjs` plays from the shell, with time standing still between commands.
+- `npm run models` builds the models again from their scripts in `models/`, with Blender.
+
+The design is in `GAME.md`; credits are in `CREDITS.md`.

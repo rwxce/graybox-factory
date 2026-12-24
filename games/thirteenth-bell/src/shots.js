@@ -22,6 +22,6 @@ export async function shot(id, game, { newRun }) {
   else if (name === "talk") game.talk("day2");
   else if (name === "knees") game.talk("knees");
   else if (name === "nil") { game.talk("knees"); const d = game.menu.data.talk; d.at = Math.max(0, d.lines.findIndex((l) => l.who === "nil")); game.menu.show(); }
-  else game.menu.only("title", null, { wait: 0 });
+  else game.title();
   void newRun; await wait(900);
 }

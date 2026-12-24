@@ -1,0 +1,26 @@
+# Lessons for the next game
+
+Only what would help a completely different game. For `skills/learn-from-games`. No guide was changed.
+
+| What happened | Why the way of working let it | Suggestion |
+|---|---|---|
+| On a phone the game could be played but not looked around: every finger was reported at 0, 0 | the shared mouse code asks to hold the pointer on any click, also after a tap. While a page holds the pointer, the browser gives fingers no place. The template's phone test only pressed buttons | the shared mouse never asks for the pointer after a touch. **The other first-person games and the template probably have it.** The phone test drags the look and checks that the angle changed |
+| A guard tapped on the phone was over before the blow landed | the press lasted as long as the finger; a tap is 60 to 80 ms | a tapped action that has to meet a moment lasts at least as long as its window. Test each timed verb with a 70 ms tap |
+| The second night crashed; the first was perfect | everything had been tried from the start of the first | before calling a loop done, play it twice in the same page, through the menu |
+| Enemies stopped at door frames, or two waited for each other for ever | the path was checked with a thinner body than the one that walks it; the turn to attack had nobody to take it back | one body size for both. A measure "seconds with somebody hunting and nothing happening", which has to be 0 |
+| The length on the approved page was twice the real one (45 to 55 minutes against 20) | it was guessed from the list of contents | write "a guess" beside a length until a scripted player has walked the grey boxes, and tell the person at that moment |
+| A goal was missed, and then how it is counted was changed | the first night cannot be lost, and nobody had said whether it counts | write in `goal.json` which rounds count before the first try. If it changes later, keep both numbers |
+| Simulated players won 97% by reading, and that proved nothing about the screen | they read the state, not the picture | a stranger says in its own words how it knew *when*. That is the test of a tell |
+| No tool could play a first-person game by hand | `play.mjs` cannot hold the mouse, and an agent needs seconds to think where a person has half a one | `dev/stranger.mjs`: a real held mouse, keys and fingers, **time stands still between commands**, and `film 6 150` shows a movement as a sheet. Worth joining to the kit |
+| The look check kept things of the shot before | all its shots run in the same page | each shot starts by leaving whatever was on, or loads the page again |
+| Measures cut at 64 KB | the script left with `process.exit` before the pipe was empty | set `process.exitCode`, or wait for the write |
+| One fault three looks in a row: coral "like pieces laid on cloth" | repairs moved and trimmed the pieces; the way of making them was the fault | the second time a critic repeats a fault, change the method and not the numbers. That is what turned the sea from a flat panel into a waterfall |
+
+**Worth repeating**
+
+- **One street with its final look before any other model.** Three rounds on one picture settled ink, light, water and colour for everything that came after.
+- **Two hearts tried at once**: the fight in grey boxes by one agent, the look in one street by others. Neither waited.
+- **The rules in Node, without a screen**: 60 whole stories in a minute. The numbers told that greed cost nothing, and gave the best rule of the game: a wound knocks out an ember.
+- **Players that guess, beside players that read**: if guessing wins, the fight is wrong.
+- **The brief for the next makers written while the critic looks**, so that they start the minute the gate opens.
+- **The icon is a picture of the game's own model.**
