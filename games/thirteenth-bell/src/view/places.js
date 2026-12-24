@@ -15,6 +15,8 @@ import { STROKES } from "./water.js";
 
 const TOP = 300; // fixed: the floor of the tower, as view.js has it
 const DISTRICTS = ["forge", "infirmary", "ropewalk", "archive", "harbour"]; // the order of the cards on the day screen, so it is the order in the picture
+const BLOWS = [0, 1.6, 3.2]; // fixed: seconds from the choice to each blow on the bell: the crack runs, the first pieces fall, it comes apart. The sound keeps the same times
+const LOOSE = [[0, 1.6], [12, 1.95], [2, 2.5]]; // fixed: the shards that go before the last blow, and when
 const MOTES = 700; // fixed: flakes of light or drops of sea in the air
 const tall = () => innerHeight > innerWidth; // an upright phone sees half as wide
 
@@ -108,13 +110,49 @@ void main() { float on = uLit[int(vOwn.x + 0.5)], v = vAt.y, n = 0.6 * soft(vec2
 }
 
 /** Light that falls like snow, or the sea that falls as rain, in a box round a point. */
+/** The light in the cracks of the bell. uT: seconds since the first blow. */
+const cracks = (uT) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { ...air, uT }, vertexShader: "out vec2 vUv2; out vec3 vNormalV; out float vDepth; void main() { vUv2 = uv; vNormalV = normalMatrix * normal; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }",
+  fragmentShader: `${AIR}\nin vec2 vUv2; in vec3 vNormalV; in float vDepth; uniform float uT;
+void main() {
+  float blow = floor(vUv2.x * 0.5 + 0.001), across = abs((vUv2.x - blow * 2.0 - 0.05) / 0.9 - 0.5) * 2.0, up = vUv2.y, since = uT - blow * ${BLOWS[1].toFixed(1)}, last = uT - ${BLOWS[2].toFixed(1)};
+  float jag = texture(uPaint, vec2(up * 1.9 + blow * 0.3, across * 0.05 + blow * 0.21)).r - 0.5, run = 1.15 * (1.0 - exp(-4.5 * max(since, 0.0))) * step(0.0, since); if (blow > 1.5) run *= 0.0;
+  if (up > run + jag * 0.1 || last > 0.0 || (blow < 0.5 && uT > ${LOOSE[0][1].toFixed(2)} && up < 0.42)) discard;
+  float wide = (0.07 + 0.10 * min(uT / ${BLOWS[2].toFixed(1)}, 1.0) + 0.16 * exp(-3.0 * max(since, 0.0))) * (1.0 - 0.45 * up) * smoothstep(-0.02, 0.12, run - up) + jag * 0.16; if (across > wide) discard;
+  float core = smoothstep(wide * 0.75, wide * 0.35, across), beat = 0.92 + 0.08 * sin(uTime * 23.0 + up * 9.0); put(vec4(mix(vec3(0.98, 0.60, 0.22), vec3(1.0, 0.93, 0.70), core) * beat, 1.0), vNormalV * vec3(0.0, 0.0, 1.0), vDepth, 905.0);
+}` });
+/** The light that comes out of the bell: broken rays round it, never a white screen. It stands inside, so the bronze that is left cuts it. */
+const blaze = (uT) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...VEIL, uniforms: { ...air, uT }, vertexShader: "out vec2 vAt; void main() { vAt = uv * 2.0 - 1.0; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); mv.xy += position.xy; gl_Position = projectionMatrix * mv; }",
+  fragmentShader: `${AIR}\nin vec2 vAt; uniform float uT; ${STROKES} ${LAY}
+void main() {
+  float r = length(vAt), turn = atan(vAt.y, vAt.x) / 6.2831853 + 0.5, first = 0.30 * smoothstep(0.0, 0.3, uT) + 0.30 * smoothstep(${BLOWS[1].toFixed(1)}, ${(BLOWS[1] + 0.25).toFixed(2)}, uT), last = uT - ${BLOWS[2].toFixed(1)}, power = last < 0.0 ? first : 0.6 + 0.4 * smoothstep(0.0, 0.12, last) - 0.75 * smoothstep(0.5, 2.6, last);
+  float n = 0.6 * around(turn + uT * 0.006, 23.0, 1.0 + uT * 0.35) + 0.4 * around(turn - uT * 0.01, 61.0, 7.0 + uT * 0.6), reach = 0.25 + 0.75 * power, ray = smoothstep(0.50, 0.62, n) * smoothstep(reach, reach * 0.15, r) * 0.5, heart = pow(max(0.0, 1.0 - r / (0.16 + 0.22 * power)), 1.6);
+  lay(mix(vec3(0.98, 0.62, 0.26), vec3(1.0, 0.90, 0.62), clamp(heart * 1.5, 0.0, 1.0)), (ray * power + heart * 0.85) * smoothstep(0.0, 0.2, power));
+}` })); m.frustumCulled = false; m.renderOrder = 3; return m; };
+/** Dust of bronze, drops of sea and sparks, thrown out of the bell at every blow. */
+function dust(uT, count) {
+  const r = random(61), from = [], way = [], uv = [], index = [];
+  for (let i = 0; i < count; i++) { const a = r() * 6.283, k = i % 5 < 1 ? 0 : i % 5 < 2 ? 1 : 2, h = r() * 2.2, w = 1.5 - 0.3 * h, out = 0.5 + r() * (k + 1) * 0.9, kind = r(); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { from.push(Math.sin(a) * w, h, Math.cos(a) * w); way.push(Math.sin(a) * out, r.up = k + 0.3, Math.cos(a) * out, kind); uv.push(x, y); } const v = i * 4; index.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(from, 3)); g.setAttribute("way", new THREE.Float32BufferAttribute(way, 4)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(index);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...VEIL, blendSrcAlpha: THREE.OneFactor, uniforms: { ...air, uT }, vertexShader: `in vec4 way; out vec2 vAt; out float vKind, vAge; uniform float uT; void main() { vAt = uv; vKind = way.w; float blow = floor(way.y), age = uT - blow * ${BLOWS[1].toFixed(1)} - way.w * 0.12; vAge = age; float slow = way.w < 0.4 ? 0.25 : 1.0, up = 0.6 + 2.4 * fract(way.w * 17.3); vec3 p = position + vec3(way.x, 0.0, way.z) * age * (slow < 1.0 ? 0.6 : 1.3); p.y += up * age * slow - 4.9 * age * age * slow * slow * 1.4; vec4 mv = modelViewMatrix * vec4(p, 1.0); float s = way.w < 0.4 ? 0.10 + 0.22 * max(age, 0.0) : 0.022 + 0.03 * fract(way.w * 7.7); mv.xy += uv * vec2(s, way.w > 0.7 ? s * 2.6 : s); gl_Position = age < 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mv; }`,
+    fragmentShader: `${AIR}\nin vec2 vAt; in float vKind, vAge; ${LAY} void main() { float r = length(vAt), puff = vKind < 0.4 ? 1.0 : 0.0, a = mix(smoothstep(1.0, 0.6, r), smoothstep(1.0, 0.2, r + (texture(uPaint, vAt * 0.2 + vKind * 9.0).r - 0.5) * 0.9) * 0.30 * smoothstep(1.7, 0.2, vAge), puff); lay(puff > 0.5 ? vec3(0.62, 0.64, 0.56) : vKind < 0.7 ? vec3(1.0, 0.78, 0.40) : vec3(0.72, 0.88, 0.86), a * smoothstep(2.2, 1.4, vAge)); outColor.a *= vKind > 0.4 && vKind < 0.7 ? 1.0 : 0.0; }` }));
+  m.frustumCulled = false; m.renderOrder = 6; return m;
+}
+/** Under the sea in front of Vesper. A veil of water between one row of houses and the next, and the last one is the pane the picture is cut with: its edge is the skin of the sea. */
+const depths = (cover, edge) => paint(`${STROKES}${LAY} const vec3 DEEP = vec3(0.020, 0.075, 0.110), MID = vec3(0.050, 0.235, 0.290), LIT = vec3(0.26, 0.52, 0.52);
+void main() {
+  float t = uTime, x = vWorld.x, skin = 1.2 + 0.16 * sin(x * 0.55 + t * 0.8) + 0.09 * sin(x * 1.37 - t * 1.1) + 0.05 * sin(x * 3.1 + t * 1.6), down = skin - vWorld.y; if (down < 0.0) discard;
+  float n = soft(vec2(x * 0.05 + t * 0.03, down * 0.09)) * 0.6 + soft(vec2(x * 0.17 - t * 0.04, down * 0.22)) * 0.4, step2 = floor((down * 0.055 + (n - 0.5) * 0.35) * 5.0) / 5.0;
+  vec3 c = mix(MID, DEEP, clamp(step2, 0.0, 1.0)); float shaft = smoothstep(0.58, 0.70, soft(vec2((x + down * 0.45) * 0.16 + t * 0.02, 4.0))) * smoothstep(17.0, 0.0, down); c = mix(c, LIT, shaft * 0.28);
+  float cover = ${cover.toFixed(2)} + 0.20 * clamp(down / 26.0, 0.0, 1.0); ${edge ? "float w = 0.05 + 0.10 * soft(vec2(x * 0.9 + t * 0.3, 1.0)), foam = smoothstep(w + 0.05, w, down), under = smoothstep(1.5, 0.0, down + (n - 0.5) * 1.4); c = mix(c, LIT, under * 0.55); c = mix(c, vec3(0.93, 0.95, 0.88), foam); cover = max(cover, max(foam, under * 0.7));" : ""}
+  lay(c, cover);
+}`, {}, VEIL);
 function falling({ box: [w, h, d], at, colors, size, speed, long = 1, glow = 1, count = MOTES }) {
   const r = random(97), pos = [], seed = [], uv = [], index = [];
   for (let i = 0; i < count; i++) { const p = [r() * w, r() * h, r() * d], s = [r(), r()]; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(...p); seed.push(...s); uv.push(a, b); } const k = i * 4; index.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("seed", new THREE.Float32BufferAttribute(seed, 2)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(index);
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...VEIL, blendSrcAlpha: THREE.OneFactor, uniforms: { ...air, uBox: { value: new THREE.Vector4(w, h, d, speed) }, uAt: { value: new THREE.Vector3(...at) }, uA: { value: hex3(colors[0]) }, uB: { value: hex3(colors[1]) } },
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, ...VEIL, blendSrcAlpha: THREE.OneFactor, uniforms: { ...air, uBox: { value: new THREE.Vector4(w, h, d, speed) }, uAt: { value: new THREE.Vector3(...at) }, uA: { value: hex3(colors[0]) }, uB: { value: hex3(colors[1]) }, uMuch: { value: 1 } },
     vertexShader: `in vec2 seed; out vec2 vAt, vSeed; out float vFar; uniform vec4 uBox; uniform vec3 uAt; uniform float uTime; void main() { vAt = uv; vSeed = seed; vec3 p = position; p.y = mod(p.y - uTime * uBox.w * (0.6 + 0.8 * seed.x), uBox.y); p.xz += vec2(sin(uTime * 0.5 + seed.y * 40.0), cos(uTime * 0.4 + seed.x * 40.0)) * ${long > 1 ? "0.05" : "0.45"}; vec4 mv = viewMatrix * vec4(p + uAt, 1.0); vFar = -mv.z; float s = ${size.toFixed(4)} * (0.5 + seed.y); mv.xy += uv * vec2(s, s * ${long.toFixed(1)}); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `${AIR}\nin vec2 vAt, vSeed; in float vFar; uniform vec3 uA, uB; ${LAY} void main() { float r = length(vAt), a = smoothstep(1.0, 0.55, r) * smoothstep(0.8, 2.5, vFar) * smoothstep(60.0, 25.0, vFar); lay(mix(uA, uB, vSeed.y), a * ${long > 1 ? "0.5" : "0.95"}); outColor.a *= ${glow.toFixed(1)}; }` }));
+    fragmentShader: `${AIR}\nin vec2 vAt, vSeed; in float vFar; uniform vec3 uA, uB; uniform float uMuch; ${LAY} void main() { float r = length(vAt), a = uMuch * smoothstep(1.0, 0.55, r) * smoothstep(0.8, 2.5, vFar) * smoothstep(60.0, 25.0, vFar); lay(mix(uA, uB, vSeed.y), a * ${long > 1 ? "0.5" : "0.95"}); outColor.a *= ${glow.toFixed(1)}; }` }));
   m.frustumCulled = false; m.renderOrder = 7; return m;
 }
 
@@ -154,6 +192,42 @@ export async function createPlaces({ quality = 2, people = null, sky = null } = 
   const stage = () => { const g = new THREE.Group(); g.userData.cast = []; return g; };
   const swing = (t, k = 1) => (Math.sin(t * 1.25) * 0.10 + Math.sin(t * 0.43 + 1) * 0.05) * k * (calm() ? 0.25 : 1);
 
+  /** The bell in its pieces, ready behind the whole one. */
+  function wreck(g, bell) {
+    const uT = { value: 0 }, w = new THREE.Group(), shards = stand(Array.from({ length: 14 }, (_, i) => ({ piece: `shard${i}`, at: [0, 0, 0] }))), crown = stand([{ piece: "bellcrown", at: [0, -3.55, 0] }]), r = random(77), inside = new THREE.Mesh(toGeometry(pieces.get("bellcracks").inside), cracks(uT)), light = blaze(uT), bits = dust(uT, fine ? 260 : 130), rain = falling({ box: [26, 16, 24], at: [-10, TOP - 1, -22], colors: ["#cfe6df", "#8fc7c4"], size: 0.018, speed: 9, long: 26, glow: 0.1, count: fine ? MOTES : MOTES / 2 });
+    inside.position.y = -3.55; inside.frustumCulled = false; light.position.y = -2.2; bits.position.y = -3.55; crown.visible = inside.visible = false; bell.add(crown, inside, light, bits); light.visible = bits.visible = false; w.add(shards); w.visible = rain.visible = false; g.add(w, rain);
+    const list = shards.userData.entries.map((e, i) => {
+      const at = pieces.get(`shard${i}`).paint[0].data.pos, lo = [9, 9, 9], hi = [-9, -9, -9]; for (let k = 0; k < at.length; k++) { lo[k % 3] = Math.min(lo[k % 3], at[k]); hi[k % 3] = Math.max(hi[k % 3], at[k]); }
+      const c = new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2), l = Math.hypot(c.x, c.z) || 1, go = LOOSE.find(([k]) => k === i)?.[1] ?? BLOWS[2] + (i % 2 ? 0.05 : 0.16) + r() * 0.12, push = go < BLOWS[2] ? 0.7 : 1.1 + r() * 1.2;
+      return { e, c, go, v: new THREE.Vector3((c.x / l) * push, go < BLOWS[2] ? 0.3 : 0.9 + r() * 1.2, (c.z / l) * push), axis: new THREE.Vector3(r() - 0.5, (r() - 0.5) * 0.5, r() - 0.5).normalize(), spin: (r() < 0.5 ? -1 : 1) * (1.4 + r() * 2), from: new THREE.Matrix4() };
+    });
+    return { uT, w, crown, inside, light, bits, rain, list, on: false };
+  }
+  const SPUN = new THREE.Matrix4(), HELD = new THREE.Matrix4(), LIP = new THREE.Matrix4().makeTranslation(0, -3.55, 0), GRAVITY = 7.5; // fixed: a little under the true one, so the eye can follow a piece
+  /** The bell breaks: t seconds since the first blow, or null: it is whole. */
+  function shatter(g, t) {
+    const u = g.userData, w = u.wreck, on = t !== null; if (!on && !w.on) return;
+    w.on = on; u.bell.children[0].visible = !on; for (const o of [w.w, w.crown, w.inside, w.light, w.bits, w.rain]) o.visible = on; heavens.uTorn.value = on ? 0.40 * Math.min(1, Math.max(0, (t - BLOWS[1]) / 2)) ** 0.7 : 0; if (!on) return;
+    w.uT.value = t; w.rain.material.uniforms.uMuch.value = Math.min(1, Math.max(0, (t - BLOWS[1]) / 1.2)); u.bell.updateMatrixWorld(true); const floor = TOP + 0.16;
+    for (const s of w.list) {
+      const a = t - s.go; if (a < 0) { s.from.multiplyMatrices(u.bell.matrixWorld, LIP); s.e.batch.setMatrixAt(s.e.id, s.from); continue; }
+      const p = s.at ??= new THREE.Vector3(), start = p.copy(s.c).applyMatrix4(s.from), y0 = start.y, x = start.x + s.v.x * a, z = start.z + s.v.z * a, down = (s.v.y + Math.sqrt(s.v.y ** 2 + 2 * GRAVITY * Math.max(0.01, y0 - floor - 0.12))) / GRAVITY, lands = Math.abs(start.x + s.v.x * down) < 7 && start.z + s.v.z * down > -6.7, k = lands ? Math.min(a, down) : a, late = Math.max(0, a - down), slid = 1 - Math.exp(-late * 5);
+      if (lands && late > 0) p.set(start.x + s.v.x * (down + slid * 0.12), floor + 0.12 + 0.16 * Math.abs(Math.sin(Math.min(late, 0.36) / 0.36 * Math.PI)), start.z + s.v.z * (down + slid * 0.12)); else p.set(x, y0 + s.v.y * a - (GRAVITY / 2) * a * a, z);
+      HELD.copyPosition(s.from).copy(s.from).setPosition(0, 0, 0); SPUN.makeRotationAxis(s.axis, s.spin * (k + (lands ? slid * 0.1 : 0))).multiply(HELD); s.e.batch.setMatrixAt(s.e.id, SPUN.multiply(HELD.makeTranslation(-s.c.x, -s.c.y, -s.c.z)).premultiply(HELD.makeTranslation(p.x, p.y, p.z)));
+    }
+  }
+  /** The two cities, one over the other: under the skin of the sea, in front of the wall, the streets of the other one with their windows going out. */
+  function under(g) {
+    const d = new THREE.Group(), r = random(29), kinds = ["bayB_far", "bayC_far", "bayD_far", "bayA_far", "bayE_far", "bayF_far"], rows = [[-30, -14.2, 7], [-23, -16.5, 6.6], [-15, -21, 6.2], [-4, -28, 6], [6, -34, 6]], put2 = (list) => { const s = stand(list); d.add(s); return s.userData.entries; }, entries = [];
+    rows.forEach(([z, y, gap], j) => { const far = [], w = j < 3 ? 50 : 30; for (let x = -w + r() * 3; x < w; x += gap * (fine ? 1 : 1.7) * (0.8 + r() * 0.5)) far.push({ piece: kinds[Math.floor(r() * 6)], at: [x, y + r() * 2 - Math.abs(x) * 0.03, z + r() * 2], turn: (r() - 0.5) * 0.5, scale: 1 + r() * 0.25, lit: 1, tint: [0.42, 0.62, 0.70] }); if (j === 1) far.push({ piece: "tower", at: [-9, -23, -26], scale: 0.62, lit: 1, tint: [0.42, 0.62, 0.70] }); const mine = put2(far); entries.push(...mine); mine[0].batch.parent.userData.near = j > 2; });
+    const sheet = (z, m, order) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(260, 90), m); q.position.set(0, -43.5, z); q.renderOrder = order; q.frustumCulled = false; d.add(q); return q; };
+    const back = sheet(-33.4, depths(0.98, false), 1); back.material.depthWrite = true; sheet(-26.6, depths(0.20, false), 2); sheet(-18.2, depths(0.16, false), 3); d.userData = { entries, mid: sheet(-8, depths(0.12, false), 4), pane: sheet(-6, depths(0.10, true), 6), top: plane(700, 300, 0, 0.85, 0, water([0, 0, 0, 0.35], 0.55, "#fff0cf")), near: d.children.filter((c) => c.userData.near) }; d.add(d.userData.top);
+    // Those who sing, along the edge of the wall.
+    if (people) { const cast = []; for (const [x, z, y] of [[-17, -34.8, 3], [-4, -34.8, 3], [9, -34.8, 3], [21, -34.8, 3]].slice(0, fine ? 4 : 2)) { const f = people.spawn("crowd"); if (!f) continue; f.group.position.set(x, y, z); d.add(f.group); cast.push(f.group); } d.userData.sing = cast; }
+    g.add(d); entries.forEach((e) => { e.off = r(); e.was = 1; }); return d;
+  }
+
+  const spot = new THREE.Vector3();
   const build = {
     // The steps going down into the sea that stands at their foot.
 title() {
@@ -215,7 +289,7 @@ title() {
       for (let i = 0; i < (fine ? 26 : 7); i++) { const a = (i / (fine ? 26 : 7)) * Math.PI * 2, d = 19 + r() * 26; items.push({ piece: kinds[Math.floor(r() * 6)], at: [Math.cos(a) * d, TOP - 24 + r() * 3, Math.sin(a) * d], turn: r() * 6, scale: 1.5, lit: r() < 0.3 ? 1 : 0 }); }
       g.add(stand(items)); const bell = stand([{ piece: "bell", at: [0, -3.55, 0] }]); bell.position.set(4.7, TOP + 6.9, -7.0); g.add(bell); g.userData.bell = bell; g.userData.nilAt = new THREE.Vector3(); g.userData.bellAt = new THREE.Vector3(4.7, -7, 1); const floor = plane(14.8, 14.8, 0, TOP + 0.004, 0, wet(g.userData.nilAt, g.userData.bellAt)); floor.renderOrder = 1; g.add(floor);
       const veil = new THREE.Mesh(new THREE.PlaneGeometry(120, 26), paint(`${STROKES}${LAY} void main() { float n = soft(vWorld.xy * 0.10 + uTime * 0.05) * 0.6 + soft(vWorld.xy * 0.24 - uTime * 0.08) * 0.4; float a = smoothstep(0.36, 0.72, vUv2.y) * 1.25 + (n - 0.5) * 0.9 - 0.1; lay(mix(uFar, uMistLow, 0.12 + 0.3 * n), a * 0.75 * smoothstep(0.0, 0.05, vUv2.x)); }`, {}, VEIL)); veil.position.set(46, TOP + 33, -43); veil.renderOrder = 5; g.add(veil);
-      g.userData.nil = null; { const b = bell.children[0], own = b.onBeforeRender; b.onBeforeRender = function (...a) { move(); own.apply(this, a); }; } return g; // nobody calls update in the duel, so the bell keeps its own time
+      g.userData.nil = null; g.userData.wreck = wreck(g, bell); { const b = bell.children[0], own = b.onBeforeRender; b.onBeforeRender = function (...a) { move(); own.apply(this, a); }; } return g; // nobody calls update in the duel, so the bell keeps its own time
     },
     // Her own house, with the table laid for four.
     home() {
@@ -223,14 +297,16 @@ title() {
     },
     // The square of the living city: every window lit, light falling like snow.
     alive() {
-      const g = stage(); g.add(falling({ box: [44, 16, 40], at: [-22, -0.4, -126], colors: ["#ffb347", "#ffe2a0"], size: 0.05, speed: 0.55, count: fine ? MOTES : MOTES / 2 }));
+      const g = stage(); g.add(g.userData.snow = falling({ box: [44, 16, 40], at: [-22, -0.4, -126], colors: ["#ffb347", "#ffe2a0"], size: 0.05, speed: 0.55, count: fine ? MOTES : MOTES / 2 }));
       person(g, "elna", [-1.25, -0.4, -97.2], 0.35); for (const [k, x, z, t] of [["folk3", 1.0, -98.6, -0.5], ["folk1", 1.75, -98.9, -0.75], ["folk0", 5.4, -101.5, -2.4], ["folk2", 4.3, -100.9, 0.9], ["folk2", -5.6, -102, 1.2], ["folk1", -6.6, -101.6, 0.7], ["folk0", -3.9, -109.5, 0.2], ["folk3", -8.5, -106, 1.4], ["folk1", 8.6, -106.5, -1.1]].slice(0, fine ? 9 : 5)) person(g, k, [x, -0.4, z], t); return g;
     },
     // The bell is broken. The steps are full of people of both cities, and the sea falls as rain.
     both() {
-      const g = stage(); g.add(stand([{ piece: "brokenbell", at: [-2.5, 0, -1.9], turn: 0.4, scale: 0.9 }]));
+      const g = stage(); const lean = { at: [-2.45, 0.20, -2.3], turn: Math.PI + 0.12, pitch: 0.05, roll: 0.15 }, gone = [0, 12, 13]; // what is left standing, with the hole towards you; the rest lies round it
+      const lies = (i, x, y, z, turn, pitch, roll = 0) => { const p = pieces.get(`shard${i}`).paint[0].data.pos, c = new THREE.Vector3(); for (let k = 0; k < p.length; k += 3) c.add(spot.set(p[k], p[k + 1], p[k + 2])); c.multiplyScalar(-3 / p.length).applyEuler(new THREE.Euler(pitch, turn, roll, "YXZ")); return { piece: `shard${i}`, at: [x + c.x, y + c.y, z + c.z], turn, pitch, roll }; };
+      g.add(stand([...Array.from({ length: 14 }, (_, i) => i).filter((i) => !gone.includes(i)).map((i) => ({ piece: `shard${i}`, ...lean })), lies(0, -1.35, 0.2, -5.0, 0.5, -1.35), lies(12, -3.0, 0.22, -5.3, 2.4, -1.4), lies(13, -4.3, 0.42, -4.3, 2.9, -0.7, 0.2)]));
       for (const [x, y, z, t] of [[-0.2, 1.2, 2.2, Math.PI], [0.3, 2.4, 4.2, Math.PI], [-0.1, 3.9, 6.7, Math.PI], [0.2, 5.4, 9.2, Math.PI]].slice(0, fine ? 4 : 3)) person(g, "crowd", [x, y, z], t);
-      for (const [k, x, z, t] of [["folk1", 1.9, -2.6, Math.PI + 0.5], ["folk3", 1.3, -2.2, Math.PI + 0.3], ["folk0", -3.2, -2.4, 2.4], ["folk2", 3.1, -5.2, -2.2], ["elna", 0.55, -4.6, 0.2]]) person(g, k, [x, 0, z], t);
+      for (const [k, x, z, t] of [["folk1", 2.35, -2.6, Math.PI + 0.5], ["folk3", 1.8, -2.3, Math.PI + 0.3], ["folk0", 3.7, -3.2, 2.6], ["folk2", 3.1, -5.2, -2.2], ["elna", 1.15, -4.6, -0.1]].filter(([k]) => fine || k !== "folk0")) person(g, k, [x, 0, z], t); nil(g, [0.1, 0, -3.7], Math.PI - 0.5, "Stand");
       g.add(falling({ box: [26, 18, 34], at: [-13, 0, -20], colors: ["#cfe6df", "#fff0cf"], size: 0.016, speed: 9, long: 30, glow: 0.2, count: fine ? MOTES : MOTES / 2 })); return g;
     },
   };
@@ -244,12 +320,12 @@ title() {
   let shown = null;
   function show(name) {
     if (name && !build[name]) name = "title"; if (name && !made.has(name)) { const g = build[name](); g.name = name; group.add(g); made.set(name, g); }
-    shown = name; { const n = made.get("tower")?.userData.nil; if (n) n.fig.group.visible = false; } for (const [k, g] of made) g.visible = k === name; sky?.stage?.(SKY[name] ?? null); kit.sight.all = kit.sight.calm = OVER.has(name); if (name && !OVER.has(name)) kit.group.visible = false;
+    heavens.uTorn.value = 0; heavens.uVesper.value = 1; kit.sight.open = false; { const was = made.get(shown); if (was) { was.userData.was = undefined; if (was.userData.wreck) shatter(was, null); } } shown = name; { const n = made.get("tower")?.userData.nil; if (n) n.fig.group.visible = false; } for (const [k, g] of made) g.visible = k === name; sky?.stage?.(SKY[name] ?? null); kit.sight.all = kit.sight.calm = OVER.has(name); if (name && !OVER.has(name)) kit.group.visible = false;
   }
   const last = { time: 0 }, MIST = { wall: [34, 215, 5, 0.35], tower: [26, 190, 5, 0], title: [16, 110, 3, 0.35] }; // fixed: how far one sees in each place
   /** What moves by itself: the clock is the one of the shaders, so it also runs in the duel, where nobody calls update. */
   function move() {
-    const g = made.get(shown), t = air.uTime.value, dt = Math.min(0.1, Math.max(0, t - last.time)); last.time = t; if (!g) return; const far = MIST[shown]; if (far) { const more = shown === "wall" && tall() ? 95 : 0; air.uMistRange.value.set(far[0] + more, far[1] + more * 1.4); air.uMistBank.value.set(far[2], far[3]); }
+    const g = made.get(shown), t = air.uTime.value, dt = Math.min(0.1, Math.max(0, t - last.time)); last.time = t; if (!g) return; const far = g.userData.mist ?? MIST[shown]; if (far) { const more = shown === "wall" && tall() ? 95 : 0; air.uMistRange.value.set(far[0] + more, far[1] + more * 1.4); air.uMistBank.value.set(far[2], far[3]); }
     const u = g.userData; if (u.lamp) u.lamp.rotation.set(swing(t + 1.3, 0.5), 0, swing(t)); if (u.bell) u.bell.position.x = tall() ? 3.3 : 4.7; if (u.bell) u.bell.rotation.set(swing(t * 0.6, 0.22), 0, swing(t * 0.6 + 2, 0.16));
     if (u.nilAt) { const b = kit.water.bodies[0], n = u.nil?.fig.group; if (b.w > 0) u.nilAt.set(b.x, b.y, 1); else if (n?.visible) u.nilAt.set(n.position.x, n.position.z, 1); else u.nilAt.z = 0; u.bellAt.x = u.bell.position.x; }
     for (const c of u.cast) if (c.fig.group.visible) c.fig.pose?.(c.pose, t + c.off, dt);
@@ -264,6 +340,26 @@ title() {
     for (const c of g.children) for (const e of c.userData.entries ?? []) { const d = e.it.d; if (d === undefined || d < 0) continue; const v = u.lit.value[d], gone = want[d] < 0; if (e.it.shut) e.batch.setVisibleAt(e.id, gone); if (e.it.closed) e.batch.setVisibleAt(e.id, !gone && v < 0.5); tone(e, v, gone ? 0.30 : 0.42 + 0.66 * v, gone ? 1.35 : 1 - v); }
     if (u.corb) u.corb.fig.group.visible = want[4] >= 0 && !talking; if (u.oda) u.oda.fig.group.visible = !talking;
   }
+  /** Seconds since this stage began: the bell breaking, or the picture of an ending. main.js tells it (about.t); without it, counted from the first call. */
+  let since = { key: null, at: 0 };
+  const framed = (about) => !!about && (!!about.picture || (about.t !== undefined && ["vesper", "below", "break", "dark"].includes(about.scene))); // the picture itself, and the same place behind the last panel
+  function clock(name, about) { const key = `${name} ${about?.breaking ? "breaking" : framed(about) ? about.scene : ""}`; if (about?.t !== undefined) return about.t; if (since.key !== key) since = { key, at: air.uTime.value }; return air.uTime.value - since.at; }
+  const ease = (t, long) => { const k = Math.min(1, Math.max(0, t / long)); return k * k * (3 - 2 * k); };
+  /** The last thing seen of each ending: set out once when it begins, put away when it is over. */
+  function picture(g, on, about, t) {
+    const u = g.userData, up = tall();
+    if (shown === "wall") {
+      if (on && !u.under) u.under = under(g); if (!u.under) return; const d = u.under, q = d.userData, dark = about?.scene === "dark"; d.visible = on; u.walk.visible = !on; g.children[0].visible = !on; if (!on) { u.mist = null; return; } u.mist = [60, 330, 5, 0];
+      q.pane.position.z = up ? 14 : -6; q.mid.position.z = up ? 1 : -8; for (const c of q.near) c.visible = up; q.top.position.z = q.pane.position.z - 150; for (const f of q.sing ?? []) f.visible = !dark; if (dark) for (const c of g.children) for (const e of c.userData.entries ?? []) if (e.it.piece === "lighthouse") tone(e, 0, 0.45, 1);
+      for (const e of q.entries) { const v = dark ? 0 : 1 - ease(t - 0.8 - e.off * 4, 0.5); if (Math.abs(v - e.was) > 0.02 || (v === 0 && e.was > 0)) tone(e, (e.was = v), 0.55 + 0.45 * v); }
+    }
+    if (shown === "alive") {
+      if (on && !u.open) { u.open = stand([{ piece: "open_own", at: [-46, 0, -69], turn: Math.PI / 2, lit: 1 }]); g.add(u.open); u.home = [["elna", -45.1, -68.6, 1.45], ["folk3", -44.2, -67.9, 1.2], ["folk0", -41.6, -72.6, 2.2], ["folk1", -40.6, -73.0, -1.0], ["folk2", -34.6, -74.4, 2.6], ["folk1", -37.6, -63.4, -2.2]].slice(0, fine ? 6 : 4).map(([k, x, z, turn]) => person(g, k, [x, 0, z], turn)).filter(Boolean); }
+      if (u.open) { u.open.visible = on; for (const c of u.cast) c.fig.group.visible = u.home.includes(c) === on; } kit.sight.open = on; u.snow.material.uniforms.uAt.value.set(...(on ? [-52, 0, -88] : [-22, -0.4, -126])); heavens.uVesper.value = on ? 1 - ease(t - 0.8, 4) : 1;
+      if (on !== !!u.was) { u.was = on; sky?.stage?.(on ? { up: 14, turn: -1.88, x: -40, z: -119 } : SKY.alive ?? null); }
+    }
+    if (shown === "both") { heavens.uTorn.value = on ? 0.34 + 0.1 * ease(t, 6) : 0; if (on !== !!u.was) { u.was = on; sky?.stage?.(on ? {} : SKY.both); } }
+  }
   const swung = (x, y, z, t) => [x + Math.sin(swing(t)) * 0.45, y - 0.5, z];
   const DAWN_LIGHTS = [[-39, 9, -58, 13], [-22, 14, -74, 9], [0, 11, -56, 11], [23, 17, -69, 10], [40, 7, -60, 10]]; // fixed: x, y, z, reach of the light in front of each district
 
@@ -271,6 +367,16 @@ title() {
     group, show, build: (name) => { show(name); return made.get(name); },
     at(name, about, time) {
       const up = tall(), t = air.uTime.value, low = about?.knees || about?.scene === "knees" ? 0.85 : 0; void time; // low: he kneels, so she looks down
+      const s = clock(name, about), pan = calm() ? 0 : ease(s, 7), flat = innerWidth > innerHeight * 1.95 ? 0.7 : 0; // a phone lying down sees less up and down: the feet stay in
+      if (about?.breaking && name === "tower") {
+        let j = 0; if (!calm()) for (const b of BLOWS) if (s >= b) j += Math.exp(-(s - b) * 6) * Math.sin((s - b) * 46) * (b === BLOWS[2] ? 0.09 : 0.055);
+        return { from: up ? [1.6 + j * 0.5, TOP + 1.4 + j, 0.7 - s * 0.05] : [1.55 + j * 0.5, TOP + 1.3 + j, -0.3 - s * 0.05], look: up ? [2.7, TOP + 3.5 + j * 1.5, -7] : [3.5, TOP + 3.35 - flat * 0.3 + j * 1.5, -7], hour: "night", city: false };
+      }
+      if (framed(about)) switch (name) {
+        case "wall": return { from: up ? [1, 9 - 3 * pan, 47] : [-3 + 5 * pan, 4.6, 17 - 2 * pan], look: up ? [1, -4 - 2 * pan, -30] : [0.5 + 2 * pan, 2.4 - 1.6 * pan, -40], hour: "dawn", city: false, lamps: false };
+        case "alive": return { from: up ? [-33.5, 1.7, -64.6] : [-31.5 - 2 * pan, 1.7, -65.0], look: up ? [-46, 5.4 + pan, -69.4] : [-46, 4.5 - flat + pan, -68.2 - pan], hour: "alive", night: 5, alive: true, ember: [-44.6, 1.7, -69, 8] };
+        case "both": return { from: up ? [0.6, 1.25, -12.6 + 0.8 * pan] : [2.6 - 1.2 * pan, 1.15, -9.2], look: up ? [-0.2, 5.0, 6] : [-0.9 - 0.3 * pan, 3.6 + 0.5 * pan, 4], hour: "alive", night: 5, alive: true, ember: [0.9, 1.8, -7, 9] };
+      }
       switch (name) {
         case "steps": return up ? { from: [0.9, 7.1, 10.4], look: [-0.35, 4.1, 0], hour: "night", night: 1, ember: [...swung(1.85, 5.53, 4.3, t), 6] } : { from: [1.2, 6.9, 10.2], look: [-0.4, 4.4, 0], hour: "night", night: 1, ember: [...swung(1.85, 5.53, 4.3, t), 6] };
         case "wall": return up ? { from: [0, 24.6, 86.6], look: [0, -13.6, -10], hour: "dawn", city: false, lamps: false } : { from: [0.3, 19.3, 3.3], look: [0.3, 12.2, -40], hour: "dawn", city: false, lamps: false };
@@ -287,9 +393,10 @@ title() {
       if (shown === "wall") { const up = tall(); g.userData.walk.position.set(0, up ? 22.3 : 17, up ? 83 : 0); g.userData.walk.scale.setScalar(1); const [a, b] = g.userData.cast; a?.fig.group.position.setX(up ? -1.45 : -3.1); b?.fig.group.position.setX(up ? 1.55 : 3.2); light(g, about);
         const u = g.userData.walk.userData; u.origin.copy(g.userData.walk.position); u.calm.value = up ? 1.0 : 3.2; u.things.forEach((h, i) => { const x = up ? h.up : h.wide; h.o.position.x = x; u.marks[i].set(x, -4.12 + 0.6, h.half, h.high); }); u.row.forEach((o, i) => { o.position.x = (up ? -0.15 : -1.85) + i * (up ? 0.27 : 0.44); }); [a, b].forEach((c, i) => { const f = c?.fig.group, on = f?.visible; u.marks[4 + i].set(f?.position.x ?? 0, f?.position.z ?? 0, 0.36, on ? 1.7 : 0); });
         for (let i = 0; i < LAMPS; i++) { const l = DAWN_LIGHTS[i]; if (l) lamps[i].set(l[0], l[1], l[2], l[3] * g.userData.lit.value[i]); } }
+      const t = clock(shown, about); if (shown === "wall" || shown === "alive" || shown === "both") picture(g, framed(about), about, t);
       if (shown === "home") { lamps[0].set(2.7, 1.5, -1.5, 4.2); lamps[1].set(0, 0.8, -4.2, 3.6); for (let i = 2; i < LAMPS; i++) lamps[i].set(0, -100, 0, 0); }
-      if (shown === "tower") { let n = g.userData.nil; const scene = !!about; if (scene && !n) n = g.userData.nil = nil(g, [0.2, TOP, -1.7], 0.15, "Stand"); if (n) { n.fig.group.visible = scene; n.pose = about?.knees || about?.scene === "knees" ? "Kneel" : "Stand"; } }
-      move();
+      if (shown === "tower") { let n = g.userData.nil; const scene = !!about; if (scene && !n) n = g.userData.nil = nil(g, [0.2, TOP, -1.7], 0.15, "Stand"); if (n) { n.fig.group.visible = scene; n.pose = about?.knees || about?.scene === "knees" ? "Kneel" : "Stand"; if (about?.breaking) { n.pose = "Kneel"; n.fig.group.position.set(tall() ? 1.0 : 0.9, TOP, -4.4); n.fig.group.rotation.y = Math.PI - 0.9; } else { n.fig.group.position.set(0.2, TOP, -1.7); n.fig.group.rotation.y = 0.15; } } }
+      move(); if (shown === "tower") { shatter(g, about?.breaking ? t : null); if (about?.breaking) lamps[0].set(g.userData.bell.position.x, TOP + 4.2, -5.6, 9 * Math.min(1, 0.35 + t * 0.2)); }
     },
   };
 }

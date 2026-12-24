@@ -61,7 +61,7 @@ const act = {
   /** The last point again, or the steps where the night began. */
   back(first = false) { menu.close(); input.mouse.grab(); if (first) points.length = 1; const since = world; begin(back(points.at(-1), since && since.night === points[0].night ? since : null)); tries++; save(run, points); },
   points: () => ({ many: points.length > 1, tries, stroke: points.at(-1)?.stroke ?? 1, embers: points.at(-1)?.embers ?? 0 }),
-  choose(k) { run.ending = k; run.over = true; const scene = { vesper: "endVesper", below: "endBelow", break: "endBreak" }[k], told = () => talk(scene, () => finale(k)); if (k === "break") picture({ place: "tower", about: { breaking: true, run } }, 4.2, told, "bellBreaks"); else told(); },
+  choose(k) { run.ending = k; run.over = true; const scene = { vesper: "endVesper", below: "endBelow", break: "endBreak" }[k], told = () => talk(scene, () => finale(k)); if (k === "break") picture({ place: "tower", about: { breaking: true, run } }, 5.4, told, "bellBreaks"); else told(); },
 };
 const menu = createMenu({ root: document.getElementById("menu"), act, faces, drawMap: (c) => drawMap(c, { night: world.night === "tower" ? 5 : world.night, homes: world.homes, foes: world.foes, player: world.night === "tower" ? null : world.player, archive: world.give.archive || world.alive, harbour: world.give.harbour, ropewalk: world.give.ropewalk && !world.alive, own: world.alive }), sound: (name) => feel.emit({ name }), touching: () => input.used === "touch" });
 

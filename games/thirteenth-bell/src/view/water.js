@@ -4,9 +4,11 @@
 // finds a house or the sky, and adds broken streaks for the moon, the windows and the carried ember.
 import * as THREE from "three";
 import { AIR, LAMPS, air, hex3 } from "./ink.js";
+import { BLOCKS } from "../sim/map.js";
 import { LAY, SEA, SKYNAMES, VEIL, heavens } from "./sky.js";
 
 const RINGS = 12, BODIES = 4; // fixed: sizes of arrays in the shader
+const CANALS = BLOCKS.filter((b) => b.kind === "canal").map(({ x, z }) => { const far = x[1] > 50 ? 9 : 0; return new THREE.Vector4((x[0] + x[1] + far) / 2, (z[0] + z[1]) / 2, (x[1] - x[0] + far) / 2, (z[1] - z[0]) / 2); }); // middle and half sizes; the one that ends in a wall has no edge there
 const LIFE = 2.6; // fixed: seconds a ring takes to open and fade
 
 const VERT = "out vec3 vWorld; out float vDepth; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }";
@@ -25,7 +27,7 @@ float strokes(float off, float row, float wide, float seed, float gaps) {
   return sum;
 }`;
 const FRAG = /* glsl */ `
-uniform sampler2D uPlan, uStones; uniform vec4 uPlanAt, uRings[RINGS], uBodies[BODIES]; uniform float uFilm, uDry; uniform mat4 viewMatrixInverse;
+uniform sampler2D uPlan, uStones; uniform vec4 uPlanAt, uRings[RINGS], uBodies[BODIES], uCanals[2]; uniform float uFilm, uDry; uniform mat4 viewMatrixInverse;
 in vec3 vWorld; in float vDepth; ${SKYNAMES}
 vec4 plan(vec2 p) { return texture(uPlan, (p - uPlanAt.xy) / uPlanAt.zw); }
 ${STROKES}
@@ -59,11 +61,11 @@ void main() {
   // The moon: a path of its own light straight under it, in strokes, wider where it is near you.
   vec2 under2 = normalize(uMoonAt.xz); float ahead = dot(-eye.xz, under2), aside = dot(-eye.xz, vec2(-under2.y, under2.x));
   if (ahead > 0.0) { float edge = 0.012 + 0.085 * pow(min(q, 0.9), 0.75), open2 = 1.0 - 0.75 * hit; moonlit = strokes(aside / max(0.3, length(eye.xz)), rows, edge, 3.0, 0.34) * open2 * uMoonOut * smoothstep(1.6, 0.6, q); }
-  // The windows: warm strokes on the line between you and the light, where the ray would find it. The lamp of the way out (reach 8 or more) lies along the whole street.
+  // The windows: warm strokes on the line between you and the light, where the ray would find it. The lamp of the way out (reach 8 or more) lies along the whole street; those of the bridge (over 4.3) are small and stand close, so theirs is a thin one.
   for (int i = 0; i < LAMPS; i++) {
     vec4 l = uLamps[i]; if (l.w <= 0.0) continue; vec2 to = l.xz - cameraPosition.xz; float far2 = length(to), run = dot(-eye.xz, to / max(far2, 0.01)); if (run <= 0.0) continue;
     float off = dot(-eye.xz, vec2(-to.y, to.x) / max(far2, 0.01)) / max(0.3, length(eye.xz)), up = l.y - vWorld.y, at = far2 * high / (high + up), stretch = smoothstep(at * 0.42, at * 0.8, run) * smoothstep(far2 * 1.02, far2 * 0.86, run);
-    float w = strokes(off, rows, 0.55 / max(2.0, far2) + 0.012, 11.0 + float(i), 0.25) * stretch * max(smoothstep(26.0, 9.0, far2), step(8.0, l.w)) * smoothstep(0.5, 2.5, l.w); mirror = mix(mirror, mix(uEmberColor, l.w < 8.0 ? vec3(0.80, 0.42, 0.18) : vec3(1.0, 0.80, 0.42), 0.45), w * (l.w < 8.0 ? 0.72 : 0.92)); glow += w * 0.12;
+    float w = strokes(off, rows, 0.55 / max(l.w > 4.3 && l.w < 8.0 ? 9.0 : 2.0, far2) + 0.012, 11.0 + float(i), 0.25) * stretch * max(smoothstep(26.0, 9.0, far2), step(8.0, l.w)) * smoothstep(0.5, 2.5, l.w); mirror = mix(mirror, mix(uEmberColor, l.w < 8.0 ? vec3(0.80, 0.42, 0.18) : vec3(1.0, 0.80, 0.42), 0.45), w * (l.w < 8.0 ? 0.72 : 0.92)); glow += w * 0.12;
   }
   // The ember in the hand: strokes that run away from you, as a painter would draw it, dying out with its reach.
   float burn = 0.0;
@@ -90,13 +92,22 @@ void main() {
   // Where it meets a wall: a pale line and its dark one, moving in and out.
   float lap = toWall + (a - 0.5) * 0.3 + sin(t * 0.9 + a * 9.0) * 0.02, lw = 0.012 + dist * 0.0016; float shore = (1.0 - uDry) * smoothstep(0.01, 0.05, depth);
   c = mix(c, c * 0.45, smoothstep(0.34, 0.1, lap) * 0.6 * shore); c = mix(c, uMistLow, smoothstep(lw * 1.6, lw * 0.6, abs(lap - 0.14)) * 0.5 * shore); c = mix(c, uMistLow, smoothstep(lw * 1.4, lw * 0.5, abs(lap - 0.33)) * 0.2 * shore);
+  // The edge of the canal, under the sea: the water breaks on it in a pale broken line, wide enough to be found from the other side of the street.
+  #ifndef FLOOR
+  float brim = 99.0, side2 = 0.0; for (int i = 0; i < 2; i++) { vec2 d = abs(p - uCanals[i].xy) - uCanals[i].zw; float e = min(max(d.x, d.y), 0.0) + length(max(d, 0.0)); if (abs(e) < abs(brim)) { brim = e; side2 = d.x > d.y ? p.y : p.x; } }
+  if (abs(brim) < 1.4 && uDry < 0.5) {
+    float push = (soft(vec2(side2 * 0.8, t * 0.35)) - 0.5) * 0.34, n2 = soft(vec2(side2 * 2.3 + t * 0.25, brim * 5.0 - t * 0.5)), n3 = soft(vec2(side2 * 6.0 - t * 0.3, brim * 13.0 + t * 0.4)), e = abs(brim + push), w = 0.05 + dist * 0.004;
+    float crest = smoothstep(w, -w, e - 0.05 - dist * 0.006 - 0.16 * (n2 * 0.65 + n3 * 0.35) + 0.05), trail = smoothstep(0.62, 0.70, n2 * 0.6 + n3 * 0.4) * smoothstep(0.85, 0.2, e);
+    float foam2 = max(crest * smoothstep(0.24, 0.36, n2 * 0.6 + n3 * 0.4 + 0.012 * dist), trail * 0.6); c = mix(c, c * 0.55, smoothstep(0.9, 0.2, abs(brim - 0.35)) * 0.45); c = mix(c, mix(uMistLow, uFoam, 0.45), foam2 * 0.8);
+  }
+  #endif
   c = mix(c, uInk, smoothstep(0.0, 0.7, line) * 0.0 + clamp(line * 0.35, 0.0, 1.0)); c = mix(c, mix(uFoam, uEmberColor, clamp(fire, 0.0, 1.0) * 0.5), clamp(line, 0.0, 1.0) * 0.75);
   put(vec4(mist(c, vWorld, vDepth), glow), mat3(viewMatrix) * n, vDepth, 900.0);
 }`;
 
 export function createWater({ plan, cobbles, quality = 2 }) {
   const rings = Array.from({ length: RINGS }, () => new THREE.Vector4()), bodies = Array.from({ length: BODIES }, () => new THREE.Vector4()); let next = 0; const level = { value: 0 };
-  const shared = { ...air, ...heavens, uPlan: { value: plan.texture }, uPlanAt: { value: new THREE.Vector4(plan.x, plan.z, plan.wide, plan.deep) }, uStones: { value: cobbles }, uRings: { value: rings }, uBodies: { value: bodies }, uDry: { value: 0 } };
+  const shared = { ...air, ...heavens, uPlan: { value: plan.texture }, uPlanAt: { value: new THREE.Vector4(plan.x, plan.z, plan.wide, plan.deep) }, uStones: { value: cobbles }, uRings: { value: rings }, uBodies: { value: bodies }, uCanals: { value: CANALS }, uDry: { value: 0 } };
   const make = (film, floor) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: AIR + FRAG, defines: { RINGS, BODIES, STEPS: quality > 1 ? 18 : 9, GROW: quality > 1 ? "1.26" : "1.6", ...(floor ? { FLOOR: "" } : {}) }, uniforms: { ...shared, uFilm: { value: film } }, ...(floor ? { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 } : {}) });
   const surface = new THREE.Mesh(new THREE.PlaneGeometry(plan.wide, plan.deep, 1, 1).rotateX(-Math.PI / 2).translate(plan.x + plan.wide / 2, 0, plan.z + plan.deep / 2), make(0, false)); surface.name = "water";
   const mouths = [];

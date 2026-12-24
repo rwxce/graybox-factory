@@ -582,8 +582,8 @@ L = Vector((0, -1.2, 4.05)); p.tube("paint", [(0, -1.2, 5.2), (0, -1.2, 4.98)], 
 p.lathe("paint", L + Vector((0, 0, 0.66)), [(0.30, 0), (0.30, 0.04), (0.14, 0.20), (0.05, 0.27)], RUST, 8, smooth=False); p.lathe("paint", L, [(0, 0), (0.24, 0), (0.26, 0.06), (0.20, 0.09)], RUST, 8, smooth=False)
 for i in range(6): a = (i + 0.5) * math.tau / 6; p.box("paint", L + Vector((math.cos(a) * 0.24, math.sin(a) * 0.24, 0.37)), (0.03, 0.03, 0.62), IRON, 0.004)
 p.lathe(I, L + Vector((0, 0, 0.08)), [(0, 0), (0.18, 0.02), (0.195, 0.29), (0.18, 0.56), (0, 0.57)], "#ffb648", 8, kind=3); done(p)
-def shut(name, own):
-    """The door of a home in the living city, shut: painted planks, iron, a knocker, and the light of the room round its edge. Fills the opening of `outside`, 1.5 wide and 2.6 high; own: hers, with a lantern over it and a red sash on the knocker."""
+def shut(name, own, wide=False):
+    """The door of a home in the living city, shut: painted planks, iron, a knocker, and the light of the room round its edge. Fills the opening of `outside`, 1.5 wide and 2.6 high; own: hers, with a lantern over it and a red sash on the knocker; wide: standing open, turned in on its hinges."""
     p = Piece(name); arc = lambda x, w=0.75, r=0.55: 2.05 + r * math.sqrt(max(0.0, 1 - (x / w) ** 2)); xs = [-0.75 + i * 0.125 for i in range(13)]
     p.poly(I, [(-0.75, 0.24, 0), (0.75, 0.24, 0)] + [(x, 0.24, arc(x)) for x in xs[::-1]], "#ffb95c", [(2, 1)] * 15)  # the light: seen only where the leaf does not reach
     p.poly("paint", [(-0.695, 0.2, 0.06), (0.69, 0.2, 0.06)] + [(x * 0.925, 0.2, arc(x) - 0.035) for x in xs[::-1]], "#1b1f22")
@@ -605,12 +605,40 @@ def shut(name, own):
             rows = [((s * (0.02 + 0.10 * t) , 0.045 - 0.02 * math.sin(t * 5), 1.19 - long * t), 0.045 + 0.055 * t, 1 - t) for t in (0, 0.25, 0.5, 0.75, 1)]
             for (a, w, u), (b, k, v) in zip(rows, rows[1:]): p.poly("paint", [(a[0] - w, a[1], a[2]), (b[0] - k, b[1], b[2] - (0.05 if v == 0 and s < 0 else 0)), (b[0] + k, b[1] - 0.01, b[2] - (0.05 if v == 0 and s > 0 else 0)), (a[0] + w, a[1] - 0.01, a[2])], c, [(0, u * 0.99), (0, v * 0.99), (0, v * 0.99), (0, u * 0.99)])
             p.tube("paint", [(s * 0.02, 0.04, 1.19), (s * 0.13, 0.03, 1.25), (s * 0.15, 0.03, 1.17), (s * 0.02, 0.04, 1.17)], 0.022, c, 5)
+        if wide:
+            del p.f[0]
+            for _, pts, *_ in p.f:
+                for v in pts: v -= Vector((-0.72, 0.2, 0)); v.rotate(Matrix.Rotation(1.25, 3, "Z")); v += Vector((-0.72, 0.2, 0))
         L = Vector((0, -0.62, 2.72)); p.tube("paint", [(0, 0.05, 3.36), (0, -0.35, 3.52), (0, -0.62, 3.46), (0, -0.62, 3.30)], 0.026, IRON, 6); p.tube("paint", [(0, 0.0, 3.12), (0, -0.2, 3.24), (0, -0.33, 3.5)], 0.018, IRON, 5); p.box("paint", (0, 0.0, 3.24), (0.12, 0.05, 0.40), IRON, 0.01)
         p.lathe("paint", L + Vector((0, 0, 0.44)), [(0.20, 0), (0.20, 0.03), (0.09, 0.13), (0.03, 0.18)], RUST, 8, smooth=False); p.lathe("paint", L, [(0, 0), (0.16, 0), (0.17, 0.04), (0.13, 0.06)], RUST, 8, smooth=False)
         for i in range(6): a = (i + 0.5) * math.tau / 6; p.box("paint", L + Vector((math.cos(a) * 0.155, math.sin(a) * 0.155, 0.25)), (0.02, 0.02, 0.41), IRON, 0.004)
         p.lathe(I, L + Vector((0, 0, 0.055)), [(0, 0), (0.115, 0.01), (0.125, 0.19), (0.115, 0.37), (0, 0.38)], "#ffb648", 8, kind=3)
     done(p)
-shut("shut", False); shut("shut_own", True); R = keep
+shut("shut", False); shut("shut_own", True); shut("open_own", True, True); R = keep
+# ---------- the edge of the canal, for when the sea hides it ----------
+keep, R = R, random.Random("quay"); LIME = "#d3d2c0"
+for name, lean in (("moor", 0.03), ("moor2", -0.05)):  # a mooring post in the water, its head painted white as on any quay: it stands over the highest sea
+    p = Piece(name); p.tube("paint", [(0, 0, -0.85), (lean * 0.6, 0, 0.7), (lean, 0.0, 1.48)], 0.105, WOOD2, 8, r2=0.095, cap=False)
+    p.tube("paint", [(lean, 0, 1.48), (lean * 1.2, 0, 1.8)], 0.105, LIME, 8, r2=0.1, cap=False); p.lathe("paint", (lean * 1.2, 0, 1.8), [(0.125, -0.02), (0.125, 0.04), (0.07, 0.08), (0, 0.09)], LIME, 8, smooth=False)
+    for z in (1.43, 1.5): p.lathe("paint", (lean, 0, z), [(0.10, -0.045), (0.145, 0), (0.10, 0.045)], HEMP, 8)
+    w = Piece(""); barnacles(w, 3, 0.09, 0.3, R, 1.3); p.add(w, (0, -0.12, 0.35)); done(p)
+p = Piece("moorline")  # 3 m of rope from post to post, never under the sea, with cork floats that knock on it
+pt = lambda t: (t * 1.5, 0, 1.36 + 0.13 * t * t); p.tube("paint", [pt(-1 + i / 4) for i in range(9)], 0.036, HEMP, 6, cap=False)
+for t in (-0.45, 0.1, 0.52): x, _, z = pt(t); p.lathe("paint", (x, 0, z - 0.02), [(0, -0.17), (0.07, -0.13), (0.085, -0.04), (0.05, 0.05), (0, 0.06)], LIME if t == 0.1 else "#b98f5c", 7)
+done(p)
+p = Piece("quaylamp")  # smaller and lower than the lamp of the way out: a cage on a post, at the corners of the bridge
+p.tube("paint", [(0, 0, -0.85), (0, 0, 1.72)], 0.06, IRON, 7, r2=0.05); p.lathe("paint", (0, 0, 1.72), [(0.05, -0.05), (0.15, 0), (0.17, 0.05), (0.13, 0.06)], RUST, 8, smooth=False); p.lathe("paint", (0, 0, 2.08), [(0.2, 0), (0.2, 0.03), (0.09, 0.13), (0.03, 0.17), (0.03, 0.23), (0, 0.24)], RUST, 8, smooth=False)
+for i in range(5): a = (i + 0.5) * math.tau / 5; p.box("paint", (math.cos(a) * 0.145, math.sin(a) * 0.145, 1.92), (0.02, 0.02, 0.34), IRON, 0.003)
+p.lathe(I, (0, 0, 1.78), [(0, 0), (0.105, 0.01), (0.115, 0.14), (0.105, 0.28), (0, 0.29)], "#ffb648", 7, kind=3); done(p)
+p = Piece("canalbed")  # 3 x 4.4 m of the bottom: silt in ridges, stones that fell in, weed, a jar, a plank
+n, m = 8, 10; h = [[0.11 * math.sin(j * 1.1 + math.sin(i * math.tau / n) * 1.2) * (0 < j < m) + (R.uniform(-0.03, 0.03) if 0 < i < n else 0) for j in range(m + 1)] for i in range(n + 1)]; at = lambda i, j: (-1.5 + 3 * i / n, -2.2 + 4.4 * j / m, h[i][j])
+for i in range(n):
+    for j in range(m): k = (h[i][j] + h[i + 1][j + 1]) / 2; p.poly("paint", [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], "#56645a" if k > 0.05 else "#33443f" if k < -0.05 else "#445449", None, True)
+p.poly("paint", [(-1.5, -2.2, -0.16), (1.5, -2.2, -0.16), (1.5, 2.2, -0.16), (-1.5, 2.2, -0.16)], "#33443f")  # under the ridges, so no gap shows the far bed of the sea
+for i in range(9): x, y = R.uniform(-1.3, 1.3), R.uniform(-2, 2); k = R.uniform(0.18, 0.42); p.box("paint", (x, y, 0.06), (k, k * R.uniform(0.6, 1), k * 0.6), R.choice((DRESS, DRESS2, "#5d6b66")), 0.05, rot=(R.uniform(-0.3, 0.3), R.uniform(-0.3, 0.3), R.uniform(0, 3)), wob=0.03)
+for i in range(22):
+    x, y, a, k = R.uniform(-1.4, 1.4), R.uniform(-2.1, 2.1), R.uniform(0, 6.28), R.uniform(0.35, 0.75); c, s = math.cos(a), math.sin(a); p.poly("paint", [(x - 0.05 * s, y + 0.05 * c, 0), (x + 0.05 * s, y - 0.05 * c, 0), (x + 0.07 * s + c * k * 0.5, y - 0.07 * c + s * k * 0.5, k * 0.45), (x + c * k, y + s * k, k * 0.6)], R.choice((WEED, WEED2)))
+p.box("paint", (0.3, 0.7, 0.14), (1.9, 0.24, 0.06), WOOD2, 0.015, rot=(0.1, 0.08, 0.7)); p.lathe("paint", (-0.75, -1.0, 0.18), [(0, -0.3), (0.13, -0.28), (0.2, 0), (0.1, 0.24), (0.12, 0.3)], "#7d5a47", 9, M=Matrix.Rotation(1.35, 4, "X")); w = Piece(""); barnacles(w, 8, 0.5, 0.5, R, 1.5); [v.rotate(Matrix.Rotation(-math.pi / 2, 3, "X")) for _, pts, *_ in w.f for v in pts]; p.add(w, (0.8, -0.9, 0.1)); done(p); R = keep
 def archway(name, w, h, top, ruin):
     p = Piece(name); leg = 1.0; D = 0.9
     for s in (-1, 1):

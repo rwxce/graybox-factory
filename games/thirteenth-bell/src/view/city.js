@@ -15,12 +15,12 @@ const coatUrl = Object.values(import.meta.glob("../assets/art/plaster.webp", { e
 const handPainted = Object.values(import.meta.glob("../assets/art/wall.webp", { eager: true, query: "?url", import: "default" }))[0];
 const WALL_TILE = 3.2; // fixed: metres one copy of the painted wall covers
 const NEAR = 24; // fixed: from here the lighter version of a front is enough
-const FAR = { bowl: 40, growth: 46, sign: 60, home: 90, house: 105, block: 80, step: 90, back: 260, far: 260, lamp: 260, rope: 260, door: 90 }; // fixed: beyond this the mist has them
+const FAR = { bowl: 40, growth: 46, sign: 60, home: 90, house: 105, block: 80, step: 90, back: 260, far: 260, lamp: 260, rope: 260, door: 90, quay: 70, bed: 32 }; // fixed: beyond this the mist has them
 const SHELF = { y: 1.635, z: -4.53, gap: 0.42 }; // fixed: where the bowls of embers stand in every home, over the highest sea; models/city.build.py
 const FADE = 0.5; // fixed: seconds a home takes to go dark, from the contract
 const EYE = 1.6; // fixed: the eye of the player, from the contract
 const PAINTS = [[0.60, 0.88, 0.92], [0.98, 0.84, 0.62], [0.70, 0.92, 0.66], [0.74, 0.78, 0.98], [0.86, 0.90, 0.84]]; // the doors of the living city, each house its own
-const ALIGHT = new Set(["lamp", "rope", "door"]); // what burns by itself, whoever is at home
+const ALIGHT = new Set(["lamp", "rope", "door", "quay"]); // what burns by itself, whoever is at home
 const SLICES = 12; // fixed: frames to look over the whole city once
 const PULL = 4; // fixed: seconds the sea takes to leave a street
 
@@ -93,11 +93,11 @@ function groundOf() {
 
 /** The points of a piece that must be hidden for it to be hidden: over its front, a little out from the wall. */
 function marksOf(it) {
-  if (it.kind === "back" || it.kind === "far" || it.kind === "step" || it.kind === "lamp" || it.kind === "rope" || it.piece === "curb") return null;
-  const fx = Math.sin(it.turn), fz = Math.cos(it.turn), out = it.kind === "block" ? 0 : 0.7, at = (side, y) => [it.x + fx * out + fz * side, y, it.z + fz * out - fx * side];
+  if (it.kind === "back" || it.kind === "far" || it.kind === "step" || it.kind === "lamp" || it.kind === "rope" || it.kind === "bed" || it.piece === "curb") return null;
+  const fx = Math.sin(it.turn), fz = Math.cos(it.turn), out = it.kind === "block" || it.kind === "quay" ? 0 : 0.7, at = (side, y) => [it.x + fx * out + fz * side, y, it.z + fz * out - fx * side];
   if (it.kind === "house") return [at(0, 9.5), at(-1.5, 9.5), at(1.5, 9.5), at(-1.3, 3), at(1.3, 3)];
   if (it.kind === "home" || it.kind === "door") { const s = it.flip ?? it.side ?? 1; return [at(0, 8.5), at(4 * s, 8.5), at(-2, 5), at(5.5 * s, 3), at(0, 1.5)]; } // a door is seen whenever its house is
-  return [at(0, Math.max(0.5, it.y) + (it.kind === "block" ? 1.8 : 0))];
+  return [at(0, Math.max(0.5, it.y) + (it.kind === "block" || it.kind === "quay" ? 1.8 : 0))];
 }
 
 /** What the places borrow: the pieces, the materials, the water and the group of the streets. Filled when the city is ready. */
@@ -126,8 +126,8 @@ export function createCity({ quality = 2 } = {}) {
     const mesh = water.mouth(wide + 0.3); mesh.position.set(x, 0, z); mesh.rotation.y = upright ? (cx < x ? Math.PI / 2 : -Math.PI / 2) : cz < z ? 0 : Math.PI; mesh.userData = { night: s.night, gone: 0 }; group.add(mesh); return mesh;
   });
 
-  const way = { ...WAY, reach: 8.5, way: true }, end = { x: 0, y: 0, z: 0, reach: 8, way: true }, lamps = [way], every = [], rooms = new Map(), color = new THREE.Color(), dummy = new THREE.Object3D(), batches = {}; let hers = null, placed = [], hung = null, night = 1, alive = false, clock = 9, pulling = 0, view = { x: 0, z: 0 };
-  const relamp = () => { lamps.length = 0; lamps.push(way); if (hung) lamps.push(end); for (const r of rooms.values()) if (r.lit > 0.03 && r.night <= night) for (const l of r.lamps) { l.reach = l.far * r.lit; lamps.push(l); } if (alive && hers) lamps.push(hers); if (alive) for (const l of every) if (l.night <= night) lamps.push(l); };
+  const way = { ...WAY, reach: 8.5, way: true }, end = { x: 0, y: 0, z: 0, reach: 8, way: true }, lamps = [way], every = [], quay = [], rooms = new Map(), color = new THREE.Color(), dummy = new THREE.Object3D(), batches = {}; let hers = null, placed = [], hung = null, night = 1, alive = false, clock = 9, pulling = 0, view = { x: 0, z: 0 };
+  const relamp = () => { lamps.length = 0; lamps.push(way); if (hung) lamps.push(end); for (const r of rooms.values()) if (r.lit > 0.03 && r.night <= night) for (const l of r.lamps) { l.reach = l.far * r.lit; lamps.push(l); } for (const l of quay) if (l.night <= night) lamps.push(l); if (alive && hers) lamps.push(hers); if (alive) for (const l of every) if (l.night <= night) lamps.push(l); };
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const ready = Promise.all([loader.loadAsync(cityUrl), art, coat]).then(([gltf]) => {
@@ -175,6 +175,7 @@ export function createCity({ quality = 2 } = {}) {
     rooms.set(h.id, { bowls: [], most: h.embers, left: 0, night: h.night, lit: 0, want: 0, slow: FADE, id: -1, lamps: [{ ...at(along, -0.5), y: h.y + 2.5, reach: 0, far: 3.6 }, { ...at(h.at, -1.2), y: h.y + 1.3, reach: 0, far: 3.6 }] });
   }
   for (const it of items) if (it.kind === "house" && it.piece !== "pier" && it.wall) every.push({ x: it.x + it.wall.out[0] * 0.3, z: it.z + it.wall.out[1] * 0.3, y: it.y + 4, reach: 3.4, night: it.night });
+  for (const it of items) if (it.shines) quay.push({ x: it.x, y: 1.92, z: it.z, reach: 4.4, night: it.night }); // the lamps at the bridge
   { const it = items.find((q) => q.own); if (it) { hers = { x: it.x + Math.sin(it.turn) * 0.75, y: it.y + 2.95, z: it.z + Math.cos(it.turn) * 0.75, reach: 4.2, night: it.night }; over.position.set(hers.x, hers.y, hers.z); } } // the lantern over her own door, in the living city
   const paintRoom = (r) => { const b = batches.inside; if (!b || r.id < 0) return; b.getColorAt(r.id, color); color.r = Math.max(r.lit, alive ? 1 : 0); b.setColorAt(r.id, color); };
   const paintBowl = (b) => batches.inside?.setColorAt(b.id, color.setRGB(alive ? 1 : b.lit, 1, 0.5));
@@ -182,11 +183,12 @@ export function createCity({ quality = 2 } = {}) {
   const roofAt = (x, z) => { const i = Math.floor(((x - small.x) / small.wide) * small.w), j = Math.floor(((z - small.z) / small.deep) * small.h); return i < 0 || j < 0 || i >= small.w || j >= small.h ? 0 : (small.data[(j * small.w + i) * 4] / 255) * 16; };
   const clear = (ex, ez, x, y, z) => { const d = Math.hypot(x - ex, z - ez), n = Math.ceil(d / 0.6); for (let i = 1; i < n; i++) { const t = i / n; if (roofAt(ex + (x - ex) * t, ez + (z - ez) * t) * 0.75 > EYE + (y - EYE) * t + 0.2) return false; } return true; };
   const inSight = (p, ex, ez) => { for (const [x, y, z] of p.marks) if (clear(ex, ez, x, y, z)) return true; return false; };
-  const sight = { all: false, calm: false }; let turn = 0, lastX = 0, lastZ = 0; const ahead = { x: 0, z: 0 };
+  const sight = { all: false, calm: false, open: false }; // open: her own door stands open, and places.js draws it
+  let turn = 0, lastX = 0, lastZ = 0; const ahead = { x: 0, z: 0 };
   const see = (slices) => {
     const size = Math.ceil(placed.length / slices), from = slices === 1 ? 0 : (turn = (turn + 1) % slices) * size, k = quality > 1 ? 1 : 0.62, calm = !sight.calm ? 1 : quality > 1 ? 0.45 : 0.12, near = (quality > 1 ? NEAR : NEAR * 0.35) * calm; // a scene is seen from above and does not walk: less of the small things
     for (let i = from; i < Math.min(placed.length, from + size); i++) {
-      const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * 0.65 : k) && !(p.growth && alive) && (alive || p.it.kind !== "door") && (p.it.rope ? !!hung && p.it.rope.includes(hung.n) : !(hung && p.growth && Math.hypot(p.x - hung.x, p.z - hung.z) < 1.1));
+      const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * 0.65 : k) && !(p.growth && alive) && (alive || p.it.kind !== "door") && !(sight.open && p.it.own) && (p.it.rope ? !!hung && p.it.rope.includes(hung.n) : !(hung && p.growth && Math.hypot(p.x - hung.x, p.z - hung.z) < 1.1));
       if (show && d > 9 && p.marks && !sight.all && (view.y ?? 0) < 4) show = inSight(p, view.x, view.z) || inSight(p, ahead.x, ahead.z);
       if (show !== p.shown) p.batch.setVisibleAt(p.id, (p.shown = show));
       if (show && p.less >= 0) { const g = d > near ? p.less : p.full; if (g !== p.now) p.batch.setGeometryIdAt(p.id, (p.now = g)); }

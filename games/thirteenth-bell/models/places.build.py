@@ -179,6 +179,43 @@ def crack(p):
         w0, w1 = 0.13 * (1 - i / 6) + 0.012, 0.13 * (1 - (i + 1) / 6) + 0.008; f = lambda t, z: (rad(z) * math.sin(t), -rad(z) * math.cos(t), z); p.poly("paint", [f(a - w0, z), f(a + w0, z), f(b + w1, y), f(b - w1, y)], "#0b1622")
 p = Piece("bell"); bell(p); crack(p); p.box("paint", (0, 0, 2.95), (0.5, 0.36, 0.8), WOOD2, 0.05); p.box("paint", (0, 0, 3.3), (2.2, 0.5, 0.5), WOOD, 0.05); [p.box("paint", (s * 0.55, 0, 2.95), (0.12, 0.56, 1.1), IRON, 0.02) for s in (-1, 1)]
 p.tube("paint", [(0, 0, 2.3), (0.05, 0.05, 0.25)], 0.07, IRON, 6); p.lathe("paint", (0.05, 0.05, 0.0), [(0, -0.22), (0.2, -0.05), (0.2, 0.12), (0, 0.3)], IRON, 8); done(p)
+# The same bell in the pieces it breaks into, all in the place they have in it: a crown that stays on its beam, shards, and the cracks between them.
+keep, R = R, random.Random("break")
+PROF = [(1.62, 0), (1.66, 0.10), (1.52, 0.30), (1.30, 0.62), (1.13, 1.05), (1.04, 1.55), (0.98, 2.0), (0.90, 2.25), (0.66, 2.46), (0.30, 2.56), (0, 2.58)]; TINTS = [BRONZE, BRONZE2, BRONZE, BRONZE, BRONZE2, BRONZE, BRONZE, BRONZE2, BRONZE, BRONZE]; FRESH = "#b9ad84"
+CUTS = [0.10, 0.82, 1.62, 2.75, 3.75, math.tau - 1.62, math.tau - 0.74]; ZIG = [[(R.uniform(0.04, 0.13) if row % 2 else -R.uniform(0.04, 0.13)) * (1 if row else 0.4) for row in range(9)] for _ in CUTS]
+cut = lambda s, row: CUTS[s % 7] + ZIG[s % 7][row] + (math.tau if s >= 7 else 0); on = lambda a, row, k=1.0, o=0.0: ((PROF[row][0] * k + o) * math.sin(a), -(PROF[row][0] * k + o) * math.cos(a), PROF[row][1])
+SPLIT = [4, 5, 3, 5, 4, 5, 3]  # the row where each strip breaks across
+def shard(name, s, lo, hi):
+    p = Piece(name); m = max(2, round((cut(s + 1, 0) - cut(s, 0)) / 0.24))
+    for row in range(lo, hi):
+        at = lambda i, q, k=1.0: on(cut(s, q) + (cut(s + 1, q) - cut(s, q)) * i / m, q, k)
+        for i in range(m):
+            f = [at(i, row), at(i + 1, row), at(i + 1, row + 1), at(i, row + 1)]; p.poly("paint", f, TINTS[row], None, True); p.poly("paint", [at(i + a, row + b, 0.9) for a, b in ((0, 1), (1, 1), (1, 0), (0, 0))], "#2c3a3a", None, True)
+        for i in (0, m): p.poly("paint", [at(i, row), at(i, row, 0.9), at(i, row + 1, 0.9), at(i, row + 1)], FRESH)
+    for q in (lo, hi):
+        for i in range(m): p.poly("paint", [at(i, q), at(i + 1, q), at(i + 1, q, 0.9), at(i, q, 0.9)], FRESH if q else TINTS[0])
+    for z, r in ((0.52, 1.40), (1.62, 1.045), (1.95, 1.0)):
+        if not PROF[lo][1] <= z < PROF[hi][1]: continue
+        for i in range(m): a, b = (cut(s, lo + 1) + (cut(s + 1, lo + 1) - cut(s, lo + 1)) * (i + e) / m for e in (0, 1)); g = lambda t, rr, zz: (rr * math.sin(t), -rr * math.cos(t), zz); p.poly("paint", [g(a, r, z), g(b, r, z), g(b, r + 0.045, z + 0.05), g(a, r + 0.045, z + 0.05)], "#94a083"); p.poly("paint", [g(a, r + 0.045, z + 0.05), g(b, r + 0.045, z + 0.05), g(b, r - 0.01, z + 0.1), g(a, r - 0.01, z + 0.1)], "#94a083")
+    done(p)
+for s in range(7): shard(f"shard{s * 2}", s, 0, SPLIT[s]); shard(f"shard{s * 2 + 1}", s, SPLIT[s], 7)
+p = Piece("bellcrown"); at = lambda k, q, w=1.0: on(k * math.tau / 28, q, w)
+for row in range(7, 10):
+    for k in range(28): f = [at(k, row), at(k + 1, row), at(k + 1, row + 1), at(k, row + 1)]; p.poly("paint", f[:3] if row == 9 else f, TINTS[row], None, True)
+for k in range(28): p.poly("paint", [at(k, 7), at(k, 7, 0.86), at(k + 1, 7, 0.86), at(k + 1, 7)], FRESH)
+p.poly("paint", [at(k, 7, 0.87) for k in range(28)][::-1], "#232f30")
+p.box("paint", (0, 0, 2.95), (0.5, 0.36, 0.8), WOOD2, 0.05); p.box("paint", (0, 0, 3.3), (2.2, 0.5, 0.5), WOOD, 0.05); [p.box("paint", (s * 0.55, 0, 2.95), (0.12, 0.56, 1.1), IRON, 0.02) for s in (-1, 1)]
+p.tube("paint", [(0, 0, 2.3), (0.05, 0.05, 0.25)], 0.07, IRON, 6); p.lathe("paint", (0.05, 0.05, 0.0), [(0, -0.22), (0.2, -0.05), (0.2, 0.12), (0, 0.3)], IRON, 8); done(p)
+# The cracks: ribbons over the cuts, 0.44 wide, for a material of places.js. uv.y runs from the lip up (0 to 1); uv.x is twice the blow that opens it (0, 1, 2) and then 0.05 to 0.95 across it.
+p = Piece("bellcracks")
+def ribbon(path, blow):  # path: (angle, row or height as r, z)
+    n = len(path) - 1; W2 = 0.22
+    for i, ((a, r, z), (b, q, y)) in enumerate(zip(path, path[1:])):
+        for j in range(4):
+            g0, g1 = j / 4, (j + 1) / 4; v = lambda t, rr, zz, g: ((rr + 0.035) * math.sin(t + (g - 0.5) * 2 * W2 / rr), -(rr + 0.035) * math.cos(t + (g - 0.5) * 2 * W2 / rr), zz); pts = [v(a, r, z, g0), v(a, r, z, g1), v(b, q, y, g1), v(b, q, y, g0)]
+            p.poly("inside", pts, "#ffffff", [(blow * 2 + 0.05 + g * 0.9, h) for g, h in ((g0, i / n), (g1, i / n), (g1, (i + 1) / n), (g0, (i + 1) / n))])
+for s, blow in ((0, 0), (1, 1), (6, 1), (2, 2), (5, 2), (3, 2), (4, 2)): ribbon([(cut(s, q), *PROF[q]) for q in range(8)], blow)
+done(p); R = keep
 p = Piece("brokenbell")  # it fell in two, and one half still stands
 q = Piece(""); bell(q, 0.08, 0.62, 18); [v.rotate(Matrix.Rotation(0.34, 3, "Y")) for _, pts, *_ in q.f for v in pts]; p.add(q, (0.9, 0.3, 0.32), 0.5); q = Piece(""); bell(q, 0.62, 1.04, 14); [v.rotate(Matrix.Rotation(-1.25, 3, "X")) for _, pts, *_ in q.f for v in pts]; p.add(q, (-1.6, -0.6, 1.0), -0.5)
 for i in range(9): k = R.uniform(0.2, 0.55); a = R.uniform(0, 6.28); d = R.uniform(1.6, 3.4); p.slab("paint", [(-k / 2, 0), (k * 0.4, 0.05), (k * 0.6, k * 0.5), (0, k * 0.8)], math.sin(a) * d, math.sin(a) * d + 0.09, R.choice((BRONZE, BRONZE2))); [v.__iadd__(Vector((math.cos(a) * d, 0, 0))) for f in p.f[-6:] for v in f[1]]

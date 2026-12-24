@@ -14,7 +14,7 @@ const STILL = -53.7; // fixed: from here, the target shot, it stands where it is
 export const MOON = new THREE.Vector3(-0.165, 0.401, 1).normalize(); // where it is drawn: south, over the end of the wall
 
 /** What the water needs to know of the sky it reflects. */
-export const heavens = { uTop: { value: hex3("#0b1a28") }, uLow: { value: hex3("#2c5964") }, uCloud: { value: hex3("#2c4a59") }, uCloudEdge: { value: hex3("#6f9199") }, uMoonColor: { value: hex3("#eaf6ee") }, uMoonAt: { value: MOON }, uMoonOut: { value: 1 }, uSeaDeep: { value: hex3("#0c3440") }, uSeaMid: { value: hex3("#17636a") }, uSeaLit: { value: hex3("#4da79f") }, uFoam: { value: hex3("#d5ebe2") }, uFar: { value: hex3("#3a6873") } };
+export const heavens = { uTop: { value: hex3("#0b1a28") }, uLow: { value: hex3("#2c5964") }, uCloud: { value: hex3("#2c4a59") }, uCloudEdge: { value: hex3("#6f9199") }, uMoonColor: { value: hex3("#eaf6ee") }, uMoonAt: { value: MOON }, uMoonOut: { value: 1 }, uSeaDeep: { value: hex3("#0c3440") }, uSeaMid: { value: hex3("#17636a") }, uSeaLit: { value: hex3("#4da79f") }, uFoam: { value: hex3("#d5ebe2") }, uFar: { value: hex3("#3a6873") }, uTorn: { value: 0 }, uVesper: { value: 1 } }; // uTorn: how much of the sea has come apart (0 to 1). uVesper: how many windows of the wall are lit
 const HOURS = {
   night: { top: "#0a1826", low: "#2f5f6a", cloud: "#2c4a57", edge: "#4d6d78", moon: 1, deep: "#0a2f3b", mid: "#145059", lit: "#37857f", far: "#386672", light: "#a3bac0", shade: "#3c5868", mist: "#2e5a66", mistLow: "#7aa6a6", range: [8, 88], bank: [3.4, 1.1], dir: [-0.5, 0.78, -0.12] },
   dawn: { top: "#7f9fa6", low: "#e6cfae", cloud: "#a9b8b2", edge: "#f0dcbc", moon: 0, deep: "#3c6f78", mid: "#6ba09f", lit: "#b5d0c0", far: "#c3c9b8", light: "#e6e2d0", shade: "#8198a0", mist: "#b9c4b8", mistLow: "#ead9bd", range: [16, 130], bank: [5, 0.6], dir: [0.6, 0.5, 0.5] },
@@ -24,7 +24,7 @@ const HOURS = {
 const FLAT = /* glsl */ `out vec3 vWorld, vNormalV; out vec2 vUv2; out float vDepth; out float vSpan;
 in float span; uniform float uBase;
 void main() { vUv2 = uv; vSpan = span; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vWorld.y -= uBase; vNormalV = normalMatrix * normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`;
-const NAMES = /* glsl */ `uniform vec3 uTop, uLow, uCloud, uCloudEdge, uMoonColor, uMoonAt, uSeaDeep, uSeaMid, uSeaLit, uFoam, uFar; uniform float uMoonOut;`;
+const NAMES = /* glsl */ `uniform vec3 uTop, uLow, uCloud, uCloudEdge, uMoonColor, uMoonAt, uSeaDeep, uSeaMid, uSeaLit, uFoam, uFar; uniform float uMoonOut, uTorn, uVesper;`;
 export const SKYNAMES = NAMES;
 
 /** Noise for falling water, the same for every layer of it. */
@@ -101,13 +101,15 @@ void main() {
   const curtain = new THREE.Mesh(band(round, SEA_HIGH, quality > 1 ? 9 : 7, lean, crest, ribs), shader(/* glsl */ `${SEA}${SINK}
 void main() {
   float high = ${SEA_HIGH.toFixed(1)}; vec3 c = standing(vSpan, vUv2.y * high, high, 1.0, vUv2.x, moonward(vWorld));
+  if (uTorn > 0.0) { // it comes apart from the crest down, in long strips with a pale edge, and what is left falls as rain
+    float y = vUv2.y * high, t = uTime, left = 0.46 * seaN(vec2(vSpan * 0.10, 3.0 + t * 0.06)) + 0.34 * seaN(vec2(vSpan * 0.42, y * 0.03 + t * 0.7)) + 0.20 * seaN(vec2(vSpan * 1.7, y * 0.05 + t * 1.5)) + 0.42 * (0.55 - vUv2.y) - uTorn * 1.05 + 0.12; if (left < 0.0) discard; c = mix(c, uFoam, (1.0 - smoothstep(0.0, 0.07, left)) * 0.7); }
   put(vec4(mix(c, uFar, 0.05 + 0.55 * smoothstep(20.0, 0.0, vWorld.y)), 0.0), vNormalV, vDepth, 901.0);
 }`, {}, { side: THREE.DoubleSide })); curtain.frustumCulled = false; far.add(curtain);
   // Spray torn off the crest, and the mist that climbs from where it strikes: two sheets, one behind another, each at its own pace.
   const sheet = (points, high, fragment, o = {}) => { const m = new THREE.Mesh(band(points, high, o.rows ?? 1, o.lean, o.crest, null, o.base ?? 0), shader(`${FALL}${LAY}\n${fragment}`, {}, VEIL)); m.frustumCulled = false; m.renderOrder = o.order ?? 1; far.add(m); return m; };
   const inward = (d) => round.filter((_, i) => i % 6 === 0 || i === round.length - 1).map((p, i, all) => { const a = all[Math.max(0, i - 1)], b = all[Math.min(all.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y); return new THREE.Vector2(p.x - ((b.y - a.y) / l) * d, p.y + ((b.x - a.x) / l) * d); });
   sheet(round, 7, /* glsl */ `void main() { float y = vUv2.y * 7.0 - 2.2, moon = moonward(vWorld), t = uTime; float n = 0.35 * seaN(vec2(vSpan * 0.42 + y * 0.12, y * 0.30 - t * 0.35)) + 0.35 * seaN(vec2(vSpan * 1.5 + y * 0.5, y * 1.1 - t * 0.8)) + 0.30 * seaN(vec2(vSpan * 3.4 + y, y * 2.6 - t * 1.6)), gust = seaN(vec2(vSpan * 0.06, t * 0.1)), a = n - 0.44 - max(y, 0.0) * mix(0.24, 0.10, gust), w = fwidth(a) + 0.03;
-  lay(uFoam * mix(0.62, 1.05, moon), smoothstep(-w, w, a) * smoothstep(-2.2, -0.6, y) * (0.40 + 0.35 * moon)); }`, { base: SEA_HIGH - 2.2, crest, lean: () => -7.6 });
+  lay(uFoam * mix(0.62, 1.05, moon), smoothstep(-w, w, a) * smoothstep(-2.2, -0.6, y) * (0.40 + 0.35 * moon) * (1.0 - smoothstep(0.0, 0.25, uTorn))); }`, { base: SEA_HIGH - 2.2, crest, lean: () => -7.6 });
   for (const [d, k] of quality > 1 ? [[5, 0], [11, 1]] : [[8, 0]]) sheet(inward(d), 43, /* glsl */ `void main() { float y = vWorld.y, t = uTime * ${k ? "1.0" : "0.6"}, s = vSpan * ${k ? "1.0" : "1.3"} + ${k ? "40.0" : "0.0"}; float n = 0.6 * seaN(vec2(s * 0.045 - y * 0.035, y * 0.050 - t * 0.09)) + 0.4 * seaN(vec2(s * 0.13 - y * 0.07, y * 0.12 - t * 0.2));
   float a = 0.62 - y / ${k ? "33.0" : "46.0"} + (n - 0.5) * 1.5, flat2 = 0.45 * smoothstep(0.0, 0.32, a) + 0.40 * smoothstep(0.30, 0.75, a); lay(mix(uFar, uMistLow, 0.10 + 0.32 * n), flat2 * smoothstep(43.0, 32.0, y)); }`, { order: 1 + k, rows: 1 });
   // Where it strikes the end of the wall it bursts: no straight edge between stone and water.
@@ -126,8 +128,8 @@ void main() { vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld))); vec3 t = te
   }
   const wall = new THREE.Mesh(join(parts), wallShade); wall.frustumCulled = false; far.add(wall);
   const roofs = new THREE.Mesh(band(across.map((p) => new THREE.Vector2(p.x, p.y + 1.5)), 9, 1).translate(0, WALL_HIGH - 0.6, 0), shader(/* glsl */ `uniform sampler2D uTown;
-void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at); if (t.a < 0.5) discard; float fire = smoothstep(0.55, 0.75, t.r - t.b * 0.6), blink = 0.85 + 0.15 * sin(uTime * 1.7 + floor(vSpan) * 2.4);
-  put(vec4(mix(mix(t.rgb, uFar, 0.3), t.rgb * blink * 1.1, fire), fire), vNormalV, vDepth, 903.0); }`, { uTown: { value: vesper() } }, { side: THREE.DoubleSide })); roofs.frustumCulled = false; far.add(roofs);
+void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at); if (t.a < 0.5) discard; float fire = smoothstep(0.55, 0.75, t.r - t.b * 0.6), out2 = step(fract(sin(dot(floor(vec2(vSpan * 0.9, vUv2.y * 9.0)), vec2(12.99, 78.23))) * 43758.5), uVesper), blink = 0.85 + 0.15 * sin(uTime * 1.7 + floor(vSpan) * 2.4);
+  vec3 off = mix(vec3(0.05, 0.08, 0.11), uFar, 0.25); put(vec4(mix(mix(t.rgb, uFar, 0.3), mix(off, t.rgb * blink * 1.1, out2), fire), fire * out2), vNormalV, vDepth, 903.0); }`, { uTown: { value: vesper() } }, { side: THREE.DoubleSide })); roofs.frustumCulled = false; far.add(roofs);
 
   // The bed of the sea between the last houses and the curtain: only mist lies on it.
   const bed = new THREE.Mesh(new THREE.CircleGeometry(250, 40).rotateX(-Math.PI / 2).translate(0, -0.9, -60), shader("void main() { float w = texture(uPaint, vWorld.xz * 0.006).b - 0.5; put(vec4(mix(uFar, uMistLow, clamp(0.25 + w * 0.8, 0.0, 1.0)), 0.0), vNormalV, vDepth, 906.0); }", {}));

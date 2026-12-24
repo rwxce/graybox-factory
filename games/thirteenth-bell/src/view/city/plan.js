@@ -123,6 +123,18 @@ export function layout() {
   for (const [n, h] of Object.entries(HANGS)) if (Number(n) < 5) put("rope", h.x, h.y, h.z, h.turn, { night: h.night, kind: "rope", rope: n === "4" ? [4, 5] : [Number(n)] });
   // A shut door for every home: only the living city has them, for there somebody is in.
   for (const h of homes) { const [x, z] = spot(h.wall, h.at); put(h.id === "own" ? "shut_own" : "shut", x, h.y, z, turnOf(h.wall.out), { night: h.night, kind: "door", side: h.flip, own: h.id === "own" }); }
+  // The edge of the canal is a wall one cannot see under the sea: posts with white heads and a rope along it, a lamp at each corner of the bridge, and a bottom.
+  // All of it stands inside the canal, where nobody walks.
+  for (const b of BLOCKS) if (b.kind === "canal") {
+    const [x0, x1] = b.x, [z0, z1] = b.z, at = { night: 3, kind: "quay" }, bridge = x0 < 30 ? x1 : x0, away = x0 < 30 ? -1 : 1, runs = [[x0, z0 + 0.14, x1, z0 + 0.14], [x0, z1 - 0.14, x1, z1 - 0.14]]; if (away < 0) runs.push([x0 + 0.14, z0, x0 + 0.14, z1]);
+    runs.forEach(([ax, az, bx, bz], side) => {
+      const long = Math.hypot(bx - ax, bz - az), n = Math.round(long / 3), up = side === 2, p = (t) => [ax + (bx - ax) * t, az + (bz - az) * t], fit = (v, lo, hi) => Math.max(lo + 0.14, Math.min(hi - 0.14, v));
+      for (let i = 0; i <= n; i++) { const [x, z] = p(i / n); if (up && (i === 0 || i === n)) continue; if (Math.abs(x - bridge) > 0.2) put(i % 2 ? "moor" : "moor2", fit(x, x0, x1), 0, fit(z, z0, z1), 0, at); }
+      for (let i = 0; i < n; i++) { const [x, z] = p((i + 0.5) / n); put("moorline", x, 0, z, up ? Math.PI / 2 : 0, { ...at, sx: long / n / 3 }); }
+      if (!up) put("quaylamp", bridge + away * 0.4, 0, az, 0, { ...at, shines: true });
+    });
+    for (let i = 0; i < 6; i++) put("canalbed", x0 + ((x1 - x0) * (i + 0.5)) / 6, -0.68, (z0 + z1) / 2, i % 2 ? Math.PI : 0, { ...at, kind: "bed", sx: (x1 - x0) / 18 });
+  }
   return { items, solid, homes };
 }
 

@@ -207,9 +207,10 @@ export const PATCHES = {
     // Two blows of its own voice, each more cracked, then the bronze comes down in pieces and the sea falls as rain.
     const s = d.shot({ gain: 0.8, wet: 0.25, deep: 0.5, rank: 2 });
     s.play("bell", { g: 0.55, a: 0.002, cut: 1.5, d: 0.25 }); s.play("cracked", { g: 0.4, cut: 1.5, d: 0.2 });
-    s.play("cracked", { t: 1.6, g: 0.75, rate: 0.84 }); s.play("dull", { t: 1.6, g: 0.7, rate: 0.6 }); s.tone({ f: 92, f2: 30, t: 1.62, d: 0.9, g: 0.8 });
-    [[2.15, 0.7, 0.8], [2.4, 0.5, 1.25], [2.62, 0.55, 0.66], [2.95, 0.3, 1.6], [3.3, 0.24, 1.1]].forEach(([t, g, rate]) => { s.play("iron", { t, g: g * 0.6, rate }); s.play("dull", { t, g, rate }); });
-    s.noise({ from: "sea", f: 1900, f2: 3400, f3: 2600, q: 0.5, t: 2.2, a: 1.1, hold: 0.7, d: 1.4, g: 0.5 });
+    s.play("bell", { t: 1.6, g: 0.4, rate: 0.92, a: 0.002, cut: 1.4, d: 0.25 }); s.play("cracked", { t: 1.6, g: 0.65, rate: 0.9, cut: 1.5, d: 0.2 }); s.play("dull", { t: 1.62, g: 0.5, rate: 0.8 });
+    s.play("cracked", { t: 3.2, g: 0.8, rate: 0.8 }); s.play("dull", { t: 3.2, g: 0.8, rate: 0.55 }); s.tone({ f: 92, f2: 28, t: 3.2, d: 1, g: 0.85 }); // the third bursts it
+    [[1.95, 0.35, 1.3], [2.3, 0.25, 1.6], [3.5, 0.6, 0.8], [3.72, 0.5, 1.25], [3.95, 0.5, 0.66], [4.3, 0.3, 1.5]].forEach(([t, g, rate]) => { s.play("iron", { t, g: g * 0.6, rate }); s.play("dull", { t, g, rate }); });
+    s.noise({ from: "sea", f: 1900, f2: 3400, f3: 2600, q: 0.5, t: 1.8, a: 1.6, hold: 1.2, d: 1.6, g: 0.5 });
     d.dip(0.15, 4.5, 0.2);
   },
   placed(d, e) { const s = d.shot({ gain: 0.6, wet: 0.35, room: d.hall }); if (!s) return; breath(s, true, 0.4, 0.3); s.play("small", { t: 0.16, g: 0.2, rate: quarter(e.district) * 0.75, a: 0.02 }); },
