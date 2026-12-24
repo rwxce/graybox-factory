@@ -1,309 +1,344 @@
 {
-  "shots": {
-    "title": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the logo's flat reflection line sits over a waterline that slopes, so the sea looks tilted",
-          "where": "x 0-840, y 370-430",
-          "serious": false
-        },
-        {
-          "what": "the sea behind the logo is large smooth vertical streaks, nearer to a curtain than to falling water",
-          "where": "x 0-1060, y 0-370",
-          "serious": false
-        }
-      ]
+ "shots": {
+  "title": {
+   "reads": 4,
+   "palette": 5,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "the side wall of the steps enters the water on a bare ruled line, with no foam, wet edge or reflection, so the stair looks like a wedge laid over the sea",
+     "where": "x 720-1000, y 510-720",
+     "serious": false
     },
-    "street": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the laid table is mostly cut by the window frame and the hand: candles and a chair read, the meal does not",
-          "where": "x 25-160, y 270-385",
-          "serious": false
-        },
-        {
-          "what": "the street is almost dry paving with two light streaks, less wet than the style picture",
-          "where": "x 200-1000, y 420-720",
-          "serious": false
-        }
-      ]
-    },
-    "rising": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "five embers melt into one fire and cannot be counted",
-          "where": "x 325-390, y 525-645",
-          "serious": false
-        },
-        {
-          "what": "the farther Drowned is brown and small, its coral hardly reads",
-          "where": "x 763-838, y 357-433",
-          "serious": false
-        }
-      ]
-    },
-    "dawn": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the portrait is a card with its own dark background over a daylight scene, so Oda is not standing in the place",
-          "where": "x 150-440, y 358-720",
-          "serious": false
-        },
-        {
-          "what": "the dark districts are told only by a greyer tone; the shipyard at the right is easy to miss as one of them",
-          "where": "x 940-1280, y 80-375",
-          "serious": false
-        }
-      ]
-    },
-    "duel": {
-      "reads": 5,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "Nil's face is flat and clean beside the heavily inked armour",
-          "where": "x 685-750, y 297-375",
-          "serious": false
-        },
-        {
-          "what": "the city below the wall and the one above are both dark blocks with the same orange windows",
-          "where": "x 95-950, y 0-290",
-          "serious": false
-        }
-      ]
-    },
-    "lampdown": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the far sea ends in ragged tips above the mist, like a torn curtain that does not reach the ground",
-          "where": "x 350-800, y 190-305",
-          "serious": false
-        }
-      ]
-    },
-    "lamphalf": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the fading subtitle runs across the hand and cannot be read",
-          "where": "x 425-855, y 625-660",
-          "serious": false
-        },
-        {
-          "what": "the right hand is a broad plain shape with little drawing next to the left one",
-          "where": "x 530-820, y 472-665",
-          "serious": false
-        }
-      ]
-    },
-    "lamplit": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the subtitle starts against the lantern's edge",
-          "where": "x 425-450, y 625-660",
-          "serious": false
-        },
-        {
-          "what": "the far sea ends in ragged tips above the mist",
-          "where": "x 350-800, y 190-305",
-          "serious": false
-        }
-      ]
-    },
-    "film-ebb": {
-      "reads": 4,
-      "palette": 4,
-      "light": 3,
-      "depth": 3,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "the middle row of houses are plain boxes set on the water with straight clean bottoms, no foam or wet line: they look as if they float",
-          "where": "x 0-1240, y 165-318",
-          "serious": false
-        },
-        {
-          "what": "no ink outline and small repeated bricks: it looks like a rougher model than the rest of the game",
-          "where": "x 70-1240, y 165-318",
-          "serious": false
-        },
-        {
-          "what": "the light is one even grey-teal haze, the houses hardly have a lit side",
-          "where": "x 0-1280, y 100-320",
-          "serious": false
-        }
-      ]
-    },
-    "film-divers": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "a hard-edged pale rectangle lies on the water in front of the steps",
-          "where": "x 600-930, y 538-600",
-          "serious": false
-        },
-        {
-          "what": "thin white grid lines show on the water at both sides",
-          "where": "x 930-1060, y 540-720; x 0-200, y 530-560",
-          "serious": false
-        },
-        {
-          "what": "the three coats and legs are plain, stiff tubes, the same figure three times",
-          "where": "x 325-880, y 235-595",
-          "serious": false
-        }
-      ]
-    },
-    "film-climb": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "her front foot is sunk into the step: the leg ends without a shoe",
-          "where": "x 915-950, y 560-597",
-          "serious": false
-        },
-        {
-          "what": "the foam on the street is big blurred patches, softer than the inked rest",
-          "where": "x 80-800, y 225-640",
-          "serious": false
-        },
-        {
-          "what": "the wall of water stands far back, so the hurry is weaker than the words",
-          "where": "x 80-650, y 0-270",
-          "serious": false
-        }
-      ]
-    },
-    "film-grip": {
-      "reads": 5,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the sleeve is a straight flat-sided block coming out of the water, with no folds or drips",
-          "where": "x 390-632, y 345-605",
-          "serious": false
-        },
-        {
-          "what": "the big water rings are plain even bands, and one line crosses the whole picture",
-          "where": "x 0-1280, y 475-720",
-          "serious": false
-        }
-      ]
-    },
-    "film-gone": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "one shoe is separated from the leg, with the step visible between them",
-          "where": "x 683-722, y 522-555",
-          "serious": true
-        },
-        {
-          "what": "a pale white strip shows on the other shin and doubled ink lines surround the figure",
-          "where": "x 612-745, y 440-550",
-          "serious": false
-        }
-      ]
-    },
-    "film-hook": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "Oda from the side has a short cropped head and a dark, unclear face: she reads as a man more than the old woman of the portrait",
-          "where": "x 272-330, y 195-260",
-          "serious": false
-        },
-        {
-          "what": "the hands are thin bony claws",
-          "where": "x 695-725, y 470-512; x 815-842, y 432-470",
-          "serious": false
-        },
-        {
-          "what": "a thick post stands right behind the young woman's face and cuts the picture in two",
-          "where": "x 793-826, y 0-370",
-          "serious": false
-        }
-      ]
-    },
-    "film-down": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "the wave is cut off by straight edges at the right wall, leaving a square notch of water",
-          "where": "x 1108-1168, y 228-350",
-          "serious": false
-        },
-        {
-          "what": "a loose dark stone hangs in the air in front of the wave",
-          "where": "x 1096-1140, y 313-347",
-          "serious": false
-        },
-        {
-          "what": "the ink line along the crest makes the wave look like a cut-out sheet",
-          "where": "x 180-1130, y 170-245",
-          "serious": false
-        }
-      ]
+    {
+     "what": "the logo is much bigger and paler than Play; Play is found second, thanks to its ember",
+     "where": "x 80-635, y 50-375",
+     "serious": false
     }
+   ]
+  },
+  "street": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 5,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "two flames of the same size and colour in the lantern: one ember is not read at once",
+     "where": "x 335-385, y 510-630",
+     "serious": false
+    },
+    {
+     "what": "the back of the room is a blotchy orange picture that looks like a sunset sky, not a wall",
+     "where": "x 30-155, y 135-320",
+     "serious": false
+    },
+    {
+     "what": "the paving looks dry and tan, yet rings and strong reflections lie on it as if it were water",
+     "where": "x 440-860, y 440-720",
+     "serious": false
+    }
+   ]
+  },
+  "rising": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 5,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "the five embers melt into one fire and cannot be counted",
+     "where": "x 325-390, y 525-645",
+     "serious": false
+    },
+    {
+     "what": "the far figure is a small pale torso with a dark face, less clear as a Drowned than the near one",
+     "where": "x 762-840, y 355-435",
+     "serious": false
+    }
+   ]
+  },
+  "dawn": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "the portrait is a hard night-blue box with night lighting pasted on a pale dawn; it covers part of the left district",
+     "where": "x 150-440, y 358-720",
+     "serious": false
+    },
+    {
+     "what": "the harbour, one of the two dark districts, is mostly masts and reads as far away more than as gone dark",
+     "where": "x 950-1280, y 80-380",
+     "serious": false
+    }
+   ]
+  },
+  "duel": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "Nil's face is smooth, calm and clean beside the heavily drawn armour; nothing in it says duel",
+     "where": "x 685-750, y 300-375",
+     "serious": false
+    },
+    {
+     "what": "the lantern is cut by the lower edge and its flame is half hidden",
+     "where": "x 115-290, y 540-720",
+     "serious": false
+    }
+   ]
+  },
+  "lampdown": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 3,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "the sea wall stops at a ragged lower edge in the air, with flat haze under it: it hangs like a curtain and does not stand on the ground",
+     "where": "x 470-720, y 230-305",
+     "serious": false
+    },
+    {
+     "what": "a second, smaller fall stands alone in the middle of the street with straight sides, and looks like a pasted piece",
+     "where": "x 605-675, y 288-390",
+     "serious": false
+    },
+    {
+     "what": "far houses are flat blue cut-outs without drawing against the detailed water",
+     "where": "x 345-420, y 220-265 and x 622-660, y 215-290",
+     "serious": false
+    }
+   ]
+  },
+  "lamphalf": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 3,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "the sea wall ends in the air over haze and a small straight-sided fall stands under it",
+     "where": "x 490-720, y 230-390",
+     "serious": false
+    },
+    {
+     "what": "the lantern throws almost no light yet on the sleeve or the right hand, only on the fingers above",
+     "where": "x 530-820, y 475-660",
+     "serious": false
+    },
+    {
+     "what": "the subtitle runs across the hand and the sleeve, half faded",
+     "where": "x 428-853, y 625-658",
+     "serious": false
+    }
+   ]
+  },
+  "lamplit": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 3,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "the sea wall ends in the air over haze and a small straight-sided fall stands under it",
+     "where": "x 470-720, y 230-390",
+     "serious": false
+    },
+    {
+     "what": "the warm paving changes to blue on an almost straight line across the street",
+     "where": "x 440-860, y 555-590",
+     "serious": false
+    },
+    {
+     "what": "the subtitle starts against the edge of the lantern",
+     "where": "x 425-470, y 625-658",
+     "serious": false
+    }
+   ]
+  },
+  "film-ebb": {
+   "reads": 4,
+   "palette": 4,
+   "light": 3,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "the middle houses are plain boxes with no windows or doors and a sharp straight base: they look set down on the water, not drowned in it",
+     "where": "x 70-375, y 165-318 and x 765-1235, y 160-290",
+     "serious": false
+    },
+    {
+     "what": "hardly any foam round those houses, while foam lies in loose patches on the open water",
+     "where": "x 0-530, y 270-440",
+     "serious": false
+    },
+    {
+     "what": "the light is an even grey-teal; without the ink and the dark shadows of the other shots it looks like an earlier version of the game",
+     "where": "x 0-1280, y 180-720",
+     "serious": false
+    }
+   ]
+  },
+  "film-divers": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "the three wear the same coat and stand stiff, facing the camera; they pose more than they come down",
+     "where": "x 205-890, y 230-545",
+     "serious": false
+    },
+    {
+     "what": "the coats are smooth and plain beside the drawn stone, and take little of the lanterns' light",
+     "where": "x 325-455, y 280-540",
+     "serious": false
+    }
+   ]
+  },
+  "film-climb": {
+   "reads": 3,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "the steps are not recognised: one pale paved slab is seen, and the climb looks like a quay",
+     "where": "x 510-1280, y 460-720",
+     "serious": false
+    },
+    {
+     "what": "her body leans back with one foot hanging over the water and no weight on the other: she floats or falls instead of pulling",
+     "where": "x 785-1000, y 255-600",
+     "serious": false
+    },
+    {
+     "what": "the two hands meet as closed fists end to end; nobody grips",
+     "where": "x 755-800, y 362-390",
+     "serious": false
+    },
+    {
+     "what": "the wave is a curtain at the back with calm water before it, so the danger does not reach them",
+     "where": "x 80-650, y 0-370",
+     "serious": false
+    }
+   ]
+  },
+  "film-grip": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "his sleeve is a stiff, straight tube with a cut rim, more wood than wet cloth",
+     "where": "x 390-632, y 340-605",
+     "serious": false
+    },
+    {
+     "what": "the rings on the water are wide, even grey bands, flatter than the rest of the drawing",
+     "where": "x 0-1000, y 465-720",
+     "serious": false
+    }
+   ]
+  },
+  "film-gone": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "black slits run down the joints of three steps like holes in the model",
+     "where": "x 438-458, y 260-445",
+     "serious": false
+    },
+    {
+     "what": "the pose is between sitting and crouching, with no clear seat under her",
+     "where": "x 610-750, y 355-565",
+     "serious": false
+    },
+    {
+     "what": "a strong orange reflection has no lamp in the picture to explain it",
+     "where": "x 250-340, y 575-720",
+     "serious": false
+    }
+   ]
+  },
+  "film-hook": {
+   "reads": 3,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "the lantern already hangs low in her hand, away from the hook, and she looks elsewhere: the taking is not seen",
+     "where": "x 700-1070, y 70-630",
+     "serious": false
+    },
+    {
+     "what": "Oda's face is a grey smear without eyes, half of it in brown shadow; she cannot be seen to watch",
+     "where": "x 243-297, y 208-268",
+     "serious": false
+    },
+    {
+     "what": "Oda's braid is a string of separate white beads and her cape a smooth cone",
+     "where": "x 180-372, y 250-582",
+     "serious": false
+    },
+    {
+     "what": "a second post cuts the picture just behind her head",
+     "where": "x 728-758, y 0-205",
+     "serious": false
+    }
+   ]
+  },
+  "film-down": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "the right side of the falling water ends on a straight slanting cut before the wall, like the edge of a sheet",
+     "where": "x 1100-1180, y 225-660",
+     "serious": false
+    },
+    {
+     "what": "the crest has a black ink line and torn notches, so it looks like cut paper or cloth",
+     "where": "x 380-1130, y 170-250",
+     "serious": false
+    },
+    {
+     "what": "only roofs show over it; the street itself does not begin to appear",
+     "where": "x 180-860, y 165-240",
+     "serious": false
+    }
+   ]
   }
+ }
 }

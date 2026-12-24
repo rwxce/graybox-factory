@@ -101,7 +101,7 @@ void main() {
   const curtain = new THREE.Mesh(band(round, SEA_HIGH, quality > 1 ? 9 : 7, lean, crest, ribs), shader(/* glsl */ `${SEA}${SINK}
 void main() {
   float high = ${SEA_HIGH.toFixed(1)}; vec3 c = standing(vSpan, vUv2.y * high, high, 1.0, vUv2.x, moonward(vWorld));
-  put(vec4(mix(c, uFar, 0.05 + 0.55 * smoothstep(20.0, 0.0, vWorld.y)), 0.0), vNormalV, vDepth, 901.0);
+  put(vec4(mix(c, uFar, 0.05 + 0.87 * smoothstep(30.0, 9.0, vWorld.y)), 0.0), vNormalV, vDepth, 901.0);
 }`, {}, { side: THREE.DoubleSide })); curtain.frustumCulled = false; far.add(curtain);
   // The same sea when it comes apart: soft veils that hang longest low down, thin out upwards into threads and drops, and run down all the time. It takes the place of the curtain while uTorn is over 0.
   const torn = new THREE.Mesh(curtain.geometry, shader(/* glsl */ `${SEA}${LAY}
