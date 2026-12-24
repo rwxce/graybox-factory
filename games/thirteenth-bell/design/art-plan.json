@@ -1,18 +1,174 @@
 {
   "style": {
     "words": "hand-painted anime feature-film look: clean ink outlines of varying weight, two-step cel shading on figures, painterly gouache backgrounds, volumetric mist, restrained detail in the shadows; sober and melancholic, never cute, never glossy, no text",
-    "palette": ["#0b1622 deep night", "#1f4a57 wet stone teal", "#7fa8a3 pale mist", "#d9cdb4 bone coral", "#ffab3d ember light", "#a3283a sash red"],
+    "palette": [
+      "#0b1622 deep night",
+      "#1f4a57 wet stone teal",
+      "#7fa8a3 pale mist",
+      "#d9cdb4 bone coral",
+      "#ffab3d ember light",
+      "#a3283a sash red"
+    ],
     "picture": "design/look/refs/street.png"
   },
-  "families": {},
-  "reserve": { "calls": 1, "why": "one edit if the first-person hands come out wrong" },
-  "changes": [],
+  "families": {
+    "walls": {
+      "sample": "wall"
+    },
+    "portraits": {
+      "sample": "nil"
+    }
+  },
+  "reserve": {
+    "calls": 1,
+    "why": "one repeat for a named fault; more than that is asked for first"
+  },
+  "changes": [
+    "2026-12-24: nine pictures approved with the page. The fifth portrait is Elna, Iria's mother: she lays the table every evening in the city below, and night 4 stands or falls with her face."
+  ],
   "pieces": [
     {
-      "id": "street", "role": "style", "maker": "codex", "size": [1280, 720],
+      "id": "street",
+      "role": "style",
+      "maker": "codex",
+      "size": [
+        1280,
+        720
+      ],
       "for": "the look everything else follows: the busiest moment of play in a first-person action game",
       "why": "it is the decision itself",
       "draw": "First-person view, eye height, standing in a street of a drowned city at night after the sea has withdrawn. Exactly two hands are visible, both belonging to the viewer, a young adult woman diver in dark waxed-canvas sleeves with a thin red sash tied round the left wrist. Bottom left: the left hand holds up a small iron cage lantern with one glowing ember inside, the only warm light nearby. Bottom right: the right hand grips one short curved salvage blade, wet, held ready. In the middle distance, about eight metres away, one tall armoured warrior stands in the street facing us, half in shadow: armour grown from bone-coloured coral over dark cloth, a closed helmet with a narrow eye slit, one long straight sword held low and pointing at the ground, a posture of sorrow rather than rage. Only his near side catches the ember light. The street: tall narrow old stone houses with seaweed and barnacles, hanging iron signs, wet cobbles with ankle-deep black water that reflects the ember. In one house on the left a window glows softly warm, and through it a table laid for dinner is visible. Far behind, above the rooftops, stands an immense dark sea wall with tiny warm city lights along its top, and beside it a towering vertical curtain of held-back sea under a cold moon. Strong depth: hands near, warrior in the middle, wall far away. No user interface, no letters."
+    },
+    {
+      "id": "wall",
+      "role": "game",
+      "maker": "codex",
+      "family": "walls",
+      "size": [
+        1024,
+        1024
+      ],
+      "for": "the stone of every house below, seen from half a metre to sixty metres",
+      "why": "painted stone is what makes the backgrounds of the film; code gives flat noise",
+      "draw": "Seamless tileable texture, seen perfectly straight on, of an old house wall of irregular pale grey-blue limestone blocks in uneven rows, about eight rows of blocks from top to bottom, each block painted by hand with two or three flat gouache tones and a chipped edge, dark mortar joints of varying width, damp dark teal stains running down, thin moss in some joints, a few tiny barnacles. Flat even light with no cast shadows and no direction. Fills the whole square from edge to edge, and the left edge continues the right edge and the top continues the bottom. No window, no door, no plants hanging, no signs, no objects."
+    },
+    {
+      "id": "logos",
+      "role": "title",
+      "maker": "codex",
+      "size": [
+        1536,
+        1024
+      ],
+      "text": [
+        "THE THIRTEENTH BELL"
+      ],
+      "for": "six ideas for the title lettering, of which the person picks one",
+      "why": "the lettering is the first picture of the game",
+      "draw": "A sheet with six different logo ideas for the title of a sober anime film, in a grid of three columns and two rows of equal cells with generous empty space between them and no lines or numbers. Each cell has the full title in capital letters, spelled exactly, on a flat deep night-blue background, lettering in bone coral white with ember orange used at most once per logo. 1: tall thin serif letters whose lower third is under a waterline and wavers. 2: heavy brushed ink letters, the word BELL large, the bell's clapper hanging inside the B. 3: letters cut in old stone with coral growing on the first and last letters. 4: the words set in a circle round a bell seen from below, with thirteen short strokes round it, twelve pale and one ember orange. 5: elegant wide-spaced serif capitals, THIRTEENTH large, its two letters I drawn as hanging bell ropes. 6: vertical stack of the three words with a thin crack of ember light through them."
+    },
+    {
+      "id": "nil",
+      "role": "game",
+      "maker": "codex",
+      "family": "portraits",
+      "size": [
+        512,
+        640
+      ],
+      "background": "#00ff00",
+      "for": "the duel and the three endings: a brother you let go of",
+      "why": "a drawn face carries the scene; the 3D face stays in half shadow",
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A young man of twenty-one, Captain of the Drowned, bareheaded, short wet black hair stuck to his brow, tired grey eyes with dark rings, a thin mouth, a pale scar along the left jaw, a small coral growth creeping from the neck over the edge of the right cheek. Armour of bone-coloured coral plates on both shoulders over dark torn cloth. A worn strip of the same dark red cloth as a sash is tied round his neck. Calm, hurt, not cruel."
+    },
+    {
+      "id": "iria",
+      "role": "game",
+      "maker": "codex",
+      "family": "portraits",
+      "size": [
+        512,
+        640
+      ],
+      "background": "#00ff00",
+      "for": "the one you are, seen only in scenes",
+      "why": "without her face the player never knows who speaks",
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A young woman of nineteen, a diver, with chin-length wet black hair, one strand over the brow, steady grey eyes, a small straight nose, a cut on the lower lip. A dark waxed-canvas diving coat with a high collar, a coil of thin rope across one shoulder, a dark red sash knotted at the collar. Guarded and tired, not pretty on purpose."
+    },
+    {
+      "id": "oda",
+      "role": "game",
+      "maker": "codex",
+      "family": "portraits",
+      "size": [
+        512,
+        640
+      ],
+      "background": "#00ff00",
+      "for": "who leads the Lighthouse and lies out of love",
+      "why": "same",
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A tall woman of about seventy, Mother Oda, keeper of the Lighthouse, in a heavy plain white wool mantle with a wide hood lying back on her shoulders, white hair in one thick braid, deep lines, pale blind-looking left eye and a clear dark right eye, a small unlit iron lantern pendant on her chest. Kind and unbending at once."
+    },
+    {
+      "id": "elna",
+      "role": "game",
+      "maker": "codex",
+      "family": "portraits",
+      "size": [
+        512,
+        640
+      ],
+      "background": "#00ff00",
+      "for": "the mother who lays the table every evening in the city below; the fifth portrait",
+      "why": "night 4 needs one person of the city below with a name and a face",
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A woman of about forty-five, Elna, with black hair going grey pinned up loosely, the same grey eyes and straight nose as her daughter, a plain dark blue dress with rolled sleeves and a linen apron, one hand raised to her collarbone holding a folded napkin, warm light on one side of the face. She has just seen something she cannot believe: fear first, and hope behind it."
+    },
+    {
+      "id": "corb",
+      "role": "game",
+      "maker": "codex",
+      "family": "portraits",
+      "size": [
+        512,
+        640
+      ],
+      "background": "#00ff00",
+      "for": "the deaf boy of the harbour who draws streets he never walked",
+      "why": "same",
+      "draw": "Bust portrait, three-quarter view, head and shoulders with some chest, head height about 45 percent of the picture, eyes on the upper third line, looking slightly past the viewer. One person only. Plain flat background. The ink outline is closed all round the figure and no part of the head is cut off. A thin boy of about fifteen, Corb, with rough short brown hair, a strip of grey bandage tied round his head over both ears, freckles, charcoal smudges on cheek and fingers, a large patched oilskin jacket, a flat drawing board held against his chest with one hand, its back towards us. Watchful, a little defiant."
+    },
+    {
+      "id": "plaster",
+      "role": "game",
+      "maker": "codex",
+      "family": "walls",
+      "size": [
+        1024,
+        1024
+      ],
+      "for": "the inner walls of the homes and the richer houses of the square",
+      "why": "the inside must feel lived in beside the stone outside",
+      "draw": "Seamless tileable texture, seen perfectly straight on, of an old lime-plastered house wall in dull warm grey, painted by hand in flat gouache tones with visible broad brush strokes, large irregular patches where the plaster has fallen and rows of narrow brick show, faint tide lines, damp darker teal areas low down, hairline cracks. Flat even light with no cast shadows and no direction. The left edge continues the right edge and the top continues the bottom. No window, no door, no picture, no objects."
+    },
+    {
+      "id": "logo",
+      "role": "title",
+      "maker": "codex",
+      "size": [
+        1400,
+        700
+      ],
+      "background": "transparent",
+      "text": [
+        "THE THIRTEENTH BELL"
+      ],
+      "refs": [
+        "design/art/takes/logos-1.png"
+      ],
+      "for": "the title screen",
+      "why": "the idea the person picks from the sheet, alone and large",
+      "draw": "TO BE WRITTEN when the person has picked a number from the sheet."
     }
-  ]
+  ],
+  "gameModel": "gpt-6.3-astra"
 }

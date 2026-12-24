@@ -1,0 +1,17 @@
+Make one picture with your image generation tool. One picture, then stop; only if the tool answers with an error about how it was called, correct the call and try once more. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.
+
+The picture: A sheet with six different logo ideas for the title of a sober anime film, in a grid of three columns and two rows of equal cells with generous empty space between them and no lines or numbers. Each cell has the full title in capital letters, spelled exactly, on a flat deep night-blue background, lettering in bone coral white with ember orange used at most once per logo. 1: tall thin serif letters whose lower third is under a waterline and wavers. 2: heavy brushed ink letters, the word BELL large, the bell's clapper hanging inside the B. 3: letters cut in old stone with coral growing on the first and last letters. 4: the words set in a circle round a bell seen from below, with thirteen short strokes round it, twelve pale and one ember orange. 5: elegant wide-spaced serif capitals, THIRTEENTH large, its two letters I drawn as hanging bell ropes. 6: vertical stack of the three words with a thin crack of ember light through them.
+
+What it is for: six ideas for the title lettering, of which the person picks one
+
+Attached: image 1 is the style of the whole game: take its look, not its subject.
+
+Style: hand-painted anime feature-film look: clean ink outlines of varying weight, two-step cel shading on figures, painterly gouache backgrounds, volumetric mist, restrained detail in the shadows; sober and melancholic, never cute, never glossy, no text
+
+Palette, with darker and lighter steps of the same colours: #0b1622 deep night #1f4a57 wet stone teal #7fa8a3 pale mist #d9cdb4 bone coral #ffab3d ember light #a3283a sash red.
+
+Shape of the whole picture: 1536:1024, at the largest size the tool gives. In the game it is only 1536x1024 pixels, so it must read at that size: a strong silhouette, big shapes, no tiny details.
+
+The only text, spelled exactly: THE THIRTEENTH BELL
+
+No watermark, no logos of others, no real people, no characters from other games.

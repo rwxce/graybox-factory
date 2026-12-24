@@ -1,0 +1,17 @@
+Make one picture with your image generation tool. One picture, then stop; only if the tool answers with an error about how it was called, correct the call and try once more. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.
+
+The picture: Seamless tileable texture, seen perfectly straight on, of an old house wall of irregular pale grey-blue limestone blocks in uneven rows, about eight rows of blocks from top to bottom, each block painted by hand with two or three flat gouache tones and a chipped edge, dark mortar joints of varying width, damp dark teal stains running down, thin moss in some joints, a few tiny barnacles. Flat even light with no cast shadows and no direction. Fills the whole square from edge to edge, and the left edge continues the right edge and the top continues the bottom. No window, no door, no plants hanging, no signs, no objects.
+
+What it is for: the stone of every house below, seen from half a metre to sixty metres
+
+Attached: image 1 is the style of the whole game: take its look, not its subject.
+
+Style: hand-painted anime feature-film look: clean ink outlines of varying weight, two-step cel shading on figures, painterly gouache backgrounds, volumetric mist, restrained detail in the shadows; sober and melancholic, never cute, never glossy, no text
+
+Palette, with darker and lighter steps of the same colours: #0b1622 deep night #1f4a57 wet stone teal #7fa8a3 pale mist #d9cdb4 bone coral #ffab3d ember light #a3283a sash red.
+
+Shape of the whole picture: 1024:1024, at the largest size the tool gives. In the game it is only 1024x1024 pixels, so it must read at that size: a strong silhouette, big shapes, no tiny details.
+
+No text, letters or numbers.
+
+No watermark, no logos of others, no real people, no characters from other games.

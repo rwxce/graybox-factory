@@ -1,0 +1,309 @@
+// One night below, as plain numbers. No renderer: Node plays thousands of these. The view and the sound read it and its events.
+import { tune } from "../tuning.js";
+import { BODY, EXIT, HOMES, ROPES, START, distance, ground, homeAt, sees, slide, toward } from "./map.js";
+import { LANTERN, boons } from "./run.js";
+
+export const STROKES = 13; // fixed: it is the name of the game
+const REACH = 2.65; // fixed: metres a sword and a blade reach; the clips and the hands are made for it
+const STAND = 2.05; // fixed: where a Drowned stops to fight, inside that reach
+const STEP_BACK = 3.6; // fixed: where the ones who wait their turn stand
+const IMPACT = 0.05; // fixed: seconds into the blow when it lands, the second frame of the clip
+const BLOW = { light: 0.4, heavy: 0.5 }; // the lengths of the clips
+const SWING = 0.36; // fixed: a strike, whole
+const SWING_HIT = 0.1; // fixed: when the blade arrives
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+/** The yaw that looks from a to b. 0 is north. */
+export const yawTo = (a, b) => Math.atan2(-(b.x - a.x), -(b.z - a.z));
+const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** Where each Drowned stands guard: the street they defend, the night they first appear, how many openings they need. */
+export const POSTS = [
+  { id: "warden", night: 2, need: 2, armour: 0, at: [[0, -66], [0, -44]] },
+  { id: "weigher", night: 2, need: 2, armour: 1, at: [[-20, -76], [-12, -63]] },
+  { id: "father", night: 2, need: 2, armour: 0, at: [[-41, -66], [-37, -75]] },
+  { id: "ferryman", night: 3, need: 2, armour: 1, at: [[20, -64], [44, -64]] },
+  { id: "groom", night: 3, need: 3, armour: 2, at: [[46, -72], [30, -72]] },
+  { id: "cantor", night: 4, need: 2, armour: 2, at: [[-10, -94], [8, -96]] },
+  { id: "sergeant", night: 4, need: 3, armour: 0, at: [[13, -116], [13, -100]] },
+  { id: "widower", night: 4, need: 3, armour: 1, at: [[-14, -116], [-8, -112]] },
+  { id: "porter", night: 5, need: 3, armour: 1, at: [[1.5, -130], [1.5, -146]] },
+  { id: "beadle", night: 5, need: 3, armour: 2, at: [[-1, -156], [0, -140]] },
+];
+const HARD = { 1: 0, 2: 0, 3: 0.35, 4: 0.65, 5: 0.8, tower: 1 };
+
+const foe = (o) => ({ x: 0, z: 0, yaw: 0, state: "idle", t: 0, length: 1, kind: "light", blow: 0, breaks: 0, need: 2, armour: 0, spared: false, captain: false, notice: 0, lost: 0, goal: null, leg: 0, combo: 0, hit: false, at: [], step: 0, ...o });
+
+/** run: see run.js. night: 1 to 5, or "tower" for the duel. */
+export function createNight(run, night, rnd) {
+  const give = boons(run), tower = night === "tower", start = tower ? { x: 0, z: 5, yaw: 0 } : START;
+  const w = {
+    night, time: 0, stroke: 0, water: 0, outcome: null, hard: HARD[night], give,
+    player: { x: start.x, z: start.z, y: ground(start.x, start.z, night), yaw: start.yaw, pitch: 0, vx: 0, vz: 0, stride: 0 },
+    wounds: 0, maxWounds: 3 + (give.infirmary ? 1 : 0), breath: 100, embers: tower ? 0 : run.carried, covered: false, seen: false,
+    guard: { up: false, since: 9, down: 9 }, dodge: { t: 9, x: 0, z: 0, next: 0 }, swing: { t: 9, hit: true, side: 1, stun: 0 }, hurt: 9,
+    hand: { kind: null, id: null, t: 0, need: 1 }, can: null, broken: 0, spared: 0, finished: 0, foes: [], turnOf: null, wait: 0,
+    homes: Object.fromEntries(Object.entries(run.homes).map(([id, h]) => [id, { ...h }])), taken: 0, given: 0, captain: "", captainAt: null, sealed: night === 4, tales: [...run.tales], events: [], was: { strike: false, dodge: false, guard: false }, decisions: 0,
+  };
+  if (tower) w.foes.push(foe({ id: "nil", captain: true, need: 5, x: 0, z: -4, yaw: Math.PI, state: "circle", length: 2.2, at: [[0, -4]] }));
+  else {
+    for (const p of POSTS) if (p.night <= night) {
+      const spared = run.spared.includes(p.id), again = run.finished.includes(p.id), [x, z] = p.at[0];
+      // Where one was ended another stands, harder. A spared one is still there, and lets you by.
+      w.foes.push(foe({ ...p, need: p.need + (again ? 1 : 0), armour: again ? (p.armour + 1) % 3 : p.armour, spared, state: spared ? "spared" : "idle", length: 2 + rnd() * 4, x, z, yaw: rnd() * 6.28 }));
+    }
+    if (night === 1) w.foes.push(foe({ id: "watcher", spared: true, state: "spared", x: 0, z: -74.6, yaw: Math.PI, at: [[0, -74.6]] })); // somebody looks at you, all night, and does nothing
+  }
+  return w;
+}
+
+const say = (w, name, at, more) => w.events.push({ name, x: at?.x ?? w.player.x, z: at?.z ?? w.player.z, y: at?.y ?? 1.2, ...more });
+const go = (f, state, length = 1) => { f.state = state; f.t = 0; f.length = length; f.hit = false; };
+const HUNTING = new Set(["come", "circle", "wind", "blow", "rest", "open"]);
+export const hunting = (f) => HUNTING.has(f.state);
+/** A foe who can be struck to some effect right now. */
+export const exposed = (f) => f.state === "open" || (f.state === "rest" && f.missed);
+
+export function waterAt(time) {
+  const s = tune.strokeSeconds, from = (tune.riseFrom - 1) * s, to = (STROKES - 1) * s, t = clamp((time - from) / (to - from));
+  return 0.07 + (tune.waterTop - 0.07) * t ** 1.25 + Math.max(0, time - to) / s * 0.7;
+}
+/** How far away the light gives you away. */
+export const sight = (w) => (w.covered ? tune.sightCovered : tune.sightBase + tune.sightEmber * w.embers);
+
+/** One fixed step. input: see the contract. */
+export function step(w, input, dt) {
+  w.events.length = 0;
+  if (w.outcome) return;
+  const p = w.player, tower = w.night === "tower";
+  w.time += dt;
+  if (!tower) {
+    const stroke = Math.min(STROKES, Math.floor(w.time / tune.strokeSeconds) + 1); // the first rings as you go down
+    if (stroke !== w.stroke) { w.stroke = stroke; say(w, stroke >= tune.riseFrom ? "strokeLate" : "stroke", { x: 0, z: -164, y: 20 }, { stroke }); }
+    w.water = waterAt(w.time);
+    if (w.time >= STROKES * tune.strokeSeconds) return finish(w, w.sealed ? "below" : "sea");
+  }
+  const depth = Math.max(0, w.water - p.y); p.depth = depth;
+  move(w, input, dt, depth);
+  fight(w, input, dt);
+  hands(w, input, dt);
+  for (const f of w.foes) think(w, f, dt);
+  w.seen = w.foes.some((f) => hunting(f));
+  if (!tower && p.z > EXIT.z && !w.outcome) { if (w.sealed) finish(w, "below"); else finish(w, "home"); }
+}
+function finish(w, outcome) { w.outcome = outcome; say(w, { sea: "drowned", fallen: "fallen", won: "nilKneels" }[outcome] ?? "out"); }
+
+// ---- the body ----
+function move(w, input, dt, depth) {
+  const p = w.player, busy = w.hand.kind !== null, len = Math.hypot(input.mx, input.mz), k = len > 1 ? 1 / len : 1;
+  if (!input.look || !busy) { p.yaw = input.yaw ?? p.yaw; p.pitch = input.pitch ?? p.pitch; }
+  const s = Math.sin(p.yaw), c = Math.cos(p.yaw), mx = input.mx * k, mz = input.mz * k;
+  let x = mx * c - mz * s, z = -mx * s - mz * c; // mz forward, mx right
+  if (input.cover !== w.covered) { w.covered = !!input.cover; say(w, w.covered ? "cover" : "uncover"); }
+  const wantsRun = input.run && len > 0.1 && mz > -0.2, runs = wantsRun && w.breath > 3 && !w.guard.up && !w.winded;
+  if (w.breath <= 3) w.winded = true; else if (w.breath > 28) w.winded = false;
+  let speed = tune.walk * (1 - tune.emberWeight * w.embers) * (1 - tune.waterSlow * clamp((depth - 0.12) / 0.9)) * (runs ? tune.run : 1) * (w.guard.up ? 0.55 : 1) * (busy ? 0 : 1) * (w.swing.t < SWING ? 0.6 : 1) * (w.covered ? 0.85 : 1);
+  if (ground(p.x, p.z, w.night) > 0.02) speed *= 0.8;
+  w.running = runs && !busy;
+  w.dodge.t += dt; w.dodge.next -= dt;
+  if (w.dodge.t < tune.dodgeSafe) { const v = (tune.dodgeFar / tune.dodgeSafe) * (1.6 - 1.2 * (w.dodge.t / tune.dodgeSafe)) * (1 - 0.35 * tune.waterSlow * clamp(depth)); x = w.dodge.x; z = w.dodge.z; speed = v; }
+  const went = slide(p, x * speed * dt, z * speed * dt, w.night);
+  p.vx = x * speed; p.vz = z * speed; p.y = ground(p.x, p.z, w.night);
+  p.stride += went; if (p.stride > (w.running ? 1.5 : 1.05)) { p.stride = 0; say(w, w.running ? "run" : "step", p, { depth }); }
+  if (w.running) w.breath -= tune.breathRun * dt; else if (!w.guard.up && w.dodge.t > 0.5 && w.swing.t > 0.5) w.breath += tune.breathBack * dt * (depth > 0.6 ? 0.75 : 1);
+  w.breath = clamp(w.breath, 0, 100); w.hurt += dt;
+  // How loud you are, in metres.
+  w.noise = w.dodge.t < 0.3 || w.swing.t < 0.3 ? 8 : went < 0.002 ? 0 : w.running ? 12 : depth > 0.35 ? 6 : 3.2;
+}
+
+function spend(w, cost) { if (w.breath < cost) { say(w, "winded"); return false; } w.breath -= cost; return true; }
+
+function fight(w, input, dt) {
+  const p = w.player, was = w.was, g = w.guard, s = w.swing, d = w.dodge;
+  g.since += dt; g.down += dt; s.t += dt; s.stun -= dt;
+  const press = (k) => input[k] && !was[k], free = s.stun <= 0 && w.hand.kind === null;
+  if (press("dodge") && d.next <= 0 && free && spend(w, tune.breathDodge)) {
+    const len = Math.hypot(input.mx, input.mz), mx = len > 0.2 ? input.mx / len : 0, mz = len > 0.2 ? input.mz / len : -1, sn = Math.sin(p.yaw), c = Math.cos(p.yaw);
+    Object.assign(d, { t: 0, x: mx * c - mz * sn, z: -mx * sn - mz * c, side: mx, next: 0.6 }); g.up = false; say(w, "dodge", p);
+  }
+  // A guard thrown up again and again is not a guard: it has to rest a moment before it can be good.
+  const up = !!input.guard && free && d.t > tune.dodgeSafe * 0.7 && s.t > 0.2;
+  if (up && !g.up) { g.good = g.down > 0.3; g.since = 0; say(w, "guard", p); }
+  if (!up && g.up) g.down = 0;
+  g.up = up;
+  if (press("strike") && free && !g.up && s.t > SWING && d.t > 0.15 && spend(w, tune.breathStrike)) { Object.assign(s, { t: 0, hit: false, side: -s.side }); say(w, "swing", p); }
+  if (!s.hit && s.t >= SWING_HIT) { s.hit = true; land(w); }
+  Object.assign(was, { strike: !!input.strike, dodge: !!input.dodge });
+}
+
+const facing = (a, b) => Math.abs(turn(yawTo(a, b) - a.yaw));
+function land(w) {
+  const p = w.player, f = w.foes.filter((q) => !q.spared && !["gone", "ending", "spared"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75).sort((a, b) => facing(p, a) - facing(p, b))[0];
+  if (!f) return;
+  const at = { x: f.x - (f.x - p.x) * 0.25, z: f.z - (f.z - p.z) * 0.25, y: 1.25 };
+  if (f.state === "kneel") { go(f, "ending", 1.6); w.finished++; w.wounds = Math.max(0, w.wounds - 1); w.decisions++; say(w, "finish", at, { id: f.id }); return; }
+  if (exposed(f) || !hunting(f)) return crack(w, f, at);
+  // Coral that is not open turns the blade.
+  w.swing.stun = 0.35; w.breath = Math.max(0, w.breath - 8); say(w, "clang", at);
+}
+function crack(w, f, at) {
+  f.breaks++; w.broken++; f.missed = false; w.turnOf = null; w.wait = 0.7;
+  const need = Math.max(1, f.need - (w.give.forge && !f.captain ? 1 : 0));
+  say(w, "break", at, { id: f.id, breaks: f.breaks, need });
+  if (f.breaks < need) { go(f, "rest", 1.1); f.push = 1; return; }
+  if (f.captain && w.night !== "tower") { f.spared = true; w.captain = "met"; go(f, "spared", 5); say(w, "captainStops", f); return; }
+  go(f, "kneel", f.captain ? 999 : tune.kneelSeconds); say(w, "kneel", f, { id: f.id });
+  if (f.captain) finish(w, "won");
+}
+
+/** A blow arrives. What you did in the last third of a second decides. */
+function arrive(w, f) {
+  const p = w.player, d = far(p, f), heavy = f.kind === "heavy", at = { x: p.x + (f.x - p.x) * 0.35, z: p.z + (f.z - p.z) * 0.35, y: 1.35 };
+  if (d > REACH + 0.25 || facing(f, p) > 0.9) { f.missed = heavy || d > REACH + 0.25; say(w, "whiff", f, { kind: f.kind }); return; }
+  if (w.dodge.t < tune.dodgeSafe) { f.missed = heavy; say(w, "slip", at, { kind: f.kind }); return; }
+  const g = w.guard, faces = facing(p, f) < 1.15;
+  if (!heavy && g.up && faces) {
+    if (g.good && g.since <= tune.parryWindow) { w.breath = Math.min(100, w.breath + 12); f.combo = 0; go(f, "open", tune.openSeconds); say(w, "parry", at, { id: f.id }); return; }
+    if (w.breath >= tune.breathBlock) { w.breath -= tune.breathBlock; say(w, "block", at); return; }
+    w.breath = 0; say(w, "guardBroken", at);
+  }
+  if (w.hurt < 0.9) return;
+  w.hurt = 0; w.wounds++; w.hand.kind = null; w.swing.stun = 0.25; w.hurtFrom = turn(yawTo(p, f) - p.yaw);
+  slide(p, ((p.x - f.x) / (d || 1)) * 0.7, ((p.z - f.z) / (d || 1)) * 0.7, w.night);
+  say(w, "wound", at, { kind: f.kind, unguardable: heavy && g.up });
+  if (w.wounds >= w.maxWounds) finish(w, "fallen");
+}
+
+// ---- the hand: take, give back, spare, climb the rope ----
+export function handFor(w) {
+  const p = w.player;
+  const k = w.foes.find((f) => f.state === "kneel" && !f.captain && far(p, f) < 2.6 && facing(p, f) < 1.1);
+  if (k) return { kind: "spare", id: k.id, need: 0.9 };
+  if (w.night === "tower") return null;
+  const h = homeAt(p.x, p.z);
+  if (h && Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 1.9) {
+    const q = w.homes[h.id];
+    if (q.left > 0) return w.embers < LANTERN ? { kind: "take", id: h.id, need: tune.takeSeconds } : { kind: "full", id: h.id, need: 0 };
+    if (w.night >= 5 && w.embers > 0 && ["taken", "cold"].includes(q.state)) return { kind: "give", id: h.id, need: tune.giveSeconds };
+  }
+  const r = ROPES[w.night];
+  if (w.give.ropewalk && !w.sealed && Math.hypot(p.x - r.x, p.z - r.z) < 1.5) return { kind: "rope", id: "rope", need: 1.6 };
+  return null;
+}
+function hands(w, input, dt) {
+  const h = w.hand, can = handFor(w); w.can = can;
+  const here = homeAt(w.player.x, w.player.z);
+  if (here && !w.tales.includes(here.id)) { w.tales.push(here.id); say(w, "tale", here.hearth, { id: here.id }); }
+  if (!input.hand || !can || can.kind === "full" || w.swing.t < SWING || w.guard.up || w.dodge.t < tune.dodgeSafe) {
+    if (input.hand && can?.kind === "full" && !w.was.full) say(w, "full");
+    w.was.full = !!input.hand && can?.kind === "full";
+    if (h.kind) { h.kind = null; h.t = 0; } return;
+  }
+  if (h.kind !== can.kind || h.id !== can.id) { Object.assign(h, { kind: can.kind, id: can.id, t: 0, need: can.need }); say(w, "reach"); }
+  h.t += dt; if (h.t < h.need) return;
+  const kind = h.kind, id = h.id; h.kind = null; h.t = 0;
+  if (kind === "spare") { const f = w.foes.find((q) => q.id === id); f.spared = true; w.spared++; w.decisions++; go(f, "spared", 2.4); say(w, "spare", f, { id }); return; }
+  if (kind === "rope") return finish(w, "rope");
+  const q = w.homes[id], home = HOMES.find((x) => x.id === id), at = { ...home.hearth, y: 1 };
+  w.decisions++;
+  if (kind === "give") { w.embers--; w.given++; q.state = "given"; q.left = 0; say(w, "give", at, { id }); return; }
+  w.embers++; w.taken++; q.left--; say(w, "take", at, { id });
+  if (q.left <= 0) { q.state = "taken"; say(w, "dark", { ...home.door, y: 2 }, { id }); }
+  // They know their own windows. Whoever is near comes to see.
+  for (const f of w.foes) if (!f.spared && !hunting(f) && distance(f, home.door, w.night) < 24) { f.goal = { ...home.door }; go(f, "search", 9); }
+  if (w.night === 3 && !w.captainAt && (w.taken >= 2 || w.stroke >= 5)) w.captainAt = w.time + 3;
+}
+
+// ---- the Drowned ----
+function walkTo(w, f, goal, speed, dt, face = true) {
+  const dir = toward(f, goal, w.night), slow = 1 - 0.25 * clamp(w.water - 0.3);
+  slide(f, dir.x * speed * slow * dt, dir.z * speed * slow * dt, w.night, BODY);
+  if (face) look(f, Math.atan2(-dir.x, -dir.z), 5 * dt);
+  f.step += speed * slow * dt; if (f.step > 1.05) { f.step = 0; say(w, "foeStep", { x: f.x, z: f.z, y: 0 }, { id: f.id }); }
+}
+const look = (f, yaw, by) => { const d = turn(yaw - f.yaw); f.yaw += clamp(d, -by, by); };
+
+function senses(w, f, dt) {
+  const p = w.player, d = far(p, f), clearly = d < sight(w) && sees(f, p, w.night) && (d < 3 || facing(f, p) < 1.25);
+  const heard = d < w.noise && (d < 4 || distance(f, p, w.night) < w.noise * 1.3);
+  if (clearly || heard) { f.goal = { x: p.x, z: p.z }; f.lost = 0; } else f.lost += dt;
+  f.notice = clamp(f.notice + (clearly ? dt * (2.4 - (1.6 * d) / Math.max(1, sight(w))) : heard ? dt * 1.2 : -dt * 0.4), 0, 1);
+  return clearly;
+}
+
+function think(w, f, dt) {
+  f.t += dt;
+  const p = w.player, d = far(p, f), tower = w.night === "tower";
+  switch (f.state) {
+    case "gone": return;
+    case "spared":
+      if (f.captain && f.t > f.length) go(f, "gone");
+      if (d < 9) look(f, yawTo(f, p), 1.2 * dt); return;
+    case "ending": if (f.t > f.length + 3) go(f, "gone"); return;
+    case "kneel": if (f.t > f.length) { f.breaks = Math.max(0, f.breaks - 1); go(f, "rest", 0.8); say(w, "rises", f); } return;
+    case "open": if (f.t > f.length) go(f, "circle", 0.5); return;
+    default:
+  }
+  if (["idle", "walk", "search"].includes(f.state)) {
+    senses(w, f, dt);
+    if (f.notice >= 1) { go(f, "come"); f.lost = 0; w.decisions++; say(w, "noticed", f, { id: f.id }); return; }
+    if (f.notice > 0.35 && f.state !== "search" && f.goal) { go(f, "search", 6); say(w, "stirs", f); }
+    if (f.state === "search") { if (!f.goal || far(f, f.goal) < 1.2) look(f, f.yaw + 1, 0.9 * dt); else walkTo(w, f, f.goal, tune.foeWalk * 1.35, dt); if (f.t > f.length) { f.goal = null; go(f, "walk"); } return; }
+    const post = f.at[f.leg % f.at.length], to = { x: post[0], z: post[1] };
+    if (f.state === "idle") { if (f.t > f.length) { f.leg++; go(f, "walk"); } return; }
+    if (far(f, to) < 0.8) { go(f, "idle", 3 + ((f.leg * 7 + f.id.length) % 4)); return; }
+    walkTo(w, f, to, tune.foeWalk, dt); return;
+  }
+  senses(w, f, dt);
+  const hot = w.hard, mine = w.turnOf === f.id;
+  switch (f.state) {
+    case "come": {
+      if (f.lost > 4 && !tower) { go(f, "search", 7); say(w, "lost", f); return; }
+      const others = w.foes.some((q) => q !== f && ["wind", "blow", "circle", "rest"].includes(q.state)), stop = others && !mine ? STEP_BACK : STAND;
+      if (d < stop + 0.15) { go(f, "circle", 0.35 + (f.leg++ % 3) * 0.25 * (1.4 - hot)); return; }
+      walkTo(w, f, f.lost > 0.6 && f.goal ? f.goal : p, tune.foeHunt * (d < 5 ? 0.72 : 1) * (0.94 + 0.1 * hot), dt); return;
+    }
+    case "circle": {
+      look(f, yawTo(f, p), 4 * dt); w.wait -= dt / Math.max(1, w.foes.filter((q) => q.state === "circle").length);
+      const free = !w.turnOf || !w.foes.some((q) => q.id === w.turnOf && ["wind", "blow", "circle"].includes(q.state));
+      if (free && w.wait <= 0) w.turnOf = f.id;
+      const near = w.turnOf === f.id ? STAND : STEP_BACK;
+      if (d > near + 0.9) { go(f, "come"); return; }
+      const side = f.id.length % 2 ? 1 : -1, a = yawTo(f, p), push = clamp((d - near) * 2, -1, 1); // forward is (−sin, −cos)
+      slide(f, (-Math.sin(a) * push + Math.cos(a) * side * 0.35) * dt * 1.2, (-Math.cos(a) * push - Math.sin(a) * side * 0.35) * dt * 1.2, w.night);
+      if (f.t > f.length && w.turnOf === f.id && d < STAND + 0.6) {
+        // Never two heavies running, and the first blow of anybody is a light one: that is how it is learned.
+        const heavy = f.blow > 0 && f.kind !== "heavy" && pick(w, f) < tune.heavyChance + 0.1 * hot;
+        f.kind = heavy ? "heavy" : "light"; f.blow++; f.missed = false; f.cued = false;
+        go(f, "wind", (heavy ? tune.windHeavy : tune.windLight) * (1 - 0.16 * hot)); say(w, heavy ? "windHeavy" : "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id });
+      } return;
+    }
+    case "wind":
+      look(f, yawTo(f, p), (f.t < f.length * 0.8 ? 3 : 0.6) * dt);
+      if (d > STAND + 0.1 && f.t > f.length * 0.5) slide(f, -Math.sin(f.yaw) * 1.5 * dt, -Math.cos(f.yaw) * 1.5 * dt, w.night);
+      if (!f.cued && f.t > f.length - 0.3) { f.cued = true; say(w, "now", { x: f.x, z: f.z, y: 1.7 }, { kind: f.kind }); }
+      if (f.t >= f.length) { go(f, "blow", BLOW[f.kind]); say(w, "blow", { x: f.x, z: f.z, y: 1.3 }, { kind: f.kind }); } return;
+    case "blow":
+      if (!f.hit && f.t >= IMPACT) { f.hit = true; arrive(w, f); if (f.state !== "blow") return; }
+      if (f.t >= f.length) {
+        if (f.kind === "light" && !f.missed && hot > 0.3 && f.combo < (hot > 0.6 ? 2 : 1) && pick(w, f) < 0.45 && d < REACH) { f.combo++; f.blow++; f.cued = false; go(f, "wind", tune.windLight * 0.72); say(w, "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id }); return; }
+        f.combo = 0; go(f, "rest", f.missed ? 1.45 : 0.75); w.turnOf = null; w.wait = 0.25;
+      } return;
+    case "rest": {
+      if (f.push > 0) { f.push -= dt * 2; slide(f, Math.sin(f.yaw) * 2 * dt, Math.cos(f.yaw) * 2 * dt, w.night); }
+      if (f.t > f.length) { f.missed = false; go(f, d < STEP_BACK ? "circle" : "come", 0.45 + 0.4 * (1 - hot)); } return;
+    }
+    default:
+  }
+}
+// Its own small chance, from its name and how many blows it has given: the same fight can be replayed exactly.
+function pick(w, f) { let h = 2166136261; for (const c of `${w.seed ?? 1}${f.id}${f.blow}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
+
+/** Night 3: the Captain comes for you, once. Called by step's owner so that the world stays a plain list. */
+export function captainComes(w) {
+  if (w.night !== 3 || w.captain || !w.captainAt || w.time < w.captainAt) return false;
+  const p = w.player, spots = [[12, -63.5], [0, -70], [40, -72.5], [0, -40], [-20, -70]].map(([x, z]) => ({ x, z })).filter((q) => far(p, q) > 11 && far(p, q) < 45).sort((a, b) => distance(p, a, 3) - distance(p, b, 3));
+  if (!spots.length) return false;
+  w.captain = "comes"; const f = foe({ id: "nil", captain: true, need: 3, ...spots[0], state: "come", at: [[spots[0].x, spots[0].z]] }); f.goal = { x: p.x, z: p.z }; f.lost = -12; w.foes.push(f); say(w, "captain", f); return true;
+}

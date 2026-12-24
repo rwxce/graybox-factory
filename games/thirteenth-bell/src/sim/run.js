@@ -1,0 +1,37 @@
+// The whole story as numbers: the five districts, which homes are dark, who was spared. Saved as it is (JSON), so only plain values.
+import { HOMES } from "./map.js";
+import { tune } from "../tuning.js";
+
+export const DISTRICTS = ["forge", "infirmary", "ropewalk", "archive", "harbour"];
+export const NIGHTS = 5; // fixed: five nights and a last bell
+export const LANTERN = 5; // fixed: the lantern holds five embers
+
+export function rngOf(seed) { let a = seed | 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+export function newRun(seed = 1) {
+  const rnd = rngOf(seed * 7919 + 13), homes = {};
+  // Which homes hold embers changes with each life. The first street and your own house never disappoint.
+  for (const h of HOMES) { const cold = h.street !== "chandlers" && h.id !== "own" && rnd() < tune.coldChance; homes[h.id] = { state: cold ? "cold" : "lit", left: cold ? 0 : h.embers }; }
+  return { seed, night: 1, phase: "night", districts: Object.fromEntries(DISTRICTS.map((d) => [d, { lit: true, dark: 0, gone: false }])), homes, carried: 0, spared: [], finished: [], putOut: [], givenBack: 0, falls: 0, last: "", tales: [], hints: [], below: false, ending: "", over: false };
+}
+export const litDistricts = (run) => DISTRICTS.filter((d) => run.districts[d].lit).length;
+export const alive = (run) => DISTRICTS.filter((d) => !run.districts[d].gone);
+
+/** After a night: what came back, and how. outcome: home, rope, below (night 4), sea, fallen. */
+export function endNight(run, world) {
+  const safe = ["home", "rope", "below"].includes(world.outcome);
+  run.last = world.outcome; run.carried = safe ? world.embers : 0; if (!safe) run.falls++;
+  for (const [id, h] of Object.entries(world.homes)) run.homes[id] = { state: h.state, left: h.left };
+  run.phase = "day";
+}
+/** Dawn: the embers go to the districts named. The rest stay in the lantern. A district dark two nights running empties for good. */
+export function shareOut(run, names) {
+  const given = names.filter((n) => run.districts[n] && !run.districts[n].gone).slice(0, run.carried);
+  const emptied = [];
+  for (const d of DISTRICTS) { const q = run.districts[d]; if (q.gone) continue; q.lit = given.includes(d); q.dark = q.lit ? 0 : q.dark + 1; if (q.dark >= 2) { q.gone = true; emptied.push(d); } }
+  run.carried -= given.length; run.night++; run.phase = run.night > NIGHTS ? "tower" : "night";
+  if (!litDistricts(run)) { run.over = true; run.ending = "dark"; }
+  return emptied;
+}
+/** What the districts lend you tonight. */
+export const boons = (run) => ({ forge: run.districts.forge.lit, infirmary: run.districts.infirmary.lit, ropewalk: run.districts.ropewalk.lit, archive: run.districts.archive.lit, harbour: run.districts.harbour.lit });
