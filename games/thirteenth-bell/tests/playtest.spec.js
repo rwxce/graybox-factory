@@ -39,7 +39,7 @@ test("the whole story, from the title to an ending", async ({ page }, info) => {
     await click(page, page.locator(".day-foot .first")); await page.waitForTimeout(500); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene");
     await on(page, "play");
   }
-  expect((await state(page)).night).toBe("tower"); await playNight(page, { reads: 1, slip: 0.02 }); await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "choice");
+  await page.waitForFunction(() => window.__game.state.night === "tower"); await playNight(page, { reads: 1, slip: 0.02 }); await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "choice");
   await expect(page.locator("button:focus")).toHaveCount(0); expect(await page.locator(".screen-choice button").count()).toBe(3); await page.waitForTimeout(1200);
   await click(page, page.locator(".screen-choice button").nth(2)); await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "end");
   await page.waitForFunction(() => window.__game.state.over); const end = await state(page); expect(end.ending).toBe("break"); expect(end.over).toBe(true); await page.screenshot({ path: info.outputPath("end.png") });
@@ -95,4 +95,28 @@ test("every screen fits, in three languages, on a computer and on phones", async
     }
   }
   expect(wrong).toEqual([]);
+});
+
+test("the one of night 1 teaches: a guard and a dodge, each told by its own line, and nobody is hurt", async ({ page }) => {
+  const errors = await open(page); await page.evaluate(() => { const g = window.__game; g.start(1); window.lines = {}; const hint = document.getElementById("hint"), look = () => { const f = g.world?.foes[0]; if (f?.state === "wind" && Number(hint.style.opacity) > 0) (window.lines[f.kind] ??= new Set()).add(hint.textContent); requestAnimationFrame(look); }; look(); g.hurry(4); g.ghost({ reads: 1, slip: 0.02, dither: 0.2, greed: 4 }); });
+  await page.waitForFunction(() => window.__game.feel.counts.yields === 1, null, { timeout: 60_000 }); const r = await page.evaluate(() => ({ wounds: window.__game.world?.wounds ?? 0, light: [...(window.lines.light ?? [])], heavy: [...(window.lines.heavy ?? [])] }));
+  expect(r.wounds).toBe(0); expect(r.light.join()).toMatch(/blade shines/); expect(r.heavy.join()).toMatch(/cannot be guarded/); expect(r.heavy.join()).not.toMatch(/blade shines/); expect(errors).toEqual([]);
+});
+
+test("two dark dawns running end it, and the dawn offered afterwards can be played", async ({ page }) => {
+  await open(page); await page.evaluate(() => window.__game.start(1));
+  for (let n = 1; n <= 2; n++) {
+    await page.waitForFunction((k) => window.__game.state.night === k && window.__game.world, n); await page.evaluate(() => { const w = window.__game.world; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell"); await press(page, "Get up");
+    await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await press(page, "Let the night fall"); await page.waitForTimeout(300);
+    if (n === 1) { if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); await on(page, "play"); }
+  }
+  await on(page, "end"); await page.evaluate(() => window.__game.title()); await press(page, "Go back to a dawn"); const dawns = page.getByRole("button", { name: /Dawn of night/ }); await expect(dawns).toHaveCount(1);
+  await click(page, dawns.first()); await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await press(page, "Let the night fall"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); await on(page, "play"); expect((await state(page)).night).toBe(2);
+});
+
+test("the map is not mirrored: what is on the left when you go down is on the left of the way down", async ({ page }) => {
+  await open(page); await page.evaluate(() => { window.__game.start(1); window.__game.menu.only("map"); }); await on(page, "map");
+  // The way down goes from right to left on the paper, so her left hand (west) is below.
+  const ink = await page.evaluate(() => { const g = window.__game, c = document.querySelector(".screen canvas"), x = c.getContext("2d"), red = []; const d = x.getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 4) if (d[i] > 140 && d[i + 1] < 60 && d[i + 2] < 80) red.push(Math.floor(i / 4 / c.width)); const y0 = red.reduce((a, b) => a + b, 0) / red.length; g.world.player.x = -3; g.menu.show(); const c2 = document.querySelector(".screen canvas"), d2 = c2.getContext("2d").getImageData(0, 0, c2.width, c2.height).data, red2 = []; for (let i = 0; i < d2.length; i += 4) if (d2[i] > 140 && d2[i + 1] < 60 && d2[i + 2] < 80) red2.push(Math.floor(i / 4 / c2.width)); return { y0, y1: red2.reduce((a, b) => a + b, 0) / red2.length }; });
+  expect(ink.y1).toBeGreaterThan(ink.y0);
 });

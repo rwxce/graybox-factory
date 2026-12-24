@@ -6,6 +6,7 @@ import { LANTERN, boons } from "./run.js";
 export const STROKES = 13; // fixed: it is the name of the game
 const REACH = 2.95; // fixed: metres a sword and a blade reach; the clips and the hands are made for it
 const STAND = 2.35; // fixed: where a Drowned stops to fight, inside that reach
+const TOUCH = 1.05; // fixed: how close two bodies can be
 const STEP_BACK = 4; // fixed: where the ones who wait their turn stand
 const IMPACT = 0.05; // fixed: seconds into the blow when it lands, the second frame of the clip
 const BLOW = { light: 0.4, heavy: 0.5 }; // the lengths of the clips
@@ -37,6 +38,11 @@ const HARD = { 1: 0, 2: 0, 3: 0.35, 4: 0.65, 5: 0.8, tower: 1 };
 const foe = (o) => ({ x: 0, z: 0, yaw: 0, state: "idle", t: 0, length: 1, kind: "light", blow: 0, breaks: 0, need: 2, armour: 0, spared: false, captain: false, notice: 0, lost: 0, goal: null, leg: 0, combo: 0, hit: false, at: [], step: 0, ...o });
 
 /** run: see run.js. night: 1 to 5, or "tower" for the duel. */
+const LEARNT = { guard: 2, dodge: 1, tries: 0 };
+/** Guard and dodge are learned from somebody who does not want to hurt: two good guards, one dodge. Until then nobody's blow wounds, for a few blows at most. */
+export const learnt = (w) => w.lesson.guard >= LEARNT.guard && w.lesson.dodge >= LEARNT.dodge;
+const gentle = (w, f) => !f.captain && !learnt(w) && (f.teacher || w.lesson.tries < 5);
+
 export function createNight(run, night, rnd) {
   const give = boons(run), tower = night === "tower", start = tower ? { x: 0, z: 5, yaw: 0 } : START;
   const w = {
@@ -45,7 +51,7 @@ export function createNight(run, night, rnd) {
     wounds: 0, maxWounds: 3 + (give.infirmary ? 1 : 0), breath: 100, embers: tower ? 0 : run.carried, covered: false, seen: false,
     guard: { up: false, since: 9, down: 9 }, dodge: { t: 9, x: 0, z: 0, next: 0 }, swing: { t: 9, hit: true, side: 1, stun: 0 }, hurt: 9,
     hand: { kind: null, id: null, t: 0, need: 1 }, can: null, broken: 0, spared: 0, finished: 0, foes: [], turnOf: null, wait: 0,
-    homes: Object.fromEntries(Object.entries(run.homes).map(([id, h]) => [id, { ...h }])), taken: 0, given: 0, captain: "", captainAt: null, calm: 0, risen: 0, sealed: night === 4, tales: [...run.tales], events: [], was: { strike: false, dodge: false, guard: false }, decisions: 0,
+    homes: Object.fromEntries(Object.entries(run.homes).map(([id, h]) => [id, { ...h }])), taken: 0, given: 0, captain: "", captainAt: null, calm: 0, risen: 0, sealed: night === 4, tales: [...run.tales], lesson: { ...(run.lesson ?? LEARNT) }, slow: false, events: [], was: { strike: false, dodge: false, guard: false }, decisions: 0,
   };
   if (tower) w.foes.push(foe({ id: "nil", captain: true, need: 5, x: 0, z: -4, yaw: Math.PI, state: "circle", length: 2.2, at: [[0, -4]] }));
   else {
@@ -54,7 +60,7 @@ export function createNight(run, night, rnd) {
       // Where one was ended another stands, harder. A spared one is still there, and lets you by.
       w.foes.push(foe({ ...p, need: p.need + (again ? 1 : 0), armour: again ? (p.armour + 1) % 3 : p.armour, spared, state: spared ? "spared" : "idle", length: 2 + rnd() * 4, x, z, yaw: rnd() * 6.28 }));
     }
-    if (night === 1) w.foes.push(foe({ id: "watcher", spared: true, state: "spared", x: 0, z: -74.6, yaw: Math.PI, at: [[0, -74.6]] })); // somebody looks at you, all night, and does nothing
+    if (night === 1) w.foes.push(foe({ id: "watcher", teacher: true, need: 99, spared: learnt(w), state: learnt(w) ? "spared" : "wait", x: 0, z: -74.6, yaw: Math.PI, at: [[0, -74.6]] })); // somebody looks at you from the end of the street, and then comes
   }
   return w;
 }
@@ -95,6 +101,7 @@ export const sight = (w) => (w.covered ? tune.sightCovered : tune.sightBase + tu
 
 /** One fixed step. input: see the contract. */
 export function step(w, input, dt) {
+  if (w.slow) dt *= 0.4; // the first blow of each kind waits for you
   w.events.length = 0;
   if (w.outcome) return;
   if (w.alive) return stepAlive(w, input, dt);
@@ -112,10 +119,25 @@ export function step(w, input, dt) {
   hands(w, input, dt);
   captainComes(w); surface(w, dt);
   for (const f of w.foes) think(w, f, dt);
+  bodies(w);
+  w.slow = w.foes.some((f) => f.teacher && f.state === "wind" && f.cued && (f.kind === "heavy" ? !w.lesson.dodge && w.dodge.t > 0.6 : !w.lesson.guard && !w.guard.up));
   w.seen = w.foes.some((f) => hunting(f));
   if (!tower && p.z > EXIT.z && !w.outcome) { finish(w, w.sealed ? "below" : "home"); }
 }
 function finish(w, outcome) { w.outcome = outcome; say(w, { sea: "drowned", fallen: "fallen", won: "nilKneels" }[outcome] ?? "out"); }
+
+/** Nobody walks through anybody. Whoever has laid down the sword gives way; the others push back. */
+function bodies(w) {
+  const p = w.player;
+  for (const f of w.foes) {
+    if (f.state === "gone" || (f.state === "ending" && f.t > 1) || (f.sunk ?? 0) > 0.6) continue;
+    const d = far(p, f), lack = TOUCH - d; if (lack <= 0) continue;
+    const x = d > 0.01 ? (p.x - f.x) / d : Math.sin(p.yaw), z = d > 0.01 ? (p.z - f.z) / d : Math.cos(p.yaw), me = f.spared ? 0.35 : 0.75;
+    slide(p, x * lack * me, z * lack * me, w.night); slide(f, -x * lack * (1 - me), -z * lack * (1 - me), w.night, BODY);
+    if (!f.touched) { f.touched = true; say(w, "bump", { x: f.x, z: f.z, y: 1.2 }, { id: f.id }); if (!f.spared && ["idle", "walk", "search"].includes(f.state)) f.notice = 1; }
+  }
+  for (const f of w.foes) if (f.touched && far(p, f) > TOUCH + 0.4) f.touched = false;
+}
 
 // ---- the body ----
 function move(w, input, dt, depth) {
@@ -155,7 +177,9 @@ function fight(w, input, dt) {
   if (up && !g.up) { g.good = g.down > 0.3; g.since = 0; say(w, "guard", p); }
   if (!up && g.up) g.down = 0;
   g.up = up;
-  if (press("strike") && free && !g.up && s.t > SWING && d.t > 0.15 && spend(w, tune.breathStrike)) { Object.assign(s, { t: 0, hit: false, side: -s.side }); say(w, "swing", p); }
+  if (press("strike") && free && !g.up && s.t > SWING && d.t > 0.15 && spend(w, tune.breathStrike)) { Object.assign(s, { t: 0, hit: false, side: -s.side }); say(w, "swing", p);
+    s.at = w.foes.filter((q) => exposed(q) && far(p, q) < REACH + 1.5 && facing(p, q) < 0.8).sort((a, b) => far(p, a) - far(p, b))[0] ?? null; }
+  if (s.at && s.t < SWING_HIT && far(p, s.at) > REACH - 0.5) { const away = far(p, s.at), by = Math.min(away - REACH + 0.5, 16 * dt); slide(p, ((s.at.x - p.x) / away) * by, ((s.at.z - p.z) / away) * by, w.night); } // she throws herself at an opening: a dodge carried her off
   if (!s.hit && s.t >= SWING_HIT) { s.hit = true; land(w); }
   Object.assign(was, { strike: !!input.strike, dodge: !!input.dodge });
 }
@@ -163,7 +187,10 @@ function fight(w, input, dt) {
 const facing = (a, b) => Math.abs(turn(yawTo(a, b) - a.yaw));
 function land(w) {
   const p = w.player, f = w.foes.filter((q) => !q.spared && !["gone", "ending", "spared"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75).sort((a, b) => facing(p, a) - facing(p, b))[0];
-  if (!f) return;
+  if (!f) {
+    const calm = w.foes.find((q) => q.spared && !["gone", "ending"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75);
+    if (calm) { w.swing.stun = 0.35; say(w, "clang", { x: calm.x - (calm.x - p.x) * 0.25, z: calm.z - (calm.z - p.z) * 0.25, y: 1.25 }, { peace: true }); } return;
+  }
   const at = { x: f.x - (f.x - p.x) * 0.25, z: f.z - (f.z - p.z) * 0.25, y: 1.25 };
   if (f.state === "kneel") { go(f, "ending", 1.6); w.finished++; if (!f.risen) w.wounds = Math.max(0, w.wounds - 1); w.decisions++; say(w, "finish", at, { id: f.id }); return; }
   if (exposed(f) || !hunting(f)) return crack(w, f, at);
@@ -172,7 +199,7 @@ function land(w) {
 }
 function crack(w, f, at) {
   f.breaks++; w.broken++; f.missed = false; w.turnOf = null; w.wait = 0.7;
-  const need = Math.max(1, f.need - (w.give.forge && !f.captain ? 1 : 0));
+  const need = Math.max(1, f.need - (w.give.forge && !f.captain && !f.teacher ? 1 : 0));
   say(w, "break", at, { id: f.id, breaks: f.breaks, need });
   if (f.breaks < need) { go(f, "rest", 1.1); f.push = 1; return; }
   if (f.captain && w.night !== "tower") { f.spared = true; w.captain = "met"; go(f, "spared", 5); say(w, "captainStops", f); return; }
@@ -183,19 +210,20 @@ function crack(w, f, at) {
 /** A blow arrives. What you did in the last third of a second decides. */
 function arrive(w, f) {
   const p = w.player, d = far(p, f), heavy = f.kind === "heavy", at = { x: p.x + (f.x - p.x) * 0.35, z: p.z + (f.z - p.z) * 0.35, y: 1.35 };
-  if (d > REACH + 0.25 || facing(f, p) > 0.9 || !sees(f, p, w.night)) { f.missed = heavy || d > REACH + 0.25; say(w, "whiff", f, { kind: f.kind }); return; }
-  if (w.dodge.t < tune.dodgeSafe) { f.missed = heavy; say(w, "slip", at, { kind: f.kind }); return; }
+  if (d > REACH + 0.25 || facing(f, p) > 0.9 || !sees(f, p, w.night)) { f.missed = heavy || d > REACH + 0.25; if (heavy && w.dodge.t < 1) w.lesson.dodge++; say(w, "whiff", f, { kind: f.kind }); return; }
+  if (w.dodge.t < tune.dodgeSafe) { f.missed = heavy; if (heavy) w.lesson.dodge++; say(w, "slip", at, { kind: f.kind }); return; }
   const g = w.guard, faces = facing(p, f) < 1.15;
   if (!heavy && g.up && faces) {
-    if (g.good && g.since <= tune.parryWindow) { w.breath = Math.min(100, w.breath + 12); f.combo = 0; go(f, "open", tune.openSeconds); say(w, "parry", at, { id: f.id }); return; }
+    if (g.good && g.since <= tune.parryWindow) { w.breath = Math.min(100, w.breath + 12); f.combo = 0; w.lesson.guard++; go(f, "open", tune.openSeconds * (f.teacher ? 1.5 : 1)); say(w, "parry", at, { id: f.id }); return; }
     if (w.breath >= tune.breathBlock) { w.breath -= tune.breathBlock; say(w, "block", at); return; }
     w.breath = 0; say(w, "guardBroken", at);
   }
+  if (gentle(w, f)) { w.lesson.tries++; w.hand.kind = null; w.swing.stun = 0.25; slide(p, ((p.x - f.x) / (d || 1)) * 0.8, ((p.z - f.z) / (d || 1)) * 0.8, w.night); say(w, "shove", at, { kind: f.kind }); return; }
   if (w.hurt < 0.9) return;
   w.hurt = 0; w.wounds++; w.hand.kind = null; w.swing.stun = 0.25; w.hurtFrom = turn(yawTo(p, f) - p.yaw);
   slide(p, ((p.x - f.x) / (d || 1)) * 0.7, ((p.z - f.z) / (d || 1)) * 0.7, w.night);
   say(w, "wound", at, { kind: f.kind, unguardable: heavy && g.up });
-  if (w.embers > 0 && w.night !== "tower") { w.embers--; w.spilt = (w.spilt ?? 0) + 1; say(w, "spill", { x: p.x, z: p.z, y: 0.2 }); } // a wound knows where it hurts: one light falls in the water and goes out
+  if (w.embers > 0 && w.night !== "tower") { w.embers--; w.spilt = (w.spilt ?? 0) + 1; say(w, "spill", { x: p.x, z: p.z, y: 0.2 }, { left: w.embers }); } // a wound knows where it hurts: one light falls in the water and goes out
   if (w.wounds >= w.maxWounds) finish(w, "fallen");
 }
 
@@ -206,7 +234,7 @@ export function handFor(w) {
   if (k) return { kind: "spare", id: k.id, need: 0.9 };
   if (w.night === "tower") return null;
   const h = homeAt(p.x, p.z);
-  if (h && Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 1.9) {
+  if (h && Math.hypot(p.x - h.hearth.x, p.z - h.hearth.z) < 2.4) {
     const q = w.homes[h.id];
     if (q.left > 0) return w.embers < LANTERN ? { kind: "take", id: h.id, need: tune.takeSeconds } : { kind: "full", id: h.id, need: 0 };
     if (w.night >= 5 && w.embers > 0 && ["taken", "cold"].includes(q.state)) return { kind: "give", id: h.id, need: tune.giveSeconds };
@@ -279,9 +307,13 @@ function think(w, f, dt) {
   const p = w.player, d = far(p, f), tower = w.night === "tower";
   switch (f.state) {
     case "gone": return;
+    case "wait": // night 1: he lets you look at him, and comes when you are in the street
+      if (d < 26) look(f, yawTo(f, p), 1.5 * dt);
+      if ((w.time > 11 || d < 14) && !homeAt(p.x, p.z) && p.z < -6 && w.time < STROKES * tune.strokeSeconds * 0.6) { f.notice = 1; go(f, "come"); w.decisions++; say(w, "noticed", f, { id: f.id }); } return;
     case "surface": f.sunk = 1 - clamp(f.t / f.length); look(f, yawTo(f, p), 3 * dt); if (f.t > f.length) { f.sunk = 0; f.notice = 1; go(f, "come"); } return;
     case "spared":
       if (f.captain && f.t > f.length) go(f, "gone");
+      if (f.teacher && f.t > 1.2) { const to = { x: f.at[0][0], z: f.at[0][1] }; f.leaves = far(f, to) > 1; if (f.leaves) { walkTo(w, f, to, tune.foeWalk * 1.15, dt); return; } } // he goes back to the end of the street
       if (d < 9) look(f, yawTo(f, p), 1.2 * dt); return;
     case "ending": if (f.t > f.length + 3) go(f, "gone"); return;
     case "kneel": if (f.t > f.length) { f.breaks = Math.max(0, f.breaks - 1); go(f, "rest", 0.8); say(w, "rises", f); } return;
@@ -298,8 +330,15 @@ function think(w, f, dt) {
     if (far(f, to) < 0.8) { go(f, "idle", 3 + ((f.leg * 7 + f.id.length) % 4)); return; }
     walkTo(w, f, to, tune.foeWalk, dt); return;
   }
-  senses(w, f, dt);
-  const hot = Math.min(1.25, w.hard + tune.emberFury * w.embers), mine = w.turnOf === f.id;
+  if (f.teacher) {
+    f.lost = 0; f.notice = 1; f.goal = { x: p.x, z: p.z };
+    if (learnt(w) && ["come", "circle"].includes(f.state)) { f.spared = true; w.turnOf = null; go(f, "spared", 5); say(w, "yields", f, { id: f.id }); return; }
+    const home = homeAt(p.x, p.z);
+    if (home && ["come", "circle"].includes(f.state) && far(f, home.door) < 5.5) { // he waits outside, clear of the door
+      look(f, yawTo(f, home.door), 4 * dt); if (far(f, home.door) < 4) slide(f, home.out.x * 1.6 * dt, home.out.z * 1.6 * dt, w.night, BODY); if (w.turnOf === f.id) w.turnOf = null; return;
+    }
+  } else senses(w, f, dt);
+  const hot = f.teacher ? 0 : Math.min(1.25, w.hard + tune.emberFury * w.embers), mine = w.turnOf === f.id;
   switch (f.state) {
     case "come": {
       if (f.lost > 4 && !tower) { f.notice = 0.3; if (mine) w.turnOf = null; go(f, "search", 7); say(w, "lost", f); return; }
@@ -318,21 +357,21 @@ function think(w, f, dt) {
       slide(f, (-Math.sin(a) * push + Math.cos(a) * side * 0.35) * dt * 1.2, (-Math.cos(a) * push - Math.sin(a) * side * 0.35) * dt * 1.2, w.night);
       if (f.t > f.length && w.turnOf === f.id && d < STAND + 0.6 && sees(f, p, w.night)) {
         // Never two heavies running, and the first blow of anybody is a light one: that is how it is learned.
-        const heavy = f.blow > 0 && f.kind !== "heavy" && pick(w, f) < tune.heavyChance + 0.1 * hot;
+        const heavy = gentle(w, f) ? w.lesson.guard >= LEARNT.guard : f.blow > 0 && f.kind !== "heavy" && pick(w, f) < tune.heavyChance + 0.1 * hot;
         f.kind = heavy ? "heavy" : "light"; f.blow++; f.missed = false; f.cued = false;
-        go(f, "wind", (heavy ? tune.windHeavy : tune.windLight) * (1 - 0.16 * hot)); say(w, heavy ? "windHeavy" : "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id });
+        go(f, "wind", (heavy ? tune.windHeavy : tune.windLight) * (1 - 0.16 * hot) * (0.88 + 0.36 * pick(w, { ...f, blow: f.blow + 50 }))); say(w, heavy ? "windHeavy" : "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id });
       } return;
     }
     case "wind":
       look(f, yawTo(f, p), (f.t < f.length * 0.8 ? 3 : 0.6) * dt);
       if (d > STAND + 0.1 && f.t > f.length * 0.5) slide(f, -Math.sin(f.yaw) * 1.5 * dt, -Math.cos(f.yaw) * 1.5 * dt, w.night);
-      if (!f.cued && f.t > f.length - 0.3) { f.cued = true; say(w, "now", { x: f.x, z: f.z, y: 1.7 }, { kind: f.kind }); }
+      if (!f.cued && f.t > f.length + IMPACT - tune.signSeconds) { f.cued = true; say(w, "now", { x: f.x, z: f.z, y: 1.7 }, { kind: f.kind, id: f.id }); }
       if (f.t >= f.length) { go(f, "blow", BLOW[f.kind]); say(w, "blow", { x: f.x, z: f.z, y: 1.3 }, { kind: f.kind }); } return;
     case "blow":
       if (!f.hit && f.t >= IMPACT) { f.hit = true; arrive(w, f); if (f.state !== "blow") return; }
       if (f.t >= f.length) {
-        if (f.kind === "light" && !f.missed && hot > 0.3 && f.combo < (hot > 0.6 ? 2 : 1) && pick(w, f) < 0.45 && d < REACH) { f.combo++; f.blow++; f.cued = false; go(f, "wind", tune.windLight * 0.72); say(w, "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id }); return; }
-        f.combo = 0; go(f, "rest", f.missed ? 1.45 : 0.75); w.turnOf = null; w.wait = 0.25;
+        if (f.kind === "light" && !f.missed && !gentle(w, f) && hot > 0.3 && f.combo < (hot > 0.6 ? 2 : 1) && pick(w, f) < 0.45 && d < REACH) { f.combo++; f.blow++; f.cued = false; go(f, "wind", tune.windLight * (0.72 + 0.14 * pick(w, { ...f, blow: f.blow + 50 }))); say(w, "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id }); return; }
+        f.combo = 0; go(f, "rest", f.missed ? 1.7 : 0.75); w.turnOf = null; w.wait = 0.25;
       } return;
     case "rest": {
       if (f.push > 0) { f.push -= dt * 2; slide(f, Math.sin(f.yaw) * 2 * dt, Math.cos(f.yaw) * 2 * dt, w.night); }

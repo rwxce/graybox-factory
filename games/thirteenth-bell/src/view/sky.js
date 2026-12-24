@@ -18,12 +18,12 @@ export const heavens = { uTop: { value: hex3("#0b1a28") }, uLow: { value: hex3("
 const HOURS = {
   night: { top: "#0a1826", low: "#2f5f6a", cloud: "#2c4a57", edge: "#4d6d78", moon: 1, deep: "#0a2f3b", mid: "#145059", lit: "#37857f", far: "#386672", light: "#a3bac0", shade: "#3c5868", mist: "#2e5a66", mistLow: "#7aa6a6", range: [8, 88], bank: [3.4, 1.1], dir: [-0.5, 0.78, -0.12] },
   dawn: { top: "#7f9fa6", low: "#e6cfae", cloud: "#a9b8b2", edge: "#f0dcbc", moon: 0, deep: "#3c6f78", mid: "#6ba09f", lit: "#b5d0c0", far: "#c3c9b8", light: "#e6e2d0", shade: "#8198a0", mist: "#b9c4b8", mistLow: "#ead9bd", range: [16, 130], bank: [5, 0.6], dir: [0.6, 0.5, 0.5] },
-  alive: { top: "#141d33", low: "#7a5a4a", cloud: "#3b3a4b", edge: "#a87f5e", moon: 1, deep: "#14313f", mid: "#2b5f68", lit: "#74a598", far: "#6b5f5c", light: "#d8c8ad", shade: "#6f6a74", mist: "#5a4f55", mistLow: "#a67e5c", range: [18, 120], bank: [3, 0.35], dir: [-0.35, 0.75, 0.55] },
+  alive: { top: "#141d33", low: "#7a5a4a", cloud: "#3b3a4b", edge: "#86685a", moon: 1, deep: "#14313f", mid: "#2b5f68", lit: "#74a598", far: "#6b5f5c", light: "#d8c8ad", shade: "#6f6a74", mist: "#5a4f55", mistLow: "#a67e5c", range: [18, 120], bank: [3, 0.35], dir: [-0.35, 0.75, 0.55] },
 };
 
 const FLAT = /* glsl */ `out vec3 vWorld, vNormalV; out vec2 vUv2; out float vDepth; out float vSpan;
-in float span;
-void main() { vUv2 = uv; vSpan = span; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vNormalV = normalMatrix * normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`;
+in float span; uniform float uBase;
+void main() { vUv2 = uv; vSpan = span; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vWorld.y -= uBase; vNormalV = normalMatrix * normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`;
 const NAMES = /* glsl */ `uniform vec3 uTop, uLow, uCloud, uCloudEdge, uMoonColor, uMoonAt, uSeaDeep, uSeaMid, uSeaLit, uFoam, uFar; uniform float uMoonOut;`;
 export const SKYNAMES = NAMES;
 
@@ -43,9 +43,9 @@ vec3 standing(float at, float y, float high, float size, float rib, float moon) 
   float body = 0.12 + 0.38 * up * up + (big - 0.5) * 0.34 + (mid - 0.5) * 0.34 + (fine - 0.5) * 0.24 + turn + rib * 0.17 + moon * 0.16 * up, w = fwidth(body) * 0.6 + 0.022;
   vec3 c = mix(uSeaDeep * 0.52, uSeaDeep * 0.86, smoothstep(0.12 - w, 0.12 + w, body)); c = mix(c, mix(uSeaDeep, uSeaMid, 0.55), smoothstep(0.30 - w, 0.30 + w, body)); c = mix(c, uSeaMid, smoothstep(0.46 - w, 0.46 + w, body)); c = mix(c, mix(uSeaMid, uSeaLit, 0.55), smoothstep(0.64 - w, 0.64 + w, body)); c = mix(c, uSeaLit, smoothstep(0.84 - w, 0.84 + w, body));
   // Foam: long torn branches that run down across the ribs, then the threads that comb down from the crest.
-  float torn = seaN(vec2(x * 1.1, Y * 0.30 + t * 1.1)), vein = abs(seaN(vec2(x * 0.20 + Y * 0.045, Y * 0.060 + t * 0.22)) + (mid - 0.5) * 0.28 - 0.5), room = smoothstep(0.34, 0.60, seaN(vec2(x * 0.085 + 4.0, Y * 0.04 + t * 0.12)));
-  float thick = 0.17 * torn * torn * room * (0.45 + up), soft2 = fwidth(vein) + 0.018; c = mix(c, mix(uSeaLit, uFoam, 0.30 + 0.25 * moon), (1.0 - smoothstep(thick - soft2, thick + soft2, vein)) * smoothstep(0.004, 0.03, thick) * 0.72);
-  float thread = seaN(vec2(x * 3.1, Y * 0.055 + t * 0.75)); c = mix(c, mix(uSeaLit, uFoam, 0.35), smoothstep(0.60, 0.86, thread + 0.18 * exp(-down * 0.10)) * (0.10 + 0.62 * exp(-down * 0.11)));
+  float torn = seaN(vec2(x * 1.6, Y * 0.12 + t * 0.7)), vein = abs(seaN(vec2(x * 0.20 + Y * 0.045, Y * 0.060 + t * 0.22)) + (mid - 0.5) * 0.28 - 0.5), room = smoothstep(0.34, 0.60, seaN(vec2(x * 0.085 + 4.0, Y * 0.04 + t * 0.12)));
+  float thread = seaN(vec2(x * 3.1, Y * 0.055 + t * 0.75)); float thick = 0.15 * torn * torn * room * smoothstep(0.30, 0.62, thread) * (0.45 + up), soft2 = fwidth(vein) + 0.018; c = mix(c, mix(uSeaLit, uFoam, 0.30 + 0.25 * moon), (1.0 - smoothstep(thick - soft2, thick + soft2, vein)) * smoothstep(0.004, 0.03, thick) * 0.72);
+  c = mix(c, mix(uSeaLit, uFoam, 0.35), smoothstep(0.60, 0.86, thread + 0.18 * exp(-down * 0.10)) * (0.10 + 0.62 * exp(-down * 0.11)));
   // The crest rolls over: thick here, thin there, its lower side hanging in locks.
   float lock = seaN(vec2(x * 1.3, t * 0.25)), roll = down - 0.35 - 1.5 * seaN(vec2(x * 0.3 + 2.0, t * 0.08)) - 5.0 * lock * lock * lock, rw = fwidth(roll) + 0.35;
   c = mix(c, mix(uSeaLit, uFoam, 0.20 + 0.35 * moon), (1.0 - smoothstep(-rw, rw, roll - 1.4 - 2.0 * fine)) * 0.7); return mix(c, uFoam * mix(0.80, 1.06, moon), (1.0 - smoothstep(-rw, rw, roll)) * (0.62 + 0.36 * moon));
@@ -54,7 +54,8 @@ vec3 standing(float at, float y, float high, float size, float rib, float moon) 
 export const VEIL = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, side: THREE.DoubleSide };
 export const LAY = /* glsl */ `void lay(vec3 c, float a) { a = clamp(a, 0.0, 1.0); outColor = vec4(c * a, a); outInk = vec4(0.0); }`;
 
-const shader = (fragment, uniforms, extra = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: FLAT, fragmentShader: `${AIR}\nin vec3 vWorld, vNormalV; in vec2 vUv2; in float vDepth, vSpan; ${NAMES}\n${fragment}`, uniforms: { ...air, ...heavens, ...uniforms }, ...extra });
+const base = { value: 0 }; // how high the horizon has been lifted: a place on a tower takes it along
+const shader = (fragment, uniforms, extra = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: FLAT, fragmentShader: `${AIR}\nin vec3 vWorld, vNormalV; in vec2 vUv2; in float vDepth, vSpan; ${NAMES}\n${fragment}`, uniforms: { ...air, ...heavens, uBase: base, ...uniforms }, ...extra });
 /** Far things sink into the mist from the foot up, in steps, as cels painted one behind another. */
 const SINK = /* glsl */ `vec3 sink(vec3 c, float y, float foot, float much) {
   float wob = (texture(uPaint, vec2(vWorld.x + vWorld.z, vWorld.y * 1.6) * 0.007 + uTime * 0.002).b - 0.5) * 9.0;
@@ -82,7 +83,7 @@ void main() {
   vec3 c = mix(uLow, uTop, smoothstep(0.12, 0.72, steps));
   vec2 at = vec2(atan(d.x, d.z) / 6.2831853 + uTime * 0.0004, asin(clamp(d.y, -1.0, 1.0)) / 1.5708); vec2 cloud = textureLod(uClouds, vec2(at.x, clamp(at.y * 1.1, 0.0, 1.0)), 0.0).rg;
   float near = max(0.0, dot(d, uMoonAt)), halo = smoothstep(0.93, 1.0, near) * uMoonOut;
-  c = mix(c, mix(uCloud, uLow, 0.2), smoothstep(0.35, 0.45, cloud.r) * 0.75); c = mix(c, uCloud, smoothstep(0.66, 0.74, cloud.r) * 0.6); c = mix(c, uCloudEdge, smoothstep(0.35, 0.6, cloud.g) * (0.18 + 0.82 * smoothstep(0.55, 1.0, near)));
+  c = mix(c, mix(uCloud, uLow, 0.2), smoothstep(0.35, 0.45, cloud.r) * 0.75); c = mix(c, uCloud, smoothstep(0.66, 0.74, cloud.r) * 0.6); c = mix(c, uCloudEdge, smoothstep(0.35, 0.6, cloud.g) * (0.18 + 0.82 * uMoonOut * smoothstep(0.55, 1.0, near)));
   // Few stars, only where the sky is clear.
   vec2 cell = floor(at * vec2(420.0, 90.0)), in2 = fract(at * vec2(420.0, 90.0)) - 0.5; float seed = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
   c += vec3(0.5, 0.6, 0.62) * step(0.985, seed) * smoothstep(0.16, 0.06, length(in2 * vec2(1.0, 1.2))) * (1.0 - smoothstep(0.1, 0.4, cloud.r)) * smoothstep(0.25, 0.5, up) * uMoonOut;
@@ -91,7 +92,7 @@ void main() {
   float spots = texture(uPaint, face * 0.45 + 0.2).b * 0.6 + texture(uPaint, face * 0.9).r * 0.4; vec3 moon = mix(uMoonColor * vec3(0.78, 0.86, 0.86), uMoonColor, smoothstep(0.47, 0.5, spots));
   float disc = (1.0 - smoothstep(0.0225 - w, 0.0225 + w, r)) * uMoonOut;
   put(vec4(mix(c, moon, disc), disc * 0.4), vec3(0.0, 0.0, 1.0), 400.0, 0.0);
-}`, { uClouds: { value: clouds(quality > 1 ? 2048 : 1024, quality > 1 ? 512 : 256) } }, { side: THREE.BackSide, depthWrite: false, depthTest: false }));
+}`, { uBase: { value: 0 }, uClouds: { value: clouds(quality > 1 ? 2048 : 1024, quality > 1 ? 512 : 256) } }, { side: THREE.BackSide, depthWrite: false, depthTest: false }));
   dome.geometry.setAttribute("span", new THREE.BufferAttribute(new Float32Array(dome.geometry.attributes.position.count), 1)); dome.renderOrder = -10; dome.frustumCulled = false; group.add(dome);
 
   // The sea round the city, from one end of the wall to the other. It leans over at the top.
@@ -110,7 +111,7 @@ void main() {
   for (const [d, k] of quality > 1 ? [[5, 0], [11, 1]] : [[8, 0]]) sheet(inward(d), 43, /* glsl */ `void main() { float y = vWorld.y, t = uTime * ${k ? "1.0" : "0.6"}, s = vSpan * ${k ? "1.0" : "1.3"} + ${k ? "40.0" : "0.0"}; float n = 0.6 * seaN(vec2(s * 0.045 - y * 0.035, y * 0.050 - t * 0.09)) + 0.4 * seaN(vec2(s * 0.13 - y * 0.07, y * 0.12 - t * 0.2));
   float a = 0.62 - y / ${k ? "33.0" : "46.0"} + (n - 0.5) * 1.5, flat2 = 0.45 * smoothstep(0.0, 0.32, a) + 0.40 * smoothstep(0.30, 0.75, a); lay(mix(uFar, uMistLow, 0.10 + 0.32 * n), flat2 * smoothstep(43.0, 32.0, y)); }`, { order: 1 + k, rows: 1 });
   // Where it strikes the end of the wall it bursts: no straight edge between stone and water.
-  for (const [x, s] of [[WALL_X[0], -1], [WALL_X[1], 1]]) sheet([new THREE.Vector2(x - 12, WALL_Z - 6.5), new THREE.Vector2(x + 12, WALL_Z - 6.5)], SEA_HIGH + 5, /* glsl */ `void main() { float d = (vWorld.x - cameraPosition.x) * 0.0 + (vSpan - 12.0) * ${(-s).toFixed(1)} + 1.6, y = vWorld.y, t = uTime; float n = 0.5 * seaN(vec2(d * 0.28 + y * 0.08, y * 0.16 - t * 0.30)) + 0.3 * seaN(vec2(d * 0.8 - y * 0.1, y * 0.42 - t * 0.7)) + 0.2 * seaN(vec2(d * 2.1, y * 1.0 - t * 1.3));
+  for (const [x, s] of [[WALL_X[0], -1], [WALL_X[1], 1]]) sheet([new THREE.Vector2(x - 12, WALL_Z - 6.5), new THREE.Vector2(x + 12, WALL_Z - 6.5)], SEA_HIGH + 5, /* glsl */ `void main() { float d = (vWorld.x - cameraPosition.x) * 0.0 + (vSpan - 12.0) * ${(-s).toFixed(1)} + 1.6, y = vWorld.y, t = uTime; float n = 0.45 * seaN(vec2(d * 0.34, y * 0.055 + t * 0.16)) + 0.35 * seaN(vec2(d * 0.95, y * 0.10 + t * 0.42)) + 0.20 * seaN(vec2(d * 2.6, y * 0.22 + t * 0.95)); // long threads that come down
   float a = 0.10 + 0.55 * n - abs(d) * (d > 0.0 ? 0.090 : 0.060) - 0.10 * smoothstep(30.0, 49.0, y), w = fwidth(a) + 0.02; lay(mix(mix(uFar, uSeaLit, 0.35), uFoam, 0.08 + 0.26 * smoothstep(0.10, 0.30, a) * smoothstep(8.0, 34.0, y)), (0.45 * smoothstep(-w, w + 0.10, a) + 0.40 * smoothstep(0.10, 0.24, a)) * smoothstep(49.0, 42.0, y)); }`, { order: 3 });
 
   // The wall: bays of 16 m a little out of line, with towers, and Vesper on it.
@@ -139,7 +140,10 @@ void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at)
     wallShade.uniforms.uTone.value.copy(hex3(name === "dawn" ? "#f0e6d2" : name === "alive" ? "#a08c86" : "#6f8f9a"));
   };
   setHour("night");
-  return { group, setHour, update(dt, { x = 0, z = 0 } = {}) { dome.position.set(x, 0, z); far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
+  /** How the horizon stands for a place: up (metres), turn (radians), moon (a direction), sea and wall there or not. stage() gives the streets their own again. */
+  let set = null;
+  const stage = (o = null) => { set = o; base.value = o?.up ?? 0; far.rotation.y = o?.turn ?? 0; heavens.uMoonAt.value = o?.moon ?? MOON; far.visible = o?.far !== false; for (const m of far.children) m.visible = m === wall || m === roofs ? o?.wall !== false : o?.sea !== false; bed.position.set(0, base.value, 0); bed.visible = o?.bed !== false; };
+  return { group, setHour, stage, update(dt, { x = 0, y = 0, z = 0 } = {}) { dome.position.set(x, y > 100 ? y : 0, z); if (set) far.position.set(set.x ?? 0, base.value, set.z ?? 0); else far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
 }
 
 function join(list) {

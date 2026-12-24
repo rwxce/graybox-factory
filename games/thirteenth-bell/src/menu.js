@@ -46,11 +46,11 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     day: () => {
       const { run, given } = data.day, left = run.carried - given.size, waste = [...DISTRICTS].filter((d) => !run.districts[d].gone);
       const lamp = () => el("i", { className: "lamp" });
-      return [el("div", { className: "day-head" }, [el("h2", { textContent: t("share") }), el("p", { className: "help", textContent: `${t("shareHelp")} ${run.carried > given.size ? t("keepHelp") : ""}` }), el("div", { className: "lantern", ariaLabel: t("inLantern", { n: left }) }, [el("span", { textContent: left || run.carried ? t("inLantern", { n: left }) : t("noneLeft") }), ...Array.from({ length: run.carried }, (_, i) => el("i", { className: i < left ? "on" : "" }))])]), el("span"),
+      return [el("div", { className: "day-head" }, [el("h2", { textContent: t("share") }), el("p", { className: "help", textContent: `${t("shareHelp")} ${run.carried > given.size ? t("keepHelp") : !run.carried ? t("nothingBack") : ""}` }), el("div", { className: "lantern", ariaLabel: t("inLantern", { n: left }) }, [el("span", { textContent: left || run.carried ? t("inLantern", { n: left }) : t("noneLeft") }), ...Array.from({ length: run.carried }, (_, i) => el("i", { className: i < left ? "on" : "" }))])]), el("span"),
         el("div", { style: "display:grid;gap:10px;align-self:end" }, [el("div", { className: "districts" }, DISTRICTS.map((d) => {
           const q = run.districts[d], lit = given.has(d), b = button("", () => act.give(d), { disabled: q.gone, className: `district${lit ? " lit" : ""}${q.gone ? " gone" : ""}${!lit && q.dark === 1 ? " last" : ""}` });
           b.dataset.id = d; b.append(el("b", { textContent: t(d) }, [lamp()]), el("small", { textContent: t(`${d}Does`) }), el("em", { textContent: q.gone ? t("gone") : lit ? t("willBeLit") : q.dark === 1 ? t("lastDark") : t("willBeDark") })); return b;
-        })), el("div", { className: "day-foot" }, [button(t("fall"), () => (given.size || !waste.length ? act.nightfall() : open("dark")), { className: "first" })])])];
+        })), el("div", { className: "day-foot" }, [button(t("fall"), () => (given.size || !waste.length || !run.carried ? act.nightfall() : open("dark")), { className: "first" })])])];
     },
     dark: () => [sheet(text(t("sureDark")), el("nav", {}, [toBack(), button(t("yesDark"), act.nightfall)]))],
     fell: () => [sheet(el("h2", { textContent: t(data.fell.duel ? "fellFoe" : data.fell.how === "sea" ? "fellSea" : "fellFoe") }), text(t(data.fell.duel ? "duelAgain" : "fellText")), el("nav", {}, [button(t("up"), act.wake)]))],

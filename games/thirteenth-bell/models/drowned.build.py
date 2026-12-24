@@ -94,15 +94,15 @@ def rigid(b): return lambda p: {b: np.ones(len(p))}
 # ---------------------------------------------------------------- pieces and meshes
 class Shape:
     """One object in the making: points, faces, colours, weights; normals only where a piece brings its own."""
-    def __init__(s, name): s.name, s.P, s.F, s.C, s.W, s.N, s.M, s.n = name, [], [], [], [], [], [], 0
-    def add(s, P, F, color, weight, mat=0, normals=None):
+    def __init__(s, name): s.name, s.P, s.F, s.C, s.W, s.N, s.M, s.O, s.n = name, [], [], [], [], [], [], [], 0
+    def add(s, P, F, color, weight, mat=0, normals=None, out=None):
         P = np.asarray(P, float).reshape(-1, 3); c = color(P) if callable(color) else np.tile(color if not isinstance(color, str) else srgb(color), (len(P), 1))
         w = weight(P) if callable(weight) else weight; w = {b: np.asarray(x, float) for b, x in w.items() if np.max(x) > 1e-4}
         names = list(w); A = np.stack([w[b] for b in names], 1)
         if A.shape[1] > 4: cut = np.sort(A, 1)[:, -4][:, None]; A = np.where(A >= cut, A, 0)
         A = np.where(A < .01, 0, A); A = A / A.sum(1, keepdims=True)
         s.W.append((s.n, names, A)); s.P.append(P); s.C.append(np.clip(c, 0, 1)); s.F += [tuple(int(i) + s.n for i in f) for f in F]; s.M += [mat] * len(F)
-        s.N.append(normals if normals is not None else np.zeros((len(P), 3))); s.n += len(P)
+        s.O.append(out if out is not None else normals if normals is not None else np.zeros((len(P), 3))); s.N.append(normals if normals is not None else np.zeros((len(P), 3))); s.n += len(P)
 
 def grid_normals(P, wrap):
     du = (np.roll(P, -1, 0) - np.roll(P, 1, 0)) if wrap else np.gradient(P, axis=0); dv = np.gradient(P, axis=1); return unit(np.cross(du, dv))
@@ -223,14 +223,58 @@ def lattice(rng, S, width, length, n=5, r=.0085, step=.024, bridge=.42, taper=.5
             for j in range(1, L[i] - 1):
                 if rng.random() < twig: a, na = G[i][j]; u_ = unit(G[n - 1][min(j, L[n - 1])][0] - G[0][min(j, L[0])][0]) * sg; d = unit(G[i][j + 1][0] - a); b = a + (u_ * .9 + d * rng.uniform(-.6, .5)) * step * rng.uniform(.8, 1.2) + na * .004; out += [(a, b, r * .8, r * .62, na, 0), (b, b + (u_ * .5 + d * rng.choice((-.9, .9))) * step * .55, r * .62, r * .55, na, 0), (b, b + unit(b - a) * .002, r * .72, r * .75, None, -1)]
     return out
-CORAL, CORAL_LOW, CORAL_TIP = srgb("#d9cdb4"), srgb("#93826a"), srgb("#eee5d0")
+CORAL, CORAL_LOW, CORAL_TIP = srgb("#d6cab1"), srgb("#a8987f"), srgb("#e8dfc9")
 def coral_color(limbs, seed=0, base=CORAL, low=CORAL_LOW, tip=CORAL_TIP):
-    tips = np.array([l[1] for l in limbs if l[5] == -1] or [V(9, 9, 9)])
+    tips = np.array([l[1] for l in limbs if l[5] == -1] or [V(9, 9, 9)]); feet = np.array([l[1] for l in limbs if l[5] == 7] or [V(9, 9, 9)])
     def c(P):
-        d = np.min(np.linalg.norm(P[:, None] - tips[None], axis=-1), 1); k = base * (1 + .06 * noise(P, 60, seed)[:, None]); k = lerp(k, tip, ss(.05, .0, d)[:, None])
+        d = np.min(np.linalg.norm(P[:, None] - tips[None], axis=-1), 1); k = base * (1 + .06 * noise(P, 60, seed)[:, None]); k = lerp(k, tip, ss(.05, .0, d)[:, None]); k = lerp(k, PLATE * .92, ss(.016, .002, np.min(np.linalg.norm(P[:, None] - feet[None], axis=-1), 1))[:, None] * .85)
         pits = ss(.30, .55, noise(P, 230, seed + 1)) * .80 + ss(.4, 1, noise(P, 60, seed + 2)) * .35; return lerp(k, low, np.clip(pits, 0, .8)[:, None])
     return c
-DENSE = .37
+PLATE, PLATE_LOW, PLATE_EDGE = srgb("#6f6558"), srgb("#3f3935"), srgb("#a89a82")
+def plate_color(seed, limbs=(), edge=None, tone=1.):
+    """Old bone gone grey: worn light on the lip, dark and wet round every root."""
+    at = np.array([l[0] for l in limbs if l[5] == 7] or [V(9, 9, 9)])
+    def c(P):
+        k = PLATE * (1 + .07 * noise(P * V(1, 1, 2.5), 30, seed))[:, None]; k = lerp(k, PLATE_LOW, (ss(.35, .75, noise(P, 70, seed + 1)) * .55)[:, None])
+        if edge is not None: k = lerp(k, PLATE_EDGE, edge[:, None] * .8); k = lerp(k, PLATE_LOW, np.clip(-edge, 0, 1)[:, None] * .75)
+        return tone * lerp(k, PLATE_LOW * .9, ss(.034, .014, np.min(np.linalg.norm(P[:, None] - at[None], axis=-1), 1))[:, None] * .7)
+    return c
+def lame(shape, S, u0, u1, v0, v1, seed, weight, limbs=(), lift=.012, nu=12, nv=4, ragged=.016, round_=.30, thick=.007, fix=lambda q: q, base=0., tone=1.):
+    """One plate of a row. It leans out at its lower lip, so the next one goes in under it; the lip is broken and worn."""
+    g = np.random.default_rng(seed); u = np.linspace(u0, u1, nu); x = np.abs(np.linspace(-1, 1, nu)); jag = np.where(np.arange(nu) % 2, g.uniform(-.2, .5, nu), g.uniform(.2, 1.15, nu)) * ragged; bite = g.integers(2, nu - 2); jag[bite] += ragged * 1.1; G = np.zeros((nu, nv, 3)); E = np.zeros((nu, nv))
+    for i in range(nu):
+        hi, lo = v0 + (v1 - v0) * round_ * .35 * x[i] ** 3, v1 - (v1 - v0) * round_ * x[i] ** 3 - jag[i]
+        for j in range(nv): t = (0, .45, .86, 1)[j] if nv == 4 else j / (nv - 1); q, n = S(u[i], lerp(hi, lo, t)); G[i, j] = q + n * (base + lift * t ** 1.3 - .004 * x[i] ** 4); E[i, j] = 1 if t == 1 or i in (0, nu - 1) else (-1 if t == 0 else (.25 if t > .8 else 0))
+    P, F = sheet(fix(G), thick); o = nu * nv; F = [f for f in F if not (min(f) >= o and max(i % nv for i in f) < nv - 1) and max(i % nv for i in f) > 0 and not (min(f) < o <= max(f) and max(i % nv for i in f) < nv - 1)]  # nobody sees the back of a plate, only its lip
+    N_ = np.array([[S(a, v0)[1] for _ in range(nv)] for a in u]); N_ = unit(fix(N_)).reshape(-1, 3); shape.add(P, F, plate_color(seed, limbs, np.tile(E.ravel(), 2), tone), weight, out=np.concatenate([N_, -N_]))
+def roots(g, p, n, r, k=4, reach=3.4):
+    """Where coral leaves the plate: it spreads flat and sinks in."""
+    n = unit(n); x = unit(np.cross(n, V(.3, .2, 1))); y = np.cross(n, x); a0 = g.uniform(0, 6.28); out = []
+    for i in range(k): a = a0 + i * 6.283 / k + g.uniform(-.3, .3); L = r * reach * g.uniform(.7, 1.25); t = x * math.cos(a) + y * math.sin(a); m = p + t * L * .5 + n * r * .05; out += [(p + n * r * .25, m, r * 1.0, r * .62, None, 1), (m, p + t * L - n * r * .55, r * .62, r * .34, None, 7)]
+    return [(p - n * r * .2, p + n * .001, r * 1.25, r * 1.2, None, 7)] + out
+def colony(g, S, spots, f, nn, rise=.010, buds=()):
+    """Coral on plates: spots are (u, v, du, dv, length, radius, forks). It roots, creeps along the surface, and its ends stand up free."""
+    out = []; e = .004
+    for u, v, du, dv, L, r, dep in spots:
+        p, n = S(u, v); d = unit((S(u + e, v)[0] - p) * du + (S(u, v + e)[0] - p) * dv); start = np.array(p); proj = lambda q, start=start: f(q) + nn(q) * rise * ss(.0, L * 1.5, np.linalg.norm(q - start))
+        out += roots(g, p + n * .004, n, r) + grow(g, p + n * .004, d + n * .35, L, r, dep, proj, nn, .66, .12, .86, 2, keep=.70, wild=.18)
+    for u, v, r in buds: p, n = S(u, v); t = unit(n + g.normal(0, .35, 3)); out += [(p - n * .002, p + t * r * 1.5, r * 1.15, r * .8, None, 7), (p + t * r * 1.5, p + t * r * 1.9, r * .95, r * .8, None, -1)]
+    return out
+def rods(shape, limbs, weight, seed=0, n=4, color=None):
+    """The same limbs as plain tapered rods with round normals: thin branches stay clean where a melted field would need ten times the triangles."""
+    a = np.arange(n) * 2 * math.pi / n; col = color or coral_color(limbs, seed); PP, FF, NN = [], [], []; o = 0
+    for p, q, ra, rb, _, lv in limbs:
+        d = unit(q - p); L = np.linalg.norm(q - p); x = unit(np.cross(d, V(.31, .2, .93) if abs(d[2]) < .9 else V(1, .1, 0))); R_ = np.outer(np.cos(a), x) + np.outer(np.sin(a), np.cross(d, x))
+        if lv == -1: rings = [(p - d * rb * .5, rb * .95, 0), (p + d * rb * .7, rb * .62, .9)]
+        elif L < .003: continue
+        else: rings = [(p - d * ra * .35, ra * 1.05, 0), (q + d * rb * .2, rb, 0)]
+        for c, r, k in rings: PP.append(c + R_ * r); NN.append(unit(R_ + d * k))
+        m = len(rings); FF += [(o + i * n + j, o + i * n + (j + 1) % n, o + (i + 1) * n + (j + 1) % n, o + (i + 1) * n + j) for i in range(m - 1) for j in range(n)]
+        if lv == -1: FF.append(tuple(o + (m - 1) * n + j for j in range(n)))
+        o += m * n
+    shape.add(np.concatenate(PP), FF, col, weight, 0, np.concatenate(NN))
+def edge_buds(g, u0, u1, v, k, r): return [(g.uniform(u0, u1), v + g.uniform(-.010, .004), r * g.uniform(.6, 1.2)) for _ in range(k)]
+DENSE = .33
 def cast(shape, limbs, tris, weight, seed=0, h=.0055, melt=.006, flat=1., extra=None, color=None, carve=None):
     lo = np.min([np.minimum(l[0], l[1]) - max(l[2], l[3]) for l in limbs], 0) - .03; hi = np.max([np.maximum(l[0], l[1]) + max(l[2], l[3]) for l in limbs], 0) + .03; f = Coral(lo, hi, h, melt)
     for a, b, ra, rb, n, _ in limbs: f.limb(a, b, ra, rb, n if flat != 1 else None, flat)
@@ -394,73 +438,93 @@ g = R(3); f, nn = on_dome(HC + V(0, 0, -.004), (.103, .122, .132)); c0 = [f(HC +
 base = [(c0[0], c0[1], .009, .010, None, 1), (c0[1], c0[2], .010, .008, None, 1)] + grow(g, c0[0], V(-.8, .05, .45), .075, .0075, 1, spread=.7, twig=.9)
 cast(A, base, 700, rigid("Head"), 1, .0045, .005)
 cr = grow(g, c0[1], V(-.42, .30, 1), .088, .0112, 2, spread=.62, twig=.8, keep=.74, normal=lambda q: unit(V(.35, -1, .1))) + grow(g, c0[2], V(.10, .38, 1), .078, .0100, 2, spread=.7, twig=.6, keep=.7, normal=lambda q: unit(V(.35, -1, .1)))
-cast(A, cr, 1700, rigid("Break2b"), 2, .0045, .005)
+cast(A, cr, 1500, rigid("Break2b"), 2, .0045, .005)
 def pauldron(shape, k, seed, big, tris, r_=.0112, c=PC, rr=PR):
     s = 1 if k == "L" else -1; g = R(seed); f, nn = on_dome(c, rr)
     def P_at(q, t): q = q + .28; return f(c + V(math.sin(t) * math.cos(q * .75), -math.sin(q), math.cos(t) * math.cos(q * .75)))  # q front to back, t from the neck out over the shoulder and down
     def S(u, v): q = P_at(u / rr[1], v / rr[0] - (.10 if big else .10)); return q, nn(q)
-    limbs = lattice(g, S, .33 if big else .30, .31 if big else .29, 8 if big else 7, r_, step=.027, bridge=.55, twig=.8, taper=.7)
-    if big:  # the solid lip under the fan
-        for t, r2 in ((1.15, .014), (1.40, .014), (1.62, .012)): ring = [P_at(q, t + .10 * math.sin(q * 9)) for q in np.linspace(-1.02, .95, 13)]; limbs += [(a, b, r2, r2, nn(a), 2) for a, b in zip(ring, ring[1:])]
-    flip = lambda L: [(MIR(a, s), MIR(b, s), ra, rb, None if n is None else MIR(n, s), lv) for a, b, ra, rb, n, lv in L]
-    cast(shape, flip(limbs), tris, rigid("Pauld" + k), seed, .0055, .0065, 1.3); return g, f, nn, flip
-g, f, nn, flip = pauldron(A, "L", 21, True, 5200)
+    thin = tris < 2000; W = .165 if big else .150; rows = ((-.010, .080), (.062, .142), (.122, .204), (.184, .262), (.242, .318)) if big else ((-.010, .080), (.062, .146), (.126, .210), (.190, .270)); flip = lambda L: [(MIR(a, s), MIR(b, s), ra, rb, None if n is None else MIR(n, s), lv) for a, b, ra, rb, n, lv in L]
+    F2 = lambda q: f(q) + nn(q) * .008; k_ = .62 if thin else 1; r_ *= 1.02; spots = [(-.095, .075, .10, -1, .085, r_ * 1.05, 2), (.005, .150, -.15, -1, .090, r_ * 1.15, 2), (.100, .110, .15, -1, .080, r_, 2)] + ([(-.050, .290, -.3, -1, .070, r_, 2), (.075, .290, .4, -1, .070, r_, 2)] if big else [(-.060, .250, -.3, -1, .062, r_, 2)])
+    buds = sum([edge_buds(g, -W * .85, W * .8, b, 2, .0072 * (.8 if thin else 1)) for _, b in rows], []); limbs = colony(g, S, spots, F2, nn, .016, buds)
+    for i, (v0, v1) in enumerate(rows): lame(shape, S, -W * (1 - .10 * i), W * (1 - .10 * i), v0, v1, seed + i, rigid("Pauld" + k), limbs, .015 if big else .012, 12 if big else 10, fix=lambda G: G * V(s, 1, 1), ragged=.022)
+    rods(shape, flip(limbs), rigid("Pauld" + k), seed); return g, f, nn, flip
+g, f, nn, flip = pauldron(A, "L", 21, True, 3300)
 up = []
-for q, dx, L in ((-.95, .30, .075), (-.35, .15, .085)): p = f(PC + V(.05, math.sin(-q) * -1, .7)); up += grow(g, p, V(dx, .35 * q, 1), L * 1.1, .0118, 2, spread=.6, twig=.8, keep=.74, normal=lambda q: unit(V(.25, -1, .1)))
-cast(A, up, 1700, rigid("Break1a"), 5, .005, .006)
+for q, dx, L in ((-.95, .30, .075), (-.35, .15, .085)): p = f(PC + V(.05, math.sin(-q) * -1, .7)); up += roots(g, p, nn(p), .0135) + grow(g, p, V(dx, .35 * q, 1), L * 1.1, .0118, 2, spread=.6, twig=.8, keep=.74, normal=lambda q: unit(V(.25, -1, .1)))
+cast(A, up, 1350, rigid("Break1a"), 5, .005, .006)
 up = []
-for q, dx, L in ((.25, .55, .085), (.7, .95, .080)): p = f(PC + V(.35, math.sin(q) * .8 - .3, .6)); up += grow(g, p, V(dx, .1, .8), L * 1.1, .0118, 2, spread=.6, twig=.8, keep=.74, normal=lambda q: unit(V(.15, -1, .1)))
-cast(A, up, 1700, rigid("Break1b"), 6, .005, .006)
-g, f, nn, flip = pauldron(A, "R", 33, False, 3300)
+for q, dx, L in ((.25, .55, .085), (.7, .95, .080)): p = f(PC + V(.35, math.sin(q) * .8 - .3, .6)); up += roots(g, p, nn(p), .0135) + grow(g, p, V(dx, .1, .8), L * 1.1, .0118, 2, spread=.6, twig=.8, keep=.74, normal=lambda q: unit(V(.15, -1, .1)))
+cast(A, up, 1350, rigid("Break1b"), 6, .005, .006)
+g, f, nn, flip = pauldron(A, "R", 33, False, 2500)
 up = []
 for y, dx, L in ((-.6, .15, .058), (.1, .5, .062)): up += grow(g, f(PC + V(.1, y, .7)), V(dx, y * .4, 1), L, .0108, 2, spread=.7, twig=.9, normal=lambda q: unit(V(.2, -1, .1)))
 cast(A, flip(up), 750, rigid("PauldR"), 7, .005, .006)
 # across the chest, across the belly: the two boughs of the picture, drawn by hand, with their twigs grown
-def bough(rng, pts, r0, r1, twigs_, off=.009):
+def bough(rng, pts, r0, r1, twigs_, off=.030):
     t = on_torso(off); q = [t(V(x, -.12, z)) for x, z in pts]; n = len(q); out = [(a, b, lerp(r0, r1, i / (n - 1)), lerp(r0, r1, (i + 1) / (n - 1)), torso_n(a), 1) for i, (a, b) in enumerate(zip(q, q[1:]))]; out.append((q[-1], q[-1] + V(0, 0, .001), r1 * 1.4, r1 * 1.4, None, -1))
     for i, dx, dz, ln, dep in twigs_: out += grow(rng, q[i], V(dx, 0, dz), ln, lerp(r0, r1, i / (n - 1)) * .86, dep, t, torso_n, .62, .35, .84, 2, keep=.72, wild=.14)
     return out
+def cuirass(shape, seed, limbs=()):
+    def S(u, v): a = u; z = 1.505 - v; t = on_torso(.010 + .012 * math.exp(-(a / .16) ** 2)); q = t(V(.19 * math.sin(a), -.13 * math.cos(a), z)); return q, torso_n(q)
+    for i, (w, v0, v1) in enumerate(((1.16, .305, .372), (1.18, .232, .322), (1.22, -.010, .250))): lame(shape, S, -w, w, v0, v1, seed + i, w_torso, limbs, .011, 17, 4 if i < 2 else 6, ragged=.020 if i < 2 else .026, round_=.25 if i < 2 else .35, base=.004 * i, tone=.70)
+    return S
+def rag(shape, a, b, w0, w1, seed, nu=6, nv=6, color=TUNIC, off=.026):
+    """A strip of the coat still hanging over the plate, from a to b (x, z on the chest)."""
+    g = np.random.default_rng(seed); a, b = np.array(a), np.array(b); d = b - a; x = unit(V(d[1], -d[0])); u = np.linspace(-1, 1, nu); L = 1 - np.where(np.arange(nu) % 2, g.uniform(0, .10, nu), g.uniform(.10, .34, nu)); G = np.zeros((nu, nv, 3)); ple = np.where(np.arange(nu) % 2, 1, -1) * g.uniform(.3, 1, nu)
+    for i in range(nu):
+        for j in range(nv): v = j / (nv - 1); q = a + d * v * L[i] + x * u[i] * lerp(w0, w1, v) * .5 * (1 + .12 * math.sin(v * 9 + u[i])); G[i, j] = on_torso(off + ple[i] * .005 - .006 * abs(u[i]))(V(q[0], -.13, q[1]))
+    P, F = sheet(G, .005); shape.add(P, F, cloth(color, seed), w_torso, out=np.concatenate([torso_n(V(0, -1, 0)) + 0 * P[:len(P) // 2], torso_n(V(0, 1, 0)) + 0 * P[:len(P) // 2]]))
+RAGS = (((.115, 1.520), (-.085, 1.235), .120, .085, 301), ((-.145, 1.525), (-.150, 1.345), .100, .060, 302), ((.165, 1.50), (.165, 1.27), .070, .050, 303))
+CU = lambda u, v: (lambda q: (q, torso_n(q)))(on_torso(.018)(V(.19 * math.sin(u), -.13 * math.cos(u), 1.505 - v)))
+foot = lambda x, z, r, seed: roots(R(seed), on_torso(.026)(V(x, -.12, z)), torso_n(on_torso(.026)(V(x, -.12, z))), r)
+FEET = foot(-.060, 1.36, .0145, 201) + foot(-.150, 1.165, .0160, 202) + foot(.035, 1.268, .0130, 203) + foot(.055, 1.425, .0125, 204); cuirass(A, 210, FEET); [rag(A, *q) for q in RAGS]; cast(A, FEET + colony(R(205), CU, (), None, None, buds=[(R(206).uniform(-.9, .9), v, .0075) for v in (.23, .24, .245, .315, .32, .365)] + [(u, v, .008) for u, v in ((.62, .20), (-.8, .12), (.75, .06), (-.62, .236), (.3, .24))]), 1000, w_torso, 207, .005, .006)
 g = R(8); cast(A, bough(g, ((-.155, 1.265), (-.12, 1.305), (-.085, 1.335), (-.055, 1.365)), .0085, .0115, ((1, -.7, .9, .04, 0),)), 500, w_torso, 9, .005, .005)
 cast(A, bough(g, ((-.060, 1.36), (-.030, 1.385), (.010, 1.405), (.055, 1.425), (.095, 1.455), (.115, 1.495)), .0135, .0095, ((0, -.12, 1, .060, 1), (2, .05, 1, .050, 1), (3, .55, .95, .050, 1), (3, 1, -.25, .050, 1), (4, 1, .10, .040, 0))), 1900, rigid("Break2a"), 10, .005, .0055)
 cast(A, bough(g, ((-.150, 1.165), (-.115, 1.195), (-.070, 1.222), (-.020, 1.250), (.035, 1.268), (.090, 1.262), (.135, 1.240)), .0155, .0110, ((1, -.45, 1, .055, 1), (2, -.05, 1, .050, 1), (3, .30, 1, .062, 1), (4, .75, .8, .058, 1), (5, .8, .75, .040, 1), (6, 1, .1, .030, 0), (5, .5, -.8, .030, 0))), 2500, w_torso, 11, .005, .006)
 # belt: buckle and the knot at the right hip
 g = R(17); k_, kn = on_skirt(.026), skirt_n; bk = FR(8, 1.15); L = [(k_(bk + V(.040 * math.cos(q), 0, .032 * math.sin(q))), k_(bk + V(.040 * math.cos(q + .9), 0, .032 * math.sin(q + .9))), .009, .010, None, 1) for q in np.arange(7) * .9] + grow(g, k_(FR(-28, 1.16)), V(-.6, 0, -.7), .06, .0105, 2, k_, kn, .7, .9) + grow(g, k_(FR(-28, 1.16)), V(.9, 0, -.1), .06, .009, 1, k_, kn); cast(A, web(g, L, .04, .5), 1500, lambda p: {"Hips": np.ones(len(p))}, 12, .005, .006)
 # tongues over the skirt, full of holes
-def tongue(shape, plates, seed, tris, r_=.0122, off=.028, flat=1.35, melt=.006, **k):
-    g = R(seed); limbs = []
-    for ang, z, wd, ln, n_ in plates:
-        def S(u, v): zz = z - v; rx, ry = skirt_r(zz); a = ang * D + u / math.hypot(rx * math.cos(ang * D), ry * math.sin(ang * D)); q = skirt_pt(np.array(a), zz, off + .010 * math.cos(u / wd * math.pi)); return q, skirt_n(q)
-        limbs += lattice(g, S, wd, ln, n_, r_, **k)
-    cast(shape, limbs, tris, w_skirt, seed, .0052, melt, flat)
-tongue(A, ((-52, 1.13, .165, .32, 5),), 51, 2900); tongue(A, ((-66, .84, .115, .27, 4),), 53, 1700, off=.034); tongue(A, ((56, 1.13, .150, .26, 5), (40, 1.00, .125, .32, 4)), 55, 4300)
+def tongue(shape, plates, seed, tris, r_=.0122, off=.024, rows=3):
+    g = R(seed); limbs = []; made = []
+    for ang, z, wd, ln in plates:
+        def S(u, v, ang=ang, z=z, wd=wd): zz = z - v; rx, ry = skirt_r(zz); a = ang * D + u / math.hypot(rx * math.cos(ang * D), ry * math.sin(ang * D)); q = skirt_pt(np.array(a), zz, off + .016 * math.cos(np.clip(u / wd, -.5, .5) * math.pi)); return q, skirt_n(q)
+        f = on_skirt(off + .020); h_ = ln / rows; sp = [(g.uniform(-.28, -.1) * wd, h_ * 1.35, .25, -1, .078, r_, 2), (g.uniform(.1, .25) * wd, h_ * 2.05, -.15, -1, .084, r_ * 1.05, 2), (g.uniform(-.2, .0) * wd, h_ * 2.9, .1, -1, .070, r_ * .95, 2)][:rows]
+        L = colony(g, S, sp, f, skirt_n, .012, sum([edge_buds(g, -wd * .42, wd * .42, h_ * (i + 1), 2, .0068) for i in range(rows)], [])); limbs += L; made.append((S, wd, h_, L))
+    for q, (S, wd, h_, L) in enumerate(made):
+        for i in range(rows): k = 1 - .13 * i; lame(shape, S, -wd * .5 * k, wd * .5 * k, h_ * i - .012, h_ * (i + 1) + .010, seed + 7 * q + i, w_skirt, L, .013, 10, ragged=.024, round_=.42)
+    rods(shape, limbs, w_skirt, seed)
+tongue(A, ((-52, 1.13, .180, .32),), 51, 1700); tongue(A, ((-70, .83, .130, .24),), 53, 900, off=.030, rows=2); tongue(A, ((56, 1.13, .170, .27), (38, .99, .140, .30)), 55, 2700)
 # forearms
 def bracer(shape, k, seed, tris, r_=.0094, wd=.110, n_=4):
     s = 1 if k == "L" else -1; g = R(seed); a, b = SH + ADIR * (ARM + .02), SH + ADIR * (ARM + FORE - .012); out = V(S7, 0, S7); T_ = V(0, -1, 0)
     def S(u, v): v = FORE - .035 - v; q = u / .052 + .40; rr = lerp(.058, .043, np.clip(v / FORE, 0, 1)); nn_ = out * math.cos(q) + T_ * math.sin(q) * 1.0; return a + ADIR * v + nn_ * rr, nn_
-    limbs = lattice(g, S, wd, FORE - .01, n_, r_, step=.026, bridge=.38, twig=.75, waist=.15); ring = [S(u, .012)[0] for u in np.linspace(-.115, .115, 9)]; limbs += [(p, q, .0105, .0105, None, 2) for p, q in zip(ring, ring[1:])] + [(p + ADIR * .018, q + ADIR * .018, .0085, .0085, None, 2) for p, q in zip(ring, ring[1:])]
-    cast(shape, [(MIR(p, s), MIR(q, s), ra, rb, None if n is None else MIR(n, s), lv) for p, q, ra, rb, n, lv in limbs], tris, lambda p: {"Fore" + k: np.ones(len(p))}, seed, .005, .0055, 1.2)
-bracer(A, "L", 61, 2300); bracer(A, "R", 63, 2300)
+    f, nn = on_limb(a, b, .066, .052); L_ = FORE - .02; m = lambda L: [(MIR(p, s), MIR(q, s), ra, rb, None if n is None else MIR(n, s), lv) for p, q, ra, rb, n, lv in L]
+    limbs = colony(g, S, ((-.012, L_ * .92, .15, -1, .070, r_ * 1.0, 2), (.018, L_ * .52, -.2, -1, .060, r_ * 1.0, 1)), f, nn, .010, edge_buds(g, -.05, .05, L_ * .36, 2, .006) + edge_buds(g, -.05, .05, L_ * .70, 2, .006))
+    for i in range(3): lame(shape, S, -.092 + .008 * i, .092 - .008 * i, L_ * i / 3 - .010, L_ * (i + 1) / 3 + .010, seed + i, lambda p: {"Fore" + k: np.ones(len(p))}, limbs, .010, 11, ragged=.014, round_=.25, thick=.006, fix=lambda G: G * V(s, 1, 1))
+    rods(shape, m(limbs), lambda p: {"Fore" + k: np.ones(len(p))}, seed)
+bracer(A, "L", 61, 1300); bracer(A, "R", 63, 1300)
 # left knee, shin, toe cap
 def shin(shape, seed, tris, r_=.0100):
-    g = R(seed); f, nn = on_limb(KNEE + V(0, .005, .06), ANK, .092, .064); limbs = []
-    for z, d, L, dep in ((.44, 1, .072, 2), (.42, -1, .062, 1), (.15, 1, .070, 2)):
-        for sx in (-.45, .45): limbs += grow(g, f(V(KNEE[0] + sx * .02, -.2, z)), V(sx + .05, 0, d), L, r_, dep, f, nn, .62, .8, .88, 3, keep=.78, wild=.16)
-    cast(shape, limbs, tris, lambda p: {"ShinL": np.ones(len(p))}, seed, .005, .0055, 1.25)
-shin(A, 71, 2500)
+    g = R(seed); f, nn = on_limb(KNEE + V(0, .005, .06), ANK, .086, .060)
+    def S(u, v): q = f(V(KNEE[0] + .2 * math.sin(u / .08), -.2 * math.cos(u / .08), .60 - v)); return q, nn(q)
+    fc = lambda q: f(q) + nn(q) * .010; k_ = r_ / .0100; limbs = colony(g, S, ((-.02, .24, .2, -1, .088, r_ * 1.3, 2), (.020, .43, -.15, -1, .086, r_ * 1.25, 2)), fc, nn, .014, sum([edge_buds(g, -.07, .07, v, 4, .0070 * k_) for v in (.15, .29, .44)], []))
+    for i, (v0, v1, w) in enumerate(((.0, .155, .112), (.130, .300, .110), (.275, .450, .100))): lame(shape, S, -w, w, v0, v1, seed + i, lambda p: {"ShinL": np.ones(len(p))}, limbs, .012, 12, ragged=.020, round_=.30)
+    rods(shape, limbs, lambda p: {"ShinL": np.ones(len(p))}, seed)
+shin(A, 71, 2000)
 def toecap(shape, color):
     for i, (y, w, h0) in enumerate(((-.045, .054, .115), (-.090, .058, .088), (-.130, .053, .070))):
         q = np.linspace(-.15, math.pi + .15, 11); G = np.stack([np.stack([ANK[0] + .003 + (w + e) * np.cos(q), np.full(11, y + dy) - .012 * np.sin(q), .012 + (h0 + e - .006) * np.maximum(np.sin(q), -.1) ** 1.0], -1) for dy, e in ((.03, .0), (.0, .004), (-.030, .003), (-.050, -.012)) + (((-.060, -.045),) if i == 2 else ())], 1); P, F = sheet(G, .007); shape.add(P, F, color, rigid("FootL"))
 toecap(A, coral_color([], 4, srgb("#958a78"), srgb("#5d5348"), srgb("#b0a48e")))
 
 # B: crab shell and barnacles. Broad, round
-SHELL, SHELL_LOW = srgb("#cbb596"), srgb("#8c6a55")
+SHELL, SHELL_LOW = srgb("#8f7e68"), srgb("#4d4039")
 def shell(shape, c, r_, ax, seed, weight, scallop=9, ribs=5, cut=.15, span=1.0, thick=.012, spikes=0., nu=27, nv=8, color=SHELL):
     """A carapace: a dome round the axis ax, with ribs, a scalloped lip and small horns on the lip."""
     g = R(seed); ax = unit(ax); x = unit(np.cross(V(0, -1, 0) if abs(ax[1]) < .8 else V(1, 0, 0), ax)); y = np.cross(ax, x); a = np.arange(nu) * 2 * math.pi / nu; G = np.zeros((nu, nv, 3))
     for j in range(nv):
         v = j / (nv - 1); t = lerp(.05, span * math.pi / 2, v); lip = 1 + ss(.75, 1, v) * (.05 * np.sin(a * scallop) + .05) + spikes * ss(.9, 1, v) * (np.arange(nu) % 3 == 0); rb = 1 + .035 * ridge(np.array(v * ribs * math.pi)) * ss(.1, .3, v) + .045 * ridge(a * scallop / 2) * v; k = math.sin(t) * lip * rb
         G[:, j] = np.asarray(c) + np.outer(np.cos(a) * k * r_[0], x) + np.outer(np.sin(a) * k * r_[1], y) + ax * (r_[2] * math.cos(t) * rb if np.ndim(rb) == 0 else 1) * (1 if np.ndim(rb) == 0 else 0) + (np.outer(r_[2] * math.cos(t) * rb, ax) if np.ndim(rb) else 0)
-    def col(P): h_ = (P - np.asarray(c)) @ ax / r_[2]; k = lerp(np.tile(color, (len(P), 1)), CORAL_TIP, ss(.45, .1, h_)[:, None] * .5); return lerp(k, SHELL_LOW, np.clip(ss(.5, .9, noise(P, 120, seed)) * .45 + ss(.55, 1, h_) * .35, 0, .8)[:, None])
+    def col(P): h_ = (P - np.asarray(c)) @ ax / r_[2]; k = lerp(np.tile(color, (len(P), 1)), PLATE_EDGE, ss(.35, .02, h_)[:, None] * .75); return lerp(k, SHELL_LOW, np.clip(ss(.5, .9, noise(P, 120, seed)) * .45 + ss(.55, 1, h_) * .35, 0, .8)[:, None])
     P, F = sheet(G, thick, wrap=True, out=lambda q: q - np.asarray(c)); shape.add(P, F, col, weight); return G
 B = Shape("ArmourB")
 def thorn(p, d, L, r_):  # a curved spine, thick to nothing
@@ -481,7 +545,7 @@ for k, s in (("L", 1), ("R", -1)):
     g_ = SH + ADIR * (ARM + .13); shell(B, MIR(g_, s), ((.150, .092, .085) if s > 0 else (.125, .066, .075)), MIR((S7, -.35, S7), s), 21 + s, rigid("Fore" + k), 9, 4, spikes=.10, nu=24, nv=8)
 for i, (dx, dy, dz, lean, L) in enumerate(((-.030, -.02, .150, -.35, .085), (.060, .04, .140, .4, .07))):  # what is left to break: horns of the shell
     b = "Break1a" if i == 0 else "Break1b"; g = R(i + 80); c = V(.268, 0, 1.452) + V(dx, dy, dz) + V(.05, -.06 * (1 - i), .02); cast(B, sum([thorn(c + V(.030 * q, -.045 * q, -.012 * abs(q)), V(lean * .4 + .35 * q, -.35 - .25 * q, 1), L * (1.25 - .35 * abs(q)), .021) for q in (-1, 0, 1)], []), 800, rigid(b), 80 + i, .006, .009)
-G = shell(B, (0, .02, 1.40), (.215, .185, .205), (0, .85, .52), 31, w_torso, 11, 5, spikes=.05, nu=34, nv=9); crust(B, G, 12, 33, w_torso, .022, 0, 6)
+G = shell(B, (0, .02, 1.40), (.215, .185, .205), (0, .85, .52), 31, w_torso, 11, 5, spikes=.05, nu=26, nv=8); crust(B, G, 12, 33, w_torso, .022, 0, 6)
 for i, (z, hw, hh) in enumerate(((1.50, 1.05, .046), (1.425, 1.15, .046), (1.355, 1.15, .042), (1.290, 1.05, .040), (1.232, .95, .034))):  # the banded belly of a crab
     a = np.linspace(-hw, hw, 15); G = []
     for u, o in ((1.1, .006), (.5, .018), (-.3, .029), (-1, .036), (-1.15, .012)): t = on_torso(o); G.append(np.array([t(V(.2 * math.sin(q), -.2 * math.cos(q), z + u * hh - .020 * math.cos(q * 1.5))) for q in a]))
@@ -499,6 +563,11 @@ for i in range(3):
     z = (.545, .40, .27)[i]; a = np.linspace(-1.5, 1.5, 11); f, nn = on_limb(KNEE, ANK, .066, .054); G = []
     for u, o in ((.085, .0), (.06, .014), (.0, .020), (-.06, .012), (-.075, .004)): G.append(np.array([(lambda p: p + nn(p) * o)(f(V(KNEE[0] + .1 * math.sin(q), -.1 * math.cos(q), z + u * (1 - .25 * q * q / 2.2)))) for q in a]))
     P, F = sheet(np.stack(G, 1), .008, out=lambda q: q - V(.1, .05, z)); B.add(P, F, coral_color([], 60 + i, SHELL, SHELL_LOW, CORAL_TIP), rigid("ShinL"))
+def on_shell(c, r_, seed, weight, seeds, tris):
+    f, nn = on_dome(c, r_); g = R(seed); L = []
+    for d, up, ln, rr in seeds: p = f(np.asarray(c) + V(*d) * V(*r_)); L += roots(g, p, nn(p), rr, 4, 2.6) + grow(g, p, V(*up) + nn(p) * .3, ln, rr, 2, lambda q: f(q) + nn(q) * .012, nn, .60, .5, .84, 2, keep=.76, wild=.16)
+    rods(B, L, weight, seed)
+on_shell((.268, .0, 1.452), (.178, .188, .192), 401, rigid("Break1b"), (((.25, -.8, .55), (.5, 0, .7), .085, .0125), ((.75, -.45, .1), (-.2, 0, -1), .080, .0120)), 1900); on_shell((-.268, .0, 1.452), (.168, .176, .190), 402, rigid("PauldR"), (((-.3, -.8, .4), (-.4, 0, -1), .090, .0125),), 1000)
 toecap(B, coral_color([], 64, SHELL, SHELL_LOW, CORAL_TIP))
 
 # C: thin and tall. Antlers over the head, a veil at both sides of the face
@@ -511,13 +580,13 @@ def twigs(shape, seeds, seed, tris, bone_, s=1, r_=.0085):
     g = R(seed); L = []
     for p, d, ln, dep in seeds: L += grow(g, MIR(p, s), MIR(d, s), ln, r_, dep, normal=lambda q: unit(V(.1 * s, -1, .1)), spread=.42, twig=.8, steps=3, up=.07, keep=.75, wild=.14)
     cast(shape, L, tris, rigid(bone_), seed, .0045, .0045)
-for k in "LR": pauldron(C, k, 111, False, 2600, .0068, PC + V(.004, .006, -.006), PR * .92)
+for k in "LR": pauldron(C, k, 111, False, 1500, .0089, PC + V(.004, .006, -.006), PR * .92)
 twigs(C, (((.175, -.055, 1.625), (.12, -.15, 1), .10, 2),), 120, 900, "Break1a"); twigs(C, (((.215, .02, 1.625), (.22, .05, 1), .12, 2),), 121, 900, "Break1b"); twigs(C, (((.175, -.03, 1.625), (.10, -.1, 1), .085, 1), ((.215, .03, 1.625), (.2, .05, 1), .085, 1)), 122, 800, "PauldR", -1)
-g = R(130); t = on_torso(.007); L = []
-for s in (-1, 1): L += grow(g, t(V(s * .035, -.12, 1.20)), V(s * .35, 0, 1), .085, .0085, 2, t, torso_n, .5, .8, .85, 3, keep=.75)
+cuirass(C, 230); [rag(C, *q) for q in RAGS]; g = R(130); t = on_torso(.030); L = []
+for s in (-1, 1): q_ = t(V(s * .035, -.12, 1.20)); L += roots(g, q_, torso_n(q_), .010) + grow(g, t(V(s * .035, -.12, 1.20)), V(s * .35, 0, 1), .085, .0085, 2, t, torso_n, .5, .8, .85, 3, keep=.75)
 cast(C, L, 1500, w_torso, 131, .005, .005, 1.2); L = grow(g, t(V(0, -.12, 1.33)), V(.05, 0, 1), .06, .0095, 2, t, torso_n, .7, .8, keep=.7); cast(C, L, 700, rigid("Break2a"), 132, .005, .005)
-tongue(C, ((-48, 1.13, .10, .46, 3), (46, 1.13, .10, .42, 3)), 141, 2400, .0068, .026, 1.2, .005, twig=.6, bridge=.25)
-bracer(C, "L", 151, 1500, .0062, .075, 3); bracer(C, "R", 153, 1500, .0062, .075, 3); shin(C, 161, 1600, .0068)
+tongue(C, ((-50, 1.13, .125, .46), (48, 1.13, .125, .42)), 141, 1500, .0098, .024)
+bracer(C, "L", 151, 900, .0085); bracer(C, "R", 153, 900, .0066); shin(C, 161, 1400, .0074)
 VEIL = lambda seed: (lambda P: srgb("#8d9a97") * (1 + .10 * noise(P * V(1, 1, .3), 22, seed))[:, None] * lerp(.72, 1, ss(1.0, 1.7, P[:, 2]))[:, None])
 def w_veil(p): h_ = ss(1.60, 1.76, p[:, 2]); c = ss(1.24, 1.40, p[:, 2]); return {"Head": h_, "Chest": (1 - h_) * c, "Spine": (1 - h_) * (1 - c)}
 for i, (a0, a1, zb, off) in enumerate(((1.02, 1.75, 1.08, .010), (1.65, 2.55, 1.16, .016), (2.4, 3.9, 1.02, .010), (3.75, 4.62, 1.18, .016), (4.52, 5.26, 1.12, .010))):
@@ -541,7 +610,7 @@ MATS = {"Body": ["cloth", "helm", "eyes"], "Sword": ["sword"], "ArmourA": ["cora
 def bake(sh, crease=38):
     P, C, N0 = np.concatenate(sh.P), np.concatenate(sh.C), np.concatenate(sh.N); me = bpy.data.meshes.new(sh.name); me.from_pydata(P, [], sh.F)
     for m in MATS[sh.name]: me.materials.append(mats.setdefault(m, None) or mats.update({m: material(m)}) or mats[m])
-    me.polygons.foreach_set("material_index", sh.M); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    me.polygons.foreach_set("material_index", sh.M); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); O = np.concatenate(sh.O); bm.faces.ensure_lookup_table(); wrong = [f for f in bm.faces if np.dot(sum(O[v.index] for v in f.verts), f.normal) < 0]; bmesh.ops.reverse_faces(bm, faces=wrong); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     me.shade_smooth(); me.set_sharp_from_angle(angle=rad(crease)); k = len(me.loops); vi = np.empty(k, int); me.loops.foreach_get("vertex_index", vi); cn = np.empty(k * 3); me.corner_normals.foreach_get("vector", cn); cn = cn.reshape(-1, 3); own = np.linalg.norm(N0[vi], axis=1) > .5
     flip = np.sign(np.sum(cn * N0[vi], 1)); cn[own] = N0[vi][own] * np.where(flip[own] == 0, 1, 1)[:, None]; me.normals_split_custom_set(cn.tolist())
     ca = me.color_attributes.new("Color", "BYTE_COLOR", "CORNER"); lin = np.where(C <= .04045, C / 12.92, ((C + .055) / 1.055) ** 2.4); lin = np.clip(C, 0, 1) ** 2.2; ca.data.foreach_set("color", np.c_[lin[vi], np.ones(k)].ravel().astype(np.float32)); me.color_attributes.active_color = ca; me.color_attributes.render_color_index = 0
@@ -654,10 +723,10 @@ LW = P_(hip=(-.05, .05, -.17), hipR=(4, -38, 0), spine=(4, -14, 5), chest=(0, -2
 LW0 = {**LW, "hip": (-.02, .02, -.09), "RH": ("w", (-.44, .0, 1.30), (-.80, .1, -.30)), "hipR": (4, -20, 0)}
 LB = P_(hip=(.03, -.20, -.19), hipR=(10, 24, 0), spine=(8, 14, 0), chest=(8, 24, 4), neck=(0, -22, 0), head=(4, -28, 0), fL=(.12, -.56, 0, 4, 0), fR=(-.17, .32, .045, -40, 40), kR=(-.4, -1, 0), RH=("w", (.36, -.66, 1.08), (.84, -.34, -.22)), LH=("w", (.44, .06, 1.10)), eR=(-.6, .2, -.6), eL=(.7, .6, 0), curl=.2)
 LB1 = {**LB, "hip": (0, -.08, -.17), "hipR": (8, -8, 0), "chest": (6, 2, 0), "spine": (6, 0, 0), "neck": (0, 0, 0), "head": (4, 2, 0), "RH": ("w", (-.26, -.60, 1.36), (-.42, -.90, .10)), "fL": (.11, -.48, .02, 0, -8)}
-HW = P_(hip=(0, .02, -.002), hipR=(-5, 0, 0), spine=(-7, 0, 0), chest=(-9, 0, 0), neck=(8, 0, 0), head=(12, 0, 0), fL=(.11, -.10, 0, 8, 0), fR=(-.12, .10, .06, -20, 38), RH=("w", (0, -.02, 2.16), (0, .10, 1)), grip=1, roll=58, eR=(-1, -.55, .1), eL=(1, -.55, .1))
-HW0 = {**HW, "hip": (0, .03, -.10), "hipR": (6, 0, 0), "chest": (6, 0, 0), "RH": ("w", (0, -.42, 1.35), (0, -.5, .86)), "fR": (-.12, .16, 0, -20, 0)}
+HW = P_(hip=(0, .02, -.002), hipR=(-5, 0, 0), spine=(-7, 0, 0), chest=(-9, 8, 5), neck=(8, -4, -3), head=(12, -4, -3), fL=(.11, -.10, 0, 8, 0), fR=(-.12, .10, .06, -20, 38), RH=("w", (-.10, -.04, 2.12), (.88, .38, -.17)), grip=1, roll=0, eR=(-1, -.55, .1), eL=(1, .25, .1))
+HW0 = {**HW, "roll": 58, "hip": (0, .03, -.10), "hipR": (6, 0, 0), "chest": (6, 0, 0), "RH": ("w", (-.02, -.42, 1.40), (.45, -.35, .82)), "fR": (-.12, .16, 0, -20, 0)}  # the sword lies over the head and his left shoulder: from 2.3 m her eyes see nothing above 2.55 m, and the light blow is on the other side
 HB = P_(hip=(0, -.30, -.36), hipR=(24, 0, 0), spine=(18, 0, 0), chest=(20, 0, 0), neck=(-14, 0, 0), head=(-16, 0, 0), fL=(.14, -.62, 0, 8, 0), fR=(-.15, .20, .07, -16, 48), RH=("w", (0, -.90, .66), (0, -.88, -.47)), grip=1, eR=(-1, .1, 0), eL=(1, .1, 0))
-HB1 = {**HW, "hip": (0, -.06, -.06), "chest": (2, 0, 0), "RH": ("w", (0, -.42, 2.0), (0, -.55, .83)), "fL": (.12, -.36, .04, 8, -10)}
+HB1 = {**HW, "roll": 58, "hip": (0, -.06, -.06), "chest": (2, 0, 0), "RH": ("w", (0, -.40, 2.0), (.30, -.42, .85)), "fL": (.12, -.36, .04, 8, -10)}
 HB2 = {**HB, "hip": (0, -.22, -.24), "hipR": (16, 0, 0), "RH": ("w", (0, -.86, 1.35), (0, -.98, .20))}
 OP = P_(hip=(.0, .17, -.09), hipR=(-13, 4, 2), spine=(-13, 0, 2), chest=(-15, 4, 3), neck=(-8, 0, 0), head=(-18, 8, 6), fL=(.18, -.14, .03, 18, -16), fR=(-.19, .36, 0, -34, 0), RH=("w", (-.66, .26, 1.42), (-.66, .22, -.72)), LH=("w", (.66, .22, 1.40)), eR=(-.3, .4, -.9), eL=(.3, .4, -.9), curl=.0)
 OP2 = {**OP, "hip": (.01, .14, -.14), "hipR": (-7, 4, 3), "spine": (-8, 0, 3), "chest": (-9, 4, 4), "head": (-6, 10, 8), "RH": ("w", (-.62, .22, 1.22), (-.52, .10, -.85)), "LH": ("w", (.60, .14, 1.20)), "fL": (.18, -.14, 0, 18, 0)}
@@ -670,6 +739,7 @@ SP1 = {**KN, "chest": (2, 0, 0), "spine": (4, 0, 0), "neck": (-6, 0, 0), "head":
 SP2 = {**KN, "hip": (.03, .02, -.44), "hipR": (14, 0, 0), "spine": (12, 0, 0), "chest": (10, 0, 0), "neck": (0, 0, 0), "head": (-8, 0, 0), "fL": (.15, -.30, 0, 8, 0), "kL": (.15, -1, .1), "fR": (-.14, .44, .0, -8, 74), "RH": ("w", (-.02, -.46, .96), (0, .0, -1), (0, .15, 1))}
 SP3 = P_(hip=(.02, .0, -.015), hipR=(0, -2, 0), spine=(3, 0, 0), chest=(3, -2, 0), neck=(5, 0, 0), head=(2, -3, 2))
 SP25 = {**SP2, "hip": (.04, -.05, -.20), "hipR": (16, 0, 0), "fR": (-.13, .22, .03, -14, 30), "kR": (-.15, -1, 0), "RH": ("w", (-.16, -.36, 1.0), (-.12, -.12, -.98), (-.1, -.3, .8)), "grip": 0, "LH": ("w", (.30, -.28, .86)), "curl": .3}
+HWE = {**HW, "chest": (-11, 10, 6), "RH": ("w", (-.10, -.02, 2.125), (.87, .42, -.20))}
 def tremble(f, a, f0):  # the strain of a held blow, growing
     def g(fr):
         p = f(fr); w = ss(f0, f0 + 5, fr) * lerp(.6, 1.3, ss(f0, 24, fr)) * (1 - ss(22.5, 24, fr)); n_ = V(math.sin(fr * 2.9), math.sin(fr * 3.7 + 1), math.sin(fr * 2.3 + 2)); h = p["H"]; p["H"] = (h[0] + n_ * a * w, unit(h[1] + n_ * a * 1.6 * w), unit(h[2] + n_ * a * 1.6 * w), h[3]); p["chest"] = tuple(np.asarray(p["chest"]) + n_ * 60 * a * w); return p
@@ -680,8 +750,8 @@ CLIPS = [  # name, frames, loop, pose at a frame, the clip it comes out of
     ("Search", 57.6, 1, keyed([(0, seek(-1), ""), (15, seek(-1.08), "io"), (26, seek(1), "io"), (43, seek(1.08), "io"), (57.6, seek(-1), "io")]), None),
     ("LightWind", 24, 0, tremble(keyed([(0, FROM, ""), (4, LW0, "io"), (8.4, LW, "out"), (24, {**LW, "hip": (-.055, .065, -.185)}, "lin")]), .0045, 9), None),
     ("LightBlow", 9.6, 0, keyed([(0, {**LW, "hip": (-.055, .065, -.185)}, ""), (1.3, LB1, "in"), (2.6, LB, "lin"), (9.6, {**LB, "hip": (.035, -.215, -.205), "RH": ("w", (.38, -.62, 1.02), (.82, -.28, -.36))}, "out")]), "LightWind"),
-    ("HeavyWind", 24, 0, tremble(keyed([(0, FROM, ""), (4, HW0, "io"), (8.4, HW, "out"), (24, {**HW, "chest": (-11, 0, 0), "RH": ("w", (0, .01, 2.165), (0, .16, 1))}, "lin")]), .0040, 9), None),
-    ("HeavyBlow", 12, 0, keyed([(0, {**HW, "chest": (-11, 0, 0), "RH": ("w", (0, .01, 2.165), (0, .16, 1))}, ""), (1, HB1, "in"), (2, HB2, "lin"), (3, HB, "lin"), (12, {**HB, "hip": (0, -.29, -.38), "head": (-10, 0, 0)}, "out")]), "HeavyWind"),
+    ("HeavyWind", 24, 0, tremble(keyed([(0, FROM, ""), (4, HW0, "io"), (8.4, HW, "out"), (24, HWE, "lin")]), .0040, 9), None),
+    ("HeavyBlow", 12, 0, keyed([(0, HWE, ""), (1, HB1, "in"), (2, HB2, "lin"), (3, HB, "lin"), (12, {**HB, "hip": (0, -.29, -.38), "head": (-10, 0, 0)}, "out")]), "HeavyWind"),
     ("Open", 28.8, 0, keyed([(0, LB1, ""), (2.6, OP, "out"), (9, {**OP, "hip": (0, .20, -.10), "head": (-22, 8, 6)}, "out"), (28.8, OP2, "io")]), None),
     ("Kneel", 24, 0, keyed([(0, OP2, ""), (7, KN0, "io"), (12, {**KN, "hip": (0, .06, -.575), "chest": (24, 0, 0)}, "in"), (17, KN, "io"), (24, {**KN, "chest": (18, 0, 0), "head": (29, 0, 0)}, "io")]), "Open"),
     ("End", 38.4, 0, keyed([(0, {**KN, "chest": (18, 0, 0), "head": (29, 0, 0)}, ""), (11, EN1, "io"), (16, EN_, "in"), (20, EN, "lin"), (23, {**EN, "chest": (12, 0, -2), "head": (14, 0, 1)}, "out"), (27, EN, "io"), (38.4, EN, "lin")]), "Kneel"),

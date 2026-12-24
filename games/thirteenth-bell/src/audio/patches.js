@@ -73,7 +73,7 @@ export const PATCHES = {
   },
   now(d, e) {
     const s = d.shot({ at: e, near: 7, gain: 1, wet: 0.12, rank: 2 });
-    if (e.kind === "heavy") s.play("drum", { g: 0.95 }); else s.play("glint", { g: 0.5 });
+    if (e.kind === "heavy") s.play("drum", { g: 0.95 }); else { s.play("glint", { g: 0.95 }); s.play("glint", { t: 0.09, g: 0.5, rate: 1.5 }); }
   },
   blow(d, e) {
     const s = d.shot({ at: e, near: 5, gain: 0.8, wet: 0.2 }); if (!s) return;
@@ -131,7 +131,10 @@ export const PATCHES = {
     s.play("bubbles", { g: 0.7, a: 0.1, cut: 1, d: 0.6, rate: 0.55 }); s.noise({ type: "lowpass", f: 140, f2: 420, a: 0.9, hold: 0.5, d: 1.2, g: 0.8 });
     s.play("splash", { t: 1.1, g: 0.7, rate: 0.6, a: 0.1 }); s.play("scrape", { t: 1.4, g: 0.4, rate: 0.3, rate2: 0.42, a: 0.2, cut: 0.9, d: 0.4 });
   },
-  spill(d) { const s = d.shot({ gain: 0.7, wet: 0.2, rank: 2 }); if (!s) return; s.play("splash", { t: 0.25, g: 0.35, rate: 1.5 }); s.noise({ f: 5200, f2: 1300, q: 0.8, t: 0.3, a: 0.01, d: 0.7, g: 0.55 }); s.tone({ type: "triangle", f: 587, f2: 392, t: 0.3, a: 0.02, d: 0.9, g: 0.14 }); },
+  shove(d) { const s = d.shot({ gain: 0.8, wet: 0.08 }); if (!s) return; s.play("dull", { g: 0.6, rate: 0.8 }); s.noise({ type: "lowpass", f: 700, f2: 200, a: 0.004, d: 0.18, g: 0.7 }); s.play("splash", { t: 0.12, g: 0.5, rate: 0.9 }); },
+  bump(d, e) { d.shot({ at: e, near: 3, gain: 0.45, wet: 0.05 })?.noise({ type: "lowpass", f: 520, f2: 180, a: 0.006, d: 0.12, g: 0.8 }); },
+  yields(d, e) { const s = d.shot({ at: e, near: 8, gain: 0.8, wet: 0.35, rank: 2 }); if (!s) return; s.play("scrape", { g: 0.5, rate: 0.6, rate2: 0.35, a: 0.1, cut: 0.7, d: 0.3 }); s.play("dull", { t: 0.7, g: 0.4, rate: 0.6 }); s.noise({ f: 420, f2: 240, q: 1.4, t: 0.5, a: 0.5, d: 0.7, g: 0.8 }); },
+  spill(d) { const s = d.shot({ gain: 1.1, wet: 0.2, rank: 2 }); if (!s) return; s.play("splash", { t: 0.25, g: 0.35, rate: 1.5 }); s.noise({ f: 5200, f2: 1300, q: 0.8, t: 0.3, a: 0.01, d: 0.7, g: 0.55 }); s.tone({ type: "triangle", f: 587, f2: 392, t: 0.3, a: 0.02, d: 0.9, g: 0.14 }); },
   whiff(d, e) { d.shot({ at: e, near: 6, gain: 0.55, wet: 0.08 })?.noise({ f: 1000, f2: 320, q: 1.2, a: 0.05, d: 0.24, g: 0.85 }); },
   slip(d, e) { const s = d.shot({ at: e, near: 6, gain: 0.7, wet: 0.05 }); if (!s) return; s.noise({ f: 1500, f2: e.kind === "heavy" ? 240 : 420, q: 1.1, a: 0.03, d: 0.3, g: 1 }); s.noise({ from: "sea", f: 200, d: 0.2, a: 0.04, g: 0.5 }); },
   dodge(d) { const s = d.shot({ gain: 0.42, wet: 0.12 }); if (!s) return; s.noise({ f: 700, f2: 1700, f3: 600, q: 0.7, a: 0.07, d: 0.16, g: 0.6 }); s.play("splash", { t: 0.12, g: 0.55, rate: 1.15 }); },

@@ -1,6 +1,6 @@
 // Players made of code. They press the same input as a person and see only what a person could: a pose, a sound, a window.
 import { tune } from "../tuning.js";
-import { EXIT, HOMES, ROPES, distance, sees, toward } from "./map.js";
+import { EXIT, HOMES, ROPES, distance, homeAt, sees, toward } from "./map.js";
 import { STROKES, exposed, hunting, yawTo } from "./world.js";
 
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -22,7 +22,7 @@ export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers =
     const left = STROKES * tune.strokeSeconds - w.time, speed = tune.walk * (1 - tune.emberWeight * w.embers) * 0.82, rope = w.give.ropewalk && !w.sealed ? ROPES[w.night] : null;
     const steps = { x: 0, z: EXIT.z + 1 }, exit = tower ? null : rope && distance(p, rope, w.night) < distance(p, steps, w.night) ? rope : steps, wayBack = tower ? 0 : distance(p, exit, w.night) / speed;
     const hurry = !tower && left < wayBack + margin * 0.5;
-    if (f && far(p, f) < 6 && (tower || sees(p, f, w.night)) && fights && !(hurry && far(p, f) > 3.2)) {
+    if (f && far(p, f) < 6 && (tower || sees(p, f, w.night)) && fights && !(f.teacher && homeAt(p.x, p.z)) && !(hurry && far(p, f) > 3.2)) {
       const off = aim(yawTo(p, f)), d = far(p, f);
       if (f.state === "kneel") {
         if (spares && w.wounds < 2) { if (d > 2) { out.mz = 1; } else out.hand = true; } else { if (d > 2) out.mz = 1; else out.strike = off < 0.4 && w.swing.t > 0.4; }
@@ -30,7 +30,7 @@ export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers =
       }
       if (["wind", "blow"].includes(f.state)) {
         const key = `${f.id}${f.blow}`;
-        if (key !== blowKey) { blowKey = key; const knows = rnd() < reads; answer = { kind: knows ? f.kind : rnd() < 0.5 ? "light" : "heavy", at: knows ? (f.kind === "heavy" ? -0.16 : -0.17) + (rnd() * 2 - 1) * slip : -rnd() * f.length, done: false }; }
+        if (key !== blowKey) { blowKey = key; const knows = rnd() < reads; answer = { kind: knows ? f.kind : rnd() < 0.5 ? "light" : "heavy", at: knows ? (f.kind === "heavy" ? -0.24 : -0.27) + (rnd() * 2 - 1) * slip : -rnd() * f.length, done: false }; }
         const land = f.state === "wind" ? f.t - f.length : f.t;
         if (f.state === "wind" && f.t < react) return out;
         if (answer.kind === "light") out.guard = land >= answer.at && f.state !== "rest";

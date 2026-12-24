@@ -47,3 +47,6 @@ Emitted by the sim (`w.events`) or by the menus. Size: s small, m medium, l larg
 | `hover` · `press` · `back` | the option moves | a drop; a small bell damped by a hand; the drop backwards | — | s |
 | `surfaces` | somebody rises from the water: drops thrown up, a wide ring, the picture shakes a little, ink on that side | bubbles, a low swell, water falling from armour |
 | `spill` | a wound knocks an ember out: sparks fall in the water | a hiss, two falling notes |
+| `shove` | whoever does not want to hurt pushes you: splash, shake, no red | a dull push, water |
+| `bump` | two bodies touch: ripple, small shake | cloth on armour |
+| `yields` | the one of night 1 lowers the sword | steel let down, a breath |

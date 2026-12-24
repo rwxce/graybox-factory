@@ -28,8 +28,9 @@ const HOME = join(tmpdir(), "thirteenth-strangers"), [cmd, name, ...rest] = proc
 async function session() {
   const [kind, lang = "en", js = ""] = rest, page0 = join(HOME, `${name}.html`), out = resolve(import.meta.dirname, "../shots/strangers", name); mkdirSync(out, { recursive: true });
   const size = { pc: [1280, 720], side: [844, 390], tall: [390, 844] }[kind], touch = kind !== "pc";
-  const browser = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])] });
-  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1, locale: lang }), page = await context.newPage(), cdp = await context.newCDPSession(page), news = [];
+  // The browser remembers between two sessions of the same name, as a phone does.
+  const context = await chromium.launchPersistentContext(join(HOME, `${name}-memory`), { viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 2 : 1, locale: lang, channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])] });
+  const browser = context, page = await context.newPage(), cdp = await context.newCDPSession(page), news = [];
   page.on("pageerror", (e) => news.push(`page error: ${e.message}`)); page.on("console", (m) => { if (m.type() === "error") news.push(`console: ${m.text()}`); });
   await page.addInitScript(() => {
     const clock = performance.now.bind(performance), ask = window.requestAnimationFrame.bind(window); let off = 0, held = null, queue = [];

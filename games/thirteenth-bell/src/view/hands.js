@@ -38,6 +38,7 @@ const POSES = {
   lowered: [-0.09, 0.035, -0.02, 0.1, 0.1, 1.95], // the blade let down: a Drowned is spared
   away: [0.12, -0.3, 0.1, -0.5, 0, -0.3],
   openAway: [0.1, -0.24, 0.1, -0.5, 0, -0.2],
+  ready: [-0.07, -0.085, 0.03, 0.1, 0.1, 0.16], // somebody is close: the lantern goes down, out of the way of the eyes
   cover: [0.02, -0.045, 0.02, 0.05, 0.1, -0.05],
   wind: { 1: [0.01, 0.17, 0.03, -0.2, -0.3, -0.5], "-1": [-0.2, 0.01, 0.03, 0.1, 0.4, 1.6] },
   end: { 1: [-0.17, -0.01, 0.04, 0.2, 0.35, 1.75], "-1": [0.02, 0.14, 0.02, -0.2, -0.3, -0.4] },
@@ -164,7 +165,7 @@ export async function createHands({ quality = 2 } = {}) {
 
     // Left: the lantern.
     const covered = s.covered ? 1 : 0;
-    for (let i = 0; i < 6; i++) want[i] = POSES.guardLeft[i] * guard + POSES.cover[i] * covered;
+    for (let i = 0; i < 6; i++) want[i] = POSES.guardLeft[i] * guard * (1 - (s.ready ?? 0)) + POSES.ready[i] * (s.ready ?? 0) + POSES.cover[i] * covered;
     toward(L, want, 1 - Math.exp(-dt * 20));
     add[0] = bx + lagX - dodge * 0.035 - hurt * 0.03; add[1] = by + lagY - n * 0.0022 - hurt * 0.045 + drown * 0.05 + float - Math.abs(dodge) * 0.02; add[2] = hurt * 0.03 + drown * -0.03; add[3] = float * 2; add[4] = -dodge * 0.12; add[5] = -dodge * 0.14 + bx * 1.5 + hurt * 0.12;
     put(armL, L, add);

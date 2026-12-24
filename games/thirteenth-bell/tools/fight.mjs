@@ -4,7 +4,7 @@ import { newRun, rngOf } from "../src/sim/run.js";
 import { createNight, step } from "../src/sim/world.js";
 const N = Number(process.argv[2] ?? 300), DT = 1 / 60;
 export function duel(player, seed, { need = 2, embers = 5, water = 0.5, hard = 0.35, count = 1, forge = false } = {}) {
-  const rnd = rngOf(seed), run = newRun(seed), w = createNight(run, 2, rnd); w.seed = seed; w.foes = w.foes.slice(0, count); w.give.forge = forge; w.maxWounds = 3; w.embers = embers; w.hard = hard;
+  const rnd = rngOf(seed), run = { ...newRun(seed), lesson: null }, w = createNight(run, 2, rnd); w.seed = seed; w.foes = w.foes.slice(0, count); w.give.forge = forge; w.maxWounds = 3; w.embers = embers; w.hard = hard;
   Object.assign(w.player, { x: 0, z: -30, yaw: 0 });
   w.foes.forEach((f, i) => Object.assign(f, { x: i - 0.5, z: -25 + i, need, state: "come", spared: false, lost: -99 })); // from behind
   const decide = bot(player, rnd); let t = 0;

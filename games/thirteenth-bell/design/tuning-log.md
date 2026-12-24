@@ -17,3 +17,18 @@ Goal: greedyFalls between 30 and 50
 Before the tries, the players in `dev/measure.mjs` were made less perfect (they read fewer blows and hesitate 5 to 6 s before each choice), because they knew the map and fought better than a person would. That change alone took greedy falls from 7.3% to 17.2%.
 
 **Length:** 18 s a stroke makes a night 3 min 54 at most. A whole careful game is about 20 minutes, 28 with every night used to the end (`tools/length.mjs`).
+
+## After the first two strangers
+
+The sign of a blow was 0.35 s before it landed, and over the head. Changed by hand, not by `tune`: `signSeconds` 0.6 (new), `parryWindow` 0.34 → 0.62 (from the sign to the blow, always good), `dodgeSafe` 0.42 → 0.5, `windLight` 0.95 → 1.25, `windHeavy` 1.35 → 1.6, both held for 0.88 to 1.24 of that so that nobody can count.
+
+| | before | after |
+|---|---|---|
+| who reads, one Drowned | wins 97 to 100% | 97 to 100% |
+| who guesses, one Drowned, early / late nights | up to 40% | 49% / 31% |
+| who guesses, two at once | from 2% | 19% / 6% |
+| greedy falls, from night 2 / all nights | 31% / 23% | 38% / 30% |
+| careful, districts lit | 2.47 | 2.33 |
+| longest quiet stretch | 27 s | 27 s |
+
+A guess wins more often against one than it did: the price of a sign that a person can answer.

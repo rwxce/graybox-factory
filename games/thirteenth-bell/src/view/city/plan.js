@@ -89,7 +89,7 @@ export function layout() {
       if (g() < 0.34 && !d) grow("mound", m, 0.0, 0.6 + g() * 2.2, 0.7 + g() * 0.5);
       if (g() < 0.07 && !d) grow("post", m, -0.05, 0.22);
     }
-    for (const h of homes) if (h.wall === w) { const c = h.at + sense(w) * h.flip * 3.75; for (const [o, y, piece, size] of [[-2.35, 4.0, "weedA", 0.9], [2.1, 4.1, "weedA", 0.75], [-1.95, 1.9, "shellsB", 1.4], [1.95, 1.6, "shellsB", 1.4], [-1.9, 3.1, "shellsA", 1.0], [1.95, 2.9, "shellsB", 1.1], [-1.1, 1.0, "shellsA", 1.3], [-0.1, 0.95, "shellsA", 1.1], [0.9, 1.02, "shellsA", 1.4]]) grow(piece, c + o, y, 0.1, size); }
+    for (const h of homes) if (h.wall === w) { const c = h.at + sense(w) * h.flip * 3.75; for (const [o, y, piece, size] of [[-2.35, 4.0, "weedA", 0.9], [2.1, 4.1, "weedA", 0.75], [-2.3, 1.7, "shellsB", 1.15], [2.3, 1.5, "shellsB", 1.15], [-2.3, 3.1, "shellsA", 0.8], [2.3, 2.9, "shellsB", 0.9], [-1.1, 1.0, "shellsA", 1.3], [-0.1, 0.95, "shellsA", 1.1], [0.9, 1.02, "shellsA", 1.4]]) grow(piece, c + o, y, 0.1, size); }
   }
   put("sign_shell", -4.1, 3.75, -45.4, Math.PI / 2, { kind: "sign" }); // across from the ship, as in the picture
   // What stands on the floors.
@@ -106,7 +106,7 @@ export function layout() {
   // The steps up, the gate at the top of them, and the flight that goes on in the mist.
   for (let i = 0; i < 26; i++) { const joint = (r() - 0.5) * 0.9, on = i >= 18; for (const s of on ? [0] : [-1, 1]) put("step", on ? 0 : (s * 3 + joint) / 2, 0.3 * i, 0.5 * i, Math.PI, { sx: on ? 1.16 : (3 - s * joint) / 3, kind: "step" }); }
   for (const s of [-1, 1]) put("parapet", s * 3.3, 5.35, 11, Math.PI / 2, { kind: "step" }); solid.push({ x: [-3, 3], z: [4, 11], high: 5.4 });
-  for (const s of [-1, 1]) { const list = [["bayE", 4.6, 1.2, 0, 1], ["bayD", 8.1, 1.4, 0, 1], ["bayA", 5.6, 8, 1.6, 1.1], ["bayE", 9.4, 9.5, 1.6, 1.1], ["bayC", 7.4, 15.5, 3.6, 1.1], ["arch", 14, 6, 0, 1.3], ["bayB", 12.5, 17, 3, 1.1]]; for (const [p, x, z, y, k] of list) { put(p.startsWith("bay") ? `${p}_far` : p, s * (x + r() * 0.5), y, z, Math.PI + s * (r() * 0.3 - 0.1), { sx: k * 1.15, sy: k, sz: 0.8, kind: "back" }); solid.push({ x: [s * x - 2, s * x + 2], z: [z, z + 4], high: TALL[p] ?? 6, soft: true }); } }
+  for (const s of [-1, 1]) { const list = [["bayE", 4.6, 1.2, 0, 1], ["bayD", 8.1, 1.4, 0, 1], ["bayA", 5.6, 8, 1.6, 1.1], ["bayE", 9.4, 9.5, 1.6, 1.1], ["bayC", 7.4, 15.5, 3.6, 1.1], ["arch", 14, 6, 0, 1.3], ["bayB", 12.5, 17, 3, 1.1]]; for (const [p, x, z, y, k] of list) { if (s < 0 && (p === "bayB" || p === "arch")) continue; /* a level ridge there cut the sea with a ruler */  put(p.startsWith("bay") ? `${p}_far` : p, s * (x + r() * 0.5), y, z, Math.PI + s * (r() * 0.3 - 0.1), { sx: k * 1.15, sy: k, sz: 0.8, kind: "back" }); solid.push({ x: [s * x - 2, s * x + 2], z: [z, z + 4], high: TALL[p] ?? 6, soft: true }); } }
   put("tower", 0, -0.4, -160, 0, { night: 1, kind: "far" }); solid.push({ x: [-3.5, 3.5], z: [-167, -160], high: 16 });
   // Ruins on the horizon, so no street ends in nothing.
   const far = random(23); for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2 + far() * 0.1, x = 6 + Math.cos(a) * (72 + far() * 9), z = -76 + Math.sin(a) * (100 + far() * 9); if (z > 6 && Math.abs(x) < 26) continue; const p = ["bayE_far", "bayC_far", "arch", "bayB_far", "bayE_far"][Math.floor(far() * 5)], k = 1.5 + far() * 0.9; put(p, x, -0.6, z, -a - Math.PI / 2 + (far() - 0.5) * 0.7, { sx: k, sy: k * (0.85 + far() * 0.4), sz: k, kind: "back" }); }

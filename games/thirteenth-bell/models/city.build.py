@@ -75,7 +75,7 @@ class Piece:
                 q = [at(r0, z0, k), at(r0, z0, k + 1), at(r1, z1, k + 1), at(r1, z1, k)]
                 if r0 < 1e-4: q = q[1:]
                 elif r1 < 1e-4: q = q[:3]
-                s.poly(mat, q, cols[i] if cols else col, [(kind, 1)] * len(q), smooth)
+                s.poly(mat, q, cols[i] if cols else col, [(kind, 1 if kind or mat != "inside" else 3)] * len(q), smooth)  # 3: a small round thing, with a light and a dark side
     def slab(s, mat, outline, y0, y1, col, edge=None):
         """A flat shape in the x-z plane with thickness: signs, gables."""
         n = len(outline); s.poly(mat, [(x, y0, z) for x, z in outline], col); s.poly(mat, [(x, y1, z) for x, z in outline][::-1], col)
@@ -333,7 +333,7 @@ q.box(I, (0, 5.16, 0.5), (4.6, 0.08, 1.0), OAK, 0.02); q.box(I, (3.9, 3.56, 1.45
 q.box(I, (3.45, 1.15, 0.84), (2.2, 2.0, 0.12), OAK, 0.01)
 # hearth
 for s in (-1, 1): q.box(I, (s * 0.72, 4.8, 0.55), (0.34, 0.8, 1.1), "#8c7a68", 0.03, wob=0.015)
-q.box(I, (0, 4.78, 1.2), (1.95, 0.9, 0.2), "#a08c74", 0.03, wob=0.01); q.box(I, (0, 4.95, 2.1), (1.35, 0.55, 1.7), "#9a846a", 0.04, taper=0.82); q.box(I, (0, 5.05, 0.5), (1.1, 0.3, 1.0), "#2a1d1a", 0.02); q.box(I, (0, 4.7, 0.06), (1.7, 0.95, 0.12), "#6b5c50", 0.03)
+breast = Piece(""); breast.box(I, (0, 4.78, 1.2), (1.95, 0.9, 0.2), "#a08c74", 0.03, wob=0.01); breast.box(I, (0, 4.95, 2.1), (1.35, 0.55, 1.7), "#9a846a", 0.04, taper=0.82); breast.f = [(m, pts, c, [(0, 0.25)] * len(u), sm) for m, pts, c, u, sm in breast.f]; q.add(breast); q.box(I, (0, 5.05, 0.5), (1.1, 0.3, 1.0), "#2a1d1a", 0.02); q.box(I, (0, 4.7, 0.06), (1.7, 0.95, 0.12), "#6b5c50", 0.03)
 for i in range(3): q.tube(I, [(-0.32, 4.62 + i * 0.1, 0.2 + (i % 2) * 0.08), (0.32, 4.7 + i * 0.08, 0.22 + ((i + 1) % 2) * 0.08)], 0.055, "#3a2018", 6)
 for i in range(7): q.box(I, (R.uniform(-0.28, 0.28), 4.6 + R.uniform(0, 0.25), 0.22 + R.uniform(0, 0.14)), (0.13, 0.11, 0.1), "#ffb347", 0.03, rot=(R.random(), R.random(), 0), kind=2)
 for x, h in ((-0.16, 0.34), (0.02, 0.5), (0.17, 0.3)): q.lathe(I, (x, 4.7, 0.26), [(0.0, 0), (0.09, 0.1), (0.06, h * 0.55), (0.0, h)], "#ffc864", 5, kind=2, smooth=False)
@@ -349,8 +349,9 @@ q.box(I, (-2.24, 1.2, 1.3), (0.06, 0.5, 1.0), "#31505f", 0.05, taper=0.6)
 q.box(I, (-2.26, 3.9, 2.5), (0.06, 1.15, 0.85), CHAIR, 0.02); q.box(I, (-2.225, 3.9, 2.5), (0.02, 0.98, 0.68), "#5f7a72", 0.005); q.box(I, (-2.21, 3.75, 2.35), (0.01, 0.4, 0.22), "#d9cdb4", 0.004)
 for x, s in ((2.42, 1), (5.12, -1)):
     for i in range(3): q.box(I, (x + s * i * 0.085, 0.52 + (i % 2) * 0.05, 2.55), (0.1, 0.07, 2.65), "#c98f4e", 0.03)
-for i in range(4): q.box("paint", (-0.86 - 0.02 * i, 0.55 + i * 0.32, 1.15), (0.06, 0.31, 2.25), WOOD2, 0.012)
-for z in (0.5, 1.7): q.box("paint", (-0.8, 1.0, z), (0.03, 1.1, 0.08), IRON, 0.01)
+# The leaf lies flat on the wall beside the opening: standing out into the room it hid whoever was behind it, and the rules know nothing of it.
+for i in range(4): q.box(I, (-0.98 - i * 0.32, 0.45, 1.15), (0.31, 0.06, 2.25), OAK, 0.012)
+for z in (0.5, 1.7): q.box(I, (-1.42, 0.49, z), (1.1, 0.03, 0.08), CHAIR, 0.01)
 p.add(q); done(p); p = outside("homeLow", True); p.add(q); done(p)
 
 # ---------- what tells whose home it was: stands in the parlour, origin on its floor behind the window ----------

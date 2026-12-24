@@ -7,8 +7,8 @@ import { DROWNED, EVENINGS, LINES, TALES, linesOf, SCENES, pick } from "./script
 import { saveSettings, settings } from "./settings.js";
 import { bot } from "./sim/bots.js";
 import { HOMES } from "./sim/map.js";
-import { DISTRICTS, NIGHTS, endNight, litDistricts, newRun, rngOf, shareOut } from "./sim/run.js";
-import { createAlive, createNight, exposed, hunting, step, yawTo } from "./sim/world.js";
+import { DISTRICTS, NIGHTS, endNight, goesOn, litDistricts, newRun, rngOf, shareOut } from "./sim/run.js";
+import { createAlive, createNight, exposed, hunting, learnt as knows, step, yawTo } from "./sim/world.js";
 import { t } from "./strings.js";
 import { tune } from "./tuning.js";
 import { createHud } from "./ui/hud.js";
@@ -39,7 +39,7 @@ const input = createInput(canvas, { active: () => playing() && world && !world.o
 
 // ---- what the buttons do ----
 const act = {
-  hasSave, hasDawns: () => Object.keys(dawns()).length > 0, dawnList: () => Object.keys(dawns()).map(Number).sort((a, b) => a - b),
+  hasSave, hasDawns: () => act.dawnList().length > 0, dawnList: () => Object.entries(dawns()).filter(([, r]) => goesOn(r)).map(([n]) => Number(n)).sort((a, b) => a - b),
   fresh() { input.mouse.grab(); clearDawns(); run = newRun(Number(query.get("seed")) || 1 + Math.floor(Math.random() * 1e6)); taught = new Set(); talk("intro", () => night(1)); },
   carryOn() { input.mouse.grab(); run = load(); taught = new Set(run.hints); if (run.phase === "day") dawn(true); else if (run.phase === "alive") alive(); else if (run.phase === "tower") tower(); else if (run.phase === "choice") menu.only("choice"); else night(run.night); if (run.phase === "choice") stage = { place: "tower", about: { knees: true } }; },
   toDawn(n) { input.mouse.grab(); run = structuredClone(dawns()[n]); taught = new Set(run.hints); dawn(true); },
@@ -90,7 +90,8 @@ function teach(w) {
   if (w.alive) { if (w.can) hud.hint("hKnock", names); else if (w.time < 40 || (w.time % 30) < 6) hud.hint("hOwn"); return; }
   if (w.can?.kind === "spare") return hud.hint("hSpare", names); if (w.can?.kind === "full") return hud.hint("hFull");
   const f = w.foes.find((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 4.5 && w.turnOf === q.id) ?? w.foes.find((q) => exposed(q) && Math.hypot(q.x - p.x, q.z - p.z) < 3.2);
-  if (f && exposed(f) && once("strike", 2)) return hud.hint("hStrike", names, 0.6); if (f?.state === "wind" && f.kind === "heavy" && once("slip", 2)) return hud.hint("hDodge", names); if (f && ["wind", "circle"].includes(f.state) && f.kind !== "heavy" && once("parry", 2)) return hud.hint("hGuard", names);
+  const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
+  if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint("hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
   if (w.can?.kind === "take") { if (once("take", 2)) hud.hint("hTake", names); return; } if (w.can?.kind === "give") return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
   if (w.night === 1 && w.time > 3 && w.time < 11 && once("walk", 1)) return hud.hint("hWalk", names);
   if (w.night >= 2 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered) return hud.hint("hCover", names, 0.5);
@@ -101,7 +102,8 @@ function hear(e, w) {
   const from = Math.atan2(Math.sin(yawTo(w.player, e) - w.player.yaw), Math.cos(yawTo(w.player, e) - w.player.yaw)), far = Math.hypot(e.x - w.player.x, e.z - w.player.z), lang = settings.lang, said = { noticed: DROWNED.noticed, kneel: DROWNED.kneel, spare: DROWNED.spare }[e.name], who = w.foes.find((f) => f.id === e.id);
   if (said && !who?.captain) { const three = said[(e.id.length + w.night + (e.name === "spare" ? run.spared.length : 0)) % said.length]; e = { ...e, text: pick(three, lang), lang, clear: w.night >= 5 }; if (w.night >= 5) hud.say(e.text, "", 3); }
   feel.emit(e, from, Math.max(0, 1 - far / 16));
-  if (["take", "parry", "slip"].includes(e.name)) mark(e.name); if (e.name === "break") mark("strike"); if (e.name === "cover" && w.night > 1) mark("cover"); if (e.name === "block") hud.hint("hEarly", {}, 2.2); if (e.name === "clang") hud.hint("hShut", {}, 1.8); if (e.name === "winded" || e.name === "guardBroken") hud.hint("hWinded", {}, 1.4); if (e.name === "wound" && e.unguardable) hud.hint("hDodge", input.names(), 2.6);
+  if (["take", "parry", "slip"].includes(e.name)) mark(e.name); if (e.name === "break") mark("strike"); if (e.name === "cover" && w.night > 1) mark("cover"); if (e.name === "block") hud.hint("hEarly", {}, 2.2); if (e.name === "clang" && !e.peace) hud.hint("hShut", {}, 1.8); if (e.name === "winded" || e.name === "guardBroken") hud.hint("hWinded", {}, 1.4); if (e.name === "wound" && e.unguardable) hud.hint("hDodge", input.names(), 2.6);
+  if (e.name === "spill") hud.hint("hSpill", { n: e.left }, 3); if (e.name === "yields") hud.say(pick(LINES.yields, lang), "", 4.5);
   if (e.name === "tale") { const h = HOMES.find((q) => q.id === e.id); if (!w.alive) hud.say(pick(TALES[h.tale], lang)); if (!run.tales.includes(e.id)) run.tales.push(e.id); }
   if (e.name === "captain") hud.say(pick(LINES.captain, lang)); if (e.name === "captainStops") hud.say(pick(LINES.captainStops, lang), "", 4); if (e.name === "take" && w.night === 1) mark("home");
 }
@@ -109,7 +111,7 @@ function hear(e, w) {
 /** On a phone the look leans gently to the nearest one while fighting. */
 function lean(w) {
   if (input.used !== "touch" || !tune.touchLean) return; const p = w.player, f = w.foes.filter((q) => hunting(q) || q.state === "kneel").map((q) => [Math.hypot(q.x - p.x, q.z - p.z), q]).sort((a, b) => a[0] - b[0])[0]; if (!f || f[0] > 5) return;
-  const d = Math.atan2(Math.sin(yawTo(p, f[1]) - input.input.yaw), Math.cos(yawTo(p, f[1]) - input.input.yaw)); if (Math.abs(d) < 2.4) input.input.yaw += d * Math.min(1, tune.touchLean * DT); input.input.pitch += (-0.06 - input.input.pitch) * DT * 0.8;
+  const d = Math.atan2(Math.sin(yawTo(p, f[1]) - input.input.yaw), Math.cos(yawTo(p, f[1]) - input.input.yaw)); if (input.sinceLook < 0.7 || input.input.run || input.input.mz < -0.5) return; if (Math.abs(d) < 1.1) input.input.yaw += d * Math.min(1, tune.touchLean * (exposed(f[1]) ? 3 : 1) * DT); input.input.pitch += (-0.06 - input.input.pitch) * DT * 0.8;
 }
 
 function tick() {
@@ -132,7 +134,7 @@ function drawFrame(now) {
   else if (!shots) view.stand(stage.place, stage.about ?? (mode === "day" ? menu.data.day : null), real);
   if (shots) shots(real);
   hudRoot.hidden = !w || menu.screen !== "play" || !!shots?.bare; hud.update();
-  input.touch.update(w ? [w.can && w.can.kind !== "full" ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : ""] : []);
+  input.touch.update(w ? [w.can && w.can.kind !== "full" ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : "", ...w.foes.filter((f) => f.state === "wind" && f.cued && w.turnOf === f.id).map((f) => (f.kind === "heavy" ? "dodge" : "guard"))] : []);
   frame.look.uFade.value.set(...veil.color, feel.white && !veil.a ? 0.0 : veil.a); if (feel.white) frame.look.uFade.value.set(0.92, 0.96, 0.93, 0.55);
   audio.scene(w ? (w.night === "tower" ? "duel" : w.alive ? "alive" : view.inHome?.(w) ? "home" : "below") : mode === "title" ? "title" : mode === "end" ? "end" : stage.place === "home" || stage.place === "alive" ? "alive" : stage.place === "tower" ? "duel" : "vesper", w ? { water: w.water, stroke: w.stroke, danger: w.seen ? 1 : 0, embers: w.embers } : {});
   frame.render(view.scene, view.camera); tell(w); last = now;
@@ -153,13 +155,13 @@ window.__game = {
   /** start(): night 1 without the talk. start(3): night 3, after two nights played by the careful bot, as a player would arrive. */
   start(n = 1, { bare = false, seed = 7 } = {}) {
     run = newRun(seed); taught = new Set(); if (!bare) arrive(run, n); input.touch.update(); if (n === "alive") { run.night = 4; return alive(); } if (n === "tower" || n > NIGHTS) { run.phase = "tower"; return duel(); }
-    run.night = n; night(n); veil.a = veil.to = 0;
+    run.night = n; if (n > 1) run.lesson = null; night(n); veil.a = veil.to = 0;
   },
   dawn(n = 2, embers = 3) { run = newRun(7); arrive(run, n); run.night = n; run.carried = embers; run.last = "home"; run.phase = "day"; dawn(true); }, talk(id) { run ??= newRun(7); talk(id, () => act.quit()); }, choice() { run ??= newRun(7); stage = { place: "tower", about: { knees: true } }; mode = "talk"; menu.only("choice"); }, fell() { run ??= newRun(7); menu.only("fell", { how: "sea" }); mode = "fell"; }, finale(k = "vesper") { run ??= newRun(7); finale(k); },
   title() { act.quit(); },
   /** The first question of the game (GAME.md): a full lantern, water at the knees, and one behind you. */
   fight({ embers = 5, water = 0.55, need = 3, count = 1 } = {}) {
-    run = newRun(7); run.night = 2; taught = new Set(); const w = createNight(run, 2, rngOf(3)); w.seed = 3; w.embers = embers; w.maxWounds = 3; w.time = tune.strokeSeconds * 9.2; w.foes = w.foes.slice(0, count);
+    run = newRun(7); run.night = 2; run.lesson = null; taught = new Set(); const w = createNight(run, 2, rngOf(3)); w.seed = 3; w.embers = embers; w.maxWounds = 3; w.time = tune.strokeSeconds * 9.2; w.foes = w.foes.slice(0, count);
     Object.assign(w.player, { x: 0, z: -30 }); w.foes.forEach((f, i) => Object.assign(f, { x: i * 1.6 - 0.4, z: -19 + i * 3, need, state: "come", lost: -30 })); for (const f of w.foes) f.goal = { x: 0, z: -30 }; begin(w); veil.a = veil.to = 0; w.water = water;
   },
   /** Tests: so many steps in every picture. */

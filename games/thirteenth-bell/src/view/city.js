@@ -49,6 +49,7 @@ void main() {
     vec3 skin = vTint; if (vKind.y < 0.9) skin *= mix(vec3(1.0), texture(uCoat, vec2(at.x / 3.3, vHere.y / 3.3 + 0.02)).rgb / vec3(0.62, 0.58, 0.51), 0.85);
     vec3 hot = skin * mix(vec3(0.62, 0.36, 0.30), vec3(1.12, 0.88, 0.60), tone) * (0.28 + tone * 0.86);
     vec3 cold = skin * mix(vec3(0.085, 0.15, 0.185), vec3(0.15, 0.24, 0.275), step(0.52, brush + n.y * 0.15 - vHere.z * -0.02)); c = mix(cold, hot, lit);
+    if (vKind.y > 2.0) { float side = dot(normalize(vNormalV), vec3(-0.62, 0.55, 0.56)) + (brush - 0.5) * 0.2, k = fwidth(side) + 0.01; c *= mix(vec3(0.42, 0.38, 0.46), vec3(1.0), smoothstep(0.42 - k, 0.42 + k, side)); c *= 1.0 + smoothstep(0.93 - k, 0.93 + k, side) * 0.45; }
     c = mix(c, vTint * mix(uEmberColor, vec3(1.0, 0.86, 0.66), 0.35), clamp(warm(vWorld, n, brush), 0.0, 1.0) * mix(0.75, 0.12, lit));
   }
   put(vec4(mist(c, vWorld, vDepth), glow), vNormalV * vec3(0.55, 0.55, 1.0), vLine, 905.0);
@@ -92,6 +93,10 @@ function marksOf(it) {
   return [at(0, Math.max(0.5, it.y) + (it.kind === "block" ? 1.8 : 0))];
 }
 
+/** What the places borrow: the pieces, the materials, the water and the group of the streets. Filled when the city is ready. */
+export const kit = {};
+export { toGeometry, read };
+
 export function createCity({ quality = 2 } = {}) {
   const group = new THREE.Group(); group.name = "city";
   const { items, solid, homes } = layout(), small = plan(solid), chart = new THREE.DataTexture(small.data, small.w, small.h); Object.assign(chart, { magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, needsUpdate: true });
@@ -115,6 +120,7 @@ export function createCity({ quality = 2 } = {}) {
   const ready = Promise.all([loader.loadAsync(cityUrl), art, coat]).then(([gltf]) => {
     const pieces = new Map(); gltf.scene.updateMatrixWorld(true);
     for (const node of gltf.scene.children) { const parts = {}; node.traverse((m) => { if (m.isMesh) (parts[m.material.name] ??= []).push({ data: read(m, m.material.name === "inside") }); }); pieces.set(node.name, parts); }
+    Object.assign(kit, { pieces, materials, water, group, sight }); // for places.js
     // Every tale has its own room: the parlour is dressed before it goes in the batch.
     const made = new Map(), geometry = (key, material, build) => { const k = `${key}|${material}`; if (!made.has(k)) made.set(k, build()); return made.get(k); };
     const jobs = { stone: [], roof: [], paint: [], inside: [] };
@@ -153,11 +159,11 @@ export function createCity({ quality = 2 } = {}) {
   const roofAt = (x, z) => { const i = Math.floor(((x - small.x) / small.wide) * small.w), j = Math.floor(((z - small.z) / small.deep) * small.h); return i < 0 || j < 0 || i >= small.w || j >= small.h ? 0 : (small.data[(j * small.w + i) * 4] / 255) * 16; };
   const clear = (ex, ez, x, y, z) => { const d = Math.hypot(x - ex, z - ez), n = Math.ceil(d / 0.6); for (let i = 1; i < n; i++) { const t = i / n; if (roofAt(ex + (x - ex) * t, ez + (z - ez) * t) * 0.75 > EYE + (y - EYE) * t + 0.2) return false; } return true; };
   const inSight = (p, ex, ez) => { for (const [x, y, z] of p.marks) if (clear(ex, ez, x, y, z)) return true; return false; };
-  const sight = { all: false }; let turn = 0, lastX = 0, lastZ = 0; const ahead = { x: 0, z: 0 };
+  const sight = { all: false, calm: false }; let turn = 0, lastX = 0, lastZ = 0; const ahead = { x: 0, z: 0 };
   const see = (slices) => {
-    const size = Math.ceil(placed.length / slices), from = slices === 1 ? 0 : (turn = (turn + 1) % slices) * size, k = quality > 1 ? 1 : 0.62, near = quality > 1 ? NEAR : NEAR * 0.35;
+    const size = Math.ceil(placed.length / slices), from = slices === 1 ? 0 : (turn = (turn + 1) % slices) * size, k = quality > 1 ? 1 : 0.62, calm = !sight.calm ? 1 : quality > 1 ? 0.45 : 0.12, near = (quality > 1 ? NEAR : NEAR * 0.35) * calm; // a scene is seen from above and does not walk: less of the small things
     for (let i = from; i < Math.min(placed.length, from + size); i++) {
-      const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k : k) && !(p.growth && alive);
+      const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * 0.65 : k) && !(p.growth && alive);
       if (show && d > 9 && p.marks && !sight.all && (view.y ?? 0) < 4) show = inSight(p, view.x, view.z) || inSight(p, ahead.x, ahead.z);
       if (show !== p.shown) p.batch.setVisibleAt(p.id, (p.shown = show));
       if (show && p.less >= 0) { const g = d > near ? p.less : p.full; if (g !== p.now) p.batch.setGeometryIdAt(p.id, (p.now = g)); }

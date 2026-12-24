@@ -34,11 +34,12 @@ export function createInput(canvas, { active, choosing, pause }) {
   const letGo = () => { since.guard = -1e9; keys.clear(); held.clear(); tapped.clear(); legs(); }; addEventListener("blur", letGo);
   const touch = createTouch({
     buttons: [{ name: "strike", label: "bStrike" }, { name: "guard", label: "bGuard" }, { name: "dodge", label: "bDodge" }, { name: "hand", label: "bHand" }, { name: "cover", label: "bCover" }],
-    active: () => active() && !choosing(), words: t, onMove(x, y, run) { used = "touch"; Object.assign(thumbs, { x, y, run }); legs(); }, onLook(dx, dy) { used = "touch"; turn(dx, dy, tune.touchLook); }, onPress(n) { used = "touch"; press(n); }, onRelease: release, onPause: pause,
+    active: () => active() && !choosing(), words: t, onMove(x, y, run) { used = "touch"; Object.assign(thumbs, { x, y, run }); legs(); }, onLook(dx, dy) { used = "touch"; looked = performance.now(); turn(dx, dy, tune.touchLook); }, onPress(n) { used = "touch"; press(n); }, onRelease: release, onPause: pause,
   });
-  let scripted = null;
+  let scripted = null, looked = -1e9;
   return {
-    input, mouse, touch, letGo, get used() { return used; }, turn,
+    /** Seconds since a finger last turned the look. */
+    get sinceLook() { return (performance.now() - looked) / 1000; }, input, mouse, touch, letGo, get used() { return used; }, turn,
     /** A test drives: what it says stays until it says otherwise. */
     script(partial) { scripted = partial === null ? null : { ...scripted, ...partial }; },
     /** Once a step: a press shorter than a step still counts. */

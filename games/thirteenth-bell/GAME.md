@@ -28,7 +28,7 @@ Five nights and a last bell, always in this order. Within a night you choose the
 - **If you fall below, or the water takes you:** you lose the embers you carry and wake on the wall at dawn. The night is **not** repeated: the story goes on with fewer lights.
 - **If the Captain beats you**, he does not kill you. He leaves you on the steps. You do not know why yet.
 - **The last duel** restarts at the duel.
-- **You lose the game** when all five districts of Vesper are dark. You can go back to the dawn of any night.
+- **You lose the game** when all five districts of Vesper have emptied. You can go back to the dawn of any night.
 - **Saved** at every dawn and every descent. Continue in the middle of a night starts that night again.
 
 ## A night: thirteen strokes (18 s each, 3 min 54 at most)
@@ -43,8 +43,8 @@ The bell is the clock; there is no timer on screen. From the ninth stroke the wa
 
 One or two at a time, three at most. A Drowned shows the blow with the body, the sword and a sound.
 
-1. **Guard** as the blow lands and it opens them; guard early and it costs you breath.
-2. **Dodge** the heavy blow that cannot be guarded.
+1. **Guard** when the blade shines white, and it opens them; guard early and it costs you breath.
+2. **Dodge** the heavy blow that cannot be guarded: the blade and the whole figure turn cold, and a circle opens on the water.
 3. **Strike** the opening. Two or three openings break them to their knees.
 4. **Finish, or lower the blade.** Finishing gives a piece of coral that mends you. A spared Drowned gives nothing, and no longer attacks you on later nights.
 
@@ -109,7 +109,7 @@ On a phone the look leans gently to the nearest Drowned while fighting. Nothing 
 
 **Goal of the fun pass:** a scripted careful player finishes with 2 or 3 districts lit; a greedy one falls on 30-50% of nights; no stretch over 60 s without a decision (target 15).
 
-**Reached, and how it is counted:** greedy falls on 31% of nights from night 2 on, and on 23% of all nights (60 lives; 33% and 24.5% with 40). Night 1 is left out because nobody hunts there and nobody can fall. The count was changed after the tuning had stopped at 24.5%, not before. Careful ends with 2.5 districts lit; the longest stretch without a decision is 27 s, and there is one every 4.6 s on average.
+**Reached, and how it is counted:** greedy falls on 38% of nights from night 2 on, and on 30% of all nights (40 lives, after the changes to the fight; before them 31% and 23%). Night 1 is left out because nobody hunts there and nobody can fall. The count was changed after the tuning had stopped at 24.5%, not before. Careful ends with 2.3 districts lit; the longest stretch without a decision is 27 s, and there is one every 4.6 s on average.
 **State for tests:** `ready, screen, night, stroke, water, wounds, breath, embers, covered, seen, foes[], broken, spared, finished, homesDark, districts{}, captain, ending, over`
 
 ## The 3D, approved with the yes
@@ -134,4 +134,8 @@ Pieces: hands, lantern and blade (the most careful, always in view); one rigged 
 - **18 seconds between strokes**, not 30: with 30 nobody ever hurried. A night is 3 minutes 54.
 - Needs: one opening more than first written for each Drowned, because the Forge takes one away.
 - Embers you do not share out stay in the lantern for the next night.
+- **The sign is on the blade, 0.6 s before it lands** (after two strangers could not tell when to guard). It was 0.35 s and floated over the head. Answering it at once or late is always good; answering the pose is too early. How long the pose is held changes each time, so counting does not help. Measured on film at real speed with `node dev/blows.mjs`: 0.53 to 0.58 s from the sign to the last moment to guard or dodge.
+- **The one who watches on night 1 teaches the fight.** He comes, shows one blow at a time, slowly the first time, pushes and never wounds, and goes back when you have guarded twice and dodged once. Whoever goes home without meeting him is only pushed by the first blows of night 2. "He could have hurt me. He chose not to."
+- **A dark dawn is not the end.** The story ends when the five districts have emptied, which takes two dark dawns running; before, one lost night was enough. "Go back to a dawn" only offers dawns from which the story can go on.
+- Nobody is walked through; the spared stay on their knees; a cut at an opening carries you the last step.
 - The fifth portrait is Elna, Iria's mother, who lays the table every evening in the city below.

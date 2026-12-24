@@ -10,12 +10,10 @@ const RINGS = 12, BODIES = 4; // fixed: sizes of arrays in the shader
 const LIFE = 2.6; // fixed: seconds a ring takes to open and fade
 
 const VERT = "out vec3 vWorld; out float vDepth; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }";
-const FRAG = /* glsl */ `
-uniform sampler2D uPlan, uStones; uniform vec4 uPlanAt, uRings[RINGS], uBodies[BODIES]; uniform float uFilm, uDry; uniform mat4 viewMatrixInverse;
-in vec3 vWorld; in float vDepth; ${SKYNAMES}
-vec4 plan(vec2 p) { return texture(uPlan, (p - uPlanAt.xy) / uPlanAt.zw); }
-float dice(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+/** Soft noise, and brush strokes lying on water: any other water uses them too. */
+export const STROKES = /* glsl */ `float dice(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(12.99, 78.23)), dot(i + vec2(1.0, 0.0), vec2(12.99, 78.23)), dot(i + vec2(0.0, 1.0), vec2(12.99, 78.23)), dot(i + 1.0, vec2(12.99, 78.23)))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+float around(float turn, float n, float y) { vec2 p = vec2(turn * n, y), i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float x0 = mod(i.x, n), x1 = mod(i.x + 1.0, n); vec4 h = fract(sin(vec4(dot(vec2(x0, i.y), vec2(12.99, 78.23)), dot(vec2(x1, i.y), vec2(12.99, 78.23)), dot(vec2(x0, i.y + 1.0), vec2(12.99, 78.23)), dot(vec2(x1, i.y + 1.0), vec2(12.99, 78.23)))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); } // the same all the way round, with no seam where the circle closes
 /** Brush strokes lying on the water, one over another: thin lenses with a soft edge. off: aside, row: down the picture, wide: half a path, gaps: how many are missing. */
 float strokes(float off, float row, float wide, float seed, float gaps) {
   float sum = 0.0;
@@ -25,7 +23,12 @@ float strokes(float off, float row, float wide, float seed, float gaps) {
     sum = max(sum, smoothstep(-w, w * 1.6, lens - 0.12) * smoothstep(gaps - 0.08, gaps + 0.08, dice(id + 17.0)));
   }
   return sum;
-}
+}`;
+const FRAG = /* glsl */ `
+uniform sampler2D uPlan, uStones; uniform vec4 uPlanAt, uRings[RINGS], uBodies[BODIES]; uniform float uFilm, uDry; uniform mat4 viewMatrixInverse;
+in vec3 vWorld; in float vDepth; ${SKYNAMES}
+vec4 plan(vec2 p) { return texture(uPlan, (p - uPlanAt.xy) / uPlanAt.zw); }
+${STROKES}
 void main() {
   vec3 eye = cameraPosition - vWorld; float dist = length(eye); vec3 V = eye / dist; vec2 p = vWorld.xz, along = normalize(V.xz + 1e-4), across = vec2(-along.y, along.x);
   vec4 here = plan(p); float toWall = here.g * 4.0, ground = here.b * 4.0 - 3.0, depth = uFilm > 0.0 ? uFilm : max(vWorld.y - ground, 0.0);
@@ -36,9 +39,9 @@ void main() {
   vec2 below = p - along * depth * (length(V.xz) / max(0.35, V.y)) * 0.55; vec4 stone = texture(uStones, below / 3.2);
   float big = texture(uPaint, p * 0.05).b, far = smoothstep(4.0, 30.0, dist);
   // The skin of the water. Lines of it lie across the eye, thinner towards the horizon: every reflection is cut and pushed aside by them.
-  float t = uTime, high = max(0.05, cameraPosition.y - vWorld.y), q = high / max(0.2, length(eye.xz)), rows = 105.0 * pow(q, 0.68), round2 = atan(eye.x, eye.z);
+  float t = uTime, high = max(0.05, cameraPosition.y - vWorld.y), q = high / max(0.2, length(eye.xz)), rows = 105.0 * pow(q, 0.68), round2 = atan(eye.x, eye.z) / 6.2831853 + 0.5;
   float a = texture(uPaint, p * vec2(0.16, 0.13) + vec2(t * 0.010, t * 0.006)).r;
-  float wave = soft(vec2(round2 * 9.0, rows * 0.33 - t * 0.35)) - 0.5, chop = soft(vec2(round2 * 26.0 + 7.0, rows * 0.7 + t * 0.6)) - 0.5, shove = soft(vec2(round2 * 3.0, rows * 0.5 + t * 0.5)) - 0.5;
+  float wave = around(round2, 57.0, rows * 0.33 - t * 0.35) - 0.5, chop = around(round2, 163.0, rows * 0.7 + t * 0.6 + 40.0) - 0.5, shove = around(round2, 19.0, rows * 0.5 + t * 0.5 + 90.0) - 0.5;
   float calm = mix(0.45, 1.0, smoothstep(0.02, 0.3, depth)), ring = 0.0, line = 0.0;
   for (int i = 0; i < RINGS; i++) { vec4 r = uRings[i]; if (r.w <= 0.0) continue; float d = length(p - r.xy), age = r.z / ${LIFE.toFixed(1)}, R = 0.08 + r.z * 0.85, fade = (1.0 - age) * (1.0 - age) * r.w; for (int k = 0; k < 3; k++) { float e = abs(d - R + float(k) * 0.2) , w = 0.008 + 0.0022 * dist; ring += (d - R + float(k) * 0.2) * smoothstep(0.09, 0.0, e) * 9.0 * fade; line = max(line, smoothstep(w * 1.9, w * 0.7, e) * fade * (k == 0 ? 1.0 : 0.6)); } }
   for (int i = 0; i < BODIES; i++) { vec4 q4 = uBodies[i]; if (q4.w <= 0.0) continue; float d = length((p - q4.xy) + across * (a - 0.5) * 0.2); for (int k = 0; k < 3; k++) { float R = q4.z * (1.05 + float(k) * 0.42) + 0.05 * sin(t * 1.4 - float(k)), w = 0.006 + 0.0018 * dist; line = max(line, smoothstep(w * 2.0, w * 0.4, abs(d - R)) * (0.8 - 0.27 * float(k)) * smoothstep(0.30, 0.42, texture(uPaint, p * 0.35 + float(k) * 0.3).r)); } }
@@ -82,7 +85,7 @@ void main() {
   float laid = (1.0 - film * 0.75) * (1.0 - uDry * 0.85);
   vec3 c = mix(mix(under, rock, film), mirror, shine);
   // Pen strokes of pale sky on the crests, sparse.
-  float cell = floor(round2 * 7.0), ink2 = strokes(fract(round2 * 7.0) - 0.5, rows * 1.25 + cell * 3.7, 0.26, 21.0 + mod(cell, 31.0), 0.86); c = mix(c, mix(uMistLow, uLow, 0.45), ink2 * 0.20 * laid * smoothstep(1.2, 0.35, q));
+  float cell = floor(round2 * 44.0), ink2 = strokes(fract(round2 * 44.0) - 0.5, rows * 1.25 + cell * 3.7, 0.26, 21.0 + mod(cell, 31.0), 0.86); c = mix(c, mix(uMistLow, uLow, 0.45), ink2 * 0.20 * laid * smoothstep(1.2, 0.35, q));
   c = mix(c, uMoonColor * vec3(0.62, 0.86, 0.87), moonlit * 0.82 * laid); c = mix(c, mix(uEmberColor, vec3(0.90, 0.43, 0.15), 0.5), burn * 0.88 * laid);
   // Where it meets a wall: a pale line and its dark one, moving in and out.
   float lap = toWall + (a - 0.5) * 0.3 + sin(t * 0.9 + a * 9.0) * 0.02, lw = 0.012 + dist * 0.0016; float shore = (1.0 - uDry) * smoothstep(0.01, 0.05, depth);
@@ -102,15 +105,15 @@ export function createWater({ plan, cobbles, quality = 2 }) {
     /** The ground itself, wet: the same shader with a skin of water. */
     floor: (geometry) => { const m = new THREE.Mesh(geometry, make(0.012, true)); m.name = "ground"; return m; },
     /** A wall of sea `wide` across, facing +z, 15 m high, less in an alley. `drop` 0 stands, 1 has fallen. */
-    mouth(wide) {
-      const high = wide > 9 ? 15 : 9.5, g = new THREE.PlaneGeometry(wide, high, Math.ceil(wide) * 4, 14).translate(0, high / 2, 0), at = g.attributes.position; // fixed: over the roofs of its street
+    mouth(wide, tall = 0, size = 0.3) {
+      const high = tall || (wide > 9 ? 15 : 9.5), g = new THREE.PlaneGeometry(wide, high, Math.ceil(wide) * 4, 14).translate(0, high / 2, 0), at = g.attributes.position; // fixed: over the roofs of its street
       for (let i = 0; i < at.count; i++) { const v = at.getY(i) / high, u = at.getX(i) / wide; at.setZ(i, -0.55 + 0.75 * (1 - v) ** 3 + 0.5 * v ** 4 + 0.16 * Math.sin(u * 9 + v * 4)); at.setY(i, at.getY(i) * (1 + 0.022 * Math.sin(at.getX(i) * 1.1) + 0.013 * Math.sin(at.getX(i) * 2.9 + 1) + 0.006 * Math.sin(at.getX(i) * 6.7))); } g.computeVertexNormals();
       for (let i = 0; i < at.count; i++) { const x = at.getX(i), rib = (q) => 0.22 * Math.sin(q * 1.15 + 1.6 * Math.sin(q * 0.3)) + 0.12 * Math.sin(q * 2.7 + 1), v = g.attributes.uv.getY(i); at.setZ(i, at.getZ(i) + rib(x) * (1 - v * v)); g.attributes.uv.setX(i, Math.max(-1, Math.min(1, (rib(x + 0.15) - rib(x - 0.15)) * 3.2))); } g.computeVertexNormals();
       const drop = { value: 0 }, material = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, uniforms: { ...air, ...heavens, uDrop: drop, uFootAt: level }, vertexShader: "out vec3 vWorld, vNormalV; out float vDepth, vAt, vUp, vRib; uniform float uDrop; void main() { vAt = position.x; vUp = uv.y; vRib = uv.x; vec4 w = modelMatrix * vec4(position.x, position.y * (1.0 - uDrop), position.z, 1.0); vWorld = w.xyz; vNormalV = normalMatrix * normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }",
         fragmentShader: `${AIR}\nin vec3 vWorld, vNormalV; in float vDepth, vAt, vUp, vRib; uniform float uDrop, uFootAt; ${SKYNAMES}\n${SEA}
-void main() { vec3 c = standing(vAt + 31.0, vUp * ${high.toFixed(1)} + uDrop * 9.0, ${high.toFixed(1)} + uDrop * 9.0, 0.3, vRib, 0.25);
+void main() { vec3 c = standing(vAt + 31.0, vUp * ${high.toFixed(1)} + uDrop * 9.0, ${high.toFixed(1)} + uDrop * 9.0, ${size.toFixed(2)}, vRib, 0.25);
   // Inside, dark shapes of the street still under it.
-  float street = step(0.0, 0.5 + 0.5 * sin(vAt * 0.9 + 2.0) * 0.4 + texture(uPaint, vec2(floor(vAt * 0.45) * 0.17, 0.4)).r * 9.0 - vWorld.y + 1.0) ; c = mix(c, uSeaDeep * 0.8, street * 0.35);
+  float street = step(0.0, 0.5 + 0.5 * sin(vAt * 0.9 + 2.0) * 0.4 + texture(uPaint, vec2(floor(vAt * 0.45) * 0.17, 0.4)).r * 9.0 - vWorld.y + 1.0) ; c = mix(c, uSeaDeep * 0.8, street * ${tall ? "0.0" : "0.35"});
   float fire = warm(vWorld, vec3(0.0, 0.3, 0.0), 0.5); c = mix(c, c * 0.5 + uEmberColor * 0.35, fire * 0.5);
   float puff = texture(uPaint, vec2(vAt * 0.07, vWorld.y * 0.05 - uTime * 0.05)).b, foot = vWorld.y - uFootAt - puff * 1.1 - texture(uPaint, vec2(vAt * 0.23 + 0.1, vWorld.y * 0.13 - uTime * 0.16)).r * 1.5 - texture(uPaint, vec2(vAt * 0.9, vWorld.y * 0.5 - uTime * 0.3)).r * 0.5 + 1.15, w = fwidth(foot) + 0.01; c = mix(c, mix(uSeaLit, uMistLow, 0.6), (1.0 - smoothstep(-w, w, foot - 0.45)) * 0.6); c = mix(c, uFoam * 0.8, (1.0 - smoothstep(-w, w, foot)) * 0.85);
   put(vec4(mist(c, vWorld, vDepth * 0.7), 0.0), vNormalV, vDepth, 904.0); }` });

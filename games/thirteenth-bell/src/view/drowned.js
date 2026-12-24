@@ -1,6 +1,7 @@
 // The Drowned: one body, one of three coral sets, a sword. Loads once, then spawn() gives as many as you want.
 //
 //   const drowned = await createDrowned(), foe = drowned.spawn({ armour: 0 });  scene.add(foe.group)
+//   spawn({ captain: true })  Nil: bare head and red sash, always in the first set; with helmet: true the helmet stays and the sash too
 //   foe.pose("LightWind", 0.4, dt)      the sim says which clip and how far (0-1); a new clip snaps in 0.08 s (pose(..., 0) cuts)
 //   foe.flash("hit" | "guard" | "break")   "break" also throws off plates: first the left shoulder, then chest and crown
 //   foe.fade(0-1)  1 is whole, 0 is mist   foe.eyes(0-1)   foe.mend()  all plates back   foe.dispose()
@@ -10,12 +11,13 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { dress, hex3 } from "./ink.js";
+import { nilParts, PERSON, SKIN } from "./people.js";
 import file from "../assets/models/drowned.glb?url";
 
 export const LOOKS = {
   cloth: { rim: 0.35, quiet: 0.25, edge: 0.1, contour: 0.0018, lantern: 1 },
   helm: { rim: 0.9, wet: 0.35, edge: 0.14, contour: 0.0018, lantern: 1 },
-  coral: { rim: 0.6, quiet: 0.6, edge: 0.14, contour: 0.0016, lantern: 1, pale: ["#cfc3aa", 0.35] },
+  coral: { rim: 0.6, quiet: 0.6, edge: 0.14, contour: 0.0016, lantern: 1 },
   sword: { rim: 0.9, quiet: 0.8, wet: 0.5, edge: -0.35, contour: 0.0008, lantern: 1, pale: ["#e4dfd0", 0.75] },
   eyes: { color: "#8fa8a4", glow: "#7f9f9b", contour: 0 },
 };
@@ -23,22 +25,43 @@ export const CLIPS = ["Idle", "Walk", "Search", "LightWind", "LightBlow", "Heavy
 const SNAP = 0.08; // fixed: seconds between two poses, a frame or two of film
 const SETS = ["ArmourA", "ArmourB", "ArmourC"];
 const PLATES = [["Break1a", "Break1b"], ["Break2a", "Break2b"]]; // what each opening tears off
-const FLASHES = { hit: ["#ffffff", 0.1, 0.5], guard: ["#cfe6df", 0.12, 0.35], break: ["#e9f4ee", 0.2, 0.7] }; // colour, seconds, strength
+const FLASHES = { hit: ["#ffffff", 0.1, 0.5], guard: ["#cfe6df", 0.12, 0.35], break: ["#e9f4ee", 0.2, 0.7], heavy: ["#3f9f96", 0.9, 0.55] }; // colour, seconds, strength
+
+/** The same mesh without some of its triangles: what a bare head must not wear. */
+function without(mesh, bones, dark) {
+  const g = mesh.geometry, joints = g.attributes.skinIndex, weights = g.attributes.skinWeight, color = g.attributes.color, index = g.index, keep = [], ids = new Set(mesh.skeleton.bones.map((b, i) => (bones.includes(b.name) ? i : -1)).filter((i) => i >= 0));
+  const off = (v) => { let best = 0; for (let k = 1; k < 4; k++) if (weights.getComponent(v, k) > weights.getComponent(v, best)) best = k; return ids.has(joints.getComponent(v, best)) || (dark && color.getX(v) + color.getY(v) + color.getZ(v) < 0.01); };
+  for (let i = 0; i < index.count; i += 3) { const t = [index.getX(i), index.getX(i + 1), index.getX(i + 2)]; if (!t.some(off)) keep.push(...t); }
+  const out = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) out.setAttribute(k, a); out.setIndex(keep); return out;
+}
+
+let reading = null; // the file is read once: the fight and people.js each make their own from it, with materials of their own
 
 /** quality 1 (phones) leaves out the hull lines of the cloth; the lines of the frame stay. */
 export async function createDrowned({ quality = 2 } = {}) {
-  const gltf = await new GLTFLoader().loadAsync(file), master = gltf.scene, materials = dress(master, { looks: quality > 1 ? LOOKS : { ...LOOKS, cloth: { ...LOOKS.cloth, contour: 0 } } });
+  const gltf = await (reading ??= new GLTFLoader().loadAsync(file)), master = clone(gltf.scene), nil = await nilParts(), materials = dress(master, { looks: quality > 1 ? LOOKS : { ...LOOKS, cloth: { ...LOOKS.cloth, contour: 0 } } });
   const tracks = Object.fromEntries(gltf.animations.map((c) => [c.name, { length: c.duration, tracks: c.tracks.filter((t) => !t.name.endsWith(".scale")).map((t) => { const dot = t.name.lastIndexOf("."); return { bone: t.name.slice(0, dot), path: t.name.slice(dot + 1), track: t }; }) }]));
   const noGlow = new THREE.Vector3();
 
-  function spawn({ armour = 0 } = {}) {
+  dress(nil.root, { looks: { person: PERSON, skin: SKIN } }); let bare = null; // the body of Nil without the helmet, made the first time it is asked for
+
+  function spawn({ armour = 0, captain = false, helmet = false } = {}) {
+    if (captain) armour = 0;
     const group = new THREE.Group(), body = clone(master), bones = {}, meshes = [], me = { fade: 1, eyes: 1, glow: new THREE.Vector3(), eye: new THREE.Vector3() };
     group.name = "Drowned"; group.add(body);
     const drop = []; body.traverse((n) => { if (n.isBone) bones[n.name] = n; if (n.isMesh) { const set = SETS.find((s) => n.name.startsWith(s) || n.parent.name === s); if (set && set !== SETS[armour]) drop.push(n); else meshes.push(n); } });
     for (const n of drop) n.removeFromParent();
+    if (captain && !helmet) {
+      const no = new Set(["helm", "eyes"].flatMap((name) => meshes.filter((m) => m.material.name === name).flatMap((m) => [m.name, `${m.name}-ink`])));
+      for (let i = meshes.length - 1; i >= 0; i--) if (no.has(meshes[i].name)) meshes.splice(i, 1)[0].removeFromParent();
+      bare ??= new Map(meshes.map((m) => [m.geometry.uuid, m.name.startsWith("Sword") ? m.geometry : without(m, ["Head", "Break2b"], m.name.startsWith("Body"))]));
+      for (const m of meshes) m.geometry = bare.get(m.geometry.uuid);
+    }
+    // Nil's own pieces are made round the same rest pose: they hang from a bone, stiff, so every clip fits them.
+    const own = captain ? [["NilSash", "Chest"], ...(helmet ? [] : [["NilHead", "Head"], ["NilHead1", "Head"]])].flatMap(([name, bone]) => { const sk = meshes[0].skeleton, at = sk.boneInverses[sk.bones.findIndex((b) => b.name === bone)]; return [name, `${name}-ink`].map((k) => { const m = nil.root.getObjectByName(k).clone(); m.matrixAutoUpdate = false; m.matrix.copy(at); m.frustumCulled = false; bones[bone].add(m); return m; }); }) : [];
     const skeleton = meshes[0].skeleton, eyeGlow = hex3(LOOKS.eyes.glow);
-    for (const m of meshes) {
-      if (m.skeleton !== skeleton) m.bind(skeleton, m.bindMatrix);
+    for (const m of [...meshes, ...own]) {
+      if (m.skeleton && m.skeleton !== skeleton) m.bind(skeleton, m.bindMatrix);
       const u = m.material.uniforms, isEye = m.material.name === "eyes";
       m.onBeforeRender = () => { u.uFade.value = me.fade; if (isEye) { u.uGlow.value = me.eye; u.uGlowing.value = me.eyes; } else u.uGlow.value = me.flash > 0 ? me.glow : noGlow; m.material.uniformsNeedUpdate = true; };
       if (isEye) me.eyeMesh = m;
@@ -47,6 +70,7 @@ export async function createDrowned({ quality = 2 } = {}) {
     const play = {}; for (const [name, c] of Object.entries(tracks)) play[name] = { length: c.length, list: c.tracks.filter((t) => bones[t.bone]).map((t) => ({ bone: bones[t.bone], turn: t.path === "quaternion", at: t.track.createInterpolant(new Float32Array(t.path === "quaternion" ? 4 : 3)) })) };
     const all = Object.values(bones), was = all.map((b) => ({ q: b.quaternion.clone(), p: b.position.clone() })), home = Object.fromEntries(PLATES.flat().map((n) => [n, bones[n]?.position.clone()]));
     const flying = []; let clip = null, snap = 0, broken = 0;
+    const lift = (x) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, 0)), up = lift(-0.3), upKneeling = lift(-0.8); // fixed: radians the face is lifted from where the helmet hangs; on his knees he looks up at her
     const down = new THREE.Vector3(), turn = new THREE.Quaternion(), step = new THREE.Vector3();
 
     const foe = {
@@ -56,6 +80,7 @@ export async function createDrowned({ quality = 2 } = {}) {
         if (name !== clip) { if (clip && dt > 0) { all.forEach((b, i) => { was[i].q.copy(b.quaternion); was[i].p.copy(b.position); }); snap = SNAP; } clip = name; }
         const t = Math.min(Math.max(phase, 0), 1) * c.length;
         for (const { bone, turn: isTurn, at } of c.list) { const v = at.evaluate(t); if (isTurn) bone.quaternion.fromArray(v).normalize(); else bone.position.fromArray(v); }
+        if (captain && !helmet) bones.Head.quaternion.multiply(name === "Kneel" || name === "Spared" ? upKneeling : up); // he lets himself be seen
         snap = Math.max(0, snap - dt);
         if (snap > 0) { const k = snap / SNAP; for (let i = 0; i < all.length; i++) if (!all[i].name.startsWith("Break")) { all[i].quaternion.slerp(was[i].q, k); all[i].position.lerp(was[i].p, k); } }
         if (me.flash > 0) { me.flash = Math.max(0, me.flash - dt / me.lasts); me.glow.copy(me.tone).multiplyScalar(me.flash * me.force); }
