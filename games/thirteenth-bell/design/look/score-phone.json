@@ -147,6 +147,11 @@
           "what": "The rings and labels of the lantern, dodge and hand buttons are weak over the detailed wall; only the lit guard button stands out",
           "where": "x 617-810, y 183-276",
           "serious": false
+        },
+        {
+          "what": "A flat-topped slab of outdoor stone stands inside the lit doorway and fills half of it, so the open door reads as partly walled up",
+          "where": "x 187-204, y 171-251",
+          "serious": false
         }
       ]
     }

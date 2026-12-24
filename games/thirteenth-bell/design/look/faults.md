@@ -62,3 +62,5 @@ Third look, all pictures taken again with the controls on in every phone shot: b
 "Flat pale sheets with straight edges and square corners": the mist and foam at the foot of the sea in the alleys, on nights 1 to 4, computer and phone. Now they thin out towards the sides, the sea stands back between the house corners and reaches behind them, and no growth hangs past a corner. Fifteen pictures from the players' own places and others. The critic's second look: no serious fault. Left: a vertical crease in the water of the west alley; a thin foam edge beside a post of the canal alley; thin dark slivers under the foam; mist in blocks in two places; plain water when very close.
 
 After it, both sets of target shots were taken and scored again: both gates pass.
+
+Last look, after the door frames: both gates pass, no serious fault. Left, small: the open door inside the houses is a plain brown sheet without planks; two strands of seaweed hang across one doorway; a slab of stone fills half the lit doorway in the phone fight.
