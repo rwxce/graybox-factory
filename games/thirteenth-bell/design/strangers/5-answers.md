@@ -14,3 +14,7 @@
 | Two Spanish lines | text | rewritten |
 
 Left as it is: only one line of words, so "one on your right" can take the place of "finish or spare" while another comes; a finished one is gone for that night, but another may rise from the water, and the computer player took it for the same one; a tap at the very moment he falls to his knees is lost on purpose, so that nobody kills by mistake; on the phone a guard at the right edge stands under the buttons; "Go on" changes side with the speaker; the antlered one can stand half inside a bridge post.
+
+# Strangers 6, on the repaired build (phone, English)
+
+Nothing serious; "I would hand it to a person as it is". Done after it: the finger-wide slit beside every door (seen on six doors, gone in the same pictures) and the Infirmary's words, which now say four wounds, three if it is dark. Left: the sea is a plain sheet when one stands against it; the arrow at the side is bright before the star, and one can press too early; the map cuts the southernmost house; one loop of the rope floats.

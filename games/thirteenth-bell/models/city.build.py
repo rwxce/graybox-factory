@@ -354,6 +354,9 @@ for x, s in ((2.42, 1), (5.12, -1)):
 # The leaf lies flat on the wall beside the opening: standing out into the room it hid whoever was behind it, and the rules know nothing of it.
 for i in range(4): q.box(I, (-0.98 - i * 0.32, 0.45, 1.15), (0.305, 0.06, 2.25), "#9a7a58", 0.012)
 for z in (0.5, 1.7): q.box(I, (-1.42, 0.49, z), (1.1, 0.03, 0.08), CHAIR, 0.01)
+# The frame of the door, across the finger's width between the stone and the plaster: the street showed through it.
+for s in (-1, 1): q.box(I, (s * 0.812, 0.355, 1.33), (0.11, 0.17, 2.66), OAK, 0.008)
+q.box(I, (0, 0.355, 2.665), (1.72, 0.17, 0.11), OAK, 0.008)
 p.add(q); done(p); p = outside("homeLow", True); p.add(q); done(p)
 
 # ---------- what tells whose home it was: stands in the parlour, origin on its floor behind the window ----------

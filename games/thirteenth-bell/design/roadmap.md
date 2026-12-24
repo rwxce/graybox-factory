@@ -20,4 +20,4 @@ Lead: one agent. Four workers at a time at most. States: ready, doing, waiting, 
 | M1 | title, menus, dialogue, three languages | lead | G3 | src/menu.js, src/ui | title shot passes | done |
 | P2 | portraits, logo, second wall | lead | quota | public/art | in the game | done |
 | L1 | look gate | critics | A*, S1, M1 | design/look/score.json | `look.mjs gate` | done |
-| H1 | strangers on a computer and an emulated phone | critics | L1 | design/strangers.md | nothing broken | doing |
+| H1 | strangers on a computer and an emulated phone | critics | L1 | design/strangers.md | nothing broken | done |
