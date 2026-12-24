@@ -30,6 +30,7 @@ export const air = {
   uMistBank: { value: new THREE.Vector2(2.2, 0.5) }, // height of the bank, strength
   uInk: { value: v3("#070d14") },
   uPaint: { value: null }, // brush noise, tiles
+  uPen: { value: 1 }, // weight of the contours: a long lens would make them thicker
 };
 
 /** Brush noise: soft strokes in r, fine grain in g, wide blotches in b. Tiles, made once. */
@@ -99,7 +100,7 @@ const VERT = /* glsl */ `
 #include <batching_pars_vertex>
 flat varying float vShift;
 varying vec3 vWorld, vNormalW, vNormalV; varying vec2 vUv2; varying vec3 vTint; varying float vDepth;
-uniform vec2 uRepeat; uniform float uNear, uSway, uTime, uHull, uTintLinear;
+uniform vec2 uRepeat; uniform float uNear, uSway, uTime, uHull, uPen, uTintLinear;
 #ifdef HULL
 attribute vec3 smoothNormal;
 #endif
@@ -140,7 +141,7 @@ void main() {
   vec4 mv = viewMatrix * w;
   #ifdef HULL
   // Thick near, thin far, never thinner than a hair.
-  float reach = -mv.z; float wide = uHull * (0.35 + 0.65 * reach) * mix(1.0, 0.45, smoothstep(2.0, 22.0, reach));
+  float reach = -mv.z; float wide = uHull * uPen * (0.35 + 0.65 * reach) * mix(1.0, 0.45, smoothstep(2.0, 22.0, reach));
   w.xyz += vNormalW * wide; mv = viewMatrix * w;
   #endif
   vWorld = w.xyz; vNormalV = mat3(viewMatrix) * vNormalW; vDepth = -mv.z;

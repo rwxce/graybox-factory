@@ -109,8 +109,8 @@ export async function createView({ frame, quality, grey }) {
   /** The opening (cinema.js), made the first time it is asked for: play(shot, dt, w) shows one moment of it, end() gives the streets back. */
   const opening = {
     ready: () => (filming ??= places && people ? load("cinema").then((m) => m.createCinema({ scene, camera, city, sky, places, people, fx, hands, quality })).then((f) => { f.wide = () => aspect(...size); f.ready(); return (film = f); }) : Promise.resolve(null)),
-    play(shot, dt, w, input) { if (!film) return false; if (!film.on) { for (const q of foes.values()) q.fig.group.visible = false; for (const q of folk.values()) q.group.visible = false; homes = {}; place = null; Object.assign(frame.look.uSide.value, { x: 0, y: 0 }); for (const k of ["uDrown", "uBlind", "uBlood"]) frame.look[k].value = 0; } sign.update(dt, null, camera); film.play(shot, dt, (d) => update(w, d, input, null)); return true; },
-    end() { film?.end(); film?.wide(); homes = {}; place = null; },
+    play(shot, dt, w, input) { if (!film) return false; if (!film.on) { for (const q of foes.values()) q.fig.group.visible = false; for (const q of folk.values()) q.group.visible = false; homes = {}; place = null; Object.assign(frame.look.uSide.value, { x: 0, y: 0 }); for (const k of ["uDrown", "uBlind", "uBlood"]) frame.look[k].value = 0; } sign.update(dt, null, camera); film.play(shot, dt, (d) => update(w, d, input, null)); frame.look.uAfar.value = film.on === "ebb" ? 0.45 : 1; return true; },
+    end() { film?.end(); film?.wide(); frame.look.uAfar.value = 1; homes = {}; place = null; },
   };
 
   return { scene, camera, opening, city, sky, places, people, fx, aspect, enter, update, burst, foes, hands, get place() { return place; },

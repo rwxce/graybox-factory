@@ -1,319 +1,304 @@
 {
-  "shots": {
-    "title": {
-      "reads": 4,
-      "palette": 5,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "orange reflection under the logo with no light above it; reads as a stray mark beside the true lantern reflection",
-          "where": "x 270-365, y 385-415",
-          "serious": false
-        },
-        {
-          "what": "undersides of the steps stick out of the wall as separate blocks, like stacked boxes",
-          "where": "x 850-1240, y 200-440",
-          "serious": false
-        }
-      ]
+ "shots": {
+  "title": {
+   "reads": 4,
+   "palette": 5,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The logo is found before Play; Play is clearly the first of the menu, but only second in the picture",
+     "where": "x 78-635, y 50-375",
+     "serious": false
     },
-    "street": {
-      "reads": 5,
-      "palette": 5,
-      "light": 5,
-      "depth": 5,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "ripple rings drawn on cobbles that look dry, with no sheet of water under them",
-          "where": "x 575-770, y 605-680",
-          "serious": false
-        },
-        {
-          "what": "the laid table is cut by the window frame: candles and a chair are clear, the meal is not",
-          "where": "x 25-155, y 275-385",
-          "serious": false
-        }
-      ]
-    },
-    "rising": {
-      "reads": 4,
-      "palette": 5,
-      "light": 5,
-      "depth": 5,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "five embers cannot be counted: flames overlap behind the bars and the middle ring",
-          "where": "x 325-390, y 525-645",
-          "serious": false
-        },
-        {
-          "what": "the nearer Drowned is a dark mass, its helmet and coral shoulders tangle at this size",
-          "where": "x 520-645, y 345-470",
-          "serious": false
-        }
-      ]
-    },
-    "dawn": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the two dark districts are told by tone only; the harbour looks hazy more than dark",
-          "where": "x 950-1280, y 80-375",
-          "serious": false
-        },
-        {
-          "what": "the portrait has a flat night-blue ground and hard frame that do not belong to the pale dawn behind",
-          "where": "x 150-440, y 358-720",
-          "serious": false
-        }
-      ]
-    },
-    "duel": {
-      "reads": 4,
-      "palette": 5,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the hanging city is cut by the top edge and its lower outline is jagged; it needs a second to be read as roofs upside down",
-          "where": "x 370-960, y 0-235",
-          "serious": false
-        },
-        {
-          "what": "Nil's face is clean and calm, smoother than the armour and the hands around it",
-          "where": "x 685-750, y 300-375",
-          "serious": false
-        }
-      ]
-    },
-    "lampdown": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "cloud shapes are large flat patches with hard edges",
-          "where": "x 220-810, y 0-190",
-          "serious": false
-        },
-        {
-          "what": "far end of the street is lost in a flat patch of mist",
-          "where": "x 480-740, y 380-470",
-          "serious": false
-        }
-      ]
-    },
-    "lamphalf": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the match hand is one smooth mass: only thumb and first finger are drawn, the others are missing from the outline",
-          "where": "x 530-820, y 470-665",
-          "serious": false
-        },
-        {
-          "what": "the subtitle runs over the hand and sleeve without a ground",
-          "where": "x 427-853, y 625-660",
-          "serious": false
-        }
-      ]
-    },
-    "lamplit": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the subtitle touches the lantern's base and lies on the cobbles without a ground",
-          "where": "x 400-853, y 625-660",
-          "serious": false
-        },
-        {
-          "what": "the lit cobbles stop in a nearly straight line against the dark blue street",
-          "where": "x 440-900, y 560-580",
-          "serious": false
-        }
-      ]
-    },
-    "film-ebb": {
-      "reads": 4,
-      "palette": 4,
-      "light": 3,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "the houses are plain boxes with black square holes, no ink line and one repeated tile: a model town beside the drawn street of the game",
-          "where": "x 0-1240, y 160-325",
-          "serious": false
-        },
-        {
-          "what": "loose chimneys and a bent strip of roof float alone in the water and are not understood",
-          "where": "x 400-480, y 320-510",
-          "serious": false
-        },
-        {
-          "what": "bright moon path on the water but the walls and roofs take almost no moonlight",
-          "where": "x 70-1240, y 160-490",
-          "serious": false
-        }
-      ]
-    },
-    "film-divers": {
-      "reads": 4,
-      "palette": 5,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the three stand stiff and frontal in the same coat; they look posed, not coming down",
-          "where": "x 205-890, y 235-540",
-          "serious": false
-        },
-        {
-          "what": "the lantern flames are flat pale yellow panels",
-          "where": "x 218-280, y 415-482",
-          "serious": false
-        }
-      ]
-    },
-    "film-climb": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "the boy's face is half a solid black patch and has no expression",
-          "where": "x 750-790, y 355-395",
-          "serious": false
-        },
-        {
-          "what": "her face is crossed by hair and shadow lines that look like scratches",
-          "where": "x 965-1030, y 250-315",
-          "serious": false
-        },
-        {
-          "what": "foam on the water is flat grey slabs; the wall of water stands behind and does not seem to come up the street",
-          "where": "x 80-790, y 230-580",
-          "serious": false
-        },
-        {
-          "what": "the joined hands are tiny and lost against her dark sleeve",
-          "where": "x 835-870, y 335-360",
-          "serious": false
-        }
-      ]
-    },
-    "film-grip": {
-      "reads": 5,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the boy's sleeve is a stiff flat-sided tube with an open end",
-          "where": "x 390-635, y 340-605",
-          "serious": false
-        },
-        {
-          "what": "one of the ripple rings is a thick even grey band, like a drawn hoop",
-          "where": "x 215-960, y 440-690",
-          "serious": false
-        }
-      ]
-    },
-    "film-gone": {
-      "reads": 5,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 4,
-      "faults": [
-        {
-          "what": "the upper flight stands cut out against a flat blue panel, with no walls or landing round it",
-          "where": "x 290-820, y 0-195",
-          "serious": false
-        },
-        {
-          "what": "black gaps between step blocks look like cracks in the model",
-          "where": "x 440-458, y 262-445",
-          "serious": false
-        }
-      ]
-    },
-    "film-hook": {
-      "reads": 4,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "Oda's face is a hard half mask of shadow and the sides of her white hair turn solid black with ink; she does not look like the old woman of the portrait",
-          "where": "x 205-275, y 235-305",
-          "serious": false
-        },
-        {
-          "what": "the braid is a string of separate white beads",
-          "where": "x 262-300, y 285-410",
-          "serious": false
-        },
-        {
-          "what": "her hand is behind and beside the ring, not closed on it",
-          "where": "x 968-1030, y 125-182",
-          "serious": false
-        },
-        {
-          "what": "the lantern is a plain flat orange cage, without the rust, glass and shells of the one in the game",
-          "where": "x 943-1077, y 170-350",
-          "serious": false
-        }
-      ]
-    },
-    "film-down": {
-      "reads": 3,
-      "palette": 4,
-      "light": 4,
-      "depth": 4,
-      "finish": 3,
-      "faults": [
-        {
-          "what": "the wave is a thin sheet: its right side ends in a clean curved cut in front of the wall with a corner in the air, so it looks like hanging cloth",
-          "where": "x 1150-1182, y 340-640",
-          "serious": true
-        },
-        {
-          "what": "nothing says that the water is going down: it reads as a wave about to hit her",
-          "where": "x 100-1180, y 280-680",
-          "serious": false
-        },
-        {
-          "what": "the lower edge is a clean outlined curve laid on the paving, without spray or wet ground",
-          "where": "x 430-1150, y 640-685",
-          "serious": false
-        }
-      ]
+    {
+     "what": "The wall of sea is long smooth stripes, closer to a curtain than to water",
+     "where": "x 640-1060, y 0-300",
+     "serious": false
     }
+   ]
+  },
+  "street": {
+   "reads": 5,
+   "palette": 5,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The street is almost dry: the ripple rings round the figure lie on bare cobbles",
+     "where": "x 575-775, y 600-675",
+     "serious": false
+    },
+    {
+     "what": "Two flames in the lantern, so 'one ember' is not certain at a glance",
+     "where": "x 335-385, y 510-625",
+     "serious": false
+    }
+   ]
+  },
+  "rising": {
+   "reads": 4,
+   "palette": 5,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The five embers merge into one fire and cannot be counted",
+     "where": "x 330-390, y 595-645",
+     "serious": false
+    },
+    {
+     "what": "The near figure is dark, its coral shows little against the dark cloth",
+     "where": "x 520-645, y 345-470",
+     "serious": false
+    }
+   ]
+  },
+  "dawn": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The two dark districts (dome and docks) are only a little greyer than the rest; it can be taken for haze",
+     "where": "x 800-1280, y 50-375",
+     "serious": false
+    },
+    {
+     "what": "Oda is a portrait card with its own night background, not a person standing on the wall",
+     "where": "x 150-440, y 358-720",
+     "serious": false
+    }
+   ]
+  },
+  "duel": {
+   "reads": 4,
+   "palette": 5,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The face is lit flat and clean beside the heavily inked armour, slightly pasted on",
+     "where": "x 685-755, y 298-375",
+     "serious": false
+    },
+    {
+     "what": "The lantern is cut by the bottom edge",
+     "where": "x 110-290, y 560-720",
+     "serious": false
+    }
+   ]
+  },
+  "lampdown": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "A second narrow fall with straight sides stands in the middle of the street, hard to understand",
+     "where": "x 605-675, y 285-390",
+     "serious": false
+    },
+    {
+     "what": "The clouds are flat shapes with a hard rim",
+     "where": "x 365-820, y 30-185",
+     "serious": false
+    }
+   ]
+  },
+  "lamphalf": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "The hand with the match is a large, nearly empty shape: no separate fingers behind the first, almost no shading, much plainer than the left hand",
+     "where": "x 530-820, y 470-665",
+     "serious": false
+    },
+    {
+     "what": "The subtitle runs over that hand and is harder to read there",
+     "where": "x 530-740, y 625-660",
+     "serious": false
+    }
+   ]
+  },
+  "lamplit": {
+   "reads": 4,
+   "palette": 5,
+   "light": 4,
+   "depth": 4,
+   "finish": 4,
+   "faults": [
+    {
+     "what": "The narrow fall with straight sides in the middle of the street",
+     "where": "x 605-675, y 285-390",
+     "serious": false
+    },
+    {
+     "what": "The subtitle touches the lantern",
+     "where": "x 400-445, y 625-660",
+     "serious": false
+    }
+   ]
+  },
+  "film-ebb": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "The houses of the middle distance are plain boxes with square black holes, without the ink line of the rest of the game",
+     "where": "x 0-380, y 160-340 and x 770-1245, y 155-305",
+     "serious": false
+    },
+    {
+     "what": "The roofs on the left lie on the water as loose sheets, and chimneys stand alone in it",
+     "where": "x 340-530, y 320-640",
+     "serious": false
+    }
+   ]
+  },
+  "film-divers": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "The three stand stiff and alike, arms hanging, coats without folds: mannequins rather than people coming down",
+     "where": "x 205-890, y 235-545",
+     "serious": false
+    },
+    {
+     "what": "Heavy blurred black outline round figures and lanterns",
+     "where": "x 485-575, y 330-515",
+     "serious": false
+    }
+   ]
+  },
+  "film-climb": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "Her face seems to smile, wrong for the moment",
+     "where": "x 970-1035, y 250-320",
+     "serious": false
+    },
+    {
+     "what": "Her rear foot is missing: the leg ends at the edge of the step",
+     "where": "x 960-1005, y 545-580",
+     "serious": false
+    },
+    {
+     "what": "The grip is lost: her hand and his sleeve run into each other",
+     "where": "x 825-890, y 335-375",
+     "serious": false
+    },
+    {
+     "what": "The wave behind is a smooth striped curtain",
+     "where": "x 40-640, y 0-250",
+     "serious": false
+    }
+   ]
+  },
+  "film-grip": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "The boy's sleeve is a stiff hollow tube with flat faces, no wet cloth, and it is large in the picture",
+     "where": "x 390-632, y 340-608",
+     "serious": false
+    },
+    {
+     "what": "A shell sign hangs in the air, its bracket nearly invisible against the foam",
+     "where": "x 1130-1240, y 50-185",
+     "serious": false
+    }
+   ]
+  },
+  "film-gone": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "Dotted double outlines round her legs, hands and coat, like a print out of register",
+     "where": "x 610-750, y 440-565",
+     "serious": false
+    },
+    {
+     "what": "Black gaps between the stones of some steps, like errors",
+     "where": "x 440-458, y 262-445",
+     "serious": false
+    }
+   ]
+  },
+  "film-hook": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 4,
+   "finish": 3,
+   "faults": [
+    {
+     "what": "Her hand does not hold the lantern: open fingers beside the ring, not round it",
+     "where": "x 965-1030, y 120-185",
+     "serious": false
+    },
+    {
+     "what": "Oda's head is poor: black tufts at the sides of white hair, half the face lost in shade, a braid of loose discs",
+     "where": "x 205-300, y 232-455",
+     "serious": false
+    },
+    {
+     "what": "The lantern is a plain brown cage, bigger than her head, without the rust and shells it has in play",
+     "where": "x 945-1075, y 170-350",
+     "serious": false
+    }
+   ]
+  },
+  "film-down": {
+   "reads": 4,
+   "palette": 4,
+   "light": 4,
+   "depth": 3,
+   "finish": 2,
+   "faults": [
+    {
+     "what": "The spray is a swarm of white beads, each with a thick black ring, on the right side only; it does not read as water and pulls the eye from the wave and the street",
+     "where": "x 885-1265, y 325-705",
+     "serious": true
+    },
+    {
+     "what": "The wave is a flat sheet: straight vertical ends at the walls with no foam, a thin torn top edge, no thickness",
+     "where": "x 62-1175, y 420-700",
+     "serious": false
+    }
+   ]
   }
+ }
 }

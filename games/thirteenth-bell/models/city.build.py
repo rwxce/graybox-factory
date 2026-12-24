@@ -566,7 +566,7 @@ while x < 1.49: k = min(R.uniform(0.6, 1.0), 1.5 - x); k = 1.5 - x if 1.5 - x - 
 keep, R = R, random.Random("step"); p = Piece("step"); x = -1.5
 while x < 1.49:
     k = min(R.uniform(0.6, 1.0), 1.5 - x); k = 1.5 - x if 1.5 - x - k < 0.3 else k
-    p.box("paint", (x + k / 2, 0.32, -0.085), (k - 0.006, 0.58, 0.29), shade(DRESS2, R.uniform(0.40, 0.50)), 0); p.box("paint", (x + k / 2, 0.28, 0.1), (k - 0.012, 0.68, 0.1), shade("#cfdcd6", R.uniform(0.92, 1.0)), 0.03, wob=0.01); x += k
+    p.box("paint", (x + k / 2, 0.32, -0.075), (k + 0.012, 0.58, 0.31), shade(DRESS2, R.uniform(0.40, 0.50)), 0); p.box("paint", (x + k / 2, 0.28, 0.1), (k - 0.012, 0.68, 0.1), shade("#cfdcd6", R.uniform(0.92, 1.0)), 0.03, wob=0.01); x += k
 done(p)
 p = Piece("coping"); a = math.atan2(0.9, 1.5); n = 1.5 / math.cos(a)  # 1.5 m of the wall beside the steps, going up with them towards -x (0.9 m): a pale cap on dark stone
 p.box("paint", (0, 0, -0.95), (n + 0.5, 0.42, 1.5), shade(DRESS2, 0.62), 0, rot=(0, a, 0)); p.box("paint", (0, 0, 0), (n - 0.02, 0.62, 0.17), "#cfdcd6", 0.03, rot=(0, a, 0), wob=0.012); done(p)
