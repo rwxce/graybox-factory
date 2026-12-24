@@ -100,12 +100,12 @@
       "finish": 4,
       "faults": [
         {
-          "what": "Oda is a portrait card on a flat night-blue panel: the opaque block is the darkest thing in a pale dawn, covers the rope and a lantern, and Oda does not stand beside you in the scene",
+          "what": "Oda is a portrait card on an opaque night-blue panel, the darkest block in a pale dawn; it covers the rope and a lantern, and Oda does not stand beside you in the scene",
           "where": "x 150-440, y 358-720",
           "serious": false
         },
         {
-          "what": "The portrait card and the dialogue box differ in height, tone and opacity, and both stop dead at the bottom edge of the screen, so they look like two separate pieces",
+          "what": "The portrait card and the dialogue box differ in height, tone and opacity, so they look like two separate pieces",
           "where": "x 150-1130, y 358-720",
           "serious": false
         },
@@ -139,8 +139,8 @@
           "serious": false
         },
         {
-          "what": "The coral on both hands is grey-white lumps laid on the skin with no contact shadow, like chewed paper",
-          "where": "x 45-125, y 460-610 and x 1005-1090, y 530-595",
+          "what": "The coral growing from the hands is metal grey, not the pale coral of Nil's armour, so it reads as twigs or wire and the link between the two is weak",
+          "where": "x 18-122, y 460-570 and x 1015-1095, y 548-605",
           "serious": false
         },
         {

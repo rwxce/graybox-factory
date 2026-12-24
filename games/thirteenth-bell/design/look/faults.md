@@ -54,3 +54,5 @@ Every score 3 or more and every shot 4.0 or more; three different faults called 
 | Title: the lantern looks unlit | a flame and a halo |
 
 Looked at again by the same critic, everything from the start: every shot 4.0 to 4.4, no serious fault. Left, all minor: black dots on the hands in the phone fight and a plain sleeve; the lantern's ember is off screen in the duel; the coral on the hands looks laid on; the portrait card is the darkest block of a pale dawn; Nil's shoulder touches the knife in the phone duel.
+
+Third look, all pictures taken again with the controls on in every phone shot: both gates pass, no serious fault. The commit b77d0d3 said so too early: at that moment the phone fight still had finish 3. Left, minor: on the phone the knife stands close to the far Drowned and to Nil's coat; the coral on the hands is greyer than Nil's; thin rings and a pale stick over busy stone; the guard hint is small; the pause button lies over the bell in the duel.

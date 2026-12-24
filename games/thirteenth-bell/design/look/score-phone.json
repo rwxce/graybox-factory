@@ -32,8 +32,13 @@
       "finish": 4,
       "faults": [
         {
+          "what": "The rings and small labels of the lantern, dodge, guard and hand buttons are thin and lie over detailed stone and barnacles",
+          "where": "x 617-810, y 183-346",
+          "serious": false
+        },
+        {
           "what": "The moon is out of the frame, so the cold key light and its bright reflection have no visible source",
-          "where": "sky x 230-480, y 0-25; reflection x 500-560, y 290-390",
+          "where": "sky x 230-480, y 0-25; reflection x 500-555, y 290-390",
           "serious": false
         },
         {
@@ -54,20 +59,25 @@
       ]
     },
     "rising": {
-      "reads": 5,
+      "reads": 4,
       "palette": 5,
       "light": 4,
       "depth": 4,
       "finish": 4,
       "faults": [
         {
+          "what": "The knife stands right against the far Drowned and its reflection, so the small second danger joins the blade and is found late",
+          "where": "x 502-580, y 193-300",
+          "serious": false
+        },
+        {
           "what": "Five embers look like one fire; the count cannot be read",
           "where": "x 215-258, y 288-340",
           "serious": false
         },
         {
-          "what": "The far Drowned is small and close to the knife, so the second danger is found late",
-          "where": "x 502-554, y 193-243",
+          "what": "The rings and small labels of the lantern, dodge, guard and hand buttons are thin and lie over detailed stone and barnacles",
+          "where": "x 617-810, y 183-346",
           "serious": false
         },
         {
@@ -85,23 +95,28 @@
       "finish": 4,
       "faults": [
         {
+          "what": "The knife stands against Nil's arm and coat, dark on dark, so the player's weapon and the opponent's side run together",
+          "where": "x 515-580, y 220-390",
+          "serious": false
+        },
+        {
+          "what": "The movement stick lies over the lantern, sash and hand; its thin ring is lost there",
+          "where": "x 22-126, y 262-366",
+          "serious": false
+        },
+        {
           "what": "The lantern is cut by the bottom edge and its ember is out of sight: the warm light has no visible source",
           "where": "x 75-190, y 290-390",
           "serious": false
         },
         {
-          "what": "The coral on Nil's shoulder touches the tip of the player's knife, so the two shapes join",
-          "where": "x 545-600, y 165-215",
+          "what": "The coral on the hands is metal grey and reads as twigs or wire, unlike the pale coral on Nil",
+          "where": "x 10-80, y 218-288 and x 580-625, y 315-342",
           "serious": false
         },
         {
-          "what": "The coral on the hands is grey-white lumps laid on the skin without contact shadow",
-          "where": "x 20-70, y 218-306 and x 660-720, y 265-307",
-          "serious": false
-        },
-        {
-          "what": "Nil looks past the player, which weakens the confrontation",
-          "where": "x 450-500, y 155-210",
+          "what": "The pause ring overlaps the bell and its crack",
+          "where": "x 786-832, y 12-58",
           "serious": false
         }
       ]
@@ -111,21 +126,11 @@
       "palette": 5,
       "light": 4,
       "depth": 4,
-      "finish": 3,
+      "finish": 4,
       "faults": [
         {
-          "what": "The Drowned's chest is still busy: coral, plates and torn cloak are small shards of similar value, and the bent arm merges with the cloak",
+          "what": "The Drowned's chest is busy: coral, plates and torn cloak are small shards of similar value, and the bent arm merges with the cloak",
           "where": "x 385-530, y 230-390",
-          "serious": false
-        },
-        {
-          "what": "Small black dots on both hands look like holes in the drawing",
-          "where": "near x 47, y 279 and x 589, y 322",
-          "serious": false
-        },
-        {
-          "what": "The knife arm is a flat brown shape with a square black notch at the cuff, much plainer than the sleeves in the other shots",
-          "where": "x 610-760, y 338-390",
           "serious": false
         },
         {
@@ -134,7 +139,12 @@
           "serious": false
         },
         {
-          "what": "The thin rings and small labels of the lantern, dodge and hand buttons are weak over the detailed wall and coral",
+          "what": "The hint that teaches the guard is small, thin text over the busy wall and falling water, far from the shining blade",
+          "where": "x 335-510, y 18-38",
+          "serious": false
+        },
+        {
+          "what": "The rings and labels of the lantern, dodge and hand buttons are weak over the detailed wall; only the lit guard button stands out",
           "where": "x 617-810, y 183-276",
           "serious": false
         }
