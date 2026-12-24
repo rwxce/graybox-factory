@@ -136,7 +136,7 @@ function teach(w) {
   if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names);
   if (hud.told) return; // an answer to something just done stays until it has been read
   if (w.lamp.lit && !w.seen && (w.stroke === tune.riseFrom || (w.stroke === 12 && !w.sealed)) && w.time % tune.strokeSeconds < 6) return hud.hint(w.stroke === 12 ? "hLast" : w.give.ropewalk && !w.sealed ? "hBackRope" : "hBack"); // the sea does not wait for a lesson to be learnt
-  if (wantsLight(w)) return hud.hint("hLight", names); if (!w.lamp.lit && (w.lamp.on || !did.lit)) return; // the lantern is told first, and nothing else while the match is on its way
+  if (wantsLight(w)) return hud.hint("hLight", names); if (w.lamp.on ? w.lamp.t < lampTimes(w.lamp).end : !did.lit) return; // the lantern is told first, and nothing else while both hands are at it
   if (w.lamp.on && !w.lamp.lit) return; // she is lighting it: that is what there is to look at
   if (w.night === 1 && !w.seen && !knows(w)) { if (once("walk")) return hud.hint("hWalk", names); if (once("look")) return hud.hint("hLook", names); if (once("pause") && lasts("pause", 6)) return hud.hint("hPause", names); }
   if (w.embers > 0 && w.lamp.lit && once("lower") && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 12)) return hud.hint("hLower", names, 0.5);
