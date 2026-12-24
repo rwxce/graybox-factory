@@ -6,6 +6,7 @@ import { LANGS, saveSettings, settings } from "./settings.js";
 import { t } from "./strings.js";
 import { CHOICES, NAMES, pick } from "./script.js";
 import { DISTRICTS, emptying } from "./sim/run.js";
+import { drawMark } from "./ui/map.js";
 
 const SLIDERS = [["music", 0, 1, 0.05], ["sfx", 0, 1, 0.05], ["shake", 0, 1, 0.1], ["sensitivity", 0.2, 3, 0.1]];
 const LANG_NAMES = { ca: "Català", es: "Español", en: "English" };
@@ -18,6 +19,8 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
   const sheet = (...kids) => el("div", { className: "sheet" }, kids), text = (s, className = "") => el("p", { textContent: s, className });
   const toBack = () => button(t("back"), back, { quiet: true });
 
+  /** The pixels a screen has inside its margins, notch and all. */
+  const inside = () => { const s = el("section", { className: "screen" }); root.append(s); const c = getComputedStyle(s), of = (...k) => k.reduce((n, q) => n + parseFloat(c[q]), 0), size = { w: innerWidth - of("paddingLeft", "paddingRight"), h: innerHeight - of("paddingTop", "paddingBottom") }; s.remove(); return size; };
   const BUILD = {
     title: () => [el("h1", { className: "logo", ariaLabel: "The Thirteenth Bell" }, [el("img", { src: logoUrl, alt: "The Thirteenth Bell", draggable: false })]), el("nav", {}, [
       act.hasSave() ? button(t("cont"), act.carryOn, { className: "first" }) : button(t("play"), act.fresh, { className: "first" }),
@@ -37,7 +40,9 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     credits: () => [sheet(el("h2", { textContent: t("credits") }), text(t("creditsText")), el("nav", {}, [toBack()]))],
     dawns: () => [sheet(el("h2", { textContent: t("dawns") }), el("nav", {}, [...act.dawnList().map((n) => button(t(n >= 5 ? "dawnLast" : "dawnOf", { n: n + 1 }), () => act.toDawn(n))), toBack()]))],
     pause: () => [sheet(el("h2", { textContent: t("paused") }), el("nav", {}, [button(t("resume"), resume), act.inNight() && button(t("map"), () => open("map")), button(t("controls"), () => open("controls")), act.inNight() && button(t("again"), act.again), button(t("settings"), () => open("settings")), button(t("quit"), act.quit)]))],
-    map: () => { const c = el("canvas"), k = drawMap(c); return [sheet(el("h2", { textContent: t("map") }), c, text(k === "own" ? t("mapOwn") : k ? t("mapKey") : t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
+    map: () => { // the streets take what the screen has: beside the words on a phone on its side, above them on the others
+      const room = inside(), low = innerHeight <= 480, tall = innerHeight > innerWidth, c = el("canvas"), marks = drawMap(c, low ? { w: room.w - 212, h: room.h - 20 } : { w: Math.min(1240, room.w - 42), h: room.h - (tall ? 236 : 180) - (act.mapKnows() ? 0 : tall ? 58 : 36), least: tall ? room.w - 42 : 640 }, { out: t("map_out") }); // less what the words and the button need
+      return [sheet(el("h2", { textContent: t("map") }), c, el("ul", { className: "key" }, marks.map((m) => el("li", {}, [drawMark(el("canvas"), m), t(`map_${m}`)]))), !act.mapKnows() && text(t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
     talk: () => {
       const { lines, at = 0 } = data.talk, line = lines[at], words = el("p", { className: "words" }), face = el("div", { className: "face" });
       if (faces[line.who]) face.style.backgroundImage = `url("${faces[line.who]}")`; else face.hidden = true;
@@ -88,6 +93,7 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
   function close() { stack.length = 0; show(); }
 
   root.addEventListener("click", (e) => { if (performance.now() >= lockedUntil) return; e.stopPropagation(); e.preventDefault(); }, true);
+  addEventListener("resize", () => { if (stack.at(-1) === "map") show(); }); // the phone turned round in the hand
   root.addEventListener("pointerover", (e) => { const b = e.target.closest("button"); if (b && !b.contains(e.relatedTarget) && e.pointerType !== "touch") sound("hover"); });
   addEventListener("keydown", (e) => {
     const top = stack.at(-1);

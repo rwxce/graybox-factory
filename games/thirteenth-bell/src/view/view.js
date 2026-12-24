@@ -113,7 +113,7 @@ export async function createView({ frame, quality, grey }) {
     end() { film?.end(); film?.wide(); frame.look.uAfar.value = 1; homes = {}; place = null; },
   };
 
-  return { scene, camera, opening, city, sky, places, people, fx, aspect, enter, update, burst, foes, hands, get place() { return place; },
+  return { scene, camera, opening, city, sky, places, people, fx, aspect, get eye() { return Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect); }, enter, update, burst, foes, hands, get place() { return place; },
     /** Behind a scene or a menu: a place and no player. */
     stand(name, about, dt = 0) {
       const now = places?.at(name, about, time) ?? PLAIN[name] ?? PLAIN.title; if (place?.name !== name) { place = { ...now, name }; hands.group.visible = !!now.hands; places?.show(name); sky?.setHour(now.hour ?? "night"); city.sea(now.night ?? 5); city.group.visible = now.city !== false; for (const f of foes.values()) f.fig.group.visible = false; for (const f of folk.values()) f.group.visible = false; if (now.windows !== false) for (const id of Object.keys(homes)) homes[id] = null; frame.look.uDrown.value = frame.look.uBlind.value = frame.look.uBlood.value = 0; frame.look.uSide.value.set(0, 0); }

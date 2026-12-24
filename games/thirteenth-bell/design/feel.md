@@ -9,6 +9,7 @@ Emitted by the sim (`w.events`) or by the menus. Size: s small, m medium, l larg
 | `step` {depth} · `run` {depth} | rings round your feet | a foot in wet stone, or wading when depth > 0.3 | bob | s |
 | `foeStep` | rings round its feet | a heavier foot, coral creaking | — | s |
 | `stirs` | its head turns | a wet breath | — | s |
+| `behind` | ink on the side where he stands, and the arrow with words | two wet breaths, close, from that side | — | s |
 | `noticed` | two pale glints in the helmet; ink at the side it comes from | a rising groan that says words nobody understands yet | — | m |
 | `lost` | the glints go out | the breath leaves | — | s |
 | `windLight` | the sword is drawn back to one side | coral dragged, short and rising | — | m |

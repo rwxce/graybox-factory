@@ -218,3 +218,31 @@ test("the warning that the sea comes back does not wait behind the lesson of wal
   await open(page); await page.evaluate(() => { const g = window.__game; g.start(1); const w = g.world; w.foes = []; Object.assign(w.lamp, { on: true, lit: true, t: 9 }); }); await expect(page.locator("#hint")).toContainText("to walk");
   await page.evaluate(() => { const w = window.__game.world; w.time = 8 * window.__game.tune.strokeSeconds + 0.5; }); await page.waitForFunction(() => window.__game.world.stroke === 9); await expect(page.locator("#hint")).toContainText(/ninth/i);
 });
+
+/** How much of the sheet the streets take, how large she is drawn, and whether all of it is on the screen. It reads the picture, not the code. */
+const sheet = (page) => page.evaluate(() => {
+  const c = document.querySelector(".screen-map canvas"), box = c.getBoundingClientRect(), { width: w, height: h } = c, d = c.getContext("2d").getImageData(0, 0, w, h).data, span = (is) => { let a = w, b = 0, e = h, f = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (is(d[i], d[i + 1], d[i + 2])) { a = Math.min(a, x); b = Math.max(b, x); e = Math.min(e, y); f = Math.max(f, y); } } return { w: ((b - a) * box.width) / w, h: ((f - e) * box.height) / h }; };
+  const streets = span((r, g, b) => g > 78 && b > 90 && g < 110 && r < 60 && b < 125), her = span((r, g, b) => r > 140 && g < 60 && b < 90), close = document.querySelector(".screen-map nav button").getBoundingClientRect();
+  return { streets, her, long: Math.max(streets.w / box.width, streets.h / box.height), pixels: Math.max(streets.w, streets.h), inside: box.left >= 0 && box.right <= innerWidth && box.top >= 0 && close.bottom <= innerHeight };
+});
+for (const [name, viewport, pixels] of [["a computer", { width: 1280, height: 720 }, 400], ["an upright phone", { width: 390, height: 844 }, 250], ["a phone on its side", { width: 844, height: 390 }, 250]]) test(`the streets of tonight fill the map on ${name}`, async ({ page }) => {
+  await page.setViewportSize(viewport); const errors = await open(page);
+  for (const night of [1, 2, 3, 4, 5, "alive"]) for (const lit of [true, false]) {
+    await page.evaluate(([n, on]) => { const g = window.__game; g.menu.close(); g.start(n); g.world.give.archive = g.world.give.harbour = g.world.give.ropewalk = on; g.menu.only("map"); }, [night, lit]); const s = await sheet(page), at = `night ${night}, ${lit ? "lit" : "dark"}: ${JSON.stringify(s)}`;
+    expect(s.long, at).toBeGreaterThan(0.75); expect(s.pixels, at).toBeGreaterThan(pixels); expect(Math.min(s.her.w, s.her.h), at).toBeGreaterThan(11); expect(s.inside, at).toBe(true);
+  }
+  expect(errors).toEqual([]);
+});
+
+/** Somebody of night 2 behind her, while she never turns: what the words said and for how long before his blow. first: another in front whose blow comes before. */
+const fromBehind = (page, { angle, first }) => page.evaluate(async ([a, ahead]) => {
+  const g = window.__game; g.start(2); const w = g.world, p = w.player, [f, other] = w.foes, wide = innerWidth / innerHeight, up = Math.min(74, Math.max(38, (360 / Math.PI) * Math.atan(Math.tan((g.tune.fov * Math.PI) / 360) / wide))), half = Math.atan(Math.tan((up * Math.PI) / 360) * wide); w.lesson = { guard: 2, dodge: 1, tries: 5, lamp: 1 }; w.foes = ahead ? [f, other] : [f]; w.maxWounds = 99; Object.assign(w.lamp, { on: true, lit: true, t: 9 }); Object.assign(p, { x: 0, z: -68, yaw: 0 });
+  const put = (q, turn, d) => Object.assign(q, { x: -Math.sin(turn) * d, z: -68 - Math.cos(turn) * d, yaw: turn + Math.PI, state: "circle", t: 0, length: 0.4, spared: false, notice: 1, lost: 0 }); put(f, a, 3); if (ahead) put(other, 0, 2.6);
+  const off = () => { const t = Math.atan2(-(f.x - p.x), -(f.z - p.z)) - p.yaw; return Math.abs(Math.atan2(Math.sin(t), Math.cos(t))); }, hint = document.getElementById("hint"), said = new Set(); let from = null; const end = performance.now() + 14000;
+  while (performance.now() < end) { await new Promise(requestAnimationFrame); g.input.yaw = 0; Object.assign(p, { x: 0, z: -68 }); if (ahead && other.state === "rest") other.length = 99; // he has given his blow: now it is the turn of the one behind
+    const words = Number(hint.style.opacity) ? hint.textContent : ""; if (off() < half) { from = null; const d = Math.hypot(f.x, f.z + 68); Object.assign(f, { x: -Math.sin(a) * d, z: -68 - Math.cos(a) * d }); continue; } if (/on your (left|right)|Now:/.test(words)) from ??= w.time; else { from = null; if (f.state === "wind") said.add(words); } if (f.state === "blow") return { warned: from === null ? 0 : w.time - from, said: [...said] }; }
+  return { warned: -1, said: [...said], state: f.state };
+}, [angle, first ?? false]);
+for (const [name, viewport, how] of [["on a computer", { width: 1280, height: 720 }, { angle: Math.PI }], ["with another in front", { width: 1280, height: 720 }, { angle: 2.8, first: true }], ["on an upright phone, just out of the picture", { width: 390, height: 844 }, { angle: 0.6 }]]) test(`whoever strikes from out of the picture has been told of for two seconds and a half, ${name}`, async ({ page }) => {
+  await page.setViewportSize(viewport); await open(page); const r = await fromBehind(page, how); expect(r.warned, JSON.stringify(r)).toBeGreaterThan(2.5); expect(r.said).toEqual([]);
+});

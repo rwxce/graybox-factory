@@ -11,7 +11,7 @@ import { HOMES } from "./sim/map.js";
 import { back, keep } from "./sim/points.js";
 import { DISTRICTS, NIGHTS, endNight, goesOn, litDistricts, newRun, rngOf, shareOut } from "./sim/run.js";
 import { ROPES, sees } from "./sim/map.js";
-import { createAlive, createNight, exposed, guards, hunting, inView, lampTimes, learnt as knows, step, waterAt, yawTo } from "./sim/world.js";
+import { behind, createAlive, createNight, exposed, guards, hunting, inView, lampTimes, learnt as knows, step, waterAt, yawTo } from "./sim/world.js";
 import { t } from "./strings.js";
 import { tune } from "./tuning.js";
 import { createHud } from "./ui/hud.js";
@@ -63,10 +63,11 @@ const act = {
   wake() { menu.close(); input.mouse.grab(); if (menu.data.fell.duel) return duel(); endNight(run, world ?? points.at(-1)); run.hints = [...taught]; points = []; dawn(); },
   /** The last point again, or the steps where the night began. */
   back(first = false) { menu.close(); input.mouse.grab(); if (first) points.length = 1; const since = world; begin(back(points.at(-1), since && since.night === points[0].night ? since : null)); tries++; save(run, points); },
+  mapKnows: () => !!(world.give.archive || world.alive),
   points: () => ({ many: points.length > 1, tries, stroke: points.at(-1)?.stroke ?? 1, embers: points.at(-1)?.embers ?? 0 }),
   choose(k) { run.ending = k; run.over = true; const scene = { vesper: "endVesper", below: "endBelow", break: "endBreak" }[k], told = () => talk(scene, () => finale(k)); if (k === "break") picture({ place: "tower", about: { breaking: true, run } }, 5.4, told, "bellBreaks"); else told(); },
 };
-const menu = createMenu({ root: document.getElementById("menu"), act, faces, drawMap: (c) => drawMap(c, { night: world.night === "tower" ? 5 : world.night, homes: world.homes, foes: world.foes, player: world.night === "tower" ? null : world.player, archive: world.give.archive || world.alive, harbour: world.give.harbour, ropewalk: world.give.ropewalk && !world.alive, own: world.alive }), sound: (name) => feel.emit({ name }), touching: () => input.used === "touch" });
+const menu = createMenu({ root: document.getElementById("menu"), act, faces, drawMap: (c, room, words) => drawMap(c, { night: world.night === "tower" ? 5 : world.night, homes: world.homes, foes: world.foes, player: world.night === "tower" ? null : world.player, archive: world.give.archive || world.alive, harbour: world.give.harbour, ropewalk: world.give.ropewalk && !world.alive, own: world.alive }, room, words), sound: (name) => feel.emit({ name }), touching: () => input.used === "touch" });
 
 // ---- the road ----
 function talk(id, then) { mode = "talk"; hud.clear(); world = null; stage = { place: SCENES[id].place, about: { scene: id, run } }; menu.only("talk", { lines: linesOf(id, run), then }); }
@@ -124,14 +125,13 @@ function over() {
 function teach(w) {
   const names = input.names(), p = w.player, once = (k, n = 1) => { const c = [...taught].filter((x) => x.startsWith(`${k}:`)).length; return c < n; }, learnt = (k) => taught.add(`${k}:${[...taught].filter((x) => x.startsWith(`${k}:`)).length}`);
   if (w.alive) { if (w.can) hud.hint("hKnock", names); else if (w.time < 40 || (w.time % 30) < 6) hud.hint("hOwn"); return; }
+  const back = behind(w); // whoever is behind her comes before everything else there is to say, and he waits until it has been said
+  if (back && (back.state !== "come" || !hud.told)) return hud.hint(back.state === "wind" && back.kind === "light" && back.cued && guards(p, back) ? "hNowGuard" : Math.sin(yawTo(p, back) - p.yaw) > 0 ? "hLeft" : "hRight", names); // the guard covers more than the picture shows
   const other = w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 5); if (w.can?.kind === "spare" && !other) return hud.hint("hSpare", names); if (w.can?.kind === "full") return hud.hint("hFull");
-  const f = w.foes.find((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 4.5 && w.turnOf === q.id && sees(q, p, w.night)) ?? w.foes.find((q) => exposed(q) && Math.hypot(q.x - p.x, q.z - p.z) < 3.2 && sees(q, p, w.night));
+  const f = w.foes.find((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 4.5 && w.turnOf === q.id && inView(p, q) && sees(q, p, w.night)) ?? w.foes.find((q) => exposed(q) && Math.hypot(q.x - p.x, q.z - p.z) < 3.2 && inView(p, q) && sees(q, p, w.night));
   const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
-  if (blow === "light" && f.cued && !inView(p, f) && guards(p, f)) return hud.hint("hNowGuard", names); // the guard covers more than the picture shows
-  if (blow && !inView(p, f)) return hud.hint(Math.sin(yawTo(p, f) - p.yaw) > 0 ? "hLeft" : "hRight"); // the arrow shows the side
-  if (w.can?.kind === "rope") return hud.hint("hRope", names); // the way out wins over whoever is behind: the arrow still shows the side
+  if (w.can?.kind === "rope") return hud.hint("hRope", names);
   if (w.can?.kind === "take" && !f && !w.foes.some((q) => hunting(q) && q.state === "wind")) return hud.hint("hTake", names); // in front of the ember with nobody on her: how it is taken comes before who is outside
-  const hid = !f && [w.foes.find((q) => w.turnOf === q.id), ...w.foes].find((q) => q && hunting(q) && !inView(p, q) && Math.hypot(q.x - p.x, q.z - p.z) < 9 && (q.state === "wind" || sees(q, p, w.night))); if (hid && (!hud.told || hid.state === "wind")) return hud.hint(Math.sin(yawTo(p, hid) - p.yaw) > 0 ? "hLeft" : "hRight"); // seen by somebody she does not see
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
   if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names);
   if (hud.told) return; // an answer to something just done stays until it has been read
@@ -180,8 +180,8 @@ function lean(w) {
 }
 
 function tick() {
-  const w = world; let use = input.read(); if (ghost) use = { ...use, ...ghost(w, DT) }; else lean(w);
-  const unseen = w.foes.find((f) => f.state === "wind" && w.turnOf === f.id && !inView(w.player, f)); input.help(unseen ? (Math.sin(yawTo(w.player, unseen) - w.player.yaw) > 0 ? -1 : 1) : 0);
+  const w = world; w.player.eye = view.eye; let use = input.read(); if (ghost) use = { ...use, ...ghost(w, DT) }; else lean(w);
+  const unseen = behind(w); input.help(unseen ? (Math.sin(yawTo(w.player, unseen) - w.player.yaw) > 0 ? -1 : 1) : 0);
   step(w, use, DT); practise(w); if (ghost) { input.input.yaw = w.player.yaw; input.input.pitch = 0; } state.elapsed += DT;
   for (const e of w.events) hear(e, w); if (keep(points, w)) { tries = 0; run.hints = [...taught]; save(run, points); hud.saved(); }
   if (w.says) { hud.say(pick(LINES[w.says], settings.lang)); w.says = null; }
