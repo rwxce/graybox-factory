@@ -144,6 +144,8 @@ function bodies(w) {
   }
   const up = w.foes.filter((f) => !f.spared && !["gone", "ending"].includes(f.state)); // nor stands inside another: the one further from her gives way, so two never jam a door
   for (let i = 0; i < up.length; i++) for (let j = i + 1; j < up.length; j++) { const [a, b] = far(p, up[i]) < far(p, up[j]) ? [up[i], up[j]] : [up[j], up[i]], d = far(a, b), lack = TOUCH - d; if (lack <= 0) continue; const x = d > 0.01 ? (b.x - a.x) / d : 1, z = d > 0.01 ? (b.z - a.z) / d : 0; slide(b, x * lack * 0.6, z * lack * 0.6, w.night, BODY); }
+  // Whoever has laid down the sword steps out of the way of one who has not: he hid the next blow, and they walked through each other.
+  for (const c of w.foes) if (c.spared && c.state !== "gone") for (const f of up) { const d = far(c, f), lack = TOUCH - d; if (lack <= 0) continue; const x = d > 0.01 ? (c.x - f.x) / d : 1, z = d > 0.01 ? (c.z - f.z) / d : 0, x0 = c.x, z0 = c.z; slide(c, x * lack * 0.5 - z * 0.02, z * lack * 0.5 + x * 0.02, w.night, BODY); if (Math.hypot(c.x - x0, c.z - z0) < lack * 0.2) slide(f, -x * lack * 0.5, -z * lack * 0.5, w.night, BODY); }
   for (const f of w.foes) if (f.touched && far(p, f) > TOUCH + 0.4) f.touched = false;
 }
 
@@ -377,6 +379,7 @@ function think(w, f, dt) {
       if (w.turnOf === f.id && (d > STAND + 0.45 || !sees(f, p, w.night))) { walkTo(w, f, p, tune.foeWalk * 1.2, dt, false); return; } // round the door, not into its frame
       const side = f.id.length % 2 ? 1 : -1, a = yawTo(f, p), push = clamp((d - near) * 2, -1, 1); // forward is (−sin, −cos)
       slide(f, (-Math.sin(a) * push + Math.cos(a) * side * 0.35) * dt * 1.2, (-Math.cos(a) * push - Math.sin(a) * side * 0.35) * dt * 1.2, w.night);
+      if (tower && w.time < 2.6) return; // she has just stopped listening: a breath before the first blow
       if (f.t > f.length && (shown || f.unseen > 1.6) && w.turnOf === f.id && d < STAND + 0.6 && sees(f, p, w.night)) {
         // Never two heavies running, and the first blow of anybody is a light one: that is how it is learned.
         const heavy = gentle(w, f) ? w.lesson.guard >= LEARNT.guard : f.blow > 0 && f.kind !== "heavy" && pick(w, f) < tune.heavyChance + 0.1 * hot;

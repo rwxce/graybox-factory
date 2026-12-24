@@ -42,6 +42,7 @@ Emitted by the sim (`w.events`) or by the menus. Size: s small, m medium, l larg
 | `out` | moonlight, the steps | the sea closing behind you | — | l |
 | `drowned` · `fallen` | the sea over the picture · red, then black | water closing over the ears | — | xl |
 | `nilKneels` | everything stops | the bell, struck by nobody | slow | xl |
+| `bellBreaks` | the crack runs, pieces fall, the sea comes apart as rain | its own voice cracked twice, bronze falling, rain | slow | xl |
 | `placed` · `unplaced` {district} | a quarter of the city lights up · goes out | ember breath, short | — | m |
 | `emptied` {district} | its last windows go out one by one | a door closed far away | — | l |
 | `hover` · `press` · `back` | the option moves | a drop; a small bell damped by a hand; the drop backwards | — | s |

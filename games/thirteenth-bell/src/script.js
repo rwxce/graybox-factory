@@ -31,6 +31,7 @@ export const SCENES = {
     L("iria", "Són cinc barris, Oda. I ara, quin no?", "Son cinco barrios, Oda. ¿Y ahora, cuál no?", "There are five districts, Oda. Which one goes without?", (r) => r.kept && r.night === 2),
   ] },
   day3: { place: "wall", lines: [
+    L("corb", "Un barri ha marxat aquesta nit. Duien els matalassos a l'esquena.", "Un barrio se ha ido esta noche. Llevaban los colchones a la espalda.", "A whole district left tonight. They carried their mattresses on their backs.", (r) => r.emptied?.length > 0 && here(r, "harbour")),
     L("iria", "Tenen un capità. Lluita amb el peu esquerre enrere.", "Tienen un capitán. Lucha con el pie izquierdo atrás.", "They have a captain. He fights with his left foot back.", (r) => r.metCaptain),
     L("iria", "He sentit algú que taral·lejava. Una cançó de casa.", "He oído a alguien tararear. Una canción de casa.", "I heard somebody humming. A song from home.", (r) => !r.metCaptain),
     L("oda", "Molta gent lluita així.", "Mucha gente lucha así.", "Many people fight like that.", (r) => r.metCaptain),
@@ -40,6 +41,7 @@ export const SCENES = {
     L("iria", "Va pujar?", "¿Subió?", "He came up?", (r) => here(r, "harbour")),
   ] },
   day4: { place: "wall", lines: [
+    L("oda", "Els qui han marxat no han tancat la porta. Al fosc, tant és.", "Los que se han ido no han cerrado la puerta. A oscuras, da igual.", "Those who left did not shut their doors. In the dark it is all the same.", (r) => r.emptied?.length > 0),
     L("oda", "Has estat fora fins a l'alba. Ningú no torna després del tretzè.", "Has estado fuera hasta el alba. Nadie vuelve después del decimotercero.", "You were gone until dawn. Nobody comes back after the thirteenth."),
     L("iria", "Hi ha gent, Oda. Finestres. Un nen que feia els deures. Es van amagar de mi.", "Hay gente, Oda. Ventanas. Un niño que hacía los deberes. Se escondieron de mí.", "There are people, Oda. Windows. A boy doing his lessons. They hid from me."),
     L("oda", "Dorm una estona.", "Duerme un rato.", "Sleep a while."),
@@ -48,6 +50,7 @@ export const SCENES = {
     L("iria", "Les brases que no reparteixi, les podria tornar.", "Las brasas que no reparta, podría devolverlas.", "Whatever embers I do not share out, I could take back."),
   ] },
   day5: { place: "wall", lines: [
+    L("iria", "Avui ningú no ha cridat el meu nom des dels barris buits.", "Hoy nadie ha gritado mi nombre desde los barrios vacíos.", "Today nobody called my name from the empty districts.", (r) => r.emptied?.length > 0),
     L("iria", "Quant fa que ho saps?", "¿Desde cuándo lo sabes?", "How long have you known?"),
     L("oda", "Des de la primera que vaig pujar jo. Encara era calenta d'una mà.", "Desde la primera que subí yo. Aún estaba caliente de una mano.", "Since the first one I carried up myself. It was still warm from a hand."),
     L("iria", "Cada brasa és una casa.", "Cada brasa es una casa.", "Every ember is a home."),

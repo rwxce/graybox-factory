@@ -39,7 +39,7 @@ export function shareOut(run, names) {
   const given = names.filter((n) => run.districts[n] && !run.districts[n].gone).slice(0, run.carried);
   const emptied = emptying(run, given);
   for (const d of DISTRICTS) { const q = run.districts[d]; if (q.gone) continue; q.lit = given.includes(d); q.dark = q.lit ? 0 : q.dark + 1; if (emptied.includes(d)) q.gone = true; }
-  run.carried -= given.length; run.night++; run.phase = run.night > NIGHTS ? "tower" : "night";
+  run.emptied = emptied; run.carried -= given.length; run.night++; run.phase = run.night > NIGHTS ? "tower" : "night";
   if (!alive(run).length) { run.over = true; run.ending = "dark"; }
   return emptied;
 }
