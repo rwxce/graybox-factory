@@ -107,7 +107,7 @@ test("the one of night 1 teaches: a guard and a dodge, each told by its own line
 test("two falls running do not end it: one ember is always left to share, and going back offers the evening before the fall", async ({ page }) => {
   await open(page); await page.evaluate(() => window.__game.start(1)); const night = (n) => page.waitForFunction((k) => window.__game.state.night === k && window.__game.world && window.__game.state.screen === "play", n);
   const share = async () => { await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await page.waitForTimeout(450); await click(page, page.locator(".district:not([disabled])").first()); await press(page, "Let the night fall"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); };
-  await night(1); await page.evaluate(() => { const w = window.__game.world; w.embers = 2; w.player.z = 5; }); await share();
+  await night(1); await page.evaluate(() => { const w = window.__game.world; w.embers = w.taken = 2; w.player.z = 5; }); await share();
   for (const n of [2, 3]) { await night(n); await page.evaluate(() => { const w = window.__game.world; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell"); await press(page, "Let the night go"); await page.waitForFunction(() => window.__game.state.carried === 1); await share(); }
   await night(4); expect((await state(page)).over).toBe(false);
   await page.evaluate(() => window.__game.title()); await press(page, "Go back to an evening"); const list = page.getByRole("button", { name: /evening before/ }); await expect(list).toHaveCount(1); await expect(list).toContainText("night 2"); await click(page, list); await share(); await night(2);
