@@ -581,7 +581,36 @@ for i in range(3): p.tube("paint", [(0.62 + math.sin(a * math.tau / 14) * (0.2 +
 L = Vector((0, -1.2, 4.05)); p.tube("paint", [(0, -1.2, 5.2), (0, -1.2, 4.98)], 0.025, IRON, 5)
 p.lathe("paint", L + Vector((0, 0, 0.66)), [(0.30, 0), (0.30, 0.04), (0.14, 0.20), (0.05, 0.27)], RUST, 8, smooth=False); p.lathe("paint", L, [(0, 0), (0.24, 0), (0.26, 0.06), (0.20, 0.09)], RUST, 8, smooth=False)
 for i in range(6): a = (i + 0.5) * math.tau / 6; p.box("paint", L + Vector((math.cos(a) * 0.24, math.sin(a) * 0.24, 0.37)), (0.03, 0.03, 0.62), IRON, 0.004)
-p.lathe(I, L + Vector((0, 0, 0.08)), [(0, 0), (0.18, 0.02), (0.195, 0.29), (0.18, 0.56), (0, 0.57)], "#ffb648", 8, kind=3); done(p); R = keep
+p.lathe(I, L + Vector((0, 0, 0.08)), [(0, 0), (0.18, 0.02), (0.195, 0.29), (0.18, 0.56), (0, 0.57)], "#ffb648", 8, kind=3); done(p)
+def shut(name, own):
+    """The door of a home in the living city, shut: painted planks, iron, a knocker, and the light of the room round its edge. Fills the opening of `outside`, 1.5 wide and 2.6 high; own: hers, with a lantern over it and a red sash on the knocker."""
+    p = Piece(name); arc = lambda x, w=0.75, r=0.55: 2.05 + r * math.sqrt(max(0.0, 1 - (x / w) ** 2)); xs = [-0.75 + i * 0.125 for i in range(13)]
+    p.poly(I, [(-0.75, 0.24, 0), (0.75, 0.24, 0)] + [(x, 0.24, arc(x)) for x in xs[::-1]], "#ffb95c", [(2, 1)] * 15)  # the light: seen only where the leaf does not reach
+    p.poly("paint", [(-0.695, 0.2, 0.06), (0.69, 0.2, 0.06)] + [(x * 0.925, 0.2, arc(x) - 0.035) for x in xs[::-1]], "#1b1f22")
+    for i in range(6):
+        a, b = -0.70 + i * 0.2325 + 0.005, -0.70 + (i + 1) * 0.2325 - 0.005; m = (a + b) / 2; c = shade("#4d8496" if own else "#8fb0ad", R.uniform(0.9, 1.08)); top = [(x, arc(x, 0.735, 0.525) - 0.015) for x in (b, m, a)]
+        p.poly("paint", [(a, 0.15, 0.055), (b, 0.15, 0.055)] + [(x, 0.15, z) for x, z in top], c)
+        for x in (a, b): p.poly("paint", [(x, 0.15, 0.055), (x, 0.2, 0.055), (x, 0.2, arc(x) - 0.05), (x, 0.15, arc(x) - 0.05)], shade("#4b5c5e", 1.0))
+    p.box("paint", (0, 0.135, 0.17), (1.38, 0.035, 0.17), "#3f7082" if own else "#7a9996", 0.012)
+    for z in (0.52, 1.86):  # hinges: a strap that ends in a leaf, with its nails
+        p.box("paint", (-0.26, 0.135, z), (0.86, 0.025, 0.075), IRON, 0.008); p.box("paint", (0.20, 0.135, z), (0.13, 0.024, 0.13), IRON, 0.02, rot=(0, math.pi / 4, 0)); p.tube("paint", [(-0.70, 0.12, z - 0.09), (-0.70, 0.12, z + 0.09)], 0.028, IRON, 6)
+        for x in (-0.56, -0.30, -0.04): p.lathe("paint", (x, 0.12, z), [(0.02, 0), (0.014, 0.012), (0, 0.016)], "#7b858a", 6, M=Matrix.Rotation(math.pi / 2, 3, "X"))
+    p.lathe("paint", (0.0, 0.14, 1.42), [(0.075, 0), (0.07, 0.02), (0.035, 0.035), (0.03, 0.06), (0, 0.07)], BRASS, 10, M=Matrix.Rotation(math.pi / 2, 3, "X"))
+    p.tube("paint", [(math.sin(a * math.tau / 14) * 0.095, 0.075, 1.335 - math.cos(a * math.tau / 14) * 0.095) for a in range(15)], 0.017, BRASS, 6, cap=False)
+    p.tube("paint", [(0.55, 0.14, 1.16), (0.55, 0.07, 1.14), (0.55, 0.07, 1.00), (0.55, 0.14, 0.98)], 0.016, IRON, 5); p.box("paint", (0.55, 0.14, 0.86), (0.08, 0.02, 0.13), IRON, 0.01)
+    if own:
+        RED, RED2 = "#e0405a", "#b32c44"  # the moon takes most of it: on the screen it is the red of look.md
+        p.tube("paint", [(-0.05, 0.05, 1.245), (-0.02, 0.03, 1.215), (0.03, 0.03, 1.22), (0.06, 0.055, 1.25)], 0.032, RED, 6); p.lathe("paint", (0.005, 0.035, 1.17), [(0, 0), (0.045, 0.02), (0.05, 0.05), (0.03, 0.085), (0, 0.09)], RED2, 7)
+        for s, long, c in ((-1, 0.62, RED), (1, 0.50, RED2)):
+            rows = [((s * (0.02 + 0.10 * t) , 0.045 - 0.02 * math.sin(t * 5), 1.19 - long * t), 0.045 + 0.055 * t, 1 - t) for t in (0, 0.25, 0.5, 0.75, 1)]
+            for (a, w, u), (b, k, v) in zip(rows, rows[1:]): p.poly("paint", [(a[0] - w, a[1], a[2]), (b[0] - k, b[1], b[2] - (0.05 if v == 0 and s < 0 else 0)), (b[0] + k, b[1] - 0.01, b[2] - (0.05 if v == 0 and s > 0 else 0)), (a[0] + w, a[1] - 0.01, a[2])], c, [(0, u * 0.99), (0, v * 0.99), (0, v * 0.99), (0, u * 0.99)])
+            p.tube("paint", [(s * 0.02, 0.04, 1.19), (s * 0.13, 0.03, 1.25), (s * 0.15, 0.03, 1.17), (s * 0.02, 0.04, 1.17)], 0.022, c, 5)
+        L = Vector((0, -0.62, 2.72)); p.tube("paint", [(0, 0.05, 3.36), (0, -0.35, 3.52), (0, -0.62, 3.46), (0, -0.62, 3.30)], 0.026, IRON, 6); p.tube("paint", [(0, 0.0, 3.12), (0, -0.2, 3.24), (0, -0.33, 3.5)], 0.018, IRON, 5); p.box("paint", (0, 0.0, 3.24), (0.12, 0.05, 0.40), IRON, 0.01)
+        p.lathe("paint", L + Vector((0, 0, 0.44)), [(0.20, 0), (0.20, 0.03), (0.09, 0.13), (0.03, 0.18)], RUST, 8, smooth=False); p.lathe("paint", L, [(0, 0), (0.16, 0), (0.17, 0.04), (0.13, 0.06)], RUST, 8, smooth=False)
+        for i in range(6): a = (i + 0.5) * math.tau / 6; p.box("paint", L + Vector((math.cos(a) * 0.155, math.sin(a) * 0.155, 0.25)), (0.02, 0.02, 0.41), IRON, 0.004)
+        p.lathe(I, L + Vector((0, 0, 0.055)), [(0, 0), (0.115, 0.01), (0.125, 0.19), (0.115, 0.37), (0, 0.38)], "#ffb648", 8, kind=3)
+    done(p)
+shut("shut", False); shut("shut_own", True); R = keep
 def archway(name, w, h, top, ruin):
     p = Piece(name); leg = 1.0; D = 0.9
     for s in (-1, 1):

@@ -17,7 +17,7 @@ export function greyCity() {
   const water = new THREE.Mesh(new THREE.PlaneGeometry(180, 230).rotateX(-Math.PI / 2).translate(4, 0, -80), ink({ color: "#173b47", painted: 0.5 })); group.add(water);
   const tower = box(TOWER.x[1] - TOWER.x[0], 0.3, TOWER.z[1] - TOWER.z[0], "#5d757b", { painted: 1 }); tower.position.set(0, 299.85, 0); group.add(tower);
   const lamps = HOMES.map((h) => ({ x: h.hearth.x + h.out.x * 2, y: h.y + 1.6, z: h.hearth.z + h.out.z * 2, reach: 6, id: h.id }));
-  return { group, lamps, sea(night) { for (const n of mouths) n.visible = night < n.userData.night; }, home(id, state) { const on = state === "lit" || state === "given"; windows[id].visible = on; lamps.find((l) => l.id === id).reach = on ? 6 : 0; }, pull() {}, update(dt, v) { water.position.y = v.water; water.visible = !v.alive; }, ripple() {} };
+  return { group, lamps, sea(night) { for (const n of mouths) n.visible = night < n.userData.night; }, home(id, state) { const on = state === "lit" || state === "given"; windows[id].visible = on; lamps.find((l) => l.id === id).reach = on ? 6 : 0; }, pull() {}, rope() {}, update(dt, v) { water.position.y = v.water; water.visible = !v.alive; }, ripple() {} };
 }
 const floor = (x, z) => open(x, z, 5) || BLOCKS.some((b) => x >= b.x[0] && x <= b.x[1] && z >= b.z[0] && z <= b.z[1]) || HOMES.some((h) => [h.sill, h.room].some((r) => x >= r.x[0] - 0.01 && x <= r.x[1] + 0.01 && z >= r.z[0] - 0.01 && z <= r.z[1] + 0.01));
 

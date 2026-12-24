@@ -121,6 +121,8 @@ export function layout() {
   const far = random(23); for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2 + far() * 0.1, x = 6 + Math.cos(a) * (72 + far() * 9), z = -76 + Math.sin(a) * (100 + far() * 9); if (z > 6 && Math.abs(x) < 26) continue; const p = ["bayE_far", "bayC_far", "arch", "bayB_far", "bayE_far"][Math.floor(far() * 5)], k = 1.5 + far() * 0.9; put(p, x, -0.6, z, -a - Math.PI / 2 + (far() - 0.5) * 0.7, { sx: k, sy: k * (0.85 + far() * 0.4), sz: k, kind: "back" }); }
   // The ropes, last, so the dice of the rest stay as they were. Only the one of tonight is ever shown.
   for (const [n, h] of Object.entries(HANGS)) if (Number(n) < 5) put("rope", h.x, h.y, h.z, h.turn, { night: h.night, kind: "rope", rope: n === "4" ? [4, 5] : [Number(n)] });
+  // A shut door for every home: only the living city has them, for there somebody is in.
+  for (const h of homes) { const [x, z] = spot(h.wall, h.at); put(h.id === "own" ? "shut_own" : "shut", x, h.y, z, turnOf(h.wall.out), { night: h.night, kind: "door", side: h.flip, own: h.id === "own" }); }
   return { items, solid, homes };
 }
 
