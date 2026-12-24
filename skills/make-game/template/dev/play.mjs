@@ -352,7 +352,7 @@ async function session(dir) {
     else if (a.verb === "down" && ["left", "right"].includes(a.key)) { if (plan.touch) wrong("a mouse button is for a computer: open with --pc"); await page.mouse.down({ button: a.key }); buttons.add(a.key); }
     else if (a.verb === "left" || a.verb === "right") { await page.mouse.down({ button: a.verb }); await sleep(a.stay); await page.mouse.up({ button: a.verb }); }
     else if (a.verb === "lookby") {
-      const held = await page.evaluate(() => Boolean(document.pointerLockElement)), steps = Math.max(3, Math.round(Math.hypot(...a.by) / 40)), from = hand;
+      const held = await page.evaluate(() => Boolean(document.pointerLockElement)), steps = Math.max(3, Math.round(Math.hypot(...a.by) / 25)), from = hand; // small steps, as a hand: kit/mouse.js drops a big first one
       for (let i = 1; i <= steps; i++) { await travel(from[0] + (a.by[0] * i) / steps, from[1] + (a.by[1] * i) / steps); await sleep(12); }
       if (!held) say.more = "(the game does not hold the mouse now: the pointer only moved over the page)";
     } else if (a.verb === "down" && a.key) { await page.keyboard.down(a.key); keys.add(a.key); }

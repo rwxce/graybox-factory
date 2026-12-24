@@ -81,7 +81,7 @@ test("the mouse is asked for once per start, kept through a choice, and a choice
   await page.mouse.down();
   await page.evaluate(() => choose());
   await expect(page.locator("#pointer")).toBeVisible();
-  await page.mouse.move(640, 360, { steps: 4 });
+  await page.mouse.move(640, 360, { steps: 20 }); // in small steps, as a hand does
   await page.mouse.up();
   expect((await read()).picked).toBe(0);
 
@@ -95,6 +95,64 @@ test("the mouse is asked for once per start, kept through a choice, and a choice
   expect(await read()).toMatchObject({ freed: 1, held: false });
   await page.mouse.click(640, 100);
   expect(await read()).toMatchObject({ asks: 2, refused: 0, held: true });
+});
+
+test("the way the mouse went while it was free never reaches the game, and a small first movement does", async ({ page }) => {
+  // No headless browser grants the mouse, so holding it is made up here. The movements are real ones.
+  await open(page, `<canvas id="game" style="position:fixed;inset:0;width:100%;height:100%"></canvas><script type="module">
+    import { createMouse } from "/mouse.js";
+    const canvas = document.getElementById("game");
+    let lock = null;
+    window.asking = false;
+    const change = (to) => { lock = to; document.dispatchEvent(new Event("pointerlockchange")); };
+    Object.defineProperty(document, "pointerLockElement", { get: () => lock });
+    canvas.requestPointerLock = async () => change(canvas);
+    document.exitPointerLock = () => change(null);
+    // A game may read either event, and may have begun to listen before the kit.
+    window.turned = { mousemove: 0, pointermove: 0 };
+    for (const type in turned) addEventListener(type, (e) => { if (lock) turned[type] += e.movementX; });
+    const mouse = createMouse(canvas, { choosing: () => asking, onFreed: () => {} });
+    Object.assign(window, { grab: mouse.grab, free: mouse.release });
+    const loop = () => { mouse.update(); requestAnimationFrame(loop); }; loop();
+    window.ready = true;
+  </script>`);
+  const turned = () => page.evaluate(() => { const was = { ...window.turned }; for (const type in was) window.turned[type] = 0; return was; });
+  const both = (px) => ({ mousemove: px, pointermove: px });
+  const hold = async () => {
+    await page.waitForTimeout(120); // two requests closer than 100 ms count as one
+    await page.evaluate(() => { free(); grab(); });
+  };
+  await page.mouse.move(100, 300);
+
+  await hold();
+  await page.waitForTimeout(600); // the hand rests after the click
+  await page.mouse.move(1100, 300);
+  expect(await turned(), "a big first movement").toEqual(both(0));
+  await page.mouse.move(1120, 300);
+  expect(await turned(), "the one after it").toEqual(both(20));
+
+  await hold();
+  await page.mouse.move(1108, 300);
+  expect(await turned(), "a small first movement").toEqual(both(-12));
+  await page.mouse.move(708, 300);
+  expect(await turned(), "a fast turn later on").toEqual(both(-400));
+
+  // An event that carries no movement is not the first movement.
+  await hold();
+  await page.evaluate(() => { for (const E of [PointerEvent, MouseEvent]) document.body.dispatchEvent(new E(E === MouseEvent ? "mousemove" : "pointermove", { bubbles: true, pointerType: "mouse" })); });
+  await page.mouse.move(108, 300);
+  expect(await turned(), "a big one after an empty one").toEqual(both(0));
+
+  // Over a choice, the pointer the game draws stays where it starts, and then follows the hand.
+  await page.evaluate(() => { asking = true; });
+  await hold();
+  await expect(page.locator("#pointer")).toBeVisible();
+  const place = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => { const b = document.getElementById("pointer").getBoundingClientRect(); done([b.x, b.y]); }))));
+  const [x, y] = await place();
+  await page.mouse.move(608, 600);
+  expect(await place()).toEqual([x, y]);
+  await page.mouse.move(618, 605);
+  expect(await place()).toEqual([x + 10, y + 5]);
 });
 
 test("with a thumb on the stick, every button answers another finger, and a short tap lasts as long as its verb needs", async ({ browser }) => {
