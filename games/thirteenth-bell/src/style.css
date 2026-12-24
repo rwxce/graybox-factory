@@ -2,6 +2,7 @@
 @import "@fontsource/shippori-mincho/latin-700.css";
 /* Night, bone, ember: the colours of design/look/look.md. Orange is somebody's light, so only embers and what hands them out wear it. */
 :root { --night: #0b1622; --stone: #1f4a57; --mist: #7fa8a3; --bone: #d9cdb4; --ember: #ffab3d; --sash: #a3283a; --ink: #f0e7d3; --dim: #9fb8b3; --panel: rgba(9, 19, 29, 0.86); }
+html { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--ink); font: 500 17px/1.4 "Shippori Mincho", Georgia, serif; -webkit-text-size-adjust: 100%; }
 canvas#game { display: block; position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }

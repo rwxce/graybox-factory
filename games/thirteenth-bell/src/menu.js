@@ -35,7 +35,7 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     credits: () => [sheet(el("h2", { textContent: t("credits") }), text(t("creditsText")), el("nav", {}, [toBack()]))],
     dawns: () => [sheet(el("h2", { textContent: t("dawns") }), el("nav", {}, [...act.dawnList().map((n) => button(t(n >= 5 ? "dawnLast" : "dawnOf", { n: n + 1 }), () => act.toDawn(n))), toBack()]))],
     pause: () => [sheet(el("h2", { textContent: t("paused") }), el("nav", {}, [button(t("resume"), resume), act.inNight() && button(t("map"), () => open("map")), act.inNight() && button(t("again"), act.again), button(t("settings"), () => open("settings")), button(t("quit"), act.quit)]))],
-    map: () => { const c = el("canvas"), k = drawMap(c); return [sheet(el("h2", { textContent: t("map") }), c, text(k ? t("mapKey") : t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
+    map: () => { const c = el("canvas"), k = drawMap(c); return [sheet(el("h2", { textContent: t("map") }), c, text(k === "own" ? t("mapOwn") : k ? t("mapKey") : t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
     talk: () => {
       const { lines, at = 0 } = data.talk, line = lines[at], words = el("p", { className: "words" }), face = el("div", { className: "face" });
       if (faces[line.who]) face.style.backgroundImage = `url("${faces[line.who]}")`; else face.hidden = true;

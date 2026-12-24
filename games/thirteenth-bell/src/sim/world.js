@@ -77,7 +77,8 @@ export function createAlive(run, rnd) {
   w.folk = spots.map(([x, z], i) => ({ id: i, x, z, yaw: rnd() * 6.28, home: { x, z }, afraid: 0, kind: i % 4, phase: rnd() * 6 })); return w;
 }
 function stepAlive(w, input, dt) {
-  const p = w.player; w.time += dt; w.guard.up = false; move(w, { ...input, cover: false, run: input.run }, dt, 0); w.breath = 100;
+  const p = w.player, was = { x: p.x, z: p.z }; w.time += dt; w.guard.up = false; move(w, { ...input, cover: false, run: input.run }, dt, 0); w.breath = 100;
+  if (homeAt(p.x, p.z)) { if (homeAt(was.x, p.z)) p.z = was.z; if (homeAt(p.x, p.z)) Object.assign(p, was); } // people live here: one knocks
   for (const f of w.folk) {
     const d = far(p, f), scared = d < 7.5 && sees(f, p, 4); f.afraid = clamp(f.afraid + (scared ? dt * 3 : -dt * 0.5));
     if (scared && f.afraid > 0.6 && !f.told) { f.told = true; say(w, "stirs", { ...f, y: 1.5 }, { folk: true }); if (!w.shunned) { w.shunned = true; w.says = "shut"; } }
