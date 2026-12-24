@@ -14,6 +14,11 @@ export const SWING_SECONDS = 0.36; // fixed: a strike, whole
 const SWING = SWING_SECONDS;
 const SWING_HIT = 0.1; // fixed: when the blade arrives
 
+/** Lighting the lantern, seconds from the press: the match is struck, the flame catches, the light is whole. The first time of a story is seen slowly; after that she knows how. */
+export const LAMP = { full: { strike: 1, catch: 2, end: 3.1 }, quick: { strike: 0.18, catch: 0.52, end: 0.9 } }; // fixed: drawings of the hands
+export const lampTimes = (l) => (l.full ? LAMP.full : LAMP.quick);
+const LIT = { on: true, lit: true, t: 9, full: false, struck: true }, DARK = { on: false, lit: false, t: 9, full: false, struck: false };
+
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /** The yaw that looks from a to b. 0 is north. */
@@ -51,10 +56,10 @@ export function createNight(run, night, rnd) {
   const w = {
     night, time: 0, stroke: 0, water: 0, outcome: null, hard: HARD[night], give,
     player: { x: start.x, z: start.z, y: ground(start.x, start.z, night), yaw: start.yaw, pitch: 0, vx: 0, vz: 0, stride: 0 },
-    wounds: 0, maxWounds: 3 + (give.infirmary ? 1 : 0), breath: 100, embers: tower ? 0 : run.carried, beam: !!run.kept, covered: false, seen: false,
+    wounds: 0, maxWounds: 3 + (give.infirmary ? 1 : 0), breath: 100, embers: tower ? 0 : run.carried, beam: !!run.kept, lamp: { ...(tower ? LIT : DARK) }, seen: false, // every night begins at the steps with the lantern down; on the tower it is up already
     guard: { up: false, since: 9, down: 9 }, dodge: { t: 9, x: 0, z: 0, next: 0 }, swing: { t: 9, hit: true, side: 1, stun: 0 }, hurt: 9,
     hand: { kind: null, id: null, t: 0, need: 1 }, can: null, broken: 0, spared: 0, finished: 0, foes: [], turnOf: null, wait: 0,
-    homes: Object.fromEntries(Object.entries(run.homes).map(([id, h]) => [id, { ...h }])), taken: 0, given: 0, captain: "", captainAt: null, calm: 0, risen: 0, sealed: night === 4, tales: [...run.tales], lesson: { ...(run.lesson ?? LEARNT) }, slow: false, events: [], was: { strike: false, dodge: false, guard: false }, decisions: 0,
+    homes: Object.fromEntries(Object.entries(run.homes).map(([id, h]) => [id, { ...h }])), taken: 0, given: 0, captain: "", captainAt: null, calm: 0, risen: 0, sealed: night === 4, tales: [...run.tales], lesson: { ...(run.lesson ?? LEARNT) }, slow: false, events: [], was: { strike: false, dodge: false, guard: false, lamp: false }, decisions: 0,
   };
   if (tower) w.foes.push(foe({ id: "nil", captain: true, need: 5, x: 0, z: -4, yaw: Math.PI, state: "circle", length: 2.2, at: [[0, -4]] }));
   else {
@@ -77,7 +82,7 @@ export function createAlive(run, rnd) {
   w.folk = spots.map(([x, z], i) => ({ id: i, x, z, yaw: rnd() * 6.28, home: { x, z }, afraid: 0, kind: i % 4, phase: rnd() * 6 })); return w;
 }
 function stepAlive(w, input, dt) {
-  const p = w.player, was = { x: p.x, z: p.z }; w.time += dt; w.guard.up = false; move(w, { ...input, cover: false, run: input.run }, dt, 0); w.breath = 100;
+  const p = w.player, was = { x: p.x, z: p.z }; w.time += dt; w.guard.up = false; lamp(w, input, dt); move(w, input, dt, 0); w.breath = 100;
   if (homeAt(p.x, p.z)) { if (homeAt(was.x, p.z)) p.z = was.z; if (homeAt(p.x, p.z)) Object.assign(p, was); } // people live here: one knocks
   for (const f of w.folk) {
     const d = far(p, f), scared = d < 7.5 && sees(f, p, 4); f.afraid = clamp(f.afraid + (scared ? dt * 3 : -dt * 0.5));
@@ -102,8 +107,10 @@ export function waterAt(time) {
   const s = tune.strokeSeconds, from = (tune.riseFrom - 1) * s, to = (STROKES - 1) * s, t = clamp((time - from) / (to - from));
   return 0.07 + (tune.waterTop - 0.07) * t ** 1.25 + Math.max(0, time - to) / s * 0.7;
 }
+/** A lantern as it was before it could be lowered, or as a saved night left it: up and lit. */
+export const lampOf = (w) => (w.lamp ??= { ...LIT });
 /** How far away the light gives you away. */
-export const sight = (w) => (w.covered ? tune.sightCovered : tune.sightBase + tune.sightEmber * w.embers);
+export const sight = (w) => (!w.lamp.lit ? tune.sightDark : tune.sightBase + tune.sightEmber * w.embers);
 
 /** One fixed step. input: see the contract. */
 export function step(w, input, dt) {
@@ -120,7 +127,7 @@ export function step(w, input, dt) {
     if (w.time >= STROKES * tune.strokeSeconds) return finish(w, w.sealed ? "below" : "sea");
   }
   const depth = Math.max(0, w.water - p.y); p.depth = depth;
-  move(w, input, dt, depth);
+  lamp(w, input, dt); move(w, input, dt, depth);
   fight(w, input, dt);
   hands(w, input, dt);
   captainComes(w); surface(w, dt);
@@ -151,16 +158,27 @@ function bodies(w) {
   for (const f of w.foes) if (f.touched && far(p, f) > TOUCH + 0.4) f.touched = false;
 }
 
+// ---- the lantern ----
+/** One press lights and raises it, another lowers it and puts it out. Whatever the right hand is asked to do comes first: the match goes out, and she strikes another when the hand is free. */
+function lamp(w, input, dt) {
+  const l = w.lamp, press = input.lamp && !w.was.lamp; w.was.lamp = !!input.lamp; l.t += dt;
+  if (press && w.alive) { if (l.t > 1.2) { l.t = 0; say(w, "lampNo"); } return; } // all the light of that city is theirs
+  if (press) { Object.assign(l, { on: !l.on, t: 0, struck: false, full: !l.on && !w.lesson.lamp }); if (!l.on) l.lit = false; say(w, l.on ? "lampUp" : "lampDown", null, { full: l.full }); }
+  if (!l.on || l.lit) return;
+  if (w.guard.up || w.dodge.t < tune.dodgeSafe || w.swing.t < SWING || w.hand.kind || w.hurt < 0.4) { Object.assign(l, { t: 0, struck: false, full: false }); return; }
+  const at = lampTimes(l); if (!l.struck && l.t >= at.strike) { l.struck = true; say(w, "match", null, { full: l.full }); }
+  if (l.t >= at.catch) { l.lit = true; w.lesson.lamp = 1; say(w, "lampLit", null, { full: l.full }); }
+}
+
 // ---- the body ----
 function move(w, input, dt, depth) {
   const p = w.player, busy = w.hand.kind !== null, len = Math.hypot(input.mx, input.mz), k = len > 1 ? 1 / len : 1;
   if (!input.look || !busy) { p.yaw = input.yaw ?? p.yaw; p.pitch = input.pitch ?? p.pitch; }
   const s = Math.sin(p.yaw), c = Math.cos(p.yaw), mx = input.mx * k, mz = input.mz * k;
   let x = mx * c - mz * s, z = -mx * s - mz * c; // mz forward, mx right
-  if (input.cover !== w.covered) { w.covered = !!input.cover; say(w, w.covered ? "cover" : "uncover"); }
   const wantsRun = input.run && len > 0.1 && mz > -0.2, runs = wantsRun && w.breath > 3 && !w.guard.up && !w.winded;
   if (w.breath <= 3) w.winded = true; else if (w.breath > 28) w.winded = false;
-  let speed = tune.walk * (1 - tune.emberWeight * w.embers) * (1 - tune.waterSlow * clamp((depth - 0.12) / 0.9)) * (runs ? tune.run : 1) * (w.guard.up ? 0.55 : 1) * (busy ? 0 : 1) * (w.swing.t < SWING ? 0.6 : 1) * (w.covered ? 0.85 : 1);
+  let speed = tune.walk * (1 - tune.emberWeight * w.embers) * (1 - tune.waterSlow * clamp((depth - 0.12) / 0.9)) * (runs ? tune.run : 1) * (w.guard.up ? 0.55 : 1) * (busy ? 0 : 1) * (w.swing.t < SWING ? 0.6 : 1) * (w.lamp.lit || w.alive ? 1 : w.lamp.on ? 0.7 : 0.85);
   if (ground(p.x, p.z, w.night) > 0.02) speed *= 0.8;
   w.running = runs && !busy;
   w.dodge.t += dt; w.dodge.next -= dt;
@@ -171,7 +189,7 @@ function move(w, input, dt, depth) {
   if (w.running) w.breath -= tune.breathRun * dt; else if (!w.guard.up && w.dodge.t > 0.5 && w.swing.t > 0.5) w.breath += tune.breathBack * dt * (depth > 0.6 ? 0.75 : 1);
   w.breath = clamp(w.breath, 0, 100); w.hurt += dt;
   // How loud you are, in metres.
-  w.noise = w.dodge.t < 0.3 || w.swing.t < 0.3 ? 8 : went < 0.002 ? 0 : w.running ? 12 : (depth > 0.35 ? 6 : 3.2) * (w.covered ? 0.5 : 1); // under cover she goes softly too
+  w.noise = w.dodge.t < 0.3 || w.swing.t < 0.3 ? 8 : went < 0.002 ? 0 : w.running ? 12 : (depth > 0.35 ? 6 : 3.2) * (w.lamp.on ? 1 : 0.5); // in the dark she goes softly too
 }
 
 function spend(w, cost) { if (w.breath < cost) { say(w, "winded"); return false; } w.breath -= cost; return true; }
@@ -296,12 +314,12 @@ function hands(w, input, dt) {
 }
 
 // ---- the Drowned ----
-/** The light calls them. When nothing has happened for a while somebody rises from the water, between you and the way out: sooner with a fuller lantern, much later with it covered. */
+/** The light calls them. When nothing has happened for a while somebody rises from the water, between you and the way out: sooner with a fuller lantern, much later with it down. */
 function surface(w, dt) {
   if (w.night === "tower" || (w.night < 2 && (!learnt(w) || w.embers < 3 || w.risen))) return; // the first night only greed calls one, and only one
   const p = w.player, busy = w.hand.kind || w.foes.some((f) => hunting(f) || ["surface", "kneel", "search"].includes(f.state));
   if (busy) { w.calm = 0; return; }
-  w.calm += dt * (w.covered ? 0.3 : 1);
+  w.calm += dt * (w.lamp.lit ? 1 : 0.3);
   if (w.calm < tune.surfaceAfter + (w.beam ? tune.beamCalm : 0) - tune.surfaceEmber * w.embers || homeAt(p.x, p.z) || p.z > -14) return;
   w.calm = 0; const many = w.embers >= 5 ? 2 : 1;
   for (let k = 0; k < many; k++) rise(w, 11 + (w.risen % 3) * 1.5 + k * 2.5);
@@ -337,7 +355,7 @@ function think(w, f, dt) {
     case "gone": return;
     case "wait": // night 1: he lets you look at him, and comes when you are in the street
       if (d < 26) look(f, yawTo(f, p), 1.5 * dt);
-      if ((w.time > 11 || d < 14) && !homeAt(p.x, p.z) && p.z < -6 && w.time < STROKES * tune.strokeSeconds * 0.6) { f.notice = 1; go(f, "come"); w.decisions++; say(w, "noticed", f, { id: f.id }); } return;
+      if ((w.lamp.lit || w.time > 45) && (w.time > 11 || d < 14) && !homeAt(p.x, p.z) && p.z < -6 && w.time < STROKES * tune.strokeSeconds * 0.6) { f.notice = 1; go(f, "come"); w.decisions++; say(w, "noticed", f, { id: f.id }); } return;
     case "surface": f.sunk = 1 - clamp(f.t / f.length); look(f, yawTo(f, p), 3 * dt); if (f.t > f.length) { f.sunk = 0; f.notice = 1; go(f, "come"); } return;
     case "spared":
       if (f.captain && f.t > f.length) go(f, "gone");

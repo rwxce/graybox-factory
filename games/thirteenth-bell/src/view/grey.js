@@ -34,7 +34,7 @@ export async function greyHands() {
   const group = new THREE.Group(), mk = (w, h, d, c, o) => { const m = box(w, h, d, c, { near: true, ...o }); group.add(m); return m; }, left = mk(0.09, 0.1, 0.4, "#c98f6b"), lamp = mk(0.13, 0.2, 0.13, "#4a3a2a", { glow: "#8a4a10" }), right = mk(0.09, 0.1, 0.4, "#c98f6b"), blade = mk(0.05, 0.42, 0.015, "#aeb9b4", { rim: 1 }); let g = 0, r = 0;
   return { group, update(dt, s) {
     const k = 1 - Math.exp(-dt * 24), w = Math.min(1, s.aspect / 1.5); g += (s.guard - g) * k; r += (s.reach - r) * k; const bob = Math.sin(s.walk.phase * 6.28) * 0.012 * s.walk.amount, sw = s.swing === null ? 0 : Math.sin(Math.min(1, s.swing * 1.6) * Math.PI);
-    left.position.set(-0.3 * w, -0.2 + bob, -0.5); lamp.position.set(-0.24 * w, -0.3 + bob - (s.covered ? 0.12 : 0), -0.6); lamp.material.uniforms.uGlow.value.set(1, 0.6, 0.2).multiplyScalar(s.covered ? 0 : 0.15 + s.embers * 0.17);
+    left.position.set(-0.3 * w, -0.2 + bob, -0.5); lamp.position.set(-0.24 * w, -0.3 + bob - (s.lamp && !s.lamp.on ? 0.5 : 0), -0.6); lamp.material.uniforms.uGlow.value.set(1, 0.6, 0.2).multiplyScalar((s.lamp && !s.lamp.lit) ? 0 : 0.15 + s.embers * 0.17);
     right.position.set((0.3 - 0.2 * g - 0.24 * r) * w - sw * 0.3 * s.swingSide, -0.22 - bob + 0.1 * g, -0.5 - 0.15 * r); blade.visible = r < 0.5; blade.position.set(right.position.x - 0.02 - 0.12 * g, right.position.y + 0.2 - 0.08 * g, -0.72 - sw * 0.2); blade.rotation.set(0, 0, 0.25 + 1.2 * g + sw * 1.6 * s.swingSide);
   } };
 }

@@ -25,7 +25,7 @@ export function createFrame(canvas, { quality = 2 } = {}) {
     uLine: { value: 1 }, // strength of the lines drawn from the world itself
     uGlowAmount: { value: 0.85 }, uVignette: { value: 0.4 }, uGrain: { value: 0.05 },
     uFade: { value: new THREE.Vector4(0, 0, 0, 0) }, // a flat colour over everything: rgb, amount
-    uBlood: { value: 0 }, uBlind: { value: 0 }, uDrown: { value: 0 }, // a wound, a covered lantern, under water: 0 to 1
+    uBlood: { value: 0 }, uBlind: { value: 0 }, uDrown: { value: 0 }, // a wound, a lantern put out, under water: 0 to 1
     uSide: { value: new THREE.Vector2(0, 0) }, // ink running in from the left and from the right: somebody unseen is there
   };
   const last = pass(/* glsl */ `
@@ -55,7 +55,7 @@ void main() {
   float grain = texture(uPaint, uv * vec2(5.0, 2.8)).g - 0.5; c *= 1.0 + grain * uGrain * 2.0;
   vec2 q = vUv - 0.5; float v = dot(q, q);
   c *= 1.0 - uVignette * smoothstep(0.18, 0.62, v);
-  c = mix(c, c * vec3(0.25, 0.32, 0.38), uBlind * smoothstep(0.0, 0.32, v) );
+  { float own = smoothstep(0.42, 0.75, max(c.r, c.g)); c = mix(c, c * mix(vec3(0.16, 0.24, 0.31), vec3(0.8), own), uBlind * (0.62 + 0.38 * smoothstep(0.0, 0.3, v))); } // in the dark only what shines by itself is left: windows, a blade, foam
   float drip = texture(uPaint, vUv * vec2(1.5, 0.6) + vec2(0.0, uTime * 0.02)).r;
   c = mix(c, vec3(0.64, 0.157, 0.227), uBlood * smoothstep(0.16, 0.5, v + (drip - 0.5) * 0.3) * 0.85);
   float l = uSide.x * smoothstep(0.16, 0.0, vUv.x + (drip - 0.5) * 0.12), r = uSide.y * smoothstep(0.84, 1.0, vUv.x + (drip - 0.5) * 0.12);

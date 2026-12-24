@@ -86,6 +86,13 @@ void main() {
   float shine = mix(0.96, 0.24, lens) * mix(1.0, mix(0.30, 0.8, far), film); shine *= 1.0 - uDry * mix(0.93, 0.6, film < 0.5 ? 1.0 : 0.0);
   float laid = (1.0 - film * 0.75) * (1.0 - uDry * 0.85);
   vec3 c = mix(mix(under, rock, film), mirror, shine);
+  // The pool of the lantern on the wet paving: two rings with an edge, the bright one where she stands, as wide as the light is strong.
+  if (uEmber.w > 0.0) {
+    float gone = length((vWorld - uEmber.xyz) * vec3(1.0, 0.4, 1.0)) + (big - 0.5) * 0.9 + (a - 0.5) * 0.4, w = fwidth(gone) + 0.06, near2 = uEmber.w * 0.75 + 2.4, out3 = uEmber.w * 1.1 + 3.2, pool = 0.40 * smoothstep(out3 + w, out3 - w, gone) + 0.34 * smoothstep(near2 + w, near2 - w, gone) + 0.26 * smoothstep(near2, 1.0, gone);
+    float thin = exp(-max(0.0, depth - 0.1) * 4.5); // where the water is deep the stones are not seen: only its skin warms
+    pool *= smoothstep(0.0, 5.0, uEmber.w); c = mix(c, fired(stone.rgb) * 1.3 + mirror * 0.25 + vec3(0.060, 0.031, 0.010), pool * (0.66 + 0.16 * film) * thin * (1.0 - uDry * 0.6));
+    c = mix(c, c * vec3(1.35, 1.0, 0.72) + vec3(0.030, 0.014, 0.0), pool * 0.6 * (1.0 - thin));
+  }
   // Pen strokes of pale sky on the crests, sparse.
   float cell = floor(round2 * 44.0), ink2 = strokes(fract(round2 * 44.0) - 0.5, rows * 1.25 + cell * 3.7, 0.26, 21.0 + mod(cell, 31.0), 0.86); c = mix(c, mix(uMistLow, uLow, 0.45), ink2 * 0.20 * laid * smoothstep(1.2, 0.35, q));
   c = mix(c, uMoonColor * vec3(0.62, 0.86, 0.87), moonlit * 0.82 * laid); c = mix(c, mix(uEmberColor, vec3(0.90, 0.43, 0.15), 0.5), burn * 0.88 * laid);

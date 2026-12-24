@@ -33,10 +33,10 @@ Clips of `drowned.glb`, all at 24 fps, **held poses**: long wind-up that arrives
 `Idle` 3 loop · `Walk` 1.6 loop, 1.3 m/s, heavy · `Search` 2.4 loop · `LightWind` 1 (sword drawn back to its right shoulder) · `LightBlow` 0.4 (cut across) · `HeavyWind` 1 (both hands, sword straight over the head: another silhouette altogether) · `HeavyBlow` 0.5 (down to the ground) · `Open` 1.2 (thrown back, chest open, sword arm wide) · `Kneel` 1 (falls to its knees and stays, head down, on the sword) · `End` 1.6 (from the knees, falls to one side) · `Spared` 2.4 (from the knees, looks up, stands).
 
 ## The sim: `src/sim/world.js` (lead)
-`createNight(run, night, rng)` → a plain object: `{ time, stroke, water, player: { x, z, yaw, pitch, y }, wounds, maxWounds, breath, embers, covered, seen, guard, dodge, swing, foes: [{ id, x, z, yaw, state, t, length, kind, blow, breaks, need, armour, spared }], homes: { id: { state, left } }, events: [] }`; `step(world, input, dt)`. 
+`createNight(run, night, rng)` → a plain object: `{ time, stroke, water, player: { x, z, yaw, pitch, y }, wounds, maxWounds, breath, embers, lamp: { on, lit, t, full, struck }, seen, guard, dodge, swing, foes: [{ id, x, z, yaw, state, t, length, kind, blow, breaks, need, armour, spared }], homes: { id: { state, left } }, events: [] }`; `step(world, input, dt)`. 
 Foe states: `idle walk search come circle wind blow rest open kneel ending spared gone`; `t` counts seconds in the state and `length` is how long it lasts.
-Input: `{ mx, mz, yaw, pitch, run, strike, guard, dodge, hand, cover }`; strike and dodge are true for one step, the others while held.
+Input: `{ mx, mz, yaw, pitch, run, strike, guard, dodge, hand, lamp }`; strike and dodge are true for one step, the others while held. `lamp` is a press: only its edge counts.
 Events are `{ name, x, y, z, ... }`; the list with its answers is `design/feel.md`.
 
 ## `window.__game`
-`state` as in `GAME.md` (`ready screen night stroke water wounds breath embers covered seen foes broken spared finished homesDark districts captain ending over`), `start(night?)`, `setInput(partial)`, `view(id)` for the target shots, `menu`, `feel`, `world`, `run`.
+`state` as in `GAME.md` (`ready screen night stroke water wounds breath embers lit lamp seen foes broken spared finished homesDark districts captain ending over`), `start(night?)`, `setInput(partial)`, `view(id)` for the target shots, `menu`, `feel`, `world`, `run`.

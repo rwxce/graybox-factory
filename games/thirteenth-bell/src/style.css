@@ -15,14 +15,14 @@ button, input { font: inherit; color: inherit; }
 #wounds { position: absolute; left: max(18px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); display: flex; gap: 3px; opacity: 0; transition: opacity 0.6s; } #wounds.shown { opacity: 1; }
 #wounds svg { width: 22px; height: 46px; fill: #a3283a; stroke: #0b1622; stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; } #wounds .fold { fill: none; stroke: #5e1424; stroke-width: 1.4; } #wounds .cut { fill: #4b2028; opacity: 0.8; }
 #hint, #line { position: absolute; left: 50%; translate: -50% 0; text-align: center; text-wrap: balance; text-shadow: 0 0 6px var(--night), 0 1px 3px var(--night), 0 0 18px var(--night); transition: opacity 0.35s; }
-#hint { top: calc(16px + env(safe-area-inset-top)); width: min(560px, calc(100vw - 210px)); color: var(--dim); font-size: 17px; }
+#hint { top: calc(16px + env(safe-area-inset-top)); width: min(560px, calc(100vw - 210px)); color: var(--ink); font-size: 20px; line-height: 1.6; }
 #kept { position: absolute; left: 50%; top: calc(76% + 14px); translate: -50% 0; opacity: 0; font-size: 16px; color: var(--ink); text-shadow: 0 0 6px var(--night), 0 1px 3px var(--night); padding-left: 16px; } #kept::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 8px; height: 11px; border-radius: 50% 50% 46% 46%; background: var(--ember); }
 #hold { position: absolute; left: 50%; top: 62%; translate: -50% 0; width: 132px; height: 7px; padding: 1px; background: var(--night); border: 1px solid var(--bone); opacity: 0; transition: opacity 0.15s; } #hold i { display: block; height: 100%; background: var(--bone); transform-origin: 0 0; scale: 0 1; }
-#hint b { color: var(--ink); font-weight: 700; }
+#hint b { color: var(--ink); font-weight: 700; padding: 1px 9px 2px; margin: 0 2px; border: 1.5px solid var(--bone); border-radius: 5px; background: rgba(9, 19, 29, 0.72); white-space: nowrap; }
 #line { bottom: calc(9vh + env(safe-area-inset-bottom)); width: min(720px, 86vw); font-size: clamp(18px, 2.4vw, 24px); }
 #line em { display: block; font-style: normal; font-size: 0.72em; color: var(--mist); letter-spacing: 0.04em; }
-.touching #line { bottom: auto; top: calc(66px + env(safe-area-inset-top)); width: min(560px, 80vw); font-size: 17px; }
-.touching #hint { font-size: 15px; }
+.touching #line { bottom: auto; top: calc(max(66px, var(--under-hint, 0px) + 24px) + env(safe-area-inset-top)); width: min(560px, 80vw); font-size: 17px; }
+.touching #hint { font-size: 16.5px; }
 
 /* the thumbs */
 #touch { position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -36,6 +36,8 @@ button, input { font: inherit; color: inherit; }
 #touch button.main { width: 84px; height: 84px; } #touch button.main svg { width: 34px; height: 34px; } #touch button.main span { font-size: 12px; }
 #touch button.pause { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 46px; height: 46px; }
 #touch button.ready { border-color: var(--bone); border-width: 3px; background: rgba(217, 205, 180, 0.24); }
+#touch { transition: opacity 0.25s; } #touch.aside { opacity: 0.22; } /* both hands are at the lantern: the buttons stand back, and still work */
+#touch button.burns svg { color: var(--ember); }
 #touch button.held { background: rgba(217, 205, 180, 0.45); }
 
 /* screens */
@@ -55,7 +57,7 @@ button, input { font: inherit; color: inherit; }
 /* an ember beside it: the only light of the menu, there from the start, whatever the pointer does */
 .screen-title nav .first::before { content: ""; position: absolute; left: 22px; top: 50%; translate: 0 -54%; width: 24px; height: 32px; border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%; background: radial-gradient(circle at 50% 72%, #fff0c2 0 18%, var(--ember) 42%, #e06a1c 100%); box-shadow: 0 0 22px 5px rgba(255, 171, 61, 0.5); }
 .screen-title nav .first { } /* first and larger, never lit: nothing looks chosen until the player moves */
-.screen-title .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.screen-title .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .screen-title .row > :last-child:nth-child(odd) { grid-column: 1 / 3; }
 .fields { display: grid; gap: 10px; } .fields label { display: grid; grid-template-columns: 1fr minmax(110px, 170px); gap: 14px; align-items: center; min-height: 34px; }
 .fields input[type="range"] { width: 100%; accent-color: var(--bone); height: 30px; } .fields input[type="checkbox"] { width: 26px; height: 26px; accent-color: var(--bone); justify-self: end; }
 .langs { display: flex; gap: 8px; justify-content: end; } .langs button { padding: 6px 12px; min-height: 40px; } .langs button[aria-pressed="true"] { border-color: var(--bone); background: var(--stone); }

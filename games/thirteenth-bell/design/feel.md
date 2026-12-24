@@ -36,7 +36,11 @@ Emitted by the sim (`w.events`) or by the menus. Size: s small, m medium, l larg
 | `give` | the window lights again | the same breath backwards, warm | — | l |
 | `full` | the lantern shakes its head | iron | — | s |
 | `tale` | the line of the home | one plucked string | — | s |
-| `cover` · `uncover` | the light goes and comes back | cloth over iron | — | s |
+| `lampUp` | the arm brings the lantern up | cloth, then iron | — | s |
+| `match` | sparks, a small flame in the other hand | a scrape and a burst | — | m |
+| `lampLit` | the wick catches, the light grows | a breath of fire; two warm notes the first time | — | m |
+| `lampDown` | the light goes, a thread of smoke, the arm goes down | a flame blown out, then iron | — | s |
+| `lampNo` | the match goes out at once (the living city) | a scrape and a breath | — | s |
 | `captain` | a third colour of coral in the mist | your own lullaby, hummed low | — | l |
 | `captainStops` | he lowers the sword | the lullaby stops in the middle | — | l |
 | `out` | moonlight, the steps | the sea closing behind you | — | l |

@@ -6,10 +6,10 @@ import { tune } from "./tuning.js";
 import { t } from "./strings.js";
 
 const STEEP = 1.35; // fixed: just short of straight up and down
-const KEYS = { KeyE: "hand", Enter: "hand", Space: "dodge", KeyQ: "cover", ControlLeft: "cover", KeyF: "strike" };
+const KEYS = { KeyE: "hand", Enter: "hand", Space: "dodge", KeyQ: "lamp", ControlLeft: "lamp", KeyF: "strike" };
 
 export function createInput(canvas, { active, choosing, pause }) {
-  const input = { mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, strike: false, guard: false, dodge: false, hand: false, cover: false }, keys = new Set(), thumbs = { x: 0, y: 0, run: false }, held = new Set(), tapped = new Set(), since = {};
+  const input = { mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, strike: false, guard: false, dodge: false, hand: false, lamp: false }, keys = new Set(), thumbs = { x: 0, y: 0, run: false }, held = new Set(), tapped = new Set(), since = {};
   let used = matchMedia("(pointer: coarse)").matches ? "touch" : "keys";
   const mouse = createMouse(canvas, { choosing, onFreed: pause }), hold = mouse.grab;
   mouse.grab = (...a) => { if (used !== "touch") hold(...a); }; // while a page holds the mouse every finger is told at 0, 0: with thumbs it is never asked for
@@ -35,7 +35,7 @@ export function createInput(canvas, { active, choosing, pause }) {
   addEventListener("mousemove", (e) => { if (document.pointerLockElement !== canvas) return; const first = fresh; fresh = false; if (active() && !choosing() && !(first && Math.hypot(e.movementX, e.movementY) > 30)) turn(e.movementX, e.movementY, tune.lookSpeed); });
   const letGo = () => { since.guard = -1e9; keys.clear(); held.clear(); tapped.clear(); legs(); }; addEventListener("blur", letGo);
   const touch = createTouch({
-    buttons: [{ name: "strike", label: "bStrike" }, { name: "guard", label: "bGuard" }, { name: "dodge", label: "bDodge" }, { name: "hand", label: "bHand" }, { name: "cover", label: "bCover" }],
+    buttons: [{ name: "strike", label: "bStrike" }, { name: "guard", label: "bGuard" }, { name: "dodge", label: "bDodge" }, { name: "hand", label: "bHand" }, { name: "lamp", label: "bLamp" }],
     active: () => active() && !choosing(), words: t, onMove(x, y, run) { used = "touch"; Object.assign(thumbs, { x, y, run }); legs(); }, onLook(dx, dy) { used = "touch"; looked = performance.now(); turn(dx * (helped && Math.sign(dx) === helped ? 1.9 : 1), dy, tune.touchLook); }, onPress(n) { used = "touch"; press(n); }, onRelease: release, onPause: pause,
   });
   let scripted = null, looked = -1e9, helped = 0;
@@ -47,9 +47,9 @@ export function createInput(canvas, { active, choosing, pause }) {
     /** A test drives: what it says stays until it says otherwise. */
     script(partial) { scripted = partial === null ? null : { ...scripted, ...partial }; },
     /** Once a step: a press shorter than a step still counts. */
-    read() { for (const k of ["strike", "guard", "dodge", "hand", "cover"]) input[k] = held.has(k) || tapped.has(k); if (performance.now() - (since.guard ?? -1e9) < (tune.parryWindow + 0.03) * 1000) input.guard = true; // a thumb taps, it does not hold: the guard stays up as long as it is good
+    read() { for (const k of ["strike", "guard", "dodge", "hand", "lamp"]) input[k] = held.has(k) || tapped.has(k); if (performance.now() - (since.guard ?? -1e9) < (tune.parryWindow + 0.03) * 1000) input.guard = true; // a thumb taps, it does not hold: the guard stays up as long as it is good
      tapped.clear(); if (scripted) Object.assign(input, scripted); return input; },
     /** The names of the controls for the hints, by what the player is using. */
-    names() { return used === "touch" ? { move: t("tMove"), look: t("tLook"), hand: t("bHand"), strike: t("bStrike"), guard: t("bGuard"), dodge: t("bDodge"), cover: t("bCover"), map: t("bPause") } : { move: t("kMove"), look: t("kLook"), hand: t("kHand"), strike: t("kStrike"), guard: t("kGuard"), dodge: t("kDodge"), cover: t("kCover"), map: "Tab" }; },
+    names() { return used === "touch" ? { move: t("tMove"), look: t("tLook"), hand: t("bHand"), strike: t("bStrike"), guard: t("bGuard"), dodge: t("bDodge"), lamp: t("bLamp"), pause: t("bPause"), map: t("bPause") } : { move: t("kMove"), look: t("kLook"), hand: t("kHand"), strike: t("kStrike"), guard: t("kGuard"), dodge: t("kDodge"), lamp: t("kLamp"), pause: t("kPause"), map: "Tab" }; },
   };
 }

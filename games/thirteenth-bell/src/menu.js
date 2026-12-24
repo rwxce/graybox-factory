@@ -22,7 +22,7 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     title: () => [el("h1", { className: "logo", ariaLabel: "The Thirteenth Bell" }, [el("img", { src: logoUrl, alt: "The Thirteenth Bell", draggable: false })]), el("nav", {}, [
       act.hasSave() ? button(t("cont"), act.carryOn, { className: "first" }) : button(t("play"), act.fresh, { className: "first" }),
       act.hasSave() && button(t("newStory"), () => open("sure")), act.hasDawns() && button(t("dawns"), () => open("dawns")),
-      el("div", { className: "row" }, [button(t("settings"), () => open("settings")), button(t("credits"), () => open("credits"))]),
+      el("div", { className: "row" }, [button(t("controls"), () => open("controls")), button(t("settings"), () => open("settings")), button(t("credits"), () => open("credits"))]),
     ])],
     sure: () => [sheet(el("h2", { textContent: t("newStory") }), text(t("sureNew")), el("nav", {}, [button(t("newStory"), act.fresh), toBack()]))],
     settings: () => [sheet(el("h2", { textContent: t("settings") }), el("div", { className: "fields" }, [
@@ -30,11 +30,11 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
       ...["invertY", "calm"].map((key) => { const i = el("input", { type: "checkbox", checked: settings[key] }); i.onchange = () => { settings[key] = i.checked; saveSettings(); }; return el("label", {}, [el("span", { textContent: t(key) }), i]); }),
     ]), el("div", { className: "langs", role: "group", ariaLabel: t("language") }, LANGS.map((l) => { const b = button(LANG_NAMES[l], () => { settings.lang = l; saveSettings(); act.language(); show(); }, { lang: l }); b.setAttribute("aria-pressed", settings.lang === l); return b; })), el("nav", {}, [button(t("controls"), () => open("controls")), toBack()]))],
     controls: () => { const touch = touching(), row = (k, v) => [el("dt", { textContent: k }), el("dd", { textContent: v })]; return [sheet(el("h2", { textContent: t("controls") }), el("dl", { className: "keys" }, touch
-      ? [...row(t("cWalk"), t("tMove")), ...row(t("cRun"), t("cStickEdge")), ...row(t("cLook"), t("tLookLong")), ...["Strike", "Guard", "Dodge", "Hand", "Cover"].flatMap((k) => row(t(`b${k}`), t(`x${k}`)))]
-      : [...row(t("cWalk"), t("kMove")), ...row(t("cRun"), t("kRun")), ...row(t("cLook"), t("kLook")), ...row(t("cStrike"), t("kStrike")), ...row(t("cGuard"), t("kGuard")), ...row(t("cDodge"), t("kDodge")), ...row(t("cHand"), t("kHand")), ...row(t("cCover"), t("kCover")), ...row(t("map"), "Tab"), ...row(t("paused"), t("kPause"))]), el("nav", {}, [toBack()]))]; },
+      ? [...row(t("cWalk"), t("tMove")), ...row(t("cRun"), t("cStickEdge")), ...row(t("cLook"), t("tLookLong")), ...["Lamp", "Hand", "Strike", "Guard", "Dodge"].flatMap((k) => row(t(`b${k}`), t(`x${k}`))), ...row(t("bPause"), t("xPause"))]
+      : [...row(t("cWalk"), t("kMove")), ...row(t("cRun"), t("kRun")), ...row(t("cLook"), t("kLook")), ...row(t("cLamp"), t("kLamp")), ...row(t("cStrike"), t("kStrike")), ...row(t("cGuard"), t("kGuard")), ...row(t("cDodge"), t("kDodge")), ...row(t("cHand"), t("kHand")), ...row(t("map"), "Tab"), ...row(t("paused"), t("kPause"))]), el("nav", {}, [toBack()]))]; },
     credits: () => [sheet(el("h2", { textContent: t("credits") }), text(t("creditsText")), el("nav", {}, [toBack()]))],
     dawns: () => [sheet(el("h2", { textContent: t("dawns") }), el("nav", {}, [...act.dawnList().map((n) => button(t(n >= 5 ? "dawnLast" : "dawnOf", { n: n + 1 }), () => act.toDawn(n))), toBack()]))],
-    pause: () => [sheet(el("h2", { textContent: t("paused") }), el("nav", {}, [button(t("resume"), resume), act.inNight() && button(t("map"), () => open("map")), act.inNight() && button(t("again"), act.again), button(t("settings"), () => open("settings")), button(t("quit"), act.quit)]))],
+    pause: () => [sheet(el("h2", { textContent: t("paused") }), el("nav", {}, [button(t("resume"), resume), act.inNight() && button(t("map"), () => open("map")), button(t("controls"), () => open("controls")), act.inNight() && button(t("again"), act.again), button(t("settings"), () => open("settings")), button(t("quit"), act.quit)]))],
     map: () => { const c = el("canvas"), k = drawMap(c); return [sheet(el("h2", { textContent: t("map") }), c, text(k === "own" ? t("mapOwn") : k ? t("mapKey") : t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
     talk: () => {
       const { lines, at = 0 } = data.talk, line = lines[at], words = el("p", { className: "words" }), face = el("div", { className: "face" });

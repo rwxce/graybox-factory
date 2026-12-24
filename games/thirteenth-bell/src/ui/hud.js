@@ -11,7 +11,7 @@ export function createHud(root) {
     /** Only while it matters: hunted, or hurt. */
     danger(on) { wounds.classList.toggle("shown", !!on); },
     /** One at a time; the same one is not said again while it is there. seconds: how long it stays. */
-    hint(key, names = {}, seconds = 0.25) { const s = key ? mark(t(key, Object.fromEntries(Object.entries(names).map(([k, v]) => [k, `{b}${v}{/b}`])))) : ""; const fresh = key && s !== hinted; if (fresh) { hinted = s; hint.innerHTML = s; } if (key) { const now = performance.now(), end = now + seconds * 1000; until = fresh ? end : Math.max(until, end); if (seconds >= 0.9) told = end; else if (fresh) told = 0; } },
+    hint(key, names = {}, seconds = 0.25) { const s = key ? mark(t(key, Object.fromEntries(Object.entries(names).map(([k, v]) => [k, `{b}${v}{/b}`])))) : ""; const fresh = key && s !== hinted; if (fresh) { hinted = s; hint.innerHTML = s; line.style.setProperty("--under-hint", `${hint.offsetHeight}px`); } if (key) { const now = performance.now(), end = now + seconds * 1000; until = fresh ? end : Math.max(until, end); if (seconds >= 0.9) told = end; else if (fresh) told = 0; } },
     /** Is an answer to something the player did still on the picture? */
     get told() { return performance.now() < told; },
     /** How much of a held action is done, 0 to 1. */

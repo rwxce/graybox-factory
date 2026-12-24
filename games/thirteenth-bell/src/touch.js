@@ -9,7 +9,7 @@ const DEAD = 0.18; // fixed: a resting thumb trembles this much
 const RINGS = [{ r: 104, from: 4, holds: 3 }, { r: 172, from: 40, holds: 2 }]; // fixed: small buttons round the big one, never touching
 
 const ICONS = { // drawn on 24 by 24
-  strike: "M4 20l3-3M6 14l4 4M9 17C13 15 19 9 20 3 14 5 9 10 7 15z", guard: "M4 8l16 8M5 5l2 5M12 3v4M17 5l-2 4M3 13l4 1", dodge: "M4 12h9M4 7h6M4 17h6M13 6l7 6-7 6", hand: "M8 21c-3-3-4-6-4-8l2-1 2 3V5l2-1 1 7V3l2 0 0 8 1-7 2 1-1 8 2-3 2 1c-1 4-3 8-5 10z", cover: "M8 9h8l1 11H7zM9 9c0-6 6-6 6 0M3 4l18 17",
+  strike: "M4 20l3-3M6 14l4 4M9 17C13 15 19 9 20 3 14 5 9 10 7 15z", guard: "M4 8l16 8M5 5l2 5M12 3v4M17 5l-2 4M3 13l4 1", dodge: "M4 12h9M4 7h6M4 17h6M13 6l7 6-7 6", hand: "M8 21c-3-3-4-6-4-8l2-1 2 3V5l2-1 1 7V3l2 0 0 8 1-7 2 1-1 8 2-3 2 1c-1 4-3 8-5 10z", lamp: "M8 9h8l1 11H7zM9 9c0-6 6-6 6 0M12 12c-2 2-2 5 0 5s2-3 0-5z",
 };
 /** buttons: [{ name, label }], the most used first: it is the big one. onLook(dx, dy) in css pixels. onMove(x, y, run). */
 export function createTouch({ buttons, active, onMove, onLook, onPress, onRelease, onPause, words }) {
@@ -54,10 +54,10 @@ export function createTouch({ buttons, active, onMove, onLook, onPress, onReleas
   addEventListener("contextmenu", (e) => e.preventDefault());
   return {
     name, get on() { return on; },
-    /** lit: names of the buttons that would do something now. */
-    update(lit = []) {
-      const playing = active(); root.hidden = !(on && playing);
-      for (const n of nodes) n.classList.toggle("ready", lit.includes(n.dataset.name));
+    /** lit: names of the buttons that would do something now. on2: those that are on (the lantern). aside: there is something to see behind them. */
+    update(lit = [], on2 = [], aside = false) {
+      const playing = active(); root.hidden = !(on && playing); root.classList.toggle("aside", aside);
+      for (const n of nodes) { n.classList.toggle("ready", lit.includes(n.dataset.name)); n.classList.toggle("burns", on2.includes(n.dataset.name)); }
       if (playing) return; dropStick(); eye.id = null; for (const id of [...held.keys()]) dropButton(id);
     },
   };

@@ -80,7 +80,7 @@ float warmth(vec3 world, vec3 n, float rough, int first) {
     if (l.w <= 0.0) continue;
     vec3 d = l.xyz - world; float r = length(d);
     float a = max(0.0, 1.0 - r / l.w);
-    sum += a * a * (i < 0 ? 0.3 + 0.7 * max(0.0, dot(n, d / max(r, 0.001))) : 0.06 + 0.94 * max(0.0, dot(n, d / max(r, 0.001))));
+    sum += (i < 0 ? pow(a, 1.45) : a * a) * (i < 0 ? 0.3 + 0.7 * max(0.0, dot(n, d / max(r, 0.001))) : 0.06 + 0.94 * max(0.0, dot(n, d / max(r, 0.001))));
   }
   sum += (rough - 0.5) * 0.05 * step(0.001, sum);
   float w = fwidth(sum) * 0.75 + 0.002;

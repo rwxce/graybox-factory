@@ -67,3 +67,20 @@ After strangers 5: the hand reaches the flame from 3.9 m and the rope from 3.2 m
 | clumsy: falls / reaches the last bell | 49.5% / all | 50% / all |
 | skilled: mornings with a choice | 100% | 100% |
 | longest quiet stretch | 27 s | 32 s |
+
+The lantern is a toggle, with a flame of its own, and every night begins with it down (it was covered while a key was held).
+
+| Measure | Before | Now |
+|---|---|---|
+| greedy falls, from night 2 / all nights | 36.3% / 29% | 36.3% / 29% |
+| careful: districts lit / falls | 3.1 / 1% | 2.88 / 1% |
+| mole (new: careful, and never lights it): districts lit / falls | — | 2.52 / 10% |
+| timid, districts lit | 1.52 | 1.5 |
+| clumsy: falls / reaches the last bell | 50% / all | 49% / all |
+| skilled: mornings with a choice | 100% | 100% |
+| what the main action pays | 40.5 | 36 |
+| longest quiet stretch / one decision every | 32 s / 3.7 s | 32 s / 3.7 s |
+
+Every goal and limit still holds and none was moved. `lampUp` and `lampDown` count as decisions where `cover` and `uncover` did.
+
+Seen on the way: a lantern whose own glass lights up while the street stays the same is not lit for whoever plays. Its flame now throws a pool on the paving with two hard rings (`src/view/water.js`), wider with every ember, and only a tint where the water is deep. Compared from three places: down, flame alone, one ember, five.

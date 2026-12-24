@@ -10,7 +10,7 @@ import { HOMES } from "./sim/map.js";
 import { back, keep } from "./sim/points.js";
 import { DISTRICTS, NIGHTS, endNight, goesOn, litDistricts, newRun, rngOf, shareOut } from "./sim/run.js";
 import { ROPES, sees } from "./sim/map.js";
-import { createAlive, createNight, exposed, guards, hunting, inView, learnt as knows, step, yawTo } from "./sim/world.js";
+import { createAlive, createNight, exposed, guards, hunting, inView, lampTimes, learnt as knows, step, yawTo } from "./sim/world.js";
 import { t } from "./strings.js";
 import { tune } from "./tuning.js";
 import { createHud } from "./ui/hud.js";
@@ -31,8 +31,8 @@ const canvas = document.getElementById("game"), hudRoot = document.getElementByI
 const quality = Number(query.get("quality")) || (phone ? 1 : 2), frame = createFrame(canvas, { quality });
 const view = await createView({ frame, quality, grey: query.has("grey") }); feel.attach(view);
 
-let run = null, world = null, mode = "title", stage = { place: "title", about: null }, clock = 0, veil = { a: 0, to: 0, speed: 2, then: null, color: [0.02, 0.05, 0.08] }, ghost = null, taught = new Set(), lastStroke = 0, shots = null, points = [], tries = 0, playedSince = 0, hurry = 1;
-const state = { ready: false, screen: "title", night: 0, stroke: 0, water: 0, wounds: 0, breath: 100, embers: 0, covered: false, seen: false, foes: [], broken: 0, spared: 0, finished: 0, homesDark: 0, districts: {}, captain: "", ending: "", over: false, elapsed: 0, place: "", hand: "" };
+let run = null, world = null, mode = "title", stage = { place: "title", about: null }, clock = 0, veil = { a: 0, to: 0, speed: 2, then: null, color: [0.02, 0.05, 0.08] }, ghost = null, taught = new Set(), lastStroke = 0, shots = null, points = [], tries = 0, playedSince = 0, hurry = 1, did = null;
+const state = { ready: false, screen: "title", night: 0, stroke: 0, water: 0, wounds: 0, breath: 100, embers: 0, lit: false, lamp: 0, seen: false, foes: [], broken: 0, spared: 0, finished: 0, homesDark: 0, districts: {}, captain: "", ending: "", over: false, elapsed: 0, place: "", hand: "" };
 
 for (const type of ["keydown", "pointerdown", "touchend", "click"]) addEventListener(type, () => audio.unlock(), { passive: true });
 const veilTo = (to, speed = 2, then = null) => { const old = veil.then; Object.assign(veil, { to, speed, then }); old?.(); };
@@ -67,7 +67,7 @@ const menu = createMenu({ root: document.getElementById("menu"), act, faces, dra
 
 // ---- the road ----
 function talk(id, then) { mode = "talk"; hud.clear(); world = null; stage = { place: SCENES[id].place, about: { scene: id, run } }; menu.only("talk", { lines: linesOf(id, run), then }); }
-function begin(w) { world = w; mode = "night"; lastStroke = 0; playedSince = 0; menu.close(); input.letGo(); input.input.yaw = w.player.yaw; input.input.pitch = 0; view.enter(w); hud.clear(); veil.a = 1; veilTo(0, 1.4); input.mouse.grab(); }
+function begin(w) { world = w; did = { x: w.player.x, z: w.player.z, yaw: w.player.yaw, walked: 0, turned: 0, dark: 0, shown: {} }; mode = "night"; lastStroke = 0; playedSince = 0; menu.close(); input.letGo(); input.input.yaw = w.player.yaw; input.input.pitch = 0; view.enter(w); hud.clear(); veil.a = 1; veilTo(0, 1.4); input.mouse.grab(); }
 function night(n) {
   run.phase = "night"; run.night = n; points = []; tries = 0; save(run); const w = createNight(run, n, rngOf(run.seed * 31 + n + run.falls)); w.seed = run.seed + n; begin(w); hud.say(t("night", { n }), "", 2.6);
   if (n === 1) hud.say(pick(LINES.watcher, settings.lang), "", 4);
@@ -114,20 +114,33 @@ function teach(w) {
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint(f.cued ? "hNow" : "hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
   if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names);
   if (hud.told) return; // an answer to something just done stays until it has been read
-  if (w.night === 1 && w.time > 3 && w.time < 11 && once("walk", 1)) return hud.hint("hWalk", names);
-  if (w.night >= 2 && w.embers > 0 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered && !w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 12)) return hud.hint("hCover", names, 0.5);
+  if (wantsLight(w)) return hud.hint("hLight", names);
+  if (w.lamp.on && !w.lamp.lit) return; // she is lighting it: that is what there is to look at
+  if (w.night === 1 && !w.seen && !knows(w)) { if (once("walk")) return hud.hint("hWalk", names); if (once("look")) return hud.hint("hLook", names); if (once("pause") && lasts("pause", 6)) return hud.hint("hPause", names); }
+  if (w.embers > 0 && w.lamp.lit && once("lower") && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 12)) return hud.hint("hLower", names, 0.5);
+  if (w.night === 1 && w.taken && !w.seen) { if (once("lower") && w.lamp.lit && lasts("lower", 9)) return hud.hint("hLower", names); if (once("run") && lasts("run", 12)) return hud.hint(input.used === "touch" ? "hRunTouch" : "hRunKeys"); }
   if (w.night === 1 && knows(w) && !w.taken && !w.seen) return hud.hint("hLights"); if (w.night === 2 && w.time > 3 && w.time < 10 && once("map", 1)) return hud.hint("hMap", names);
   if (w.sealed && w.give.ropewalk && !w.seen && Math.hypot(p.x - ROPES[w.night].x, p.z - ROPES[w.night].z) < 5) return hud.hint("hCut");
-  if (w.night <= 2 && w.stroke >= 5 && !w.seen && once("run", 1)) { if (w.running) mark("run"); else if (w.time % tune.strokeSeconds < 5) return hud.hint(input.used === "touch" ? "hRunTouch" : "hRunKeys"); }
+  if (w.night <= 2 && w.stroke >= 5 && !w.seen && once("run", 1)) { if (w.time % tune.strokeSeconds < 5) return hud.hint(input.used === "touch" ? "hRunTouch" : "hRunKeys"); }
   if (w.stroke === 12 && !w.sealed && w.time % tune.strokeSeconds < 6) return hud.hint("hLast"); if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint(w.give.ropewalk && !w.sealed ? "hBackRope" : "hBack"); if (w.night === 1 && w.embers >= 1 && once("home", 1) && !w.seen) hud.hint("hHome"); void learnt;
 }
+/** A lesson that nobody has to answer is told for so many seconds in all. */
+const lasts = (k, seconds) => { did.shown[k] = (did.shown[k] ?? 0) + frameTime; if (did.shown[k] > seconds) { mark(k); return false; } return true; };
+/** Is it time to say how the lantern is lit? At the top of the steps until it is done; later when she has been in the dark for long and nobody is near. */
+const wantsLight = (w) => !w.alive && !w.lamp.on && !w.hand.kind && w.time > 0.8 && (!did.lit || (did.dark > 12 && did.dark < 20 && !w.foes.some((q) => !["gone", "spared"].includes(q.state) && Math.hypot(q.x - w.player.x, q.z - w.player.z) < 24)));
+/** What she has done with her own legs, eyes and hands, so that no lesson outlives its use. */
+function practise(w) {
+  const p = w.player, d = did, step = Math.hypot(p.x - d.x, p.z - d.z); if (step < 1) d.walked += step; d.turned += Math.abs(Math.atan2(Math.sin(p.yaw - d.yaw), Math.cos(p.yaw - d.yaw))); Object.assign(d, { x: p.x, z: p.z, yaw: p.yaw, dark: w.lamp.on ? 0 : d.dark + DT, lit: d.lit || w.lamp.lit });
+  if (d.walked > 3 && !taught.has("walk:0")) mark("walk"); if (d.turned > 1 && !taught.has("look:0")) mark("look"); if (w.running && !taught.has("run:0")) mark("run");
+}
+let frameTime = 0;
 const mark = (k) => taught.add(`${k}:${[...taught].filter((x) => x.startsWith(`${k}:`)).length}`);
 function hear(e, w) {
   const from = Math.atan2(Math.sin(yawTo(w.player, e) - w.player.yaw), Math.cos(yawTo(w.player, e) - w.player.yaw)), far = Math.hypot(e.x - w.player.x, e.z - w.player.z), lang = settings.lang, said = { noticed: DROWNED.noticed, kneel: DROWNED.kneel, spare: DROWNED.spare }[e.name], who = w.foes.find((f) => f.id === e.id);
   if (said && !who?.captain) { const three = said[(e.id.length + w.night + (e.name === "spare" ? run.spared.length : 0)) % said.length]; e = { ...e, text: pick(three, lang), lang, clear: w.night >= 5 }; if (w.night >= 5) hud.say(e.text, "", 3); }
   feel.emit(e, from, Math.max(0, 1 - far / 16));
-  if (["take", "parry", "slip"].includes(e.name)) mark(e.name); if (e.name === "break") mark("strike"); if (e.name === "cover" && w.night > 1) mark("cover"); if (e.name === "block") hud.hint("hEarly", {}, 1.5); if (e.name === "clang" && !e.peace) hud.hint("hShut", {}, 1.8); if (e.name === "winded" || e.name === "guardBroken") hud.hint("hWinded", {}, 1.4); if (e.name === "wound" && e.unguardable) hud.hint("hDodge", input.names(), 1.8);
-  if (e.name === "noticed" && w.covered) hud.hint("hNear", {}, 2.6); if (e.name === "take" && w.night === 1) hud.hint("hTaken", { n: w.embers }, 4);
+  if (["take", "parry", "slip"].includes(e.name)) mark(e.name); if (e.name === "break") mark("strike"); if (e.name === "lampDown" && (w.taken || w.night > 1)) mark("lower"); if (e.name === "lampNo") hud.hint("hNoCatch", {}, 3); if (e.name === "block") hud.hint("hEarly", {}, 1.5); if (e.name === "clang" && !e.peace) hud.hint("hShut", {}, 1.8); if (e.name === "winded" || e.name === "guardBroken") hud.hint("hWinded", {}, 1.4); if (e.name === "wound" && e.unguardable) hud.hint("hDodge", input.names(), 1.8);
+  if (e.name === "noticed" && !w.lamp.lit && w.night > 1) hud.hint("hNear", {}, 2.6); if (e.name === "take" && w.night === 1) hud.hint("hTaken", { n: w.embers }, 4);
   if (e.name === "parry" && e.on) hud.hint("hOn", {}, 0.9);
   if (e.name === "his") hud.hint("hHis", {}, 2.4);
   if (e.name === "early") hud.hint("hEmpty", {}, 2.4);
@@ -147,7 +160,7 @@ function lean(w) {
 function tick() {
   const w = world; let use = input.read(); if (ghost) use = { ...use, ...ghost(w, DT) }; else lean(w);
   const unseen = w.foes.find((f) => f.state === "wind" && w.turnOf === f.id && !inView(w.player, f)); input.help(unseen ? (Math.sin(yawTo(w.player, unseen) - w.player.yaw) > 0 ? -1 : 1) : 0);
-  step(w, use, DT); if (ghost) { input.input.yaw = w.player.yaw; input.input.pitch = 0; } state.elapsed += DT;
+  step(w, use, DT); practise(w); if (ghost) { input.input.yaw = w.player.yaw; input.input.pitch = 0; } state.elapsed += DT;
   for (const e of w.events) hear(e, w); if (keep(points, w)) { tries = 0; run.hints = [...taught]; save(run, points); hud.saved(); }
   if (w.says) { hud.say(pick(LINES[w.says], settings.lang)); w.says = null; }
   if (w.stroke !== lastStroke) lastStroke = w.stroke;
@@ -156,7 +169,7 @@ function tick() {
 
 let was = performance.now(), owed = 0, last = null;
 function drawFrame(now) {
-  const real = Math.min(0.1, (now - was) / 1000); was = now; clock += real;
+  const real = Math.min(0.1, (now - was) / 1000); frameTime = real; was = now; clock += real;
   const running = playing() && !shots, moves = feel.update(real) && running && world;
   if (moves) { owed = Math.min(owed + real, 0.12); if (hurry > 1) owed = hurry * DT; while (owed >= DT && world && !world.frozen) { owed -= DT; tick(); if (world?.outcome) { owed = 0; break; } } }
   if (world?.outcome && playing()) world.swing.t += real; // the last cut ends, it does not hang in the air while the picture fades
@@ -166,14 +179,14 @@ function drawFrame(now) {
   else if (!shots) { look(real); view.stand(stage.place, stage.about ?? (mode === "day" ? menu.data.day : null), real); }
   if (shots) shots(real);
   hudRoot.hidden = !w || menu.screen !== "play" || !!shots?.bare; hud.update();
-  input.touch.update(w ? [w.can && w.can.kind !== "full" && !(w.seen && ["take", "give"].includes(w.can.kind)) ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : "", ...w.foes.filter((f) => f.state === "wind" && f.cued && w.turnOf === f.id).map((f) => (f.kind === "heavy" ? "dodge" : "guard"))] : []);
+  input.touch.update(w ? [w.can && w.can.kind !== "full" && !(w.seen && ["take", "give"].includes(w.can.kind)) ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : "", ...w.foes.filter((f) => f.state === "wind" && f.cued && w.turnOf === f.id).map((f) => (f.kind === "heavy" ? "dodge" : "guard")), wantsLight(w) ? "lamp" : ""] : [], w?.lamp.on ? ["lamp"] : [], !!w?.lamp.on && w.lamp.t < lampTimes(w.lamp).end && !w.seen && !w.alive);
   frame.look.uFade.value.set(...veil.color, feel.white && !veil.a ? 0.0 : veil.a); if (feel.white) frame.look.uFade.value.set(0.92, 0.96, 0.93, 0.55);
   audio.scene(w ? (w.night === "tower" ? "duel" : w.alive ? "alive" : view.inHome?.(w) ? "home" : "below") : mode === "title" ? "title" : mode === "end" || (mode === "picture" && !stage.about.breaking) ? "end" : stage.place === "home" || stage.place === "alive" ? "alive" : stage.place === "tower" ? "duel" : "vesper", w ? { water: w.water, stroke: w.stroke, danger: w.seen ? 1 : 0, embers: w.embers } : {});
   frame.render(view.scene, view.camera); if (!shots && hurry === 1 && frame.pace(real)) resize(); tell(w); last = now;
 }
 function tell(w) {
   Object.assign(state, { screen: menu.screen, mode, place: w ? "" : stage.place, homesDark: run?.homesDark ?? 0, ending: run?.ending ?? "", over: !!run?.over, captain: run?.captain ?? (run?.metCaptain ? "met" : ""), districts: run ? Object.fromEntries(DISTRICTS.map((d) => [d, run.districts[d].gone ? "gone" : run.districts[d].lit ? "lit" : "dark"])) : {}, litDistricts: run ? litDistricts(run) : 0, carried: run?.carried ?? 0, nightNow: run?.night ?? 0, last: run?.last ?? "" });
-  if (w) Object.assign(state, { night: w.night, stroke: w.stroke, water: w.water, wounds: w.wounds, breath: w.breath, embers: w.embers, covered: w.covered, seen: w.seen, broken: w.broken, spared: (run?.spared.length ?? 0) + w.spared, finished: (run?.finished.length ?? 0) + w.finished, hand: w.can?.kind ?? "", time: w.time, foes: w.foes.map((f) => ({ id: f.id, x: f.x, z: f.z, state: f.state, kind: f.kind, breaks: f.breaks })) });
+  if (w) Object.assign(state, { night: w.night, stroke: w.stroke, water: w.water, wounds: w.wounds, breath: w.breath, embers: w.embers, lit: w.lamp.lit, lamp: w.lamp.on ? Math.min(1, w.lamp.t / lampTimes(w.lamp).end) : 0, seen: w.seen, broken: w.broken, spared: (run?.spared.length ?? 0) + w.spared, finished: (run?.finished.length ?? 0) + w.finished, hand: w.can?.kind ?? "", time: w.time, foes: w.foes.map((f) => ({ id: f.id, x: f.x, z: f.z, state: f.state, kind: f.kind, breaks: f.breaks })) });
 }
 
 function resize() { frame.size(innerWidth, innerHeight); view.aspect(innerWidth, innerHeight); }

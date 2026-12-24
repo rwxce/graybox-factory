@@ -1,7 +1,7 @@
 // The points a night can be taken up from after a fall: the steps, and every ember taken or given back. Plain copies of the night.
 import { tune } from "../tuning.js";
 import { EXIT, ROPES, distance, sees } from "./map.js";
-import { STROKES, hunting } from "./world.js";
+import { STROKES, hunting, lampOf } from "./world.js";
 
 const KEEP = 3; // fixed: the steps and the last two
 const NEAR = 6; // fixed: metres; closer than this somebody would be on her before she has looked round
@@ -25,7 +25,7 @@ export function keep(points, w) {
 const copy = (w) => ({ ...structuredClone({ ...w, events: [] }) });
 /** The night again from a point: the embers and wounds of that moment, never fewer than two wounds left, rested, and with what she has learned since. */
 export function back(point, since) {
-  const w = structuredClone(point); w.wounds = Math.max(0, Math.min(w.wounds, w.maxWounds - 2)); w.breath = 100; w.hurt = 9; w.covered = false; w.slow = false;
+  const w = structuredClone(point); w.wounds = Math.max(0, Math.min(w.wounds, w.maxWounds - 2)); w.breath = 100; w.hurt = 9; lampOf(w); if (w.lamp.on) Object.assign(w.lamp, { lit: true, struck: true, t: 9 }); w.was = {}; w.slow = false;
   Object.assign(w.hand, { kind: null, id: null, t: 0 }); if (since) { w.lesson = { ...since.lesson }; w.tales = [...since.tales]; }
   if (w.lesson.guard >= 2 && w.lesson.dodge >= 1) for (const f of w.foes) if (f.teacher && !f.spared) Object.assign(f, { spared: true, state: "spared", t: 9 });
   return w;
