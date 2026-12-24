@@ -1,6 +1,44 @@
 {
-  "goal": { "seconds": [9, 11] },
-  "limits": { "won": [1, 1], "errors": [0, 0], "mainPays": [10, 100] },
+  "goal": {
+    "greedyFalls": [
+      30,
+      50
+    ]
+  },
+  "limits": {
+    "carefulLit": [
+      2,
+      3.4
+    ],
+    "carefulFalls": [
+      0,
+      12
+    ],
+    "timidLit": [
+      0,
+      2
+    ],
+    "quiet": [
+      0,
+      60
+    ],
+    "every": [
+      2,
+      15
+    ],
+    "stuck": [
+      0,
+      0
+    ],
+    "errors": [
+      0,
+      0
+    ],
+    "mainPays": [
+      10,
+      100
+    ]
+  },
   "measure": "node dev/measure.mjs",
   "runs": 1,
   "passes": 12

@@ -12,7 +12,7 @@ export function newRun(seed = 1) {
   const rnd = rngOf(seed * 7919 + 13), homes = {};
   // Which homes hold embers changes with each life. The first street and your own house never disappoint.
   for (const h of HOMES) { const cold = h.street !== "chandlers" && h.id !== "own" && rnd() < tune.coldChance; homes[h.id] = { state: cold ? "cold" : "lit", left: cold ? 0 : h.embers }; }
-  return { seed, night: 1, phase: "night", districts: Object.fromEntries(DISTRICTS.map((d) => [d, { lit: true, dark: 0, gone: false }])), homes, carried: 0, spared: [], finished: [], putOut: [], givenBack: 0, falls: 0, last: "", tales: [], hints: [], below: false, ending: "", over: false };
+  return { seed, night: 1, phase: "night", districts: Object.fromEntries(DISTRICTS.map((d) => [d, { lit: true, dark: 0, gone: false }])), homes, carried: 0, spared: [], finished: [], homesDark: 0, metCaptain: false, givenBack: 0, falls: 0, last: "", tales: [], hints: [], below: false, ending: "", over: false };
 }
 export const litDistricts = (run) => DISTRICTS.filter((d) => run.districts[d].lit).length;
 export const alive = (run) => DISTRICTS.filter((d) => !run.districts[d].gone);
@@ -22,6 +22,9 @@ export function endNight(run, world) {
   const safe = ["home", "rope", "below"].includes(world.outcome);
   run.last = world.outcome; run.carried = safe ? world.embers : 0; if (!safe) run.falls++;
   for (const [id, h] of Object.entries(world.homes)) run.homes[id] = { state: h.state, left: h.left };
+  run.homesDark = Object.values(run.homes).filter((h) => h.state === "taken").length; run.givenBack += world.given; run.tales = [...world.tales];
+  for (const f of world.foes) { if (f.captain || f.id === "watcher") continue; const add = (list) => { if (!list.includes(f.id)) list.push(f.id); }; if (f.spared) add(run.spared); if (f.state === "ending" || (f.state === "gone" && !f.spared)) add(run.finished); }
+  if (world.captain) run.metCaptain = true;
   run.phase = "day";
 }
 /** Dawn: the embers go to the districts named. The rest stay in the lantern. A district dark two nights running empties for good. */

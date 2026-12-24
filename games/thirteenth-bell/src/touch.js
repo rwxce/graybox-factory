@@ -1,124 +1,61 @@
-// On-screen controls for phones and tablets: a stick that starts where the left thumb lands, and buttons in an arc round the
-// right thumb. The rules are in the make-game skill, controls.md. They show at the first touch, or at once on a touch-only device.
-//
-// A finger's id can be any number, below zero too. "No finger" is null, never -1: real phones broke on that and no emulator showed it.
-
-const THROW = 44; // fixed: css pixels from rest to full push
+// The thumbs: a stick that starts where the left one lands, a drag on the right that looks, and buttons in an arc round the right one.
+// From the template (controls.md), with the look added. A finger's id can be any number, below zero too: "no finger" is null.
+const THROW = 46; // fixed: css pixels from rest to full push
+const EDGE = 1.55; // fixed: pushed this far beyond, she runs
 const DEAD = 0.18; // fixed: a resting thumb trembles this much
-const RINGS = [{ r: 110, from: 0, holds: 3 }, { r: 180, from: 25, holds: 4 }]; // fixed: small buttons round the big one, never touching
+const RINGS = [{ r: 104, from: 4, holds: 3 }, { r: 172, from: 40, holds: 2 }]; // fixed: small buttons round the big one, never touching
 
-const CSS = `
-#touch { position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#touch[hidden] { display: none; }
-#touch .stick, #touch button { box-sizing: border-box; position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); background: rgba(0,0,0,.35); color: #fff; }
-#touch .stick { width: 100px; height: 100px; left: calc(20px + env(safe-area-inset-left)); bottom: calc(20px + env(safe-area-inset-bottom)); }
-#touch .stick i { position: absolute; inset: 28px; border-radius: 50%; background: rgba(255,255,255,.6); }
-#touch button { width: 56px; height: 56px; padding: 0; font: 600 11px/1 system-ui, sans-serif; pointer-events: auto; touch-action: none; }
-#touch button.main { width: 88px; height: 88px; font-size: 14px; }
-#touch button.pause { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 44px; height: 44px; }
-#touch button.held { background: rgba(255,255,255,.35); }`;
-
-/**
- * buttons: [{ name, label }], the one pressed most first: it is the big one. Eight at most.
- * active() says whether the game is being played: while a menu is open the controls hide and let go of everything.
- */
-export function createTouch({ buttons = [], active, onMove, onPress = () => {}, onRelease = () => {}, onPause }) {
-  if (buttons.length > 1 + RINGS[0].holds + RINGS[1].holds) throw new Error("too many buttons for one thumb");
-  const root = document.createElement("div");
-  root.id = "touch";
-  root.hidden = true;
-  root.innerHTML = `<style>${CSS}</style><div class="stick"><i></i></div>`;
-  document.body.append(root);
-  const ring = root.querySelector(".stick");
-  const knob = ring.firstElementChild;
-  const stick = { id: null, x: 0, y: 0 };
-  const held = new Map(); // finger id -> button
+const ICONS = { // drawn on 24 by 24
+  strike: "M4 20l3-3M6 14l4 4M9 17C13 15 19 9 20 3 14 5 9 10 7 15z", guard: "M4 8l16 8M5 5l2 5M12 3v4M17 5l-2 4M3 13l4 1", dodge: "M4 12h9M4 7h6M4 17h6M13 6l7 6-7 6", hand: "M8 21c-3-3-4-6-4-8l2-1 2 3V5l2-1 1 7V3l2 0 0 8 1-7 2 1-1 8 2-3 2 1c-1 4-3 8-5 10z", cover: "M8 9h8l1 11H7zM9 9c0-6 6-6 6 0M3 4l18 17",
+};
+/** buttons: [{ name, label }], the most used first: it is the big one. onLook(dx, dy) in css pixels. onMove(x, y, run). */
+export function createTouch({ buttons, active, onMove, onLook, onPress, onRelease, onPause, words }) {
+  const root = document.createElement("div"); root.id = "touch"; root.hidden = true;
+  root.innerHTML = '<div class="stick"><i></i></div>'; document.body.append(root);
+  const ring = root.querySelector(".stick"), knob = ring.firstElementChild, stick = { id: null, x: 0, y: 0 }, eye = { id: null, x: 0, y: 0 }, held = new Map();
   let on = matchMedia("(pointer: coarse)").matches;
-
-  buttons.forEach(({ name, label }, i) => {
-    const node = document.createElement("button");
-    node.type = "button";
-    node.tabIndex = -1;
-    node.dataset.name = name;
-    node.textContent = label;
-    let right = 68, up = 68, half = 44;
+  const nodes = buttons.map(({ name }, i) => {
+    const node = Object.assign(document.createElement("button"), { type: "button", tabIndex: -1 }); node.dataset.name = name;
+    node.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg><span></span>`;
+    let right = 66, up = 66, half = 42;
     if (i === 0) node.className = "main";
-    else {
-      const outer = i > RINGS[0].holds;
-      const { r, from, holds } = RINGS[outer ? 1 : 0];
-      const at = ((from + ((90 - from) / (holds - 1)) * (outer ? i - 1 - RINGS[0].holds : i - 1)) * Math.PI) / 180;
-      right += Math.cos(at) * r;
-      up += Math.sin(at) * r;
-      half = 28;
-    }
-    node.style.right = `calc(${right - half}px + env(safe-area-inset-right))`;
-    node.style.bottom = `calc(${up - half}px + env(safe-area-inset-bottom))`;
-    root.append(node);
+    else { const outer = i > RINGS[0].holds, { r, from, holds } = RINGS[outer ? 1 : 0], at = ((from + ((92 - from) / (holds - 1)) * (outer ? i - 1 - RINGS[0].holds : i - 1)) * Math.PI) / 180; right += Math.cos(at) * r; up += Math.sin(at) * r; half = 29; }
+    node.style.right = `calc(${right - half}px + env(safe-area-inset-right))`; node.style.bottom = `calc(${up - half}px + env(safe-area-inset-bottom))`; root.append(node); return node;
   });
+  const pause = Object.assign(document.createElement("button"), { type: "button", className: "pause", tabIndex: -1, onclick: onPause }); pause.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>'; root.append(pause);
+  function name() { buttons.forEach(({ label }, i) => { nodes[i].lastElementChild.textContent = words(label); nodes[i].setAttribute("aria-label", words(label)); }); pause.setAttribute("aria-label", words("bPause")); }
+  name();
 
-  if (onPause) {
-    const pause = document.createElement("button");
-    Object.assign(pause, { type: "button", className: "pause", textContent: "II", tabIndex: -1, onclick: onPause });
-    pause.setAttribute("aria-label", "Pause");
-    root.append(pause);
-  }
-
-  function dropStick() {
-    if (stick.id === null) return;
-    stick.id = null;
-    ring.style.translate = knob.style.translate = "";
-    onMove(0, 0);
-  }
-  function dropButton(id) {
-    const node = held.get(id);
-    if (!held.delete(id)) return;
-    node.classList.remove("held");
-    onRelease(node.dataset.name);
-  }
-
+  function dropStick() { if (stick.id === null) return; stick.id = null; ring.style.translate = knob.style.translate = ""; ring.classList.remove("edge"); onMove(0, 0, false); }
+  function dropButton(id) { const node = held.get(id); if (!held.delete(id)) return; node.classList.remove("held"); onRelease(node.dataset.name); }
   addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "touch") return;
-    on = true;
-    if (!active()) return;
-    const node = e.target.closest?.("#touch button");
-    if (node?.classList.contains("pause")) return; // a plain click
-    if (node) {
-      held.set(e.pointerId, node);
-      node.classList.add("held");
-      onPress(node.dataset.name);
-    } else if (stick.id === null && e.clientX < innerWidth / 2) {
-      Object.assign(stick, { id: e.pointerId, x: e.clientX, y: e.clientY });
-      root.hidden = false;
-      const box = ring.getBoundingClientRect();
-      ring.style.translate = `${e.clientX - box.left - box.width / 2}px ${e.clientY - box.top - box.height / 2}px`;
-    }
+    on = true; if (!active()) return;
+    const node = e.target.closest?.("#touch button"); if (node?.classList.contains("pause")) return; // a plain click
+    if (node) { held.set(e.pointerId, node); node.classList.add("held"); onPress(node.dataset.name); }
+    // The thumb that guards can go on looking: any finger on the right that is not the stick turns the head.
+    if (!node && stick.id === null && e.clientX < innerWidth * 0.42) {
+      Object.assign(stick, { id: e.pointerId, x: e.clientX, y: e.clientY }); root.hidden = false; ring.style.translate = "";
+      const box = ring.getBoundingClientRect(); ring.style.translate = `${e.clientX - box.left - box.width / 2}px ${e.clientY - box.top - box.height / 2}px`;
+    } else if (eye.id === null || !node) Object.assign(eye, { id: e.pointerId, x: e.clientX, y: e.clientY });
   });
   addEventListener("pointermove", (e) => {
+    if (eye.id !== null && e.pointerId === eye.id) { onLook(e.clientX - eye.x, e.clientY - eye.y); eye.x = e.clientX; eye.y = e.clientY; return; }
     if (stick.id === null || e.pointerId !== stick.id) return;
-    let x = (e.clientX - stick.x) / THROW;
-    let y = (e.clientY - stick.y) / THROW;
-    const far = Math.max(1, Math.hypot(x, y));
-    x /= far;
-    y /= far;
-    knob.style.translate = `${x * THROW * 0.6}px ${y * THROW * 0.6}px`;
-    if (Math.hypot(x, y) < DEAD) onMove(0, 0);
-    else onMove(x, y);
+    let x = (e.clientX - stick.x) / THROW, y = (e.clientY - stick.y) / THROW; const push = Math.hypot(x, y), far = Math.max(1, push); x /= far; y /= far;
+    knob.style.translate = `${x * THROW * 0.6}px ${y * THROW * 0.6}px`; ring.classList.toggle("edge", push > EDGE);
+    if (push < DEAD) onMove(0, 0, false); else onMove(x, y, push > EDGE);
   });
-  for (const type of ["pointerup", "pointercancel"]) {
-    addEventListener(type, (e) => {
-      if (stick.id !== null && e.pointerId === stick.id) dropStick();
-      dropButton(e.pointerId);
-    });
-  }
-  // The page must not take a second thumb for a scroll or a zoom.
-  addEventListener("touchmove", (e) => active() && e.cancelable && e.preventDefault(), { passive: false });
-
-  /** Once a frame. */
-  return function update() {
-    const playing = active();
-    root.hidden = !(on && playing);
-    if (playing) return;
-    dropStick();
-    for (const id of [...held.keys()]) dropButton(id);
+  for (const type of ["pointerup", "pointercancel"]) addEventListener(type, (e) => { if (stick.id !== null && e.pointerId === stick.id) dropStick(); if (eye.id !== null && e.pointerId === eye.id) eye.id = null; dropButton(e.pointerId); });
+  addEventListener("touchmove", (e) => active() && e.cancelable && e.preventDefault(), { passive: false }); // no scroll, no zoom while playing
+  addEventListener("contextmenu", (e) => e.preventDefault());
+  return {
+    name, get on() { return on; },
+    /** lit: names of the buttons that would do something now. */
+    update(lit = []) {
+      const playing = active(); root.hidden = !(on && playing);
+      for (const n of nodes) n.classList.toggle("ready", lit.includes(n.dataset.name));
+      if (playing) return; dropStick(); eye.id = null; for (const id of [...held.keys()]) dropButton(id);
+    },
   };
 }

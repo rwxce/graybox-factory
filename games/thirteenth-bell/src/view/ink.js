@@ -93,6 +93,8 @@ const VERT = /* glsl */ `
 #include <common>
 #include <skinning_pars_vertex>
 #include <morphtarget_pars_vertex>
+#include <batching_pars_vertex>
+flat varying float vShift;
 varying vec3 vWorld, vNormalW, vNormalV; varying vec2 vUv2; varying vec3 vTint; varying float vDepth;
 uniform vec2 uRepeat; uniform float uNear, uSway, uTime, uHull, uTintLinear;
 #ifdef HULL
@@ -105,6 +107,10 @@ void main() {
   #endif
   #ifdef USE_INSTANCING_COLOR
   vTint *= instanceColor;
+  #endif
+  vShift = 0.0;
+  #ifdef USE_BATCHING_COLOR
+  vec4 own = getBatchingColor(getIndirectIndex(gl_DrawID)); vTint *= own.rgb; vShift = floor(fract(own.r * 41.0 + own.b * 17.0) * 16.0);
   #endif
   #ifdef HULL
   vec3 objectNormal = smoothNormal;
@@ -120,6 +126,9 @@ void main() {
   mat4 M = modelMatrix;
   #ifdef USE_INSTANCING
   M = modelMatrix * instanceMatrix;
+  #endif
+  #ifdef USE_BATCHING
+  M = modelMatrix * getBatchingMatrix(getIndirectIndex(gl_DrawID));
   #endif
   vec4 w = M * vec4(transformed, 1.0);
   // uSway: things that hang move as if the sea still pushed them. uv.y = 1 is held, 0 is free.
@@ -138,6 +147,7 @@ void main() {
 
 const FRAG = /* glsl */ `
 ${AIR}
+flat varying float vShift; uniform float uTile, uPatch, uPlaster, uDamp, uQuiet;
 varying vec3 vWorld, vNormalW, vNormalV; varying vec2 vUv2; varying vec3 vTint; varying float vDepth;
 uniform vec3 uColor, uGlow; uniform sampler2D uMap; uniform float uHasMap, uPainted, uRim, uId, uEdge, uCut, uWet, uFade, uGlowing;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -147,6 +157,11 @@ void main() {
   #endif
   vec3 n = normalize(vNormalW); if (!gl_FrontFacing) n = -n;
   vec4 tex = mix(vec4(1.0), texture(uMap, vUv2), uHasMap);
+  vec2 flatAt = abs(n.y) > 0.7 ? vWorld.xz : abs(n.x) > abs(n.z) ? vWorld.zy : vWorld.xy;
+  if (uTile > 0.0) { // laid by position in the world: no seams, whatever the piece. Each house starts at another stone.
+    vec3 gx = dFdx(vWorld) / uTile, gy = dFdy(vWorld) / uTile; bool up = abs(n.y) > 0.7, side = abs(n.x) > abs(n.z);
+    tex = textureGrad(uMap, flatAt / uTile + vec2(vShift * 0.37, vShift * 0.125), up ? gx.xz : side ? gx.zy : gx.xy, up ? gy.xz : side ? gy.zy : gy.xy);
+  }
   if (tex.a < uCut) discard;
   if (uFade < 1.0 && hash(floor(gl_FragCoord.xy * 0.5)) > uFade) discard;
   vec3 base = uColor * vTint * tex.rgb;
@@ -154,6 +169,20 @@ void main() {
   vec3 k = abs(n); k /= k.x + k.y + k.z;
   vec3 brush = texture(uPaint, vWorld.zy * 0.23).rgb * k.x + texture(uPaint, vWorld.xz * 0.23).rgb * k.y + texture(uPaint, vWorld.xy * 0.23).rgb * k.z;
   base *= 1.0 + uPainted * ((brush.r - 0.5) * 0.5 + (brush.b - 0.5) * 0.45);
+  if (uPlaster > 0.0) { // old render, fallen off in pieces: a flat tone with a dark edge over the stones
+    float m = texture(uPaint, flatAt * 0.045 + vShift * 0.13).b + (texture(uPaint, flatAt * 0.21).r - 0.5) * 0.15 + smoothstep(1.0, 5.0, vWorld.y) * 0.1, w = fwidth(m) + 0.002, at = 1.0 - uPlaster;
+    vec3 coat = uColor * vTint * mix(vec3(0.42, 0.52, 0.52), vec3(0.5, 0.58, 0.56), smoothstep(0.5 - w, 0.5 + w, texture(uPaint, flatAt * vec2(0.13, 0.09)).r));
+    base = mix(base, coat, smoothstep(at - w, at + w, m)); base *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.004 + w, abs(m - at)));
+  }
+  if (uPatch > 0.0 && vUv2.y > 0.995) { // gouache: two flat patches with a thin dark edge; not on what hangs
+    float m = texture(uPaint, flatAt * 0.31 + vShift * 0.21).r, w = fwidth(m) + 0.002;
+    base *= mix(1.0, 0.76, uPatch * (1.0 - smoothstep(0.44 - w, 0.44 + w, m))) * mix(1.0, 1.16, uPatch * smoothstep(0.58 - w, 0.58 + w, m));
+    base *= 1.0 - 0.28 * uPatch * (1.0 - smoothstep(0.0, 0.006 + w, abs(m - 0.44)));
+  }
+  if (uDamp > 0.0) { // how high the sea stood last, in two lines, and the green it left
+    float rough = texture(uPaint, flatAt * vec2(0.35, 0.12)).r - 0.5, y = vWorld.y + rough * 1.5, w = fwidth(y) + 0.01;
+    base *= mix(vec3(1.0), vec3(0.62, 0.74, 0.74), uDamp * (1.0 - smoothstep(1.35 - w, 1.35 + w, y))); base *= mix(vec3(1.0), vec3(0.62, 0.74, 0.65), uDamp * (1.0 - smoothstep(0.55 - w, 0.55 + w, y)));
+  }
   float lit = dot(n, uMoonDir) + (brush.r - 0.5) * 0.7 * uPainted;
   float e = fwidth(lit) * 0.75 + 0.004 + 0.05 * uPainted;
   float day = smoothstep(uEdge - e, uEdge + e, lit);
@@ -168,6 +197,7 @@ void main() {
   if (uWet > 0.0) { float s = dot(n, normalize(uMoonDir + toEye)) + (brush.g - 0.5) * 0.05; float sw = fwidth(s) + 0.002; c += uLight * uWet * 0.5 * smoothstep(0.965 - sw, 0.965 + sw, s); }
   c += uGlow * tex.rgb;
   put(vec4(mist(c, vWorld, vDepth), uGlowing * smoothstep(0.35, 0.9, tex.r)), vNormalV, vDepth, uId);
+  if (uQuiet > 0.0) outInk.xy *= (1.0 - uQuiet) * mix(1.0, 0.45, smoothstep(8.0, 30.0, vDepth)) * (vUv2.y < 0.995 ? mix(1.0, 0.3, smoothstep(4.0, 12.0, vDepth)) : 1.0);
 }`;
 
 let nextId = 1;
@@ -176,6 +206,8 @@ const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
 /**
  * color "#rrggbb"; map; repeat [u, v]; painted 0 (figures: flat) to 1 (stone, wood: a brush);
  * rim 0-1 moon edge; edge -1..1 where shadow begins; glow "#rrggbb" its own light; wet 0-1 glint; sway metres;
+ * tile: metres the map covers, laid by world position; plaster, patch, damp 0-1: old render, flat gouache patches, tide marks;
+ * quiet 0-1: fewer ink lines from its own corners, for surfaces that come with their lines painted;
  * near: hands; vertexColors; linearTint: the colours come from Blender; cut: alpha test; id: same id, no ink line between.
  */
 export function ink(o = {}) {
@@ -187,6 +219,7 @@ export function ink(o = {}) {
       uColor: { value: v3(o.color ?? "#ffffff") }, uGlow: { value: o.glow ? v3(o.glow) : new THREE.Vector3() }, uMap: { value: o.map ?? white }, uHasMap: { value: o.map ? 1 : 0 },
       uRepeat: { value: new THREE.Vector2(...(o.repeat ?? [1, 1])) }, uPainted: { value: o.painted ?? 0 }, uRim: { value: o.rim ?? 0 }, uEdge: { value: o.edge ?? 0.12 }, uId: { value: o.id ?? (nextId = (nextId % 1000) + 1) },
       uCut: { value: o.cut ?? 0 }, uWet: { value: o.wet ?? 0 }, uSway: { value: o.sway ?? 0 }, uNear: { value: o.near ? 1 : 0 }, uHull: { value: o.hull ?? 0 }, uFade: { value: 1 }, uGlowing: { value: o.glow ? (o.bloom ?? 1) : 0 }, uTintLinear: { value: o.linearTint ? 1 : 0 },
+      uTile: { value: o.tile ?? 0 }, uPatch: { value: o.patch ?? 0 }, uPlaster: { value: o.plaster ?? 0 }, uDamp: { value: o.damp ?? 0 }, uQuiet: { value: o.quiet ?? 0 },
     },
   });
   return m;

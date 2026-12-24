@@ -2,35 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My game</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 600 16px/1.3 system-ui, sans-serif; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  /* Menus take their colours from the look (design/look/look.md): change these five, not each rule. */
-  :root { --ink: #f4f1ea; --dim: #b9b4aa; --panel: rgba(16, 16, 20, 0.72); --accent: #ffd23f; --accent-ink: #1a1a1a; }
-  #menu { position: fixed; inset: 0; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px; }
-  #menu[hidden], .screen[hidden], button[hidden] { display: none !important; }
-  .screen { display: grid; gap: 20px; justify-items: center; text-align: center; }
-  .screen:not(.screen-title) { padding: 28px 36px; background: var(--panel); border-radius: 14px; backdrop-filter: blur(6px); }
-  .logo { margin: 0; font-size: clamp(40px, 9vw, 96px); letter-spacing: 0.02em; color: var(--ink); text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5); }
-  .screen:focus { outline: none; }
-  .screen h2 { margin: 0; color: var(--ink); }
-  .screen p { margin: 0; color: var(--dim); max-width: 32ch; }
-  .screen nav { display: grid; gap: 10px; min-width: min(280px, 80vw); }
-  .screen button { min-height: 48px; padding: 10px 20px; font: inherit; color: var(--ink); background: var(--panel); border: 2px solid transparent; border-radius: 10px; cursor: pointer; transition: transform 0.08s, border-color 0.08s; }
-  .screen button.primary { background: var(--accent); color: var(--accent-ink); }
-  .screen button:hover, .screen button:focus-visible { border-color: var(--accent); transform: scale(1.04); outline: none; }
-  .screen button:active { transform: scale(0.97); }
-  .fields { display: grid; gap: 12px; min-width: min(320px, 80vw); color: var(--ink); }
-  .fields label { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; text-align: left; }
-  .fields input[type="range"] { width: 140px; accent-color: var(--accent); }
-  #hud { position: fixed; top: 12px; left: 12px; padding: 8px 12px; background: rgba(0, 0, 0, 0.55); border-radius: 10px; pointer-events: none; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1622">
+<title>The Thirteenth Bell</title>
+<link rel="icon" href="./favicon.png">
+<link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud">Score <span id="score">0</span></div>
+<div id="hud" hidden><div id="wounds" role="img"></div><div id="hint" aria-live="polite"></div><div id="line" aria-live="polite"></div></div>
 <div id="menu" hidden></div>
 <script type="module" src="./src/main.js"></script>
 </body>

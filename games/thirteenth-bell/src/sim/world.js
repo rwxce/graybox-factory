@@ -4,12 +4,13 @@ import { BODY, EXIT, HOMES, ROPES, START, distance, ground, homeAt, sees, slide,
 import { LANTERN, boons } from "./run.js";
 
 export const STROKES = 13; // fixed: it is the name of the game
-const REACH = 2.65; // fixed: metres a sword and a blade reach; the clips and the hands are made for it
-const STAND = 2.05; // fixed: where a Drowned stops to fight, inside that reach
-const STEP_BACK = 3.6; // fixed: where the ones who wait their turn stand
+const REACH = 2.95; // fixed: metres a sword and a blade reach; the clips and the hands are made for it
+const STAND = 2.35; // fixed: where a Drowned stops to fight, inside that reach
+const STEP_BACK = 4; // fixed: where the ones who wait their turn stand
 const IMPACT = 0.05; // fixed: seconds into the blow when it lands, the second frame of the clip
 const BLOW = { light: 0.4, heavy: 0.5 }; // the lengths of the clips
-const SWING = 0.36; // fixed: a strike, whole
+export const SWING_SECONDS = 0.36; // fixed: a strike, whole
+const SWING = SWING_SECONDS;
 const SWING_HIT = 0.1; // fixed: when the blade arrives
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -18,18 +19,18 @@ const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const yawTo = (a, b) => Math.atan2(-(b.x - a.x), -(b.z - a.z));
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-/** Where each Drowned stands guard: the street they defend, the night they first appear, how many openings they need. */
+/** Where each Drowned stands guard: the street they defend, the night they first appear, how many openings they need with the Forge dark (one less with it lit). */
 export const POSTS = [
-  { id: "warden", night: 2, need: 2, armour: 0, at: [[0, -66], [0, -44]] },
-  { id: "weigher", night: 2, need: 2, armour: 1, at: [[-20, -76], [-12, -63]] },
-  { id: "father", night: 2, need: 2, armour: 0, at: [[-41, -66], [-37, -75]] },
-  { id: "ferryman", night: 3, need: 2, armour: 1, at: [[20, -64], [44, -64]] },
-  { id: "groom", night: 3, need: 3, armour: 2, at: [[46, -72], [30, -72]] },
-  { id: "cantor", night: 4, need: 2, armour: 2, at: [[-10, -94], [8, -96]] },
-  { id: "sergeant", night: 4, need: 3, armour: 0, at: [[13, -116], [13, -100]] },
-  { id: "widower", night: 4, need: 3, armour: 1, at: [[-14, -116], [-8, -112]] },
-  { id: "porter", night: 5, need: 3, armour: 1, at: [[1.5, -130], [1.5, -146]] },
-  { id: "beadle", night: 5, need: 3, armour: 2, at: [[-1, -156], [0, -140]] },
+  { id: "warden", night: 2, need: 3, armour: 0, at: [[0, -66], [0, -44]] },
+  { id: "weigher", night: 2, need: 3, armour: 1, at: [[-20, -76], [-12, -63]] },
+  { id: "father", night: 2, need: 3, armour: 0, at: [[-41, -66], [-37, -75]] },
+  { id: "ferryman", night: 3, need: 3, armour: 1, at: [[20, -64], [44, -64]] },
+  { id: "groom", night: 3, need: 4, armour: 2, at: [[46, -72], [30, -72]] },
+  { id: "cantor", night: 4, need: 3, armour: 2, at: [[-10, -94], [8, -96]] },
+  { id: "sergeant", night: 4, need: 4, armour: 0, at: [[13, -116], [13, -100]] },
+  { id: "widower", night: 4, need: 4, armour: 1, at: [[-14, -116], [-8, -112]] },
+  { id: "porter", night: 5, need: 4, armour: 1, at: [[1.5, -130], [1.5, -146]] },
+  { id: "beadle", night: 5, need: 4, armour: 2, at: [[-1, -156], [0, -140]] },
 ];
 const HARD = { 1: 0, 2: 0, 3: 0.35, 4: 0.65, 5: 0.8, tower: 1 };
 
@@ -44,7 +45,7 @@ export function createNight(run, night, rnd) {
     wounds: 0, maxWounds: 3 + (give.infirmary ? 1 : 0), breath: 100, embers: tower ? 0 : run.carried, covered: false, seen: false,
     guard: { up: false, since: 9, down: 9 }, dodge: { t: 9, x: 0, z: 0, next: 0 }, swing: { t: 9, hit: true, side: 1, stun: 0 }, hurt: 9,
     hand: { kind: null, id: null, t: 0, need: 1 }, can: null, broken: 0, spared: 0, finished: 0, foes: [], turnOf: null, wait: 0,
-    homes: Object.fromEntries(Object.entries(run.homes).map(([id, h]) => [id, { ...h }])), taken: 0, given: 0, captain: "", captainAt: null, sealed: night === 4, tales: [...run.tales], events: [], was: { strike: false, dodge: false, guard: false }, decisions: 0,
+    homes: Object.fromEntries(Object.entries(run.homes).map(([id, h]) => [id, { ...h }])), taken: 0, given: 0, captain: "", captainAt: null, calm: 0, risen: 0, sealed: night === 4, tales: [...run.tales], events: [], was: { strike: false, dodge: false, guard: false }, decisions: 0,
   };
   if (tower) w.foes.push(foe({ id: "nil", captain: true, need: 5, x: 0, z: -4, yaw: Math.PI, state: "circle", length: 2.2, at: [[0, -4]] }));
   else {
@@ -56,6 +57,26 @@ export function createNight(run, night, rnd) {
     if (night === 1) w.foes.push(foe({ id: "watcher", spared: true, state: "spared", x: 0, z: -74.6, yaw: Math.PI, at: [[0, -74.6]] })); // somebody looks at you, all night, and does nothing
   }
   return w;
+}
+
+/** Night 4 goes on: the bell has turned and the other city is alive. Nobody fights. They hide from you, and your own door is in the market. */
+export function createAlive(run, rnd) {
+  const w = createNight(run, 4, rnd);
+  Object.assign(w, { alive: true, sealed: false, foes: [], water: 0, wounds: 0, breath: 100, embers: 0, maxWounds: 3 });
+  Object.assign(w.player, { x: 0, z: -92, yaw: 0, y: ground(0, -92, 4) }); w.player.yaw = Math.PI; // the square behind her, the market ahead to the left
+  const spots = [[-6, -98], [7, -95], [3, -112], [-13, -101], [1, -80], [-3, -70], [6, -66], [-14, -71], [-20, -62], [-28, -69], [-35, -74], [-38, -63], [14, -63], [0, -52]];
+  w.folk = spots.map(([x, z], i) => ({ id: i, x, z, yaw: rnd() * 6.28, home: { x, z }, afraid: 0, kind: i % 4, phase: rnd() * 6 })); return w;
+}
+function stepAlive(w, input, dt) {
+  const p = w.player; w.time += dt; w.guard.up = false; move(w, { ...input, cover: false, run: input.run }, dt, 0); w.breath = 100;
+  for (const f of w.folk) {
+    const d = far(p, f), scared = d < 7.5 && sees(f, p, 4); f.afraid = clamp(f.afraid + (scared ? dt * 3 : -dt * 0.5));
+    if (scared && f.afraid > 0.6 && !f.told) { f.told = true; say(w, "stirs", { ...f, y: 1.5 }, { folk: true }); if (!w.shunned) { w.shunned = true; w.says = "shut"; } }
+    if (f.afraid > 0.3) { look(f, yawTo(f, p), 6 * dt); if (d < 6) { const a = yawTo(f, p); slide(f, Math.sin(a) * 2.1 * dt, Math.cos(a) * 2.1 * dt, 4); } } else look(f, f.yaw + 1, 0.2 * dt);
+  }
+  const own = HOMES.find((h) => h.id === "own"), at = homeAt(p.x, p.z)?.id === "own" || Math.hypot(p.x - own.door.x, p.z - own.door.z) < 1.6;
+  w.can = at ? { kind: "knock", id: "own", need: 0.7 } : null;
+  if (input.hand && at) { w.hand.kind = "knock"; w.hand.need = 0.7; w.hand.t += dt; if (w.hand.t >= 0.7) w.outcome = "met"; } else { w.hand.kind = null; w.hand.t = 0; }
 }
 
 const say = (w, name, at, more) => w.events.push({ name, x: at?.x ?? w.player.x, z: at?.z ?? w.player.z, y: at?.y ?? 1.2, ...more });
@@ -76,6 +97,7 @@ export const sight = (w) => (w.covered ? tune.sightCovered : tune.sightBase + tu
 export function step(w, input, dt) {
   w.events.length = 0;
   if (w.outcome) return;
+  if (w.alive) return stepAlive(w, input, dt);
   const p = w.player, tower = w.night === "tower";
   w.time += dt;
   if (!tower) {
@@ -88,9 +110,10 @@ export function step(w, input, dt) {
   move(w, input, dt, depth);
   fight(w, input, dt);
   hands(w, input, dt);
+  captainComes(w); surface(w, dt);
   for (const f of w.foes) think(w, f, dt);
   w.seen = w.foes.some((f) => hunting(f));
-  if (!tower && p.z > EXIT.z && !w.outcome) { if (w.sealed) finish(w, "below"); else finish(w, "home"); }
+  if (!tower && p.z > EXIT.z && !w.outcome) { finish(w, w.sealed ? "below" : "home"); }
 }
 function finish(w, outcome) { w.outcome = outcome; say(w, { sea: "drowned", fallen: "fallen", won: "nilKneels" }[outcome] ?? "out"); }
 
@@ -142,7 +165,7 @@ function land(w) {
   const p = w.player, f = w.foes.filter((q) => !q.spared && !["gone", "ending", "spared"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75).sort((a, b) => facing(p, a) - facing(p, b))[0];
   if (!f) return;
   const at = { x: f.x - (f.x - p.x) * 0.25, z: f.z - (f.z - p.z) * 0.25, y: 1.25 };
-  if (f.state === "kneel") { go(f, "ending", 1.6); w.finished++; w.wounds = Math.max(0, w.wounds - 1); w.decisions++; say(w, "finish", at, { id: f.id }); return; }
+  if (f.state === "kneel") { go(f, "ending", 1.6); w.finished++; if (!f.risen) w.wounds = Math.max(0, w.wounds - 1); w.decisions++; say(w, "finish", at, { id: f.id }); return; }
   if (exposed(f) || !hunting(f)) return crack(w, f, at);
   // Coral that is not open turns the blade.
   w.swing.stun = 0.35; w.breath = Math.max(0, w.breath - 8); say(w, "clang", at);
@@ -160,7 +183,7 @@ function crack(w, f, at) {
 /** A blow arrives. What you did in the last third of a second decides. */
 function arrive(w, f) {
   const p = w.player, d = far(p, f), heavy = f.kind === "heavy", at = { x: p.x + (f.x - p.x) * 0.35, z: p.z + (f.z - p.z) * 0.35, y: 1.35 };
-  if (d > REACH + 0.25 || facing(f, p) > 0.9) { f.missed = heavy || d > REACH + 0.25; say(w, "whiff", f, { kind: f.kind }); return; }
+  if (d > REACH + 0.25 || facing(f, p) > 0.9 || !sees(f, p, w.night)) { f.missed = heavy || d > REACH + 0.25; say(w, "whiff", f, { kind: f.kind }); return; }
   if (w.dodge.t < tune.dodgeSafe) { f.missed = heavy; say(w, "slip", at, { kind: f.kind }); return; }
   const g = w.guard, faces = facing(p, f) < 1.15;
   if (!heavy && g.up && faces) {
@@ -172,6 +195,7 @@ function arrive(w, f) {
   w.hurt = 0; w.wounds++; w.hand.kind = null; w.swing.stun = 0.25; w.hurtFrom = turn(yawTo(p, f) - p.yaw);
   slide(p, ((p.x - f.x) / (d || 1)) * 0.7, ((p.z - f.z) / (d || 1)) * 0.7, w.night);
   say(w, "wound", at, { kind: f.kind, unguardable: heavy && g.up });
+  if (w.embers > 0 && w.night !== "tower") { w.embers--; w.spilt = (w.spilt ?? 0) + 1; say(w, "spill", { x: p.x, z: p.z, y: 0.2 }); } // a wound knows where it hurts: one light falls in the water and goes out
   if (w.wounds >= w.maxWounds) finish(w, "fallen");
 }
 
@@ -216,6 +240,24 @@ function hands(w, input, dt) {
 }
 
 // ---- the Drowned ----
+/** The light calls them. When nothing has happened for a while somebody rises from the water, between you and the way out: sooner with a fuller lantern, much later with it covered. */
+function surface(w, dt) {
+  if (w.night === "tower" || w.night < 2) return;
+  const p = w.player, busy = w.hand.kind || w.foes.some((f) => hunting(f) || ["surface", "kneel", "search"].includes(f.state));
+  if (busy) { w.calm = 0; return; }
+  w.calm += dt * (w.covered ? 0.3 : 1);
+  if (w.calm < tune.surfaceAfter - tune.surfaceEmber * w.embers || homeAt(p.x, p.z) || p.z > -14) return;
+  w.calm = 0; const many = w.embers >= 5 ? 2 : 1;
+  for (let k = 0; k < many; k++) rise(w, 11 + (w.risen % 3) * 1.5 + k * 2.5);
+}
+function rise(w, away) {
+  const p = w.player, at = { x: p.x, z: p.z };
+  for (let i = 0; i < away * 2; i++) { const d = toward(at, { x: 0, z: EXIT.z }, w.night); slide(at, d.x * 0.5, d.z * 0.5, w.night); }
+  if (far(at, p) < 6) return;
+  w.risen++;
+  const f = foe({ id: `risen${w.night}${w.risen}`, risen: true, need: w.night > 3 ? 3 : 2, armour: w.risen % 3, x: at.x, z: at.z, yaw: yawTo(at, p), sunk: 1, at: [[at.x, at.z]] });
+  go(f, "surface", 2.4); w.foes.push(f); say(w, "surfaces", { x: at.x, z: at.z, y: 0.2 }, { id: f.id });
+}
 function walkTo(w, f, goal, speed, dt, face = true) {
   const dir = toward(f, goal, w.night), slow = 1 - 0.25 * clamp(w.water - 0.3);
   slide(f, dir.x * speed * slow * dt, dir.z * speed * slow * dt, w.night, BODY);
@@ -237,6 +279,7 @@ function think(w, f, dt) {
   const p = w.player, d = far(p, f), tower = w.night === "tower";
   switch (f.state) {
     case "gone": return;
+    case "surface": f.sunk = 1 - clamp(f.t / f.length); look(f, yawTo(f, p), 3 * dt); if (f.t > f.length) { f.sunk = 0; f.notice = 1; go(f, "come"); } return;
     case "spared":
       if (f.captain && f.t > f.length) go(f, "gone");
       if (d < 9) look(f, yawTo(f, p), 1.2 * dt); return;
@@ -256,23 +299,24 @@ function think(w, f, dt) {
     walkTo(w, f, to, tune.foeWalk, dt); return;
   }
   senses(w, f, dt);
-  const hot = w.hard, mine = w.turnOf === f.id;
+  const hot = Math.min(1.25, w.hard + tune.emberFury * w.embers), mine = w.turnOf === f.id;
   switch (f.state) {
     case "come": {
-      if (f.lost > 4 && !tower) { go(f, "search", 7); say(w, "lost", f); return; }
+      if (f.lost > 4 && !tower) { f.notice = 0.3; if (mine) w.turnOf = null; go(f, "search", 7); say(w, "lost", f); return; }
       const others = w.foes.some((q) => q !== f && ["wind", "blow", "circle", "rest"].includes(q.state)), stop = others && !mine ? STEP_BACK : STAND;
       if (d < stop + 0.15) { go(f, "circle", 0.35 + (f.leg++ % 3) * 0.25 * (1.4 - hot)); return; }
       walkTo(w, f, f.lost > 0.6 && f.goal ? f.goal : p, tune.foeHunt * (d < 5 ? 0.72 : 1) * (0.94 + 0.1 * hot), dt); return;
     }
     case "circle": {
       look(f, yawTo(f, p), 4 * dt); w.wait -= dt / Math.max(1, w.foes.filter((q) => q.state === "circle").length);
-      const free = !w.turnOf || !w.foes.some((q) => q.id === w.turnOf && ["wind", "blow", "circle"].includes(q.state));
+      const free = !w.turnOf || !w.foes.some((q) => q.id === w.turnOf && ["wind", "blow", "circle", "come"].includes(q.state));
       if (free && w.wait <= 0) w.turnOf = f.id;
       const near = w.turnOf === f.id ? STAND : STEP_BACK;
       if (d > near + 0.9) { go(f, "come"); return; }
+      if (w.turnOf === f.id && (d > STAND + 0.45 || !sees(f, p, w.night))) { walkTo(w, f, p, tune.foeWalk * 1.2, dt, false); return; } // round the door, not into its frame
       const side = f.id.length % 2 ? 1 : -1, a = yawTo(f, p), push = clamp((d - near) * 2, -1, 1); // forward is (−sin, −cos)
       slide(f, (-Math.sin(a) * push + Math.cos(a) * side * 0.35) * dt * 1.2, (-Math.cos(a) * push - Math.sin(a) * side * 0.35) * dt * 1.2, w.night);
-      if (f.t > f.length && w.turnOf === f.id && d < STAND + 0.6) {
+      if (f.t > f.length && w.turnOf === f.id && d < STAND + 0.6 && sees(f, p, w.night)) {
         // Never two heavies running, and the first blow of anybody is a light one: that is how it is learned.
         const heavy = f.blow > 0 && f.kind !== "heavy" && pick(w, f) < tune.heavyChance + 0.1 * hot;
         f.kind = heavy ? "heavy" : "light"; f.blow++; f.missed = false; f.cued = false;
@@ -300,7 +344,7 @@ function think(w, f, dt) {
 // Its own small chance, from its name and how many blows it has given: the same fight can be replayed exactly.
 function pick(w, f) { let h = 2166136261; for (const c of `${w.seed ?? 1}${f.id}${f.blow}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
 
-/** Night 3: the Captain comes for you, once. Called by step's owner so that the world stays a plain list. */
+/** Night 3: the Captain comes for you, once. */
 export function captainComes(w) {
   if (w.night !== 3 || w.captain || !w.captainAt || w.time < w.captainAt) return false;
   const p = w.player, spots = [[12, -63.5], [0, -70], [40, -72.5], [0, -40], [-20, -70]].map(([x, z]) => ({ x, z })).filter((q) => far(p, q) > 11 && far(p, q) < 45).sort((a, b) => distance(p, a, 3) - distance(p, b, 3));

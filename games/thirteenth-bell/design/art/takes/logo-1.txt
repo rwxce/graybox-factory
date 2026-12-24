@@ -1,0 +1,19 @@
+Make one picture with your image generation tool. One picture, then stop; only if the tool answers with an error about how it was called, correct the call and try once more. Never build the picture with code, shapes or scripts, and do not run commands, resize, convert or copy the result: it is collected from the tool.
+
+The picture: The logo of the attached second image, redrawn alone, large and clean, on a transparent background. Three centred lines of tall serif capitals in bone coral white, spelled exactly: THE small on top, THIRTEENTH wide in the middle, BELL largest below. The word BELL stands ON the still water: every letter of BELL is whole, with its complete feet above the waterline, the lower arm of the E and the feet of both letters L clearly visible, so that it reads BELL even when very small. Straight under the feet of BELL runs one thin horizontal line of water a little wider than the word, and below it only the broken reflections of the four letters: short wavering horizontal strokes in teal and pale mist, and exactly one reflection, the one under the letter E, in ember orange. No flame, no bell, nothing else. The letters have slightly worn, hand-cut edges. Generous empty margin all round, nothing touches the edge.
+
+What it is for: the title screen
+
+Attached: image 1 is the style of the whole game: take its look, not its subject; image 2 is a reference for this piece.
+
+Style: hand-painted anime feature-film look: clean ink outlines of varying weight, two-step cel shading on figures, painterly gouache backgrounds, volumetric mist, restrained detail in the shadows; sober and melancholic, never cute, never glossy, no text
+
+Palette, with darker and lighter steps of the same colours: #0b1622 deep night #1f4a57 wet stone teal #7fa8a3 pale mist #d9cdb4 bone coral #ffab3d ember light #a3283a sash red.
+
+Shape of the whole picture: 1500:1000, at the largest size the tool gives. In the game it is only 1500x1000 pixels, so it must read at that size: a strong silhouette, big shapes, no tiny details.
+
+Background: really transparent, with an alpha channel. Never a painted checkerboard. No ground, no shadow, no haze.
+
+The only text, spelled exactly: THE THIRTEENTH BELL
+
+No watermark, no logos of others, no real people, no characters from other games.

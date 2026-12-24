@@ -1,144 +1,104 @@
-// The start screen and every menu after it, as a stack of screens: title, settings, pause, end.
-// The game only runs while no screen is open. The rules and the art are in the make-game skill, menus.md.
-import { saveSettings, settings } from "./settings.js";
+// Every screen over the game, as a stack: the title, settings, pause, the map, scenes, the day, choices and the end. The night only
+// runs while none is open. Each is built when it is shown, so a change of language or of the story is always there.
+// The rules are in the make-game skill, menus.md and controls.md: nothing looks chosen, only a whole click chooses.
+import logoUrl from "./assets/art/logo.webp";
+import { LANGS, saveSettings, settings } from "./settings.js";
+import { t } from "./strings.js";
+import { CHOICES, NAMES, pick } from "./script.js";
+import { DISTRICTS } from "./sim/run.js";
 
-// What each slider in Settings changes. Labels are what the player reads.
-const SLIDERS = [
-  { key: "music", label: "Music", min: 0, max: 1, step: 0.05 },
-  { key: "sfx", label: "Effects", min: 0, max: 1, step: 0.05 },
-  { key: "shake", label: "Screen shake", min: 0, max: 1, step: 0.1 },
-  { key: "sensitivity", label: "Mouse sensitivity", min: 0.2, max: 3, step: 0.1 },
-];
+const SLIDERS = [["music", 0, 1, 0.05], ["sfx", 0, 1, 0.05], ["shake", 0, 1, 0.1], ["sensitivity", 0.2, 3, 0.1]];
+const LANG_NAMES = { ca: "Català", es: "Español", en: "English" };
+const el = (tag, props = {}, children = []) => { const n = Object.assign(document.createElement(tag), props); n.append(...children.filter((c) => c !== null && c !== undefined && c !== false)); return n; };
 
-export function createMenu({ root, title, onPlay, onContinue, onRestart, hasSave = () => false }) {
-  const stack = [];
-  let lockedUntil = 0;
-  const screens = {};
+/** act: what the buttons do (see main.js). faces: { who: url }. drawMap(canvas). sound(name): hover, press, back. */
+export function createMenu({ root, act, faces, drawMap, sound, touching }) {
+  const stack = [], data = {}; let node = null, lockedUntil = 0, typing = null;
+  const button = (label, action, extra = {}) => el("button", { type: "button", textContent: label, onclick: () => { sound(extra.quiet ? "back" : "press"); action(); }, ...extra });
+  const sheet = (...kids) => el("div", { className: "sheet" }, kids), text = (s, className = "") => el("p", { textContent: s, className });
+  const toBack = () => button(t("back"), back, { quiet: true });
 
-  const el = (tag, props = {}, children = []) => {
-    const node = Object.assign(document.createElement(tag), props);
-    node.append(...children);
-    return node;
+  const BUILD = {
+    title: () => [el("h1", { className: "logo", ariaLabel: "The Thirteenth Bell" }, [el("img", { src: logoUrl, alt: "The Thirteenth Bell", draggable: false })]), el("nav", {}, [
+      act.hasSave() ? button(t("cont"), act.carryOn, { className: "first" }) : button(t("play"), act.fresh, { className: "first" }),
+      act.hasSave() && button(t("newStory"), () => open("sure")), act.hasDawns() && button(t("dawns"), () => open("dawns")),
+      el("div", { className: "row" }, [button(t("settings"), () => open("settings")), button(t("credits"), () => open("credits"))]),
+    ])],
+    sure: () => [sheet(el("h2", { textContent: t("newStory") }), text(t("sureNew")), el("nav", {}, [button(t("newStory"), act.fresh), toBack()]))],
+    settings: () => [sheet(el("h2", { textContent: t("settings") }), el("div", { className: "fields" }, [
+      ...SLIDERS.map(([key, min, max, step]) => { const i = el("input", { type: "range", min, max, step, value: settings[key] }); i.value = settings[key]; i.oninput = () => { settings[key] = Number(i.value); saveSettings(); }; return el("label", {}, [el("span", { textContent: t(key) }), i]); }),
+      ...["invertY", "calm"].map((key) => { const i = el("input", { type: "checkbox", checked: settings[key] }); i.onchange = () => { settings[key] = i.checked; saveSettings(); }; return el("label", {}, [el("span", { textContent: t(key) }), i]); }),
+    ]), el("div", { className: "langs", role: "group", ariaLabel: t("language") }, LANGS.map((l) => { const b = button(LANG_NAMES[l], () => { settings.lang = l; saveSettings(); act.language(); show(); }, { lang: l }); b.setAttribute("aria-pressed", settings.lang === l); return b; })), el("nav", {}, [button(t("controls"), () => open("controls")), toBack()]))],
+    controls: () => { const touch = touching(), row = (k, v) => [el("dt", { textContent: k }), el("dd", { textContent: v })]; return [sheet(el("h2", { textContent: t("controls") }), el("dl", { className: "keys" }, touch
+      ? [...row(t("cWalk"), t("tMove")), ...row(t("cRun"), t("cStickEdge")), ...row(t("cLook"), t("tLook")), ...row(t("cStrike"), t("bStrike")), ...row(t("cGuard"), t("bGuard")), ...row(t("cDodge"), t("bDodge")), ...row(t("cHand"), t("bHand")), ...row(t("cCover"), t("bCover"))]
+      : [...row(t("cWalk"), t("kMove")), ...row(t("cRun"), t("kRun")), ...row(t("cLook"), t("kLook")), ...row(t("cStrike"), t("kStrike")), ...row(t("cGuard"), t("kGuard")), ...row(t("cDodge"), t("kDodge")), ...row(t("cHand"), t("kHand")), ...row(t("cCover"), t("kCover")), ...row(t("paused"), t("kPause"))]), el("nav", {}, [toBack()]))]; },
+    credits: () => [sheet(el("h2", { textContent: t("credits") }), text(t("creditsText")), el("nav", {}, [toBack()]))],
+    dawns: () => [sheet(el("h2", { textContent: t("dawns") }), el("nav", {}, [...act.dawnList().map((n) => button(t("dawnOf", { n }), () => act.toDawn(n))), toBack()]))],
+    pause: () => [sheet(el("h2", { textContent: t("paused") }), el("nav", {}, [button(t("resume"), resume), act.inNight() && button(t("map"), () => open("map")), act.inNight() && button(t("again"), act.again), button(t("settings"), () => open("settings")), button(t("quit"), act.quit)]))],
+    map: () => { const c = el("canvas"), k = drawMap(c); return [sheet(el("h2", { textContent: t("map") }), c, text(k ? t("mapKey") : t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
+    talk: () => {
+      const { lines, at = 0 } = data.talk, line = lines[at], words = el("p", { className: "words" }), face = el("div", { className: "face" });
+      if (faces[line.who]) face.style.backgroundImage = `url("${faces[line.who]}")`; else face.hidden = true;
+      const box = el("div", { className: "talk" }, [face, el("div", { className: "said" }, [el("div", { className: "name", textContent: pick(NAMES[line.who], settings.lang) }), words, el("div", { className: "tools" }, [button(t("skip"), () => finishTalk(), { quiet: true }), button(t("next"), next)])])]);
+      box.dataset.who = line.who; box.addEventListener("click", (e) => { if (!e.target.closest("button")) next(); });
+      typeOut(words, pick([line.ca, line.es, line.en], settings.lang), line.who); return [box];
+    },
+    day: () => {
+      const { run, given } = data.day, left = run.carried - given.size, waste = [...DISTRICTS].filter((d) => !run.districts[d].gone);
+      const lamp = () => el("i", { className: "lamp" });
+      return [el("div", { className: "day-head" }, [el("h2", { textContent: t("share") }), el("p", { className: "help", textContent: `${t("shareHelp")} ${run.carried > given.size ? t("keepHelp") : ""}` }), el("div", { className: "lantern", ariaLabel: t("inLantern", { n: left }) }, [el("span", { textContent: left || run.carried ? t("inLantern", { n: left }) : t("noneLeft") }), ...Array.from({ length: run.carried }, (_, i) => el("i", { className: i < left ? "on" : "" }))])]), el("span"),
+        el("div", { style: "display:grid;gap:10px;align-self:end" }, [el("div", { className: "districts" }, DISTRICTS.map((d) => {
+          const q = run.districts[d], lit = given.has(d), b = button("", () => act.give(d), { disabled: q.gone, className: `district${lit ? " lit" : ""}${q.gone ? " gone" : ""}${!lit && q.dark === 1 ? " last" : ""}` });
+          b.dataset.id = d; b.append(el("b", { textContent: t(d) }, [lamp()]), el("small", { textContent: t(`${d}Does`) }), el("em", { textContent: q.gone ? t("gone") : lit ? t("willBeLit") : q.dark === 1 ? t("lastDark") : t("willBeDark") })); return b;
+        })), el("div", { className: "day-foot" }, [button(t("fall"), () => (given.size || !waste.length ? act.nightfall() : open("dark")), { className: "first" })])])];
+    },
+    dark: () => [sheet(text(t("sureDark")), el("nav", {}, [toBack(), button(t("yesDark"), act.nightfall)]))],
+    fell: () => [sheet(el("h2", { textContent: t(data.fell.duel ? "fellFoe" : data.fell.how === "sea" ? "fellSea" : "fellFoe") }), text(t(data.fell.duel ? "duelAgain" : "fellText")), el("nav", {}, [button(t("up"), act.wake)]))],
+    choice: () => [sheet(el("div", { className: "choices" }, ["vesper", "below", "break"].map((k) => { const b = button("", () => act.choose(k)); b.append(el("b", { textContent: pick(CHOICES[k], settings.lang) }), el("small", { textContent: pick(CHOICES[`${k}Sub`], settings.lang) })); return b; })))],
+    end: () => { const { run } = data.end, lost = run.ending === "dark"; return [sheet(el("h2", { textContent: t(lost ? "endDark" : "endStory") }), lost && text(t("endDarkText")), !lost && text(pick(CHOICES[run.ending === "dark" ? "vesper" : run.ending], settings.lang)), el("ul", { className: "tally" }, [["homesOut", run.homesDark], ["homesBack", run.givenBack], ["sparedN", run.spared.length], ["finishedN", run.finished.length], ["districtsN", DISTRICTS.filter((d) => run.districts[d].lit).length]].map(([k, n]) => el("li", { textContent: t(k, { n }) }))), el("nav", {}, [act.hasDawns() && button(t("dawns"), () => open("dawns")), button(t("quit"), act.quit)]))]; },
   };
-  const button = (label, action, extra = {}) => el("button", { type: "button", textContent: label, onclick: action, ...extra });
+  const NO_ESC = new Set(["title", "fell", "choice", "end"]);
 
-  function screen(name, children) {
-    const node = el("section", { className: `screen screen-${name}`, hidden: true }, children);
-    node.setAttribute("aria-label", name);
-    node.tabIndex = -1;
-    root.append(node);
-    screens[name] = node;
-    return node;
+  function typeOut(target, words, who) {
+    clearInterval(typing?.timer); target.setAttribute("aria-label", words); const from = performance.now(), pace = 26; // ms a letter
+    typing = { target, words, done: false, timer: setInterval(() => { const n = Math.floor((performance.now() - from) / pace); target.textContent = words.slice(0, n); if (n >= words.length) { typing.done = true; clearInterval(typing.timer); } }, 30) };
+    act.speak(who, words);
   }
-
-  const continueButton = button("Continue", () => { close(); onContinue(); });
-  screen("title", [
-    el("h1", { className: "logo", textContent: title }),
-    el("nav", {}, [
-      button("Play", () => { close(); onPlay(); }, { className: "primary" }),
-      continueButton,
-      button("Settings", () => open("settings")),
-      button("Credits", () => open("credits")),
-    ]),
-  ]);
-
-  const sliders = SLIDERS.map(({ key, label, min, max, step }) => {
-    const input = el("input", { type: "range", min, max, step, value: settings[key] });
-    input.oninput = () => { settings[key] = Number(input.value); saveSettings(); };
-    return el("label", {}, [el("span", { textContent: label }), input]);
-  });
-  const invert = el("input", { type: "checkbox", checked: settings.invertY });
-  invert.onchange = () => { settings.invertY = invert.checked; saveSettings(); };
-  screen("settings", [
-    el("h2", { textContent: "Settings" }),
-    el("div", { className: "fields" }, [...sliders, el("label", {}, [el("span", { textContent: "Invert mouse up and down" }), invert])]),
-    el("nav", {}, [button("Back", back, { className: "primary" })]),
-  ]);
-
-  screen("credits", [
-    el("h2", { textContent: "Credits" }),
-    el("p", { textContent: "Made with Graybox Factory. Models, sounds and fonts: see CREDITS.md." }),
-    el("nav", {}, [button("Back", back, { className: "primary" })]),
-  ]);
-
-  screen("pause", [
-    el("h2", { textContent: "Paused" }),
-    el("nav", {}, [
-      button("Resume", close, { className: "primary" }),
-      button("Restart", () => { close(); onRestart(); }),
-      button("Settings", () => open("settings")),
-      button("Quit to title", () => { stack.length = 0; open("title"); }),
-    ]),
-  ]);
-
-  const endTitle = el("h2");
-  screen("end", [
-    endTitle,
-    el("nav", {}, [
-      button("Play again", () => { close(); onRestart(); }, { className: "primary" }),
-      button("Quit to title", () => { stack.length = 0; open("title"); }),
-    ]),
-  ]);
+  function next() {
+    if (!typing.done) { clearInterval(typing.timer); typing.target.textContent = typing.words; typing.done = true; return; }
+    if (++data.talk.at >= data.talk.lines.length) finishTalk(); else show();
+  }
+  function finishTalk() { clearInterval(typing?.timer); act.hush(); const { then } = data.talk; stack.length = 0; show(); then?.(); }
 
   function show() {
-    for (const [name, node] of Object.entries(screens)) node.hidden = name !== stack.at(-1);
-    root.hidden = stack.length === 0;
-    continueButton.hidden = !hasSave();
-    // The screen itself takes the focus, so keys work and no option looks chosen before the player moves.
-    screens[stack.at(-1)]?.focus({ preventScroll: true });
+    const name = stack.at(-1); clearInterval(typing?.timer); root.replaceChildren(); node = null; root.hidden = !name; document.body.dataset.screen = name ?? "play";
+    if (!name) return;
+    node = el("section", { className: `screen screen-${name}`, tabIndex: -1 }, BUILD[name]()); node.setAttribute("aria-label", name); root.append(node); node.focus({ preventScroll: true });
   }
-  function open(name) {
-    stack.push(name);
-    show();
-  }
-  function back() {
-    stack.pop();
-    show();
-  }
-  function close() {
-    stack.length = 0;
-    show();
-  }
+  function open(name, about) { if (about) data[name] = { at: 0, ...about }; stack.push(name); show(); }
+  /** Instead of whatever was open. After an action the screen ignores the first moments: that click was for the game. */
+  function only(name, about, { wait = 400 } = {}) { stack.length = 0; open(name, about); lockedUntil = performance.now() + wait; }
+  function back() { stack.pop(); if (stack.at(-1) === undefined) act.resumed(); show(); }
+  function resume() { stack.pop(); show(); if (!stack.length) act.resumed(); }
+  function close() { stack.length = 0; show(); }
 
-  // A screen that opens in the middle of the action must not take the click or key that was meant for the game.
-  root.addEventListener("click", (e) => {
-    if (performance.now() >= lockedUntil) return;
-    e.stopPropagation();
-    e.preventDefault();
-  }, true);
-
+  root.addEventListener("click", (e) => { if (performance.now() >= lockedUntil) return; e.stopPropagation(); e.preventDefault(); }, true);
+  root.addEventListener("pointerover", (e) => { const b = e.target.closest("button"); if (b && !b.contains(e.relatedTarget) && e.pointerType !== "touch") sound("hover"); });
   addEventListener("keydown", (e) => {
-    if ((e.code === "ArrowDown" || e.code === "ArrowUp") && stack.length > 0) {
-      const items = [...screens[stack.at(-1)].querySelectorAll("button:not([hidden]), input")];
-      const step = e.code === "ArrowDown" ? 1 : -1;
-      const at = items.indexOf(document.activeElement);
-      items[at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length].focus();
-      e.preventDefault();
-      return;
+    const top = stack.at(-1);
+    if ((e.code === "ArrowDown" || e.code === "ArrowUp" || ((e.code === "ArrowLeft" || e.code === "ArrowRight") && document.activeElement?.type !== "range")) && top) {
+      const items = [...node.querySelectorAll("button:not([disabled]), input")], step = e.code === "ArrowDown" || e.code === "ArrowRight" ? 1 : -1, at = items.indexOf(document.activeElement);
+      items[at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length]?.focus(); sound("hover"); e.preventDefault(); return;
     }
+    if (top === "talk" && (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") && !e.repeat && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); if (performance.now() >= lockedUntil) next(); return; }
+    if ((e.code === "Enter" || e.code === "Space") && performance.now() < lockedUntil) { e.preventDefault(); return; }
+    if (e.code === "KeyM" && !e.repeat) { act.mute(); return; }
+    if (e.code === "Tab" && !top) { e.preventDefault(); if (act.inNight()) { act.paused(); open("map"); } return; }
     if (e.code !== "Escape" && e.code !== "KeyP") return;
-    if (stack.length === 0) open("pause");
-    else if (stack.at(-1) === "pause") close();
-    else if (stack.at(-1) !== "title" && stack.at(-1) !== "end") back();
+    if (!top || top === "talk" || top === "day") { act.paused(); open("pause"); } else if (top === "pause" || top === "map") resume(); else if (!NO_ESC.has(top)) back();
   });
-  // Lost focus or a hidden tab pauses a running game.
-  const autoPause = () => { if (stack.length === 0) open("pause"); };
-  addEventListener("blur", autoPause);
-  document.addEventListener("visibilitychange", () => document.hidden && autoPause());
+  const autoPause = () => { if (!stack.length && act.canPause()) { act.paused(); open("pause"); } };
+  addEventListener("blur", autoPause); document.addEventListener("visibilitychange", () => document.hidden && autoPause());
 
-  open("title");
-  return {
-    get screen() {
-      return stack.at(-1) ?? "play";
-    },
-    names: Object.keys(screens), // the playtest opens each one and tries its buttons
-    open,
-    close,
-    end(text) {
-      endTitle.textContent = text;
-      stack.length = 0;
-      open("end");
-      lockedUntil = performance.now() + 400;
-    },
-  };
+  return { get screen() { return stack.at(-1) ?? "play"; }, names: Object.keys(BUILD), data, open, only, close, show, pause() { if (!stack.length && act.canPause()) { act.paused(); open("pause"); } } };
 }

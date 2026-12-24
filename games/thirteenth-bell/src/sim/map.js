@@ -63,24 +63,41 @@ export const ROPES = { 1: { x: 7.6, z: -74 }, 2: { x: -44, z: -78.5 }, 3: { x: 5
 /** The top of the bell tower, for the duel: a floor of its own, far from the rest. */
 export const TOWER = { x: [-7, 7], z: [-7, 7] };
 
+const HIGH = new Set(["stall", "cart"]);
 const inside = (r, x, z) => x >= r.x[0] && x <= r.x[1] && z >= r.z[0] && z <= r.z[1];
 const FLOORS = [...SPACES.map((s) => ({ ...s, floor: s })), ...HOMES.flatMap((h) => [{ ...h.room, night: h.night, home: h.id }, { ...h.sill, night: h.night, home: h.id }])];
 
-/** Is this point floor on that night, with nothing standing on it? */
-export function open(x, z, night) {
-  if (night === "tower") return inside(TOWER, x, z);
-  return FLOORS.some((f) => f.night <= night && inside(f, x, z)) && !BLOCKS.some((b) => inside(b, x, z));
+// The floor of each night as a picture of 10 cm squares, painted once from the plan: thousands of questions a second are asked of it.
+const FINE = 10, LEFT = -58, TOP = -168, WIDE = 122 * FINE, HIGH_ = 182 * FINE, plans = new Map(); // fixed: ten squares a metre, over the whole city
+function plan(night) {
+  if (plans.has(night)) return plans.get(night);
+  const g = new Uint8Array(WIDE * HIGH_), fill = (r, v) => { const x0 = Math.round((r.x[0] - LEFT) * FINE), x1 = Math.round((r.x[1] - LEFT) * FINE), z0 = Math.round((r.z[0] - TOP) * FINE), z1 = Math.round((r.z[1] - TOP) * FINE); for (let z = z0; z < z1; z++) g.fill(v, z * WIDE + x0, z * WIDE + x1); };
+  for (const f of FLOORS) if (f.night <= night) fill(f, 1); for (const b of BLOCKS) fill(b, HIGH.has(b.kind) ? 0 : 2); // 2: too low to hide behind
+  plans.set(night, g); return g;
 }
+const cell = (g, x, z) => { const i = Math.floor((x - LEFT) * FINE), j = Math.floor((z - TOP) * FINE); return i < 0 || j < 0 || i >= WIDE || j >= HIGH_ ? 0 : g[j * WIDE + i]; };
+/** Is this point floor on that night, with nothing standing on it? */
+export const open = (x, z, night) => (night === "tower" ? inside(TOWER, x, z) : cell(plan(night), x, z) === 1);
 /** Room for a body. */
 export const fits = (x, z, night, r = BODY) => open(x, z, night) && open(x + r, z, night) && open(x - r, z, night) && open(x, z + r, night) && open(x, z - r, night);
 /** Moves a thing with x and z, sliding along walls. Says how far it really went. */
 export function slide(who, dx, dz, night, r = BODY) {
-  const x0 = who.x, z0 = who.z, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.2));
+  const x0 = who.x, z0 = who.z, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.2)), sx = dx / n, sz = dz / n;
   for (let i = 0; i < n; i++) {
-    if (fits(who.x + dx / n, who.z, night, r)) who.x += dx / n;
-    if (fits(who.x, who.z + dz / n, night, r)) who.z += dz / n;
+    const okX = fits(who.x + sx, who.z, night, r), okZ = fits(who.x, who.z + sz, night, r);
+    if (okX) who.x += sx; if (okZ && fits(who.x, who.z + sz, night, r)) who.z += sz;
+    // Caught on a door frame: if there is room half a step to one side, slip round it.
+    if (!okZ && Math.abs(sz) > Math.abs(sx) * 0.8) round(who, "x", "z", sz, night, r); else if (!okX && Math.abs(sx) > Math.abs(sz) * 0.8) round(who, "z", "x", sx, night, r);
   }
   return Math.hypot(who.x - x0, who.z - z0);
+}
+function round(who, side, along, by, night, r) {
+  const at = { x: 0, z: 0 }, ahead = Math.sign(by) * 0.12;
+  for (const off of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45]) {
+    at[side] = who[side] + off; at[along] = who[along] + ahead; if (!fits(at.x, at.z, night, r)) continue;
+    at[side] = who[side] + Math.sign(off) * Math.min(Math.abs(off), Math.abs(by)); at[along] = who[along];
+    if (fits(at.x, at.z, night, r)) { who[side] = at[side]; return; }
+  }
 }
 export function ground(x, z, night) {
   if (night === "tower") return 0;
@@ -91,20 +108,16 @@ export function ground(x, z, night) {
   return s.id === "steps" ? s.ground[1] * Math.max(0, t) : s.ground[0] + (s.ground[1] - s.ground[0]) * t;
 }
 /** Nothing solid between two points. Canals and wells are low: eyes pass over them. */
-const HIGH = new Set(["stall", "cart"]);
 export function sees(a, b, night) {
-  const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.35);
-  for (let i = 1; i < n; i++) {
-    const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n;
-    if (night === "tower" ? !inside(TOWER, x, z) : !FLOORS.some((f) => f.night <= night && inside(f, x, z)) || BLOCKS.some((q) => HIGH.has(q.kind) && inside(q, x, z))) return false;
-  }
+  const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.35), g = night === "tower" ? null : plan(night);
+  for (let i = 1; i < n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (g ? !cell(g, x, z) : !inside(TOWER, x, z)) return false; }
   return true;
 }
 export const spaceAt = (x, z) => SPACES.find((s) => inside(s, x, z))?.id ?? HOMES.find((h) => inside(h.room, x, z) || inside(h.sill, x, z))?.id ?? null;
 export const homeAt = (x, z) => HOMES.find((h) => inside(h.room, x, z)) ?? null;
 
 // ---- finding the way: a grid of one metre, searched once per goal and kept ----
-const CELL = 1, MINX = -52, MINZ = -168, W = 116, H = 182; // fixed: the grid covers the city
+const CELL = 1, MINX = -53, MINZ = -168, W = 116, H = 182; // fixed: the grid covers the city
 const grids = new Map(), fields = new Map();
 const cellOf = (x, z) => Math.round((z - MINZ) / CELL) * W + Math.round((x - MINX) / CELL);
 function grid(night) {
@@ -112,10 +125,19 @@ function grid(night) {
   return grids.get(night);
 }
 const NEAR = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10], [1, 1, 14], [1, -1, 14], [-1, 1, 14], [-1, -1, 14]];
-function free(g, c) { if (g[c]) return c; for (let r = 1; r < 4; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (g[c + j * W + i]) return c + j * W + i; return c; }
+// The nearest square one can stand on, on this side of the wall: a point just inside a door must not end up in the street.
+function free(g, at, night) {
+  const c = cellOf(at.x, at.z); if (g[c] && sees(at, { x: MINX + (c % W), z: MINZ + Math.floor(c / W) }, night)) return c;
+  let best = c, least = Infinity;
+  for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
+    const n = c + j * W + i; if (!g[n]) continue; const q = { x: MINX + (n % W), z: MINZ + Math.floor(n / W) }, d = Math.hypot(q.x - at.x, q.z - at.z) + (sees(at, q, night) ? 0 : 50);
+    if (d < least) { least = d; best = n; }
+  }
+  return best;
+}
 /** How far every cell is from a goal, in tenths of a metre. */
 export function field(goal, night) {
-  const g = grid(night), to = free(g, cellOf(goal.x, goal.z)), key = `${night}:${to}`;
+  const g = grid(night), to = free(g, goal, night), key = `${night}:${to}`;
   if (fields.has(key)) return fields.get(key);
   // Whole numbers (10 a cell, 14 across a corner) in buckets: quick, and nothing to round.
   const far = new Float64Array(W * H).fill(Infinity), buckets = [[to]]; far[to] = 0;
@@ -127,14 +149,14 @@ export function field(goal, night) {
   fields.set(key, far); return far;
 }
 /** Metres to walk, round the corners. */
-export function distance(from, goal, night) { const f = field(goal, night), g = grid(night); return f[free(g, cellOf(from.x, from.z))] / 10; }
+export function distance(from, goal, night) { const f = field(goal, night), g = grid(night); return f[free(g, from, night)] / 10; }
 /** The direction to go now, from `from` to `goal`. */
 export function toward(from, goal, night) {
   const straight = { x: goal.x - from.x, z: goal.z - from.z }, d = Math.hypot(straight.x, straight.z) || 1;
   if (night === "tower" || (d < 14 && clear(from, goal, night))) return { x: straight.x / d, z: straight.z / d };
-  const f = field(goal, night), g = grid(night); let c = free(g, cellOf(from.x, from.z)), aim = c;
+  const f = field(goal, night), g = grid(night); let c = free(g, from, night), aim = c;
   for (let i = 0; i < 6; i++) { let best = c; for (const [a, b, k] of NEAR) { const n = c + b * W + a; if (f[n] < f[best] && !(k > 10 && (!g[c + a] || !g[c + b * W]))) best = n; } if (best === c) break; c = best; const p = { x: MINX + (c % W), z: MINZ + Math.floor(c / W) }; if (i && !clear(from, p, night)) break; aim = c; }
-  const x = MINX + (aim % W) - from.x, z = MINZ + Math.floor(aim / W) - from.z, l = Math.hypot(x, z) || 1;
+  let x = MINX + (aim % W) - from.x, z = MINZ + Math.floor(aim / W) - from.z; if (Math.hypot(x, z) < 0.08) { x = straight.x; z = straight.z; } const l = Math.hypot(x, z) || 1;
   return { x: x / l, z: z / l };
 }
-function clear(a, b, night) { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.4); for (let i = 1; i <= n; i++) if (!fits(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, night, 0.3)) return i === n; return true; }
+function clear(a, b, night) { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.4); for (let i = 1; i <= n; i++) if (!fits(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, night, BODY)) return i === n; return true; } // the same body that walks: a thinner one gets wedged on door frames

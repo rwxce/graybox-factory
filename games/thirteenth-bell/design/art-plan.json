@@ -24,7 +24,8 @@
     "why": "one repeat for a named fault; more than that is asked for first"
   },
   "changes": [
-    "2026-12-24: nine pictures approved with the page. The fifth portrait is Elna, Iria's mother: she lays the table every evening in the city below, and night 4 stands or falls with her face."
+    "2026-12-24: nine pictures approved with the page. The fifth portrait is Elna, Iria's mother: she lays the table every evening in the city below, and night 4 stands or falls with her face.",
+    "2026-12-24: the person picked idea 1 of the logo sheet, letters over the water, with whole feet so that BELL reads when small."
   ],
   "pieces": [
     {
@@ -155,19 +156,19 @@
       "role": "title",
       "maker": "codex",
       "size": [
-        1400,
-        700
+        1500,
+        1000
       ],
       "background": "transparent",
       "text": [
         "THE THIRTEENTH BELL"
       ],
       "refs": [
-        "design/art/takes/logos-1.png"
+        "design/art/logo-idea-1.png"
       ],
       "for": "the title screen",
       "why": "the idea the person picks from the sheet, alone and large",
-      "draw": "TO BE WRITTEN when the person has picked a number from the sheet."
+      "draw": "The logo of the attached second image, redrawn alone, large and clean, on a transparent background. Three centred lines of tall serif capitals in bone coral white, spelled exactly: THE small on top, THIRTEENTH wide in the middle, BELL largest below. The word BELL stands ON the still water: every letter of BELL is whole, with its complete feet above the waterline, the lower arm of the E and the feet of both letters L clearly visible, so that it reads BELL even when very small. Straight under the feet of BELL runs one thin horizontal line of water a little wider than the word, and below it only the broken reflections of the four letters: short wavering horizontal strokes in teal and pale mist, and exactly one reflection, the one under the letter E, in ember orange. No flame, no bell, nothing else. The letters have slightly worn, hand-cut edges. Generous empty margin all round, nothing touches the edge."
     }
   ],
   "gameModel": "gpt-6.3-astra"
