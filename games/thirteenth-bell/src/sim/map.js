@@ -81,8 +81,8 @@ function plan(night) {
 const cell = (g, x, z) => { const i = Math.floor((x - LEFT) * FINE), j = Math.floor((z - TOP) * FINE); return i < 0 || j < 0 || i >= WIDE || j >= HIGH_ ? 0 : g[j * WIDE + i]; };
 /** Is this point floor on that night, with nothing standing on it? */
 export const open = (x, z, night) => (night === "tower" ? inside(TOWER, x, z) : cell(plan(night), x, z) === 1);
-/** Room for a body. */
-export const fits = (x, z, night, r = BODY) => open(x, z, night) && open(x + r, z, night) && open(x - r, z, night) && open(x, z + r, night) && open(x, z - r, night);
+/** Room for a body: its four sides and the four between them, or the corner of a door frame would reach her eyes. */
+export const fits = (x, z, night, r = BODY, d = r * 0.7) => open(x, z, night) && open(x + r, z, night) && open(x - r, z, night) && open(x, z + r, night) && open(x, z - r, night) && open(x + d, z + d, night) && open(x + d, z - d, night) && open(x - d, z + d, night) && open(x - d, z - d, night);
 /** Moves a thing with x and z, sliding along walls. Says how far it really went. */
 export function slide(who, dx, dz, night, r = BODY) {
   const x0 = who.x, z0 = who.z, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.2)), sx = dx / n, sz = dz / n;
@@ -96,7 +96,7 @@ export function slide(who, dx, dz, night, r = BODY) {
 }
 function round(who, side, along, by, night, r) {
   const at = { x: 0, z: 0 }, ahead = Math.sign(by) * 0.12;
-  for (const off of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45]) {
+  for (const off of [0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]) {
     at[side] = who[side] + off; at[along] = who[along] + ahead; if (!fits(at.x, at.z, night, r)) continue;
     at[side] = who[side] + Math.sign(off) * Math.min(Math.abs(off), Math.abs(by)); at[along] = who[along];
     if (fits(at.x, at.z, night, r)) { who[side] = at[side]; return; }

@@ -389,6 +389,8 @@ title() {
   const DAWN_LIGHTS = [[-39, 9, -58, 13], [-22, 14, -74, 9], [0, 11, -56, 11], [23, 17, -69, 10], [40, 7, -60, 10]]; // fixed: x, y, z, reach of the light in front of each district
 
   return {
+    /** What the opening borrows (cinema.js). */
+    tools: { stand, tone, person, face, stage, lantern, plane, falling, water },
     group, show, build: (name) => { show(name); return made.get(name); },
     at(name, about, time) {
       const up = tall(), t = air.uTime.value, low = about?.knees || about?.scene === "knees" ? 0.85 : 0; void time; // low: he kneels, so she looks down

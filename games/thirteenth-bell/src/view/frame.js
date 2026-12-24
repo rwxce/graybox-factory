@@ -23,21 +23,23 @@ export function createFrame(canvas, { quality = 2 } = {}) {
   const blur = pass("uniform sampler2D t; uniform vec2 d; void main() { vec3 c = texture(t, vUv).rgb * 0.227; float w[4] = float[4](0.194, 0.121, 0.054, 0.016); for (int i = 0; i < 4; i++) { vec2 s = d * float(i + 1); c += (texture(t, vUv + s).rgb + texture(t, vUv - s).rgb) * w[i]; } o = vec4(c, 1.0); }", { t: { value: null }, d: { value: new THREE.Vector2() } });
   const look = {
     uLine: { value: 1 }, // strength of the lines drawn from the world itself
+    uAfar: { value: 1 }, // how soon distance takes them away; less from high above, where everything is far
     uGlowAmount: { value: 0.85 }, uVignette: { value: 0.4 }, uGrain: { value: 0.05 },
     uFade: { value: new THREE.Vector4(0, 0, 0, 0) }, // a flat colour over everything: rgb, amount
     uBlood: { value: 0 }, uBlind: { value: 0 }, uDrown: { value: 0 }, // a wound, a lantern put out, under water: 0 to 1
     uSide: { value: new THREE.Vector2(0, 0) }, // ink running in from the left and from the right: somebody unseen is there
   };
   const last = pass(/* glsl */ `
-uniform sampler2D tColor, tInk, tGlow, tGlow2, uPaint; uniform vec2 px; uniform float uTime, uLine, uGlowAmount, uVignette, uGrain, uBlood, uBlind, uDrown; uniform vec4 uFade; uniform vec3 uInk; uniform vec2 uSide;
+uniform sampler2D tColor, tInk, tGlow, tGlow2, uPaint; uniform vec2 px; uniform float uTime, uLine, uAfar, uGlowAmount, uVignette, uGrain, uBlood, uBlind, uDrown; uniform vec4 uFade; uniform vec3 uInk; uniform vec2 uSide;
 // How much ink at a point: where depth breaks (a silhouette) and, near by, where a surface turns. Far away only silhouettes are left, thin and pale.
 float edge(vec2 uv, vec2 s) {
   vec4 c = texture(tInk, uv), a = texture(tInk, uv + vec2(s.x, 0.0)), b = texture(tInk, uv - vec2(s.x, 0.0)), d = texture(tInk, uv + vec2(0.0, s.y)), e = texture(tInk, uv - vec2(0.0, s.y));
   vec4 z4 = vec4(a.z, b.z, d.z, e.z); z4 = mix(vec4(400.0), z4, step(0.01, z4)); float cz = c.z < 0.01 ? 400.0 : c.z, z = max(min(cz, min(min(z4.x, z4.y), min(z4.z, z4.w))), 0.3);
   float curve = abs(z4.x + z4.y - 2.0 * cz) + abs(z4.z + z4.w - 2.0 * cz), away = smoothstep(6.0, 40.0, z), at = mix(0.02, 0.14, away);
-  float dep = smoothstep(at, at * 3.0, curve / z) * mix(1.0, 0.42, smoothstep(9.0, 34.0, z)) * (1.0 - smoothstep(45.0, 85.0, z));
+  float dep = smoothstep(at, at * 3.0, curve / z) * mix(1.0, 0.42, smoothstep(9.0, 34.0, z * uAfar)) * (1.0 - smoothstep(45.0, 85.0, z * uAfar));
   float nor = smoothstep(0.32, 0.85, length(a.xy - b.xy) * 0.6 + length(d.xy - e.xy) * 0.6) * 0.8 * (1.0 - smoothstep(5.0, 19.0, z));
-  return max(dep, nor);
+  vec4 front = a.z > 0.01 && a.z < c.z ? a : c; if (b.z > 0.01 && b.z < front.z) front = b; if (d.z > 0.01 && d.z < front.z) front = d; if (e.z > 0.01 && e.z < front.z) front = e; // water has no contour: where a wall of sea is what stands in front, no line
+  return max(dep, nor) * (abs(front.w - 904.0) < 0.5 ? 0.08 : 1.0);
 }
 void main() {
   vec2 uv = vUv;
@@ -47,7 +49,7 @@ void main() {
   float wide = mix(1.35, 0.7, smoothstep(2.0, 20.0, g.z)) * (0.7 + 0.6 * hand);
   // Asked at four points inside the pixel, so the line has a soft edge like the drawn contour of the hands.
   // What sits on something else throws a small flat shadow on it, down and away from the moon: coral on cloth, shells on stone.
-  if (g.z > 1.3 && g.z < 26.0 && g.w < 899.5) { vec2 to = vec2(0.030 * px.x / px.y, 0.045) / g.z; float dark = 0.0; for (int i = 0; i < 2; i++) { vec4 h = texture(tInk, uv + to * (i == 0 ? 1.0 : 0.5)); float d = g.z - h.z; dark += 0.5 * step(0.5, abs(h.w - g.w)) * smoothstep(0.004, 0.02, d) * (1.0 - smoothstep(0.22, 0.34, d)); } c *= 1.0 - 0.52 * dark * (1.0 - smoothstep(12.0, 26.0, g.z)); }
+  if (g.z > 1.3 && g.z < 26.0 && g.w < 899.5) { vec2 to = vec2(0.030 * px.x / px.y, 0.045) / g.z; float dark = 0.0; for (int i = 0; i < 2; i++) { vec2 at = uv + to * (i == 0 ? 1.0 : 0.5); vec4 h = texture(tInk, at); float d = g.z - h.z, whole = step(abs(h.z - texture(tInk, at - 1.6 * px).z), 0.05) * step(abs(h.z - texture(tInk, at + 1.6 * px).z), 0.05); /* the edge of somebody far in front is half them and half the wall: no shadow falls from it */ dark += 0.5 * whole * step(0.5, abs(h.w - g.w)) * smoothstep(0.004, 0.02, d) * (1.0 - smoothstep(0.22, 0.34, d)); } c *= 1.0 - 0.52 * dark * (1.0 - smoothstep(12.0, 26.0, g.z)); }
   vec2 s = px * wide; float line = 0.25 * (edge(uv + px * vec2(0.18, 0.42), s) + edge(uv + px * vec2(-0.42, 0.18), s) + edge(uv + px * vec2(0.42, -0.18), s) + edge(uv + px * vec2(-0.18, -0.42), s));
   line *= uLine * (0.72 + 0.4 * hand);
   c = mix(c, mix(uInk, c * 0.3, mix(0.3, 0.85, smoothstep(5.0, 30.0, g.z))), clamp(line, 0.0, 1.0));

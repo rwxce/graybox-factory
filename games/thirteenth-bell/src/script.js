@@ -3,14 +3,6 @@ const has = (run, d) => run.districts[d].lit, here = (run, d) => !run.districts[
 const L = (who, ca, es, en, when) => ({ who, ca, es, en, when });
 /** Every scene for who is there: { place, lines }. place says what the view shows behind. */
 export const SCENES = {
-  intro: { place: "steps", lines: [
-    L("oda", "Tretze tocs, Iria. O els comptes tu, o els compta el mar.", "Trece toques, Iria. O los cuentas tú, o los cuenta el mar.", "Thirteen strokes, Iria. You count them, or the sea does."),
-    L("iria", "Cinc barris. Cinc brases.", "Cinco barrios. Cinco brasas.", "Five districts. Five embers."),
-    L("oda", "Una per barri, cada nit. Sense llum, cap barri no aguanta dues nits seguides.", "Una por barrio, cada noche. Sin luz, un barrio no aguanta dos noches seguidas.", "One for each, every night. No district lasts two nights running without light."),
-    L("iria", "I a baix no hi ha ningú.", "Y abajo no hay nadie.", "And there is nobody down there."),
-    L("oda", "Només el que el mar s'ha quedat.", "Solo lo que el mar se quedó.", "Only what the sea has kept."),
-    L("iria", "Fa tres anys, en aquest graó, jo tenia la mà d'en Nil. L'aigua va pujar. La vaig deixar anar.", "Hace tres años, en este escalón, yo tenía la mano de Nil. El agua subió. La solté.", "Three years ago, on this step, I was holding Nil's hand. The water rose. I let go."),
-  ] },
   day1: { place: "wall", lines: [
     L("oda", "Sents? Criden el teu nom.", "¿Oyes? Gritan tu nombre.", "Do you hear? They are calling your name.", (r) => safe(r) && r.carried > 0),
     L("oda", "Has tornat sense res. Avui no preguntaran. Demà sí.", "Has vuelto sin nada. Hoy no preguntarán. Mañana sí.", "You came back with nothing. Today they will not ask. Tomorrow they will.", (r) => safe(r) && !r.carried),

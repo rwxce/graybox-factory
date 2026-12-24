@@ -36,7 +36,7 @@ button, input { font: inherit; color: inherit; }
 #touch button.main { width: 84px; height: 84px; } #touch button.main svg { width: 34px; height: 34px; } #touch button.main span { font-size: 12px; }
 #touch button.pause { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 46px; height: 46px; }
 #touch button.ready { border-color: var(--bone); border-width: 3px; background: rgba(217, 205, 180, 0.24); }
-#touch { transition: opacity 0.25s; } #touch.aside { opacity: 0.22; } /* both hands are at the lantern: the buttons stand back, and still work */
+#touch button:not(.pause) > *, #touch .stick i { transition: opacity 0.25s; } #touch.aside button:not(.pause) > *, #touch.aside .stick i { opacity: 0; } #touch.aside button:not(.pause), #touch.aside .stick { background: none; border: 1.5px solid rgba(217, 205, 180, 0.2); } /* both hands are at the lantern: only the rings stay, and still work */
 #touch button.burns svg { color: var(--ember); }
 #touch button.held { background: rgba(217, 205, 180, 0.45); }
 
@@ -72,6 +72,12 @@ button, input { font: inherit; color: inherit; }
 .talk .name { color: var(--mist); font-weight: 700; letter-spacing: 0.04em; } .talk .words { font-size: clamp(18px, 2.2vw, 23px); min-height: 3em; color: var(--ink); max-width: none; }
 .talk .tools { display: flex; justify-content: space-between; gap: 10px; } .talk .tools button { min-height: 44px; font-size: 15px; }
 .talk[data-who="iria"] { grid-template-columns: 1fr auto; } .talk[data-who="iria"] .face { order: 2; margin: 0; } .talk[data-who="iria"] .said { padding: 16px 38px 12px 24px; }
+
+/* the opening: its words low in the middle, the way out of it in the corner */
+.screen-film { display: grid; align-content: space-between; justify-items: center; background: none; pointer-events: none; }
+body[data-screen="film"]:not(.stirred) #pointer { opacity: 0; } /* the drawn pointer comes when the mouse does */
+.screen-film .skip { order: -1; justify-self: end; pointer-events: auto; min-height: 44px; font-size: 16px; } .screen-film .skip kbd { margin-left: 10px; color: var(--mist); font: inherit; font-size: 13px; }
+.screen .caption { margin: 0 0 3vh; padding: 8px 18px; max-width: min(34em, 92vw); min-height: 1.4em; text-align: center; text-wrap: balance; font-size: clamp(18px, 2.4vw, 25px); line-height: 1.4; color: var(--ink); background: rgba(6, 14, 20, 0.62); opacity: 0; } .screen .caption.on { opacity: 1; } .caption b { color: var(--mist); }
 
 /* the day */
 .screen-day { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; }

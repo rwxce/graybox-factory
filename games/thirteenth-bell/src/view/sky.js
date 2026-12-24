@@ -14,7 +14,7 @@ const STILL = -53.7; // fixed: from here, the target shot, it stands where it is
 export const MOON = new THREE.Vector3(-0.165, 0.401, 1).normalize(); // where it is drawn: south, over the end of the wall
 
 /** What the water needs to know of the sky it reflects. */
-export const heavens = { uTop: { value: hex3("#0b1a28") }, uLow: { value: hex3("#2c5964") }, uCloud: { value: hex3("#2c4a59") }, uCloudEdge: { value: hex3("#6f9199") }, uMoonColor: { value: hex3("#eaf6ee") }, uMoonAt: { value: MOON }, uMoonOut: { value: 1 }, uSeaDeep: { value: hex3("#0c3440") }, uSeaMid: { value: hex3("#17636a") }, uSeaLit: { value: hex3("#4da79f") }, uFoam: { value: hex3("#d5ebe2") }, uFar: { value: hex3("#3a6873") }, uTorn: { value: 0 }, uVesper: { value: 1 } }; // uTorn: how much of the sea has come apart (0 to 1). uVesper: how many windows of the wall are lit
+export const heavens = { uTop: { value: hex3("#0b1a28") }, uLow: { value: hex3("#2c5964") }, uCloud: { value: hex3("#2c4a59") }, uCloudEdge: { value: hex3("#6f9199") }, uMoonColor: { value: hex3("#eaf6ee") }, uMoonAt: { value: MOON }, uMoonOut: { value: 1 }, uSeaDeep: { value: hex3("#0c3440") }, uSeaMid: { value: hex3("#17636a") }, uSeaLit: { value: hex3("#4da79f") }, uFoam: { value: hex3("#d5ebe2") }, uFar: { value: hex3("#3a6873") }, uTorn: { value: 0 }, uVesper: { value: 1 }, uDark: { value: new THREE.Vector3(0, 0, 1) } }; // uDark: a district from one metre of the wall to another, and how many of its windows are lit. uTorn: how much of the sea has come apart (0 to 1). uVesper: how many windows of the wall are lit
 const HOURS = {
   night: { top: "#0a1826", low: "#2f5f6a", cloud: "#2c4a57", edge: "#4d6d78", moon: 1, deep: "#0a2f3b", mid: "#145059", lit: "#37857f", far: "#386672", light: "#a3bac0", shade: "#3c5868", mist: "#2e5a66", mistLow: "#7aa6a6", range: [8, 88], bank: [3.4, 1.1], dir: [-0.5, 0.78, -0.12] },
   dawn: { top: "#7f9fa6", low: "#e6cfae", cloud: "#a9b8b2", edge: "#f0dcbc", moon: 0, deep: "#3c6f78", mid: "#6ba09f", lit: "#b5d0c0", far: "#c3c9b8", light: "#e6e2d0", shade: "#8198a0", mist: "#b9c4b8", mistLow: "#ead9bd", range: [16, 130], bank: [5, 0.6], dir: [0.6, 0.5, 0.5] },
@@ -24,7 +24,7 @@ const HOURS = {
 const FLAT = /* glsl */ `out vec3 vWorld, vNormalV; out vec2 vUv2; out float vDepth; out float vSpan;
 in float span; uniform float uBase;
 void main() { vUv2 = uv; vSpan = span; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vWorld.y -= uBase; vNormalV = normalMatrix * normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`;
-const NAMES = /* glsl */ `uniform vec3 uTop, uLow, uCloud, uCloudEdge, uMoonColor, uMoonAt, uSeaDeep, uSeaMid, uSeaLit, uFoam, uFar; uniform float uMoonOut, uTorn, uVesper;`;
+const NAMES = /* glsl */ `uniform vec3 uTop, uLow, uCloud, uCloudEdge, uMoonColor, uMoonAt, uSeaDeep, uSeaMid, uSeaLit, uFoam, uFar; uniform float uMoonOut, uTorn, uVesper; uniform vec3 uDark;`;
 export const SKYNAMES = NAMES;
 
 /** Noise for falling water, the same for every layer of it. */
@@ -101,7 +101,7 @@ void main() {
   const curtain = new THREE.Mesh(band(round, SEA_HIGH, quality > 1 ? 9 : 7, lean, crest, ribs), shader(/* glsl */ `${SEA}${SINK}
 void main() {
   float high = ${SEA_HIGH.toFixed(1)}; vec3 c = standing(vSpan, vUv2.y * high, high, 1.0, vUv2.x, moonward(vWorld));
-  put(vec4(mix(c, uFar, 0.05 + 0.55 * smoothstep(20.0, 0.0, vWorld.y)), 0.0), vNormalV, vDepth, 901.0);
+  put(vec4(mix(c, uFar, 0.05 + 0.87 * smoothstep(30.0, 9.0, vWorld.y)), 0.0), vNormalV, vDepth, 901.0);
 }`, {}, { side: THREE.DoubleSide })); curtain.frustumCulled = false; far.add(curtain);
   // The same sea when it comes apart: soft veils that hang longest low down, thin out upwards into threads and drops, and run down all the time. It takes the place of the curtain while uTorn is over 0.
   const torn = new THREE.Mesh(curtain.geometry, shader(/* glsl */ `${SEA}${LAY}
@@ -135,8 +135,9 @@ void main() { vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld))); vec3 t = te
   }
   const wall = new THREE.Mesh(join(parts), wallShade); wall.frustumCulled = false; far.add(wall);
   const roofs = new THREE.Mesh(band(across.map((p) => new THREE.Vector2(p.x, p.y + 1.5)), 9, 1).translate(0, WALL_HIGH - 0.6, 0), shader(/* glsl */ `uniform sampler2D uTown;
-void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at); if (t.a < 0.5) discard; float fire = smoothstep(0.55, 0.75, t.r - t.b * 0.6), out2 = step(fract(sin(dot(floor(vec2(vSpan * 0.9, vUv2.y * 9.0)), vec2(12.99, 78.23))) * 43758.5), uVesper), blink = 0.85 + 0.15 * sin(uTime * 1.7 + floor(vSpan) * 2.4);
-  vec3 off = mix(vec3(0.05, 0.08, 0.11), uFar, 0.25); put(vec4(mix(mix(t.rgb, uFar, 0.3), mix(off, t.rgb * blink * 1.1, out2), fire), fire * out2), vNormalV, vDepth, 903.0); }`, { uTown: { value: vesper() } }, { side: THREE.DoubleSide })); roofs.frustumCulled = false; far.add(roofs);
+void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at); if (t.a < 0.5) discard; float fire = smoothstep(0.55, 0.75, t.r - t.b * 0.6), out2 = step(fract(sin(dot(floor(vec2(vSpan * 0.9, vUv2.y * 9.0)), vec2(12.99, 78.23))) * 43758.5), vSpan > uDark.x && vSpan < uDark.y ? uDark.z : uVesper), blink = 0.85 + 0.15 * sin(uTime * 1.7 + floor(vSpan) * 2.4);
+  vec3 off = mix(vec3(0.05, 0.08, 0.11), uFar, 0.25), house = mix(t.rgb, uFar, 0.3); float mine = step(uDark.x + 0.01, vSpan) * step(vSpan, uDark.y); house = mix(house, mix(house * vec3(0.42, 0.48, 0.54), house * vec3(1.45, 1.12, 0.85), uDark.z), mine); fire = mix(fire, smoothstep(0.30, 0.45, t.r - t.b * 0.6), mine * (1.0 - uDark.z));
+  put(vec4(mix(house, mix(off, t.rgb * blink * 1.1, out2), fire), fire * out2), vNormalV, vDepth, 903.0); }`, { uTown: { value: vesper() } }, { side: THREE.DoubleSide })); roofs.frustumCulled = false; far.add(roofs);
 
   // The bed of the sea between the last houses and the curtain: only mist lies on it.
   const bed = new THREE.Mesh(new THREE.CircleGeometry(250, 40).rotateX(-Math.PI / 2).translate(0, -0.9, -60), shader("void main() { float w = texture(uPaint, vWorld.xz * 0.006).b - 0.5; put(vec4(mix(uFar, uMistLow, clamp(0.25 + w * 0.8, 0.0, 1.0)), 0.0), vNormalV, vDepth, 906.0); }", {}));
@@ -149,10 +150,12 @@ void main() { vec2 at = vec2(-vSpan / 58.0, vUv2.y); vec4 t = texture(uTown, at)
     wallShade.uniforms.uTone.value.copy(hex3(name === "dawn" ? "#f0e6d2" : name === "alive" ? "#a08c86" : "#6f8f9a"));
   };
   setHour("night");
+  /** How high the sea round the city stands, 0 to 1 of its height: in the opening one sees it get up. */
+  const rise = (k) => { for (const m of far.children) if (m !== wall && m !== roofs) { m.scale.y = Math.max(0.001, k); } };
   /** How the horizon stands for a place: up (metres), turn (radians), moon (a direction), sea and wall there or not. stage() gives the streets their own again. */
   let set = null;
-  const stage = (o = null) => { set = o; base.value = o?.up ?? 0; far.rotation.y = o?.turn ?? 0; heavens.uMoonAt.value = o?.moon ?? MOON; far.visible = o?.far !== false; for (const m of far.children) m.visible = m === wall || m === roofs ? o?.wall !== false : o?.sea !== false; bed.position.set(0, base.value, 0); bed.visible = o?.bed !== false; };
-  return { group, setHour, stage, update(dt, { x = 0, y = 0, z = 0 } = {}) { { const sea = set?.sea !== false, apart = heavens.uTorn.value > 0; curtain.visible = sea && !apart; torn.visible = sea && apart; } dome.position.set(x, y > 100 ? y : 0, z); if (set) far.position.set(set.x ?? 0, base.value, set.z ?? 0); else far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
+  const stage = (o = null) => { set = o; base.value = o?.up ?? 0; far.rotation.y = o?.turn ?? 0; heavens.uMoonAt.value = o?.moon ?? MOON; far.visible = o?.far !== false; for (const m of far.children) m.visible = m === wall || m === roofs ? o?.wall !== false : o?.sea !== false; rise(1); bed.position.set(0, base.value, 0); bed.visible = o?.bed !== false; };
+  return { group, setHour, stage, rise, update(dt, { x = 0, y = 0, z = 0 } = {}) { { const sea = set?.sea !== false, apart = heavens.uTorn.value > 0; curtain.visible = sea && !apart; torn.visible = sea && apart; } dome.position.set(x, y > 100 ? y : 0, z); if (set) far.position.set(set.x ?? 0, base.value, set.z ?? 0); else far.position.set(x * FOLLOW.x, 0, (z - STILL) * (z > STILL ? FOLLOW.south : FOLLOW.north)); } };
 }
 
 function join(list) {

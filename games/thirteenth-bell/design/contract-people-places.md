@@ -21,7 +21,7 @@ Budget: nil's head and sash 12,000 triangles, the others 8,000 each, folk 4,000,
 | Place | When | What must be seen |
 |---|---|---|
 | `title` | title screen | target shot: the steps going down into the held-back sea, one ember swinging on a lantern hung or set there; quiet dark space where the logo is (left on a wide screen, top on an upright phone) and room for the menu |
-| `steps` | intro, and after falling | the top of the steps at night, looking down the street, Oda beside you |
+| `steps` | after falling | the top of the steps at night, looking down the street, Oda beside you |
 | `wall` | every dawn, the day screen, two endings | target shot `dawn`: **Vesper from the wall**, five districts one can tell apart (Forge with its chimneys, Infirmary with arches and white sheets, Ropewalk with its long shed and ropes, Archive with a dome or tower, Harbour with masts and hanging boats), each lit or dark by `about.run.districts[d]`: lit has warm windows and smoke, dark has none, `gone` is dead, with shutters and no smoke. On the day screen `about.given` lights them at once as you share. Oda in white beside you; Corb too when the harbour is not gone |
 | `tower` | last scene, duel, choice | target shot `duel`: the open top of the bell tower with the great cracked bell hanging, `TOWER` in `src/sim/map.js` is the floor (y = 300 is its ground), low parapet, **Vesper lit above in the distance on one side and the drowned city below or upside down in the sky on the other**, sea all round. Nil stands or kneels (`about.knees`) in the scenes; in the duel the sim puts him there |
 | `home` | the scene at night 4 | inside your own house in the living city: the table laid with four plates, hearth, Elna, and Nil at the door with his helmet off |

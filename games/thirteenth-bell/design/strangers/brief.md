@@ -2,7 +2,7 @@
 
 You have never seen this game. Play it as a person who got a link, and say what happens to you. **Do not open any other file of this folder**: no code, no design page, no other report. You only have the pictures.
 
-Play with `node dev/stranger.mjs` from the game's folder. Run it without words to see its commands. Time stands still between two commands, so think as long as you like; while a command runs, the game runs at real speed. Write several commands in one line when they belong together. `film 6 150` shows movement: use it to learn how somebody moves. Look at the pictures it prints. Hold keys and buttons as long as needed. You cannot hear the sound; a person would, so say when you think a sound should have warned you.
+Play with `node ../../skills/make-game/kit/play.mjs open --pc --freeze` from the game's folder (`--phone` or `--side` for a phone). Run it without words to see its commands. Time stands still between two commands, so think as long as you like; while a command runs, the game runs at real speed. Write several commands in one line when they belong together. Look at the pictures it prints. Hold keys and buttons as long as needed. You cannot hear the sound; a person would, so say when you think a sound should have warned you.
 
 Play first as you would for fun, for 15 to 25 minutes, and try to do well. Afterwards try to break it: walls, closed doors, corners, every button and menu, standing still, going the wrong way, dying, reloading by closing and opening again.
 

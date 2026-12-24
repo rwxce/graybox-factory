@@ -11,7 +11,7 @@ import { greyCity, greyDrowned, greyHands } from "./grey.js";
 
 const EYE = 1.6; // fixed: the height of her eyes
 const TOWER_Y = 300; // fixed: the top of the tower stands far above everything else
-const real = import.meta.glob(["./city.js", "./sky.js", "./hands.js", "./drowned.js", "./places.js", "./people.js"]);
+const real = import.meta.glob(["./city.js", "./sky.js", "./hands.js", "./drowned.js", "./places.js", "./people.js", "./cinema.js"]);
 /** How much the lantern lights, 0 to 1: it catches small and fills the street by the end of the gesture. */
 export const lampGlow = (l) => { const at = lampTimes(l); if (!l.lit) return 0; const k = Math.min(1, (l.t - at.catch) / (at.end - at.catch)); return k >= 1 ? 1 : 0.22 + 0.78 * k * k * (3 - 2 * k); };
 const hullsOf = (g) => { const out = []; g.traverse((n) => { if (n.isMesh && n.name.endsWith("-ink")) out.push(n); }); return out; };
@@ -26,7 +26,8 @@ export async function createView({ frame, quality, grey }) {
   scene.add(city.group); if (sky) scene.add(sky.group); if (places) scene.add(places.group); camera.add(hands.group);
   const foes = new Map(), folk = new Map(), lantern = new THREE.Vector3(), aside = new THREE.Vector3(), falling = []; let world = null, time = 0, bob = 0, amount = 0, parry = null, wounded = 0, lastYaw = 0, place = null, homes = {}, held = 0, ready = 0, burning = 1;
 
-  function aspect(w, h) { camera.aspect = w / h; const wide = (tune.fov * Math.PI) / 180, v = 2 * Math.atan(Math.tan(wide / 2) / camera.aspect); camera.fov = Math.min(74, Math.max(38, (v * 180) / Math.PI)); camera.updateProjectionMatrix(); }
+  let film = null, filming = null; const size = [16, 9];
+  function aspect(w, h) { size[0] = w; size[1] = h; camera.aspect = w / h; const wide = (tune.fov * Math.PI) / 180, v = 2 * Math.atan(Math.tan(wide / 2) / camera.aspect); camera.fov = Math.min(74, Math.max(38, (v * 180) / Math.PI)); camera.updateProjectionMatrix(); }
   const base = (w) => (w.night === "tower" ? TOWER_Y : 0);
 
   /** A night begins: the streets that are dry, the windows that are lit. */
@@ -105,7 +106,14 @@ export async function createView({ frame, quality, grey }) {
     if (kind === "splash" && ["wound", "shove"].includes(e.name)) wounded = e.name === "wound" ? 1 : 0.5;
   }
 
-  return { scene, camera, city, sky, places, people, fx, aspect, enter, update, burst, foes, hands, get place() { return place; },
+  /** The opening (cinema.js), made the first time it is asked for: play(shot, dt, w) shows one moment of it, end() gives the streets back. */
+  const opening = {
+    ready: () => (filming ??= places && people ? load("cinema").then((m) => m.createCinema({ scene, camera, city, sky, places, people, fx, hands, quality })).then((f) => { f.wide = () => aspect(...size); f.ready(); return (film = f); }) : Promise.resolve(null)),
+    play(shot, dt, w, input) { if (!film) return false; if (!film.on) { for (const q of foes.values()) q.fig.group.visible = false; for (const q of folk.values()) q.group.visible = false; homes = {}; place = null; Object.assign(frame.look.uSide.value, { x: 0, y: 0 }); for (const k of ["uDrown", "uBlind", "uBlood"]) frame.look[k].value = 0; } sign.update(dt, null, camera); film.play(shot, dt, (d) => update(w, d, input, null)); frame.look.uAfar.value = film.on === "ebb" ? 0.45 : 1; return true; },
+    end() { film?.end(); film?.wide(); frame.look.uAfar.value = 1; homes = {}; place = null; },
+  };
+
+  return { scene, camera, opening, city, sky, places, people, fx, aspect, enter, update, burst, foes, hands, get place() { return place; },
     /** Behind a scene or a menu: a place and no player. */
     stand(name, about, dt = 0) {
       const now = places?.at(name, about, time) ?? PLAIN[name] ?? PLAIN.title; if (place?.name !== name) { place = { ...now, name }; hands.group.visible = !!now.hands; places?.show(name); sky?.setHour(now.hour ?? "night"); city.sea(now.night ?? 5); city.group.visible = now.city !== false; for (const f of foes.values()) f.fig.group.visible = false; for (const f of folk.values()) f.group.visible = false; if (now.windows !== false) for (const id of Object.keys(homes)) homes[id] = null; frame.look.uDrown.value = frame.look.uBlind.value = frame.look.uBlood.value = 0; frame.look.uSide.value.set(0, 0); }

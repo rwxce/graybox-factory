@@ -256,6 +256,10 @@ def front(name, w, floors, kind, rise, ground, lean, seed, cols=1, jut=0.0, chim
     if ground[0] == "shop": holes.append((ground[1], 0.9, 1.7, 1.5, 0.0))
     if len(ground) > 2: holes.append((ground[2], 1.15, 0.75, 1.15, 0.0))
     low = list(holes); f0 = floors[0]; up = []
+    if FAR:  # seen from behind too, when the sea goes down: dark windows on its back
+        for a, b in zip(floors, floors[1:]):
+            z = a + .62 + min(1.45, b - a - 1.0) / 2; hh = min(1.45, b - a - 1.0)
+            for x in (-w * .24, w * .24): p.box("paint", (x, D + .002, z), (.85, .03, hh), "#1b2a31"); p.box("paint", (x, D + .01, z - hh / 2 - .06), (1.05, .06, .12), "#8fa09c")
     for a, b in zip(floors, floors[1:]):
         for i in range(cols): c = (i - (cols - 1) / 2) * w / cols * 0.95 + R.uniform(-0.12, 0.12); hh = min(1.55, b - a - 1.0); up.append((c, a + 0.62, 0.85, hh, R.choice((0.0, 0.0, 0.2))))
     wall(p, x0, x1, 0, f0, low); wall(p, x0, x1, f0, top, up, y=-jut)
@@ -562,7 +566,7 @@ while x < 1.49: k = min(R.uniform(0.6, 1.0), 1.5 - x); k = 1.5 - x if 1.5 - x - 
 keep, R = R, random.Random("step"); p = Piece("step"); x = -1.5
 while x < 1.49:
     k = min(R.uniform(0.6, 1.0), 1.5 - x); k = 1.5 - x if 1.5 - x - k < 0.3 else k
-    p.box("paint", (x + k / 2, 0.32, -0.085), (k - 0.006, 0.58, 0.29), shade(DRESS2, R.uniform(0.40, 0.50)), 0); p.box("paint", (x + k / 2, 0.28, 0.1), (k - 0.012, 0.68, 0.1), shade("#cfdcd6", R.uniform(0.92, 1.0)), 0.03, wob=0.01); x += k
+    p.box("paint", (x + k / 2, 0.32, -0.075), (k + 0.012, 0.58, 0.31), shade(DRESS2, R.uniform(0.40, 0.50)), 0); p.box("paint", (x + k / 2, 0.28, 0.1), (k - 0.012, 0.68, 0.1), shade("#cfdcd6", R.uniform(0.92, 1.0)), 0.03, wob=0.01); x += k
 done(p)
 p = Piece("coping"); a = math.atan2(0.9, 1.5); n = 1.5 / math.cos(a)  # 1.5 m of the wall beside the steps, going up with them towards -x (0.9 m): a pale cap on dark stone
 p.box("paint", (0, 0, -0.95), (n + 0.5, 0.42, 1.5), shade(DRESS2, 0.62), 0, rot=(0, a, 0)); p.box("paint", (0, 0, 0), (n - 0.02, 0.62, 0.17), "#cfdcd6", 0.03, rot=(0, a, 0), wob=0.012); done(p)

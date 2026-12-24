@@ -15,7 +15,7 @@ import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { dress } from "./ink.js";
 import file from "../assets/models/people.glb?url";
 
-export const KINDS = ["nil", "oda", "corb", "elna", "folk0", "folk1", "folk2", "folk3", "crowd"];
+export const KINDS = ["nil", "oda", "corb", "elna", "folk0", "folk1", "folk2", "folk3", "iria", "brother", "diver", "crowd"];
 /** How hair, cloth and faces are drawn; skin is Nil's alone, who is seen from nearer: the light goes further round it. */
 export const PERSON = { rim: 0.35, quiet: 0.55, edge: -0.05, contour: 0.0014, lantern: 1 }, SKIN = { rim: 0.25, quiet: 0.95, edge: -0.28, contour: 0.0014, lantern: 1 };
 
@@ -47,7 +47,7 @@ const POSES = {
   Walk: (t) => { const a = wave(t, 1.1), b = -a, lift = (at) => Math.max(0, wave(t, 1.1, at)); return { Chest: [0.05, -0.08 * a, 0], Head: [0, 0.06 * a, 0], ThighL: [-0.42 * a, 0, 0], ThighR: [-0.42 * b, 0, 0], ShinL: [0.10 + 0.6 * lift(0.25), 0, 0], ShinR: [0.10 + 0.6 * lift(0.75), 0, 0], ArmL: [-0.35 * b, 0, 0.03], ArmR: [-0.35 * a, 0, -0.03], ForeL: [-0.25, 0, 0], ForeR: [-0.25, 0, 0], drop: 0.02 * Math.abs(a) }; },
 }; // fixed: they are drawings, not tuning
 const TURN = 0.35, NIL = { Stand: "Idle" }; // fixed: seconds from one pose to the next; what the Drowned call it
-const FREE = new Set(["folk0", "folk1", "folk2", "folk3"]);
+const FREE = new Set(["folk0", "folk1", "folk2", "folk3", "iria", "brother", "diver"]);
 
 /** quality 1 (phones) leaves out the outer ink lines of the folk; the lines of the frame stay. */
 export async function createPeople({ quality = 2 } = {}) {

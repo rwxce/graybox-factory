@@ -141,7 +141,7 @@ export function createCity({ quality = 2 } = {}) {
       const key = it.kind === "home" ? `${it.piece}:${TALES[it.tale] ?? "table"}:${it.flip}` : it.piece, parts = pieces.get(it.piece); if (!parts) throw new Error(`no piece called ${it.piece}`);
       const lighter = pieces.get(`${it.piece}_far`);
       for (const material in parts) {
-        const g = geometry(key, material, () => { let list = parts[material]; if (it.kind === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.04, 0.9, -1.12] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; });
+        const g = geometry(key, material, () => { let list = parts[material]; if (it.kind === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.04 + (["cradle", "oar"].includes(TALES[it.tale]) ? 0.58 : 0), 0.9, -1.12] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; });
         const less = lighter?.[material] ? geometry(`${it.piece}_far`, material, () => toGeometry(lighter[material])) : null; jobs[material].push({ it, g, less });
       }
     }
@@ -188,7 +188,7 @@ export function createCity({ quality = 2 } = {}) {
   const see = (slices) => {
     const size = Math.ceil(placed.length / slices), from = slices === 1 ? 0 : (turn = (turn + 1) % slices) * size, k = quality > 1 ? 1 : 0.62, calm = !sight.calm ? 1 : quality > 1 ? 0.45 : 0.12, near = (quality > 1 ? NEAR : NEAR * 0.35) * calm; // a scene is seen from above and does not walk: less of the small things
     for (let i = from; i < Math.min(placed.length, from + size); i++) {
-      const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * 0.65 : k) && !(p.growth && alive) && (alive || p.it.kind !== "door") && !(sight.open && p.it.own) && (p.it.rope ? !!hung && p.it.rope.includes(hung.n) : !(hung && p.growth && Math.hypot(p.x - hung.x, p.z - hung.z) < 1.1));
+      const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * (sight.far ? 1.7 : 0.65) : k) && !(p.growth && alive) && (alive || p.it.kind !== "door") && !(sight.open && p.it.own) && (p.it.rope ? !!hung && p.it.rope.includes(hung.n) : !(hung && p.growth && Math.hypot(p.x - hung.x, p.z - hung.z) < 1.1));
       if (show && d > 9 && p.marks && !sight.all && (view.y ?? 0) < 4) show = inSight(p, view.x, view.z) || inSight(p, ahead.x, ahead.z);
       if (show !== p.shown) p.batch.setVisibleAt(p.id, (p.shown = show));
       if (show && p.less >= 0) { const g = d > near ? p.less : p.full; if (g !== p.now) p.batch.setGeometryIdAt(p.id, (p.now = g)); }
@@ -198,7 +198,7 @@ export function createCity({ quality = 2 } = {}) {
   return {
     group, ready, lamps, water, sight, bodies: water.bodies, ripple: water.ripple, materials,
     /** "lit" and "given" burn; "taken" goes dark over half a second; "cold" was dark already. */
-    home(id, state, now, left) { const r = rooms.get(id); if (!r) return; r.left = state === "given" ? 1 : state === "lit" ? left ?? r.most : 0; if (now) r.bowls.forEach((b, i) => { b.lit = i < r.left ? 1 : 0; paintBowl(b); }); r.want = state === "lit" || state === "given" ? 1 : 0; if (state === "cold" || state === "lit") r.lit = r.want; paintRoom(r); relamp(); },
+    home(id, state, now, left, bright = 1) { const r = rooms.get(id); if (!r) return; r.left = state === "given" ? 1 : state === "lit" ? left ?? r.most : 0; if (now) r.bowls.forEach((b, i) => { b.lit = i < r.left ? 1 : 0; paintBowl(b); }); r.want = state === "lit" || state === "given" ? bright : 0; if (state === "cold" || state === "lit") r.lit = r.want; paintRoom(r); relamp(); },
     /** The streets that are open on that night; the sea stands in the mouths of the others. */
     sea(n) { night = n; for (const m of mouths) { m.visible = m.userData.night > n; m.userData.gone = 0; m.drop.value = 0; } clock = 9; relamp(); },
     /** The ropewalkers' rope of that night, with its lamp, or null when there is none. */

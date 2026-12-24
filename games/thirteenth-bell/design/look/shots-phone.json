@@ -29,7 +29,7 @@
     },
     {
       "id": "lampdown",
-      "see": "the top of the steps at night with no lantern in the picture: only the blade hand; dark, but the street, the wall of sea and the steps can be made out; the words say how to light the lantern"
+      "see": "the top of the steps at night with no lantern in the picture: only the blade hand; dark, but the street at the foot of the steps and the wall of sea can be made out (the steps are behind her); the words say how to light the lantern"
     },
     {
       "id": "lamphalf",
@@ -38,6 +38,30 @@
     {
       "id": "lamplit",
       "see": "the lantern raised and burning with its own small flame, no embers yet; its light on the hand, the iron and the ground"
+    },
+    {
+      "id": "film-ebb",
+      "see": "the opening: the sea goes down between the roofs of a drowned city and is held back as a wall behind it; foam round the roofs"
+    },
+    {
+      "id": "film-divers",
+      "see": "the opening: three masked people come down the steps into shallow water with lit lanterns, their light on the stone and in the water"
+    },
+    {
+      "id": "film-climb",
+      "see": "the opening: a young woman pulls a smaller boy up the steps by the hand while a wall of water comes up the street"
+    },
+    {
+      "id": "film-grip",
+      "see": "the opening: a hand from above holds a wrist that comes out of the water, large in the picture; it can be read at once who is being held"
+    },
+    {
+      "id": "film-gone",
+      "see": "the opening: the young woman alone, bent on the last dry step over still water, small in the picture"
+    },
+    {
+      "id": "film-down",
+      "see": "the opening: from behind her shoulder, the wall of water at the foot of the steps is falling, and the street begins to show over it"
     }
   ]
 }
