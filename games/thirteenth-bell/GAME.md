@@ -73,7 +73,7 @@ Five districts, one ember each to stay lit until tomorrow. From the second dawn 
 | Forge | the blade opens guards sooner |
 | Infirmary | one more wound |
 | Ropewalk | a second way up from the streets |
-| Archive | the map shows which homes hold embers |
+| Archive | the map shows which homes hold embers (the map draws only the streets of tonight, as large as the screen allows) |
 | Harbour | Corb, and what the Deaf know |
 
 Then one short scene with whoever is left. Story is also below, in the homes: a toy, a letter, marks of a child's height on a door.
@@ -153,7 +153,7 @@ Pieces: hands, lantern and blade (the most careful, always in view); one rigged 
 - **The Lighthouse keeps one of a full lantern** (from strangers 3 and 4: both lit all five districts and had nothing to choose). Three versions were measured. Keeping one from two or from three embers gave the choice to everybody, but it took the careful player from 3.2 districts to 1.6 or 2.0 and made a clumsy one fall more, because lost districts make the nights harder. Keeping it only from five leaves everybody else exactly as they were, and the skilled player goes from choosing in 10% of the mornings to all of them. The fifth ember still pays: a calmer next night. The first dawn is left whole, to be happy once.
 - **Points to go back to** (the person's request while building: dying must not frustrate). It replaces the older rule that a night is never repeated. Measured with `tools/fear.mjs`, the same hands asking for more embers each time: 3 embers, 3 falls in 100 nights and 1 fight a night; 4 embers, 8 falls and 3 fights; 5 embers, 16 falls and 4.3 fights. So a full lantern still frightens. What a fall costs now is about 100 seconds of the night, and the walk home has no point of its own.
 - **One or two falls do not end the story.** Two strangers lost everything at the third dawn. A night let go still means fewer lights. What changed: it leaves one ember, districts empty a few at a time, and the title offers the evening *before* a fall. A simulated player who falls on 56% of the nights reached the last bell in all 80 lives, with about one district lit. The dark ending is still there for whoever climbs with nothing or keeps the light.
-- **Nobody strikes from out of the picture without telling.** Whoever she looks at goes first; from behind they wait 1.6 s, wind up a third longer, and an arrow with words shows the side. On a phone the turn towards that side counts nearly double.
+- **Nobody strikes from out of the picture without telling.** Whoever she looks at goes first; from behind they wait 1.6 s, wind up a third longer, and an arrow with words shows the side. On a phone the turn towards that side counts nearly double. The words and the fight ask the same question (`behind` in `src/sim/world.js`): only the seconds in which the arrow has been pointing at him count, "the picture" is what this screen shows (an upright phone sees half as much as a computer), and nobody strikes in the half second after he comes into sight. His breath is heard on that side, and ink runs in from it.
 - **On the tower one good guard is not enough.** The more coral Nil loses the longer the series before he opens, and the last blow of it cannot be guarded.
 - **The tap that opens a Drowned never kills him.** For 0.9 s after he kneels a strike is not heard.
 - Nobody is walked through; the spared stay on their knees; a cut at an opening carries you the last step.

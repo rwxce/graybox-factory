@@ -98,8 +98,19 @@ const say = (w, name, at, more) => w.events.push({ name, x: at?.x ?? w.player.x,
 const go = (f, state, length = 1) => { f.state = state; f.t = 0; f.length = length; f.hit = false; };
 const HUNTING = new Set(["come", "circle", "wind", "blow", "rest", "open"]);
 export const hunting = (f) => HUNTING.has(f.state);
-/** Is somebody in the picture, or nearly? Nobody out of it strikes without giving her time to turn. */
-export const inView = (p, f) => Math.abs(turn(yawTo(p, f) - p.yaw)) < 0.7;
+const EYE = 0.65, EDGE = 0.1, GLIMPSE = 0.5; // fixed: half of what a computer shows, in radians, for players without a screen; how far in he has to be for the words to let go of him, or they flicker at the edge; and the seconds she has to have had him in sight before he may strike
+/** Is somebody in the picture? p.eye: half of what this screen shows, which on an upright phone is half as much. */
+export const inView = (p, f) => Math.abs(turn(yawTo(p, f) - p.yaw)) < (p.eye ?? EYE) - (f.told > 0 ? EDGE : 0);
+/**
+ * The one behind her whom she has to know of: the words point at him, and only the time they do counts before he may raise the sword. One at a time.
+ * Whoever strikes from out of the picture goes first; while somebody in it has the turn or stands open, that one is what there is to look at.
+ */
+export function behind(w) {
+  const p = w.player, out = (q) => hunting(q) && !inView(p, q), blow = w.foes.find((q) => out(q) && ["wind", "blow"].includes(q.state)); if (blow) return blow;
+  if (w.foes.some((q) => hunting(q) && inView(p, q) && sees(q, p, w.night) && ((w.turnOf === q.id && far(p, q) < 4.5) || (exposed(q) && far(p, q) < 3.2)))) return null;
+  const near = w.foes.filter((q) => out(q) && far(p, q) < 9 && sees(q, p, w.night) && !(q.state === "come" && w.can)); // one still on his way does not hide what is in her hand
+  return near.find((q) => q.id === w.turnOf) ?? near.sort((a, b) => far(p, a) - far(p, b))[0] ?? null;
+}
 /** A foe who can be struck to some effect right now. */
 export const exposed = (f) => f.state === "open" || (f.state === "rest" && f.missed);
 
@@ -131,6 +142,7 @@ export function step(w, input, dt) {
   fight(w, input, dt);
   hands(w, input, dt);
   captainComes(w); surface(w, dt);
+  const back = behind(w); for (const f of w.foes) { f.seen = inView(p, f) && sees(p, f, w.night) ? (f.seen ?? 0) + dt : 0; f.told = back === f && ["circle", "wind", "blow"].includes(f.state) ? (f.told ?? 0) + dt : 0; if (f.told > 0 && f.state === "circle" && !(w.time < f.breathed)) { f.breathed = w.time + 6; say(w, "behind", { x: f.x, z: f.z, y: 1.6 }, { id: f.id }); } } // his breath on her neck
   for (const f of w.foes) think(w, f, dt);
   bodies(w);
   w.slow = w.foes.some((f) => f.teacher && f.state === "wind" && f.cued && (f.kind === "heavy" ? !w.lesson.dodge && w.dodge.t > 0.6 : !w.lesson.guard && !w.guard.up));
@@ -395,7 +407,7 @@ function think(w, f, dt) {
     case "circle": {
       look(f, yawTo(f, p), 4 * dt); w.wait -= dt / Math.max(1, w.foes.filter((q) => q.state === "circle").length);
       const free = !w.turnOf || !w.foes.some((q) => q.id === w.turnOf && (["wind", "blow", "circle"].includes(q.state) || (q.state === "come" && far(p, q) < d + 0.2))); // one who cannot get past loses the turn
-      const shown = inView(p, f), better = !shown && w.foes.some((q) => q !== f && q.state === "circle" && inView(p, q)); f.unseen = shown ? 0 : (f.unseen ?? 0) + dt;
+      const shown = inView(p, f), better = !shown && w.foes.some((q) => q !== f && q.state === "circle" && inView(p, q));
       if (better && w.turnOf === f.id) w.turnOf = null; else if (free && !better && w.wait <= 0) w.turnOf = f.id; // whoever she is looking at goes first
       const near = w.turnOf === f.id ? STAND : STEP_BACK;
       if (d > near + 0.9) { go(f, "come"); return; }
@@ -403,7 +415,7 @@ function think(w, f, dt) {
       const side = f.id.length % 2 ? 1 : -1, a = yawTo(f, p), push = clamp((d - near) * 2, -1, 1); // forward is (−sin, −cos)
       slide(f, (-Math.sin(a) * push + Math.cos(a) * side * 0.35) * dt * 1.2, (-Math.cos(a) * push - Math.sin(a) * side * 0.35) * dt * 1.2, w.night);
       if (tower && w.time < 2.6) return; // she has just stopped listening: a breath before the first blow
-      if (f.t > f.length && (shown || f.unseen > 1.6) && w.turnOf === f.id && d < STAND + 0.6 && sees(f, p, w.night)) {
+      if (f.t > f.length && (f.seen > GLIMPSE || f.told > tune.behindWait) && w.turnOf === f.id && d < STAND + 0.6 && sees(f, p, w.night)) {
         // Never two heavies running, and the first blow of anybody is a light one: that is how it is learned.
         const heavy = gentle(w, f) ? w.lesson.guard >= LEARNT.guard : f.blow > 0 && f.kind !== "heavy" && pick(w, f) < tune.heavyChance + 0.1 * hot;
         f.kind = heavy ? "heavy" : "light"; f.blow++; f.missed = false; f.cued = false;
@@ -418,7 +430,7 @@ function think(w, f, dt) {
     case "blow":
       if (!f.hit && f.t >= IMPACT) { f.hit = true; arrive(w, f); if (f.state !== "blow") return; }
       if (f.t >= f.length) {
-        if (f.kind === "light" && !f.missed && !gentle(w, f) && hot > 0.3 && f.combo < (hot > 0.6 ? 2 : 1) && pick(w, f) < 0.45 && d < REACH) { f.combo++; f.blow++; f.cued = false; go(f, "wind", tune.windLight * (0.72 + 0.14 * pick(w, { ...f, blow: f.blow + 50 }))); say(w, "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id }); return; }
+        if (f.kind === "light" && !f.missed && !gentle(w, f) && hot > 0.3 && f.combo < (hot > 0.6 ? 2 : 1) && pick(w, f) < 0.45 && d < REACH) { f.combo++; f.blow++; f.cued = false; go(f, "wind", tune.windLight * (0.72 + 0.14 * pick(w, { ...f, blow: f.blow + 50 })) * (inView(p, f) ? 1 : 1.35)); say(w, "windLight", { x: f.x, z: f.z, y: 1.6 }, { id: f.id }); return; }
         f.combo = 0; go(f, "rest", f.missed ? 1.7 : 0.75); w.turnOf = null; w.wait = 0.25;
       } return;
     case "rest": {

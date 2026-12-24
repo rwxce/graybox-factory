@@ -7,9 +7,10 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), turn = (a) => Math.atan2
 /**
  * reads: how well blows are read: 1 always in time, 0 presses by chance. slip: seconds of error either way. dither: seconds lost before each choice.
  * greed: embers wanted before going home. margin: seconds kept in hand for the way back. covers: lowers the lantern when somebody is near who has not seen her. dark: never lights it.
+ * sees(w, foe): whether this player knows of somebody. Without it, it knows of everybody near, picture or not.
  * spares, runsAway: as they say. fights: false never strikes nor guards.
  */
-export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers = true, spares = true, fights = true, dark = false, react = 0.22, maxDeep = Infinity, dither = 2.2 } = {}, rnd = Math.random) {
+export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers = true, spares = true, fights = true, dark = false, react = 0.22, maxDeep = Infinity, dither = 2.2, sees: eyes = null } = {}, rnd = Math.random) {
   let plan = null, blowKey = "", answer = null, turnSpeed = 5.2, still = 0, giveUp = new Set(), yaw = 0, idle = 0, low = false, since = 0;
   const out = { mx: 0, mz: 0, yaw: 0, pitch: 0, run: false, strike: false, guard: false, dodge: false, hand: false, lamp: false };
   return function decide(w, dt) {
@@ -19,7 +20,7 @@ export function bot({ reads = 0.9, slip = 0.09, greed = 3, margin = 45, covers =
     const aim = (to) => { const d = turn(to - yaw); yaw += Math.max(-turnSpeed * dt, Math.min(turnSpeed * dt, d)); out.yaw = yaw; return Math.abs(d); };
     const walk = (goal, run) => { const dir = toward(p, goal, w.night), a = Math.atan2(-dir.x, -dir.z); aim(a); const r = turn(a - yaw); out.mz = Math.cos(r); out.mx = -Math.sin(r); out.run = run && w.breath > 25; };
     out.yaw = yaw;
-    const near = w.foes.filter((f) => hunting(f) || f.state === "kneel").sort((a, b) => far(p, a) - far(p, b)), f = near.find((q) => w.turnOf === q.id && ["wind", "blow"].includes(q.state)) ?? near[0], tower = w.night === "tower";
+    const near = w.foes.filter((f) => (hunting(f) || f.state === "kneel") && (!eyes || eyes(w, f))).sort((a, b) => far(p, a) - far(p, b)), f = near.find((q) => w.turnOf === q.id && ["wind", "blow"].includes(q.state)) ?? near[0], tower = w.night === "tower";
     const left = STROKES * tune.strokeSeconds - w.time, speed = tune.walk * (1 - tune.emberWeight * w.embers) * 0.82, rope = w.give.ropewalk && !w.sealed ? ROPES[w.night] : null;
     const steps = { x: 0, z: EXIT.z + 1 }, exit = tower ? null : rope && distance(p, rope, w.night) < distance(p, steps, w.night) ? rope : steps, wayBack = tower ? 0 : distance(p, exit, w.night) / speed;
     const hurry = !tower && left < wayBack + margin * 0.5;

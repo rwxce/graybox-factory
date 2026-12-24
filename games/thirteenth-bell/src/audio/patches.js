@@ -51,6 +51,10 @@ export const PATCHES = {
     const s = d.shot({ at: e, gain: 0.5, wet: 0.35 }); if (!s) return;
     s.noise({ f: 480, f2: 700, f3: 380, q: 1.6, a: 0.3, d: 0.6, g: 0.55 }); s.play("bubbles", { g: 0.22, a: 0.15, cut: 0.5, d: 0.3, rate: 0.8, offset: d.rnd() * 3 });
   },
+  behind(d, e) { // two wet breaths, close, on the side where he stands
+    const s = d.shot({ at: e, near: 5, gain: 0.75, wet: 0.18 }); if (!s) return;
+    for (const [t, g] of [[0, 0.7], [0.62, 0.95]]) { s.noise({ t, f: 420, f2: 760, f3: 330, q: 1.9, a: 0.16, d: 0.38, g }); s.play("bubbles", { t: t + 0.12, g: 0.24, a: 0.06, cut: 0.25, d: 0.2, rate: 0.7, offset: d.rnd() * 3 }); }
+  },
   noticed(d, e) {
     speaks(d, e, "noticed", { rise: 3.5, level: 1.5 });
     const s = d.shot({ at: e, near: 6, gain: 0.42, wet: 0.4 }); if (!s) return;
