@@ -120,3 +120,14 @@ test("the map is not mirrored: what is on the left when you go down is on the le
   const ink = await page.evaluate(() => { const g = window.__game, c = document.querySelector(".screen canvas"), x = c.getContext("2d"), red = []; const d = x.getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 4) if (d[i] > 140 && d[i + 1] < 60 && d[i + 2] < 80) red.push(Math.floor(i / 4 / c.width)); const y0 = red.reduce((a, b) => a + b, 0) / red.length; g.world.player.x = -3; g.menu.show(); const c2 = document.querySelector(".screen canvas"), d2 = c2.getContext("2d").getImageData(0, 0, c2.width, c2.height).data, red2 = []; for (let i = 0; i < d2.length; i += 4) if (d2[i] > 140 && d2[i + 1] < 60 && d2[i + 2] < 80) red2.push(Math.floor(i / 4 / c2.width)); return { y0, y1: red2.reduce((a, b) => a + b, 0) / red2.length }; });
   expect(ink.y1).toBeGreaterThan(ink.y0);
 });
+
+test("after the teacher somebody new knows where to go: he stands by a lit door, the words say it, the hold shows how much is left", async ({ page }) => {
+  await open(page); await page.evaluate(() => { const g = window.__game; g.start(1); const w = g.world; w.lesson.guard = 2; w.lesson.dodge = 1; Object.assign(w.player, { x: 0, z: -30 }); Object.assign(w.foes[0], { x: 0, z: -33, state: "come" }); });
+  await expect(page.locator("#hint")).toContainText("houses with a light"); await page.evaluate(() => window.__game.hurry(6));
+  await page.waitForFunction(() => { const f = window.__game.world.foes[0]; return f.spared && f.leaves === false; }); const at = await page.evaluate(() => { const f = window.__game.world.foes[0]; return { x: f.x, z: f.z }; }); expect(Math.hypot(at.x + 7.7, at.z + 49.7)).toBeLessThan(6);
+  // The hand lets go too soon, and finds what it had done.
+  const hold = page.locator("#hold"); await page.evaluate(() => { const g = window.__game, w = g.world; g.hurry(1); Object.assign(w.player, { x: 0, z: -12 }); const h = window.__game.home?.("candle"); Object.assign(w.player, { x: h.x + 1.2, z: h.z }); });
+  await expect(page.locator("#hint")).toContainText("Hold E"); await page.evaluate(() => window.__game.setInput({ hand: true })); await page.waitForFunction(() => window.__game.world.hand.t > 1.5); await expect(hold).toHaveCSS("opacity", "1");
+  await page.evaluate(() => window.__game.setInput({ hand: false })); await page.waitForTimeout(150); await page.evaluate(() => window.__game.setInput({ hand: true })); await page.waitForFunction(() => window.__game.world.hand.t > 0); expect(await page.evaluate(() => window.__game.world.hand.t)).toBeGreaterThan(1); await page.waitForFunction(() => window.__game.world.embers === 1);
+  await page.evaluate(() => window.__game.setInput(null)); await page.keyboard.press("Tab"); await on(page, "map"); await page.keyboard.press("Tab"); await on(page, "play");
+});

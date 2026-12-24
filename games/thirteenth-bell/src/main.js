@@ -92,9 +92,10 @@ function teach(w) {
   const f = w.foes.find((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 4.5 && w.turnOf === q.id) ?? w.foes.find((q) => exposed(q) && Math.hypot(q.x - p.x, q.z - p.z) < 3.2);
   const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
   if (f && exposed(f) && (learning || once("strike", 2))) return hud.hint("hStrike", names, 0.15); if (blow === "heavy" && (learning || once("slip", 2))) return hud.hint("hDodge", names); if (blow === "light" && (learning || once("parry", 2))) return hud.hint("hGuard", names); if (f && ["come", "circle"].includes(f.state) && (learning || once("parry", 2))) return hud.hint("hWatch");
-  if (w.can?.kind === "take") { if (once("take", 2)) hud.hint("hTake", names); return; } if (w.can?.kind === "give") return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
+  if (w.can?.kind === "take") { return hud.hint("hTake", names); } if (w.can?.kind === "give") return hud.hint("hGive", names); if (w.can?.kind === "rope") return hud.hint("hRope", names);
   if (w.night === 1 && w.time > 3 && w.time < 11 && once("walk", 1)) return hud.hint("hWalk", names);
   if (w.night >= 2 && once("cover", 1) && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.covered) return hud.hint("hCover", names, 0.5);
+  if (w.night === 1 && knows(w) && !w.taken && !w.seen) return hud.hint("hLights"); if (w.night === 2 && w.time > 3 && w.time < 10 && once("map", 1)) return hud.hint("hMap", names);
   if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint("hBack"); if (w.night === 1 && w.embers >= 1 && once("home", 1) && !w.seen) hud.hint("hHome"); void learnt;
 }
 const mark = (k) => taught.add(`${k}:${[...taught].filter((x) => x.startsWith(`${k}:`)).length}`);
@@ -130,7 +131,7 @@ function drawFrame(now) {
   if (moves) { owed = Math.min(owed + real, 0.12); if (hurry > 1) owed = hurry * DT; while (owed >= DT && world && !world.frozen) { owed -= DT; tick(); if (world?.outcome) { owed = 0; break; } } }
   if (veil.a !== veil.to) { const d = veil.speed * real; veil.a = veil.a < veil.to ? Math.min(veil.to, veil.a + d) : Math.max(veil.to, veil.a - d); if (veil.a === veil.to) { const f = veil.then; veil.then = null; f?.(); } }
   input.mouse.update(); const w = mode === "night" ? world : null; document.body.classList.toggle("touching", input.used === "touch");
-  if (w) { if (!shots) view.update(w, menu.screen === "play" ? real : 0, input.input, feel); hud.wounds(w.wounds, w.maxWounds); hud.danger((w.seen || w.wounds > 0) && !w.alive); if (running) { teach(w); } audio.listen(w.player.x, w.player.z, w.player.yaw); }
+  if (w) { if (!shots) view.update(w, menu.screen === "play" ? real : 0, input.input, feel); hud.wounds(w.wounds, w.maxWounds); hud.hold(w.hand.kind ? w.hand.t / w.hand.need : 0); hud.danger((w.seen || w.wounds > 0) && !w.alive); if (running) { teach(w); } audio.listen(w.player.x, w.player.z, w.player.yaw); }
   else if (!shots) view.stand(stage.place, stage.about ?? (mode === "day" ? menu.data.day : null), real);
   if (shots) shots(real);
   hudRoot.hidden = !w || menu.screen !== "play" || !!shots?.bare; hud.update();
@@ -158,7 +159,8 @@ window.__game = {
     run.night = n; if (n > 1) run.lesson = null; night(n); veil.a = veil.to = 0;
   },
   dawn(n = 2, embers = 3) { run = newRun(7); arrive(run, n); run.night = n; run.carried = embers; run.last = "home"; run.phase = "day"; dawn(true); }, talk(id) { run ??= newRun(7); talk(id, () => act.quit()); }, choice() { run ??= newRun(7); stage = { place: "tower", about: { knees: true } }; mode = "talk"; menu.only("choice"); }, fell() { run ??= newRun(7); menu.only("fell", { how: "sea" }); mode = "fell"; }, finale(k = "vesper") { run ??= newRun(7); finale(k); },
-  title() { act.quit(); },
+  home: (id) => HOMES.find((h) => h.id === id).hearth,
+  title() { act.quit(); }, /** Pictures of a phone: as if a finger had touched it. */ thumbs() { for (const type of ["pointerdown", "pointerup"]) document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", pointerId: 77, clientX: innerWidth * 0.7, clientY: innerHeight * 0.4 })); },
   /** The first question of the game (GAME.md): a full lantern, water at the knees, and one behind you. */
   fight({ embers = 5, water = 0.55, need = 3, count = 1 } = {}) {
     run = newRun(7); run.night = 2; run.lesson = null; taught = new Set(); const w = createNight(run, 2, rngOf(3)); w.seed = 3; w.embers = embers; w.maxWounds = 3; w.time = tune.strokeSeconds * 9.2; w.foes = w.foes.slice(0, count);

@@ -46,6 +46,6 @@ export function createInput(canvas, { active, choosing, pause }) {
     read() { for (const k of ["strike", "guard", "dodge", "hand", "cover"]) input[k] = held.has(k) || tapped.has(k); if (performance.now() - (since.guard ?? -1e9) < (tune.parryWindow + 0.03) * 1000) input.guard = true; // a thumb taps, it does not hold: the guard stays up as long as it is good
      tapped.clear(); if (scripted) Object.assign(input, scripted); return input; },
     /** The names of the controls for the hints, by what the player is using. */
-    names() { return used === "touch" ? { move: t("tMove"), look: t("tLook"), hand: t("bHand"), strike: t("bStrike"), guard: t("bGuard"), dodge: t("bDodge"), cover: t("bCover") } : { move: t("kMove"), look: t("kLook"), hand: t("kHand"), strike: t("kStrike"), guard: t("kGuard"), dodge: t("kDodge"), cover: t("kCover") }; },
+    names() { return used === "touch" ? { move: t("tMove"), look: t("tLook"), hand: t("bHand"), strike: t("bStrike"), guard: t("bGuard"), dodge: t("bDodge"), cover: t("bCover"), map: t("bPause") } : { move: t("kMove"), look: t("kLook"), hand: t("kHand"), strike: t("kStrike"), guard: t("kGuard"), dodge: t("kDodge"), cover: t("kCover"), map: "Tab" }; },
   };
 }

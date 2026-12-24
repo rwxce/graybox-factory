@@ -93,7 +93,7 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     if (top === "talk" && (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") && !e.repeat && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); if (performance.now() >= lockedUntil) next(); return; }
     if ((e.code === "Enter" || e.code === "Space") && performance.now() < lockedUntil) { e.preventDefault(); return; }
     if (e.code === "KeyM" && !e.repeat) { act.mute(); return; }
-    if (e.code === "Tab" && !top) { e.preventDefault(); if (act.inNight()) { act.paused(); open("map"); } return; }
+    if (e.code === "Tab" && !e.repeat && act.inNight()) { if (!top) { e.preventDefault(); act.paused(); open("map"); return; } if (top === "map") { e.preventDefault(); back(); return; } }
     if (e.code !== "Escape" && e.code !== "KeyP") return;
     if (!top || top === "talk" || top === "day") { act.paused(); open("pause"); } else if (top === "pause" || top === "map") resume(); else if (!NO_ESC.has(top)) back();
   });

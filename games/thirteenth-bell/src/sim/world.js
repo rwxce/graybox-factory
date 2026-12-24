@@ -43,6 +43,9 @@ const LEARNT = { guard: 2, dodge: 1, tries: 0 };
 export const learnt = (w) => w.lesson.guard >= LEARNT.guard && w.lesson.dodge >= LEARNT.dodge;
 const gentle = (w, f) => !f.captain && !learnt(w) && (f.teacher || w.lesson.tries < 5);
 
+/** Beside a lit door, clear of the doorway: who follows him finds the first fire. */
+const byDoor = (id) => { const h = HOMES.find((q) => q.id === id); return [h.door.x + h.out.x * 1.3, h.door.z + 2.3]; };
+
 export function createNight(run, night, rnd) {
   const give = boons(run), tower = night === "tower", start = tower ? { x: 0, z: 5, yaw: 0 } : START;
   const w = {
@@ -60,7 +63,7 @@ export function createNight(run, night, rnd) {
       // Where one was ended another stands, harder. A spared one is still there, and lets you by.
       w.foes.push(foe({ ...p, need: p.need + (again ? 1 : 0), armour: again ? (p.armour + 1) % 3 : p.armour, spared, state: spared ? "spared" : "idle", length: 2 + rnd() * 4, x, z, yaw: rnd() * 6.28 }));
     }
-    if (night === 1) w.foes.push(foe({ id: "watcher", teacher: true, need: 99, spared: learnt(w), state: learnt(w) ? "spared" : "wait", x: 0, z: -74.6, yaw: Math.PI, at: [[0, -74.6]] })); // somebody looks at you from the end of the street, and then comes
+    if (night === 1) w.foes.push(foe({ id: "watcher", teacher: true, need: 99, spared: learnt(w), state: learnt(w) ? "spared" : "wait", x: 0, z: -74.6, yaw: Math.PI, at: [byDoor("wax")] })); // somebody looks at you from the end of the street, and then comes
   }
   return w;
 }
@@ -250,9 +253,10 @@ function hands(w, input, dt) {
   if (!input.hand || !can || can.kind === "full" || w.swing.t < SWING || w.guard.up || w.dodge.t < tune.dodgeSafe) {
     if (input.hand && can?.kind === "full" && !w.was.full) say(w, "full");
     w.was.full = !!input.hand && can?.kind === "full";
-    if (h.kind) { h.kind = null; h.t = 0; } return;
+    if (h.kind) { h.kept = { kind: h.kind, id: h.id, t: h.t }; h.kind = null; h.t = 0; } else if (h.kept) { h.kept.t -= dt * 0.7; if (h.kept.t <= 0) h.kept = null; } return;
   }
-  if (h.kind !== can.kind || h.id !== can.id) { Object.assign(h, { kind: can.kind, id: can.id, t: 0, need: can.need }); say(w, "reach"); }
+  // A hand that let go too soon finds most of its work done.
+  if (h.kind !== can.kind || h.id !== can.id) { const k = h.kept; Object.assign(h, { kind: can.kind, id: can.id, t: k && k.kind === can.kind && k.id === can.id ? k.t : 0, need: can.need, kept: null }); say(w, "reach"); }
   h.t += dt; if (h.t < h.need) return;
   const kind = h.kind, id = h.id; h.kind = null; h.t = 0;
   if (kind === "spare") { const f = w.foes.find((q) => q.id === id); f.spared = true; w.spared++; w.decisions++; go(f, "spared", 2.4); say(w, "spare", f, { id }); return; }
@@ -270,7 +274,7 @@ function hands(w, input, dt) {
 // ---- the Drowned ----
 /** The light calls them. When nothing has happened for a while somebody rises from the water, between you and the way out: sooner with a fuller lantern, much later with it covered. */
 function surface(w, dt) {
-  if (w.night === "tower" || w.night < 2) return;
+  if (w.night === "tower" || (w.night < 2 && (!learnt(w) || w.embers < 3 || w.risen))) return; // the first night only greed calls one, and only one
   const p = w.player, busy = w.hand.kind || w.foes.some((f) => hunting(f) || ["surface", "kneel", "search"].includes(f.state));
   if (busy) { w.calm = 0; return; }
   w.calm += dt * (w.covered ? 0.3 : 1);
@@ -313,7 +317,7 @@ function think(w, f, dt) {
     case "surface": f.sunk = 1 - clamp(f.t / f.length); look(f, yawTo(f, p), 3 * dt); if (f.t > f.length) { f.sunk = 0; f.notice = 1; go(f, "come"); } return;
     case "spared":
       if (f.captain && f.t > f.length) go(f, "gone");
-      if (f.teacher && f.t > 1.2) { const to = { x: f.at[0][0], z: f.at[0][1] }; f.leaves = far(f, to) > 1; if (f.leaves) { walkTo(w, f, to, tune.foeWalk * 1.15, dt); return; } } // he goes back to the end of the street
+      if (f.teacher && f.t > 1.2) { const to = { x: f.at[0][0], z: f.at[0][1] }; f.leaves = far(f, to) > 1; if (f.leaves) { walkTo(w, f, to, tune.foeWalk * 1.15, dt); return; } } // he goes and stands by a lit door
       if (d < 9) look(f, yawTo(f, p), 1.2 * dt); return;
     case "ending": if (f.t > f.length + 3) go(f, "gone"); return;
     case "kneel": if (f.t > f.length) { f.breaks = Math.max(0, f.breaks - 1); go(f, "rest", 0.8); say(w, "rises", f); } return;

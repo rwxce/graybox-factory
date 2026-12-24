@@ -15,6 +15,7 @@ button, input { font: inherit; color: inherit; }
 #wounds svg { width: 22px; height: 46px; fill: #a3283a; stroke: #0b1622; stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; } #wounds .fold { fill: none; stroke: #5e1424; stroke-width: 1.4; } #wounds .cut { fill: #4b2028; opacity: 0.8; }
 #hint, #line { position: absolute; left: 50%; translate: -50% 0; text-align: center; text-wrap: balance; text-shadow: 0 0 6px var(--night), 0 1px 3px var(--night), 0 0 18px var(--night); transition: opacity 0.35s; }
 #hint { top: calc(16px + env(safe-area-inset-top)); width: min(560px, calc(100vw - 210px)); color: var(--dim); font-size: 17px; }
+#hold { position: absolute; left: 50%; top: 62%; translate: -50% 0; width: 132px; height: 7px; padding: 1px; background: var(--night); border: 1px solid var(--bone); opacity: 0; transition: opacity 0.15s; } #hold i { display: block; height: 100%; background: var(--bone); transform-origin: 0 0; scale: 0 1; }
 #hint b { color: var(--ink); font-weight: 700; }
 #line { bottom: calc(9vh + env(safe-area-inset-bottom)); width: min(720px, 86vw); font-size: clamp(18px, 2.4vw, 24px); }
 #line em { display: block; font-style: normal; font-size: 0.72em; color: var(--mist); letter-spacing: 0.04em; }
