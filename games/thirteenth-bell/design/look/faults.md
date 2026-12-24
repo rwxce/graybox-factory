@@ -67,7 +67,7 @@ Last look, after the door frames: both gates pass, no serious fault. Left, small
 
 ## The opening (eight rounds, each with a critic who had not seen the game)
 
-The last round names **no serious fault**, but the gate stays red: finish 3 in the shots below, and reads 3 in film-down. The scores are the critic's own. What is left:
+The last round names **no serious fault**, but the gate stays red: finish 3 in the shots below, and reads 3 in film-down. The scores are the critic's own. The gate is red for minor faults only, and the orchestrator accepted it on 2026-12-24 after seeing the pictures and the fall as a sequence. What is left:
 
 | Shot | Critic's words | Where |
 |---|---|---|
