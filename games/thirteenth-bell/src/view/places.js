@@ -144,13 +144,14 @@ title() {
       for (const [x, z, p, k] of [[-7.2, -6.7, "shellsB", 1.2], [6.2, -6.7, "coral", 1.0], [-6.3, 5.8, "coral", 1.1]]) items.push({ piece: p, at: [x, TOP + (p === "coral" ? 0 : p === "shellsB" ? 1.4 : 0.38), z], turn: 0, scale: k });
       for (const [x, z, y] of [[-6.7, -6.7, 6.9], [6.7, -6.7, 6.9]]) items.push({ piece: "weedA", at: [x, TOP + y, z + 0.05], scale: 0.9 });
       // The city below, upside down in the sky over the sea: the roofs point at you.
-      const kinds = ["bayB_far", "bayC_far", "bayD_far", "bayA_far", "bayE_far", "bayF_far"], over = (x, y, z, p, k, lit, turn = 0) => items.push({ piece: p, at: [x, TOP + y, z], roll: Math.PI, turn, scale: k, lit, tint: [0.42, 0.54, 0.62] });
-      const rows = fine ? 5 : 4, cols = fine ? 15 : 10; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = 12 + i * (46 / cols) + r() * 1.4 + (j % 2) * 1.3; over(x, 25.5 - j * 1.9 + r() * 1.2 + 0.03 * (x - 30), -45 - (rows - j) * 1.9, kinds[Math.floor(r() * 6)], [0.86, 0.78 + r() * 0.42, 0.7], r() < 0.62 ? 1 : 0, (r() - 0.5) * 0.4); }
-      over(25, 19.5, -45, "tower", 0.42, 1);
+      const kinds = ["bayB_far", "bayC_far", "bayD_far", "bayA_far", "bayE_far", "bayF_far"], over = (x, y, z, p, k, lit, turn = 0) => items.push({ piece: p, at: [x, TOP + y, z], roll: Math.PI, turn, scale: k, lit, tint: [0.60, 0.76, 0.84] });
+      const rows = fine ? 5 : 3, cols = fine ? 20 : 11, sharp = ["bayD_far", "bayA_far", "bayC_far"], hang = (x) => Math.min(3.5, 0.011 * (x - 13) * (x - 13)); // lowest in the middle, gone in the mist at both ends
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = -16 + i * ((fine ? 68 : 49) / cols) + r() * 1.6 + (j % 2) * 1.6, front = j > rows - 3; over(x, (fine ? 29.5 : 31.5) - (j + 5 - rows) * 1.7 + (r() - 0.5) * 2.6 + hang(x), -45 - (rows - j) * 1.9, (front ? sharp : kinds)[Math.floor(r() * (front ? 3 : 6))], fine ? [0.8, 0.85 + r() * 0.5, 0.7] : [1.25, 1.2 + r() * 0.45, 0.7], r() < 0.82 ? 1 : 0, (r() - 0.5) * 0.5); }
+      over(12.5, 24.5, -44, "tower", 0.42, 1);
       // Roofs in the mist far under the parapet.
-      for (let i = 0; i < (fine ? 26 : 14); i++) { const a = (i / (fine ? 26 : 14)) * Math.PI * 2, d = 19 + r() * 26; items.push({ piece: kinds[Math.floor(r() * 6)], at: [Math.cos(a) * d, TOP - 24 + r() * 3, Math.sin(a) * d], turn: r() * 6, scale: 1.5, lit: r() < 0.3 ? 1 : 0 }); }
-      g.add(stand(items)); const bell = stand([{ piece: "bell", at: [0, -3.55, 0] }]); bell.position.set(2.0, TOP + 5.75, -5.4); g.add(bell); g.userData.bell = bell;
-      const veil = new THREE.Mesh(new THREE.PlaneGeometry(120, 26), paint(`${STROKES}${LAY} void main() { float n = soft(vWorld.xy * 0.10 + uTime * 0.05) * 0.6 + soft(vWorld.xy * 0.24 - uTime * 0.08) * 0.4; float a = smoothstep(0.35, 1.0, vUv2.y) * 1.1 + (n - 0.5) * 0.9 - 0.1; lay(mix(uFar, uMistLow, 0.12 + 0.3 * n), a * 0.75 * smoothstep(0.0, 0.22, vUv2.x)); }`, {}, VEIL)); veil.position.set(66, TOP + 33, -43); veil.renderOrder = 5; g.add(veil);
+      for (let i = 0; i < (fine ? 26 : 7); i++) { const a = (i / (fine ? 26 : 7)) * Math.PI * 2, d = 19 + r() * 26; items.push({ piece: kinds[Math.floor(r() * 6)], at: [Math.cos(a) * d, TOP - 24 + r() * 3, Math.sin(a) * d], turn: r() * 6, scale: 1.5, lit: r() < 0.3 ? 1 : 0 }); }
+      g.add(stand(items)); const bell = stand([{ piece: "bell", at: [0, -3.55, 0] }]); bell.position.set(4.7, TOP + 6.9, -7.0); g.add(bell); g.userData.bell = bell;
+      const veil = new THREE.Mesh(new THREE.PlaneGeometry(120, 26), paint(`${STROKES}${LAY} void main() { float n = soft(vWorld.xy * 0.10 + uTime * 0.05) * 0.6 + soft(vWorld.xy * 0.24 - uTime * 0.08) * 0.4; float a = smoothstep(0.36, 0.72, vUv2.y) * 1.25 + (n - 0.5) * 0.9 - 0.1; lay(mix(uFar, uMistLow, 0.12 + 0.3 * n), a * 0.75 * smoothstep(0.0, 0.05, vUv2.x)); }`, {}, VEIL)); veil.position.set(46, TOP + 33, -43); veil.renderOrder = 5; g.add(veil);
       g.userData.nil = null; { const b = bell.children[0], own = b.onBeforeRender; b.onBeforeRender = function (...a) { move(); own.apply(this, a); }; } return g; // nobody calls update in the duel, so the bell keeps its own time
     },
     // Her own house, with the table laid for four.
@@ -176,7 +177,7 @@ title() {
 
   // What sky.js must do in each place.
   const back = new THREE.Vector3(-0.36, 0.415, -1).normalize(), low = new THREE.Vector3(0.42, 0.10, -1).normalize(); // fixed: the moon behind him on the tower, the sun low over the harbour at dawn
-  const SKY = { title: { far: false, bed: false, moon: new THREE.Vector3(-0.62, 0.62, -1).normalize() }, wall: { far: false, bed: false, moon: low }, tower: { up: TOP - 20, turn: Math.PI, x: 2, z: 8, moon: back }, home: { far: false, bed: false }, both: { sea: false } }, OVER = new Set(["steps", "alive", "both"]);
+  const SKY = { title: { far: false, bed: false, moon: new THREE.Vector3(-0.62, 0.62, -1).normalize() }, wall: { far: false, bed: false, moon: low }, tower: { up: TOP - 31, turn: Math.PI, x: 2, z: 8, moon: back }, home: { far: false, bed: false }, both: { sea: false } }, OVER = new Set(["steps", "alive", "both"]);
   let shown = null;
   function show(name) {
     if (name && !build[name]) name = "title"; if (name && !made.has(name)) { const g = build[name](); g.name = name; group.add(g); made.set(name, g); }
@@ -186,7 +187,7 @@ title() {
   /** What moves by itself: the clock is the one of the shaders, so it also runs in the duel, where nobody calls update. */
   function move() {
     const g = made.get(shown), t = air.uTime.value, dt = Math.min(0.1, Math.max(0, t - last.time)); last.time = t; if (!g) return; const far = MIST[shown]; if (far) { const more = shown === "wall" && tall() ? 95 : 0; air.uMistRange.value.set(far[0] + more, far[1] + more * 1.4); air.uMistBank.value.set(far[2], far[3]); }
-    const u = g.userData; if (u.lamp) u.lamp.rotation.set(swing(t + 1.3, 0.5), 0, swing(t)); if (u.bell) u.bell.rotation.set(swing(t * 0.6, 0.22), 0, swing(t * 0.6 + 2, 0.16));
+    const u = g.userData; if (u.lamp) u.lamp.rotation.set(swing(t + 1.3, 0.5), 0, swing(t)); if (u.bell) u.bell.position.x = tall() ? 3.3 : 4.7; if (u.bell) u.bell.rotation.set(swing(t * 0.6, 0.22), 0, swing(t * 0.6 + 2, 0.16));
     for (const c of u.cast) if (c.fig.group.visible) c.fig.pose?.(c.pose, t + c.off, dt);
   }
   /** The five districts as they are, or as she is about to leave them. */
