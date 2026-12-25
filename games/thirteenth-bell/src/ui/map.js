@@ -14,8 +14,8 @@ const MARKS = {
   },
   /** Steps going up. */
   out(g, x, y) { circle(g, x, y, 11); g.fillStyle = PALE; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(x - 6, y + 5); for (const [i, j] of [[-2.5, 5], [-2.5, 1.5], [1, 1.5], [1, -2], [4.5, -2], [4.5, -5.5]]) g.lineTo(x + i, y + j); g.lineWidth = 2.4; g.stroke(); },
-  /** A rope that hangs. */
-  rope(g, x, y) { circle(g, x, y, 11); g.fillStyle = PALE; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(x, y - 8); g.bezierCurveTo(x + 4, y - 3, x - 4, y + 1, x, y + 5); g.arc(x, y + 5, 1.6, -1.5, 4.7); g.lineWidth = 2.6; g.stroke(); },
+  /** A rope with its knots. */
+  rope(g, x, y) { circle(g, x, y, 11); g.fillStyle = PALE; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x, y + 8); for (const k of [-4, 0.5, 5]) { g.moveTo(x - 3.5, y + k + 1.2); g.lineTo(x + 3.5, y + k - 1.2); } g.lineWidth = 2.2; g.stroke(); },
   foe(g, x, y) { circle(g, x, y, 5.5); g.fillStyle = PALE; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); },
   spared(g, x, y) { circle(g, x, y, 5); g.strokeStyle = INK; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = PALE; g.lineWidth = 2; g.stroke(); },
   ember(g, x, y) { g.fillStyle = LIGHT; g.fillRect(x - 8, y - 8, 16, 16); g.strokeStyle = PALE; g.lineWidth = 1.5; g.strokeRect(x - 8, y - 8, 16, 16); circle(g, x, y, 2.8); g.fillStyle = INK; g.fill(); },
