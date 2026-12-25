@@ -16,7 +16,6 @@ export function initFx(c: HTMLCanvasElement) {
     if (e === 'breaks') { const f = at('#finger'); if (f) burst(22, f.x - f.w * 0.4, f.y - f.h * 0.4, { speed: 300, up: 40, r: 5, g: 260, life: 0.7, kind: 'spark', colours: ['#ff9a5c', '#ffd27a'] }) }
     if (e === 'wash') { const w = at('.eyeball.washed'); if (w) burst(18, w.x, w.y, { speed: 170, r: 4, g: 300, colours: ['#a9d0dc', '#f4e6c8'], kind: 'spark' }) }
     if (e === 'seal') { const w = at('.paper .stamp'); if (w && d !== 'wax') burst(36, w.x, w.y, { speed: 300, up: 120, r: 6, life: 1.3, kind: 'bit', colours: ['#e2a93b', '#f4e6c8', '#5b8a72'] }) }
-    if (e === 'bucket' && !settings.reduced) for (let i = 0; i < 120; i++) bits.push({ x: rnd(0, innerWidth), y: rnd(-innerHeight * 0.6, -10), vx: rnd(-20, 20), vy: rnd(500, 1100), g: 900, r: rnd(4, 13), c: i % 3 ? '#8fb9cc' : '#d8ecf2', life: 1.6, age: 0, spin: 0, kind: 'soot' })
   })
 }
 export const sizeFx = () => { canvas.width = innerWidth; canvas.height = innerHeight }

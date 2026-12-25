@@ -10,6 +10,7 @@ import { LANGS, saveSettings, settings, tr, type Lang } from './settings.ts'
 import { button, close, closeAll, h, open, sprite, topScreen } from './ui/screens.ts'
 import { CASE as GUIDED } from './ui/guide.ts'
 import { reveal, shut } from './ui/blink.ts'
+import { bucket } from './ui/bucket.ts'
 import { fumera } from './ui/fumera.ts'
 import { load, save } from './save.ts'
 import { emit } from './events.ts'
@@ -107,8 +108,10 @@ export class Road {
   }
   private async bucket() {
     const live = this.live, g = this.game!; this.phase = 'bucket'; setMusic('none'); await this.table.talk(['page'], BUCKET, true); if (!live()) return
-    emit('bucket'); $('#game').classList.add('wet'); const el = h('div', 'splash', fumera('wet', 0)); open('splash', el); await this.table.hold(2600); $('#game').classList.remove('wet'); if (!live()) return
-    close('splash'); washAndRepeat(g, plan(g.night)); this.table.beam.set(g.eyes, [], null); this.keep()
+    this.table.beam.set(g.eyes); await shut(this.table.speed); if (!live()) { reveal(); return }
+    const film = bucket((el) => open('splash', el), this.table.speed); setTimeout(reveal, 140 / this.table.speed); await film; if (!live()) return
+    await shut(this.table.speed); close('splash'); setTimeout(reveal, 260 / this.table.speed); if (!live()) return
+    washAndRepeat(g, plan(g.night)); this.table.beam.set(g.eyes, [], null); this.keep()
     if (!g.queue.length) { settle(g); this.keep(); void this.nightDone(); return }
     await this.table.talk(['page'], AFTER_BUCKET); if (live()) void this.seat()
   }
