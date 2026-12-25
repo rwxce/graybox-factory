@@ -1,4 +1,4 @@
-// A real browser plays the game with a mouse and with fingers.   node tools/play.mjs [night1|night2|night3|night4|menus|phone|save|zoom|strangers|reading|sizes]
+// A real browser plays the game with a mouse and with fingers.   node tools/play.mjs [night1|night2|night3|night4|menus|phone|save|zoom|strangers|reading|sizes|guide|blink]
 import { chromium } from '@playwright/test'
 import { createServer } from 'vite'
 const only = process.argv[2], bad = [], ok = [], server = await createServer({ server: { port: 0, strictPort: false }, logLevel: 'silent', cacheDir: `node_modules/.vite-play${only ? '-' + only : ''}` }); await server.listen()
@@ -106,6 +106,48 @@ RUN.sizes = async () => {
           for (const l of ['ca', 'es', 'en']) { window.__lang(l); t.mode = 'look'; t.claim(); t.refresh(); t.relabel(); const c = $('#claim').getBoundingClientRect(), name = `${id} ${r} ${l}`; if (c.left < 0 || c.right > innerWidth + 1 || c.top < 0) bad.push(name + ' small paper off screen'); for (const e of document.querySelectorAll('#present,#show,#coal,#rail,#lens,#views button,#menu,#orders')) if (hit(c, e.getBoundingClientRect())) bad.push(`${name} small paper over ${e.id || e.textContent}`)
             const s = $('#show').getBoundingClientRect(); for (const e of $('#show').children) { const q = e.getBoundingClientRect(); if (q.top < s.top || q.bottom > s.bottom || q.left < s.left || q.right > s.right) bad.push(`${name} big button cut`) } void t.tell(); await new Promise((k) => setTimeout(k, 12)); const b = $('#card .paper').getBoundingClientRect(); if (b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) bad.push(`${name} card off screen ${Math.round(b.top)} to ${Math.round(b.bottom)}`); for (const q of ['#menu', '#orders']) if (hit(b, $(q).getBoundingClientRect())) bad.push(`${name} card over ${q}`); for (const e of $('#card .paper').children) if (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().bottom > b.bottom) bad.push(`${name} ${e.className} cut`); t.untell(false) } } }
       return bad }); check(!out.length, `${width}x${height}: every claim fits ${out.slice(0, 6).join(', ')} (${out.length})`); check(!p.errors.length, `${width}x${height} sizes without errors ${p.errors.join('; ')}`); await p.context().close() }))
+}
+// The first child, held by the hand: only by doing what each card says, from a new game to the verdict. SHOTS=<folder> keeps a picture of each step.
+RUN.guide = async () => {
+  await Promise.all([[390, 690], [360, 640], [844, 390], [1280, 720]].map(async ([width, height]) => {
+    const phone = width !== 1280, p = await page({ viewport: { width, height }, hasTouch: phone, isMobile: phone }, '?lang=ca'), tag = `${width}x${height}`, bad = [], seen = []
+    await p.evaluate(() => { __game.table.speed = 40; __game.road.fresh() }); await until(p, () => __game.state.screen === 'orders'); await p.waitForTimeout(300); await p.evaluate(() => { __game.table.speed = 1 }); await p.locator('.orders .main').click()
+    const middle = (q) => p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }, q), press = (x, y) => phone ? p.touchscreen.tap(x, y) : p.mouse.click(x, y), shot = (n) => process.env.SHOTS && p.screenshot({ path: `${process.env.SHOTS}/${tag}-${String(n).padStart(2, '0')}.png` })
+    let last = 0, talk = 0
+    for (let i = 0; i < 160 && (await st(p)).mode !== 'verdict'; i++) {
+      const s = await st(p)
+      if (s.mode === 'talk') { if (await p.evaluate(() => !document.querySelector('#bubble').hidden)) { await p.waitForTimeout(280); if (last && !talk++) await shot(50); const over = await p.evaluate(() => { const t = __game.table, k = document.querySelector('#kid').getBoundingClientRect(), box = document.querySelector('#kidbox').getBoundingClientRect(), size = Math.min(k.height * 0.93, box.width), b = document.querySelector('#bubble').getBoundingClientRect(), chin = k.bottom - size * 0.25; return document.querySelector('#bubble').hidden || b.left > box.right ? 0 : chin - b.top }); if (over > 4) bad.push(`the bubble covers ${Math.round(over)} px of the face`); await press(width / 2, height * 0.6) } else await p.waitForTimeout(100); continue }
+      if (s.mode === 'tell') { await p.waitForTimeout(450); await press(...await middle('#card .btn')); await p.waitForTimeout(150); continue }
+      if (s.mode !== 'look' || !s.guide) { await p.waitForTimeout(100); continue }
+      if (s.guide !== last) { await p.waitForTimeout(450); await shot(s.guide)
+        const no = await p.evaluate(() => { const c = document.querySelector('#guide .say').getBoundingClientRect(), h = document.querySelector('#guide .hole').getBoundingClientRect(), out = []; if (c.left < 0 || c.top < 0 || c.right > innerWidth || c.bottom > innerHeight) out.push('card off screen'); if (__game.state.guide !== 2 && Math.min(c.right, h.right) - Math.max(c.left, h.left) > 0 && Math.min(c.bottom, h.bottom) - Math.max(c.top, h.top) > 0) out.push('card over the place'); return out }); if (no.length) bad.push(`step ${s.guide}: ${no}`)
+        if (s.guide === 3) { await press(...await middle('#views button:nth-of-type(2)')); await p.waitForTimeout(200); const q = await st(p); if (q.eye !== 'living' || q.guide !== 3) bad.push('another thing answered in the middle of a step') }
+        seen.push(s.guide); last = s.guide }
+      const now = await st(p); if (now.guide !== s.guide) continue
+      if (s.guide === 2) { await p.waitForTimeout(200); continue }
+      if (s.guide === 1) { await press(...await middle('#guide .ok')); await p.waitForTimeout(150); continue }
+      const kind = await p.evaluate(() => document.querySelector('#guide').className), [x, y] = await middle('#guide .hole')
+      if (/drag/.test(kind)) { const [a, b] = await middle('#rail u'), r = await p.locator('#rail').boundingBox(), to = r.x + r.width * 0.86; if (phone) { const c = p.cdp ??= await p.context().newCDPSession(p), f = (type, x) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: b, id: 0 }] }); await f('touchStart', a); for (let k = 1; k <= 6; k++) await f('touchMove', a + (to - a) * k / 6); await f('touchEnd') } else { await p.mouse.move(a, b); await p.mouse.down(); await p.mouse.move(to, b, { steps: 6 }); await p.mouse.up() } }
+      else if (/hold/.test(kind)) { if (phone) { const c = p.cdp ??= await p.context().newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 0 }] }); await p.waitForTimeout(800); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) } else { await p.mouse.move(x, y); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up() } }
+      else await press(x, y)
+      await p.waitForTimeout(250)
+    }
+    const s = await st(p); check(s.mode === 'verdict' && s.eyesOpen === 7 && s.rung === 3, `${tag}: following the cards solves the first case (${s.mode}, ${s.rung} claims, steps ${seen.join(' ')})`); check([1, 2, 3, 4, 5, 6, 7, 8, 10, 11].every((n) => seen.includes(n)), `${tag}: every step is seen (${seen.join(' ')})`); check(!bad.length, `${tag}: nothing covered in the guided case: ${[...new Set(bad)].join('; ')}`)
+    // It is not repeated by itself; a new game brings it back; one press takes it away.
+    if (!phone) { const known = await p.evaluate(() => JSON.parse(localStorage.getItem('seven-eyes.settings')).taught); check(/guide /.test(known), 'done once, it is remembered'); await p.evaluate(() => { __game.road.fresh(); __game.road.game.queue; __game.table.speed = 40 }); await until(p, () => __game.state.screen === 'orders'); await p.waitForTimeout(300); await p.evaluate(() => { __game.table.speed = 1 }); await p.locator('.orders .main').click(); for (let i = 0; i < 40 && !(await st(p)).guide; i++) { await p.keyboard.press(' '); await p.waitForTimeout(420) } check((await st(p)).guide === 1, 'a new game brings it back'); await p.locator('#guide .skip').click(); await p.waitForTimeout(200); check(!(await st(p)).guide && await p.evaluate(() => __game.table.playing), 'and it can be skipped') }
+    check(!p.errors.length, `${tag} guided without errors ${p.errors.join('; ')}`); await p.context().close() }))
+}
+// Between two cases: the next child is never seen arriving, and nobody waits in the dark.
+RUN.blink = async () => {
+  await Promise.all([[1280, 720, false], [390, 690, false], [390, 690, true]].map(async ([width, height, reduced]) => {
+    const p = await page({ viewport: { width, height }, reducedMotion: reduced ? 'reduce' : 'no-preference' }, '?lang=ca&case=canelons&fast'), tag = `${width}x${height}${reduced ? ' less motion' : ''}`
+    await solve(p); await until(p, () => __game.state.screen === 'result'); await p.waitForTimeout(300)
+    await p.evaluate(() => { __game.table.speed = 1; const was = __game.state.caseId, r = window.__r = { shut: null, at: null, open: null, holes: null, t0: performance.now() }, c = document.querySelector('#blink'); const f = () => { const s = __game.state, now = performance.now() - r.t0
+      if (s.caseId !== was && r.at === null) { r.at = now; r.shut = s.blink.on && s.blink.p === 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; r.holes = 0; for (let i = 3; i < d.length; i += 16) if (d[i] < 250) r.holes++ }
+      if (r.at !== null && !s.blink.on) { r.open = now; return } requestAnimationFrame(f) }; document.querySelector('.result .main').addEventListener('click', () => { r.t0 = performance.now(); requestAnimationFrame(f) }, { once: true }) })
+    await p.locator('.result .main').click(); await until(p, () => window.__r.open !== null); const r = await p.evaluate(() => window.__r)
+    check(r.shut && r.holes === 0, `${tag}: the next child changes only behind shut lids (${r.holes} holes)`); check(r.open < 2500, `${tag}: the blink is short (${r.open.toFixed(0)} ms)`)
+    check(await p.evaluate(() => getComputedStyle(document.querySelector('#blink')).pointerEvents) === 'none', `${tag}: afterwards the screen answers again`); check(!p.errors.length, `${tag} blinks without errors ${p.errors.join('; ')}`); console.log(`  ${tag}: ${r.at.toFixed(0)} ms shut, ${r.open.toFixed(0)} ms in all`); await p.context().close() }))
 }
 RUN.save = async () => {
   const p = await page(); await p.evaluate(() => { __game.table.speed = 40 }); await p.waitForTimeout(260); await p.locator('.choices .main').click(); await until(p, () => __game.state.screen === 'orders'); await p.waitForTimeout(260); await p.locator('.orders .main').click(); await solve(p); await until(p, () => __game.state.screen === 'result')
