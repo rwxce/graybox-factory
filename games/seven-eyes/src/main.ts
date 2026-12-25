@@ -25,6 +25,8 @@ $('#menu').addEventListener('click', () => { emit('press'); road.pause() }); $('
 let last = 0
 const frame = (now: number) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!['title', 'glasses', 'end'].includes(topScreen() ?? '')) table.update(dt); drawFx(dt) }
 const resize = () => { sizeFx(); paintWall($('#wall')); table.resize(); table.draw(1) }
+// The child's place also changes when the rooms appear or somebody talks. A picture measured before that would be squashed.
+const places = new ResizeObserver(() => { table.resize(); table.draw(1); table.hearth.draw() }); places.observe($('#kidbox')); places.observe($('#eyebox'))
 addEventListener('resize', resize); addEventListener('orientationchange', resize)
 addEventListener('keydown', (e) => {
   if (screenKey(e)) { e.preventDefault(); return } if (covered()) return
