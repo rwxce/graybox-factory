@@ -36,7 +36,7 @@ Five nights and a last bell, always in this order. Within a night you choose the
 It has a small flame of its own, apart from the embers. One press lights and raises it; another lowers it and puts it out. The first time of a story the whole gesture is seen (3 s): the arm comes up, the other hand strikes a match, brings it to the wick, it catches, the light grows. Later it takes under a second. A guard, a dodge or a strike comes first: the match goes out and she strikes another when the hand is free.
 
 - **Down** is a real state: the arm is out of the picture, the Drowned do not see her from afar and hear her less, and she is nearly blind. The embers stay inside, safe, but a wound still knocks one out.
-- **Every night begins at the steps with it down.** The moon is enough to see where one is there; the words say which key lights it until it is lit.
+- **Every night begins at the steps with it down.** The moon is enough to see where one is there; on night 1 the words say which key lights it until it is lit; later for some seconds only, because staying in the dark is a choice.
 - **Taking an ember** with it down: the lantern comes up to receive it and goes down again. The choice does not change.
 - **After a fall** it is as it was at the point one goes back to.
 - **In the living city** it does not catch: all the light there is theirs.

@@ -9,7 +9,7 @@ export function createHud(root) {
   return {
     wounds(n, max) { const k = `${n}/${max}`; if (k === drawn) return; drawn = k; wounds.innerHTML = Array.from({ length: max }, (_, i) => (i < n ? CUT : WHOLE)).join(""); wounds.setAttribute("aria-label", t("wounds", { n, m: max })); },
     /** The bell as a row of thirteen: whoever does not count, or plays without sound, sees how much of the night is left. */
-    strokes(n, stay) { const k = `${n}/${settings.lang}`; if (k !== rung) { rung = k; rings = performance.now() + 5000; bell.replaceChildren(t("strokeOf", { n }), ...[Object.assign(document.createElement("span"), { innerHTML: Array.from({ length: 13 }, (_, i) => `<i class="${i < n ? "on" : ""}${i >= 8 ? " late" : ""}"></i>`).join("") })]); } bell.style.opacity = n > 0 && (stay || performance.now() < rings) ? 1 : 0; },
+    strokes(n, stay) { const k = `${n}/${settings.lang}`; if (k !== rung) { rung = k; rings = performance.now() + 5000; bell.replaceChildren(t(stay ? "strokeBack" : "strokeOf", { n }), ...[Object.assign(document.createElement("span"), { innerHTML: Array.from({ length: 13 }, (_, i) => `<i class="${i < n ? "on" : ""}${i >= 8 ? " late" : ""}"></i>`).join("") })]); } bell.style.opacity = n > 0 && (stay || performance.now() < rings) ? 1 : 0; },
     /** Only while it matters: hunted, or hurt. */
     danger(on) { wounds.classList.toggle("shown", !!on); },
     /** One at a time; the same one is not said again while it is there. seconds: how long it stays. */

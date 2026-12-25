@@ -9,7 +9,7 @@ export const SHOTS = [
     L(1.0, 6.6, "iria", "Vesper, la meva ciutat, viu de la llum. I la llum s'acaba.", "Vesper, mi ciudad, vive de la luz. Y la luz se acaba.", "Vesper, my city, lives on light. And the light is running out.")] },
   { id: "bell", long: 3.4, place: "title", sounds: [bell(0.45)], lines: [] },
   { id: "ebb", long: 7.6, place: "below", water: 1.1, stroke: 9, sounds: [bell(0), hear(0.6, "seaParts"), bell(3.8)], lines: [
-    L(0.5, 6.8, "iria", "Cada nit la campana toca tretze cops, i el mar es retira.", "Cada noche la campana da trece toques, y el mar se retira.", "Every night the bell strikes thirteen, and the sea draws back.")] },
+    L(0.5, 6.8, "iria", "Cada nit la campana fa tretze tocs, i el mar es retira.", "Cada noche la campana da trece toques, y el mar se retira.", "Every night the bell strikes thirteen, and the sea draws back.")] },
   { id: "divers", long: 6.4, place: "below", water: 0.3, stroke: 2, sounds: [bell(0), hear(1.2, "step", { deep: true }), hear(2.3, "step", { deep: true }), hear(3.4, "step", { deep: true }), hear(4.5, "step", { deep: true })], lines: [
     L(0.5, 5.9, "iria", "A sota hi ha la ciutat que es va empassar. Els Bussejadors hi baixem a buscar brases.", "Debajo está la ciudad que se tragó. Los Buceadores bajamos a buscar brasas.", "Beneath it is the city it swallowed. We Divers go down there for embers.")] },
   { id: "ember", long: 5.4, place: "home", sounds: [bell(0), hear(2.5, "take")], lines: [

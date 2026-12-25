@@ -134,7 +134,7 @@ function teach(w) {
   const names = input.names(), p = w.player, once = (k, n = 1) => { const c = [...taught].filter((x) => x.startsWith(`${k}:`)).length; return c < n; }, learnt = (k) => taught.add(`${k}:${[...taught].filter((x) => x.startsWith(`${k}:`)).length}`);
   if (w.alive) { if (w.can) hud.hint("hKnock", names); else if (w.time < 40 || (w.time % 30) < 6) hud.hint("hOwn"); return; }
   const back = behind(w); // whoever is behind her comes before everything else there is to say, and he waits until it has been said
-  if (back && (back.state !== "come" || !hud.told)) return hud.hint(back.state === "wind" && back.kind === "light" && back.cued && guards(p, back) ? "hNowGuard" : Math.sin(yawTo(p, back) - p.yaw) > 0 ? "hLeft" : "hRight", names); // the guard covers more than the picture shows
+  if (back && (back.state !== "come" || (!hud.told && !(back.teacher && Math.hypot(back.x - p.x, back.z - p.z) > 4)))) return hud.hint(back.state === "wind" && back.kind === "light" && back.cued && guards(p, back) ? "hNowGuard" : Math.sin(yawTo(p, back) - p.yaw) > 0 ? "hLeft" : "hRight", names); // the guard covers more than the picture shows
   const other = w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 5); if (w.can?.kind === "spare" && !other) return hud.hint(w.foes.find((q) => q.id === w.can.id)?.risen ? "hSpareRisen" : "hSpare", names); if (w.can?.kind === "full") return hud.hint("hFull");
   const f = w.foes.find((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 4.5 && w.turnOf === q.id && inView(p, q) && sees(q, p, w.night)) ?? w.foes.find((q) => exposed(q) && Math.hypot(q.x - p.x, q.z - p.z) < 3.2 && inView(p, q) && sees(q, p, w.night));
   const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
@@ -145,7 +145,7 @@ function teach(w) {
   if (did.aim && !w.seen && !w.lamp.on) { if (hud.busy) return; did.aim = false; } // what the night is for is read first
   if (hud.told) return; // an answer to something just done stays until it has been read
   if (w.lamp.lit && !w.seen && (w.stroke === tune.riseFrom || (w.stroke === 12 && !w.sealed)) && w.time % tune.strokeSeconds < 6) return hud.hint(w.stroke === 12 ? "hLast" : w.give.ropewalk && !w.sealed && w.night > 1 ? "hBackRope" : "hBack"); // the sea does not wait for a lesson to be learnt
-  if (wantsLight(w)) return hud.hint("hLight", names); if (w.lamp.on ? w.lamp.t < lampTimes(w.lamp).end : !did.lit) return; // the lantern is told first, and nothing else while both hands are at it
+  if (wantsLight(w)) return hud.hint("hLight", names); if (w.lamp.on ? w.lamp.t < lampTimes(w.lamp).end : !did.lit && w.night === 1) return; // the lantern is told first, and nothing else while both hands are at it
   if (w.lamp.on && !w.lamp.lit) return; // she is lighting it: that is what there is to look at
   if (w.night === 1 && !w.seen && !knows(w)) { if (once("walk")) return hud.hint("hWalk", names); if (once("look")) return hud.hint("hLook", names); if (!w.taken && once("lights") && lasts("lights", 7)) return hud.hint("hLights"); }
   if (w.embers > 0 && w.lamp.lit && once("lower") && w.foes.some((q) => !q.spared && !hunting(q) && q.state !== "gone" && Math.hypot(q.x - p.x, q.z - p.z) < 22) && !w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 12)) return hud.hint("hLower", names, 0.5);
@@ -161,7 +161,7 @@ function teach(w) {
 /** A lesson that nobody has to answer is told for so many seconds in all. */
 const lasts = (k, seconds) => { did.shown[k] = (did.shown[k] ?? 0) + frameTime; if (did.shown[k] > seconds) { mark(k); return false; } return true; };
 /** Is it time to say how the lantern is lit? At the top of the steps until it is done; later when she has been in the dark for long and nobody is near. */
-const wantsLight = (w) => !w.alive && !w.lamp.on && !w.hand.kind && w.time > 0.8 && (!did.lit || (did.dark > 12 && did.dark < 20 && !w.foes.some((q) => !["gone", "spared"].includes(q.state) && Math.hypot(q.x - w.player.x, q.z - w.player.z) < 24)));
+const wantsLight = (w) => !w.alive && !w.lamp.on && !w.hand.kind && w.time > 0.8 && ((!did.lit && (w.night === 1 || w.time < 12)) || (did.dark > 12 && did.dark < 20 && !w.foes.some((q) => !["gone", "spared"].includes(q.state) && Math.hypot(q.x - w.player.x, q.z - w.player.z) < 24)));
 /** What she has done with her own legs, eyes and hands, so that no lesson outlives its use. */
 function practise(w) {
   const p = w.player, d = did, step = Math.hypot(p.x - d.x, p.z - d.z); if (step < 1) d.walked += step; d.turned += Math.abs(Math.atan2(Math.sin(p.yaw - d.yaw), Math.cos(p.yaw - d.yaw))); Object.assign(d, { x: p.x, z: p.z, yaw: p.yaw, dark: w.lamp.on ? 0 : d.dark + DT, lit: d.lit || w.lamp.lit });
@@ -173,17 +173,18 @@ function hear(e, w) {
   const from = Math.atan2(Math.sin(yawTo(w.player, e) - w.player.yaw), Math.cos(yawTo(w.player, e) - w.player.yaw)), far = Math.hypot(e.x - w.player.x, e.z - w.player.z), lang = settings.lang, said = { noticed: DROWNED.noticed, kneel: DROWNED.kneel, spare: DROWNED.spare }[e.name], who = w.foes.find((f) => f.id === e.id);
   if (said && !who?.captain) { const three = said[(e.id.length + w.night + (e.name === "spare" ? run.spared.length : 0)) % said.length]; e = { ...e, text: pick(three, lang), lang, clear: w.night >= 5 }; if (w.night >= 5) hud.say(e.text, "", 3); }
   const first = (k) => { if (taught.has(`${k}:0`)) return false; mark(k); return true; }, tells = (line) => { hud.cut(); hud.say(pick(LINES[line], lang), "", 5.5); }; // what is in front of her goes before whatever was being said
-  if (e.name === "noticed" && who && !who.captain && w.night < 5) { if (first("who")) tells("who"); else if (who.again && !did.shown.again) { did.shown.again = 1; tells("again"); } } // who they are and why they come, the first time one does
+  if (e.name === "noticed" && who && !who.captain && w.night < 5) { if (!taught.has("who:0")) did.who = true; else if (w.night === 2 && knows(w) && !who.again && first("other")) tells("other"); else if (who.again && !did.shown.again) { did.shown.again = 1; tells("again"); } } // who they are and why they come, the first time one does
   if (e.name === "surfaces" && w.night < 5 && first("risen")) tells("risen"); if (e.name === "passes" && !did.shown.passes) { did.shown.passes = 1; tells("passes"); }
   if (e.name === "kneel" && !who?.captain && !ghost && !taught.has("kneels:0")) did.kneels = { id: e.id, in: 0.9 }; if (e.name === "finish") { mark("kneels"); if (e.mends) hud.hint("hMended", {}, 3); } if (e.name === "spare") { mark("kneels"); hud.hint("hSpared", {}, 3.5); }
   feel.emit(e, from, Math.max(0, 1 - far / 16));
   if (["take", "parry", "slip"].includes(e.name)) mark(e.name); if (e.name === "break") mark("strike"); if (e.name === "lampDown" && (w.taken || w.night > 1)) mark("lower"); if (e.name === "lampNo") hud.hint("hNoCatch", {}, 3); if (e.name === "block") hud.hint("hEarly", {}, 1.5); if (e.name === "clang" && !e.peace) hud.hint("hShut", {}, 1.8); if (e.name === "winded" || e.name === "guardBroken") hud.hint("hWinded", {}, 1.4); if (e.name === "wound" && e.unguardable) hud.hint("hDodge", input.names(), 1.8);
-  if (e.name === "noticed" && !w.lamp.lit && w.night > 1) hud.hint("hNear", {}, 2.6); if (e.name === "take" && w.embers < 5) hud.hint("hTaken", { n: w.embers, d: aimOf(run, w).vars.d }, w.night === 1 ? 4 : 3);
+  if (e.name === "noticed" && !w.lamp.lit && w.night > 1) hud.hint("hNear", {}, 2.6); if (e.name === "take" && w.embers < 5) { const { d } = aimOf(run, w).vars; hud.hint(w.embers >= d ? "hEnough" : "hTaken", { n: w.embers, d }, w.night === 1 ? 4 : 3); }
   if (e.name === "parry" && e.on) hud.hint("hOn", {}, 0.9);
   if (e.name === "his") hud.hint("hHis", {}, 2.4);
   if (e.name === "early") hud.hint("hEmpty", {}, 2.4);
   if (e.name === "short") hud.hint(e.id === "rope" ? "hShortRope" : "hShort", {}, 2);
-  if (e.name === "spill") hud.hint("hSpill", { n: e.left }, 3); if (e.name === "yields") hud.say(pick(LINES.yields, lang), "", 4.5);
+  if (e.name === "wound" && w.wounds < w.maxWounds && first("wound")) { hud.cut(); hud.say(t("hWound", { n: w.maxWounds - w.wounds }), "", 6); }
+  if (e.name === "spill") hud.say(t("hSpill", { n: e.left }), "", 4.5); if (e.name === "yields") hud.say(pick(LINES.yields, lang), "", 4.5);
   if (e.name === "tale") { const h = HOMES.find((q) => q.id === e.id); if (!w.alive) hud.say(pick(TALES[h.tale], lang)); if (!run.tales.includes(e.id)) run.tales.push(e.id); }
   if (e.name === "captain") hud.say(pick(LINES.captain, lang)); if (e.name === "captainStops") { hud.say(pick(LINES.captainStops, lang), "", 4); hud.say(pick(LINES.captainGone, lang), "", 5); }
 }
@@ -200,7 +201,8 @@ function tick() {
   const unseen = behind(w); input.help(unseen ? (Math.sin(yawTo(w.player, unseen) - w.player.yaw) > 0 ? -1 : 1) : 0);
   step(w, use, DT); practise(w); if (ghost) { input.input.yaw = w.player.yaw; input.input.pitch = 0; } state.elapsed += DT;
   for (const e of w.events) hear(e, w);
-  if (did.kneels && (did.kneels.in -= DT) <= 0) { const { id } = did.kneels, f = w.foes.find((q) => q.id === id); did.kneels = null; if (f?.state === "kneel" && !w.outcome) { mark("kneels"); input.letGo(); menu.only("kneels", { id, risen: !!f.risen, names: input.names() }, { wait: 800 }); return; } } // what follows from each is read once with time held still; a hand still striking from the fight chooses nothing
+  if (did.who && w.foes.some((f) => hunting(f) && !f.captain && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 16 && inView(w.player, f) && sees(w.player, f, w.night))) { did.who = false; mark("who"); hud.cut(); hud.say(pick(LINES.who, settings.lang), "", 5.5); } // said of the man in front of her, not of a sound behind a wall
+  if (did.kneels && (did.kneels.in -= DT) <= 0) { const { id } = did.kneels, f = w.foes.find((q) => q.id === id); did.kneels = null; if (f?.state === "kneel" && !w.outcome) { mark("kneels"); input.letGo(); menu.only("kneels", { id, risen: !!f.risen, last: w.night >= NIGHTS, names: input.names() }, { wait: 800 }); return; } } // what follows from each is read once with time held still; a hand still striking from the fight chooses nothing
   if (keep(points, w)) { tries = 0; run.hints = [...taught]; save(run, points); hud.saved(); }
   if (w.says) { hud.say(pick(LINES[w.says], settings.lang)); w.says = null; }
   if (w.stroke !== lastStroke) lastStroke = w.stroke;
