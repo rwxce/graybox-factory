@@ -250,3 +250,18 @@ const fromBehind = (page, { angle, first }) => page.evaluate(async ([a, ahead]) 
 for (const [name, viewport, how] of [["on a computer", { width: 1280, height: 720 }, { angle: Math.PI }], ["with another in front", { width: 1280, height: 720 }, { angle: 2.8, first: true }], ["on an upright phone, just out of the picture", { width: 390, height: 844 }, { angle: 0.6 }]]) test(`whoever strikes from out of the picture has been told of for two seconds and a half, ${name}`, async ({ page }) => {
   await page.setViewportSize(viewport); await open(page); const r = await fromBehind(page, how); expect(r.warned, JSON.stringify(r)).toBeGreaterThan(2.5); expect(r.said).toEqual([]);
 });
+
+test("walking is smooth on a screen of 120 pictures a second: the street does not jump and the hands do not seem to tremble", async ({ page }) => {
+  // A clock we hold, so the pace of this computer does not matter.
+  await page.addInitScript(() => { const real = window.requestAnimationFrame.bind(window); let held = null; window.__hold = false; window.requestAnimationFrame = (f) => { if (!window.__hold) return real((t) => { if (window.__hold) held = f; else f(t); }); held = f; return 1; }; window.__tick = (now) => { const f = held; held = null; f?.(now); }; });
+  await page.goto("/?panel=0&seed=7"); await page.waitForFunction(() => window.__game?.state.ready); await page.evaluate(() => window.__game.start(1)); await page.waitForTimeout(600);
+  const seen = await page.evaluate(async () => {
+    window.__hold = true; await new Promise((r) => setTimeout(r, 200)); const g = window.__game, eyes = []; let now = performance.now(); g.setInput({ mz: 1 });
+    for (let i = 0; i < 300; i++) { now += 1000 / 120; window.__tick(now); if (i >= 120) eyes.push(g.eye().slice(0, 3)); }
+    const steps = eyes.slice(1).map((e, i) => Math.hypot(e[0] - eyes[i][0], e[2] - eyes[i][2])), ups = eyes.map((e) => e[1]); let turns = 0, way = 0;
+    for (let i = 1; i < ups.length; i++) { const d = Math.sign(Math.round((ups[i] - ups[i - 1]) * 1e6)); if (d && way && d !== way) turns++; if (d) way = d; }
+    return { least: Math.min(...steps), most: Math.max(...steps), turns: turns / (eyes.length / 120) };
+  });
+  expect(seen.least).toBeGreaterThan(0.005); expect(seen.most / seen.least).toBeLessThan(1.3); // it was 0 in one picture and 5 cm in the next
+  expect(seen.turns).toBeLessThan(5); // up and down as people walk; it was seven times a second
+});

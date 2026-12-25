@@ -189,15 +189,27 @@ function tick() {
   if (w.outcome && !w.ending) { w.ending = true; const slow = w.outcome === "won" ? 0.45 : ["sea", "fallen", "below"].includes(w.outcome) ? 0.6 : 0.9; if (w.outcome === "below") hud.say(pick(LINES.sealed, settings.lang), "", 3); const dark = w.outcome === "fallen" ? [0.2, 0.03, 0.05] : w.outcome === "met" ? [0.35, 0.2, 0.08] : [0.02, 0.05, 0.08]; veil.color = dark; veilTo(1, slow, () => { over(); veil.color = [0.02, 0.05, 0.08]; veilTo(0, 1.6); }); }
 }
 
+// The rules go sixty times a second and the screen at its own pace: drawn as they are, she would stand still in one picture and jump in
+// the next, and the hands, which do not move with the street, seem to tremble. The picture is drawn between the last two steps.
+const before = new Map(), walkers = (w) => [w.player, ...w.foes, ...(w.folk ?? [])], arc = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+function remember(w) { before.clear(); for (const q of walkers(w)) before.set(q, [q.x, q.y, q.z, q.yaw, q.pitch]); }
+function between(w, k, draw) {
+  const real = []; for (const q of walkers(w)) {
+    const b = before.get(q); if (!b || Math.hypot(q.x - b[0], q.z - b[2]) > 0.6) continue; // fixed: further than any step, she was put there
+    real.push([q, q.x, q.y, q.z, q.yaw, q.pitch]); q.x = b[0] + (q.x - b[0]) * k; q.z = b[2] + (q.z - b[2]) * k; if (Number.isFinite(b[1])) q.y = b[1] + (q.y - b[1]) * k; if (Number.isFinite(b[3])) q.yaw = b[3] + arc(b[3], q.yaw) * k; if (Number.isFinite(b[4])) q.pitch = b[4] + (q.pitch - b[4]) * k;
+  }
+  try { draw(); } finally { for (const [q, x, y, z, yaw, pitch] of real) { q.x = x; if (y !== undefined) q.y = y; q.z = z; if (yaw !== undefined) q.yaw = yaw; if (pitch !== undefined) q.pitch = pitch; } }
+}
+
 let was = performance.now(), owed = 0, last = null;
 function drawFrame(now) {
   const real = Math.min(0.1, (now - was) / 1000); frameTime = real; was = now; clock += real;
   const running = playing() && !shots, moves = feel.update(real) && running && world;
-  if (moves) { owed = Math.min(owed + real, 0.12); if (hurry > 1) owed = hurry * DT; while (owed >= DT && world && !world.frozen) { owed -= DT; tick(); if (world?.outcome) { owed = 0; break; } } }
+  if (moves) { owed = Math.min(owed + real, 0.12); if (hurry > 1) owed = hurry * DT; while (owed >= DT && world && !world.frozen) { owed -= DT; remember(world); tick(); if (world?.outcome) { owed = 0; break; } } }
   if (world?.outcome && playing()) world.swing.t += real; // the last cut ends, it does not hang in the air while the picture fades
   if (veil.a !== veil.to) { const d = veil.speed * real; veil.a = veil.a < veil.to ? Math.min(veil.to, veil.a + d) : Math.max(veil.to, veil.a - d); if (veil.a === veil.to) { const f = veil.then; veil.then = null; f?.(); } }
   input.mouse.update(); const w = mode === "night" ? world : null; document.body.classList.toggle("touching", input.used === "touch");
-  if (w) { if (!shots) view.update(w, menu.screen === "play" ? real : 0, input.input, feel); hud.wounds(w.wounds, w.maxWounds); hud.hold(w.hand.kind ? w.hand.t / w.hand.need : 0); hud.danger((w.seen || w.wounds > 0) && !w.alive); if (running) { teach(w); } audio.listen(w.player.x, w.player.z, w.player.yaw); }
+  if (w) { if (!shots) between(w, Math.min(1, owed / DT), () => view.update(w, menu.screen === "play" ? real : 0, input.input, feel)); hud.wounds(w.wounds, w.maxWounds); hud.hold(w.hand.kind ? w.hand.t / w.hand.need : 0); hud.danger((w.seen || w.wounds > 0) && !w.alive); if (running) { teach(w); } audio.listen(w.player.x, w.player.z, w.player.yaw); }
   else if (mode === "film") { if (!shots) roll(real); }
   else if (!shots) { look(real); view.stand(stage.place, stage.about ?? (mode === "day" ? menu.data.day : null), real); }
   if (shots) shots(real);

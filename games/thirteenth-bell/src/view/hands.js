@@ -164,7 +164,7 @@ export async function createHands({ quality = 2 } = {}) {
 
     // Sways everybody shares.
     const walk = s.walk?.amount ?? 0, ph = s.walk?.phase ?? 0, tired = 1 - (s.breath ?? 1), breathe = Math.sin(time * (1.3 + tired * 3.2)) * (0.0018 + 0.006 * tired), hurt = s.wounded ?? 0, dodge = s.dodge ?? 0;
-    const bx = Math.sin(ph) * 0.007 * walk, by = -Math.abs(Math.cos(ph)) * 0.010 * walk + breathe, float = drown * Math.sin(time * 0.9) * 0.02;
+    const bx = Math.sin(ph) * 0.007 * walk, by = -(0.5 + 0.5 * Math.cos(ph * 2)) * 0.010 * walk + breathe, float = drown * Math.sin(time * 0.9) * 0.02;
     const lagX = clamp(turn.yaw * 0.006, -0.03, 0.03), lagY = clamp(-turn.pitch * 0.006, -0.02, 0.02);
 
     // Left: the lantern.
