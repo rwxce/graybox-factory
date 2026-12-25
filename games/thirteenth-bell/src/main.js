@@ -135,7 +135,7 @@ function teach(w) {
   if (w.alive) { if (w.can) hud.hint("hKnock", names); else if (w.time < 40 || (w.time % 30) < 6) hud.hint("hOwn"); return; }
   const back = behind(w); // whoever is behind her comes before everything else there is to say, and he waits until it has been said
   if (back && (back.state !== "come" || (!hud.told && !(back.teacher && Math.hypot(back.x - p.x, back.z - p.z) > 4)))) return hud.hint(back.state === "wind" && back.kind === "light" && back.cued && guards(p, back) ? "hNowGuard" : Math.sin(yawTo(p, back) - p.yaw) > 0 ? "hLeft" : "hRight", names); // the guard covers more than the picture shows
-  const other = w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 5); if (w.can?.kind === "spare" && !other) return hud.hint(w.foes.find((q) => q.id === w.can.id)?.risen ? "hSpareRisen" : "hSpare", names); if (w.can?.kind === "full") return hud.hint("hFull");
+  const other = w.foes.some((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 5); if (w.can?.kind === "spare" && did.kneels) return; if (w.can?.kind === "spare" && !other) return hud.hint(w.foes.find((q) => q.id === w.can.id)?.risen ? "hSpareRisen" : "hSpare", names); if (w.can?.kind === "full") return hud.hint("hFull");
   const f = w.foes.find((q) => hunting(q) && Math.hypot(q.x - p.x, q.z - p.z) < 4.5 && w.turnOf === q.id && inView(p, q) && sees(q, p, w.night)) ?? w.foes.find((q) => exposed(q) && Math.hypot(q.x - p.x, q.z - p.z) < 3.2 && inView(p, q) && sees(q, p, w.night));
   const learning = !knows(w) && f && !f.captain, blow = f?.state === "wind" ? f.kind : null;
   if (w.can?.kind === "rope") return hud.hint("hRope", names);

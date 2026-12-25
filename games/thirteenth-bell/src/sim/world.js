@@ -301,7 +301,7 @@ function spare(w, f) { f.spared = true; w.spared++; w.decisions++; go(f, "spared
 /** The first one on his knees is decided on a card, with time held still (main.js). What is chosen there is done here with the same hand. */
 export function decide(w, id, kill) {
   const f = w.foes.find((q) => q.id === id); if (f?.state !== "kneel") return;
-  w.events.length = 0; if (!kill) return spare(w, f);
+  w.events.length = 0; w.can = null; /* the choice is over: the words of it must not come back for a frame */ if (!kill) return spare(w, f);
   f.t = Math.max(f.t, 0.9); Object.assign(w.swing, { t: 0, hit: false, side: -w.swing.side, sure: id, at: null, stun: 0 }); w.guard.up = false; say(w, "swing", w.player);
 }
 function hands(w, input, dt) {
