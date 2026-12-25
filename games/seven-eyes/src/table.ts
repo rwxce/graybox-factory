@@ -8,13 +8,14 @@ import { Hearth } from './scene/hearth.ts'
 import { emit } from './events.ts'
 import { saveSettings, settings, tr } from './settings.ts'
 import { tune } from './tuning.ts'
-import { S } from './strings.ts'
+import { S, SAYS } from './strings.ts'
 import { paintClaim } from './ui/claim.ts'
 import { Beam } from './ui/beam.ts'
+import { button, close, h, open as screen, topScreen } from './ui/screens.ts'
 import { HELD } from './art/names.ts'
 
 const $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!
-export type Mode = 'idle' | 'talk' | 'look' | 'verdict' | 'film'
+export type Mode = 'idle' | 'talk' | 'tell' | 'look' | 'verdict' | 'film'
 const quote = (s: string) => settings.lang === 'en' ? `“${s}”` : `«${s}»`
 export class Table {
   stage = new Stage($('#stage')); hearth = new Hearth($('#kid')); beam = new Beam($('#beam'))
@@ -32,7 +33,7 @@ export class Table {
 
   // ---- A case arrives
   async enter(game: Game, def: Case, variant: 0 | 1, greeting: readonly Line[] = []) {
-    const life = ++this.alive; this.game = game; this.def = def; this.variant = variant; this.mode = 'idle'; this.chosen = null; this.playing = false; this.offered = false; this.t = 0; this.room = def.rooms[0].id; this.glass.off(true); this.spot = null; this.lesson = null
+    const life = ++this.alive; this.game = game; this.def = def; this.variant = variant; this.mode = 'idle'; this.chosen = null; this.playing = false; this.offered = false; this.t = 0; this.room = def.rooms[0].id; this.glass.off(true); this.spot = null; this.lesson = null; this.told = -1; this.seen = new Set([this.room]); this.untell(false)
     this.bubble(null); this.claim(); this.lids(true); this.beam.set(game.eyes)
     await Promise.all([this.stage.load(def), this.hearth.seat(def.who)])
     if (life !== this.alive) return
@@ -41,35 +42,62 @@ export class Table {
     const from = game.run.rung
     if (!from) await this.say([...greeting, ...def.opening], life)
     if (life !== this.alive) return
-    this.look()
+    await this.onward(life)
   }
   /** Somebody at the fire who is not being judged: the page, or a family on the morning of the Kings. */
   async talk(who: readonly HeadId[], lines: readonly Line[], stay = false) {
-    const life = ++this.alive; this.def = null; this.mode = 'idle'; this.chosen = null; this.playing = false; this.bubble(null); this.claim(); this.lids(true); $('#views').replaceChildren(); this.refresh()
+    const life = ++this.alive; this.def = null; this.mode = 'idle'; this.chosen = null; this.playing = false; this.bubble(null); this.untell(false); this.claim(); this.lids(true); $('#views').replaceChildren(); this.refresh()
     await this.hearth.seat(who); if (life !== this.alive) return
     await this.sleep(450); await this.say(lines, life); if (life !== this.alive) return
     this.mode = 'idle'; if (!stay) { this.hearth.leave(); await this.sleep(450) }
   }
   /** Plays a scene by itself, once or for ever. Nobody judges anything. */
   async film(def: Case, { faces = [] as readonly HeadId[], mood = 'calm' as Mood, text = null as string | null, loop = false } = {}) {
-    const life = ++this.alive; this.def = null; this.mode = 'idle'; this.bubble(null); this.lids(true); $('#views').replaceChildren(); this.claim(); this.refresh()
+    const life = ++this.alive; this.def = null; this.mode = 'idle'; this.bubble(null); this.untell(false); this.lids(true); $('#views').replaceChildren(); this.claim(); this.refresh()
     await Promise.all([this.stage.load(def), this.hearth.seat(faces)]); if (life !== this.alive) return
     this.glass.off(true); this.def = def; this.room = def.rooms[0].id; this.t = 0; this.mode = 'film'; this.looped = loop; for (const f of faces) this.hearth.mood(f, mood)
     this.lids(false); emit('eyeopen'); this.refresh(); if (faces.includes('marti')) this.hearth.who('marti')!.marks = 'falsemo'; if (text) this.bubble(text, 'tale')
     if (loop) return
-    await this.sleep(Math.max(def.seconds * 1000, text ? (tune.readBase + text.length * tune.readMs) * settings.pace : 0) + (settings.wait ? 1e9 : 0), true); if (life !== this.alive) return
+    await this.sleep(Math.max(def.seconds * 1000, text ? (tune.readBase + text.length * tune.readMs) * settings.pace : 0) + (text && this.waits ? Infinity : 0), true); if (life !== this.alive) return
     this.bubble(null); this.lids(true); this.hearth.leave(); await this.sleep(350)
   }
   private looped = false
   /** Cuts the talk short and looks: for films, pictures and tests. */
-  lookNow(room = '', t = 0, play = true) { this.alive++; this.bubble(null); this.look(); this.hearth.hush(); this.hearth.settle(); this.room = room || this.def!.rooms[0].id; this.t = t; this.playing = play; this.refresh(); this.draw(1) }
-  leave() { this.alive++; this.mode = 'idle'; this.playing = false; this.bubble(null); this.hearth.leave(); this.lids(true); this.refresh() }
+  lookNow(room = '', t = 0, play = true) { this.alive++; this.bubble(null); this.untell(false); this.told = this.game!.run.rung; this.looked = new Set([room || this.def!.rooms[0].id]); this.look(); this.hearth.hush(); this.hearth.settle(); this.room = room || this.def!.rooms[0].id; this.t = t; this.playing = play; this.refresh(); this.draw(1) }
+  leave() { this.alive++; this.untell(false); this.mode = 'idle'; this.playing = false; this.bubble(null); this.hearth.leave(); this.lids(true); this.refresh() }
 
+  // ---- What has just been claimed, in the middle of the screen, until the player says "let's see".
+  /** The excuse last read on the card; a new one is read before anybody looks. */
+  private told = -1; private answered: (() => void) | null = null; private toldAt = 0
+  private async onward(life: number) {
+    const now = this.game!.run.rung
+    if (this.told !== now && this.speed === 1 && !this.auto) { await this.tell(); if (life !== this.alive) return }
+    if (this.told !== now) this.looked = new Set([this.room]); this.told = now; this.look()
+  }
+  private tell() {
+    const def = this.def!, r = rungNow(this.game!, def); if (!r && def.free) return Promise.resolve()
+    this.mode = 'tell'; this.playing = false; this.chosen = null; this.coach(null); this.words(); this.claim(); this.refresh(); $('#card').hidden = false; this.toldAt = performance.now(); emit('orders')
+    return new Promise<void>((ok) => { this.answered = ok })
+  }
+  private words() {
+    const def = this.def!, n = this.game!.run.rung, r = def.rungs[n] ?? null, before = n ? def.rungs[n - 1].answer : def.opening
+    const by = r?.by ?? (before.filter((l) => def.who.includes(l.who as HeadId)).at(-1)?.who as HeadId | undefined) ?? def.who[0], card = $('#card'), put = (q: string, t: string) => { card.querySelector(q)!.textContent = t }
+    put('.who', r ? tr(SAYS[by] ?? S.says) : ''); put('.said', r ? quote(tr(r.claim)) : tr(S.done)); put('.small', r ? tr(r.ask!.text) : tr(S.nowPick)); put('.btn', tr(r ? S.investigate : S.decide))
+    const all = def.rungs.length; card.querySelector('.dots')!.replaceChildren(...(all > 1 ? def.rungs.map((_, i) => h('i', i < n ? 'on' : i === n ? 'now' : '')) : []))
+    // A cross goes over the last thing of the picture, so whoever speaks stands first.
+    const p = r?.picture ?? []; void paintClaim(card.querySelector('canvas')!, !r ? ['regal', 'carbo'] : p.includes(by) ? p : p[0] === 'no' ? ['no', by, ...p.slice(1)] : [by, ...p])
+  }
+  /** The card goes; the press only counts once it has been there long enough to be seen. */
+  untell(press = true) { if (press && (this.paused || performance.now() - this.toldAt < 400)) return; $('#card').hidden = true; const f = this.answered; this.answered = null; if (press && f) emit('press'); f?.() }
+  private async reread() { if (this.mode !== 'look' || this.paused || !this.claimed) return; const life = this.alive; await this.tell(); if (life === this.alive) this.look() }
   private look() {
-    this.mode = 'look'; this.since = performance.now(); this.lids(false); emit('eyeopen'); this.playing = true; this.claim(); this.refresh(); this.teach()
+    this.mode = 'look'; this.still = 0; this.since = performance.now(); this.lids(false); emit('eyeopen'); this.playing = true; this.claim(); this.refresh(); this.teach()
     for (const g of this.hearth.guests) if (!rungNow(this.game!, this.def!) && !this.def!.free) this.hearth.mood(g.id, this.def!.rungs.at(-1)?.backs ? 'proud' : 'sulk')
   }
-  // ---- Talking. Every line can be hurried; none is lost if you do nothing.
+  // ---- Talking. A line stays until somebody presses, because a child may be spelling it out; in the settings it can run by itself.
+  auto = false; private born = 0
+  /** Tests that hurry the clock, and films, have nobody to press. */
+  private get waits() { return settings.wait && this.speed === 1 && !this.auto }
   async say(lines: readonly Line[], life = this.alive) {
     this.mode = this.mode === 'verdict' ? 'verdict' : 'talk'; this.refresh()
     for (const l of lines) {
@@ -78,9 +106,9 @@ export class Table {
       if (l.who !== 'off' && !this.hearth.who(l.who)) await this.hearth.peekIn(l.who)
       if (l.wait) { this.hearth.hush(); this.bubble(null); if (l.mood) this.hearth.mood(l.who, l.mood); await this.sleep(l.wait * 1000) }
       if (life !== this.alive) return
-      const text = tr(l.text); this.hearth.speak(l.who, l.mood, l.marks, l.up); this.bubble(text, l.who); this.line = l; emit('talk', { who: l.who, text, mood: l.mood })
-      await this.sleep(text.length * tune.typeMs, true); this.hearth.hush()
-      if (settings.wait) await this.sleep(1e9, true); else await this.sleep((tune.readBase + text.length * tune.readMs) * settings.pace - text.length * tune.typeMs * 0.5, true)
+      const text = tr(l.text); this.hearth.speak(l.who, l.mood, l.marks, l.up); this.bubble(text, l.who); this.line = l; this.born = performance.now(); emit('talk', { who: l.who, text, mood: l.mood })
+      const voice = text.length * tune.typeMs; void this.sleep(voice).then(() => { if (this.line === l && life === this.alive) this.hearth.hush() })
+      await this.sleep(this.waits ? Infinity : voice * 0.5 + (tune.readBase + text.length * tune.readMs) * settings.pace, true); if (life === this.alive) this.hearth.hush()
     }
     if (life === this.alive) { this.bubble(null); await this.hearth.peekIn(null) }
   }
@@ -95,17 +123,17 @@ export class Table {
   }
   hold(ms: number) { return this.sleep(ms) }
   /** After a change of language: everything on screen says it again. */
-  relabel() { this.claim(); if (this.line && !$('#bubble').hidden) $('#bubble').textContent = tr(this.line.text); document.querySelectorAll<HTMLElement>('#views button').forEach((b, i) => { const r = this.def?.rooms[i]; if (r) b.querySelector('span')!.textContent = tr(r.name) }) }
+  relabel() { this.claim(); if (this.mode === 'tell') this.words(); $('#bubble small').textContent = this.next(); const w = $('#views p'); if (w) w.textContent = tr(S.where); if (this.line && !$('#bubble').hidden) $('#bubble span').textContent = tr(this.line.text); document.querySelectorAll<HTMLElement>('#views button').forEach((b, i) => { const r = this.def?.rooms[i]; if (r) b.querySelector('span')!.textContent = tr(r.name) }) }
   /** Tests hurry the clock; players do not. */
   speed = 1
-  hurry() { if (this.skip) { this.hearth.hush(); hush(); this.skip() } }
+  hurry() { if (this.speed === 1 && performance.now() - this.born < 250) return; if (this.skip) { this.hearth.hush(); hush(); this.skip() } }
 
   // ---- The finger
   choose(id: string | null) {
     if (this.mode !== 'look') return
     // A miss never moves the scene.
     if (id === this.chosen) return
-    this.chosen = id; if (id) this.playing = false; emit(id ? 'point' : 'letgo'); if (id) this.decide(); this.refresh()
+    this.chosen = id; if (id) { this.playing = false; this.still = 0; this.taught('point') } emit(id ? 'point' : 'letgo'); if (id) this.decide(); this.refresh()
   }
   /** Nothing to show yet: the scene says so by itself. */
   private nudge() { emit('letgo'); for (const q of ['#eye', '#show']) { const e = $(q); e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge') } }
@@ -116,16 +144,23 @@ export class Table {
     if (this.mode === 'look' && !this.chosen) return this.nudge()
     const g = this.game, def = this.def; if (this.mode !== 'look' || !this.chosen || !g || !def) return
     this.decide(); const life = this.alive, r = point(g, def, this.chosen, this.room, this.t), first = def.who[0]
-    if (r.kind === 'again' || r.kind === 'early') { emit('again'); await this.say((r.kind === 'again' && def.again && g.run.rung === def.rungs.length - 1 ? def.again : [{ who: first, mood: 'smug', text: r.kind === 'early' ? S.early : S.again2 }]), life) }
+    if (r.kind === 'again' || r.kind === 'early' || r.kind === 'when') { emit('again'); await this.say((r.kind === 'again' && def.again && g.run.rung === def.rungs.length - 1 ? def.again : [{ who: first, mood: 'smug', text: r.kind === 'when' ? S.when : r.kind === 'early' ? S.early : S.again2 }]), life) }
     else if (r.kind === 'nothing') { emit('nothing'); this.beam.set(g.eyes, r.shut); for (const _ of r.shut) emit('shut'); await this.say(r.answer.length ? r.answer : [{ who: first, mood: 'smug', text: ['I què?', '¿Y qué?', 'So what?'] }], life) }
     else { (g.run.marks ??= []).push({ t: this.t, room: this.room }); emit(r.kind); $('#game').classList.add('caught'); await this.say(r.answer, life); $('#game').classList.remove('caught') }
     if (life !== this.alive) return
     // An answer ends with the whole room again: under the glass the next replay could be bare wall.
     this.chosen = null; this.unzoom()
     // Caught once, whoever has nougat remembers it.
-    if (def.bribe && !this.offered && g.over !== 'lost' && r.kind !== 'again' && r.kind !== 'early') { this.offered = true; await this.say(def.bribe.offer, life); if (life !== this.alive) return }
+    if (def.bribe && !this.offered && g.over !== 'lost' && r.kind !== 'again' && r.kind !== 'early' && r.kind !== 'when') { this.offered = true; await this.say(def.bribe.offer, life); if (life !== this.alive) return }
     if (g.over === 'lost') { this.mode = 'idle'; this.refresh(); this.onVerdict('coal', { blind: false, right: false, shut: [], washed: null, full: false }); return }
-    this.look()
+    await this.onward(life)
+  }
+  /** The lever has been held. Without a single proof it asks first, because small hands do it by accident. */
+  private pull(v: Verdict) {
+    if (this.mode !== 'look' || topScreen() || !this.def) return
+    if (this.game!.run.rung || this.def.free || this.speed !== 1 || this.auto) { void this.verdict(v); return }
+    const go = () => { this.paused = false; close('unproven') }; this.paused = true
+    screen('unproven', h('div', 'veil', h('div', 'paper unproven', h('h2', '', tr(S.noProofYet)), h('p', '', tr(S.noProofCost)), button(S.keepLooking, go, 'main'), button(S.anyway, () => { go(); void this.verdict(v) }))), go)
   }
   async verdict(v: Verdict) {
     const g = this.game, def = this.def; if (this.mode !== 'look' || !g || !def) return
@@ -159,7 +194,7 @@ export class Table {
     if (this.paused) return
     this.elapsed += dt; this.hearth.update(dt)
     const def = this.def; if (!def || this.stage.def !== def) { this.hearth.draw(); return }
-    this.glass.update(settings.reduced ? 1 : dt); if (this.lesson) this.learn(dt)
+    this.glass.update(settings.reduced ? 1 : dt); if (this.lesson) this.learn(dt); this.guide(dt)
     if (this.mode === 'look' && this.playing && !this.dragging && !this.lesson) { if (this.rest > 0) this.rest -= dt; else { this.t += dt; if (this.t >= def.seconds) { this.t = 0; this.rest = 0.35 } } }
     if (this.mode === 'film') { this.t = Math.min(def.seconds - 0.01, this.t + dt); if (this.looped && this.t >= def.seconds - 0.02) this.t = 0 }
     if (this.mode === 'look') this.hearth.heat = heat(this.game!, def, this.room, this.t, this.chosen ?? this.hovered); else this.hearth.heat *= 0.94
@@ -177,7 +212,7 @@ export class Table {
   }
   resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2.5), box = (e: HTMLElement) => ({ w: Math.max(1, e.clientWidth), h: Math.max(1, e.clientHeight) }), s = box(this.stage.canvas.parentElement!), k = box(this.hearth.canvas)
-    this.stage.size(s.w, s.h, dpr); this.hearth.canvas.width = k.w * dpr; this.hearth.canvas.height = k.h * dpr; const kid = this.hearth.canvas, own = kid.parentElement!.clientWidth; this.hearth.from = -kid.offsetLeft / k.w; this.hearth.to = this.hearth.from + own / k.w
+    if (this.stage.canvas.clientWidth) this.stage.size(s.w, s.h, dpr); this.hearth.canvas.width = k.w * dpr; this.hearth.canvas.height = k.h * dpr; const kid = this.hearth.canvas, own = kid.parentElement!.clientWidth; this.hearth.from = -kid.offsetLeft / k.w; this.hearth.to = this.hearth.from + own / k.w
   }
 
   // ---- The page
@@ -191,7 +226,7 @@ export class Table {
     f.style.left = `${Math.min(0.97, Math.max(0.03, p.x)) * 100}%`; f.style.top = `${Math.min(0.97, Math.max(0.03, p.y)) * 100}%`
     const g = this.stage.boxes().find((b) => b.id === (this.chosen ?? this.hovered)); if (g) this.hearth.look = { x: 0.75, y: (g.y - 0.4) * 1.2 }; else this.hearth.look = { x: 0, y: 0 }
   }
-  go(room: string) { if (this.mode !== 'look' || room === this.room) return; this.decide(); this.chosen = null; this.playing = true; emit('room'); const eye = $('#eye'); eye.classList.add('blink'); setTimeout(() => { this.room = room; this.glass.off(true); this.spot = null; this.refresh() }, settings.reduced ? 0 : 90); setTimeout(() => eye.classList.remove('blink'), 200) }
+  go(room: string) { if (this.mode !== 'look' || room === this.room) return; this.decide(); this.chosen = null; this.playing = true; this.still = 0; this.seen.add(room); this.looked.add(room); this.taught('rooms'); this.coach(null); emit('room'); const eye = $('#eye'); eye.classList.add('blink'); setTimeout(() => { this.room = room; this.glass.off(true); this.spot = null; this.refresh() }, settings.reduced ? 0 : 90); setTimeout(() => eye.classList.remove('blink'), 200) }
   seek(t: number, stop = true) { if (this.mode !== 'look') return; const s = this.def!.seconds; if (Math.abs(t - this.t) > 0.02) this.running(t < this.t); this.t = Math.min(s - 0.01, Math.max(0, t)); if (stop) this.playing = false; if (this.chosen) { this.chosen = null } this.refresh() }
   /** The picture runs back or forward under the hand, and says which. */
   private runs = 0
@@ -221,21 +256,45 @@ export class Table {
     const t = l.t - p * Math.min(l.t, 3.4); if (Math.abs(t - this.t) > 0.004) this.running(t < this.t); this.t = t
     g.className = l.at < 2.9 ? 'on' : ''; if (l.at > 3.2) { this.lesson = null; this.taught('rail') }
   }
+  // ---- The other rooms. Those nobody has opened yet carry a question mark; whoever stays in one room is shown another.
+  private seen = new Set<string>(); private looked = new Set<string>(); private still = 0; private lit: HTMLElement | null = null
+  private guide(dt: number) {
+    if (this.mode !== 'look' || this.chosen || this.dragging || this.lesson || this.speed !== 1 || this.auto) { if (this.lit) this.coach(null); return }
+    // The first time soon, to say that they exist. Later, only after a whole scene without leaving the room.
+    const r = this.def!.rooms.find((q) => !this.looked.has(q.id)), first = !settings.taught.includes(r ? 'rooms' : 'point'), after = first ? tune.roomsFirst * (r ? 1 : 2) : this.def!.seconds + 2 // the proof has to go by before anybody can tap it
+    this.still += dt; if (this.still < after) return
+    if (this.still > after + tune.roomsStay) { this.still = 0; this.coach(null); return }
+    if (!this.lit) { if (r) this.coach($(`#views [data-room="${r.id}"]`), tr(first ? S.moreRooms : S.andHere)); else if (rungNow(this.game!, this.def!)) this.coach($('#show'), tr(rungNow(this.game!, this.def!)!.ask!.text)) }
+    if (this.lit) this.place()
+  }
+  /** A hand on one of the rooms, and a few words beside it. */
+  private coach(at: HTMLElement | null, text = '') { this.lit = at; const c = $('#coach'); c.classList.toggle('on', !!at); if (at) { c.classList.toggle('words', at.id === 'show'); c.querySelector('p')!.textContent = text; this.place() } }
+  private place() {
+    const r = this.lit!.getBoundingClientRect(), c = $('#coach'), p = c.querySelector('p')!, w = p.offsetWidth, h = p.offsetHeight, in_ = (v: number, most: number) => Math.max(8, Math.min(most - 8, v))
+    const hand = c.querySelector('i')!; hand.style.left = `${r.left + r.width / 2}px`; hand.style.top = `${r.top + r.height * 0.5}px`
+    const [x, y] = innerWidth <= innerHeight || (this.lit!.id === 'show' && r.top > innerHeight / 2) ? [in_(r.left + r.width / 2 - w / 2, innerWidth - w), r.top - h - 12] : [r.left > innerWidth / 2 ? r.left - w - 14 : r.right + 14, in_(r.top + r.height / 2 - h / 2, innerHeight - h)]
+    p.style.left = `${x}px`; p.style.top = `${y}px`
+  }
   toggle() { if (this.mode !== 'look') return; this.playing = !this.playing; if (this.playing) this.chosen = null; this.refresh() }
   private lids(shut: boolean) { $('#eye').classList.toggle('shut', shut) }
-  private bubble(text: string | null, who?: string) { const b = $('#bubble'); b.hidden = text === null; if (text !== null) { b.textContent = text; b.className = (who === 'off' ? 'off' : who === 'tale' ? 'off tale' : '') + (settings.wait ? ' wait' : ''); const g = who ? this.hearth.guests.findIndex((q) => q.id === who) : 0; b.style.setProperty('--from', String(g >= 0 ? (g + 0.5) / Math.max(1, this.hearth.guests.length) : 0.92)) } }
-  private claim() { const c = $('#claim'), r = this.game && this.def ? rungNow(this.game, this.def) : null; c.hidden = this.mode !== 'look' || (!r && !!this.def?.free); if (c.hidden || !this.def) return; c.classList.toggle('done', !r); $('#claim p').textContent = r ? quote(tr(r.claim)) : tr(S.done); void paintClaim($('#claim canvas'), r?.picture ?? []) }
+  private bubble(text: string | null, who?: string) { const b = $('#bubble'); b.hidden = text === null; if (text !== null) { b.querySelector('span')!.textContent = text; b.querySelector('small')!.textContent = this.next(); b.className = (who === 'off' ? 'off' : who === 'tale' ? 'off tale' : '') + (this.waits ? ' wait' : ''); const g = who ? this.hearth.guests.findIndex((q) => q.id === who) : 0; b.style.setProperty('--from', String(g >= 0 ? (g + 0.5) / Math.max(1, this.hearth.guests.length) : 0.92)) } }
+  private next() { return tr(matchMedia('(hover:hover)').matches ? S.keyOn : S.tapOn) }
+  /** Something is on the small paper that can be read again, large. */
+  private get claimed() { return !!this.def && (!!rungNow(this.game!, this.def) || !this.def.free) }
+  private claim() { const c = $('#claim'), r = this.game && this.def ? rungNow(this.game, this.def) : null; c.hidden = this.mode !== 'look' || (!r && !!this.def?.free); if (c.hidden || !this.def) return; c.classList.toggle('done', !r); c.setAttribute('aria-label', `${tr(S.readAgain)}: ${tr(r?.claim ?? S.done)}`); $('#claim p').textContent = r ? quote(tr(r.claim)) : tr(S.done); void paintClaim($('#claim canvas'), r?.picture ?? []) }
   private views() {
     const box = $('#views'); box.replaceChildren(); if (this.def!.rooms.length < 2) return
+    const head = document.createElement('p'); head.textContent = tr(S.where); box.append(head)
     this.def!.rooms.forEach((r, i) => { const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span'); b.type = 'button'; c.width = 192; c.height = 120; c.dataset.room = r.id; s.textContent = tr(r.name); b.setAttribute('aria-label', `${tr(S.eyeTo)} ${tr(r.name)}`); b.title = String(i + 1); b.append(c, s); b.addEventListener('click', () => this.go(r.id)); box.append(b) })
   }
   refresh() {
     const look = this.mode === 'look', th = this.def?.things.find((x) => x.id === this.chosen?.split(':')[0]), held = this.chosen?.includes(':') ? HELD[(this.stage.boxes().find((b) => b.id === this.chosen)?.sprite ?? '').split(':')[0]] : null, show = $<HTMLButtonElement>('#show')
-    $('#game').dataset.mode = this.mode; $('#game').toggleAttribute('data-point', !!this.chosen); show.disabled = !look; show.setAttribute('aria-disabled', String(!th)); show.classList.toggle('ready', !!th); $('#show b').textContent = tr(S.show); $('#show small').textContent = th ? tr(held ?? th.name) : tr(S.point)
-    for (const v of ['present', 'coal'] as const) { const b = $<HTMLButtonElement>('#' + v); b.disabled = !look; $(`#${v} b`).textContent = tr(S[v]); $(`#${v} small`).textContent = tr(look && !this.def?.free && !this.game?.run.rung ? S.noProof : S.hold) }
+    $('#game').dataset.mode = this.mode; $('#game').toggleAttribute('data-point', !!this.chosen); show.disabled = !look; show.setAttribute('aria-disabled', String(!th)); show.classList.toggle('ready', !!th); $('#show b').textContent = tr(S.show); $('#show small').textContent = th ? tr(held ?? th.name) : tr((look && this.def && this.game && rungNow(this.game, this.def)?.ask?.text) || S.point)
+    const over = !!this.def && !!this.game && !rungNow(this.game, this.def)
+    for (const v of ['present', 'coal'] as const) { const b = $<HTMLButtonElement>('#' + v); b.disabled = !look; $(`#${v} b`).textContent = tr(S[v]); $(`#${v} small`).textContent = tr(!look || this.def?.free || over ? S.hold : this.game?.run.rung ? S.moreLeft : S.noProof); b.classList.toggle('pick', look && over) }
     const lens = $<HTMLButtonElement>('#lens'); lens.disabled = !look; lens.setAttribute('aria-pressed', String(this.glass.on)); lens.setAttribute('aria-label', tr(S.lens)); $('#eye').classList.toggle('zoomed', this.glass.on)
     $('#marks').replaceChildren(...(look && this.def ? this.game?.run.marks ?? [] : []).map((m) => { const b = document.createElement('b'); b.style.left = `${m.t / this.def!.seconds * 100}%`; if (m.room !== this.room) b.className = 'else'; return b }))
-    document.querySelectorAll<HTMLButtonElement>('#views button').forEach((b) => { b.disabled = !look; b.classList.toggle('now', b.querySelector('canvas')!.dataset.room === this.room); b.setAttribute('aria-pressed', String(b.classList.contains('now'))) })
+    document.querySelectorAll<HTMLButtonElement>('#views button').forEach((b) => { b.disabled = !look; const id = b.querySelector('canvas')!.dataset.room!; b.classList.toggle('now', id === this.room); b.classList.toggle('new', !this.seen.has(id)); b.setAttribute('aria-pressed', String(b.classList.contains('now'))) })
     const p = $<HTMLButtonElement>('#playpause'); p.disabled = !look; p.setAttribute('aria-label', tr(this.playing ? S.stop : S.run)); p.classList.toggle('playing', this.playing)
     $('#rail').setAttribute('aria-label', tr(S.time)); $('#rail').setAttribute('aria-valuemax', String(this.def?.seconds ?? 0))
     const n = $<HTMLButtonElement>('#nougat'); n.hidden = !look || !this.def?.bribe || !!this.game?.run.bribed || !(this.offered || this.game?.run.rung || this.game?.run.misses); if (this.game) this.beam.label(open(this.game))
@@ -283,13 +342,19 @@ export class Table {
     rail.addEventListener('pointerdown', (e) => { if (this.mode !== 'look') return; this.lesson = null; $('#ghost').className = ''; this.taught('rail'); held = e.pointerId; rail.setPointerCapture(e.pointerId); this.decide(); slide(e) }); rail.addEventListener('pointermove', (e) => { if (held === e.pointerId) { slide(e); emit('scrub') } }); for (const n of ['pointerup', 'pointercancel'] as const) rail.addEventListener(n, () => { held = null })
     $('#show').addEventListener('click', () => void this.show()); $('#playpause').addEventListener('click', () => this.toggle()); $('#nougat').addEventListener('click', () => void this.nougat())
     for (const v of ['present', 'coal'] as const) this.lever($<HTMLButtonElement>('#' + v), v)
-    for (const q of ['#kidbox', '#bubble', '#eyebox']) $(q).addEventListener('click', () => { if (this.mode !== 'look') this.hurry() })
+    // While somebody talks the whole screen goes on, except the two buttons in the corners. The press must begin and end during the talk.
+    const talking = () => this.mode === 'talk' || this.mode === 'verdict' || this.mode === 'film'; let pressed = false
+    $('#game').addEventListener('pointerdown', () => { pressed = talking() }, true)
+    $('#game').addEventListener('click', (e) => { if (pressed && talking() && !this.paused && !(e.target as Element).closest('#menu,#orders')) this.hurry() }, true)
+    // Only its button: an impatient tap left over from the talk must not take it away unread.
+    $('#card .btn').addEventListener('click', () => { if (this.mode === 'tell') this.untell() })
+    $('#claim').addEventListener('click', () => void this.reread())
   }
   /** Held, not tapped: the one thing that cannot be taken back. */
   private lever(b: HTMLButtonElement, v: Verdict) {
     let from = 0, id: number | null = null, raf = 0
     const stop = () => { id = null; cancelAnimationFrame(raf); b.style.setProperty('--k', '0'); b.classList.remove('held') }
-    const go = () => { const k = Math.min(1, (performance.now() - from) / tune.holdMs); b.style.setProperty('--k', String(k)); if (k >= 1) { stop(); void this.verdict(v) } else raf = requestAnimationFrame(go) }
+    const go = () => { const k = Math.min(1, (performance.now() - from) / tune.holdMs); b.style.setProperty('--k', String(k)); if (k >= 1) { stop(); this.pull(v) } else raf = requestAnimationFrame(go) }
     const start = () => { if (b.disabled || b.classList.contains('held')) return; from = performance.now(); b.classList.add('held'); emit('press'); go() }
     b.addEventListener('pointerdown', (e) => { if (id !== null) return; id = e.pointerId; b.setPointerCapture(e.pointerId); start() })
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'] as const) b.addEventListener(n, stop)
@@ -303,6 +368,7 @@ export class Table {
     const k = e.key.toLowerCase()
     if (k === 'p' || k === 'c') { const l = this.levers[k === 'p' ? 'present' : 'coal']; if (down && !e.repeat) l.start(); else if (!down) l.stop(); return true }
     if (!down) return false
+    if (this.mode === 'tell') { if (k === 'enter' || k === ' ') { if (!e.repeat) this.untell(); return true } return false }
     if (this.mode === 'talk' || this.mode === 'verdict' || this.mode === 'film') { if (k === 'enter' || k === ' ') { if (!e.repeat) this.hurry(); return true } return false }
     if (k === 'arrowleft' || k === 'arrowright') { this.seek(this.t + (k === 'arrowleft' ? -1 : 1) * (e.shiftKey ? 1 : 0.25)); emit('scrub'); return true }
     if (k === 'enter' && this.chosen) { void this.show(); return true }

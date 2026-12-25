@@ -111,6 +111,9 @@ window.__game = {
   coinPositions() {
     return coins.filter((c) => c.visible).map((c) => ({ x: c.position.x, z: c.position.z }));
   },
+  get aspect() {
+    return camera.aspect; // for tests/squashed.js
+  },
   menu,
   feel: feel.report,
 };

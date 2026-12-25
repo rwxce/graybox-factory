@@ -13,7 +13,7 @@ export const SHOTS = [
   { for: 2.8, at: ['gat', { room: 'living', t: 11.2, rung: 0, play: true }], hand: [] },
   { for: 2.6, at: ['junts', { room: 'dining', t: 10.4, rung: 0, play: true }], hand: [] },
 ]
-const url = (process.env.GAME_URL ?? 'file://' + fileURLToPath(new URL('../dist/SevenEyes.html', import.meta.url))) + `?lang=${lang}`, dir = mkdtempSync(join(tmpdir(), 'seven-eyes-'))
+const url = (process.env.GAME_URL ?? 'file://' + fileURLToPath(new URL('../dist/SevenEyes.html', import.meta.url))) + `?lang=${lang}&auto`, dir = mkdtempSync(join(tmpdir(), 'seven-eyes-'))
 const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] }), c = await b.newContext({ viewport: { width, height }, recordVideo: { dir, size: { width, height } } }), p = await c.newPage(), began = Date.now()
 await p.goto(url); await p.waitForFunction(() => window.__game?.state.ready); const wait = (ms) => p.waitForTimeout(Math.max(0, ms))
 // Every picture is loaded once before the film, so no cut waits.

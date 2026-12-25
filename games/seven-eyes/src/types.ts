@@ -92,6 +92,10 @@ export interface Rung {
   claim: T
   /** The claim as a picture: sprite names or heads; 'no' in front crosses it out. */
   picture: readonly string[]
+  /** Who claims it, when somebody else had the last word before it. */
+  by?: HeadId
+  /** What to tap, in plain words, and the thing they are about. It comes from cases/asks.ts. */
+  ask?: { text: T; thing: string }
   proofs: readonly Proof[]
   /** true: the proof backs what was said. */
   backs?: boolean

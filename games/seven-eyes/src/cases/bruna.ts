@@ -54,7 +54,7 @@ export default {
       { who: 'bruna', mood: 'proud', wait: 0.4, text: ['I trenes. Hi vaig insistir molt.', 'Y trenzas. Insistí mucho en eso.', 'And plaits. I was very firm about the plaits.'] },
     ],
     rungs: [
-      { claim: ['Portava el jersei de la Bruna', 'Llevaba el jersey de Bruna', 'She had Bruna’s jumper on'], picture: ['bruna', 'bruna-jersei:bruna'],
+      { claim: ['Portava el jersei de la Bruna', 'Llevaba el jersey de Bruna', 'She had Bruna’s jumper on'], picture: ['bruna', 'bruna-jersei:bruna'], by: 'biel',
         proofs: swapped([['biel', 0.9, 2.7], ['bruna', 0.9, 2.7], ['jumper1', 1.8, 3.5], ['jumper2', 1.6, 3.3], ['falsebruna', 2.7, 7.4], ['falsebiel', 2.7, END], ['falsebiel:hand', 7.2, END]]),
         answer: [
           { who: 'biel', mood: 'shock', wait: 0.6, text: ['Teníem fred.', 'Teníamos frío.', 'We were cold.'] },

@@ -11,12 +11,12 @@ import { drawFx, initFx, sizeFx } from './ui/fx.ts'
 import { paintWall } from './ui/wall.ts'
 import { heard, initAudio } from './audio.ts'
 import { secondFinger } from './hands.ts'
-import { tr } from './settings.ts'
+import { settings, tr, type Lang } from './settings.ts'
 import { S } from './strings.ts'
 
 const table = new Table(), road = new Road(table), $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!, errors: string[] = []
 addEventListener('error', (e) => { errors.push(e.message) }); addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)) })
-$('#finger').style.backgroundImage = $('#ghost').style.backgroundImage = `url("${hand}")`
+$('#finger').style.backgroundImage = $<HTMLElement>('#coach i').style.backgroundImage = $('#ghost').style.backgroundImage = `url("${hand}")`
 $('#present .ico').append(sprite('regal')); $('#coal .ico').append(sprite('carbo')); $('#orders').append(sprite('ord-paper')); $('#drop').append(sprite('regal', '', 'p'), sprite('carbo', '', 'c'))
 initFx($('#fx')); initAudio(); secondFinger(); road.look()
 const relabel = () => { $('#orders').setAttribute('aria-label', tr(S.orders)); $('#menu').setAttribute('aria-label', tr(S.pause)); const n = $('#nougat'); n.replaceChildren(sprite('ord-nougat'), tr(S.takeNougat)) }
@@ -25,6 +25,8 @@ $('#menu').addEventListener('click', () => { emit('press'); road.pause() }); $('
 let last = 0
 const frame = (now: number) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!['title', 'glasses', 'end'].includes(topScreen() ?? '')) table.update(dt); drawFx(dt) }
 const resize = () => { sizeFx(); paintWall($('#wall')); table.resize(); table.draw(1) }
+// The child's place also changes when the rooms appear or somebody talks. A picture measured before that would be squashed.
+const places = new ResizeObserver(() => { table.resize(); table.draw(1); table.hearth.draw() }); places.observe($('#kidbox')); places.observe($('#eyebox'))
 addEventListener('resize', resize); addEventListener('orientationchange', resize)
 addEventListener('keydown', (e) => {
   if (screenKey(e)) { e.preventDefault(); return } if (covered()) return
@@ -43,8 +45,11 @@ new MutationObserver(relabel).observe(document.documentElement, { attributes: tr
 // ?case=gat&v=1 opens one case on its own; &fast makes people talk quickly. For whoever is building it.
 const q = new URLSearchParams(location.search), only = q.get('case')
 if (q.has('fast')) table.speed = 6
+// Films have nobody to press anything.
+if (q.has('auto')) table.auto = true
 resize(); requestAnimationFrame(frame)
 if (only && FILES[only]) void road.jump(only, q.get('v') === '1' ? 1 : 0); else road.title()
+;(window as any).__lang = (l: Lang) => { settings.lang = l }
 ;(window as any).__game = {
   /** Things that happened and made no sound. */
   silent: () => Object.keys(counts).filter((e) => counts[e as keyof typeof counts] && !heard(e)),

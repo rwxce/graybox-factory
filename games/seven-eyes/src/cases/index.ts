@@ -15,8 +15,9 @@ import bruna from './bruna.ts'
 import queralt from './queralt.ts'
 import camells from './camells.ts'
 import reis from './reis.ts'
+import { ASKS } from './asks.ts'
 
-export const FILES: Record<string, CaseFile> = Object.fromEntries([canelons, gat, ovelles, junts, torronet, advocada, joguines, nassos, marti, raim, bruna, queralt, camells, reis].map((f) => [f.id, f as CaseFile]))
+export const FILES: Record<string, CaseFile> = Object.fromEntries([canelons, gat, ovelles, junts, torronet, advocada, joguines, nassos, marti, raim, bruna, queralt, camells, reis].map((f) => f as CaseFile).map((f) => [f.id, { ...f, make: (v) => { const c = f.make(v); return { ...c, rungs: c.rungs.map((r, i) => ({ ...r, ask: ASKS[f.id][v][i] })) } } }]))
 export const NIGHTS: readonly NightPlan[] = [
   { n: 1, cases: ['canelons', 'gat', 'ovelles'] },
   { n: 2, cases: ['junts', 'torronet', 'advocada', 'joguines'] },

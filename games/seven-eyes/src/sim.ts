@@ -63,7 +63,7 @@ export const visible = (th: Thing, room: string, t: number) => step(th.room, t, 
 const within = (p: { thing: string; room?: string; from: number; to: number }, thing: string, room: string, t: number) => p.thing === thing && (!p.room || p.room === room) && t >= p.from && t <= p.to
 export const rungNow = (g: Game, c: Case): Rung | null => c.rungs[g.run.rung] ?? null
 
-export type Pointed = { kind: 'breaks'; answer: readonly Line[]; last: boolean } | { kind: 'backs'; answer: readonly Line[]; last: boolean } | { kind: 'nothing'; answer: readonly Line[]; shut: number[] } | { kind: 'again' } | { kind: 'early' }
+export type Pointed = { kind: 'breaks'; answer: readonly Line[]; last: boolean } | { kind: 'backs'; answer: readonly Line[]; last: boolean } | { kind: 'nothing'; answer: readonly Line[]; shut: number[] } | { kind: 'again' } | { kind: 'early' } | { kind: 'when' }
 export function point(g: Game, c: Case, thing: string, room: string, t: number): Pointed {
   const all = rungNow(g, c), shown = g.run.shown ?? [], now = all && { ...all, proofs: all.proofs.filter((p) => !p.fresh || !shown.includes(p.thing)) }
   // A moment either side counts: the player meant this frame.
@@ -71,6 +71,8 @@ export function point(g: Game, c: Case, thing: string, room: string, t: number):
   // What somebody wears or holds is still that person, unless the thing itself is the proof.
   const whose = thing.split(':')[0], hit = now?.proofs.find(near) ?? (whose === thing || c.decoys?.some(near) ? undefined : now?.proofs.find((p) => within({ ...p, from: p.from - tune.grace, to: p.to + tune.grace }, whose, room, t)))
   if (now && hit) { g.run.rung++; (g.run.shown ??= []).push(hit.thing); return { kind: now.backs ? 'backs' : 'breaks', answer: hit.answer ?? now.answer, last: g.run.rung === c.rungs.length } }
+  // The very thing they were told to tap, at another moment: nobody pays for that.
+  if (now?.ask && now.ask.thing.split(':')[0] === whose) return { kind: 'when' }
   if (!c.decoys?.some(near) && (c.rungs.slice(0, g.run.rung).some((r) => r.proofs.some(near)) || !now)) return { kind: 'again' }
   // A proof of something they have not said yet is the player running ahead, not a mistake.
   if (!c.decoys?.some(near) && c.rungs.some((r, i) => i > g.run.rung && r.proofs.some(near))) return { kind: 'early' }
