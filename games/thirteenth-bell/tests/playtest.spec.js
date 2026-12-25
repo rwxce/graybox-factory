@@ -17,6 +17,8 @@ const click = async (page, target) => {
 const press = async (page, name) => { await page.waitForTimeout(450); await click(page, page.getByRole("button", { name, exact: true })); };
 /** Out of the opening with its button. */
 const skip = async (page) => { await page.waitForTimeout(950); await click(page, page.locator(".screen-film .skip")); };
+/** The dawn first says what the night changed. */
+const morning = async (page) => { await page.waitForFunction(() => ["dawn", "talk", "day"].includes(window.__game.menu.screen)); if (await page.evaluate(() => window.__game.menu.screen === "dawn")) { await press(page, "Go on"); await page.waitForFunction(() => window.__game.menu.screen !== "dawn"); } };
 /** The scripted player plays the night that is on, many steps a picture. */
 const playNight = async (page, bot = {}) => {
   await page.evaluate((b) => { window.__game.hurry(14); window.__game.ghost({ reads: 1, slip: 0.03, dither: 0.3, greed: 5, margin: 40, ...b }); }, bot);
@@ -35,7 +37,7 @@ test("the whole story, from the title to an ending", async ({ page }, info) => {
       await page.evaluate(() => { const w = window.__game.world; Object.assign(w.player, { x: -40, z: -70 }); }); await page.evaluate(() => { const g = window.__game; const own = g.ownDoor(); Object.assign(g.world.player, { x: own.x, z: own.z }); g.setInput({ hand: true }); });
       await on(page, "talk"); await page.evaluate(() => window.__game.setInput(null)); await press(page, "Skip the scene");
     }
-    await page.waitForFunction(() => ["talk", "day"].includes(window.__game.menu.screen)); if ((await state(page)).screen === "talk") await press(page, "Skip the scene");
+    await morning(page); if (await page.evaluate(() => window.__game.menu.screen === "talk")) await press(page, "Skip the scene");
     await on(page, "day"); const carried = (await state(page)).carried; expect(carried).toBeGreaterThan(0);
     await page.waitForTimeout(450); for (let i = 0; i < Math.min(5, carried); i++) await click(page, page.locator(".district:not([disabled])").nth(i));
     await click(page, page.locator(".day-foot .first")); await page.waitForTimeout(500); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene");
@@ -58,7 +60,7 @@ test("the other two endings, and all five districts dark", async ({ page }) => {
 
 test("falling leaves one ember and the story goes on", async ({ page }) => {
   await open(page); await page.evaluate(() => { const g = window.__game; g.start(2, { bare: true }); g.world.embers = 3; g.world.time = g.tune.strokeSeconds * 12.95; }); await on(page, "fell");
-  await press(page, "Let the night go"); await page.waitForFunction(() => ["talk", "day"].includes(window.__game.menu.screen)); expect((await state(page)).carried).toBe(1);
+  await press(page, "Let the night go"); await on(page, "dawn"); await expect(page.locator(".changes")).toContainText("only one was saved"); await morning(page); expect((await state(page)).carried).toBe(1);
 });
 
 test("Escape pauses, nothing is chosen until the player moves, and a slide off a button chooses nothing", async ({ page }) => {
@@ -95,9 +97,9 @@ test("every screen fits, in three languages, on a computer and on phones", async
   const wrong = [];
   for (const lang of ["ca", "es", "en"]) for (const [width, height] of [[1280, 720], [844, 390], [667, 375], [390, 844]]) {
     await page.setViewportSize({ width, height }); await open(page, `?lang=${lang}&seed=7&grey`);
-    for (const screen of ["title", "settings", "controls", "credits", "sure", "day", "talk", "choice", "fell", "end", "pause", "film"]) {
-      await page.evaluate((s) => { const g = window.__game; if (s === "day") { g.dawn(4, 3); g.menu.data.talk.then(); } else if (s === "talk") g.talk("day4"); else if (s === "choice") g.choice(); else if (s === "fell") g.fell(); else if (s === "end") g.finale("break", true); else if (s === "pause") { g.start(1, { bare: true }); g.menu.open("pause"); } else g.menu.only(s, null, { wait: 0 }); if (s === "film") g.menu.caption(g.longest()); }, screen);
-      const bad = await page.evaluate(() => { const out = [], W = innerWidth, H = innerHeight; for (const n of document.querySelectorAll("#menu button, #menu h2, #menu p, #menu h1")) { if (n.closest(".sheet")?.scrollHeight > n.closest(".sheet")?.clientHeight + 1 && getComputedStyle(n.closest(".sheet")).overflowY === "auto") continue; const r = n.getBoundingClientRect(); if (r.width && (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1)) out.push(`outside: ${n.textContent.slice(0, 24)}`); if (n.tagName === "BUTTON" && n.scrollWidth > n.clientWidth + 1) out.push(`cut: ${n.textContent.slice(0, 24)}`); } return out; });
+    for (const screen of ["title", "settings", "controls", "credits", "sure", "day", "talk", "choice", "fell", "end", "pause", "film", "dawn", "kneels"]) {
+      await page.evaluate((s) => { const g = window.__game; if (s === "day") { g.dawn(4, 3); g.menu.data.talk.then(); } else if (s === "talk") g.talk("day4"); else if (s === "choice") g.choice(); else if (s === "fell") g.fell(); else if (s === "end") g.finale("break", true); else if (s === "dawn") { g.dawn(4, 3); g.run.report = { safe: true, up: 3, dark: 2, given: 1, killed: 1, killedRisen: 1, spared: 2, captain: true, noLight: ["infirmary", "harbour"], gone: ["ropewalk", "archive"] }; g.menu.only("dawn", { n: 4 }); } else if (s === "kneels") g.menu.only("kneels", { risen: false, names: { strike: "XXXXXXXXXXXX", hand: "XXXX" } }); else if (s === "pause") { g.start(1, { bare: true }); g.menu.open("pause"); } else g.menu.only(s, null, { wait: 0 }); if (s === "film") g.menu.caption(g.longest()); }, screen);
+      const bad = await page.evaluate(() => { const out = [], W = innerWidth, H = innerHeight; for (const n of document.querySelectorAll("#menu button, #menu h2, #menu p, #menu h1, #menu li, #menu small")) { if (n.closest(".sheet")?.scrollHeight > n.closest(".sheet")?.clientHeight + 1 && getComputedStyle(n.closest(".sheet")).overflowY === "auto") continue; const r = n.getBoundingClientRect(); if (r.width && (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1)) out.push(`outside: ${n.textContent.slice(0, 24)}`); if (n.tagName === "BUTTON" && n.scrollWidth > n.clientWidth + 1) out.push(`cut: ${n.textContent.slice(0, 24)}`); } return out; });
       if (bad.length) wrong.push(`${lang} ${width}x${height} ${screen}: ${bad.join(", ")}`);
     }
   }
@@ -112,7 +114,7 @@ test("the one of night 1 teaches: a guard and a dodge, each told by its own line
 
 test("two falls running do not end it: one ember is always left to share, and going back offers the evening before the fall", async ({ page }) => {
   await open(page); await page.evaluate(() => window.__game.start(1)); const night = (n) => page.waitForFunction((k) => window.__game.state.night === k && window.__game.world && window.__game.state.screen === "play", n);
-  const share = async () => { await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await page.waitForTimeout(450); await click(page, page.locator(".district:not([disabled])").first()); await press(page, "Let the night fall"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); };
+  const share = async () => { await morning(page); await on(page, "talk"); await press(page, "Skip the scene"); await on(page, "day"); await page.waitForTimeout(450); await click(page, page.locator(".district:not([disabled])").first()); await press(page, "Let the night fall"); await page.waitForTimeout(300); if ((await state(page)).screen === "talk") await press(page, "Skip the scene"); };
   await night(1); await page.evaluate(() => { const w = window.__game.world; w.embers = w.taken = 2; w.player.z = 5; }); await share();
   for (const n of [2, 3]) { await night(n); await page.evaluate(() => { const w = window.__game.world; w.time = window.__game.tune.strokeSeconds * 12.97; }); await on(page, "fell"); await press(page, "Let the night go"); await page.waitForFunction(() => window.__game.state.carried === 1); await share(); }
   await night(4); expect((await state(page)).over).toBe(false);
@@ -148,17 +150,17 @@ test("a fall goes back to the last ember with what she had then, and Continue do
 const lamp = (page) => page.evaluate(() => ({ ...window.__game.world.lamp }));
 test("night 1 begins in the dark and the words say how to light the lantern until it is done; the key lights it and lowers it", async ({ page }) => {
   await open(page); await page.evaluate(() => { window.__game.start(1); window.__game.world.foes = []; }); await on(page, "play"); const hint = page.locator("#hint");
-  expect((await lamp(page)).on).toBe(false); await expect(hint).toHaveText("Press Q to light the lantern"); await page.waitForTimeout(6000); await expect(hint).toHaveText("Press Q to light the lantern"); await expect(hint).toHaveCSS("opacity", "1");
+  expect((await lamp(page)).on).toBe(false); await expect(hint).toHaveText("Press Q to light the lantern", { timeout: 15_000 }); await page.waitForTimeout(6000); await expect(hint).toHaveText("Press Q to light the lantern"); await expect(hint).toHaveCSS("opacity", "1");
   await page.keyboard.press("KeyQ"); await page.waitForFunction(() => window.__game.state.lamp > 0); expect((await lamp(page)).lit).toBe(false); // it answers at once, and the flame takes its time
   await page.waitForFunction(() => window.__game.state.lit); await expect(hint).toHaveText("WASD to walk");
-  await page.keyboard.down("KeyW"); await expect(hint).toHaveText("the mouse to look around"); await page.keyboard.up("KeyW"); await page.evaluate(() => { window.__game.input.yaw += 0.7; }); await page.waitForTimeout(100); await page.evaluate(() => { window.__game.input.yaw += 0.7; }); await expect(hint).toHaveText("Esc: the map and all the controls");
+  await page.keyboard.down("KeyW"); await expect(hint).toHaveText("the mouse to look around"); await page.keyboard.up("KeyW"); await page.evaluate(() => { window.__game.input.yaw += 0.7; }); await page.waitForTimeout(100); await page.evaluate(() => { window.__game.input.yaw += 0.7; }); await expect(hint).toHaveText("The embers are in the houses with a light: go in");
   await page.keyboard.press("KeyQ"); await page.waitForFunction(() => !window.__game.state.lit && window.__game.state.lamp === 0); await page.waitForTimeout(250);
   await page.keyboard.press("KeyQ"); await page.waitForTimeout(100); await page.keyboard.press("Space"); await page.waitForFunction(() => window.__game.state.lit); // a dodge on the way only delays it
 });
 test("a thumb lights and lowers the lantern while the other thumb walks", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: browser.browserType().name() === "chromium" }), page = await context.newPage(); await open(page); await page.evaluate(() => { window.__game.start(1); window.__game.world.foes = []; }); await on(page, "play");
   const finger = (type, x, y, id, isPrimary = true) => page.evaluate(([type, x, y, pointerId, isPrimary]) => { (document.elementFromPoint(x, y) ?? document.body).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: "touch", pointerId, isPrimary, clientX: x, clientY: y })); }, [type, x, y, id, isPrimary]);
-  await finger("pointerdown", 200, 200, 9); await finger("pointerup", 200, 200, 9); await expect(page.locator("#hint")).toHaveText("Press Lantern to light the lantern"); const button = page.locator('#touch [data-name="lamp"]'); await expect(button).toHaveClass(/ready/);
+  await finger("pointerdown", 200, 200, 9); await finger("pointerup", 200, 200, 9); await expect(page.locator("#hint")).toHaveText("Press Lantern to light the lantern", { timeout: 15_000 }); const button = page.locator('#touch [data-name="lamp"]'); await expect(button).toHaveClass(/ready/);
   const box = await button.boundingBox(), at = [box.x + box.width / 2, box.y + box.height / 2]; await finger("pointerdown", 80, 760, -3); await finger("pointermove", 80, 720, -3); const z = await page.evaluate(() => window.__game.position().z);
   await finger("pointerdown", ...at, -8, false); await finger("pointerup", ...at, -8, false); await page.waitForFunction(() => window.__game.state.lit); await expect(button).toHaveClass(/burns/);
   await finger("pointerdown", ...at, -9, false); await finger("pointerup", ...at, -9, false); await page.waitForFunction(() => !window.__game.state.lit); await expect(button).not.toHaveClass(/burns/); expect(await page.evaluate(() => window.__game.position().z)).toBeLessThan(z - 1); await finger("pointerup", 80, 720, -3); await context.close();
@@ -186,22 +188,22 @@ test("the opening is not skipped by the press that began it, and a key skips it 
 });
 test("the opening plays to its end and leaves her where its last picture was, in the dark, with the lantern to light", async ({ page }) => {
   const errors = await open(page); await press(page, "Go down"); await film(page, 0.3); const said = [];
-  for (const at of [1.5, 11.5, 19, 30.8, 35.5, 42.2, 49.5, 54.2, 60, 62.5]) { await page.evaluate((t) => window.__game.seek(t), at); await page.waitForTimeout(350); said.push(await page.locator(".caption").textContent()); }
+  for (const at of [1.5, 11.5, 19, 30.8, 35.5, 42.2, 49.5, 54.2, 62.6, 66]) { await page.evaluate((t) => window.__game.seek(t), at); await page.waitForTimeout(350); said.push(await page.locator(".caption").textContent()); }
   expect(new Set(said).size).toBe(10); expect(said.every((x) => x.length > 5)).toBe(true); expect(said.join(" ")).not.toMatch(/alive|home/i); // nothing of the secret
-  await page.evaluate(() => window.__game.seek(70)); await page.evaluate(() => { const g = window.__game; g.was = null; const look = () => { const e = g.eye(); if (g.state.mode === "night") { g.landed = e; return; } g.was = e; requestAnimationFrame(look); }; look(); });
+  await page.evaluate(() => window.__game.seek(75.4)); await page.evaluate(() => { const g = window.__game; g.was = null; const look = () => { const e = g.eye(); if (g.state.mode === "night") { g.landed = e; return; } g.was = e; requestAnimationFrame(look); }; look(); });
   await below(page); await page.waitForFunction(() => window.__game.landed); const [was, now] = await page.evaluate(() => [window.__game.was, window.__game.landed]); for (let i = 0; i < was.length; i++) expect(Math.abs(was[i] - now[i])).toBeLessThan(0.03);
-  const s = await state(page); expect([s.night, s.lit]).toEqual([1, false]); await expect(page.locator("#hint")).toHaveText("Press Q to light the lantern"); await page.keyboard.press("KeyQ"); await page.waitForFunction(() => window.__game.state.lit); expect(errors).toEqual([]);
+  const s = await state(page); expect([s.night, s.lit]).toEqual([1, false]); await expect(page.locator("#hint")).toHaveText("Press Q to light the lantern", { timeout: 15_000 }); await page.keyboard.press("KeyQ"); await page.waitForFunction(() => window.__game.state.lit); expect(errors).toEqual([]);
 });
 test("a finger skips the opening, a finger elsewhere does not, and from the title it can be seen again without touching the story", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: browser.browserType().name() === "chromium" }), page = await context.newPage(), errors = await open(page), tap = async (name) => { await page.waitForTimeout(450); await page.getByRole("button", { name, exact: true }).tap(); };
   await tap("Go down"); await film(page, 1.2); await page.touchscreen.tap(200, 500); await page.waitForTimeout(200); expect((await state(page)).mode).toBe("film"); await tap("Skip the scene"); await below(page); expect((await state(page)).night).toBe(1);
   await page.evaluate(() => window.__game.title()); await on(page, "title"); const save = () => page.evaluate(() => localStorage.getItem("thirteenth-bell.save")), before = await save(); expect(before).toBeTruthy();
-  await tap("The opening"); await film(page, 1.2); await tap("Skip the scene"); await on(page, "title"); await tap("The opening"); await film(page, 0.2); await page.evaluate(() => window.__game.seek(70.5)); await on(page, "title"); expect(await save()).toBe(before); expect(errors).toEqual([]); await context.close();
+  await tap("The opening"); await film(page, 1.2); await tap("Skip the scene"); await on(page, "title"); await tap("The opening"); await film(page, 0.2); await page.evaluate(() => window.__game.seek(75.9)); await on(page, "title"); expect(await save()).toBe(before); expect(errors).toEqual([]); await context.close();
 });
 test("with less motion the opening stands still inside each shot and still ends in the street", async ({ page }) => {
   const errors = await open(page); await page.evaluate(() => { window.__game.settings.calm = true; }); await press(page, "Go down"); await film(page, 1); const eye = () => page.evaluate(() => window.__game.eye());
   for (const at of [2, 12, 36, 55]) { await page.evaluate((t) => window.__game.seek(t), at); await page.waitForTimeout(200); const a = await eye(); await page.waitForTimeout(500); const b = await eye(); for (let i = 0; i < a.length; i++) expect(Math.abs(a[i] - b[i]), `moves at ${at}`).toBeLessThan(0.02); }
-  await page.evaluate(() => window.__game.seek(70)); await below(page); expect(errors).toEqual([]);
+  await page.evaluate(() => window.__game.seek(75.4)); await below(page); expect(errors).toEqual([]);
 });
 
 test("on a phone the look does not lean to somebody behind a wall, and in front of the ember it says how to take it", async ({ browser }) => {
@@ -216,7 +218,7 @@ test("on a phone the look does not lean to somebody behind a wall, and in front 
 
 test("the warning that the sea comes back does not wait behind the lesson of walking", async ({ page }) => {
   await open(page); await page.evaluate(() => { const g = window.__game; g.start(1); const w = g.world; w.foes = []; Object.assign(w.lamp, { on: true, lit: true, t: 9 }); }); await expect(page.locator("#hint")).toContainText("to walk");
-  await page.evaluate(() => { const w = window.__game.world; w.time = 8 * window.__game.tune.strokeSeconds + 0.5; }); await page.waitForFunction(() => window.__game.world.stroke === 9); await expect(page.locator("#hint")).toContainText(/ninth/i);
+  await page.evaluate(() => { const w = window.__game.world; w.time = 8 * window.__game.tune.strokeSeconds + 0.5; }); await page.waitForFunction(() => window.__game.world.stroke === 9); await expect(page.locator("#hint")).toContainText(/Stroke 9 of 13/i);
 });
 
 /** How much of the sheet the streets take, how large she is drawn, and whether all of it is on the screen. It reads the picture, not the code. */
@@ -264,4 +266,58 @@ test("walking is smooth on a screen of 120 pictures a second: the street does no
   });
   expect(seen.least).toBeGreaterThan(0.005); expect(seen.most / seen.least).toBeLessThan(1.3); // it was 0 in one picture and 5 cm in the next
   expect(seen.turns).toBeLessThan(5); // up and down as people walk; it was seven times a second
+});
+
+/** One on his knees for the first time: she has just opened his coral. need: strikes left. */
+const toKnees = (page, more = {}) => page.evaluate((more) => { const g = window.__game; g.fight({ embers: 2, water: 0.2 }); const w = g.world, f = w.foes[0]; w.lamp.on = w.lamp.lit = true; w.wounds = 1; w.give.forge = false; g.input.yaw = Math.PI; Object.assign(w.player, { x: 0, z: -30 }); Object.assign(f, { x: 0, z: -28, state: "open", t: 0, length: 4, breaks: 2, need: 3, notice: 1, ...more }); }, more);
+const DOES = { ca: [/cura una ferida.*altre al seu lloc/, /Ja no t'atacarà més/], es: [/cura una herida.*otro en su lugar/, /Ya no te atacará más/], en: [/mends one of your wounds.*another will stand in his place/i, /will not attack you again/] };
+for (const [name, viewport] of [["a computer", { width: 1280, height: 720 }], ["an upright phone", { width: 390, height: 844 }], ["a phone on its side", { width: 667, height: 375 }]]) test(`the first one on his knees holds still, and each choice says what it brings, in three languages, on ${name}`, async ({ page }) => {
+  await page.setViewportSize(viewport);
+  for (const lang of ["ca", "es", "en"]) {
+    const errors = await open(page, `?lang=${lang}&seed=7`); await toKnees(page); await page.evaluate(() => window.__game.setInput({ strike: true })); await on(page, "kneels"); await page.evaluate(() => window.__game.setInput(null));
+    const all = page.locator(".choices button"); await expect(all).toHaveCount(2); for (const i of [0, 1]) { await expect(all.nth(i)).toContainText(DOES[lang][i]); const b = await all.nth(i).boundingBox(); expect(b.x >= 0 && b.y >= 0 && b.x + b.width <= viewport.width && b.y + b.height <= viewport.height).toBe(true); }
+    await expect(page.locator("button:focus")).toHaveCount(0); const t = await page.evaluate(() => window.__game.world.time); await page.waitForTimeout(700); expect(await page.evaluate(() => window.__game.world.time)).toBe(t); expect(errors).toEqual([]);
+  }
+});
+
+test("a hand still striking chooses nothing on that card; killing mends a wound, sparing leaves him standing, and later the words say both", async ({ page }) => {
+  await open(page); const card = page.locator(".choices button"), man = () => page.evaluate(() => ({ state: window.__game.world.foes[0].state, spared: window.__game.world.foes[0].spared, wounds: window.__game.world.wounds, finished: window.__game.world.finished }));
+  const strikes = async () => { await page.evaluate(() => window.__game.setInput({ strike: true })); await page.waitForTimeout(250); await page.evaluate(() => window.__game.setInput(null)); };
+  await toKnees(page); await strikes(); await page.waitForTimeout(300); await page.mouse.down(); await on(page, "kneels"); await page.waitForTimeout(100); const box = await card.nth(0).boundingBox(); await page.mouse.move(box.x + 40, box.y + 20); await page.mouse.up(); await page.waitForTimeout(900); expect((await state(page)).screen).toBe("kneels"); expect((await man()).state).toBe("kneel"); mouse = { x: box.x + 40, y: box.y + 20 };
+  await page.keyboard.press("Escape"); await on(page, "pause"); await press(page, "Resume"); await on(page, "kneels"); await page.waitForTimeout(850); await click(page, card.nth(0)); await on(page, "play"); await page.waitForFunction(() => window.__game.world.finished === 1); expect((await man()).wounds).toBe(0); await expect(page.locator("#hint")).toContainText("mended one of your wounds");
+  await toKnees(page); await strikes(); await on(page, "kneels"); await page.waitForTimeout(850); await click(page, card.nth(1)); await on(page, "play"); await page.waitForFunction(() => window.__game.world.foes[0].spared); expect((await man()).wounds).toBe(1); await expect(page.locator("#hint")).toContainText("will not attack you again");
+  await page.evaluate(() => { const f = window.__game.world.foes[0]; Object.assign(f, { spared: false, state: "kneel", t: 0, length: 9 }); }); await expect(page.locator("#hint")).toContainText(/kill him, and his coral mends a wound.*spare him, and he never attacks you again/s); expect((await state(page)).screen).toBe("play"); // only the first is held still
+});
+
+test("a choice that does not listen yet does not look ready, and what to do names the rope when it is there", async ({ page }) => {
+  await open(page); const card = page.locator(".choices button"), looks = () => card.first().evaluate((b) => Number(getComputedStyle(b).opacity));
+  await toKnees(page); await page.evaluate(() => { window.__looks = []; const at = setInterval(() => { const b = document.querySelector(".choices button"); if (b) window.__looks.push(Number(getComputedStyle(b).opacity)); if (window.__looks.length > 60) clearInterval(at); }, 20); window.__game.setInput({ strike: true }); }); await page.waitForTimeout(250); await page.evaluate(() => window.__game.setInput(null));
+  await on(page, "kneels"); await expect.poll(looks).toBe(1); expect(await page.evaluate(() => window.__looks[0])).toBeLessThan(0.6);
+  const now = (rope) => page.evaluate((rope) => { const g = window.__game; g.start(2); g.world.embers = 2; g.world.give.ropewalk = rope; g.menu.open("pause"); return document.querySelector(".aims").textContent; }, rope);
+  expect(await now(true)).toMatch(/climb the steps or the rope/); expect(await now(false)).toMatch(/climb the steps\./);
+});
+
+const TASK = { ca: [/manté encès un barri de Vesper/, /abans del tretzè toc/, /Ara: entra en una casa/], es: [/mantiene encendido un barrio de Vesper/, /antes del decimotercer toque/, /Ahora: entra en una casa/], en: [/keeps a district of Vesper alight/, /before the thirteenth stroke/, /Now: go into a house/] };
+test("what the night is for is said when it begins and is there in the pause and on the map, with the stroke, in three languages", async ({ page }) => {
+  for (const lang of ["ca", "es", "en"]) {
+    const errors = await open(page, `?lang=${lang}&seed=7`); await page.evaluate(() => window.__game.start(1)); await expect(page.locator("#line")).toContainText(TASK[lang][0]); await expect(page.locator("#strokes")).toContainText(/1 (de|of) 13/); await expect(page.locator("#strokes i.on")).toHaveCount(1);
+    await page.keyboard.press("Escape"); await on(page, "pause"); for (const words of TASK[lang]) await expect(page.locator(".aims")).toContainText(words); await page.keyboard.press("Escape"); await on(page, "play");
+    await page.evaluate(() => { const w = window.__game.world; w.foes = []; w.embers = 2; w.time = window.__game.tune.strokeSeconds * 6 + 1; }); await page.waitForFunction(() => window.__game.state.stroke === 7); await page.keyboard.press("Tab"); await on(page, "map"); await expect(page.locator(".aims")).toContainText(/7 (de|of) 13.*2 (de|of) 5/); await page.keyboard.press("Tab"); expect(errors).toEqual([]);
+  }
+  // Nothing of the turn before its night: that the city below is alive is found on the fourth.
+  for (const n of [1, 2, 3, 4]) { await page.evaluate((n) => { window.__game.start(n); window.__game.menu.open("pause"); }, n); await expect(page.locator(".aims")).not.toContainText(/alive|the light of a house/); await page.evaluate(() => window.__game.menu.close()); }
+  await page.evaluate(() => { window.__game.start(5); window.__game.menu.open("pause"); }); await expect(page.locator(".aims")).toContainText("the light of a house below");
+});
+
+test("the first Drowned is told for what he is, one spared on an earlier night steps aside, and one stands where another was killed", async ({ page }) => {
+  await open(page); const line = page.locator("#line"); await page.evaluate(() => { const g = window.__game; g.start(1); const w = g.world; Object.assign(w.lamp, { on: true, lit: true }); Object.assign(w.player, { x: 0, z: -30 }); w.time = 12; }); await expect(line).toContainText("He guards the light of these houses, and I have come to take it", { timeout: 20_000 });
+  await page.evaluate(() => { const g = window.__game; g.start(3); const w = g.world, f = w.foes.find((q) => q.id === "warden"); w.foes = [f]; Object.assign(f, { spared: true, before: true, again: false, state: "spared", x: 0, z: -40 }); Object.assign(w.lamp, { on: true, lit: true }); Object.assign(w.player, { x: 0, z: -35 }); }); await expect(line).toContainText("he lets me pass", { timeout: 20_000 }); await page.waitForFunction(() => Math.abs(window.__game.world.foes[0].x) > 0.7);
+  const again = () => page.evaluate(() => { const w = window.__game.world, f = w.foes[0]; Object.assign(f, { spared: false, again: true, state: "walk", notice: 0.9, x: w.player.x, z: w.player.z - 2.6, yaw: Math.PI, t: 0 }); });
+  await page.evaluate(() => { const g = window.__game; g.start(3); const w = g.world; w.foes = [w.foes.find((q) => q.id === "warden")]; Object.assign(w.lamp, { on: true, lit: true }); Object.assign(w.player, { x: 0, z: -30 }); }); await again(); await expect(line).toContainText("guards the light"); await again(); await expect(line).toContainText("I killed one here. Another stands in his place");
+});
+
+test("the dawn says what the night changed: embers, houses left dark, who was killed and who was spared, and a save from before has a dawn too", async ({ page }) => {
+  await open(page); await page.evaluate(() => { const g = window.__game; g.start(2, { bare: true }); const w = g.world; w.embers = 2; w.taken = 2; for (const id of ["candle", "cradle"]) w.homes[id] = { state: "taken", left: 0 }; const by = (id) => w.foes.find((f) => f.id === id); by("warden").state = "gone"; Object.assign(by("father"), { spared: true, state: "spared" }); Object.assign(w.player, { x: 0, z: 6.5 }); w.stroke = 9; w.time = g.tune.strokeSeconds * 9; });
+  await on(page, "dawn"); for (const words of ["Dawn 2: what last night changed", "Embers in the lantern: 2. Vesper needs 5", "Houses below that you left dark: 2", "Drowned you killed: 1. A stronger one will stand in the place of each", "Drowned you spared: 1. They will not attack you again"]) await expect(page.locator(".screen-dawn")).toContainText(words);
+  await page.evaluate(() => { const key = "thirteenth-bell.save", s = JSON.parse(localStorage.getItem(key)); delete s.now.report; s.now.hints = ["walk:0", "strike:0"]; localStorage.setItem(key, JSON.stringify(s)); }); const errors = await open(page); await press(page, "Continue"); await on(page, "talk"); expect(errors).toEqual([]);
 });

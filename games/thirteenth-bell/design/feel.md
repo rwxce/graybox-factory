@@ -56,3 +56,4 @@ Emitted by the sim (`w.events`) or by the menus. Size: s small, m medium, l larg
 | `shove` | whoever does not want to hurt pushes you: splash, shake, no red | a dull push, water |
 | `bump` | two bodies touch: ripple, small shake | cloth on armour |
 | `yields` | the one of night 1 lowers the sword | steel let down, a breath |
+| `passes` | one spared on an earlier night steps aside | a boot, a breath |

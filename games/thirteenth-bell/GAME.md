@@ -36,7 +36,7 @@ Five nights and a last bell, always in this order. Within a night you choose the
 It has a small flame of its own, apart from the embers. One press lights and raises it; another lowers it and puts it out. The first time of a story the whole gesture is seen (3 s): the arm comes up, the other hand strikes a match, brings it to the wick, it catches, the light grows. Later it takes under a second. A guard, a dodge or a strike comes first: the match goes out and she strikes another when the hand is free.
 
 - **Down** is a real state: the arm is out of the picture, the Drowned do not see her from afar and hear her less, and she is nearly blind. The embers stay inside, safe, but a wound still knocks one out.
-- **Every night begins at the steps with it down.** The moon is enough to see where one is there; the words say which key lights it until it is lit.
+- **Every night begins at the steps with it down.** The moon is enough to see where one is there; on night 1 the words say which key lights it until it is lit; later for some seconds only, because staying in the dark is a choice.
 - **Taking an ember** with it down: the lantern comes up to receive it and goes down again. The choice does not change.
 - **After a fall** it is as it was at the point one goes back to.
 - **In the living city** it does not catch: all the light there is theirs.
@@ -45,7 +45,7 @@ It has a small flame of its own, apart from the embers. One press lights and rai
 
 ## A night: thirteen strokes (18 s each, 3 min 54 at most)
 
-The bell is the clock; there is no timer on screen. From the ninth stroke the water rises: ankles, knees, waist. Wading is slow. At the thirteenth, the sea closes.
+The bell is the clock, and each stroke is shown as it rings. From the ninth stroke the water rises: ankles, knees, waist. Wading is slow. At the thirteenth, the sea closes.
 
 - **The lantern holds five embers.** Each one lights more of the street, shows you to the Drowned from further away and makes you slower. One more, or go home?
 - **Embers are in homes.** The nearest are poor pickings; the best are far from the steps. Taking one is a held gesture, three seconds with your back to the street, and the window goes dark.
@@ -102,7 +102,16 @@ Then one short scene with whoever is left. Story is also below, in the homes: a 
 
 Every verb is told on night 1 when it is first needed, and the words stay until it is done or no longer of use. **Controls** is a button of the title and of the pause; it shows the keys or the thumbs, whichever is in use.
 
-On a phone the look leans gently to the nearest Drowned while fighting. Nothing on screen but wounds: the embers, the water and the bell say the rest.
+On a phone the look leans gently to the nearest Drowned while fighting. On screen: the wounds when they matter, and **the stroke of the bell**, "Stroke 5 of 13" over a row of thirteen marks, for five seconds each time it rings and for good from the ninth. It replaces "nothing on screen but wounds": strangers 8 and 9 did not notice the first eight strokes.
+
+## Said in plain words *(asked for after playing it: "you never quite understand what is happening")*
+
+- **What tonight is for** is said when a night begins, before any lesson, and is always in the pause and on the map with the stroke and what to do now (`src/aim.js`). After 25 seconds with nothing to say, what to do now is said again. The rope is named beside the steps whenever it is there.
+- **Who the Drowned are:** Oda says it in the opening and Iria when the first one comes: they guard the light of those houses, and she has come to take it. That their city is alive is still found on night 4, and that Oda knew, on dawn 5.
+- **The first one on his knees** holds time still, with a card: what killing him brings and what sparing him brings. A hand still striking chooses nothing, and the buttons are faint until they listen. Later ones are decided with the hands, and the words say both again.
+- **What is chosen is seen:** one spared on an earlier night steps aside and she says why; where one was killed, she says that another stands in his place.
+- **Each dawn begins with what the night changed:** embers, houses left dark, killed, spared, districts dark or lost by name.
+- Night 1 teaches one thing at a time. Lowering the lantern waits for night 2, running for the late strokes, the pause for the first ember.
 
 **Looks and sounds like:** `design/look/look.md`, picture `design/look/refs/street.png`. Anime film: ink outlines, flat shadow on figures, painted backgrounds. Bell, water, breath; music only in Vesper and in the duel.
 **Plays on:** computer and phone, sideways first on phones. Catalan, Spanish, English. Measured with `node tools/length.mjs`: a night with its day is 4 to 5 minutes, and **the whole story about 20 minutes** for a careful player who knows the way, 28 if every night is used to its last second. The page was approved with 45 to 55, a guess that came out too long.
@@ -117,7 +126,7 @@ On a phone the look leans gently to the nearest Drowned while fighting. Nothing 
 7. Title, menus, sound, saving, three languages
 
 **Drawn by hand:** yes, 9 Codex pictures approved: a logo sheet and the logo, five portraits (Iria, Nil, Mother Oda, Corb, and one for the plan to name), two painted walls. The style picture was a tenth, already drawn.
-**Not in it:** open world, skill trees, crafting, multiplayer, recorded voices, generated video, gore. (There is one opening of 71 seconds, played in the engine: `src/film.js` is the list of shots, `src/view/cinema.js` shows them.)
+**Not in it:** open world, skill trees, crafting, multiplayer, recorded voices, generated video, gore. (There is one opening of 76 seconds, played in the engine: `src/film.js` is the list of shots, `src/view/cinema.js` shows them.)
 **The first grey box must answer:** with a full lantern and water at your knees, is it tense to turn round and guard one blow?
 **We rethink if:** fights in first person feel like guessing, or everyone goes home with two embers because a third is never worth it.
 
@@ -141,7 +150,7 @@ Pieces: hands, lantern and blade (the most careful, always in view); one rigged 
 ## Decisions
 
 - First person: the lantern and the blade are your two hands, so what you carry is always in view, and the water climbs *you*. The cost is that blows from behind are unseen: the Drowned are always heard first, and only one attacks at a time.
-- No timer on screen: the thirteen strokes are the clock.
+- No timer on screen: the thirteen strokes are the clock, and each is shown as it rings (since the strangers of 25 December).
 - Night 5 works because the player already knows the trade: the same gesture that took a light can give it back.
 - **A wound knocks an ember out of the lantern** (added while building). In simulated lives a greedy player lost almost nothing by staying: only the sea threatened them. Now a full lantern can be lost piece by piece, and turning round to guard with five embers is the tensest moment there is.
 - **Somebody rises when it is quiet** (added while building). The way home could be 110 seconds with nothing to decide; now it is 27 at most. Covering the lantern holds them down. Those who rise leave no healing coral.

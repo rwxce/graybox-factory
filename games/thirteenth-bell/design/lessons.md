@@ -72,3 +72,18 @@ Only what would help a completely different game. For `skills/learn-from-games`.
 - **`solid.mjs` takes about 1.2 s a place** in a city of 60,000 triangles: 291 places were six minutes without a word. In five parts at once it took one and a half. It should print as it goes, and take a part of the list.
 - **A film that hands over the control must already be the game**: the last shot is drawn by the game's own view with the night that waits. Two things still jumped: the water, which the rules only set on their first step, and the hints, hidden until then behind a dark veil.
 - **The seam of an angle is wherever the camera did not look before.** The painted sea was drawn by the angle round the eye, and its seam stood straight ahead as soon as a shot looked south.
+
+## From "you never quite understand what is happening"
+
+Asked for by the person after playing the published game. What I would change in the guides, for whoever chooses:
+
+- **A stranger's report about faults does not say what they understood.** Seven strangers had played this game and nobody had been asked who the enemy was. Ask the same few questions every time, after they have played and without telling them before: who are you, what for, who is that and why does he come, what follows from each choice, what do you do now, what changed because of you. A diary written at the moment keeps them honest. (`design/strangers/brief-understanding.md`; it could go in the stranger's brief of the kit.)
+- **A choice says what follows, not only which button.** "Finish it · lower the blade" was two buttons and no choice. And a choice that arrives during a fight is answered by the hand that was striking: the first one needs time held still.
+- **The clock of a game must be seen as well as heard.** Two strangers did not know that eight strokes had rung.
+- **Mood lines and plain lines are two jobs.** The allusive ones were liked and quoted; what was missing was one plain sentence for each: aim, enemy, choice, result. Nobody missed the lines that were replaced.
+- **Name somebody when he is in the picture**, not when the rules notice him.
+- **Two men with the same armour are one man for a stranger.** Say which one it is.
+- **What a choice changed has to be met again**: the spared one who steps aside was worth more than the line on the dawn card ("this made me happy, and it answers my doubt").
+- **A guard against a stray press has to be seen.** 0.8 s without listening kept the striking hand from choosing, and made a quick person think that the button was broken. What does not listen yet looks faint. The template's menus ignore the first 0.4 s of a screen in the same way.
+- **Every way out has the same name everywhere.** The rope was on the map, and all the words said "the steps": a stranger obeyed the words and drowned.
+- **A number says what it counts.** "3 left" came after the ribbons and was about embers.

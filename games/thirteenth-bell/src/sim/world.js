@@ -66,7 +66,7 @@ export function createNight(run, night, rnd) {
     for (const p of POSTS) if (p.night <= night) {
       const spared = run.spared.includes(p.id), again = run.finished.includes(p.id), [x, z] = p.at[0];
       // Where one was ended another stands, harder. A spared one is still there, and lets you by.
-      w.foes.push(foe({ ...p, need: p.need + (again ? 1 : 0), armour: again ? (p.armour + 1) % 3 : p.armour, spared, state: spared ? "spared" : "idle", length: 2 + rnd() * 4, x, z, yaw: rnd() * 6.28 }));
+      w.foes.push(foe({ ...p, need: p.need + (again ? 1 : 0), armour: again ? (p.armour + 1) % 3 : p.armour, spared, again: again && !spared, before: spared, state: spared ? "spared" : "idle", length: 2 + rnd() * 4, x, z, yaw: rnd() * 6.28 }));
     }
     if (night === 1) w.foes.push(foe({ id: "watcher", teacher: true, need: 99, spared: learnt(w), state: learnt(w) ? "spared" : "wait", x: 0, z: -74.6, yaw: Math.PI, at: [byDoor("wax")] })); // somebody looks at you from the end of the street, and then comes
   }
@@ -233,14 +233,14 @@ function fight(w, input, dt) {
 export const guards = (p, f) => facing(p, f) < 1.15;
 const facing = (a, b) => Math.abs(turn(yawTo(a, b) - a.yaw));
 function land(w) {
-  const p = w.player, f = w.foes.filter((q) => !q.spared && !["gone", "ending", "spared"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75).sort((a, b) => (b.state !== "kneel") - (a.state !== "kneel") || facing(p, a) - facing(p, b))[0]; // while another stands, no cut falls on the one who kneels
+  const p = w.player, f = w.foes.find((q) => q.id === w.swing.sure && q.state === "kneel") ?? w.foes.filter((q) => !q.spared && !["gone", "ending", "spared"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75).sort((a, b) => (b.state !== "kneel") - (a.state !== "kneel") || facing(p, a) - facing(p, b))[0]; // while another stands, no cut falls on the one who kneels
   if (!f) {
     const calm = w.foes.find((q) => q.spared && !["gone", "ending"].includes(q.state) && far(p, q) < REACH && facing(p, q) < 0.75);
     if (calm) { w.swing.stun = 0.35; say(w, "clang", { x: calm.x - (calm.x - p.x) * 0.25, z: calm.z - (calm.z - p.z) * 0.25, y: 1.25 }, { peace: true }); } return;
   }
-  const at = { x: f.x - (f.x - p.x) * 0.25, z: f.z - (f.z - p.z) * 0.25, y: 1.25 };
+  w.swing.sure = null; const at = { x: f.x - (f.x - p.x) * 0.25, z: f.z - (f.z - p.z) * 0.25, y: 1.25 };
   if (f.state === "kneel" && f.t < 0.9) return;
-  if (f.state === "kneel") { go(f, "ending", 1.6); w.finished++; if (!f.risen) w.wounds = Math.max(0, w.wounds - 1); w.decisions++; say(w, "finish", at, { id: f.id }); return; }
+  if (f.state === "kneel") { const mends = !f.risen && w.wounds > 0; go(f, "ending", 1.6); w.finished++; if (!f.risen) w.wounds = Math.max(0, w.wounds - 1); w.decisions++; say(w, "finish", at, { id: f.id, mends }); return; }
   if (exposed(f) || !hunting(f)) return crack(w, f, at);
   // Coral that is not open turns the blade.
   w.swing.stun = 0.35; w.breath = Math.max(0, w.breath - 8); say(w, "clang", at);
@@ -297,6 +297,13 @@ export function handFor(w) {
   if (w.give.ropewalk && !w.sealed && ropeNear(p, r, 3.2)) return { kind: "rope", id: "rope", need: 1.6 };
   return null;
 }
+function spare(w, f) { f.spared = true; w.spared++; w.decisions++; go(f, "spared", 2.4); say(w, "spare", f, { id: f.id }); }
+/** The first one on his knees is decided on a card, with time held still (main.js). What is chosen there is done here with the same hand. */
+export function decide(w, id, kill) {
+  const f = w.foes.find((q) => q.id === id); if (f?.state !== "kneel") return;
+  w.events.length = 0; w.can = null; /* the choice is over: the words of it must not come back for a frame */ if (!kill) return spare(w, f);
+  f.t = Math.max(f.t, 0.9); Object.assign(w.swing, { t: 0, hit: false, side: -w.swing.side, sure: id, at: null, stun: 0 }); w.guard.up = false; say(w, "swing", w.player);
+}
 function hands(w, input, dt) {
   const h = w.hand, can = handFor(w); w.can = can;
   const here = homeAt(w.player.x, w.player.z);
@@ -313,7 +320,7 @@ function hands(w, input, dt) {
   if (h.kind !== can.kind || h.id !== can.id) { const k = h.kept; Object.assign(h, { kind: can.kind, id: can.id, t: k && k.kind === can.kind && k.id === can.id ? k.t : 0, need: can.need, kept: null }); say(w, "reach"); }
   h.t += dt; if (h.t < h.need) return; h.done = can.kind; w.can = null; // done: nothing to offer until the next look
   const kind = h.kind, id = h.id; h.kind = null; h.t = 0;
-  if (kind === "spare") { const f = w.foes.find((q) => q.id === id); f.spared = true; w.spared++; w.decisions++; go(f, "spared", 2.4); say(w, "spare", f, { id }); return; }
+  if (kind === "spare") return spare(w, w.foes.find((q) => q.id === id));
   if (kind === "rope") return finish(w, "rope");
   const q = w.homes[id], home = HOMES.find((x) => x.id === id), at = { ...home.hearth, y: 1 };
   w.decisions++;
@@ -372,7 +379,9 @@ function think(w, f, dt) {
     case "spared":
       if (f.captain && f.t > f.length) go(f, "gone");
       if (f.teacher && f.t > 1.2) { const to = { x: f.at[0][0], z: f.at[0][1] }; f.leaves = far(f, to) > 1; if (f.leaves) { walkTo(w, f, to, tune.foeWalk * 1.15, dt); return; } } // he goes and stands by a lit door
-      if (d < 9) look(f, yawTo(f, p), 1.2 * dt); return;
+      if (d < 9) look(f, yawTo(f, p), 1.2 * dt);
+      if (f.before && !f.passed && d < 7 && inView(p, f) && sees(f, p, w.night)) { const right = turn(yawTo(p, f) - p.yaw) <= 0 ? 1 : -1; f.passed = true; f.aside = 0; f.off = { x: Math.cos(p.yaw) * right, z: -Math.sin(p.yaw) * right }; say(w, "passes", f, { id: f.id }); } // spared on an earlier night: he makes way, and is seen to
+      if (f.passed && f.aside < 1.1) { f.aside += dt; slide(f, f.off.x * dt, f.off.z * dt, w.night, BODY); } return;
     case "ending": if (f.t > f.length + 3) go(f, "gone"); return;
     case "kneel": if (f.t > f.length) { f.breaks = Math.max(0, f.breaks - 1); go(f, "rest", 0.8); say(w, "rises", f); } return;
     case "open": if (f.t > f.length) go(f, "circle", 0.5); return;

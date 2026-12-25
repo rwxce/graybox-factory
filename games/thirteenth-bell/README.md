@@ -6,7 +6,7 @@ A first-person story with the look of an anime film, for desktop and mobile brow
 
 ## Play
 
-A new story begins with an opening of 71 seconds; Space, Enter, Esc or its button skips it, and the title shows it again.
+A new story begins with an opening of 76 seconds; Space, Enter, Esc or its button skips it, and the title shows it again.
 
 Use a current browser with sound on. From this directory run `npm ci` and `npm run dev -- --host`, then open the URL Vite prints. For a standalone copy run `npm run build` and open `dist/ThirteenthBell.html`; everything is inside the file.
 

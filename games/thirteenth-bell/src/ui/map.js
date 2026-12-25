@@ -14,6 +14,8 @@ const MARKS = {
   },
   /** Steps going up. */
   out(g, x, y) { circle(g, x, y, 11); g.fillStyle = PALE; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(x - 6, y + 5); for (const [i, j] of [[-2.5, 5], [-2.5, 1.5], [1, 1.5], [1, -2], [4.5, -2], [4.5, -5.5]]) g.lineTo(x + i, y + j); g.lineWidth = 2.4; g.stroke(); },
+  /** A rope with its knots. */
+  rope(g, x, y) { circle(g, x, y, 11); g.fillStyle = PALE; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x, y + 8); for (const k of [-4, 0.5, 5]) { g.moveTo(x - 3.5, y + k + 1.2); g.lineTo(x + 3.5, y + k - 1.2); } g.lineWidth = 2.2; g.stroke(); },
   foe(g, x, y) { circle(g, x, y, 5.5); g.fillStyle = PALE; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); },
   spared(g, x, y) { circle(g, x, y, 5); g.strokeStyle = INK; g.lineWidth = 4.5; g.stroke(); g.strokeStyle = PALE; g.lineWidth = 2; g.stroke(); },
   ember(g, x, y) { g.fillStyle = LIGHT; g.fillRect(x - 8, y - 8, 16, 16); g.strokeStyle = PALE; g.lineWidth = 1.5; g.strokeRect(x - 8, y - 8, 16, 16); circle(g, x, y, 2.8); g.fillStyle = INK; g.fill(); },
@@ -44,10 +46,10 @@ export function drawMap(canvas, { night, homes, foes, player, archive, harbour, 
   const posts = harbour ? foes.filter((f) => !["gone", "ending"].includes(f.state)) : [], calm = (f) => ["idle", "walk", "search", "wait"].includes(f.state);
   for (const f of posts) if (!f.spared && calm(f) && f.at?.length > 1) { g.strokeStyle = "rgba(240,231,211,.6)"; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); for (const [x, z] of f.at) g.lineTo(...at(x, z)); g.stroke(); g.setLineDash([]); }
   for (const f of posts) put(f.spared ? "spared" : "foe", f.x, f.z); // where he is now, not where he was put: one who has left his post for her is beside her
-  if (!own) { put("out", 0, EXIT.z); if (ropewalk && ROPES[night]) put("out", ROPES[night].x, ROPES[night].z); }
+  if (!own) { put("out", 0, EXIT.z); if (ropewalk && ROPES[night]) put("rope", ROPES[night].x, ROPES[night].z); }
   if (player) { const s = Math.sin(player.yaw), c = Math.cos(player.yaw); put("you", player.x, player.z, upright ? Math.atan2(-c, -s) : Math.atan2(s, -c), 62); }
   if (!own && words.out) { // the way out says so itself
     g.font = `600 14px ${getComputedStyle(document.body).fontFamily}`; g.textBaseline = "middle"; const [x, y] = at(0, EXIT.z), long = g.measureText(words.out).width, from = Math.min(W - long - 6, x - long / 2), to = upright ? [x + 18 + long < W ? x + 18 : x - 18 - long, y] : [from, y + (from < at(0, -8)[0] ? 9.7 * k + 13 : 3 * k + 17)]; // below the last homes when it reaches as far as them
     g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = SEA; g.strokeText(words.out, ...to); g.fillStyle = PALE; g.fillText(words.out, ...to); }
-  return ["you", "out", "own", "ember", "foe", "spared"].filter((m) => marks.has(m));
+  return ["you", "out", "rope", "own", "ember", "foe", "spared"].filter((m) => marks.has(m));
 }
