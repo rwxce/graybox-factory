@@ -8,7 +8,7 @@ export function aimOf(run, w) {
   if (w.night === "tower") return { aim: "aimTower", back: null, now: null, vars };
   if (w.alive) return { aim: "aimAlive", back: null, now: null, vars };
   const now = w.stroke >= tune.riseFrom ? "nowBack" : w.embers >= LANTERN ? "nowFull" : w.embers >= vars.d ? "nowEnough" : w.embers > 0 ? "nowMore" : "nowSeek";
-  return { aim: w.night >= 5 ? "aimKnow" : "aimUp", back: "aimBack", now, vars }; // what the embers are is only known from the fifth night
+  return { aim: w.night >= 5 ? "aimKnow" : w.night > 1 ? "aimShare" : "aimUp", back: "aimBack", now, vars }; // what the embers are is only known from the fifth night
 }
 /** The lines of a dawn: what last night changed. Each: [key of strings.js, vars]. names: how districts are called. */
 export function changesOf(run, name) {

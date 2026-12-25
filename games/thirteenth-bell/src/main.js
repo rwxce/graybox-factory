@@ -161,7 +161,7 @@ function teach(w) {
 /** A lesson that nobody has to answer is told for so many seconds in all. */
 const lasts = (k, seconds) => { did.shown[k] = (did.shown[k] ?? 0) + frameTime; if (did.shown[k] > seconds) { mark(k); return false; } return true; };
 /** Is it time to say how the lantern is lit? At the top of the steps until it is done; later when she has been in the dark for long and nobody is near. */
-const wantsLight = (w) => !w.alive && !w.lamp.on && !w.hand.kind && w.time > 0.8 && ((!did.lit && (w.night === 1 || w.time < 12)) || (did.dark > 12 && did.dark < 20 && !w.foes.some((q) => !["gone", "spared"].includes(q.state) && Math.hypot(q.x - w.player.x, q.z - w.player.z) < 24)));
+const wantsLight = (w) => !w.alive && !w.lamp.on && !w.hand.kind && w.time > 0.8 && ((!did.lit && (w.night === 1 || w.time < 12)) || (did.lit && did.dark > 12 && did.dark < 20 && !w.foes.some((q) => !["gone", "spared"].includes(q.state) && Math.hypot(q.x - w.player.x, q.z - w.player.z) < 24)));
 /** What she has done with her own legs, eyes and hands, so that no lesson outlives its use. */
 function practise(w) {
   const p = w.player, d = did, step = Math.hypot(p.x - d.x, p.z - d.z); if (step < 1) d.walked += step; d.turned += Math.abs(Math.atan2(Math.sin(p.yaw - d.yaw), Math.cos(p.yaw - d.yaw))); Object.assign(d, { x: p.x, z: p.z, yaw: p.yaw, dark: w.lamp.on ? 0 : d.dark + DT, lit: d.lit || w.lamp.lit });
