@@ -46,7 +46,7 @@ export class Hearth {
   }
   draw() {
     const c = this.canvas, w = c.width * (this.to - this.from), left = c.width * this.from, h = c.height, g = c.getContext('2d')!; g.clearRect(0, 0, c.width, h)
-    const n = Math.max(1, this.guests.length), slim = this.guests.every((q) => HEADS[q.id].hr < 0.2), size = Math.min(h * (n > 2 ? 0.93 : 1), (w / n) * (n > 1 ? slim ? 2.2 : 1.42 : 1)) // narrow old men may stand closer
+    const n = Math.max(1, this.guests.length), slim = this.guests.every((q) => HEADS[q.id].hr < 0.2), size = Math.min(h * 0.93, /* room above for a hat that nods */ (w / n) * (n > 1 ? slim ? 2.2 : 1.42 : 1)) // narrow old men may stand closer
     // Whoever talks stands in front.
     for (const q of [...this.guests].sort((a, b) => +a.talking - +b.talking)) this.one(g, q, left + q.x * w, h, size * (HEADS[q.id].small ?? 1) * (n > 1 && q.talking ? 1.04 : 1), 0)
     if (this.peek && this.peek.up > 0.01) { const s = Math.min(size, h) * 0.82; this.one(g, this.peek, (c.width + s * 0.62) * (1 - this.peek.up) + Math.min(left + w - s * 0.16, c.width - s * 0.44) * this.peek.up, h * 0.97, s, -12)

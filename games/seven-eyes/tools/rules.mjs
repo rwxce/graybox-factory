@@ -19,6 +19,9 @@ for (const id of list) for (const v of FILES[id].variants === 2 ? [0, 1] : [0]) 
   const middle = (p) => { const s = spots(p).filter((q) => q.ok); return s[s.length >> 1] ?? { room: null, t: 0 } }
   c.rungs.forEach((r, i) => {
     three(r.claim, `claim ${i + 1}`, 10); if (!r.proofs.length) say(`rung ${i + 1} has no proof`); if (!r.picture.length) say(`rung ${i + 1} has no picture`)
+    // What the player is told to tap is a proof, said in few words; tapped too soon it costs nothing.
+    if (!r.ask) say(`rung ${i + 1} does not say what to tap`); else { three(r.ask.text, `ask ${i + 1}`, 12); if (!r.proofs.some((p) => p.thing === r.ask.thing)) say(`rung ${i + 1}: told to tap ${r.ask.thing}, which proves nothing`)
+      for (let t = 0; t < c.seconds; t += 0.25) for (const room of c.rooms) { const q = sim.newGame(0, { n: 1, cases: [id] }); q.run.rung = i; const got = sim.point(q, c, r.ask.thing, room.id, t).kind; if (got === 'nothing') { say(`rung ${i + 1}: ${r.ask.thing} at ${t} costs an eye although it was asked for`); break } } }
     for (const p of r.proofs) {
       const s = spots(p), seen = s.filter((q) => q.ok).length / 10, need = p === r.proofs[0] ? 1.45 : 0.45; if (seen < need) say(`rung ${i + 1}: ${p.thing} is in view and proof for only ${seen.toFixed(1)} s`); if (p.to > c.seconds) say(`rung ${i + 1}: ends after the scene`)
       const part = p.thing.split(':')[1]; if (part && !HELD[String(s.find((q) => q.held)?.held).split(':')[0]]) say(`no name for what ${p.thing} is`)
