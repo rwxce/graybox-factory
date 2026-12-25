@@ -91,8 +91,9 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     node = el("section", { className: `screen screen-${name}`, tabIndex: -1 }, BUILD[name]()); node.setAttribute("aria-label", name); root.append(node); node.focus({ preventScroll: true });
   }
   function open(name, about) { if (about) data[name] = { at: 0, ...about }; stack.push(name); show(); }
+  let waiting = 0;
   /** Instead of whatever was open. After an action the screen ignores the first moments: that click was for the game. */
-  function only(name, about, { wait = 400 } = {}) { stack.length = 0; open(name, about); lockedUntil = performance.now() + wait; }
+  function only(name, about, { wait = 400 } = {}) { stack.length = 0; open(name, about); lockedUntil = performance.now() + wait; clearTimeout(waiting); root.toggleAttribute("data-waiting", true); waiting = setTimeout(() => root.toggleAttribute("data-waiting", false), wait); }
   function back() { stack.pop(); if (stack.at(-1) === undefined) act.resumed(); show(); }
   function resume() { stack.pop(); show(); if (!stack.length) act.resumed(); }
   function close() { stack.length = 0; show(); }

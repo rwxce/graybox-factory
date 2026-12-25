@@ -1,5 +1,5 @@
 // The story from the title to its ends, and the frame. The rules are in src/sim, the picture in src/view, the sound in src/audio.
-import { aimOf, changesOf } from "./aim.js";
+import { aimOf as aimKeys, changesOf } from "./aim.js";
 import { createFeel } from "./feel.js";
 import { LENGTH, SHOTS, fadeAt, lineAt, shotAt, soundsIn } from "./film.js";
 import { createInput } from "./input.js";
@@ -65,7 +65,7 @@ const act = {
   /** The last point again, or the steps where the night began. */
   back(first = false) { menu.close(); input.mouse.grab(); if (first) points.length = 1; const since = world; begin(back(points.at(-1), since && since.night === points[0].night ? since : null)); tries++; save(run, points); },
   /** What there is to do, for the pause and the map: a list of lines. */
-  aims() { if (!world || !run) return null; const { aim, back, now, vars } = aimOf(run, world); return { stroke: back ? t("strokeOf", { n: Math.max(1, world.stroke) }) : "", aim: t(aim, vars), back: back ? t(back) : "", now: now ? t(now, vars) : "" }; },
+  aims() { if (!world || !run) return null; const { aim, back, now, vars } = aimOf(run, world); return { stroke: back ? t("strokeOf", { n: Math.max(1, world.stroke) }) : "", aim: t(aim, vars), back: back ? t(back, vars) : "", now: now ? t(now, vars) : "" }; },
   changes: () => changesOf(run, (d) => t(d)),
   /** The first one on his knees: what she decided on the card is done by her hand. */
   decide(kill) { const { id } = menu.data.kneels; menu.close(); input.letGo(); input.mouse.grab(); if (!world) return; decide(world, id, kill); for (const e of world.events.splice(0)) hear(e, world); },
@@ -99,7 +99,8 @@ function night(n, w = null) {
   run.phase = "night"; run.night = n; points = []; tries = 0; save(run); begin(w ?? nightOf(run, n), !!w); tellAim();
 }
 /** A night begins with what it is for, and nothing else is told until it has been read. */
-function tellAim() { const { aim, back, vars } = aimOf(run, world); hud.say(`${t(aim, vars)} ${t(back)}`, t("night", { n: world.night })); did.aim = true; }
+const aimOf = (r, w) => { const a = aimKeys(r, w); return { ...a, vars: { ...a.vars, way: t(a.vars.way) } }; };
+function tellAim() { const { aim, back, vars } = aimOf(run, world); hud.say(`${t(aim, vars)} ${t(back, vars)}`, t("night", { n: world.night })); did.aim = true; }
 function alive() { run.phase = "alive"; save(run); begin(createAlive(run, rngOf(run.seed))); hud.say(pick(LINES.aliveStart, settings.lang), "", 4); }
 function dawn(again = false) { if (!again) save(run); if (run.report) { mode = "talk"; hud.clear(); world = null; stage = { place: "wall", about: { scene: "day", run } }; menu.only("dawn", { n: run.night, then: () => morning(again) }); } else morning(again); }
 function morning(again) { talk(`day${run.night}`, () => { mode = "day"; stage = { place: "wall", about: { scene: "day", run } }; menu.only("day", { run, given: new Set() }); }); if (again) save(run); }
@@ -144,7 +145,7 @@ function teach(w) {
   if (w.can?.kind === "take" && !w.seen) return hud.hint("hTake", names); if (w.can?.kind === "give" && !w.seen) return hud.hint("hGive", names);
   if (did.aim && !w.seen && !w.lamp.on) { if (hud.busy) return; did.aim = false; } // what the night is for is read first
   if (hud.told) return; // an answer to something just done stays until it has been read
-  if (w.lamp.lit && !w.seen && (w.stroke === tune.riseFrom || (w.stroke === 12 && !w.sealed)) && w.time % tune.strokeSeconds < 6) return hud.hint(w.stroke === 12 ? "hLast" : w.give.ropewalk && !w.sealed && w.night > 1 ? "hBackRope" : "hBack"); // the sea does not wait for a lesson to be learnt
+  if (w.lamp.lit && !w.seen && (w.stroke === tune.riseFrom || (w.stroke === 12 && !w.sealed)) && w.time % tune.strokeSeconds < 6) return hud.hint(w.stroke === 12 ? "hLast" : w.give.ropewalk && !w.sealed ? "hBackRope" : "hBack"); // the sea does not wait for a lesson to be learnt
   if (wantsLight(w)) return hud.hint("hLight", names); if (w.lamp.on ? w.lamp.t < lampTimes(w.lamp).end : !did.lit && w.night === 1) return; // the lantern is told first, and nothing else while both hands are at it
   if (w.lamp.on && !w.lamp.lit) return; // she is lighting it: that is what there is to look at
   if (w.night === 1 && !w.seen && !knows(w)) { if (once("walk")) return hud.hint("hWalk", names); if (once("look")) return hud.hint("hLook", names); if (!w.taken && once("lights") && lasts("lights", 7)) return hud.hint("hLights"); }
@@ -154,7 +155,7 @@ function teach(w) {
   if (w.night === 1 && knows(w) && !w.taken && !w.seen) return hud.hint("hLights"); if (w.night === 2 && w.time > 3 && w.time < 10 && once("map", 1)) return hud.hint("hMap", names);
   if (w.sealed && w.give.ropewalk && !w.seen && Math.hypot(p.x - ROPES[w.night].x, p.z - ROPES[w.night].z) < 5) return hud.hint("hCut");
   if (w.night <= 2 && w.stroke >= 5 && !w.seen && once("run", 1)) { if (w.time % tune.strokeSeconds < 5) return hud.hint(input.used === "touch" ? "hRunTouch" : "hRunKeys"); }
-  if (w.stroke === 12 && !w.sealed && w.time % tune.strokeSeconds < 6) return hud.hint("hLast"); if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint(w.give.ropewalk && !w.sealed && w.night > 1 ? "hBackRope" : "hBack"); void learnt;
+  if (w.stroke === 12 && !w.sealed && w.time % tune.strokeSeconds < 6) return hud.hint("hLast"); if (w.stroke === tune.riseFrom && w.time % tune.strokeSeconds < 6) return hud.hint(w.give.ropewalk && !w.sealed ? "hBackRope" : "hBack"); void learnt;
   // Nothing has been said for a while: whoever does not know what to do is told it again.
   if (w.night !== "tower" && !w.seen && !w.hand.kind && (did.quiet += frameTime) > 25) { if (did.quiet > 31) did.quiet = 0; const { now, vars } = aimOf(run, w); hud.hint(now, vars); }
 }

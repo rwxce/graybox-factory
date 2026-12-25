@@ -84,3 +84,6 @@ Asked for by the person after playing the published game. What I would change in
 - **Name somebody when he is in the picture**, not when the rules notice him.
 - **Two men with the same armour are one man for a stranger.** Say which one it is.
 - **What a choice changed has to be met again**: the spared one who steps aside was worth more than the line on the dawn card ("this made me happy, and it answers my doubt").
+- **A guard against a stray press has to be seen.** 0.8 s without listening kept the striking hand from choosing, and made a quick person think that the button was broken. What does not listen yet looks faint. The template's menus ignore the first 0.4 s of a screen in the same way.
+- **Every way out has the same name everywhere.** The rope was on the map, and all the words said "the steps": a stranger obeyed the words and drowned.
+- **A number says what it counts.** "3 left" came after the ribbons and was about embers.

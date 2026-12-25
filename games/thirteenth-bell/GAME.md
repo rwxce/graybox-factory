@@ -106,9 +106,9 @@ On a phone the look leans gently to the nearest Drowned while fighting. On scree
 
 ## Said in plain words *(asked for after playing it: "you never quite understand what is happening")*
 
-- **What tonight is for** is said when a night begins, before any lesson, and is always in the pause and on the map with the stroke and what to do now (`src/aim.js`). After 25 seconds with nothing to say, what to do now is said again.
+- **What tonight is for** is said when a night begins, before any lesson, and is always in the pause and on the map with the stroke and what to do now (`src/aim.js`). After 25 seconds with nothing to say, what to do now is said again. The rope is named beside the steps whenever it is there.
 - **Who the Drowned are:** Oda says it in the opening and Iria when the first one comes: they guard the light of those houses, and she has come to take it. That their city is alive is still found on night 4, and that Oda knew, on dawn 5.
-- **The first one on his knees** holds time still, with a card: what killing him brings and what sparing him brings. A hand still striking chooses nothing. Later ones are decided with the hands, and the words say both again.
+- **The first one on his knees** holds time still, with a card: what killing him brings and what sparing him brings. A hand still striking chooses nothing, and the buttons are faint until they listen. Later ones are decided with the hands, and the words say both again.
 - **What is chosen is seen:** one spared on an earlier night steps aside and she says why; where one was killed, she says that another stands in his place.
 - **Each dawn begins with what the night changed:** embers, houses left dark, killed, spared, districts dark or lost by name.
 - Night 1 teaches one thing at a time. Lowering the lantern waits for night 2, running for the late strokes, the pause for the first ember.

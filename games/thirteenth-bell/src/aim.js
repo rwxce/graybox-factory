@@ -1,10 +1,11 @@
 // What there is to do, in plain words, from the state of the night: said when a night begins, and always there in the pause and on the map.
 import { LANTERN, NIGHTS, alive } from "./sim/run.js";
+import { ROPES } from "./sim/map.js";
 import { tune } from "./tuning.js";
 
-/** { aim: what tonight is for, back: when to return, now: what to do this minute, vars }. Each is a key of strings.js, or null. */
+/** { aim: what tonight is for, back: when to return, now: what to do this minute, vars }. Each, and vars.way, is a key of strings.js, or null. */
 export function aimOf(run, w) {
-  const vars = { n: w.embers, d: alive(run).length };
+  const rope = w.give.ropewalk && !w.sealed && ROPES[w.night], vars = { n: w.embers, d: alive(run).length, way: rope ? "wayRope" : "waySteps" };
   if (w.night === "tower") return { aim: "aimTower", back: null, now: null, vars };
   if (w.alive) return { aim: "aimAlive", back: null, now: null, vars };
   const now = w.stroke >= tune.riseFrom ? "nowBack" : w.embers >= LANTERN ? "nowFull" : w.embers >= vars.d ? "nowEnough" : w.embers > 0 ? "nowMore" : "nowSeek";
