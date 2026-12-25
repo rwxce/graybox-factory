@@ -8,6 +8,8 @@ import { AFTER_BUCKET, BACK_AGAIN, BUCKET, INTRO, NIGHT_DATE, NIGHT_NAME, ORDERS
 import { S } from './strings.ts'
 import { LANGS, saveSettings, settings, tr, type Lang } from './settings.ts'
 import { button, close, closeAll, h, open, sprite, topScreen } from './ui/screens.ts'
+import { CASE as GUIDED } from './ui/guide.ts'
+import { reveal, shut } from './ui/blink.ts'
 import { fumera } from './ui/fumera.ts'
 import { load, save } from './save.ts'
 import { emit } from './events.ts'
@@ -72,24 +74,26 @@ export class Road {
   }
 
   // ---- The nights
-  fresh() { const was = load(); this.game = newGame(was ? 1 + Math.floor(Math.random() * 1e9) : 0, plan(1)); this.keep(); closeAll(); void this.night() }
+  fresh() { settings.taught = settings.taught.replace('guide ', ''); saveSettings(); const was = load(); this.game = newGame(was ? 1 + Math.floor(Math.random() * 1e9) : 0, plan(1)); this.keep(); closeAll(); void this.night() }
   resume(g: Game) {
     this.game = g; closeAll()
     if (g.over === 'won') { const p = NIGHTS.find((x) => x.n === g.night + 1); if (!p) { void this.morning(); return } startNight(g, p) }
     if (g.over === 'lost') { washAndRepeat(g, plan(g.night)) }
     if (g.queue.length === plan(g.night).cases.length && !g.run.rung && !g.tries) void this.night(); else void this.seat()
   }
-  private smoke() { const s = $('#smoke'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go') }
+  /** Fumera blinks: it answers with the lids shut, and they open once the next one is in place. */
+  private async blink() { this.table.hush(); await shut(this.table.speed); setTimeout(() => void this.table.placed.catch(() => {}).then(() => setTimeout(reveal, 160 / this.table.speed))) }
   async night() {
-    this.turn++; const live = this.live, g = this.game!; this.phase = 'intro'; this.keep(); this.table.beam.set(g.eyes); emit('night', g.night); setMusic('case'); this.smoke()
+    this.turn++; const live = this.live, g = this.game!; this.phase = 'intro'; this.keep(); this.table.beam.set(g.eyes); emit('night', g.night); setMusic('case'); await this.blink(); if (!live()) return
     const sign = h('div', 'sign', h('b', '', tr(NIGHT_NAME[g.night])), h('span', '', tr(NIGHT_DATE[g.night]))); $('#game').append(sign); setTimeout(() => sign.remove(), 2900)
     await this.table.talk(['page'], INTRO[g.night]); if (!live()) return
     this.orders(() => { if (live()) void this.seat() })
   }
   /** The next one in the queue comes to the fire. */
   async seat() {
-    this.turn++; const g = this.game!; this.phase = 'case'; this.keep(); setMusic(g.queue[0] === 'reis' ? 'kings' : 'case'); this.smoke()
+    this.turn++; const live = this.live, g = this.game!; this.phase = 'case'; this.keep(); setMusic(g.queue[0] === 'reis' ? 'kings' : 'case'); await this.blink(); if (!live()) return
     const f = FILES[g.queue[0]], v = variantOf(g, f), def = f.make(v), again = g.back?.includes(def.id) && !g.run.rung
+    this.table.guide.begin(def.id === GUIDED && !settings.taught.includes('guide '))
     await this.table.enter(g, def, v, again ? [{ who: def.who[0], mood: 'sulk', text: BACK_AGAIN, wait: 0.5 }] : [])
   }
   private async closed(v: Verdict, j: Judged) {
@@ -117,7 +121,7 @@ export class Road {
       opening: [], rungs: [], right: 'present', coal: [], present: [], reprimand: [], ending: { present: none, coal: none } }
   }
   private async nightDone() {
-    this.turn++; const live = this.live, g = this.game!; this.phase = 'night'; this.smoke(); setMusic('thinking'); await this.table.film(this.letter(), { loop: true }); if (!live()) return
+    this.turn++; const live = this.live, g = this.game!; this.phase = 'night'; setMusic('thinking'); await this.blink(); if (!live()) return; await this.table.film(this.letter(), { loop: true }); if (!live()) return
     const s = g.seals[g.night]!, last = g.night === 4, el = h('div', 'paper sealed', h('h2', '', `${tr(W.nightDone)}: ${tr(NIGHT_NAME[g.night])}`), sprite('seal', s, 'stamp'), h('p', '', tr(s === 'wax' ? (g.crumbs ? W.wax : W.waxPlain) : W[s])))
     emit('seal', s); el.append(button(last ? W.toMorning : W.toNext, () => { close('sealed'); const p = NIGHTS.find((x) => x.n === g.night + 1); if (last || !p) { void this.morning(); return } startNight(g, p); void this.night() }, 'main')); open('sealed', h('div', 'veil half', el))
   }
@@ -131,13 +135,13 @@ export class Road {
     await new Promise<void>((ok) => { const b = button(W.goOn, () => ok(), 'main'); el.append(b); el.classList.add('rest') }); close('glasses')
   }
   async morning() {
-    this.turn++; const live = this.live, g = this.game!; this.phase = 'morning'; setMusic('morning'); emit('ending'); this.smoke()
+    this.turn++; const live = this.live, g = this.game!; this.phase = 'morning'; setMusic('morning'); emit('ending'); await this.blink(); if (!live()) return
     const sign = h('div', 'sign', h('b', '', tr(W.morning)), h('span', '', tr(W.skip))); $('#game').append(sign); setTimeout(() => sign.remove(), 2900); await this.table.hold(1500); if (!live()) return
     for (const id of NIGHTS.flatMap((n) => n.cases)) {
       const c = g.closed[id]; if (!c || id === 'reis') continue
-      const d = FILES[id].make(c.variant); this.smoke(); await this.table.film(this.house(d, c.verdict), { faces: who(d, c.verdict).slice(0, 2), mood: c.verdict === 'present' ? 'smile' : c.right ? 'smug' : 'sweet', text: tr(d.ending[c.verdict]) }); if (!live()) return
+      const d = FILES[id].make(c.variant); await this.blink(); if (!live()) return; await this.table.film(this.house(d, c.verdict), { faces: who(d, c.verdict).slice(0, 2), mood: c.verdict === 'present' ? 'smile' : c.right ? 'smug' : 'sweet', text: tr(d.ending[c.verdict]) }); if (!live()) return
     }
-    const r = g.closed.reis?.verdict ?? 'present'; this.smoke(); await this.table.film(this.own(), { text: tr(FILES.reis.make(0).ending[r]) }); if (!live()) return
+    const r = g.closed.reis?.verdict ?? 'present'; await this.blink(); if (!live()) return; await this.table.film(this.own(), { text: tr(FILES.reis.make(0).ending[r]) }); if (!live()) return
     g.finished = true; this.keep(); this.end()
   }
   private house(d: Case, v: Verdict): Case {
@@ -162,6 +166,6 @@ export class Road {
     await this.at(name, { room, t, rung, play: false }); if (what && id !== 'bethlehem') tb.choose(what)
     if (id === 'collapse') { void tb.show(); return rest(1500) } await rest()
   }
-  jump(id: string, v: 0 | 1 = 0) { const n = NIGHTS.find((x) => x.cases.includes(id))!; this.game = newGame(0, n); const g = this.game; g.queue = n.cases.slice(n.cases.indexOf(id)); closeAll(); this.turn++; this.phase = 'case'; const f = FILES[id]; return this.table.enter(g, f.make(v), v) }
+  jump(id: string, v: 0 | 1 = 0) { this.table.guide.begin(false); const n = NIGHTS.find((x) => x.cases.includes(id))!; this.game = newGame(0, n); const g = this.game; g.queue = n.cases.slice(n.cases.indexOf(id)); closeAll(); this.turn++; this.phase = 'case'; const f = FILES[id]; return this.table.enter(g, f.make(v), v) }
 }
 export type { HeadId, KidId, Mood }

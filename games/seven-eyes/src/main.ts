@@ -1,3 +1,4 @@
+import { blinking } from './ui/blink.ts'
 import hand from './assets/key/hand.webp?url'
 import '@fontsource/grandstander/latin-500.css'; import '@fontsource/grandstander/latin-600.css'; import '@fontsource/grandstander/latin-700.css'; import '@fontsource/londrina-solid/latin-900.css'
 import './style.css'
@@ -16,7 +17,7 @@ import { S } from './strings.ts'
 
 const table = new Table(), road = new Road(table), $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!, errors: string[] = []
 addEventListener('error', (e) => { errors.push(e.message) }); addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)) })
-$('#finger').style.backgroundImage = $<HTMLElement>('#coach i').style.backgroundImage = $('#ghost').style.backgroundImage = `url("${hand}")`
+$('#finger').style.backgroundImage = $<HTMLElement>('#coach i').style.backgroundImage = $<HTMLElement>('#guide i').style.backgroundImage = $('#ghost').style.backgroundImage = `url("${hand}")`
 $('#present .ico').append(sprite('regal')); $('#coal .ico').append(sprite('carbo')); $('#orders').append(sprite('ord-paper')); $('#drop').append(sprite('regal', '', 'p'), sprite('carbo', '', 'c'))
 initFx($('#fx')); initAudio(); secondFinger(); road.look()
 const relabel = () => { $('#orders').setAttribute('aria-label', tr(S.orders)); $('#menu').setAttribute('aria-label', tr(S.pause)); const n = $('#nougat'); n.replaceChildren(sprite('ord-nougat'), tr(S.takeNougat)) }
@@ -26,7 +27,7 @@ let last = 0
 const frame = (now: number) => { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!['title', 'glasses', 'end'].includes(topScreen() ?? '')) table.update(dt); drawFx(dt) }
 const resize = () => { sizeFx(); paintWall($('#wall')); table.resize(); table.draw(1) }
 // The child's place also changes when the rooms appear or somebody talks. A picture measured before that would be squashed.
-const places = new ResizeObserver(() => { table.resize(); table.draw(1); table.hearth.draw() }); places.observe($('#kidbox')); places.observe($('#eyebox'))
+const places = new ResizeObserver(() => { table.resize(); table.draw(1); table.hearth.draw() }); places.observe($('#kidbox')); places.observe($('#kid')); places.observe($('#eyebox'))
 addEventListener('resize', resize); addEventListener('orientationchange', resize)
 addEventListener('keydown', (e) => {
   if (screenKey(e)) { e.preventDefault(); return } if (covered()) return
@@ -54,5 +55,5 @@ if (only && FILES[only]) void road.jump(only, q.get('v') === '1' ? 1 : 0); else 
   /** Things that happened and made no sound. */
   silent: () => Object.keys(counts).filter((e) => counts[e as keyof typeof counts] && !heard(e)),
   table, road, counts, start: () => road.fresh(), at: road.at.bind(road), view: road.view.bind(road),
-  get state() { const g = table.game; return { ready: true, phase: road.phase, screen: topScreen(), mode: table.mode, night: g?.night, caseId: table.def?.id, variant: table.variant, rung: g?.run.rung ?? 0, rungs: table.def?.rungs?.length, t: table.t, eye: table.room, pointed: table.chosen, eyesOpen: g?.eyes.filter(Boolean).length ?? 7, seals: g?.seals, closed: g?.closed, queue: g?.queue, errors } },
+  get state() { const g = table.game; return { ready: true, phase: road.phase, screen: topScreen(), mode: table.mode, night: g?.night, caseId: table.def?.id, variant: table.variant, rung: g?.run.rung ?? 0, guide: table.guide.now, blink: blinking(), rungs: table.def?.rungs?.length, t: table.t, eye: table.room, pointed: table.chosen, eyesOpen: g?.eyes.filter(Boolean).length ?? 7, seals: g?.seals, closed: g?.closed, queue: g?.queue, errors } },
 }
