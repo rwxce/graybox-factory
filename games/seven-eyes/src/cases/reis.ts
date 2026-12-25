@@ -113,7 +113,7 @@ export default {
       L('baltasar', 'calm', 'Jo no conec aquests dos senyors.', 'Yo no conozco a estos dos señores.', 'I don’t know these two gentlemen.', 0.9),
     ],
     rungs: [
-      { claim: ['No hem entrat mai en aquesta xemeneia', 'Nunca hemos entrado en esta chimenea', 'We’ve never been in this chimney'], picture: ['no', 'melcior', 'xemeneia'],
+      { claim: ['No hem entrat mai en aquesta xemeneia', 'Nunca hemos entrado en esta chimenea', 'We’ve never been in this chimney'], picture: ['no', 'melcior', 'xemeneia'], by: 'melcior',
         proofs: [
           { thing: 'corda', from: 0, to: 4.6 },
           ...(['melcior', 'gaspar', 'baltasar'] as const).flatMap((thing) => [{ thing, room: 'sostre', from: 0, to: 16 }, { thing, room: 'llar', from: { melcior: 3.2, gaspar: 4.2, baltasar: 5.45 }[thing], to: 7.05 }, { thing, room: 'llar', from: 9.9, to: 14 }]),
