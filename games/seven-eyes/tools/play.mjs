@@ -1,4 +1,4 @@
-// A real browser plays the game with a mouse and with fingers.   node tools/play.mjs [night1|night2|night3|night4|menus|phone|save|zoom|strangers|reading|sizes|guide|blink]
+// A real browser plays the game with a mouse and with fingers.   node tools/play.mjs [night1|night2|night3|night4|menus|phone|save|zoom|strangers|reading|sizes|guide|blink|bucket]
 import { chromium } from '@playwright/test'
 import { createServer } from 'vite'
 const only = process.argv[2], bad = [], ok = [], server = await createServer({ server: { port: 0, strictPort: false }, logLevel: 'silent', cacheDir: `node_modules/.vite-play${only ? '-' + only : ''}` }); await server.listen()
@@ -148,6 +148,17 @@ RUN.blink = async () => {
     await p.locator('.result .main').click(); await until(p, () => window.__r.open !== null); const r = await p.evaluate(() => window.__r)
     check(r.shut && r.holes === 0, `${tag}: the next child changes only behind shut lids (${r.holes} holes)`); check(r.open < 2500, `${tag}: the blink is short (${r.open.toFixed(0)} ms)`)
     check(await p.evaluate(() => getComputedStyle(document.querySelector('#blink')).pointerEvents) === 'none', `${tag}: afterwards the screen answers again`); check(!p.errors.length, `${tag} blinks without errors ${p.errors.join('; ')}`); console.log(`  ${tag}: ${r.at.toFixed(0)} ms shut, ${r.open.toFixed(0)} ms in all`); await p.context().close() }))
+}
+// A night lost: the eyes are seen closing one after another, the water opens all seven, and a tap skips it.
+RUN.bucket = async () => {
+  await Promise.all([[390, 690, false, false], [844, 390, false, true], [1280, 720, true, false]].map(async ([width, height, reduced, skip]) => {
+    const p = await page({ viewport: { width, height }, reducedMotion: reduced ? 'reduce' : 'no-preference' }, '?lang=ca&case=canelons&fast'), tag = `bucket ${width}x${height}${reduced ? ' less motion' : ''}`
+    await until(p, () => __game.state.mode === 'look'); await p.evaluate(() => { const G = __game, g = G.road.game; g.eyes.fill(false); g.over = 'lost'; g.closed.canelons = { verdict: 'coal', right: false, rungs: 3, of: 3, variant: 0 }
+      const r = window.__r = { seen: [], end: 0 }; const f = () => { const s = document.querySelector('.splash:not(.going)'); if (s) { const n = s.querySelectorAll('.eyeball:not(.shut)').length; if (r.seen.at(-1) !== n) r.seen.push(n); r.t0 ??= performance.now(); r.end = performance.now() - r.t0 } else if (r.t0) { r.done = true; return } requestAnimationFrame(f) }; f(); void G.road.bucket() })
+    await until(p, () => __game.state.screen === 'splash'); await p.evaluate(() => { __game.table.speed = 1 }); if (skip) { await p.evaluate(() => { __game.table.speed = 6 }); await p.waitForTimeout(400); await p.mouse.click(width / 2, height / 2) }
+    await until(p, () => window.__r.done); const r = await p.evaluate(() => window.__r), all = r.seen.join(' ')
+    if (skip) check(r.end < 1500, `${tag}: a tap skips it (${r.end.toFixed(0)} ms)`); else { check(/^7 6 5 4 3 2 1 0 1 0/.test(all) && r.seen.at(-1) === 7, `${tag}: the eyes shut one by one and the water opens them (${all})`) }
+    await p.evaluate(() => { __game.table.speed = 6 }); await until(p, () => __game.state.mode === 'look' || __game.state.mode === 'tell'); const s = await st(p); check(s.eyesOpen === 7 && s.caseId === 'canelons', `${tag}: the wrong one is back`); check(!p.errors.length, `${tag} without errors ${p.errors.join('; ')}`); await p.context().close() }))
 }
 RUN.save = async () => {
   const p = await page(); await p.evaluate(() => { __game.table.speed = 40 }); await p.waitForTimeout(260); await p.locator('.choices .main').click(); await until(p, () => __game.state.screen === 'orders'); await p.waitForTimeout(260); await p.locator('.orders .main').click(); await solve(p); await until(p, () => __game.state.screen === 'result')
