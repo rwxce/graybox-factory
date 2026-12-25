@@ -11,12 +11,12 @@ import { drawFx, initFx, sizeFx } from './ui/fx.ts'
 import { paintWall } from './ui/wall.ts'
 import { heard, initAudio } from './audio.ts'
 import { secondFinger } from './hands.ts'
-import { tr } from './settings.ts'
+import { settings, tr, type Lang } from './settings.ts'
 import { S } from './strings.ts'
 
 const table = new Table(), road = new Road(table), $ = <E extends HTMLElement>(q: string) => document.querySelector<E>(q)!, errors: string[] = []
 addEventListener('error', (e) => { errors.push(e.message) }); addEventListener('unhandledrejection', (e) => { errors.push(String(e.reason)) })
-$('#finger').style.backgroundImage = $('#ghost').style.backgroundImage = `url("${hand}")`
+$('#finger').style.backgroundImage = $<HTMLElement>('#coach i').style.backgroundImage = $('#ghost').style.backgroundImage = `url("${hand}")`
 $('#present .ico').append(sprite('regal')); $('#coal .ico').append(sprite('carbo')); $('#orders').append(sprite('ord-paper')); $('#drop').append(sprite('regal', '', 'p'), sprite('carbo', '', 'c'))
 initFx($('#fx')); initAudio(); secondFinger(); road.look()
 const relabel = () => { $('#orders').setAttribute('aria-label', tr(S.orders)); $('#menu').setAttribute('aria-label', tr(S.pause)); const n = $('#nougat'); n.replaceChildren(sprite('ord-nougat'), tr(S.takeNougat)) }
@@ -43,8 +43,11 @@ new MutationObserver(relabel).observe(document.documentElement, { attributes: tr
 // ?case=gat&v=1 opens one case on its own; &fast makes people talk quickly. For whoever is building it.
 const q = new URLSearchParams(location.search), only = q.get('case')
 if (q.has('fast')) table.speed = 6
+// Films have nobody to press anything.
+if (q.has('auto')) table.auto = true
 resize(); requestAnimationFrame(frame)
 if (only && FILES[only]) void road.jump(only, q.get('v') === '1' ? 1 : 0); else road.title()
+;(window as any).__lang = (l: Lang) => { settings.lang = l }
 ;(window as any).__game = {
   /** Things that happened and made no sound. */
   silent: () => Object.keys(counts).filter((e) => counts[e as keyof typeof counts] && !heard(e)),

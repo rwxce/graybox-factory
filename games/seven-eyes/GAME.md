@@ -244,3 +244,8 @@ Taken while building:
 - **The glass is a help, never a duty**: every proof is fair at 1x on a 360 px phone. The wheel is only the glass; it moved time at first, and people expect the wheel to zoom. Up to 3.5x. It goes back to 1x when the eye changes.
 - **Hands close round what they hold**, in front of small things and in front of the edge of big ones, since players look from close.
 - Nougat is offered when the person has been caught or you have already missed once, not before.
+
+After the person watched it as a child of under ten would play:
+- **The text waits for whoever is reading.** A line stays until Space, Enter, a click or a tap anywhere, and says so. "Text waits for me" is on from the start; without it the lines run by themselves, at the reading time in the settings.
+- **Each new claim is read large, in the middle**: who says it, its picture, the words, and "Let's investigate!". Only that button (or Space) takes it away. Then it goes up to the small paper over the scene, which can be pressed to read it large again.
+- **The other rooms introduce themselves.** They have a heading, and a question mark until they are opened. The first time, a hand points at one after four seconds; later, only when somebody has watched a whole scene without leaving the room. The hand picks the first room not opened for that claim, never the one with the proof. With every room opened, it says that the proof has to be tapped.

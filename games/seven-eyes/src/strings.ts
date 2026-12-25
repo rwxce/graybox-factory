@@ -1,4 +1,4 @@
-import type { T } from './types.ts'
+import type { HeadId, T } from './types.ts'
 export const S = {
   play: ['Comença', 'Empezar', 'Play'], resume: ['Continua', 'Continuar', 'Continue'], settings: ['Opcions', 'Opciones', 'Settings'], credits: ['Crèdits', 'Créditos', 'Credits'], back: ['Enrere', 'Atrás', 'Back'],
   nights: ['Nits', 'Noches', 'Nights'], pause: ['Pausa', 'Pausa', 'Pause'], toGame: ['Segueix', 'Seguir', 'Resume'], again: ['Repeteix la nit', 'Repetir la noche', 'Restart the night'], quit: ['Surt al títol', 'Salir al título', 'Quit to title'],
@@ -11,4 +11,15 @@ export const S = {
   lens: ['La lupa', 'La lupa', 'Magnifying glass'],
   takeNougat: ['Un torronet? +1 ull', '¿Un turroncito? +1 ojo', 'Some nougat? +1 eye'],
   done: ['Ja no té res més a dir. Què li deixa?', 'Ya no tiene más que decir. ¿Qué le deja?', 'Nothing more to say. What will it be?'], says: ['Diu:', 'Dice:', 'Claim:'],
+  tapOn: ['Toca per seguir', 'Toca para seguir', 'Tap to go on'], keyOn: ['Clica o prem Espai', 'Haz clic o pulsa Espacio', 'Click or press Space'],
+  isIt: ['Serà veritat? Mira-ho a les habitacions.', '¿Será verdad? Míralo en las habitaciones.', 'Is it true? Look in the rooms.'], isItOne: ['Serà veritat? Mira-ho a l’escena.', '¿Será verdad? Míralo en la escena.', 'Is it true? Look at the scene.'],
+  investigate: ['Investiguem!', '¡Investiguemos!', 'Let’s investigate!'], decide: ['A decidir!', '¡A decidir!', 'Time to decide!'], readAgain: ['Torna a llegir-ho', 'Volver a leerlo', 'Read it again'],
+  tapProof: ['Quan vegis la prova, toca-la!', '¡Cuando veas la prueba, tócala!', 'When you see the proof, tap it!'],
+  where: ['On mirem?', '¿Dónde miramos?', 'Where to look?'], moreRooms: ['Hi ha més habitacions! Toca-les i mira què hi passa.', '¡Hay más habitaciones! Tócalas y mira qué pasa.', 'There are more rooms! Tap one and see what happens.'], andHere: ['I aquí, què hi passava?', '¿Y aquí, qué pasaba?', 'And what was going on here?'],
 } satisfies Record<string, T>
+/** Over the big card, so that it is clear whose words they are. */
+export const SAYS: Partial<Record<HeadId, T>> = {
+  martina: ['La Martina diu:', 'Martina dice:', 'Martina says:'], nil: ['El Nil diu:', 'Nil dice:', 'Nil says:'], pol: ['El Pol diu:', 'Pol dice:', 'Pol says:'], queralt: ['La Queralt diu:', 'Queralt dice:', 'Queralt says:'],
+  jan: ['El Jan diu:', 'Jan dice:', 'Jan says:'], bruna: ['La Bruna diu:', 'Bruna dice:', 'Bruna says:'], biel: ['El Biel diu:', 'Biel dice:', 'Biel says:'], aina: ['L’Aina diu:', 'Aina dice:', 'Aina says:'], marti: ['El Martí diu:', 'Martí dice:', 'Martí says:'],
+  melcior: ['El rei Melcior diu:', 'El rey Melchor dice:', 'King Melchior says:'], gaspar: ['El rei Gaspar diu:', 'El rey Gaspar dice:', 'King Caspar says:'], baltasar: ['El rei Baltasar diu:', 'El rey Baltasar dice:', 'King Balthazar says:'],
+}

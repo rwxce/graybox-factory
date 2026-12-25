@@ -9,7 +9,7 @@ interface Syl { v: Vowel | 'm'; ends: boolean /* its word */; stress: boolean; f
 type Bit = Syl | { gap: number }
 const VOWELS: Record<Syl['v'], readonly [number, number, number]> = { a: [780, 1300, 2500], e: [480, 1900, 2550], i: [310, 2250, 2950], o: [500, 900, 2450], u: [340, 760, 2300], m: [280, 1000, 2100] }
 /** The silence between two words, beside a comma's 0.7. */
-const WORD = 0.35
+const WORD = 0.35 // fixed: part of how a voice sounds
 export function read(text: string, lang: string): Bit[] {
   const out: Bit[] = []; let start = out.length
   const close = (end: Syl['end']) => { let last: Syl | null = null; for (let i = start; i < out.length; i++) { const b = out[i]; if ('v' in b) { b.end = end; last = b } } if (last) last.last = true; start = out.length }
@@ -66,7 +66,7 @@ const waves = new WeakMap<BaseAudioContext, PeriodicWave>()
 function throat(ctx: BaseAudioContext) { let w = waves.get(ctx); if (!w) { const n = 40, re = new Float32Array(n), im = new Float32Array(n); for (let i = 1; i < n; i++) im[i] = (i % 2 ? 1 : 0.8) / i ** 1.05; w = ctx.createPeriodicWave(re, im); waves.set(ctx, w) } return w }
 
 /** Seconds under which a vowel is not heard as that one. All of them are said, so a quick line ends a little after its letters. */
-const LEAST = 0.085
+const LEAST = 0.085 // fixed: a shorter vowel is only a click
 
 export function say(d: Desk, who: HeadId | 'off', text: string, mood: Mood | undefined, lang: string, letter: number, at = d.ctx.currentTime + 0.01): Said {
   const c = d.ctx, w = WHO[who] ?? WHO.off, m = MOOD[mood ?? 'calm'] ?? MOOD.calm, head = who === 'off' ? { pitch: 290, pace: 1.15 } : HEADS[who], r = () => d.rnd() * 2 - 1, st = (n: number) => 2 ** (n / 12)

@@ -10,7 +10,7 @@ const SHOTS = [
   { for: 2.8, at: ["gat", { room: "living", t: 11.2, rung: 0, play: true }], hand: [] },
   { for: 2.6, at: ["junts", { room: "dining", t: 10.4, rung: 0, play: true }], hand: [] },
 ];
-export const QUERY = "?lang=en&panel=0";
+export const QUERY = "?lang=en&panel=0&auto";
 const LENGTH = SHOTS.reduce((sum, shot) => sum + shot.for, 0);
 const cut = (page, shot) => page.evaluate((at) => window.__game.at(...at), shot.at);
 
