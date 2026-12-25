@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { squashed } from "./squashed.js";
 
 test("an AI player collects every coin", async ({ page }, info) => {
   const errors = [];
@@ -205,6 +206,24 @@ test("a press slid off a button does nothing", async ({ browser, browserName }) 
       }
     }
     await context.close();
+  }
+  expect(faults).toEqual([]);
+});
+
+test("nothing drawn is squashed, whatever the screen and the moment", async ({ page }) => {
+  // The moments when the page changes shape. Yours go here: somebody talks, a card opens, a row of buttons appears.
+  const moments = { play: () => page.evaluate(() => window.__game.start()) };
+  const faults = [];
+  await page.goto("/");
+  await page.waitForFunction(() => window.__game?.state.ready);
+  // The same page all the time, as when a phone is turned.
+  for (const [width, height] of [[1280, 720], [390, 690], [360, 640], [844, 390], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    for (const [name, open] of Object.entries({ ...await panels(page), ...moments })) {
+      await open();
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      faults.push(...(await page.evaluate(squashed)).map((fault) => `${name} at ${width}x${height}: ${fault}`));
+    }
   }
   expect(faults).toEqual([]);
 });
