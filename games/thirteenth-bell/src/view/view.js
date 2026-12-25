@@ -58,8 +58,8 @@ export async function createView({ frame, quality, grey }) {
 
   function update(w, dt, input, feel) {
     world = w; time += dt; air.uTime.value += dt; const p = w.player, up = base(w), moving = Math.min(1, Math.hypot(p.vx, p.vz) / 3), still = calm();
-    amount += (moving - amount) * Math.min(1, dt * 8); bob += dt * (0.9 + amount * (w.running ? 1.5 : 0.9)) * (amount > 0.05 ? 1 : 0); wounded = Math.max(0, wounded - dt * 1.4); if (parry !== null && (parry += dt) > 0.6) parry = null;
-    const sway = still ? 0 : amount; camera.position.set(p.x + Math.cos(p.yaw) * Math.sin(bob * 6.28) * 0.018 * sway, up + (w.night === "tower" ? 0 : p.y) + EYE + Math.sin(bob * 12.57) * 0.022 * sway - (w.outcome === "fallen" ? 1.1 * Math.min(1, held += dt) : (held = 0)), p.z - Math.sin(p.yaw) * Math.sin(bob * 6.28) * 0.018 * sway);
+    amount += (moving - amount) * Math.min(1, dt * 8); bob += dt * amount * (w.running ? 1.35 : 0.95); /* two steps to a turn, as people walk */ wounded = Math.max(0, wounded - dt * 1.4); if (parry !== null && (parry += dt) > 0.6) parry = null;
+    const sway = still ? 0 : amount; camera.position.set(p.x + Math.cos(p.yaw) * Math.sin(bob * 6.28) * 0.010 * sway, up + (w.night === "tower" ? 0 : p.y) + EYE + Math.sin(bob * 12.57) * 0.009 * sway - (w.outcome === "fallen" ? 1.1 * Math.min(1, held += dt) : (held = 0)), p.z - Math.sin(p.yaw) * Math.sin(bob * 6.28) * 0.010 * sway);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ"); feel?.camera(camera); camera.updateMatrixWorld();
     face.value.set(-0.45 * Math.cos(p.yaw) + 0.5 * Math.sin(p.yaw), 0.72, 0.45 * Math.sin(p.yaw) + 0.5 * Math.cos(p.yaw)).normalize(); let shadow = 0; for (const b of city.bodies ?? []) b.set(0, 0, 0, 0);
     let warned = null, close = 0, coming = null;
