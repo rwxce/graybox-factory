@@ -21,7 +21,12 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
 
   /** The pixels a screen has inside its margins, notch and all. */
   const inside = () => { const s = el("section", { className: "screen" }); root.append(s); const c = getComputedStyle(s), of = (...k) => k.reduce((n, q) => n + parseFloat(c[q]), 0), size = { w: innerWidth - of("paddingLeft", "paddingRight"), h: innerHeight - of("paddingTop", "paddingBottom") }; s.remove(); return size; };
+  /** Tonight in plain words: the stroke, what for, when to return, what now. */
+  const aims = (short) => { const a = act.aims(); return a && el("div", { className: "aims" }, [a.stroke && el("b", { textContent: a.stroke }), !short && text(a.aim), (!short || !a.now) && a.back && text(a.back), text(a.now || (short ? a.aim : ""), "now")].filter(Boolean)); };
   const BUILD = {
+    dawn: () => { const { n } = data.dawn, lines = act.changes(); return [sheet(el("h2", { textContent: t("dawnTitle", { n }) }), el("ul", { className: "changes" }, lines.map(([k, v]) => el("li", { className: k, textContent: t(k, v) }))), el("nav", {}, [button(t("next"), () => data.dawn.then(), { className: "first" })]))]; },
+    // The first one on his knees, with time held still. Each says what it brings; nothing looks chosen.
+    kneels: () => { const { risen, names } = data.kneels, one = (title, does, kill) => { const b = button("", () => act.decide(kill)); b.append(el("b", { textContent: t(title) }), el("small", { textContent: t(does) })); return b; }; return [sheet(el("h2", { textContent: t("kneelsTitle") }), text(t("kneelsText")), el("div", { className: "choices" }, [one("killHim", risen ? "killRisen" : "killDoes", true), one("spareHim", "spareDoes", false)]), text(t("kneelsLater", names), "later"))]; },
     title: () => [el("h1", { className: "logo", ariaLabel: "The Thirteenth Bell" }, [el("img", { src: logoUrl, alt: "The Thirteenth Bell", draggable: false })]), el("nav", {}, [
       act.hasSave() ? button(t("cont"), act.carryOn, { className: "first" }) : button(t("play"), act.fresh, { className: "first" }),
       act.hasSave() && button(t("newStory"), () => open("sure")), act.hasDawns() && button(t("dawns"), () => open("dawns")),
@@ -39,10 +44,10 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
       : [...row(t("cWalk"), t("kMove")), ...row(t("cRun"), t("kRun")), ...row(t("cLook"), t("kLook")), ...row(t("cLamp"), t("kLamp")), ...row(t("cStrike"), t("kStrike")), ...row(t("cGuard"), t("kGuard")), ...row(t("cDodge"), t("kDodge")), ...row(t("cHand"), t("kHand")), ...row(t("map"), "Tab"), ...row(t("paused"), t("kPause"))]), el("nav", {}, [toBack()]))]; },
     credits: () => [sheet(el("h2", { textContent: t("credits") }), text(t("creditsText")), el("nav", {}, [toBack()]))],
     dawns: () => [sheet(el("h2", { textContent: t("dawns") }), el("nav", {}, [...act.dawnList().map((n) => button(t(n >= 5 ? "dawnLast" : "dawnOf", { n: n + 1 }), () => act.toDawn(n))), toBack()]))],
-    pause: () => [sheet(el("h2", { textContent: t("paused") }), el("nav", {}, [button(t("resume"), resume), act.inNight() && button(t("map"), () => open("map")), button(t("controls"), () => open("controls")), act.inNight() && button(t("again"), act.again), button(t("settings"), () => open("settings")), button(t("quit"), act.quit)]))],
+    pause: () => [sheet(el("h2", { textContent: t("paused") }), aims(false), el("nav", {}, [button(t("resume"), resume), act.inNight() && button(t("map"), () => open("map")), button(t("controls"), () => open("controls")), act.inNight() && button(t("again"), act.again), button(t("settings"), () => open("settings")), button(t("quit"), act.quit)]))],
     map: () => { // the streets take what the screen has: beside the words on a phone on its side, above them on the others
-      const room = inside(), low = innerHeight <= 480, tall = innerHeight > innerWidth, c = el("canvas"), marks = drawMap(c, low ? { w: room.w - 212, h: room.h - 20 } : { w: Math.min(1240, room.w - 42), h: room.h - (tall ? 236 : 180) - (act.mapKnows() ? 0 : tall ? 58 : 36), least: tall ? room.w - 42 : 640 }, { out: t("map_out") }); // less what the words and the button need
-      return [sheet(el("h2", { textContent: t("map") }), c, el("ul", { className: "key" }, marks.map((m) => el("li", {}, [drawMark(el("canvas"), m), t(`map_${m}`)]))), !act.mapKnows() && text(t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
+      const room = inside(), low = innerHeight <= 480, tall = innerHeight > innerWidth, c = el("canvas"), marks = drawMap(c, low ? { w: room.w - 212, h: room.h - 20 } : { w: Math.min(1240, room.w - 42), h: room.h - (tall ? 236 : 180) - (act.mapKnows() ? 0 : tall ? 58 : 36) - (tall ? 74 : 14), least: tall ? room.w - 42 : 640 }, { out: t("map_out") }); // less what the words and the button need
+      return [sheet(el("h2", { textContent: t("map") }), aims(true), c, el("ul", { className: "key" }, marks.map((m) => el("li", {}, [drawMark(el("canvas"), m), t(`map_${m}`)]))), !act.mapKnows() && text(t("mapNone")), el("nav", {}, [button(t("close"), back, { quiet: true })]))]; },
     talk: () => {
       const { lines, at = 0 } = data.talk, line = lines[at], words = el("p", { className: "words" }), face = el("div", { className: "face" });
       if (faces[line.who]) face.style.backgroundImage = `url("${faces[line.who]}")`; else face.hidden = true;
@@ -64,7 +69,7 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     choice: () => [sheet(el("div", { className: "choices" }, ["vesper", "below", "break"].map((k) => { const b = button("", () => act.choose(k)); b.append(el("b", { textContent: pick(CHOICES[k], settings.lang) }), el("small", { textContent: pick(CHOICES[`${k}Sub`], settings.lang) })); return b; })))],
     end: () => { const { run } = data.end, lost = run.ending === "dark"; return [sheet(el("h2", { textContent: t(lost ? "endDark" : "endStory") }), lost && text(t("endDarkText")), !lost && text(pick(CHOICES[run.ending === "dark" ? "vesper" : run.ending], settings.lang)), el("ul", { className: "tally" }, [["homesOut", run.homesDark], ["homesBack", run.givenBack], ["sparedN", run.spared.length], ["finishedN", run.finished.length], ["districtsN", DISTRICTS.filter((d) => run.districts[d].lit).length]].map(([k, n]) => el("li", { textContent: t(k, { n }) }))), el("nav", {}, [act.hasDawns() && button(t("dawns"), () => open("dawns")), button(t("quit"), act.quit)]))]; },
   };
-  const NO_ESC = new Set(["title", "fell", "choice", "end"]);
+  const NO_ESC = new Set(["title", "fell", "choice", "end", "dawn"]);
 
   function typeOut(target, words, who) {
     clearInterval(typing?.timer); target.setAttribute("aria-label", words); const from = performance.now(), pace = 26; // ms a letter
@@ -107,7 +112,7 @@ export function createMenu({ root, act, faces, drawMap, sound, touching }) {
     if (e.code === "KeyM" && !e.repeat) { act.mute(); return; }
     if (e.code === "Tab" && !e.repeat && act.inNight()) { if (!top) { e.preventDefault(); act.paused(); open("map"); return; } if (top === "map") { e.preventDefault(); back(); return; } }
     if (e.code !== "Escape" && e.code !== "KeyP") return;
-    if (!top || top === "talk" || top === "day") { act.paused(); open("pause"); } else if (top === "pause" || top === "map") resume(); else if (!NO_ESC.has(top)) back();
+    if (!top || top === "talk" || top === "day" || top === "kneels") { act.paused(); open("pause"); } else if (top === "pause" || top === "map") resume(); else if (!NO_ESC.has(top)) back();
   });
   addEventListener("mousemove", (e) => document.body.classList.toggle("stirred", stack.at(-1) === "film" && (document.body.classList.contains("stirred") || Math.hypot(e.movementX, e.movementY) > 3)));
   const autoPause = () => { if (!stack.length && act.canPause()) { act.paused(); open("pause"); } };

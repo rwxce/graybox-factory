@@ -23,10 +23,14 @@ export function endNight(run, world) {
   run.last = world.outcome; run.carried = safe ? world.embers : 1; /* one is always left in the ashes: a fall costs the rest, never the whole evening */ if (!safe) run.falls++;
   // From the second dawn the Lighthouse keeps one of a full lantern, and its beam holds the Drowned under for longer the next night (world.js, beam).
   run.kept = safe && run.night > 1 && run.carried >= tune.lighthouseFrom ? 1 : 0; run.carried -= run.kept;
+  const had = { killed: run.finished.length, spared: run.spared.length }; // for the lines of the dawn (aim.js)
+  const dark = Object.entries(world.homes).filter(([id, h]) => h.state === "taken" && run.homes[id].state !== "taken").length;
   for (const [id, h] of Object.entries(world.homes)) run.homes[id] = { state: h.state, left: h.left };
   run.homesDark = Object.values(run.homes).filter((h) => h.state === "taken").length; run.givenBack += world.given; run.tales = [...world.tales]; run.lesson = { ...world.lesson, tries: 0 };
   for (const f of world.foes) { if (f.captain || f.id === "watcher") continue; const add = (list) => { if (!list.includes(f.id)) list.push(f.id); }; if (f.spared) add(run.spared); if (f.state === "ending" || (f.state === "gone" && !f.spared)) add(run.finished); }
   if (world.captain) run.metCaptain = true;
+  const killed = run.finished.slice(had.killed), risen = killed.filter((id) => id.startsWith("risen")).length;
+  run.report = { safe, up: run.carried + run.kept, dark, given: world.given, killed: killed.length - risen, killedRisen: risen, spared: run.spared.length - had.spared, captain: world.captain === "met", noLight: run.night > 1 ? DISTRICTS.filter((d) => !run.districts[d].lit && !run.districts[d].gone) : [], gone: run.night > 1 ? run.emptied ?? [] : [] };
   run.phase = "day";
 }
 /** Who empties tomorrow if tonight's light goes to `given`: those already dark, the longest first. One a dawn to begin with, two from the fourth night. */
