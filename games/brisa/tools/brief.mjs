@@ -1,5 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {picture} from './shots.mjs'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  for(const [width,height,locale] of [[390,780,'ca'],[844,390,'es'],[1024,768,'en'],[1280,720,'ca'],[320,568,'ca']]){
@@ -13,7 +14,7 @@ try{
    else await p.waitForSelector('.demoMap .targetRoom path')
    if(process.env.SHOTS&&(width===390||i===1||i===5)){
     if(i===1)await p.waitForTimeout(1700)
-    await p.screenshot({path:'/tmp/brief-'+width+'-'+i+'.jpg'})
+    await p.screenshot({path:picture('brief-'+width+'-'+i)})
    }
    const overflow=await p.locator('#panel').evaluate(d=>[d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight])
    assert(overflow.every(v=>v<=1),[width,i,overflow].join(' '))

@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {dismiss} from './voyage.mjs'
+import {picture} from './shots.mjs'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
@@ -22,7 +23,7 @@ try{
   assert.match(await page.innerText('#transit'),title)
   if(process.env.SHOTS){
    await page.waitForTimeout(2800)
-   await page.screenshot({path:'/tmp/'+film+'.jpg'})
+   await page.screenshot({path:picture(film)})
   }
   assert.equal(await state(),before)
   assert(!await page.isVisible('#archive'))

@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {dismiss} from './voyage.mjs'
+import {picture} from './shots.mjs'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
@@ -12,7 +13,7 @@ try{
   window.requestAnimationFrame=fn=>raf(()=>fn(t+=250))
   if(!localStorage.getItem('brisa-pulse-v2'))localStorage.setItem('brisa-pulse-v2','[5,2,-48,[0],[0,1,2],true,true]')
  })
- const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:'/tmp/ves-'+n+'.jpg'})}
+ const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:picture('ves-'+n)})}
  await page.goto(process.env.GAME_URL||'http://localhost:5173/')
  await page.tap('#transfer')
  await page.waitForSelector('#transit')

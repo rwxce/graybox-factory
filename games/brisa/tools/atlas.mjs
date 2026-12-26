@@ -1,12 +1,13 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {picture} from './shots.mjs'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await b.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:393,height:852}})
  const url=process.env.GAME_URL||'http://localhost:5173/'
  page.on('pageerror',e=>console.log(e.message.slice(0,160)))
  async function shot(id){
-  if(process.env.SHOTS){await page.waitForTimeout(600);await page.screenshot({path:'/tmp/mg-'+id+'.jpg',quality:90})}
+  if(process.env.SHOTS){await page.waitForTimeout(600);await page.screenshot({path:picture('mg-'+id),quality:90})}
  }
  await page.goto(url)
  await page.waitForSelector('.brief')
