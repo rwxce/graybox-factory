@@ -125,7 +125,7 @@ defWeapon({
     act(h, 'daggers' + step, last ? 0.24 : 0.15); lunge(w, h, h.aim, last ? 130 : 60)
     const opts: HitOpts = { fuel: 1.4, heavy: last }, dmg = last ? 11 : 5
     const z = addZone(w, { kind: 'stab', team: 'hero', shape: 'cone', x: h.x, y: h.y, r: (last ? 32 : 27) * h.mods.area, aim: h.aim, arc: 1.5, live: 0.05, dmg, knock: last ? 70 : 15, opts })
-    for (const f of enemiesOf(w, 'hero')) if (meets(z, f) && helpless(h, f)) { z.hit.push(f.id); hurtFoe(w, f, dmg, h, { ...opts, crit: 1 }, z.knock) }
+    for (const f of enemiesOf(w, 'hero')) if (meets(z, f) && helpless(h, f)) { z.hit.push(f.id); hurtFoe(w, f, dmg, h, { ...opts, crit: 1, by: 'stab' }, z.knock) }
     if (last) extra(w, h, 'knife', 380, 12, { life: 0.4 })
     emit(w, 'swing', h, { kind: 'daggers', n: step })
   },
@@ -211,13 +211,13 @@ defSkill({ id: 'shadowstep', cls: 'archer', cost: 30, cd: 5, cast(w, h) { // thr
   const f = aimedFoe(w, h, 170), a = f ? angle(h, f) : h.aim, from = { x: h.x, y: h.y }, d = f ? dist(h, f) + f.r + 16 : 90
   walk(w.level, h, Math.cos(a) * d, Math.sin(a) * d); h.vx = h.vy = 0; h.safe = Math.max(h.safe, 0.4); h.buffs.haste = Math.max(h.buffs.haste ?? 0, 1.5)
   addZone(w, { kind: 'shadowstep', team: 'hero', shape: 'line', ...from, aim: a, r: Math.max(10, dist(from, h)), width: 18, dmg: 0, live: 0.05, hit: everyone(w) }) // only the trail
-  if (f) hurtFoe(w, f, 34, h, { crit: 1, stun: 0.8, skill: true }, 0)
+  if (f) hurtFoe(w, f, 34, h, { crit: 1, stun: 0.8, skill: true, by: 'shadowstep' }, 0)
   emit(w, 'swing', h, { kind: 'shadowstep' }); return true
 } })
 defSkill({ id: 'mark', cls: 'archer', cost: 20, cd: 9, cast(w, h) { // the marked foe takes more from everything, and arrows bend towards it
   const f = aimedFoe(w, h, 240, 0.8); if (!f) return false
   w.flags.mark = f.id; h.buffs.mark = 8
-  hurtFoe(w, f, 14, h, { curse: 8, skill: true }, 0)
+  hurtFoe(w, f, 14, h, { curse: 8, skill: true, by: 'mark' }, 0)
   addZone(w, { kind: 'mark', team: 'hero', x: f.x, y: f.y, r: f.r + 8, live: 8, dmg: 0, follow: f.id, hit: everyone(w) })
   emit(w, 'shoot', h, { kind: 'mark' }); return true
 } })

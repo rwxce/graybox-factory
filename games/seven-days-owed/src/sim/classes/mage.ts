@@ -75,7 +75,7 @@ const theOrb = (w: World) => w.shots.find((s) => s.kind === 'stormorb' && s.life
 function zap(w: World, from: Vec, f: Foe, dmg: number, opts: HitOpts, jumps: number, range = 70) {
   const done = [f.id]; let at: Vec = from, to: Foe | undefined = f
   for (let i = 0; to; i++) {
-    emit(w, 'chain', at, { n: to.id, kind: 'stormorb' }); hurtFoe(w, to, dmg, at, opts, 20)
+    emit(w, 'chain', at, { n: to.id, kind: 'stormorb' }); hurtFoe(w, to, dmg, at, { ...opts, by: 'lightning' }, 20)
     if (i >= jumps) return
     at = to; dmg *= 0.7
     to = enemiesOf(w, 'hero').filter((o) => !done.includes(o.id) && away(at, o) < range).sort((a, b) => away(at, a) - away(at, b))[0]

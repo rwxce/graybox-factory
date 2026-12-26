@@ -38,6 +38,7 @@ The rules are in `src/sim/`, a fixed-step simulation without browser code, so th
 
 - `npm test` checks the tuning values and the rules, then plays in a browser: menus, dying and trying again, a won week and a phone.
 - `npm run measure` plays in Node and measures against `dev/goal.json`.
+- How heavy a blow lands is in `src/weight.ts`; `node dev/hit/measure.mjs` counts the seconds a fight lasts with it and without. `?hit=today` in the address plays the hit as it was before, `?hit=new` as it is now, and `&fight` goes straight to a fight (`&fight=hammer` with that weapon). Which weapon or spell kills in which way is the table `KILLS` in the same file, the deaths are drawn in `src/view/deaths.ts` and `src/view/cleave.ts`, and `node dev/hit/kills.mjs` films each one frame by frame.
 - From the root of the repo, `node scripts/film-seven-days-owed.mjs` records the home page film and `node scripts/record-preview-sound.mjs pact` adds its sound.
 
 The design is in `GAME.md`; credits are in `CREDITS.md`.

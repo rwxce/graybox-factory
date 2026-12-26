@@ -71,7 +71,7 @@ defWeapon({
     a.fired = 1
     if (step === 3) { // the reaping: whoever is nearly dead dies now
       const z = addZone(w, { kind: 'reap', team: 'hero', x: h.x, y: h.y, r: 58 * h.mods.area, dmg: 32, knock: -110, live: 0.1, opts: { fuel: 0.35, heavy: true } })
-      for (const f of enemiesOf(w, 'hero')) if (!f.boss && f.hp < f.maxHp * 0.25 && meets(z, f)) { z.hit.push(f.id); hurtFoe(w, f, f.hp + 20, h, z.opts, 0) }
+      for (const f of enemiesOf(w, 'hero')) if (!f.boss && f.hp < f.maxHp * 0.25 && meets(z, f)) { z.hit.push(f.id); hurtFoe(w, f, f.hp + 20, h, { ...z.opts, by: 'reap' }, 0) }
     } else {
       lunge(w, h, a.aim, 60)
       addZone(w, { kind: 'scythe', team: 'hero', shape: 'cone', x: h.x, y: h.y, r: (step === 2 ? 50 : 44) * h.mods.area, aim: a.aim, arc: step === 2 ? TAU : 2.7, dmg: step === 2 ? 28 : 19, knock: -70, live: 0.07, opts: { fuel: 0.15, heavy: step === 2 } })
@@ -159,7 +159,7 @@ defWeapon({
     let drunk = 0
     for (const f of enemiesOf(w, 'hero')) if (meets(z, f) && f.data.wound) {
       const n = f.data.wound; f.data.wound = 0; drunk += n; z.hit.push(f.id)
-      hurtFoe(w, f, 9 + 3.5 * n, h, z.opts, 60)
+      hurtFoe(w, f, 9 + 3.5 * n, h, { ...z.opts, by: 'bloodrip' }, 60)
       if (wp.great && n >= 4) { addZone(w, { kind: 'bloodnova', team: 'hero', x: f.x, y: f.y, r: 40 * h.mods.area, warn: 0.12, dmg: 3 * n, knock: 80 }); emit(w, 'explode', f, { kind: 'blooddagger', n: 40 }) } // great form: the blood bursts out of them
     }
     heal(w, Math.min(22, drunk * 1.25))

@@ -10,11 +10,12 @@ import { STRIP, TALL, bake, type Baked } from './view/ground.ts'
 import { createLights, fire, halo } from './view/light.ts'
 import { C, H, RAMP, W, element, fit, hex, keep, paint, type RampName } from './view/pal.ts'
 import { at, body, mask, screen, shade, shine } from './view/stage.ts'
+import { weight, type Clock, type Flashes } from './weight.ts'
 import { drawTitle } from './view/title.ts'
 import { drawEdge, drawSmear, drawZone, type Smear } from './view/zones.ts'
 
 export { H, W }
-export type View = { draw(w: World, real: number, mode: 'play' | 'title'): void; event(w: World, e: GameEvent): void; holding(): boolean; counts: Record<string, number>; cam: { x: number; y: number } }
+export type View = { draw(w: World, real: number, mode: 'play' | 'title'): void; event(w: World, e: GameEvent): void; holding(): boolean; clock: Clock; flashes: Flashes; counts: Record<string, number>; cam: { x: number; y: number } }
 
 // An arrow at the edge of the picture, turned to one of sixteen directions.
 const arrow = (ramp: RampName, turn: number) => keep(`arrow${ramp}${turn}`, () => paint(17, 17, (put) => {
@@ -61,7 +62,7 @@ export function createView(canvas: HTMLCanvasElement): View {
       if (z.shape === 'cone') { const m = w.hero.attack?.move.match(/\d$/); swing = m ? (+m[0] % 2 ? -1 : 1) * (Math.cos(z.aim) < 0 ? -1 : 1) : -swing }
       if (smears.length < 60) smears.push({ z: { ...z }, t: 0, dur: z.team === 'foe' ? 0.28 : z.shape === 'circle' ? 0.3 : z.arc > 5 ? 0.26 : 0.2, dir: swing, ramp: element(z.kind) })
     }
-    for (let i = smears.length - 1; i >= 0; i--) if ((smears[i].t += real) >= smears[i].dur) smears.splice(i, 1)
+    for (let i = smears.length - 1; i >= 0; i--) if ((smears[i].t += weight.on && fx.holding() && smears[i].t > smears[i].dur * 0.3 ? 0 : real) >= smears[i].dur) smears.splice(i, 1)
   }
 
   function play(w: World, real: number) {
@@ -71,7 +72,7 @@ export function createView(canvas: HTMLCanvasElement): View {
     const jump = Math.hypot(h.x - eye.x, h.y - eye.y) > 420
     follow(w, real, fresh || jump); fx.update(w, real); notice(w, real); drift(w, fx)
     const [sx, sy] = fx.shakeAt(), ox = cam.x + sx, oy = cam.y + sy, b = baked!
-    at.x = ox; at.y = oy; at.time = time; at.dt = real; at.wet = l.biome === 'marsh'; at.sun = l.biome === 'crypt' || w.mode === 'lair' ? 0 : Math.max(0, 1 - (w.day - 1) / 3)
+    at.x = ox; at.y = oy; at.time = time; at.dt = weight.on && fx.holding() ? 0 : real; at.wet = l.biome === 'marsh'; at.sun = l.biome === 'crypt' || w.mode === 'lair' ? 0 : Math.max(0, 1 - (w.day - 1) / 3)
     for (const k of [body, shine, shade]) k.clearRect(0, 0, W, H)
     lights.begin(w, ox, oy)
 
@@ -79,13 +80,15 @@ export function createView(canvas: HTMLCanvasElement): View {
     list.length = 0
     const inView = (x: number, y: number, m = 110) => x > ox - m && x < ox + W + m && y > oy - 40 && y < oy + H + m
     const own = act.owners(w)
-    for (const k of w.corpses) if (inView(k.x, k.y)) act.corpse(k, fx) // the fallen lie under everybody
+    const front = h.y + 0.2 // who dies is drawn before the hero, from the blow until the body lies: he must not hide what he has done
+    for (const k of w.corpses) if (inView(k.x, k.y)) { if (weight.on && k.t < act.LASTS) list.push({ y: Math.max(k.y, front), go: () => act.corpse(k, fx) }); else act.corpse(k, fx) } // the fallen lie under everybody
     for (const p of l.props) if (inView(p.x, p.y, 130)) list.push({ y: p.y, go: () => act.prop(w, p as Prop, fx, lights) })
     for (const t of l.things) if (inView(t.x, t.y)) list.push({ y: t.y, go: () => act.thing(w, t as Thing, lights) })
     for (const p of w.pickups) if (inView(p.x, p.y)) list.push({ y: p.y, go: () => act.pickup(p as Pickup, lights) })
     for (const f of fx.falls) list.push({ y: f.y, go: () => act.fall(f, 7) })
     for (const one of w.foes) if (one.hp > 0 || one.data.dead === undefined) { // the blow that kills stops the world one step before the body falls: until then it stands
-      for (const f of act.brothers(one) as Foe[]) if (inView(f.x, f.y, 130)) list.push({ y: f.y, go: () => act.foe(w, f, f.data.second && one.data.act === one.data.who ? undefined : own.get(one.id), fx, lights) })
+      for (const f of act.brothers(one) as Foe[]) if (inView(f.x, f.y, 130)) list.push({ y: weight.on && one.hp <= 0 && !one.boss ? Math.max(f.y, front) : f.y, go: () => act.foe(w, f, f.data.second && one.data.act === one.data.who ? undefined : own.get(one.id), fx, lights) })
+      if (weight.on && fx.blow(one)?.dead?.many) list.push({ y: front - 0.05, go: () => act.foe(w, one, own.get(one.id), fx, lights, true) })
       if (one.boss) list.push({ y: one.kind === 'miller' && one.data.stone ? one.data.sy : one.y - 1, go: () => act.extras(one) })
     }
     if (w.phase === 'play' || w.phase === 'won') list.push({ y: h.y + 0.1, go: () => act.hero(w, fx, lights) })
@@ -112,9 +115,11 @@ export function createView(canvas: HTMLCanvasElement): View {
     const late = lights.map
     lights.end()
     c.globalCompositeOperation = 'multiply'; c.drawImage(late, 0, 0); c.globalCompositeOperation = 'source-over'
+    if (weight.on && fx.dusk() > 0) { c.globalAlpha = 0.5 * fx.dusk(); c.fillStyle = C.night; c.fillRect(0, 0, W, H); c.globalAlpha = 1 } // under the warnings: danger never gets darker
     for (const z of w.zones) if (z.team === 'hero') drawZone(c, z, ox, oy, time)
     for (const z of w.zones) if (z.team === 'foe') drawZone(c, z, ox, oy, time)
     for (const s of smears) if (s.z.team === 'foe') drawSmear(c, s, ox, oy)
+    const felling = weight.on && fx.felling(); if (felling) { fx.circles(c, ox, oy); for (const s of smears) if (s.z.team === 'hero') drawSmear(c, s, ox, oy) } // behind the one it kills, who must be seen
     for (let i = act.ghosts.length - 1; i >= 0; i--) { const g = act.ghosts[i]; if ((g.t += real) > 0.32) { act.ghosts.splice(i, 1); continue } c.globalAlpha = 0.6 * (1 - g.t / 0.32); blit(c, look(g.s, 'teal'), g.k, Math.round(g.x) - ox, Math.round(g.y) - oy, g.flip, 1.12, 0.86); c.globalAlpha = 1 }
 
     mask.globalCompositeOperation = 'copy'; mask.drawImage(late, 0, 0); mask.globalCompositeOperation = 'destination-in'; mask.drawImage(body.canvas, 0, 0)
@@ -123,12 +128,12 @@ export function createView(canvas: HTMLCanvasElement): View {
 
     // what is brighter than the night
     c.globalAlpha = 0.55; for (const z of w.zones) drawEdge(c, z, ox, oy); c.globalAlpha = 1
-    for (const s of smears) if (s.z.team === 'hero') drawSmear(c, s, ox, oy)
+    if (!felling) for (const s of smears) if (s.z.team === 'hero') drawSmear(c, s, ox, oy)
     for (const s of w.shots) act.shot(c, s, w, fx)
     c.globalCompositeOperation = 'lighter'
     for (const g of fx.glows.slice(-4)) { const p = halo(Math.min(90, g.r * 0.6), g.c); c.globalAlpha = 0.22 * (1 - g.t / g.dur); c.drawImage(p, Math.round(g.x) - ox - (p.width >> 1), Math.round(g.y) - oy - 10 - (p.height >> 1)) }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'
-    fx.bits(c, ox, oy, true); fx.over(c, ox, oy); over(c, w); fx.labels(c, ox, oy); fx.screen(c)
+    fx.bits(c, ox, oy, true); if (!felling) fx.circles(c, ox, oy); fx.over(c, ox, oy); over(c, w); fx.labels(c, ox, oy); fx.screen(c)
     marks(w)
   }
 
@@ -149,8 +154,8 @@ export function createView(canvas: HTMLCanvasElement): View {
   }
 
   return {
-    counts, cam, holding: () => fx.holding(),
+    counts, cam, clock: fx.clock, flashes: fx.flashes, holding: () => fx.holding(),
     event(w, e) { counts[e.type] = (counts[e.type] ?? 0) + 1; fx.event(w, e) },
-    draw(w, real, mode) { time += real; frame(mode === 'title', w.mode === 'lair'); if (mode === 'title') { c.setTransform(1, 0, 0, 1, 0, 0); drawTitle(c, performance.now() / 1000) } else play(w, real) },
+    draw(w, real, mode) { time += weight.on && fx.holding() ? 0 : real; frame(mode === 'title', w.mode === 'lair'); if (mode === 'title') { c.setTransform(1, 0, 0, 1, 0, 0); drawTitle(c, performance.now() / 1000) } else play(w, real) },
   }
 }
