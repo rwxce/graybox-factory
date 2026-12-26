@@ -8,7 +8,7 @@ import { away, bodyCentre, facing, feet } from './body.ts'
 import { CARDS, FOES, SKILLS, WEAPONS, shotEnds } from './content.ts'
 import { answer, arrive, dawn, further } from './days.ts'
 import { makeLevel } from './levels.ts'
-import { fell, stepAim } from './roads.ts'
+import { fell, prey, stepAim } from './roads.ts'
 import './classes/warrior.ts'
 import './classes/mage.ts'
 import './classes/archer.ts'
@@ -27,7 +27,7 @@ export const CLASSES: Record<ClassId, { hp: number; maxFuel: number; start: stri
 export const newWeapon = (id: string): Weapon => ({ id, forge: 0, traits: [], great: false })
 export const xpFor = (level: number) => tune.xpNeed + tune.xpStep * (level - 1)
 
-// varied: the week in which every road has a rule of its own (roads.ts). It stays with the week, in its save too.
+// varied: every road has a rule of its own (roads.ts), as the game is played now. Without it, the week as it was. It stays with the week, in its save too.
 export function createWorld(cls: ClassId, seed = 1, varied = false): World {
   const c = CLASSES[cls]
   const hero: Hero = {
@@ -198,9 +198,10 @@ function stepFoes(w: World, dt: number) {
     f.curse = Math.max(0, f.curse - dt); f.chill = Math.max(0, f.chill - dt); f.root = Math.max(0, f.root - dt)
     if (!f.awake && f.team === 'foe') { if (dist(h, f) < 75) { f.awake = true; emit(w, 'notice', f, { kind: f.kind }) } else { f.t += dt; continue } }
     if (f.stun > 0) f.stun -= dt
+    else if (f.data.led) f.t += dt // the rule of the road moves this one (roads.ts)
     else {
       f.t += dt
-      const target = f.team === 'foe' ? closestTarget(w, f) : nearest(w, f, 'hero', 160) ?? h
+      const target = f.team === 'foe' ? prey(w, f) ?? closestTarget(w, f) : nearest(w, f, 'hero', 160) ?? h
       FOES[f.kind].think(w, f, target, dt)
     }
     const slow = f.chill > 0 ? 0.55 : 1

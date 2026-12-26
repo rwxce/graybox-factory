@@ -3,7 +3,7 @@ import { C, RAMP, bayer, hex, layer, paint, type Ctx, type RGB } from './pal.ts'
 
 export type Anim = { row: number; from: number; n: number; fps: number }
 export type Cut = { x: number; y: number; w: number; h: number; fx: number; fy: number } // a piece of a sheet; fx, fy = its foot
-export type Look = 'base' | 'glow' | 'white' | 'teal' | 'ice' | 'dark'
+export type Look = 'base' | 'glow' | 'white' | 'teal' | 'ice' | 'stone' | 'dark'
 export type Sheet = {
   name: string; real: boolean; looks: Partial<Record<Look, HTMLCanvasElement>>; cell: [number, number]; foot: [number, number]
   anims: Record<string, Anim>; index: Record<string, any>; grip: Record<string, [number, number]>; raw: any
@@ -32,7 +32,7 @@ if (!grey) for (const [path, list] of Object.entries(lists)) {
 }
 export const sheet = (key: string) => sheets.get(key)
 
-const teal = RAMP.teal.map(hex), ice = RAMP.ice.map(hex), white = hex(C.white), night = hex(C.night)
+const teal = RAMP.teal.map(hex), ice = RAMP.ice.map(hex), slate = RAMP.dust.map(hex), white = hex(C.white), night = hex(C.night)
 // Another version of the whole sheet, made the first time it is needed.
 export function look(s: Sheet, k: Look): HTMLCanvasElement {
   const have = s.looks[k]; if (have) return have
@@ -46,7 +46,7 @@ export function look(s: Sheet, k: Look): HTMLCanvasElement {
       if (!fire && !soul) d[i + 3] = 0
       continue
     }
-    const p = i / 4, ramp = k === 'teal' ? teal : ice
+    const p = i / 4, ramp = k === 'teal' ? teal : k === 'stone' ? slate : ice
     const to: RGB = k === 'white' ? white : k === 'dark' ? night : l < 0.12 ? [16, 34, 44] : ramp[Math.max(0, Math.min(4, 4 - Math.floor(l * 4.6 + bayer(p % base.width, Math.floor(p / base.width)) * 0.5)))]
     d[i] = to[0]; d[i + 1] = to[1]; d[i + 2] = to[2]
   }

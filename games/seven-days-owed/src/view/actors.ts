@@ -153,7 +153,7 @@ export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lig
   const covers = f.boss && w.hero.y < f.y - 8 && w.hero.y > f.y - f.r * 6 && Math.abs(w.hero.x - f.x) < f.r * 2.2 // a giant between you and the picture turns to glass
   m.veil += ((covers ? 0.68 : 1) - m.veil) * Math.min(1, at.dt * 8)
   const born = m.veil < 0.97 ? m.veil : ally && f.life < 0.5 ? 0.5 : 1
-  put(s, k, x, y, { flip, look: hit && !f.boss ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : 'base', bright: hit && !f.boss, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: f.elite && !hidden, sx: hit && !f.boss ? 1.08 : 1, sy: hit && !f.boss ? 0.94 : 1 })
+  put(s, k, x, y, { flip, look: hit && !f.boss ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : f.data.stoned || (f.data.held && f.data.tied) ? 'stone' : 'base', bright: hit && !f.boss, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: f.elite && !hidden, sx: hit && !f.boss ? 1.08 : 1, sy: hit && !f.boss ? 0.94 : 1 })
   if (hidden) { if (at.dt > 0 && fx.rnd() < 0.06) fx.bit(f.x, f.y, 1, 'dust', { lit: false, life: 0.4, size: 2 }); return }
   if (f.chill > 0) { body.globalAlpha = 0.5; const ice = look(s, 'ice'); body.setTransform(flip ? -1 : 1, 0, 0, 1, x, y); body.drawImage(ice, k.x, k.y, k.w, k.h, -k.fx, -k.fy, k.w, k.h); body.setTransform(1, 0, 0, 1, 0, 0); body.globalAlpha = 1 }
   if (f.hurtT > 0.09 && f.boss) { shine.globalAlpha = 0.3; blit(shine, look(s, 'white'), k, x, y, flip); shine.globalAlpha = 1 } // a whole white giant at every arrow would blind

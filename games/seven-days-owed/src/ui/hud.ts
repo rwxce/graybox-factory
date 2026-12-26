@@ -1,6 +1,7 @@
 // What shows during play. Each piece touches the page only when its value changes. On touch the skill slots are the buttons:
 // anything with data-in is pressed through input.ts.
 import { clamp, dist, type ClassId, type Weapon, type World } from '../sim/core.ts'
+import { progress, visitor } from '../sim/roads.ts'
 import { SKILLS } from '../sim/content.ts'
 import { xpFor } from '../sim/sim.ts'
 import { t } from '../strings.ts'
@@ -50,12 +51,13 @@ export function createHud() {
       on('sky', w.step + '/' + steps + w.mode, () => { drawSky(sky, 1 - w.step / steps, late, false); hour.textContent = `${Math.min(steps, w.step + 1)}/${steps}`; hour.title = t('hud.step') })
       on('late', late, () => { root.classList.toggle('late', late); if (late) say2(t('note.dusk'), true) })
       // The rule of this road, and how much of it is left, while it lasts.
-      const a = w.mode === 'place' && !w.choice ? w.level.aim : undefined, rule = a && !a.done ? a.kind : '', of = !a ? '' : a.kind === 'graves' ? `${a.spots.filter((s) => s.done).length}/${a.spots.length}` : a.kind === 'pair' ? `${a.n}/${a.need}` : a.kind === 'hold' ? `${Math.ceil(a.need - a.spots[0].n)} s` : a.kind === 'lantern' ? `${Math.floor((a.n / Math.max(1, a.way.length - 1)) * 100)} %` : ''
+      const a = w.mode === 'place' && !w.choice ? w.level.aim : undefined, rule = a && !a.done ? a.kind : '', of = a ? progress(a) : ''
+      on('rule', rule && w.day + '.' + w.step + rule, () => { if (rule) say2(t('aim.' + rule)) })
       on('aim', rule + of, () => { aim.classList.toggle('on', !!rule); if (rule) aim.replaceChildren(el('b', '', t('aim.' + rule)), of ? el('span', '', of) : '') })
-      on('clear', w.cleared, () => { if (w.cleared && w.mode === 'place' && w.level.aim?.kind !== 'calm') say2(t('note.clear')) })
+      on('clear', w.cleared && !w.choice, () => { if (w.cleared && !w.choice && w.mode === 'place' && w.level.aim?.kind !== 'calm') say2(t('note.clear')) })
 
       const b = w.foes.find((f) => f.boss && f.hp > 0)
-      on('boss', b?.kind ?? '', () => { boss.classList.toggle('on', !!b); if (b) bossName.textContent = t('foe.' + b.kind) })
+      on('boss', b?.kind ?? '', () => { boss.classList.toggle('on', !!b); if (b) bossName.textContent = t('foe.' + b.kind); if (b && visitor(w)) say2(t('note.visit'), true); if (!b && w.mode === 'place' && w.flags.wound > 0) say2(t('note.wound')) })
       // The Twins are two bodies and one bar.
       if (b) { const all = w.foes.filter((f) => f.boss), left = all.reduce((s, f) => s + Math.max(0, f.hp), 0) / all.reduce((s, f) => s + f.maxHp, 0); on('bosshp', Math.round(left * 180), () => { width(bossFill, left, 180); width(bossTrail, left, 180) }); on('rage', b.phase, () => boss.classList.toggle('rage', b.phase > 1)) }
 

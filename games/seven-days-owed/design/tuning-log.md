@@ -80,3 +80,18 @@ Not met: the novice archer still falls 15 times, nearly all of them to great mon
 | Deaths, decent / novice | 0.4 / 7.8 | 3.2 / 15.8 | 3.4 / 18.0 | 1.0 / 7.2 |
 
 Every week is finished. Novice deaths went up for the mage and the archer, but each now costs one fight and not a map.
+
+## Roads that are not alike
+
+10 weeks per class for the decent player and 5 for the novice (`node dev/measure.mjs <class> <weeks> <player> --varied`), against the same without `--varied`. Every week is finished.
+
+| | Warrior | Mage | Archer | Necromancer |
+|---|---|---|---|---|
+| Decent, falls a week, before / now | 0.3 / 0.7 | 3.4 / 1.5 | 2.8 / 2.4 | 1.3 / 1.9 |
+| Decent, minutes, before / now | 41 / 35 | 45 / 37 | 41 / 37 | 43 / 35 |
+| Novice, falls a week, before / now | 5.0 / 5.0 | 16.2 / 13.4 | 26.2 / 16.2 | 10.6 / 6.2 |
+
+How alike two places are, 0 to 100 (`node dev/alike.mjs 3 decent new`): two roads 66 to 52, two places of one road 53 to 47, and pairs that are the same thing twice 11 to 0 of 210.
+
+What brought the falls down after the first try (3.6 a week): a quarter of your health and some ore when a deed is done, fewer of them on you at once, waves that wait until you are in, and pay for those left standing.
+Not met: the week is 6 minutes shorter and its first day lasts 5 to 6 minutes, not 6 to 9.

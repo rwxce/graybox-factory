@@ -69,8 +69,8 @@ export type Pickup = { id: number; kind: 'gold' | 'ore' | 'heart' | 'weapon' | '
 export type Prop = { kind: string; x: number; y: number; solid: number; light?: number } // x,y = its foot; solid = radius, 0 none
 export type Thing = { kind: 'chest' | 'exit' | 'smith' | 'captive' | 'shrine'; x: number; y: number; used: boolean; open: boolean } // press E
 
-// What opens the gate of a place in the other week (roads.ts). spots: where to stand; way: a line to walk, or where they come from.
-export type AimKind = 'graves' | 'lantern' | 'chase' | 'pair' | 'hold' | 'calm'
+// What opens the gate of a place (roads.ts). spots: where to stand; way: a line to walk, or where they come from.
+export type AimKind = 'graves' | 'restless' | 'feed' | 'lantern' | 'lamps' | 'tide' | 'chase' | 'closing' | 'calm' | 'pair' | 'turns' | 'cords' | 'hold' | 'ward' | 'twin' | 'key'
 export type Aim = { kind: AimKind; spots: { x: number; y: number; r: number; n: number; next: number; done: boolean }[]; way: Vec[]; n: number; need: number; t: number; out: number; tick: number; tick2: number; fallen: string; done: boolean }
 
 export type Level = {

@@ -2,6 +2,7 @@
 // The pieces are in src/view/. Everything here reads the world and never changes it.
 import { pointer, thumb } from './input.ts'
 import { TILE, clamp, dist, type Foe, type GameEvent, type Pickup, type Prop, type Thing, type World } from './sim/core.ts'
+import { settings } from './settings.ts'
 import * as act from './view/actors.ts'
 import * as aims from './view/aims.ts'
 import { drift, over, water } from './view/air.ts'
@@ -15,7 +16,7 @@ import { drawTitle } from './view/title.ts'
 import { drawEdge, drawSmear, drawZone, type Smear } from './view/zones.ts'
 
 export { H, W }
-export type View = { draw(w: World, real: number, mode: 'play' | 'title'): void; event(w: World, e: GameEvent): void; holding(): boolean; counts: Record<string, number>; cam: { x: number; y: number } }
+export type View = { draw(w: World, real: number, mode: 'play' | 'title'): void; event(w: World, e: GameEvent): void; holding(): boolean; skip(): void; counts: Record<string, number>; cam: { x: number; y: number } }
 
 // An arrow at the edge of the picture, turned to one of sixteen directions.
 const arrow = (ramp: RampName, turn: number) => keep(`arrow${ramp}${turn}`, () => paint(17, 17, (put) => {
@@ -28,7 +29,8 @@ export function createView(canvas: HTMLCanvasElement): View {
   const c = canvas.getContext('2d', { alpha: false })!, counts: Record<string, number> = {}, cam = { x: 0, y: 0 }, eye = { x: 0, y: 0 }
   const fx = createFx(), lights = createLights(), smears: Smear[] = [], known = new Set<number>()
   let baked: Baked | null = null, time = 0, swing = 1
-  let shape = ''
+  let shape = '', asking = false
+  const ahead = { t: 9, x: 0, y: 0, seen: '' } // coming into a place with a rule, the picture shows what it is about and then comes back to you
   const lean = { x: 0, y: 0 }
   function frame(title: boolean, lair: boolean) { // the picture has the shape of the screen, whichever way the phone is held
     const now = `${innerWidth}x${innerHeight}x${devicePixelRatio}${title}${lair}`; if (now === shape || !innerWidth || !innerHeight) return
@@ -39,11 +41,18 @@ export function createView(canvas: HTMLCanvasElement): View {
   const list: Entry[] = []
 
   const turned = (by: number, at: number, size: number) => clamp(by, Math.min(0, at - size * 0.86), Math.max(0, at - size * 0.14)) // the view never turns so far that the hero leaves it
+  const LOOK = 1, BACK = 0.8 // fixed: seconds on the goal, and seconds on the way back
+  function look0(w: World) {
+    const to = aims.goal(w), id = `${w.seed}.${w.day}.${w.step}`; if (id === ahead.seen || w.mode !== 'place' || !w.level.aim) return // once: not again after a fall
+    ahead.seen = id; if (!to || settings.reduced || dist(to.at, w.hero) < 110) return
+    ahead.t = 0; ahead.x = to.at.x; ahead.y = to.at.y - 14
+  }
   function follow(w: World, real: number, snap: boolean) {
     const h = w.hero, l = w.level, great = w.foes.find((f) => f.boss && f.hp > 0)
     const aims = thumb.aims, turnTo = great ? 0.5 : 1
     let x = h.x + (aims ? 0 : clamp(pointer.x * 0.2, -46, 46)), y = h.y + (H > W ? 14 : -10) + (aims ? 0 : clamp(pointer.y * 0.2, -28, 28))
     if (great && dist(great, h) < 420) { const side = Math.min(70, W * 0.22); x += clamp((great.x - h.x) * (W < 400 ? 0.45 : 0.3), -side, side); y += clamp((great.y - 75 - h.y) * 0.65, H > W ? -72 : -(H / 2 - 36), 45) } // all of it stays in the picture, and the hero too, above the buttons of an upright phone
+    if (ahead.t < LOOK + BACK) { const u = clamp((ahead.t - LOOK) / BACK, 0, 1), e = 1 - u * u * (3 - 2 * u); x += (ahead.x - x) * e; y += (ahead.y - y) * e; snap = true }
     const k = snap ? 1 : 1 - Math.exp(-real * 6.5); eye.x += (x - eye.x) * k; eye.y += (y - eye.y) * k
     // A thumb on the right stick turns the view there. It is added after the map's edge has stopped the camera, so it works beside a wall too.
     lean.x += ((aims ? clamp(pointer.x * 0.5, -W * 0.22, W * 0.22) * turnTo : 0) - lean.x) * k; lean.y += ((aims ? clamp(pointer.y * 0.5, -H * 0.16, H * 0.16) * turnTo : 0) - lean.y) * k
@@ -70,6 +79,7 @@ export function createView(canvas: HTMLCanvasElement): View {
     if (fresh || baked!.age !== loaded) baked = bake(l)
     if (fresh) { fx.reset(); act.forget(); smears.length = 0; known.clear() }
     const jump = Math.hypot(h.x - eye.x, h.y - eye.y) > 420
+    if (fresh) look0(w); asking = !!w.choice; if (!asking) ahead.t += real
     follow(w, real, fresh || jump); fx.update(w, real); notice(w, real); drift(w, fx)
     const [sx, sy] = fx.shakeAt(), ox = cam.x + sx, oy = cam.y + sy, b = baked!
     at.x = ox; at.y = oy; at.time = time; at.dt = real; at.wet = l.biome === 'marsh'; at.sun = l.biome === 'crypt' || w.mode === 'lair' ? 0 : Math.max(0, 1 - (w.day - 1) / 3)
@@ -154,7 +164,7 @@ export function createView(canvas: HTMLCanvasElement): View {
   }
 
   return {
-    counts, cam, holding: () => fx.holding(),
+    counts, cam, holding: () => fx.holding() || (!asking && ahead.t < LOOK + BACK), skip: () => { ahead.t = 9 },
     event(w, e) { counts[e.type] = (counts[e.type] ?? 0) + 1; fx.event(w, e) },
     draw(w, real, mode) { time += real; frame(mode === 'title', w.mode === 'lair'); if (mode === 'title') { c.setTransform(1, 0, 0, 1, 0, 0); drawTitle(c, performance.now() / 1000) } else play(w, real) },
   }

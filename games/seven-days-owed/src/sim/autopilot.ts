@@ -7,7 +7,7 @@ import {
 import { away, bodyCentre } from './body.ts'
 import { SKILLS, WEAPONS } from './content.ts'
 import { PRICE } from './days.ts'
-import { depth, depths } from './roads.ts'
+import { depth, depths, visitor } from './roads.ts'
 import { tune } from '../tuning.ts'
 
 export type Skill = 'novice' | 'decent'
@@ -16,6 +16,7 @@ const PERSON = { // react: seconds to notice; miss: share of blows never noticed
   decent: { react: 0.22, miss: 0.08, parry: 0.4, aim: 0.07, blur: 0.1, look: 0.11, rest: 0.3, think: 1 },
 }
 const THINK: Record<Choice['kind'], number> = { place: 3, card: 4, skill: 5, talk: 1, smith: 1.8, weapon: 3, end: 3 } // seconds a person looks at a panel, plus LINE per line of text
+const HUNTS = new Set(['pair', 'turns', 'cords', 'chase', 'key']) // rules that send you after somebody
 const LINE = 2 // fixed: seconds to read one line of dialogue
 
 // ---------- finding the way ----------
@@ -143,38 +144,59 @@ export class Bot {
 
   // What the rule of this road asks of the feet right now, as the mark on the ground shows it. The hands go on fighting meanwhile.
   duty(w: World, target: Foe | null): { at: Vec; reach: number; use: boolean; weapon?: boolean; fight?: boolean } | null {
-    const a = w.level.aim, h = w.hero; if (!a || a.done) return null
+    const a = w.level.aim, h = w.hero, he = visitor(w), gate = w.level.things.find((t) => t.kind === 'exit' && t.open)
+    if (he && gate && h.hp < h.maxHp * 0.5) return { at: this.beside(gate, 8), reach: 4, use: false, fight: true } // it has looked long enough
+    if (!a || a.done) return null
     const stand = (at: Vec, reach = 4) => ({ at, reach, use: false, fight: true }), close = target?.awake ? dist(h, target) : 999
-    if (a.kind === 'graves') {
-      const g = a.spots.filter((s) => !s.done).sort((p, q) => dist(h, p) - dist(h, q))[0]; if (!g) return null
-      const on = dist(h, g) < g.r, many = this.crowd(w, h, 90); return on ? (many > 3 ? null : stand(this.beside(g, 18))) : close < 90 && many > 1 ? null : stand(this.beside(g, 18)) // thins them out first, then stands
-    }
-    if (a.kind === 'lantern') { const s = a.spots[0]; return dist(h, s) > s.r * 0.6 ? stand(this.beside(s, 6)) : null }
-    if (a.kind === 'hold') { const s = a.spots[0]; return dist(h, s) > s.r * 0.75 ? stand(this.beside(s, 26)) : null }
-    if (a.kind === 'chase') {
-      const guard = w.foes.find((f) => f.data.guard && f.hp > 0); if (!guard) return null
-      const lead = depth(w.level, depths(w.level), h) - a.n, gift = w.level.things.find((t) => t.kind !== 'exit' && t.open && !t.used)
-      if (gift && lead > 150 && dist(h, gift) < 260 && !this.over.has(gift.kind)) return { at: this.beside(gift, 14), reach: 12, use: true, fight: true }
-      return dist(h, guard) > 130 && (lead < 330 || close > 70) ? stand(guard) : null
-    }
-    if (a.kind === 'pair') { // brings the one that is nearly down to the other
-      if (target?.awake && target.data.bond && dist(h, target) > 230) this.left = target.id // it does not follow: no more leading, it falls where it is
-      if (target?.elite && target.data.bond && target.id !== this.left && target.hp < target.maxHp * 0.35) { const o = w.foes.find((f) => f.id === target.data.bond && f.hp > 0); if (o && dist(o, h) > 150) return stand(o) }
-      const last = a.spots[0] && w.foes.find((f) => f.id === a.spots[0].n); return last && dist(last, h) > 60 ? stand(last) : null
+    const s = a.spots[0], inside = (p: Vec, r: number, k = 0.75, side = 26) => (dist(h, p) > r * k ? stand(this.beside(p, side)) : null)
+    switch (a.kind) {
+      case 'graves': case 'restless': {
+        const g = a.spots.filter((q) => !q.done).sort((p, q) => dist(h, p) - dist(h, q))[0]; if (!g) return null
+        const on = dist(h, g) < g.r, many = this.crowd(w, h, 90); return on ? (many > 3 ? null : stand(this.beside(g, 18))) : close < 90 && many > 1 ? null : stand(this.beside(g, 18)) // thins them out first, then stands
+      }
+      case 'feed': case 'hold': return inside(s, s.r)
+      case 'ward': return dist(h, s) > 60 && close > 60 ? stand(this.beside(s, 26)) : null
+      case 'twin': { const soon = a.tick2 < 1.2, q = a.spots[soon ? 1 - a.tick : a.tick]; return inside(q, q.r) }
+      case 'lantern': return inside(s, s.r, 0.6, 6)
+      case 'closing': return inside(s, a.out ? s.r : 60, 0.7)
+      case 'lamps': {
+        const left = a.spots.filter((q) => !q.done).sort((p, q) => dist(h, p) - dist(h, q))[0], lit = a.spots.filter((q) => q.done).sort((p, q) => dist(h, p) - dist(h, q))[0]
+        if (a.n < 0.3 && lit && (!left || dist(h, lit) < dist(h, left))) return stand(this.beside(lit, 14))
+        return left && (close > 90 || a.n < 0.45) ? stand(this.beside(left, 14)) : null
+      }
+      case 'tide': {
+        const here = a.spots.findIndex((q) => dist(h, q) < q.r), up = a.tick2 > tune.ebbTime, left = tune.ebbTime - a.tick2, last = a.spots.length - 1
+        if (up) return here >= 0 ? inside(a.spots[here], a.spots[here].r, 0.6, 6) : stand([...a.spots].sort((p, q) => dist(h, p) - dist(h, q))[0])
+        const next = Math.min(last, 1 + a.spots.reduce((n, q, k) => (q.done ? k : n), 0)), far = Math.max(0, dist(h, a.spots[next]) - a.spots[next].r) // the first one not reached yet
+        if (far < left * 80) return stand(a.spots[next])
+        return here >= 0 ? inside(a.spots[here], a.spots[here].r, 0.6, 6) : stand([...a.spots].sort((p, q) => dist(h, p) - dist(h, q))[0])
+      }
+      case 'chase': {
+        const guard = w.foes.find((f) => f.data.guard && f.hp > 0); if (!guard) return null
+        const lead = depth(w.level, depths(w.level), h) - a.n, gift = w.level.things.find((t) => t.kind !== 'exit' && t.open && !t.used)
+        if (gift && lead > 150 && dist(h, gift) < 260 && !this.over.has(gift.kind)) return { at: this.beside(gift, 14), reach: 12, use: true, fight: true }
+        return dist(h, guard) > 130 && (lead < 330 || close > 70) ? stand(guard) : null
+      }
+      case 'pair': { // brings the one that is nearly down to the other
+        if (target?.awake && target.data.bond && dist(h, target) > 230) this.left = target.id // it does not follow: no more leading, it falls where it is
+        if (target?.elite && target.data.bond && target.id !== this.left && target.hp < target.maxHp * 0.35) { const o = w.foes.find((f) => f.id === target.data.bond && f.hp > 0); if (o && dist(o, h) > 150) return stand(o) }
+        const last = s && w.foes.find((f) => f.id === s.n); return last && dist(last, h) > 60 ? stand(last) : null
+      }
     }
     return null
   }
   beside(p: Vec, r: number) { const l = [Math.PI / 2, 0, Math.PI, -Math.PI / 2, 0.8, 2.3].map((a) => ({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r })); return l.find((q) => this.ground!.free(q.x, q.y)) ?? p }
 
   target(w: World): Foe | null {
-    const aim = w.level.aim, near = aim && !aim.done && aim.kind !== 'pair' && aim.kind !== 'chase' // whom the rule does not need, and sleeps far away, is left asleep
+    const aim = w.level.aim?.done ? undefined : w.level.aim, near = aim && !HUNTS.has(aim.kind) // whom the rule does not need, and sleeps far away, is left asleep
     const h = w.hero, reach = WEAPONS[h.weapons[h.slot].id].reach; let best: Foe | null = null, low = Infinity
     for (const f of w.foes) {
       if (f.team !== 'foe' || f.hp <= 0) continue
       const d = dist(h, f); if (near && !f.awake && d > 110) continue
-      if (aim?.kind === 'chase' && !aim.done && !f.data.guard && (d > 100 || !f.awake)) continue
+      if (aim?.kind === 'chase' && !f.data.guard && (d > 100 || !f.awake)) continue
+      if (f.data.stoned || (f.data.held && f.data.tied)) continue // a blow there is wasted, and it shows
       if (near && aim.kind === 'lantern' && dist(f, aim.spots[0]) > aim.spots[0].r + 60) continue
-      let s = d + (aim?.kind === 'pair' && !f.data.bond && d > 90 ? 260 : 0) + (f.data.bond && aim?.spots.length ? -200 : 0) + (f.awake ? 0 : 300) + (f.data.hidden && d > 70 && !f.boss ? 500 : 0) // unseen: looked for only when nothing else is left
+      let s = d + ((aim?.kind === 'pair' || aim?.kind === 'turns') && !f.data.bond && d > 90 ? 260 : 0) + (f.data.bond && aim?.kind === 'pair' && aim.spots.length ? -200 : 0) + (f.data.cord ? -150 : 0) + (f.data.thief && f.awake ? -120 : 0) + (f.awake ? 0 : 300) + (f.data.hidden && d > 70 && !f.boss ? 500 : 0) // unseen: looked for only when nothing else is left
       if (!sight(w.level, h, f)) s += 150
       if (f.boss) s += reach > 60 ? -20 : 40 // his helpers first, unless he is right here
       if (f.kind === 'cultist' || f.kind === 'wisp' || f.kind === 'bowbones') s -= 45

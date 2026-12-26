@@ -35,7 +35,7 @@ export function dawn(w: World) {
   w.places = [...road.map((kind): PlaceOffer => ({ id: kind, kind, done: false })), { id: 'lair:' + boss, kind: 'lair', boss, done: false }]
   w.step = 0; delete w.flags.gift
   if (road.includes('rescue')) w.flags.rescues = (w.flags.rescues ?? 0) + 1
-  w.flags.deathsAtDawn = w.stats.deaths; w.flags.lairFalls = 0
+  w.flags.deathsAtDawn = w.stats.deaths; w.flags.lairFalls = 0; w.flags.wound = w.flags.deed = w.flags.visitT = 0
   emit(w, 'dawn', w.hero, { n: w.day })
   if (w.day === 1) talk(w, 'pact.title', 'death', ['pact.1', 'pact.2', 'pact.3'], REASONS.map((r, i) => ({ id: 'why:' + (i + 1), label: 'pact.' + r })))
   talk(w, 'dawn.title', 'death', text.lines, [back('go', 'talk.go')], text.args)
@@ -62,6 +62,7 @@ function travel(w: World) {
   for (const t of w.level.things) if (t.kind === 'chest' || t.kind === 'shrine' || t.kind === 'captive') t.used = given(w, slot(w, t.kind)) // what the field gave once stays given
   if (saved(w, 'berta')) heal(w, h.maxHp * 0.12)
   if (!lair) return
+  if (w.flags.wound > 0) for (const f of w.foes) if (f.boss) f.hp = Math.round(f.maxHp * (1 - w.flags.wound)) // what it lost when it came to look at you
   emit(w, 'dusk', h)
   h.hp = Math.max(h.hp, Math.round(h.maxHp * (saved(w, 'iona') ? 1 : 0.7))) // at least a fair fight; her bell makes it a whole one
   if (saved(w, 'iona')) { h.buffs.haste = Math.max(h.buffs.haste ?? 0, 12); h.buffs.speed = Math.max(h.buffs.speed ?? 0, 12) }
