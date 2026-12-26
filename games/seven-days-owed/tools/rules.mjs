@@ -7,6 +7,7 @@ import { comers, makeLevel, reachable, wayTo } from '../src/sim/levels.ts'
 import { BOSSES, CAPTIVES, ENDINGS, ROADS, dawn } from '../src/sim/days.ts'
 import { Bot } from '../src/sim/autopilot.ts'
 import { tune } from '../src/tuning.ts'
+import { WAY } from '../src/weight.ts'
 import { LANGS, has, missing } from '../src/strings.ts'
 
 const only = process.argv[2] ?? ''
@@ -77,6 +78,25 @@ const events = (w, type) => w.events.filter((e) => e.type === type)
   answer(w, 'go'); const next = w.foes.find((f) => f.boss); check('there the great monster waits, a little worn, and you are whole', w.mode === 'lair' && next.hp === next.maxHp && next.maxHp < foe.maxHp && next.maxHp > foe.maxHp * 0.9 && h.hp === h.maxHp, `${next.maxHp} of ${foe.maxHp}`)
   { const hit = (falls) => { const x = morning(); x.stats.deaths = falls; return spawn(x, 'ghoul', { x: 99, y: 99 }).dmg }; check('every fall on a map makes its monsters hit softer, down to half', hit(1) < hit(0) && near(hit(9), hit(0) / 2)) }
   const v = morning(); for (let k = 0; k < 40; k++) { toMap(v); if (k) answer(v, 'go'); else walkTo(v, 'lair'); v.hero.hp = 0; step(v, newInput()) } check('no number of deaths ends the week', v.phase === 'play' && v.day === 1 && v.stats.deaths === 40)
+}
+// ---------- how each weapon kills ----------
+{
+  const main = {}, unknown = new Set(), seen = new Set()
+  const fight = (cls, tool, great, act) => {
+    const w = field(cls), h = w.hero, i = newInput(); if (WEAPONS[tool]) h.weapons = [{ ...newWeapon(tool), great }]; else h.skills = [tool]
+    h.cards.thorns = 1; recalc(w); for (const x of [20, 34, 60, 90]) { post(w, x); post(w, -x) }; for (let k = 0; k < 6; k++) w.corpses.push({ id: 900 + k, kind: 'ghoul', x: h.x + 30 + k * 8, y: h.y, t: 1 })
+    const by = []
+    run(w, i, 6, (w, i, t) => { h.fuel = h.maxFuel; h.hp = h.maxHp; act(i, t, h); for (const e of w.events) if (['hit', 'heavy', 'crit'].includes(e.type) && e.n !== undefined) { by.push(e.by); seen.add(e.by); if (!WAY[e.by]) unknown.add(`${tool}: ${e.by}`) } w.events.length = 0 })
+    return by
+  }
+  for (const [cls, c] of Object.entries(CLASSES)) for (const id of c.weapons) for (const great of [false, true]) {
+    const by = fight(cls, id, great, (i) => { i.attack = true }); main[id] = WAY[by[0]]
+    fight(cls, id, great, (i, t) => { i.guard = t % 1.5 < 1; i.attack = false }); fight(cls, id, great, (i, t) => { i.guard = t % 1 < 0.05; i.attack = !i.guard && t % 1 > 0.5 })
+  }
+  for (const s of Object.values(SKILLS)) fight(s.cls, s.id, false, (i, t) => { i.attack = t < 0.1; if (Math.round(t * 60) % 30 === 10) i.skill = 0 })
+  check('whatever lands a blow has a death of its own', !unknown.size, [...unknown].join(', '))
+  check('and no two weapons kill in the same way', new Set(Object.values(main)).size === 16, JSON.stringify(main))
+  if (only) console.log(JSON.stringify(main), 'never seen:', Object.keys(WAY).filter((k) => !seen.has(k)).join(' '))
 }
 // ---------- a fall anywhere on the road ----------
 {

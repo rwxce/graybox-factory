@@ -174,25 +174,53 @@ await part('a week won', { viewport: { width: 640, height: 360 } }, async (p) =>
   await p.evaluate(() => { window.__game.autopilot(false); window.__game.turbo(1) }); await button(p, 'Quit to title').click(); check('and leads back to the title', await until(p, () => window.__game.state.screen === 'title'))
 })
 
-// A real blow with the sword kills one monster. While the hit-stop holds the world, it must still be there, white, under the blade.
+// A real blow with the sword kills one monster. While the hit-stop holds the world, it must still be there and in its own colours: who dies is never a white shape.
 // The frames come from a clock of our own, 60 a second: on a slow computer the blow and the fall share one frame, and nothing is tested.
 await part('the blow that kills', { viewport: { width: 960, height: 540 } }, async (p) => {
-  const seen = await p.evaluate(async () => {
+  for (const now of [true, false]) { // and as it was before, ?hit=today: there it is white
+  const seen = await p.evaluate(async (now_) => {
     let now = performance.now(), todo = []; const real = window.requestAnimationFrame
     window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
     const tick = () => { now += 1000 / 60; const l = todo; todo = []; for (const f of l) f(now) }
-    const g = window.__game; g.start('warrior', 7); g.go('wilds', 1); for (let i = 0; i < 120; i++) tick() // the light of dawn has gone
+    const g = window.__game; g.hit.weight.on = now_; g.start('warrior', 7); g.go('wilds', 1); for (let i = 0; i < 120; i++) tick() // the light of dawn has gone
     const w = g.world, h = w.hero, c = document.getElementById('game').getContext('2d'), f = w.foes.find((o) => o.kind === 'ghoul'), frames = []
     w.foes = [f]; w.level.waves = []; Object.assign(f, { x: h.x + 26, y: h.y, hp: 1, awake: true, stun: 9 }); g.setInput({ attack: true, aim: 0 })
     for (let i = 0; i < 120 && w.foes.includes(f); i++) {
       tick(); if (f.hp > 0 || !w.foes.includes(f)) continue // from the blow until it is buried
-      const [x, y] = g.screenAt(), d = c.getImageData(Math.round(x + f.x - h.x) - 14, y - 20, 28, 18).data; let white = 0 // its legs, below the smear of the blade
-      for (let k = 0; k < d.length; k += 4) if (d[k] > 240 && d[k + 1] > 235 && d[k + 2] > 205) white++
-      frames.push(Math.round((400 * white) / d.length))
+      const [x, y] = g.screenAt(), d = c.getImageData(Math.round(x + f.x - h.x) - 14, y - 20, 28, 18).data; let white = 0, dark = 0 // its legs, below the smear of the blade; dark: the blue of its trousers and its outline, which no floor has
+      for (let k = 0; k < d.length; k += 4) { if (d[k] > 240 && d[k + 1] > 235 && d[k + 2] > 205) white++; if (d[k] < 70 && d[k + 2] > d[k + 1] + 6) dark++ }
+      frames.push([Math.round((400 * white) / d.length), Math.round((400 * dark) / d.length)])
     }
-    return frames
+    window.requestAnimationFrame = real; for (const f of todo) real(f); delete performance.now; return frames
+  }, now)
+  if (now) check('who dies of a blow is there in its own colours in every frame of the stop', seen.length > 3 && seen.every(([white, dark]) => white < 25 && dark > 12), `[white, its own dark] part of its legs in each frame, %: ${JSON.stringify(seen)}`)
+  else check('as it was before, it is still there while the world stands still', seen.length > 0 && seen.every(([white]) => white > 25), JSON.stringify(seen))
+  console.log('     ' + JSON.stringify(seen))
+  }
+})
+
+// The same for every weapon of every class: from the blow until the end of the stop its victim is there, and it is not a white shape.
+await part('the kill of each weapon', { viewport: { width: 960, height: 540 } }, async (p) => {
+  const seen = await p.evaluate(async () => {
+    let now = performance.now(), todo = []; const real = window.requestAnimationFrame
+    window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
+    const tick = () => { now += 1000 / 60; const l = todo; todo = []; for (const f of l) f(now) }, g = window.__game, out = {}
+    for (const id of 'sword greatsword axes hammer firestaff frostwand stormorb tome longbow crossbow daggers traplauncher scythe lantern bell blooddagger'.split(' ')) {
+      g.hit.scene('kill@' + id); const w = g.world, h = w.hero, c = document.getElementById('game').getContext('2d'), f = w.foes.find((o) => o.hp === 1), whites = []
+      for (const o of w.foes) o.stun = 99
+      for (let i = 0; i < 70; i++) tick() // the light of dawn has gone
+      g.setInput({ attack: true, aim: 0 }); for (let i = 0; i < 240 && w.foes.includes(f); i++) {
+        tick(); if (f.hp > 0 || !w.foes.includes(f)) continue
+        const [x, y] = g.screenAt(), d = c.getImageData(Math.round(x + f.x - h.x) - 14, Math.round(y + f.y - h.y) - 40, 28, 40).data; let white = 0
+        for (let k = 0; k < d.length; k += 4) if (d[k] > 225 && d[k + 1] > 225 && d[k + 2] > 200) white++
+        whites.push(Math.round((400 * white) / d.length))
+      }
+      g.setInput({ attack: false }); out[id] = whites
+    }
+    window.requestAnimationFrame = real; for (const f of todo) real(f); delete performance.now; return out
   })
-  check('a monster is still drawn while the world stands still on the blow that kills it', seen.length > 0 && seen.every((n) => n > 25), `white part of its legs in each frame, %: ${JSON.stringify(seen)}`)
+  for (const [id, w] of Object.entries(seen)) check(`${id}: who dies is seen while the world stands still`, w.length > 3 && w.every((n) => n < 45), `white part of its box in each frame, %: ${JSON.stringify(w)}`)
+  console.log('     ' + JSON.stringify(Object.fromEntries(Object.entries(seen).map(([id, w]) => [id, [w.length, Math.max(...w)]]))))
 })
 
 await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'es-ES' }, async (p, ctx) => {

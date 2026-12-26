@@ -63,7 +63,7 @@ export type Zone = {
   r: number; aim: number; arc: number; width: number // cone: r + arc (full angle); line: r long, width wide; ring: r outer, width thick
   warn: number; live: number; t: number; every: number; next: number; dmg: number; knock: number; hit: number[]; opts: HitOpts; follow: number; by: number // follow, by: foe ids, 0 none. follow moves with it; by is who gets parried
 }
-export type HitOpts = { crit?: number; burn?: number; frost?: number; stun?: number; root?: number; curse?: number; fuel?: number; heavy?: boolean; skill?: boolean }
+export type HitOpts = { crit?: number; burn?: number; frost?: number; stun?: number; root?: number; curse?: number; fuel?: number; heavy?: boolean; skill?: boolean; by?: string }
 export type Corpse = { id: number; kind: string; x: number; y: number; t: number }
 export type Pickup = { id: number; kind: 'gold' | 'ore' | 'heart' | 'weapon' | 'relic'; x: number; y: number; n: number; weapon?: Weapon; t: number }
 export type Prop = { kind: string; x: number; y: number; solid: number; light?: number } // x,y = its foot; solid = radius, 0 none
@@ -80,7 +80,8 @@ export type Option = { id: string; label: string; sub?: string; icon?: string; c
 // back: the answer that only leaves or goes a step back. Escape gives it (ui.ts); a choice without one has to be answered.
 export type Choice = { kind: 'place' | 'card' | 'skill' | 'talk' | 'smith' | 'weapon' | 'end'; title: string; args?: Record<string, string | number>; speaker?: string; text?: string[]; options: Option[] }
 
-export type GameEvent = { type: string; x: number; y: number; n?: number; kind?: string; t: number }
+// by: the kind of the shot, the zone or the blow that did it. aim: which way it went. The view reads from them how a monster dies.
+export type GameEvent = { type: string; x: number; y: number; n?: number; kind?: string; by?: string; aim?: number; t: number }
 export type World = {
   rnd: () => number; seed: number; time: number; nextId: number
   day: number; step: number // day n is map n; step: where on its road, an index of places
@@ -102,7 +103,7 @@ export const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from)
 export function rng(seed: number) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 export const pick = <T>(w: World, list: readonly T[]): T => list[Math.floor(w.rnd() * list.length)]
 
-export function emit(w: World, type: string, at: Vec, extra: { n?: number; kind?: string } = {}) { w.events.push({ type, x: at.x, y: at.y, t: w.time, ...extra }) }
+export function emit(w: World, type: string, at: Vec, extra: { n?: number; kind?: string; by?: string; aim?: number } = {}) { w.events.push({ type, x: at.x, y: at.y, t: w.time, ...extra }) }
 // Call whenever the player had something to decide: the longest gap must stay under 60 s.
 export function decided(w: World) { w.stats.maxIdle = Math.max(w.stats.maxIdle, w.time - w.stats.lastDecision); w.stats.lastDecision = w.time }
 
@@ -177,7 +178,7 @@ export function hurtFoe(w: World, f: Foe, dmg: number, from: Vec, opts: HitOpts 
   const m = w.hero.mods
   const crit = w.rnd() < (opts.crit ?? 0) + m.crit
   const n = Math.max(1, Math.round(dmg * m.dmg * (crit ? tune.critBonus : 1) * (f.curse > 0 ? tune.curseBonus : 1)))
-  f.hp -= n; f.hurtT = 0.12; f.awake = true; w.stats.damage += n
+  f.hp -= n; f.hurtT = 0.12; f.awake = true; w.stats.damage += n; f.data.struck = w.time
   const a = angle(from, f), k = (knock * (1 + m.knock)) / (f.boss ? 12 : f.elite ? 2 : 1)
   f.vx += Math.cos(a) * k; f.vy += Math.sin(a) * k
   const hold = f.boss ? 0.15 : 1 // great monsters shrug most of it off
@@ -185,10 +186,10 @@ export function hurtFoe(w: World, f: Foe, dmg: number, from: Vec, opts: HitOpts 
   f.stun = Math.max(f.stun, (opts.stun ?? 0) * hold); f.root = Math.max(f.root, (opts.root ?? 0) * hold); f.curse = Math.max(f.curse, opts.curse ?? 0)
   if (m.leech) heal(w, n * m.leech)
   if (opts.fuel) gainFuel(w, opts.fuel)
-  emit(w, crit ? 'crit' : opts.heavy ? 'heavy' : 'hit', struck(f, from), { n, kind: f.kind })
+  emit(w, crit ? 'crit' : opts.heavy ? 'heavy' : 'hit', struck(f, from), { n, kind: f.kind, by: opts.by, aim: a })
   if (m.chain && !opts.skill && w.rnd() < m.chain) {
     const next = w.foes.find((o) => o !== f && o.team === 'foe' && o.hp > 0 && away(f, o) < 70)
-    if (next) { emit(w, 'chain', f, { n: next.id }); hurtFoe(w, next, dmg * 0.5, f, { ...opts, skill: true, fuel: 0 }, 20) }
+    if (next) { emit(w, 'chain', f, { n: next.id }); hurtFoe(w, next, dmg * 0.5, f, { ...opts, skill: true, fuel: 0, by: 'chain' }, 20) }
   }
   return n
 }
@@ -209,7 +210,7 @@ export function hurtHero(w: World, dmg: number, from: Vec, by?: Foe) {
   h.hp -= n; h.hurtT = 0.2; w.stats.taken += n
   const a = angle(from, h); h.vx += Math.cos(a) * 130; h.vy += Math.sin(a) * 130
   if (h.cls === 'warrior') gainFuel(w, n * 0.5)
-  if (by && h.mods.thorns) hurtFoe(w, by, h.mods.thorns, h, { skill: true }, 40)
+  if (by && h.mods.thorns) hurtFoe(w, by, h.mods.thorns, h, { skill: true, by: 'thorns' }, 40)
   emit(w, 'hurt', h, { n })
   return true
 }

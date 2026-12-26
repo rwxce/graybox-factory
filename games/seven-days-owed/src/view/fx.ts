@@ -3,7 +3,9 @@ import type { EventName } from '../events.ts'
 import { BODY, bodyCentre } from '../sim/body.ts'
 import { TAU, dist, type GameEvent, type World } from '../sim/core.ts'
 import { settings } from '../settings.ts'
+import type { Death } from './deaths.ts'
 import { fire, soul } from './light.ts'
+import { BLADES, BLOWS, Clock, Flashes, TIERS, bladeLine, tierOf, victim, wayOf, weight, type Tier, type Way } from '../weight.ts'
 import { C, H, RAMP, W, bayer, element, hex, keep, line, paint, type Ctx, type RampName, type RGB } from './pal.ts'
 
 type Bit = { on: boolean; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; drag: number; t: number; life: number; size: number; ramp: RampName; lit: boolean; home: number }
@@ -11,7 +13,16 @@ type Label = { x: number; y: number; t: number; life: number; text: string; ramp
 type Bolt = { x: number; y: number; to: { x: number; y: number }; t: number }
 type Ring = { x: number; y: number; r: number; t: number; dur: number; ramp: RampName }
 type Glow = { x: number; y: number; r: number; t: number; dur: number; c: RGB }
+// What a blow does to the drawing of the one it lands on, and the mark it leaves. t: real seconds, u: the world's.
+type Blow = { t: number; u: number; a: number; tier: Tier; white: boolean; x: number; y: number; dead?: Dead }
+// Who dies, and how. rank: its turn when one blow kills several. nx, ny: how far it is moved aside, so that a pile can be read; only the picture moves.
+export type Dead = Death & { x: number; y: number; many: boolean; nx: number; ny: number }
+type Mark = { x: number; y: number; a: number; long: number; fat: number; t: number; star: boolean; tier: Tier; ramp: RampName }
 type Fall = { kind: string; x: number; y: number; t: number; dur: number; ally: boolean }
+
+// The colour of what flies off, for each way to die.
+const DUST: Partial<Record<Way, RampName>> = { crush: 'dust', ash: 'gold', shatter: 'ice', strike: 'storm', unwrite: 'teal', soul: 'teal', toll: 'gold', bleed: 'blood', bury: 'dirt', rot: 'plague', pierce: 'teal' }
+const ROOM = 34, ASIDE = 24 // fixed: px between two bodies that fall together, and the most one is moved for it
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 export const gentle = () => settings.reduced || calm.matches
@@ -37,6 +48,8 @@ export function createFx() {
   const bits: Bit[] = Array.from({ length: 800 }, () => ({ on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, t: 0, life: 1, size: 1, ramp: 'dust', lit: false, home: 0 }))
   const labels: Label[] = [], bolts: Bolt[] = [], rings: Ring[] = [], glows: Glow[] = [], falls: Fall[] = [], facing = new Map<string, boolean>()
   let next = 0, trauma = 0, time = 0, holdTo = 0, holdFree = 0, flash = { t: 0, dur: 1, c: C.white, a: 0 }, edge = 0
+  const clock = new Clock(), flashes = new Flashes(), blows = new Map<number, Blow>(), marks: Mark[] = [], felled = new Set<string>(), deaths = new Map<string, Dead>(), kick = { x: 0, y: 0 }
+  let heroWhite = false, dusk = false, dark = 0, pile: Dead[] = [], sum = 0, sumLabel: Label | undefined
   const rnd = Math.random // looks only: nothing here goes back to the simulation
 
   const bit = (x: number, y: number, z: number, ramp: RampName, o: Partial<Bit> = {}) => { const b = bits[next = (next + 1) % bits.length]; Object.assign(b, { on: true, x, y, z, vx: 0, vy: 0, vz: 0, g: 0, drag: 2, t: 0, life: 0.5, size: 1, ramp, lit: true, home: 0 }, o); return b }
@@ -50,8 +63,8 @@ export function createFx() {
   const glow = (x: number, y: number, r: number, c: RGB, dur = 0.25) => { if (glows.length < 24) glows.push({ x, y, r, c, t: 0, dur }) }
   const shake = (n: number) => { trauma = Math.min(1, Math.max(trauma, n * 0.8) + n * 0.25) }
   // One owner for hit-stop: the later end wins, and after one there is a breath before the next small one.
-  const stop = (ms: number) => { const now = performance.now(); if (ms < 60 && now < holdFree) return; holdTo = Math.max(holdTo, now + Math.min(150, ms)); holdFree = holdTo + 90 }
-  const light = (c: string, a: number, dur = 0.25) => { if (gentle()) a *= 0.3; if (a >= flash.a * (1 - flash.t / flash.dur)) flash = { t: 0, dur, c, a } }
+  const stop = (ms: number) => { if (weight.on) { clock.stop(ms); return } const now = performance.now(); if (ms < 60 && now < holdFree) return; holdTo = Math.max(holdTo, now + Math.min(150, ms)); holdFree = holdTo + 90 }
+  const light = (c: string, a: number, dur = 0.25) => { if (weight.on) flashes.ask(time, true); if (gentle()) a *= 0.3; if (a >= flash.a * (1 - flash.t / flash.dur)) flash = { t: 0, dur, c, a } }
 
   const el = (e: GameEvent) => element(e.kind)
   const lamp = (r: RampName): RGB => hex(RAMP[r][1])
@@ -110,6 +123,47 @@ export function createFx() {
     won: (_, e) => { light(C.white, 0.7, 1.4); for (const r of [80, 160, 300]) ring(e.x, e.y, r, 'gold', 0.5 + r / 260); rise(e.x, e.y, 180, 'gold', 140, 80); rise(e.x, e.y, 60, 'teal', 80, 120); glow(e.x, e.y, 320, lamp('gold'), 2) },
     lost: (_, e) => { light(C.night, 0.95, 2.2); rise(e.x, e.y, 30, 'teal', 90, 140); ring(e.x, e.y, 240, 'shadow', 1.2); edge = 1.2; shake(0.9) },
   }
+  // A blow that lands, in one place. Everything about it is sized by the tier.
+  function impact(w: World, e: GameEvent) {
+    const f = victim(w, e), tier = tierOf(w, e), T = TIERS[tier], s = BODY[e.kind ?? ''], h = w.hero, big = !!f?.boss, slow = gentle()
+    const m = f && s ? { x: e.x + bodyCentre(f).x - f.x, y: e.y + bodyCentre(f).y - f.y } : { x: e.x, y: e.y } // the middle of the drawn body, as a point on the ground
+    const a = Math.atan2(m.y - h.y, m.x - h.x), ax = Math.cos(a), ay = Math.sin(a), wide = s ? s.wide : 24, tall = s ? s.tall : 30
+    const x = m.x - ax * wide * (big ? 0.3 : 0.22), y = m.y - ay * tall * (big ? 0.3 : 0.15), z = 12, gold = tier === 'crit', ramp: RampName = gold ? 'gold' : 'bone'
+    clock.stop(T.stop, tier === 'crit' || tier === 'kill', true)
+    const line = bladeLine(w, e), dies = tier === 'kill', way = wayOf(e), first = !dies || ![...blows.values()].some((b) => b.tier === 'kill' && b.u === 0)
+    const dead = dies && !big && f ? die(w, e, f.x, f.y, first, line) : undefined, cut = !!dead && /cut|sunder|reap/.test(way)
+    // One who dies is never painted white: it keeps its colours, and the ground round it goes dark instead. That change of light counts as a flash too.
+    const flashed = !slow && flashes.ask(time); if (dies && clock.left > 0.06) dusk = flashed
+    const size = Math.min(1, tall / 40) // several that die of one swing share one light, and a small one gets a small answer: they must be seen
+    if (f) { blows.set(f.id, { t: -1, u: 0, a, tier, white: flashed && (!dies || big), x: e.x, y: e.y, dead }); if (f.hp <= 0) felled.add(`${f.kind}${f.x},${f.y}`) }
+    // a blade leaves the line of its swing; a blunt or a magic blow leaves a star. Who dies of anything but a cut has the mark in its own picture, and one swing leaves one line
+    if (marks.length < 12 && (!dead || (cut && first))) marks.push({ x: dies ? m.x : x, y: (dies ? m.y : y) - z, a: line ?? a, long: T.mark * (!dies ? 1 : line === undefined ? 0.6 : 0.6 + 0.9 * size), fat: dies ? 0.03 : 0.085, t: -1, star: line === undefined, tier, ramp })
+    for (let i = 0; i < (dead ? (first ? 10 : 3) * size : T.sparks); i++) { const b = a + (rnd() - 0.5) * 1.1, v = (90 + rnd() * 170) * (0.7 + T.trauma * 0.6); bit(x, y, z, dead && !cut ? DUST[way] ?? ramp : i % 4 === 0 ? 'gold' : ramp, { vx: Math.cos(b) * v, vy: Math.sin(b) * v * 0.8, vz: 10 + rnd() * 90, g: 300, drag: 3, life: 0.2 + rnd() * 0.3, size: rnd() < 0.4 ? 2 : 1 }) }
+    if (tier !== 'light') dust(e.x, e.y, dead ? (first ? (way === 'crush' ? 22 : 8) * size : 0) : 6, way === 'crush' ? 90 : 46)
+    if (cut) for (let i = -8; i <= 8; i += size < 1 || !first ? 3 : 1) bit(m.x + Math.cos(dead!.turn) * i * 2, m.y + Math.sin(dead!.turn) * i * 2, z, 'teal', { vx: -Math.sin(dead!.turn) * (rnd() * 40 - 20), vz: 14 + rnd() * 46, g: -20, drag: 1.4, life: 0.6 + rnd() * 0.6, size: rnd() < 0.4 ? 2 : 1 })
+    if (!dies) glow(x, y, 26 + T.mark, lamp(gold ? 'gold' : 'bone'), 0.14); else if (dead && first) glow(m.x, m.y, 60 * size * size, cut ? soul : lamp(DUST[way] ?? 'bone'), 0.5)
+    const over = e.y - (dies && s && !big ? s.tall + s.up + 14 : 32)
+    if (dead && !first && sumLabel && labels.includes(sumLabel)) { sum += e.n ?? 0; Object.assign(sumLabel, { text: String(sum), big: true, ramp: 'gold', x: pile.reduce((a, d) => a + d.x, 0) / pile.length, y: Math.min(sumLabel.y, over) }) } // one swing, one number: five on top of each other say nothing
+    else { label(m.x, over, e.n ?? 0, e.type === 'hit' ? 'bone' : 'gold', e.type !== 'hit'); if (dead) { sum = e.n ?? 0; sumLabel = labels.at(-1) } }
+    trauma = Math.max(trauma, T.trauma) // sized by the heaviest blow, not by how many there are
+    kick.x = ax * T.kick; kick.y = ay * T.kick
+  }
+  // Writes down how it dies. Several of one blow make room for each other and fall one after another, the nearest first.
+  function die(w: World, e: GameEvent, x: number, y: number, first: boolean, line = 0) {
+    const h = w.hero, a = e.aim ?? Math.atan2(y - h.y, x - h.x), way = wayOf(e), dir = Math.cos(BLADES.has(way) ? Math.atan2(y - h.y, x - h.x) : a) < 0 ? -1 : 1
+    const one: Dead = { way, dir, turn: way === 'arrow' || way === 'bolt' || way === 'pierce' ? a : line, by: e.by ?? '', x, y, rank: 0, many: false, nx: 0, ny: 0 }
+    if (first) pile = []
+    pile.push(one); deaths.set(`${x},${y}`, one)
+    if (pile.length < 2) return one
+    pile.sort((p, q) => dist(p, h) - dist(q, h)).forEach((p, i) => { p.rank = i; p.many = true; p.nx = p.ny = 0 })
+    for (let k = 0; k < 20; k++) for (const p of pile) for (const q of pile) if (p.rank < q.rank) {
+      let dx = q.x + q.nx - p.x - p.nx, dy = (q.y + q.ny - p.y - p.ny) * 1.8; const d = Math.hypot(dx, dy); if (d >= ROOM) continue
+      if (d < 1) { dx = q.rank % 2 ? 1 : -1; dy = 0.6 } const by = (ROOM - d) / 2 / Math.max(1, d)
+      q.nx += dx * by; q.ny += (dy * by) / 1.8; p.nx -= dx * by; p.ny -= (dy * by) / 1.8
+    }
+    for (const p of pile) { const d = Math.hypot(p.nx, p.ny); if (d > ASIDE) { p.nx *= ASIDE / d; p.ny *= ASIDE / d } }
+    return one
+  }
   // A blow on a great monster shows where it lands on the drawn body, on the side of the hero; the feet are far below.
   function chest(w: World, e: GameEvent): GameEvent {
     const s = BODY[e.kind ?? ''], f = w.foes.find((o) => o.boss && o.kind === e.kind); if (!s || !f) return e
@@ -117,19 +171,51 @@ export function createFx() {
     return { ...e, x: x + Math.cos(a) * s.wide * 0.3, y: y + Math.sin(a) * s.tall * 0.3 }
   }
   function star(x: number, y: number) { for (let i = 0; i < 4; i++) for (let n = 0; n < 5; n++) { const a = (i * TAU) / 4 + Math.PI / 4; bit(x, y, 0, 'gold', { vx: Math.cos(a) * (60 + n * 46), vy: Math.sin(a) * (60 + n * 46), drag: 7, life: 0.24 }) } }
+  // The body comes down. It has a picture of its own, so no burst goes over it.
+  function down(w: World, e: GameEvent) { facing.set(`${e.x},${e.y}`, w.hero.x < e.x); wisp(e.x, e.y, 3) }
   function wisp(x: number, y: number, n: number) { for (let i = 0; i < n; i++) bit(x + rnd() * 12 - 6, y, 12, 'teal', { vx: rnd() * 80 - 40, vy: rnd() * 60 - 30, vz: 24, drag: 2.4, life: 0.9, size: 2, home: 1 }) }
 
   return {
-    bit, burst, dust, rise, glow, glows, falls, facing, rnd,
-    event(w: World, e: GameEvent) { answers[e.type as EventName]?.(w, e) },
-    holding: () => performance.now() < holdTo,
-    reset() { for (const b of bits) b.on = false; labels.length = bolts.length = rings.length = falls.length = glows.length = 0; facing.clear(); edge = 0; trauma = 0 },
+    bit, burst, dust, rise, glow, glows, falls, facing, rnd, clock, flashes,
+    /** The last blow this monster took, if it still shows. Of the twins, only the one that was struck. */
+    blow(f: { id: number; x: number; y: number }) { const b = blows.get(f.id < 0 ? Math.floor(-f.id / 2) : f.id); return b && (f.id > 0 || dist(b, f) < 40) ? b : undefined },
+    /** How far the night closes round the one who dies, 0 to 1: at once with the blow, and slowly back, or its end would be a flash too. */
+    dusk: () => dark,
+    /** How the body that fell here died. */
+    dead: (c: { x: number; y: number }) => deaths.get(`${c.x},${c.y}`),
+    /** Somebody has just died of a blow: from the blow until the body lies. */
+    felling() { for (const b of blows.values()) if (b.tier === 'kill') return true; return false },
+    heroWhite: () => heroWhite,
+    event(w: World, e: GameEvent) {
+      if (weight.on) {
+        if (BLOWS.has(e.type) && e.n !== undefined) return impact(w, e) // without a number it is a great monster running into a wall
+        if (e.type === 'hurt') heroWhite = !gentle() && flashes.ask(time)
+        if ((e.type === 'kill' || e.type === 'bossdie') && felled.delete(`${e.kind}${e.x},${e.y}`)) { // the blow has already stopped the world and shaken it: this is only the body coming down
+          const was = clock.left, t = trauma
+          if (deaths.has(`${e.x},${e.y}`)) down(w, e); else answers[e.type as EventName]?.(w, e)
+          clock.left = was; if (e.type === 'kill') trauma = t
+          return
+        }
+        if (e.type === 'burn') { const f = victim(w, e); if (f && f.hp <= 0 && !f.boss) die(w, e, f.x, f.y, true) } // burnt to death with nobody near: ash too
+        else if (e.type === 'kill' && deaths.has(`${e.x},${e.y}`)) { shake(0.28); stop(50); return down(w, e) }
+      }
+      answers[e.type as EventName]?.(w, e)
+    },
+    holding: () => (weight.on ? clock.left > 0 : performance.now() < holdTo),
+    reset() { for (const b of bits) b.on = false; labels.length = bolts.length = rings.length = falls.length = glows.length = 0; facing.clear(); edge = 0; trauma = 0; blows.clear(); marks.length = 0; felled.clear(); deaths.clear(); pile = []; dusk = false; dark = 0; kick.x = kick.y = 0; clock.left = clock.owed = 0 },
     shakeAt(): [number, number] {
       const k = trauma * trauma * settings.shake * (gentle() ? 0.2 : 1)
+      if (weight.on) { const j = settings.shake * (gentle() ? 0 : 1); return [Math.round((Math.sin(time * 71) + Math.sin(time * 113 + 1)) * 4.5 * k + kick.x * j), Math.round((Math.sin(time * 83 + 2) + Math.sin(time * 127)) * 3.5 * k + kick.y * j)] }
       return [Math.round((Math.sin(time * 71) + Math.sin(time * 113 + 1)) * 4.5 * k), Math.round((Math.sin(time * 83 + 2) + Math.sin(time * 127)) * 3.5 * k)]
     },
     update(w: World, dt: number) {
       time += dt; trauma = Math.max(0, trauma - dt * 1.9); flash.t += dt; edge = Math.max(0, edge - dt)
+      if (weight.on) {
+        dark = dusk && clock.left > 0 ? 1 : Math.max(0, dark - dt / 0.3)
+        const run = clock.left > 0 ? 0 : dt, back = Math.exp(-dt * 16); kick.x *= back; kick.y *= back
+        for (const [id, b] of blows) { b.t = b.t < 0 ? 0 : b.t + dt; b.u += run; if (b.u > 0.4) blows.delete(id) }
+        for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; m.t = m.t < 0 ? 0 : m.t + dt; if (m.t > 0.15) marks.splice(i, 1) }
+      }
       const h = w.hero
       for (const b of bits) {
         if (!b.on) continue
@@ -140,7 +226,7 @@ export function createFx() {
       }
       const age = <T extends { t: number }>(l: T[], end: (o: T) => number) => { for (let i = l.length - 1; i >= 0; i--) if ((l[i].t += dt) >= end(l[i])) l.splice(i, 1) }
       age(labels, (o) => o.life); age(bolts, () => 0.18); age(rings, (o) => o.dur); age(glows, (o) => o.dur); age(falls, (o) => o.dur)
-      if (facing.size > 80) facing.clear()
+      if (facing.size > 80) facing.clear(); if (deaths.size > 80) for (const k of deaths.keys()) { if (deaths.size <= 50) break; deaths.delete(k) }
     },
     // lit = false: dirt and dust, drawn with the bodies and darkened by the night. true: what shines.
     bits(c: Ctx, camX: number, camY: number, lit: boolean) {
@@ -150,7 +236,8 @@ export function createFx() {
         const k = b.t / b.life; c.fillStyle = RAMP[b.ramp][Math.min(4, Math.floor(k * 5))]; const s = k > 0.6 ? 1 : b.size; c.fillRect(x, y, s, s)
       }
     },
-    over(c: Ctx, camX: number, camY: number) {
+    /** The rings on the ground. Behind the bodies while somebody dies: they would cover it. */
+    circles(c: Ctx, camX: number, camY: number) {
       for (const r of rings) {
         const k = r.t / r.dur, rad = Math.max(3, Math.round((r.r * (1 - (1 - k) * (1 - k))) / 4) * 4), f = Math.floor(k * 4)
         const pic = keep(`ring${rad}|${f}|${r.ramp}`, () => paint(rad * 2 + 2, rad * 2 + 2, (put) => { // walks the circle, not the square
@@ -158,6 +245,21 @@ export function createFx() {
           for (let i = 0, n = Math.ceil(rad * 9); i < n; i++) { const a = (i / n) * TAU; for (let t = 0; t < thick; t++) { const x = Math.round(rad + Math.cos(a) * (rad - t)), y = Math.round(rad + Math.sin(a) * (rad - t)); if (bayer(x, y) > f * 0.22) put(x, y, q[Math.min(3, t + (f >> 1))]) } }
         }))
         c.drawImage(pic, Math.round(r.x) - camX - rad, Math.round(r.y) - camY - rad)
+      }
+    },
+    over(c: Ctx, camX: number, camY: number) {
+      for (const m of marks) { // the slash. It opens in one frame, holds, and closes from its tail
+        const k = Math.min(3, Math.floor(m.t / 0.0375)), r = Math.round(m.long / 2) + 3, a = ((Math.round((m.a / TAU) * 32) % 32) + 32) % 32
+        const pic = keep(`mark${r}|${a}|${k}|${m.star}|${m.ramp}|${m.fat}`, () => paint(r * 2 + 1, r * 2 + 1, (put) => {
+          const q = RAMP[m.ramp].map(hex), n = hex(C.night), white = hex(C.white), fat = r * m.fat * [1, 0.9, 0.6, 0.35][k], from = [-1, -0.8, -0.3, 0.2][k]
+          const arms = m.star ? [0, 1, 2, 3].map((i) => ({ a: (a / 32) * TAU + (i * Math.PI) / 4, long: i % 2 ? 0.55 : 1 })) : [{ a: (a / 32) * TAU, long: 1 }]
+          for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+            let best = 9
+            for (const arm of arms) { const al = (x * Math.cos(arm.a) + y * Math.sin(arm.a)) / ((r - 2) * arm.long), ac = Math.abs(y * Math.cos(arm.a) - x * Math.sin(arm.a)); if (Math.abs(al) > 1 || (m.star ? Math.abs(al) < k * 0.22 : al < from)) continue; best = Math.min(best, ac / Math.max(0.5, fat * (1 - al * al))) }
+            if (best < 0.75) put(x + r, y + r, white); else if (best < 1.3) put(x + r, y + r, q[k < 2 ? 1 : 2]); else if (best < 1.8 && k < 2) put(x + r, y + r, n, 170)
+          }
+        }))
+        c.drawImage(pic, Math.round(m.x) - camX - r, Math.round(m.y) - camY - r)
       }
       for (const b of bolts) {
         const n = 6; let px = b.x, py = b.y
