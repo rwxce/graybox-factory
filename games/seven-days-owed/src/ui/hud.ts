@@ -52,7 +52,7 @@ export function createHud() {
       on('sky', w.step + '/' + steps + w.mode, () => { drawSky(sky, 1 - w.step / steps, late, false); hour.textContent = `${Math.min(steps, w.step + 1)}/${steps}`; hour.title = t('hud.step') })
       on('late', late, () => { root.classList.toggle('late', late); if (late) say2(t('note.dusk'), true) })
       // The rule of this road, and how much of it is left, while it lasts.
-      const a = w.mode === 'place' && !w.choice ? w.level.aim : undefined, rule = a && !a.done ? a.kind : '', of = a ? progress(a) : ''
+      const a = w.mode === 'place' && !w.choice ? w.level.aim : undefined, plain = !a && w.flags.varied && w.mode === 'place' && !w.choice && !w.cleared, rule = plain ? 'fell' : a && (!a.done || a.kind === 'calm') ? a.kind : '', of = a ? progress(a) : '' // a place without a rule says what it asks too: a fight, or a rest
       on('rule', rule && w.day + '.' + w.step + rule, () => { if (rule) say2(t('aim.' + rule)) })
       on('aim', rule + of, () => { aim.classList.toggle('on', !!rule); if (rule) aim.replaceChildren(el('b', '', t('aim.' + rule)), of ? el('span', '', of) : '') })
       on('clear', w.cleared && !w.choice, () => { if (w.cleared && !w.choice && w.mode === 'place' && w.level.aim?.kind !== 'calm') say2(t('note.clear')) })

@@ -148,6 +148,8 @@ await part('the roads are not alike', { viewport: { width: 960, height: 540 } },
   const kinds = [], held = []; for (const place of [1, 2, 3]) { kinds.push(await at(3, place)); await p.waitForTimeout(2200); held.push(await p.evaluate(() => window.__held)); await p.waitForTimeout(400); await shot(p, 'road-3-' + place) }
   check('the world waits while the goal is shown, and no longer; not where it is beside you', held[0] < 900 && held.slice(1).every((ms) => ms > 900 && ms < 3500), held.map(Math.round).join())
   check('the three places of a road ask for three things', new Set(kinds).size === 3 && kinds.every(Boolean), kinds.join())
+  const says = async (road, place) => { await at(road, place); return p.evaluate(() => document.querySelector('.banner.on')?.textContent + '|' + document.querySelector('.aim.on')?.textContent) }
+  const said = [await says(1, 1), await says(1, 3), await says(4, 3)]; check('a plain fight and a rest say what they are too', said.join() === ['Fell them all|Fell them all', 'Fell them all|Fell them all', 'Rest by the fire|Rest by the fire'].join(), said.join()); await shot(p, 'road-4-rest')
   await at(3, 2); await p.waitForTimeout(2200)
   await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.level.aim.done = true; w.level.things.find((t) => t.kind === 'exit').open = true; w.cleared = true; w.flags.visited = 0; w.flags.visitT = 0.2 })
   check('the great monster comes to look at you, and the screen says so', await until(p, () => window.__game.world.foes.some((f) => f.data.visitor) && /come to look/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 6000)); await p.waitForTimeout(500); await shot(p, 'road-3-visit')
