@@ -3,16 +3,16 @@
 // for the same stretch, and puts that sound into the film. The picture is copied untouched.
 // Usage: node scripts/record-preview-sound.mjs [film…]     (needs ffmpeg; all of them: dice eyes pact radio heist dive ship, and those of new games)
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
+import { scratch } from "../skills/make-game/template/dev/scratch.mjs";
 import { cards } from "./games.mjs";
 
 const root = join(import.meta.dirname, "..");
 const films = join(root, "site/public/games");
-const work = mkdtempSync(join(tmpdir(), "preview-sound-"));
+const work = scratch("preview-sound");
 
 // Copies everything that reaches the speakers into a recorder, for every AudioContext the page makes.
 function tap() {

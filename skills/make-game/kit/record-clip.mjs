@@ -1,11 +1,31 @@
-import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
-import { resolve } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 
 const [url = "http://localhost:4174", out = "clips/clip.webm", seconds = "8", script = "forward"] = process.argv.slice(2);
 const size = { width: 1080, height: 1920 };
-const dir = resolve(out, "..");
-mkdirSync(dir, { recursive: true });
+mkdirSync(dirname(resolve(out)), { recursive: true });
+
+/** The folder for temporary things of this worktree. Outside git there is no worktree: then it is in the system's temporary folder. */
+function testing() {
+  let root = process.cwd();
+  while (!existsSync(join(root, ".git")) && dirname(root) !== root) root = dirname(root);
+  const home = existsSync(join(root, ".git")) ? join(root, ".context/testing") : join(tmpdir(), "graybox-testing");
+  mkdirSync(home, { recursive: true });
+  if (!existsSync(join(home, ".gitignore"))) writeFileSync(join(home, ".gitignore"), "*\n");
+  return home;
+}
+
+/** A new folder that goes when this program ends, also when it fails or is stopped. KEEP_FRAMES=1 keeps it, and says where it is. */
+function scratch(name, home = testing()) {
+  const dir = mkdtempSync(join(home, `${name}-`));
+  process.on("exit", () => (process.env.KEEP_FRAMES ? console.error(`kept: ${dir}`) : rmSync(dir, { recursive: true, force: true, maxRetries: 5 })));
+  for (const [signal, code] of [["SIGHUP", 129], ["SIGINT", 130], ["SIGTERM", 143]]) process.once(signal, () => process.exit(code));
+  return dir;
+}
+
+const dir = scratch("clip");
 
 const plans = {
   forward: [{ ms: 6000, input: { forward: 1 } }],
@@ -34,5 +54,5 @@ await page.waitForTimeout(Math.max(0, deadline - Date.now()));
 const video = page.video();
 await context.close();
 await browser.close();
-renameSync(await video.path(), out);
+copyFileSync(await video.path(), out);
 console.log(`clip saved: ${out}`);

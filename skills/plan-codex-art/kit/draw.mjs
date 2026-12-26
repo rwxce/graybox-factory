@@ -13,7 +13,7 @@
 import { spawn } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { basename, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { inflateSync } from "node:zlib";
 
@@ -190,8 +190,26 @@ function quotaLine(quota) {
 const paths = (refs, dir) => (refs.length ? `\n\nThe attached pictures as files, for the image tool: ${refs.map(([file], i) => `image ${i + 1} is ${join(dir, refName(file, i))}`).join("; ")}.` : "");
 const refName = (file, i) => `ref-${i + 1}${/^\.\w+$/.test(extname(file)) ? extname(file) : ".png"}`;
 
+/** The folder for temporary things of this worktree. Outside git there is no worktree: then it is in the system's temporary folder. */
+function testing() {
+  let root = process.cwd();
+  while (!existsSync(join(root, ".git")) && dirname(root) !== root) root = dirname(root);
+  const home = existsSync(join(root, ".git")) ? join(root, ".context/testing") : join(tmpdir(), "graybox-testing");
+  mkdirSync(home, { recursive: true });
+  if (!existsSync(join(home, ".gitignore"))) writeFileSync(join(home, ".gitignore"), "*\n");
+  return home;
+}
+
+/** A new folder that goes when this program ends, also when it fails or is stopped. KEEP_FRAMES=1 keeps it, and says where it is. */
+function scratch(name, home = testing()) {
+  const dir = mkdtempSync(join(home, `${name}-`));
+  process.on("exit", () => (process.env.KEEP_FRAMES ? console.error(`kept: ${dir}`) : rmSync(dir, { recursive: true, force: true, maxRetries: 5 })));
+  for (const [signal, code] of [["SIGHUP", 129], ["SIGINT", 130], ["SIGTERM", 143]]) process.once(signal, () => process.exit(code));
+  return dir;
+}
+
 function ask(piece, refs, text) {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "codex-art-")));
+  const dir = realpathSync(scratch("codex-art"));
   const list = ["exec"];
   refs.forEach(([file], i) => {
     const copy = join(dir, refName(file, i));
@@ -199,10 +217,12 @@ function ask(piece, refs, text) {
     list.push("-i", copy);
   });
   if (model(piece)) list.push("-m", model(piece));
-  list.push("--json", "--skip-git-repo-check", "-s", "workspace-write", "-C", dir, "-");
+  // The folder is inside the project, and its AGENTS.md is not for whoever draws one picture.
+  list.push("-c", "project_doc_max_bytes=0", "--json", "--skip-git-repo-check", "-s", "workspace-write", "-C", dir, "-");
   const start = Date.now();
   return new Promise((done) => {
     const child = spawn("codex", list, { cwd: dir, stdio: ["pipe", "pipe", "pipe"], timeout: MINUTES * 60_000 });
+    process.once("exit", () => child.kill()); // stopped half way, it would go on spending
     let out = "";
     let err = "";
     child.stdout.on("data", (data) => (out += data));
@@ -357,10 +377,7 @@ async function draw(id) {
   estimate();
   console.log(`${quotaLine(before)}\nDrawing ${id}…`);
   const answer = await ask(piece, refs, text);
-  if (answer.err === "missing") {
-    rmSync(answer.dir, { recursive: true, force: true });
-    die("Codex CLI is not installed: use another image tool, a pack, Blender or code, and say which");
-  }
+  if (answer.err === "missing") die("Codex CLI is not installed: use another image tool, a pack, Blender or code, and say which");
   const got = collect(answer);
   const reasons = [flags.fault && `fault: ${flags.fault}`, no.length && `drawn anyway because ${flags.because} (${no.join("; ")})`];
   const windows = (after) => ["primary", "secondary"].map((key) => `${percent(before?.[key])} → ${percent(after?.[key])}`);
@@ -386,11 +403,10 @@ async function draw(id) {
   } else {
     record(got.limit ? "quota" : "draw", got.limit ? "no quota" : "no picture", []);
   }
-  if (got.pictures.length || got.limit) rmSync(answer.dir, { recursive: true, force: true });
   if (faults.length) console.log(`Look at this before anything else, and try to mend it with code first:\n  - ${faults.join("\n  - ")}`);
   if (got.quota) console.log(quotaLine(got.quota));
   if (got.limit) stop("Codex has no quota left. Nothing else was asked.", 3);
-  if (!got.pictures.length) stop(`Codex gave no picture for "${id}" (exit ${answer.code}). What it left is in ${answer.dir}\n${got.errors}`, 2);
+  if (!got.pictures.length) stop(`Codex gave no picture for "${id}" (exit ${answer.code}). It left ${readdirSync(answer.dir).filter((name) => !/^ref-\d+\./.test(name)).join(", ") || "no files"} (KEEP_FRAMES=1 keeps its folder)\n${got.errors}`, 2);
   return 0;
 }
 

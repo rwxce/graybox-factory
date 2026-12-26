@@ -2,11 +2,11 @@
 // computer gives the same clips. Needs ffmpeg and a running `npm run dev` (or GAME_URL).
 // Usage: node tools/clips.mjs [move guide note hide part orbit cover]
 import {execFileSync} from 'node:child_process'
-import {mkdtempSync,rmSync,writeFileSync} from 'node:fs'
-import {tmpdir} from 'node:os'
+import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright'
+import {scratch} from '../../../skills/make-game/template/dev/scratch.mjs'
 
 const here=path=>fileURLToPath(new URL(path,import.meta.url))
 const url=process.env.GAME_URL||'http://localhost:5173/'
@@ -20,7 +20,7 @@ const clips={
  orbit:{query:'?film=vesper',seconds:8,fps:14,size:[1080,720],out:here('../../../site/public/games/orbit')},
  cover:{save:[3,2,-19,[],[0,1,2]],keys:[[0,'down','KeyW'],[.2,'up','KeyW']],seconds:1.75,fps:4,size:[1040,650],hud:true,out:here('../../../site/public/games/brisa')}
 }
-const wanted=process.argv.slice(2)
+const wanted=process.argv.slice(2),work=scratch('brisa-clips')
 const browser=await chromium.launch({args:process.platform==='darwin'?['--use-angle=metal']:['--enable-unsafe-swiftshader']})
 try{
  for(const [name,clip] of Object.entries(clips)){
@@ -39,7 +39,8 @@ try{
   await page.waitForSelector('#boot',{state:'detached'})
   if(!hud)await page.addStyleTag({content:`body>*:not(canvas):not(#hud):not(#slats),#hud>*{visibility:hidden!important}${show??'#none'}{visibility:visible!important}`})
   if(!query)await page.evaluate(()=>advance(600))
-  const folder=mkdtempSync(join(tmpdir(),'brisa-'))
+  const folder=join(work,name)
+  mkdirSync(folder)
   const todo=[...keys]
   for(let i=0;i<seconds*fps;i++){
    while(todo.length&&todo[0][0]<=i/fps){
@@ -56,7 +57,6 @@ try{
   if(name!=='cover')ffmpeg('-framerate',String(fps),'-i',join(folder,'%03d.png'),'-c:v','libx264','-preset','veryslow','-crf',name==='orbit'?'25':'27','-pix_fmt','yuv420p','-movflags','+faststart','-an',out+'.mp4')
   // The still stands in for the clip when motion is reduced, so it shows the end of the action.
   ffmpeg('-i',join(folder,String(Math.floor(seconds*fps*.9)).padStart(3,'0')+'.png'),'-q:v','4',out+'.jpg')
-  rmSync(folder,{recursive:true})
   console.log(name)
  }
 }finally{await browser.close()}

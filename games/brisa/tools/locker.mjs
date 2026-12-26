@@ -1,5 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {picture} from './shots.mjs'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await b.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
@@ -10,7 +11,7 @@ try{
  await page.waitForSelector('#slats')
  for(let i=0;i<9;i++){
   await page.evaluate(()=>new Promise(r=>{let n=9;function loop(){if(!--n)r();else requestAnimationFrame(loop)}loop()}))
-  if(process.env.SHOTS)await page.screenshot({path:'/tmp/grille'+i+'.jpg'})
+  if(process.env.SHOTS)await page.screenshot({path:picture('grille'+i)})
   assert.equal(await page.isVisible('#panel'),false)
  }
  await page.tap('#act')
