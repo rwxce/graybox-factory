@@ -1,17 +1,17 @@
 // Films a game for the home page. The film script of each game says how to play the scene; this takes the picture.
 //   play(page, url)   gets everything ready, starts the scene and returns when (Date.now) it began; the scene goes on by itself
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
+import { scratch } from "../skills/make-game/template/dev/scratch.mjs";
 
 const root = join(import.meta.dirname, "..");
 const ffmpeg = (...args) => execFileSync("ffmpeg", ["-y", "-v", "error", ...args]);
 
 export async function film({ game, movie, query = "", ready, roll, length, poster, still, size = { width: 1280, height: 720 }, crf = 28 }) {
-  const out = join(root, "site/public/games"), work = mkdtempSync(join(tmpdir(), `${game}-`));
+  const out = join(root, "site/public/games"), work = scratch(`film-${game}`);
   const server = await createServer({ root: join(root, "games", game), logLevel: "error", server: { port: 0, host: "127.0.0.1", hmr: false, watch: null } });
   await server.listen();
   const browser = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"] });

@@ -1,5 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {picture} from './shots.mjs'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 const url=process.env.GAME_URL||'http://localhost:5173/'
 const page=await b.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
@@ -19,7 +20,7 @@ try{
  await start([1,8,18,[]])
  await page.tap('#act')
  await page.waitForSelector('#slats')
- if(process.env.SHOTS)await page.screenshot({path:'/tmp/locker.jpg'})
+ if(process.env.SHOTS)await page.screenshot({path:picture('locker')})
  await page.keyboard.down('s');await page.waitForTimeout(1400);await page.keyboard.up('s')
  assert.equal(await page.getAttribute('#me','cy'),'18')
  await page.reload();await page.waitForSelector('#slats')
@@ -29,7 +30,7 @@ try{
   await start([i===3?3:i===2?2:0,x,z,[],[0,1,2].slice(0,i),false,false,-1,false,i===3])
   await page.tap(i===3?'#kit':'#act')
   await page.waitForSelector('.bz-console')
-  if(process.env.SHOTS)await page.screenshot({path:'/tmp/console'+i+'.jpg'})
+  if(process.env.SHOTS)await page.screenshot({path:picture('console'+i)})
   for(const n of steps)await page.locator('.bz-work button').nth(n).tap()
   await page.waitForSelector('.bz-console',{state:'detached'})
   const result=await page.evaluate(()=>JSON.parse(localStorage.getItem('brisa-pulse-v2')))

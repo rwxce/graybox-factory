@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {sail,encounter,dismiss} from './voyage.mjs'
 import {chromium} from 'playwright'
+import {picture} from './shots.mjs'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',hasTouch:true,isMobile:true,viewport:{width:390,height:780},reducedMotion:process.env.REDUCED?'reduce':'no-preference'})
@@ -12,7 +13,7 @@ try{
  })
  await page.goto(process.env.GAME_URL||'http://localhost:5173/')
  await page.waitForSelector('#act')
- if(process.env.SHOTS)await page.screenshot({path:'/tmp/helm.jpg'})
+ if(process.env.SHOTS)await page.screenshot({path:picture('helm')})
  await page.tap('#act')
  const worlds=page.locator('[data-world]')
  assert.equal(await worlds.count(),9)
@@ -31,7 +32,7 @@ try{
  for(const [width,height] of [[390,780],[940,600],[844,390]]){
   await page.setViewportSize({width,height})
   await page.waitForTimeout(600)
-  if(process.env.SHOTS)await page.screenshot({path:'/tmp/final-'+width+'.jpg',quality:90})
+  if(process.env.SHOTS)await page.screenshot({path:picture('final-'+width),quality:90})
  }
  await page.tap('#archive')
  await page.waitForSelector('#panel[open]')

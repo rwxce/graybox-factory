@@ -1,5 +1,5 @@
 import { execFile, execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,8 +7,11 @@ import { expect, test } from "@playwright/test";
 
 const kit = join(import.meta.dirname, "../skills/game-cinematics/kit/cinema.mjs");
 const shot = { id: "01-sea", seconds: 1, how: "game", see: "the sea", camera: "still" };
+const made = [];
+test.afterEach(() => { for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 function list(extra) {
-  const file = join(mkdtempSync(join(tmpdir(), "cinema-")), "shots.json");
+  made.push(mkdtempSync(join(tmpdir(), "cinema-")));
+  const file = join(made.at(-1), "shots.json");
   writeFileSync(file, JSON.stringify({ title: "intro", size: [320, 180], fps: 12, budget: 1, rates: { fake: 0.1 }, shots: [shot], ...extra }));
   return file;
 }

@@ -1,13 +1,14 @@
 import {dismiss,sail} from './voyage.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {picture} from './shots.mjs'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
  const errors=[]
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message.slice(0,200))})
  page.setDefaultTimeout(75000)
- const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:'/tmp/br-'+n+'.jpg'})}
+ const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:picture('br-'+n)})}
  await page.addInitScript(()=>localStorage.setItem('brisa-pulse-v2',sessionStorage.test||'[0,8,20,[],[]]'))
  await page.goto(process.env.GAME_URL||'http://localhost:5173/')
  await page.waitForSelector('#focus')

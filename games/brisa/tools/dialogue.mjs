@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import strings from '../src/strings.json' with {type:'json'}
+import {picture} from './shots.mjs'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
@@ -9,7 +10,7 @@ try{
   localStorage.setItem('make-games-ai:lang',sessionStorage.lang||'ca')
   localStorage.setItem('brisa-pulse-v2',sessionStorage.test||'[0,6,2,[],[]]')
  })
- const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:'/tmp/memory-'+n+'.jpg'})}
+ const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:picture('memory-'+n)})}
  for(const [width,height,lang,save,index,tiles] of [
   [390,780,'ca',[0,6,2,[],[]],3,6],
   [320,568,'es',[0,8,20,[],[0,1]],4,20],

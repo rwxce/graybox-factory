@@ -3,7 +3,7 @@
 //   node cinema.mjs frames shots.json http://localhost:4173     needs @playwright/test in the game, and ffmpeg
 //   node cinema.mjs cut    shots.json public/cinematics         needs ffmpeg
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -16,6 +16,24 @@ if (!["check", "frames", "cut"].includes(command) || !file || (command !== "chec
 const { title = "cinematic", size = [1280, 720], fps = 24, budget = 0, rates = {}, shots = [] } = JSON.parse(readFileSync(file, "utf8"));
 const folder = (shot) => join(dirname(resolve(file)), shot.id);
 const ffmpeg = (...args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { stdio: ["ignore", "ignore", "inherit"] });
+
+/** The folder for temporary things of this worktree. Outside git there is no worktree: then it is in the system's temporary folder. */
+function testing() {
+  let root = process.cwd();
+  while (!existsSync(join(root, ".git")) && dirname(root) !== root) root = dirname(root);
+  const home = existsSync(join(root, ".git")) ? join(root, ".context/testing") : join(tmpdir(), "graybox-testing");
+  mkdirSync(home, { recursive: true });
+  if (!existsSync(join(home, ".gitignore"))) writeFileSync(join(home, ".gitignore"), "*\n");
+  return home;
+}
+
+/** A new folder that goes when this program ends, also when it fails or is stopped. KEEP_FRAMES=1 keeps it, and says where it is. */
+function scratch(name, home = testing()) {
+  const dir = mkdtempSync(join(home, `${name}-`));
+  process.on("exit", () => (process.env.KEEP_FRAMES ? console.error(`kept: ${dir}`) : rmSync(dir, { recursive: true, force: true, maxRetries: 5 })));
+  for (const [signal, code] of [["SIGHUP", 129], ["SIGINT", 130], ["SIGTERM", 143]]) process.once(signal, () => process.exit(code));
+  return dir;
+}
 
 const faults = [];
 if (!/^[\w-]+$/.test(title)) faults.push(`title "${title}": use letters, numbers and dashes`);
@@ -67,11 +85,11 @@ if (command === "frames") {
       await shoot(shot, 0, join(folder(shot), "first.png"));
       await shoot(shot, 1, join(folder(shot), "last.png"));
       if (shot.how === "game") {
-        const work = mkdtempSync(join(tmpdir(), "shot-"));
+        const work = scratch(`shot-${shot.id}`);
         const count = Math.max(2, Math.round(shot.seconds * fps));
         for (let i = 0; i < count; i++) await shoot(shot, i / (count - 1), join(work, `${String(i).padStart(5, "0")}.png`));
         ffmpeg("-framerate", String(fps), "-i", join(work, "%05d.png"), "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", join(folder(shot), "take.mp4"));
-        rmSync(work, { recursive: true });
+        if (!process.env.KEEP_FRAMES) rmSync(work, { recursive: true }); // now, and not when the last shot is done
       }
       console.log(`${shot.id}: ${folder(shot)}`);
     }

@@ -1,11 +1,11 @@
 // Records the short clip the home page shows: the sub flying the twilight canyon, no HUD.
 // node tools/clip.mjs  ->  ../../site/public/games/dive.mp4 and dive.jpg (needs ffmpeg and the dev server)
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
-const dir = mkdtempSync(join(tmpdir(), 'fosca-clip-')), out = new URL('../../../site/public/games/', import.meta.url).pathname
+import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
+const dir = scratch('fosca-clip'), out = new URL('../../../site/public/games/', import.meta.url).pathname
 const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
 const context = await b.newContext({ viewport: { width: 1080, height: 720 }, recordVideo: { dir, size: { width: 1080, height: 720 } } })
 const p = await context.newPage()

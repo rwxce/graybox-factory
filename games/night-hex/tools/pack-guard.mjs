@@ -1,10 +1,10 @@
 // Packs the Astra guard for the game: textures to WebP, then gltfpack (meshopt) with the skin and animations.
 //   node tools/pack-guard.mjs <guard.glb from Astra>   (needs cwebp and npx)
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-const glb = readFileSync(process.argv[2]), dir = mkdtempSync(join(tmpdir(), 'guard-'))
+import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
+const glb = readFileSync(process.argv[2]), dir = scratch('guard')
 const jsonLen = glb.readUInt32LE(12), gltf = JSON.parse(glb.subarray(20, 20 + jsonLen).toString())
 const bin = glb.subarray(20 + jsonLen + 8)
 // the mesh data goes to its own file; each image is cut out and re-encoded as WebP
