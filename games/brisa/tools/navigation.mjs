@@ -1,5 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {picture} from './shots.mjs'
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:393,height:692}})
@@ -14,7 +15,7 @@ try{
   assert.equal(await page.isVisible('#guide'),false)
   await page.tap('#task')
   await page.waitForSelector(sign?'#guide':'#act')
-  if(process.env.SHOTS)await page.screenshot({path:'/tmp/route'+i+'.jpg',quality:90})
+  if(process.env.SHOTS)await page.screenshot({path:picture('route'+i),quality:90})
   if(!sign){assert.equal(await page.isVisible('#guide'),false);break}
   const delta=await page.evaluate(()=>{
    if(document.querySelectorAll('#guide path').length!==1)throw Error('Expected one marker')

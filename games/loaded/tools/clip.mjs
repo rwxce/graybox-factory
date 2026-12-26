@@ -1,12 +1,12 @@
 // The short film for the site: eleven seconds that open on play. node tools/clip.mjs [ca|es|en] [out folder]  (needs ffmpeg; serves dist/, or GAME_URL)
 // She looks away, a finger tips the last die onto its six, the sum jumps; she sees it: "Hands on the table!"; the evidence is swallowed; she apologises.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
 import { preview } from 'vite'
-const lang = process.argv[2] ?? 'en', out = process.argv[3] ?? 'shots/clip', dir = mkdtempSync(join(tmpdir(), 'loaded-clip-')), W = 1080, H = 720, LONG = 11; mkdirSync(out, { recursive: true })
+import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
+const lang = process.argv[2] ?? 'en', out = process.argv[3] ?? 'shots/clip', dir = scratch('loaded-clip'), W = 1080, H = 720, LONG = 11; mkdirSync(out, { recursive: true })
 let url = process.env.GAME_URL, server; if (!url) { server = await preview({ preview: { port: 0 }, logLevel: 'error' }); url = server.resolvedUrls.local[0] }
 const b = await chromium.launch({ args: ['--use-angle=metal', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir, size: { width: W, height: H } } }); await c.addInitScript((lang) => localStorage.setItem('loaded.settings', JSON.stringify({ lang })), lang)
 const p = await c.newPage(), t0 = Date.now(); await p.goto(url); const G = (f, a) => p.evaluate(f, a), until = (f) => p.waitForFunction(f, null, { timeout: 15000 }); await until(() => window.__game?.state.ready)

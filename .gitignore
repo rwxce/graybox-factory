@@ -2,6 +2,8 @@ node_modules/
 dist/
 _site/
 test-results/
+# temporary work of tools and agents, deleted when the job ends
+.context/
 playwright-report/
 .DS_Store
 # reviews of finished jobs: whole chats, private (skills/orchestrate-work)

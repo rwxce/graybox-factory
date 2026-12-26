@@ -1,6 +1,7 @@
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {picture} from './shots.mjs'
 const server=await createServer({server:{host:'127.0.0.1',port:5193}})
 await server.listen()
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
@@ -35,7 +36,7 @@ try{
    await page.goto(url.href)
    await page.waitForSelector('#dialogue')
    await page.waitForSelector('#dialogue[data-typing="false"]')
-   if(process.env.SHOTS)await page.screenshot({path:'/tmp/pilot-ready-'+chapter+'.jpg'})
+   if(process.env.SHOTS)await page.screenshot({path:picture('pilot-ready-'+chapter)})
    console.log(await page.getAttribute('#dialogue','aria-label'))
   }
  }
