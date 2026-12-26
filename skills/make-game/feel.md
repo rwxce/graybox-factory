@@ -35,6 +35,30 @@ The template's playtest fails if any event fired without a sound and something t
 
 `src/feel.js` is a start, not the ceiling. Grow it per game: squash and stretch on a visual child (never the collider), flashes on hit, trails, slow motion at the win, a zoom on a near miss.
 
+### A hit that weighs, and a kill you can read
+
+For any game with blows. The working example is Seven Days Owed: [`weight.ts`](https://github.com/rwxce/graybox-factory/blob/main/games/seven-days-owed/src/weight.ts) has the numbers and the clock, [`cleave.ts`](https://github.com/rwxce/graybox-factory/blob/main/games/seven-days-owed/src/view/cleave.ts) and [`deaths.ts`](https://github.com/rwxce/graybox-factory/blob/main/games/seven-days-owed/src/view/deaths.ts) draw the kills. Its numbers are a place to start from, for a fast game seen from above in a 480 × 270 picture; keep the steps between them and tune the rest by eye.
+
+| Blow | World still | White | Squash | Trauma | Camera pushed |
+|---|---|---|---|---|---|
+| normal | 50 ms | 50 ms | 0.14 | 0.4 | 1 px |
+| heavy | 67 ms | 67 ms | 0.2 | 0.55 | 2 px |
+| critical | 100 ms | 83 ms | 0.26 | 0.68 | 3 px |
+| killing | 117 ms | never on the one who dies | 0.3 | 0.75 | 4 px |
+
+- **One kill per kind of weapon.** The death tells which weapon did it, so choosing another one changes what you see. A sword cuts along the line of that very swing, a hammer squashes flat, an arrow stays in the body, fire leaves ash, ice breaks, a lantern pulls the soul out. No new drawings are needed: take the monster's own picture and move, split or recolour its pixels, and it works with every monster. In 3D, the same idea with its own mesh. Give each kind its own sound too.
+- **A table from "what hit it" to "how it dies"**, and a check that fails when a blow has no death. Without it the sword gets all the care and the other classes are forgotten, as happened to us.
+- **The one who dies keeps its colours.** The instant the world stands still is the one the eye gets to look at, and a white shape says nothing. A thin white rim, the ground darker round it, and the body in front of the hero and of the weapon's trail. Do not darken the enemies' warnings.
+- **Stops have a budget.** Many small stops make a crowd slower to beat. Leave 0.25 s between the stops of normal blows and 0.35 s between whole big ones; two bodies hit at once share one stop. Afterwards the world gives the time back by running up to 25 % faster, never while an enemy announces a blow. If it still owes more than 0.1 s, a normal blow stops it 17 ms and a big one 0.7 of its time. The `feel.js` of the template only holds the world still: the rest is the class `Clock` in `weight.ts`.
+- **At most three flashes in any second**, all together, because more can harm people with photosensitive epilepsy. Count them in one place, and let the blow keep its stop and its sound when it loses its flash.
+- **Several killed by one blow are one event.** Push the bodies apart, in the picture only (there, about 34 px between them and 24 px at most each), with one outline round the group, 0.05 s between one fall and the next, one number with the total, and the effects of the ground and the air once.
+
+Before saying it is done, look and measure:
+
+- **Film a killing blow of every weapon frame by frame** and ask: can you tell who died in every frame? That is how we found a white blob, and monsters that vanished at once with some weapons. [`kills.mjs`](https://github.com/rwxce/graybox-factory/blob/main/games/seven-days-owed/dev/hit/kills.mjs) makes the strips, old beside new.
+- **Kill several small monsters with one blow** and look again. Effects that suit one kill add up to a white patch.
+- **Seconds to win, for each weapon**, with the same scripted player before and after: no fight slower. There, all 36 pairs came out as quick or quicker, 5.9 % on average, and no warning was cut short.
+
 ## 3. Effects
 
 Effects carry the look (`look.md`): the two or three that make the mood, plus a burst or flash for every event in the table.
@@ -67,4 +91,5 @@ Before the look check (`auto.md`), all of these pass:
 - [ ] Every input answers within one frame, even if the action itself takes time.
 - [ ] Sound on by default, mute works, nothing plays before the first input.
 - [ ] Reduced motion cuts shake and flashes.
+- [ ] With blows: every weapon kills in its own way, and in every frame of the kill you can tell who died, alone and in a pile (part 2).
 - [ ] Still 60 fps with every effect on at once, measured on the real graphics card, not in the playtest's SwiftShader.
