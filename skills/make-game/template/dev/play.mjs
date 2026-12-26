@@ -18,19 +18,20 @@
 // anything that does not wait: a fight, a chase, first person. Each picture says how long has been played and which build it is.
 //
 // The session keeps its own copy of the build, so a new build does not break the game being played; it ends by itself when
-// nobody has used it for a while (--minutes 20). It uses the graphics card. How to play with it: the make-game skill, playtest.md.
+// nobody has used it for a while (--minutes 20). Everything of it is in .context/testing/graybox-play/ of this worktree and goes when
+// it is closed, its pictures too: `open --out <folder>` puts them where you say, and they stay; KEEP_FRAMES=1 keeps it all. It uses the graphics card. How to play with it: the make-game skill, playtest.md.
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { closeSync, constants, cpSync, createReadStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer, request } from "node:http";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { testing } from "./scratch.mjs";
 
-const HOME = join(tmpdir(), "graybox-play");
+const HOME = join(testing(), "graybox-play"), DAY = 24 * 3600_000;
 const SCREENS = { phone: [390, 844], side: [844, 390], pc: [1280, 720] };
 const ACTIONS = `play.mjs do <id> <actions, as many as you like in one command>
   tap x,y                    press "text on a button"        press css=.selector
@@ -225,16 +226,17 @@ async function session(dir) {
   const rest = () => { if (since !== null) played += performance.now() - since; since = null; };
   const seconds = () => (played + (since === null ? 0 : performance.now() - since)) / 1000;
 
-  async function end(why) {
+  async function end(why, idle = false) {
     if (ending) return;
     ending = true;
-    writeFileSync(join(dir, "ended.txt"), why);
+    try { writeFileSync(join(dir, "ended.txt"), why); } catch {} // whoever was opening it stopped, and took the folder away
     rmSync(join(dir, "session.json"), { force: true });
     await Promise.race([browser?.close().catch(() => {}), sleep(5000)]);
-    rmSync(join(dir, "site"), { recursive: true, force: true });
+    // Whoever only took too long may still come for the pictures: they stay until its close, or a day. Otherwise only the reason and the log do.
+    if (!plan.keep) for (const part of idle ? ["site"] : ["site", "pictures"]) rmSync(join(dir, part), { recursive: true, force: true, maxRetries: 5 });
     process.exit(0);
   }
-  const awake = () => { clearTimeout(clock); clock = setTimeout(() => end(`it ended by itself after ${plan.minutes} minutes without a command`), idle); };
+  const awake = () => { clearTimeout(clock); clock = setTimeout(() => end(`it ended by itself after ${plan.minutes} minutes without a command`, true), idle); };
   for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, () => end(`it was stopped (${s})`));
   for (const s of ["uncaughtException", "unhandledRejection"]) process.on(s, (e) => { console.error(e); end(`it broke: ${e?.message ?? e}`); });
 
@@ -454,13 +456,21 @@ const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { 
 const sessions = () => (existsSync(HOME) ? readdirSync(HOME) : []).flatMap((id) => {
   try { const s = JSON.parse(readFileSync(join(HOME, id, "session.json"), "utf8")); return alive(s.pid) ? [{ id, ...s }] : []; } catch { return []; }
 });
+const kept = (id) => { try { return JSON.parse(readFileSync(join(HOME, id, "plan.json"), "utf8")).keep; } catch { return false; } };
+/** What nobody closed, a day after it ended. */
+function sweep() {
+  const open = new Set(sessions().map((s) => s.id));
+  for (const id of readdirSync(HOME)) {
+    try { if (!open.has(id) && !kept(id) && Date.now() - statSync(join(HOME, id)).mtimeMs > DAY) rmSync(join(HOME, id), { recursive: true, force: true }); } catch {} // another one took it first
+  }
+}
 function known(id) {
   if (!id || !/^[\w-]+$/.test(id)) wrong("which session? play.mjs list");
   const found = sessions().find((s) => s.id === id);
   if (found) return found;
   const note = join(HOME, id, "ended.txt");
-  rmSync(join(HOME, id, "site"), { recursive: true, force: true }); // one that was killed could not
-  return wrong(`no session ${id} is open${existsSync(note) ? `: ${readFileSync(note, "utf8")}` : existsSync(join(HOME, id)) ? `: it died, see ${join(HOME, id, "log.txt")}` : ""}. Open one with play.mjs open`);
+  if (existsSync(join(HOME, id)) && !kept(id)) rmSync(join(HOME, id, "site"), { recursive: true, force: true }); // one that was killed could not
+  return wrong(`no session ${id} is open in ${HOME}${existsSync(note) ? `: ${readFileSync(note, "utf8")}` : existsSync(join(HOME, id)) ? `: it died, see ${join(HOME, id, "log.txt")}` : ": it was closed, or belongs to another worktree"}. Open one with play.mjs open`);
 }
 
 const hash = (parts) => parts.reduce((h, p) => h.update(p), createHash("sha256")).digest("hex").slice(0, 7);
@@ -501,37 +511,45 @@ async function open(words, o) {
   }
   playwright(); // says now, and not in a log, that it is missing
   mkdirSync(HOME, { recursive: true });
+  sweep();
   let id, dir;
   for (;;) {
     id = `${kind}-${randomBytes(2).toString("hex")}`;
     dir = join(HOME, id);
     try { mkdirSync(dir, { mode: 0o700 }); break; } catch (e) { if (e.code !== "EEXIST") throw e; }
   }
+  const pictures = o.out ? join(resolve(o.out), id) : join(dir, "pictures");
+  let child, opened = false;
+  // One that does not get to open leaves nothing: what its log said is in the message.
+  process.on("exit", () => {
+    if (opened) return;
+    child?.kill();
+    if (!process.env.KEEP_FRAMES) for (const d of [dir, pictures]) rmSync(d, { recursive: true, force: true, maxRetries: 5 });
+  });
+  for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"]) process.once(signal, () => process.exit(1));
   if (what.copy) {
     cpSync(what.root, join(dir, "site"), { recursive: true, mode: constants.COPYFILE_FICLONE });
     what.root = join(dir, "site");
   }
   const beside = [what.from, dirname(dirname(what.from))].map((d) => join(d, "dev/moves.mjs")); // a folder, or a page inside its dist
   const moves = o.moves ? resolve(o.moves) : what.url ? undefined : beside.find((f) => existsSync(f));
-  const pictures = o.out ? join(resolve(o.out), id) : join(dir, "pictures");
   mkdirSync(pictures, { recursive: true });
-  writeFileSync(join(dir, "plan.json"), JSON.stringify({ ...what, size, touch: kind !== "pc", lang: o.lang, freeze: Boolean(o.freeze), minutes, pictures, moves }));
+  writeFileSync(join(dir, "plan.json"), JSON.stringify({ ...what, size, touch: kind !== "pc", lang: o.lang, freeze: Boolean(o.freeze), minutes, pictures, moves, keep: Boolean(process.env.KEEP_FRAMES) }));
   const log = openSync(join(dir, "log.txt"), "a");
-  const child = spawn(process.execPath, [import.meta.filename, "--session", dir], { detached: true, stdio: ["ignore", log, log], windowsHide: true });
+  child = spawn(process.execPath, [import.meta.filename, "--session", dir], { detached: true, stdio: ["ignore", log, log], windowsHide: true });
   closeSync(log);
   let gone = false;
   child.on("exit", () => (gone = true));
   for (const until = Date.now() + 150_000; !existsSync(join(dir, "session.json"));) {
     if (gone || Date.now() > until) {
-      if (!gone) child.kill();
-      rmSync(join(dir, "site"), { recursive: true, force: true });
       wrong(`it did not open. ${readFileSync(join(dir, "log.txt"), "utf8").trim().slice(-1500)}`);
     }
     await sleep(100);
   }
+  opened = true;
   child.unref();
   const s = known(id);
-  console.log(`${id}\n  ${s.size}, ${o.lang}, build ${s.build}, ${s.url}\n  ${s.first}\n  ${s.freeze ? "time stands still until you do something" : "time does not wait for you (--freeze)"}. play.mjs do ${id} <actions>; play.mjs do ${id} help`);
+  console.log(`${id}\n  ${s.size}, ${o.lang}, build ${s.build}, ${s.url}\n  ${s.first}\n  ${s.freeze ? "time stands still until you do something" : "time does not wait for you (--freeze)"}. play.mjs do ${id} <actions>; play.mjs do ${id} help\n  ${o.out || process.env.KEEP_FRAMES ? `its pictures stay in ${pictures}` : "its pictures go when it closes: open with --out <folder> to keep them"}`);
   if (s.moves.length) console.log(`  moves of this game: ${s.moves.join(" · ")}`);
   for (const n of s.news) console.log(`  ! ${n}`);
   const late = what.built && newer(what.from);
@@ -555,12 +573,17 @@ const send = (s, path, body) => new Promise((ok, no) => {
 });
 
 async function close(id) {
-  const s = known(id);
-  await send(s, "/close").catch(() => {});
-  for (let i = 0; i < 80 && alive(s.pid); i++) await sleep(100);
-  if (alive(s.pid)) process.kill(s.pid, "SIGKILL"); // its browser goes with it
-  rmSync(join(HOME, id, "session.json"), { force: true });
-  console.log(`${id} closed. Its pictures stay in ${dirname(s.first)}`);
+  const s = sessions().find((s) => s.id === id);
+  if (!s && !(id && /^[\w-]+$/.test(id) && existsSync(join(HOME, id)))) known(id); // one that ended by itself still has things to clean
+  const { pictures, keep } = JSON.parse(readFileSync(join(HOME, id, "plan.json"), "utf8")), own = pictures.startsWith(HOME + sep);
+  if (s) {
+    await send(s, "/close").catch(() => {});
+    for (let i = 0; i < 80 && alive(s.pid); i++) await sleep(100);
+    if (alive(s.pid)) process.kill(s.pid, "SIGKILL"); // its browser goes with it
+  }
+  if (keep) rmSync(join(HOME, id, "session.json"), { force: true });
+  else rmSync(join(HOME, id), { recursive: true, force: true, maxRetries: 5 });
+  console.log(`${id} closed. ${keep || !own ? `Its pictures stay in ${pictures}` : "Its pictures are gone"}`);
 }
 
 /** Pictures are put together by the browser, so nothing else has to be installed. */

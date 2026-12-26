@@ -5,10 +5,11 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
+import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
 
 const TEXTURES = { wood: ['rough_wood', 1024, 74], stone: ['stone_brick_wall_001', 768, 62], leather: ['fabric_leather_02', 0, 0] } // name: [asset, side in the game, quality]
-const tmp = '/tmp/loaded-polyhaven', out = 'src/assets/tex'
-mkdirSync(tmp, { recursive: true }); mkdirSync(out, { recursive: true })
+const tmp = scratch('loaded-polyhaven'), out = 'src/assets/tex'
+mkdirSync(out, { recursive: true })
 const pack = (from, name, side, q) => execFileSync('cwebp', ['-quiet', '-q', String(q), '-resize', String(side), String(side), from, '-o', join(out, name + '.webp')])
 const raw = {}
 for (const [name, [id, side, q]] of Object.entries(TEXTURES)) {

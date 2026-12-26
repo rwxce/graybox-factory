@@ -4,10 +4,11 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
+import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
 
 const MODELS = { bust: 'marble_bust_01', gothic: 'gothic_statue', horse: 'horse_statue_01', frame: 'fancy_picture_frame_01', torch: 'vintage_flashlight' }
 const TEXTURES = { floor: 'marble_tiles', wall: 'plastered_wall_02', ceiling: 'grey_plaster' }
-const tmp = '/tmp/nighthex-polyhaven'
+const tmp = scratch('night-hex-polyhaven')
 const get = async (url, file) => { if (existsSync(file)) return; mkdirSync(dirname(file), { recursive: true }); const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); writeFileSync(file, Buffer.from(await r.arrayBuffer())) }
 const files = async (id) => (await fetch(`https://api.polyhaven.com/files/${id}`)).json()
 

@@ -1,12 +1,12 @@
 // Records the short film for the home page: the witch traces a hex, a guard looks at the piece and runs.
 // node tools/clip.mjs  ->  art/night-hex.mp4 and art/night-hex.jpg (needs ffmpeg; builds and serves dist/ unless GAME_URL is set)
 import { execFileSync, execSync } from 'node:child_process'
-import { mkdtempSync, readdirSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
-const dir = mkdtempSync(join(tmpdir(), 'night-hex-clip-')), out = new URL('../art/', import.meta.url).pathname
+import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
+const dir = scratch('night-hex-clip'), out = new URL('../art/', import.meta.url).pathname
 const seconds = Number(process.env.SECONDS || 10)
 let url = process.env.GAME_URL, server
 if (!url) { if (!process.env.NO_BUILD) execSync('npm run build', { stdio: 'inherit' }); server = await preview({ preview: { port: 0 }, logLevel: 'error' }); url = server.resolvedUrls.local[0] }

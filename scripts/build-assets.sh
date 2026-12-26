@@ -37,6 +37,19 @@ TEX_OUT="$ROOT/site/public/textures"
 MODEL_OUT="$ROOT/site/public/models"
 MATERIALS=(asphalt sand grass rock)
 
+# What a run needs only while it lasts goes when it ends, also when it fails or is stopped.
+# A disk image left mounted is let go first.
+TEMPORARY=()
+clean() {
+  local dir
+  for dir in ${TEMPORARY[@]+"${TEMPORARY[@]}"}; do
+    if mount | grep -qF " on $dir " || mount | grep -qF " on /private$dir "; then hdiutil detach "$dir" >/dev/null && rmdir "$dir" || true
+    else rm -rf "$dir"; fi
+  done
+}
+trap clean EXIT
+trap 'exit 130' HUP INT TERM
+
 fetch() { # url sha256 dest
   if [ ! -f "$3" ] || ! echo "$2  $3" | shasum -a 256 -c --status; then
     mkdir -p "$(dirname "$3")"
@@ -50,7 +63,7 @@ material_maker() {
   local app="$CACHE/mm-$MM_VERSION/Material Maker.app"
   if [ ! -x "$app/Contents/MacOS/Material Maker" ]; then
     fetch "$MM_URL" "$MM_SHA256" "$CACHE/dl/mm-$MM_VERSION/material_maker_1_8.dmg"
-    local mnt; mnt="$(mktemp -d)"
+    local mnt; mnt="$(mktemp -d)"; TEMPORARY+=("$mnt")
     hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$CACHE/dl/mm-$MM_VERSION/material_maker_1_8.dmg" >/dev/null
     mkdir -p "$CACHE/mm-$MM_VERSION"
     cp -R "$mnt/Material Maker.app" "$CACHE/mm-$MM_VERSION/"
@@ -77,7 +90,7 @@ ktx_tools() {
 textures() {
   material_maker
   ktx_tools
-  local work; work="$(mktemp -d)"
+  local work; work="$(mktemp -d)"; TEMPORARY+=("$work")
   mkdir -p "$work/512" "$work/256" "$TEX_OUT"
   local ptex=(); for m in "${MATERIALS[@]}"; do ptex+=("$SRC/$m.ptex"); done
   # Material Maker 1.8 CLI. "Godot/Godot 4 ORM" writes <name>_albedo.png (sRGB),
@@ -98,7 +111,6 @@ textures() {
       "$work/256/${m}_normal.png" "$TEX_OUT/${m}_normal.ktx2"
   done
   for f in "$TEX_OUT"/*.ktx2; do "$KTX" validate "$f" >/dev/null; done
-  rm -rf "$work"
   # The Basis transcoder is not copied: three's KTX2Loader imports its own and Vite bundles it.
 }
 
@@ -109,7 +121,7 @@ car() {
   if [ -z "$blender" ]; then
     blender="$(command -v blender || echo /Applications/Blender.app/Contents/MacOS/Blender)"
   fi
-  local work; work="$(mktemp -d)"
+  local work; work="$(mktemp -d)"; TEMPORARY+=("$work")
   "$blender" --background --python-exit-code 1 --python "$SRC/brick-car.build.py" -- "$work/car.glb" | grep '^CAR'
   "$blender" --background --python-exit-code 1 --python "$SRC/brick-car.build.py" -- "$work/lod.glb" --lod | grep '^CAR'
   # -kn keeps named nodes (WheelFL/FR/RL/RR, Body) with their transforms; each mesh moves onto an
@@ -119,7 +131,6 @@ car() {
   npx -y "$GLTFPACK" -i "$work/car.glb" -o "$MODEL_OUT/brick-car.glb" -kn -km
   # Permissive (-sp) so bevels across hard-normal seams can collapse.
   npx -y "$GLTFPACK" -i "$work/lod.glb" -o "$MODEL_OUT/brick-car-lod.glb" -kn -km -si 0.45 -sp -se 0.01
-  rm -rf "$work"
 }
 
 case "$WHAT" in

@@ -1,8 +1,10 @@
 // The browser playtest. Builds and serves dist/ (unless GAME_URL is set; NO_BUILD keeps the last build), then:
 //  1. the title by its accessible names, settings and back, the class choice, moving and hitting with real keys and mouse, pause;
-//  2. falls on purpose in the first lair, wakes at its door, and only the soul opens the next map;
+//  2. falls on purpose on the road and wakes in the same place, with no place jumped afterwards;
+//     then in the first lair, wakes at its door, and only the soul opens the next map;
 //  3. lets the scripted player win a week, fast-forwarded, through inputs only, up to the end screen;
 //  4. a phone on its side: touch buttons, sticks, and everything inside the screen.
+// With a word, only the parts whose name has it: node tools/play.mjs road
 // Screenshots go to shots/. Fails on any page error, and if a sound or a picture is missing for something that happened.
 import { chromium } from '@playwright/test'
 import { execSync } from 'node:child_process'
@@ -26,6 +28,7 @@ const until = (p, f, arg, timeout = 15000) => p.waitForFunction(f, arg, { timeou
 const button = (p, name) => p.getByRole('button', { name })
 const shot = (p, name) => p.screenshot({ path: join(shots, name + '.png') })
 async function part(name, options, run) {
+  if (!name.includes(process.argv[2] ?? '')) return
   const ctx = await b.newContext({ locale: 'en-GB', ...options }), p = await ctx.newPage(), errors = []
   p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   p.setDefaultTimeout(10000)
@@ -120,6 +123,22 @@ await part('title and controls', { viewport: { width: 1280, height: 720 } }, asy
   await shot(p, 'play')
   await p.keyboard.press('Escape'); check('Escape pauses', await until(p, () => window.__game.state.screen === 'pause')); const t = (await state(p)).elapsed; await p.waitForTimeout(500); await shot(p, 'pause')
   check('and the world stands still', (await state(p)).elapsed === t); await button(p, 'Resume').click(); check('Resume goes on', await until(p, (e) => window.__game.state.screen === 'play' && window.__game.state.elapsed > e, t))
+})
+
+await part('falling on the road', { viewport: { width: 960, height: 540 } }, async (p) => {
+  const map = () => window.__game.state.choice === 'place', walking = () => !window.__game.state.choice && !document.querySelector('.over:not(.leave)')
+  // Sixth map: field, rescue, shrine, lair. Each gift is taken, so that a road which jumps what was given goes straight to the lair.
+  await p.evaluate(() => { const g = window.__game; g.start('warrior', 5); const w = g.world; w.day = 5; w.queue = []; w.hero.gold = 9999; w.choice = { kind: 'skill', title: 'soul.title', options: [{ id: 'keep', label: 'soul.keep', icon: 'might' }] } }); check('the sixth map opens', await talkThrough(p, () => window.__game.state.day === 6)); await talkThrough(p, map)
+  const go = async () => { await p.waitForTimeout(400); await button(p, /Let’s go/).click(); await until(p, walking) }
+  const calm = () => p.evaluate(() => { const w = window.__game.world; w.foes = []; w.level.waves = []; w.shots = []; w.zones = []; w.pickups = []; w.hero.safe = 9 })
+  const gift = async (kind) => { await calm(); await p.evaluate((kind) => { const w = window.__game.world, t = w.level.things.find((x) => x.kind === kind); t.open = true; w.hero.x = t.x; w.hero.y = t.y + 10 }, kind); await p.waitForTimeout(200); await p.keyboard.press('KeyE'); await until(p, () => !!window.__game.state.choice, null, 4000); if (kind === 'shrine') { await p.waitForTimeout(500); await p.keyboard.press('Digit2') } await talkThrough(p, () => !window.__game.state.choice) }
+  const out = async () => { const n = (await state(p)).step; await calm(); await p.evaluate(() => { const w = window.__game.world, e = w.level.things.find((x) => x.kind === 'exit'); e.open = true; w.hero.x = e.x; w.hero.y = e.y + 8 }); await until(p, (n) => window.__game.state.step !== n, n, 5000); return (await state(p)).step }
+  await go(); await out(); await gift('captive'); await out(); await gift('shrine')
+  const fell = await state(p); check('the fall is in the third place', fell.step === 2 && fell.place === 'shrine', JSON.stringify(fell)); await shot(p, 'road-1-before-the-fall')
+  await p.evaluate(() => { const w = window.__game.world; w.flags.sewn = w.day; w.hero.safe = 0; w.hero.hp = 0 }); await until(p, () => window.__game.state.deaths === 1); await talkThrough(p, map); await p.waitForTimeout(500); await shot(p, 'road-2-awake')
+  const woke = await state(p); check('a fall on the road wakes you in the same place', woke.step === fell.step && woke.day === fell.day, `fell at ${fell.step + 1}/4, woke at ${woke.step + 1}/4`)
+  await go(); const there = await state(p); check('and that is where you walk', there.place === fell.place, there.place); check('what the shrine gave stays given', await p.evaluate(() => !!window.__game.world.level.things.find((x) => x.kind === 'shrine')?.used)); await p.waitForTimeout(400); await shot(p, 'road-3-walking')
+  const next = await out(); await p.waitForTimeout(700); await shot(p, 'road-4-next'); check('the next place is one step on: none is jumped', next === there.step + 1, `${there.step + 1}/4 then ${next + 1}/4`)
 })
 
 await part('falling on purpose', { viewport: { width: 960, height: 540 } }, async (p) => {
