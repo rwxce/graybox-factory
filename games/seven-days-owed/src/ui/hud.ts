@@ -28,6 +28,7 @@ export function createHud() {
   let seen: Record<string, unknown> = {}, bannerT = 0, fresh = 0, last: World | null = null
   const on = (k: string, v: unknown, f: () => void) => { if (seen[k] !== v) { seen[k] = v; f() } }
   const width = (e: HTMLElement, share: number, of: number) => e.style.setProperty('--v', String(Math.round(clamp(share, 0, 1) * of)))
+  let came = -1 // the place where a great monster is looking at you: only there is it said that it leaves
   const say2 = (text: string, danger = false) => { banner.textContent = text; banner.className = 'banner on' + (danger ? ' danger' : ''); bannerT = 2.6 }
 
   function weaponLine(w: Weapon, active: boolean, key: Kid) {
@@ -57,7 +58,7 @@ export function createHud() {
       on('clear', w.cleared && !w.choice, () => { if (w.cleared && !w.choice && w.mode === 'place' && w.level.aim?.kind !== 'calm') say2(t('note.clear')) })
 
       const b = w.foes.find((f) => f.boss && f.hp > 0)
-      on('boss', b?.kind ?? '', () => { boss.classList.toggle('on', !!b); if (b) bossName.textContent = t('foe.' + b.kind); if (b && visitor(w)) say2(t('note.visit'), true); if (!b && w.mode === 'place' && w.flags.wound > 0) say2(t('note.wound')) })
+      on('boss', b?.kind ?? '', () => { boss.classList.toggle('on', !!b); if (b) bossName.textContent = t('foe.' + b.kind); if (b && visitor(w)) say2(t('note.visit'), true); if (!b && came === w.day * 9 + w.step && w.mode === 'place' && w.flags.wound > 0) say2(t('note.wound')); came = b && visitor(w) ? w.day * 9 + w.step : -1 })
       // The Twins are two bodies and one bar.
       if (b) { const all = w.foes.filter((f) => f.boss), left = all.reduce((s, f) => s + Math.max(0, f.hp), 0) / all.reduce((s, f) => s + f.maxHp, 0); on('bosshp', Math.round(left * 180), () => { width(bossFill, left, 180); width(bossTrail, left, 180) }); on('rage', b.phase, () => boss.classList.toggle('rage', b.phase > 1)) }
 

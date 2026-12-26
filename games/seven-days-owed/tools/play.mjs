@@ -148,9 +148,11 @@ await part('the roads are not alike', { viewport: { width: 960, height: 540 } },
   const kinds = [], held = []; for (const place of [1, 2, 3]) { kinds.push(await at(3, place)); await p.waitForTimeout(2200); held.push(await p.evaluate(() => window.__held)); await p.waitForTimeout(400); await shot(p, 'road-3-' + place) }
   check('the world waits while the goal is shown, and no longer; not where it is beside you', held[0] < 900 && held.slice(1).every((ms) => ms > 900 && ms < 3500), held.map(Math.round).join())
   check('the three places of a road ask for three things', new Set(kinds).size === 3 && kinds.every(Boolean), kinds.join())
+  await at(3, 2); await p.waitForTimeout(2200)
   await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.level.aim.done = true; w.level.things.find((t) => t.kind === 'exit').open = true; w.cleared = true; w.flags.visited = 0; w.flags.visitT = 0.2 })
   check('the great monster comes to look at you, and the screen says so', await until(p, () => window.__game.world.foes.some((f) => f.data.visitor) && /come to look/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 6000)); await p.waitForTimeout(500); await shot(p, 'road-3-visit')
   await p.evaluate(() => { const w = window.__game.world, f = w.foes.find((f) => f.data.visitor); w.hero.safe = 9; f.hp = f.maxHp * 0.8 }); check('its wound stays, and the screen says that too', await until(p, () => /wound stays/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 4000))
+  await p.waitForTimeout(3000); await p.evaluate(() => { const w = window.__game.world, e = w.level.things.find((x) => x.kind === 'exit'); w.foes = []; w.choice = null; w.queue = []; w.pickups = []; w.hero.x = e.x; w.hero.y = e.y + 8 }); await p.keyboard.press('KeyE'); check('and in the next place the screen says what that one asks for', await until(p, () => window.__game.world.step === 2 && /tide/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 5000))
   check('?roads=today is the week as it was', (await at(3, 1, '&roads=today')) === '' && !(await p.evaluate(() => window.__game.world.flags.varied)))
 })
 
