@@ -1,6 +1,7 @@
 // How heavy a blow lands. ?hit=today plays the hit as it was before (compare.ts).
 // Pure: no DOM and no clock, so dev/hit/measure.mjs reads the same numbers as the view and the sound.
 import type { GameEvent, World } from './sim/core.ts'
+import { announced } from './sim/roads.ts'
 
 export const weight = { on: true }
 export type Tier = 'light' | 'heavy' | 'crit' | 'kill'
@@ -51,7 +52,7 @@ const REST = 0.35, SHORT = 50 // fixed: after a kill or a critical before anothe
 const DEBT = 0.1, LEAST = 17, LESS = 0.7 // fixed: once the world owes this many seconds a plain blow stops it for one frame only, in ms, as it did before, and a big one for this part of its stop: a crowd is never slower to beat
 const HURRY = 0.25 // fixed: how much faster the world may run while it gives back what the stops took
 /** Nobody is hurried while a blow is announced: a warning lasts what it was designed to last. */
-export const warned = (w: World) => w.zones.some((z) => z.team === 'foe' && z.t < z.warn) || w.shots.some((s) => s.team === 'foe')
+export const warned = (w: World) => w.zones.some((z) => z.team === 'foe' && z.t < z.warn) || w.shots.some((s) => s.team === 'foe') || announced(w)
 // One owner of the hit-stop. It eats the world's own time, so a stop lasts the same at 60, 120 or 144 Hz.
 export class Clock {
   left = 0; since = 9; whole = 9; total = 0; stops = 0; owed = 0; pays = true

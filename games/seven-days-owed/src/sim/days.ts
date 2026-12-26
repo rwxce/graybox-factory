@@ -3,6 +3,7 @@
 import { TAU, blocked, dist, decided, emit, heal, rng, type Choice, type Option, type PlaceOffer, type TraitId, type Weapon, type World } from './core.ts'
 import { CARDS, SKILLS } from './content.ts'
 import { comers, makeLevel, type Act } from './levels.ts'
+import { begin, ruleOf } from './roads.ts'
 import { ask, enter, recalc, rollWeapon, spawn, takeWeapon } from './sim.ts'
 
 export const BOSSES = ['miller', 'drowned', 'ossuary', 'moth', 'twins', 'hollowking', 'stag'] // one for each day, in order
@@ -34,7 +35,7 @@ export function dawn(w: World) {
   w.places = [...road.map((kind): PlaceOffer => ({ id: kind, kind, done: false })), { id: 'lair:' + boss, kind: 'lair', boss, done: false }]
   w.step = 0; delete w.flags.gift
   if (road.includes('rescue')) w.flags.rescues = (w.flags.rescues ?? 0) + 1
-  w.flags.deathsAtDawn = w.stats.deaths; w.flags.lairFalls = 0
+  w.flags.deathsAtDawn = w.stats.deaths; w.flags.lairFalls = 0; w.flags.wound = w.flags.deed = w.flags.visitT = 0
   emit(w, 'dawn', w.hero, { n: w.day })
   if (w.day === 1) talk(w, 'pact.title', 'death', ['pact.1', 'pact.2', 'pact.3'], REASONS.map((r, i) => ({ id: 'why:' + (i + 1), label: 'pact.' + r })))
   talk(w, 'dawn.title', 'death', text.lines, [back('go', 'talk.go')], text.args)
@@ -57,10 +58,11 @@ function travel(w: World) {
   const h = w.hero, p = w.places[w.step], lair = p.kind === 'lair'
   w.mode = lair ? 'lair' : 'place'
   w.flags.more = ACTS[p.kind].length
-  w.level = makeLevel(lair ? p.id : p.kind, w.day, rng(w.seed * 101 + w.day * 11 + w.step)); enter(w) // the same ground every time you walk it
+  w.level = makeLevel(lair ? p.id : p.kind, w.day, rng(w.seed * 101 + w.day * 11 + w.step), ruleOf(w, w.step)); enter(w); begin(w) // the same ground every time you walk it
   for (const t of w.level.things) if (t.kind === 'chest' || t.kind === 'shrine' || t.kind === 'captive') t.used = given(w, slot(w, t.kind)) // what the field gave once stays given
   if (saved(w, 'berta')) heal(w, h.maxHp * 0.12)
   if (!lair) return
+  if (w.flags.wound > 0) for (const f of w.foes) if (f.boss) f.hp = Math.round(f.maxHp * (1 - w.flags.wound)) // what it lost when it came to look at you
   emit(w, 'dusk', h)
   h.hp = Math.max(h.hp, Math.round(h.maxHp * (saved(w, 'iona') ? 1 : 0.7))) // at least a fair fight; her bell makes it a whole one
   if (saved(w, 'iona')) { h.buffs.haste = Math.max(h.buffs.haste ?? 0, 12); h.buffs.speed = Math.max(h.buffs.speed ?? 0, 12) }
@@ -95,6 +97,7 @@ const CHAMPION = 600 // fixed: health before the day and the elite double it; ab
 export function further(w: World) { const acts = ACTS[w.places[w.step].kind]; ambush(w, acts[acts.length - w.flags.more--]) }
 // Somebody heard the lid, the ropes, the prayer or the noise of the fight. They come down the ways you came, never on top of you, and the gate shuts until they are dealt with.
 export function ambush(w: World, act: Act = 'hunters') {
+  if (w.level.aim) return // where a road has its rule, nothing else shuts the gate
   const h = w.hero, l = w.level, packs = comers(act, w.day, w.rnd), ways = l.waves.filter((v) => dist(v.at, h) > 170).sort((a, b) => dist(a.at, h) - dist(b.at, h)).slice(0, packs.length)
   if (!ways.length) return
   for (const [i, { at }] of ways.entries()) for (const kind of packs[i]) {

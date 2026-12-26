@@ -14,5 +14,22 @@
   "warnTime": { "group": "Monsters", "label": "Warning before a blow", "value": 1, "min": 0.4, "max": 2, "step": 0.05, "unit": "x" },
   "xpNeed": { "group": "Growth", "label": "Experience for level 2", "value": 75, "min": 5, "max": 200, "step": 1, "unit": "xp" },
   "xpStep": { "group": "Growth", "label": "Extra experience per level", "value": 88, "min": 0, "max": 100, "step": 1, "unit": "xp" },
-  "goldGain": { "group": "Growth", "label": "Gold found", "value": 0.2, "min": 0.2, "max": 4, "step": 0.1, "unit": "x" }
+  "goldGain": { "group": "Growth", "label": "Gold found", "value": 0.2, "min": 0.2, "max": 4, "step": 0.1, "unit": "x" },
+  "graveEvery": { "group": "Roads", "label": "Between two groups out of a grave", "value": 4.5, "min": 1, "max": 15, "step": 0.5, "unit": "s" },
+  "lanternSpeed": { "group": "Roads", "label": "The lantern's pace", "value": 28, "min": 10, "max": 90, "step": 2, "unit": "px/s" },
+  "darkSpeed": { "group": "Roads", "label": "The dark's pace", "value": 40, "min": 10, "max": 90, "step": 2, "unit": "px/s" },
+  "tideEvery": { "group": "Roads", "label": "Between two groups out of the water", "value": 5, "min": 1, "max": 15, "step": 0.5, "unit": "s" },
+  "darkEvery": { "group": "Roads", "label": "Between two groups out of the dark", "value": 6, "min": 1, "max": 20, "step": 0.5, "unit": "s" },
+  "bondTime": { "group": "Roads", "label": "Time to fell the second of two", "value": 8, "min": 2, "max": 20, "step": 0.5, "unit": "s" },
+  "holdEvery": { "group": "Roads", "label": "Between two waves at the circle", "value": 6, "min": 2, "max": 15, "step": 0.5, "unit": "s" },
+  "graveHold": { "group": "Roads", "label": "A closed grave stays shut", "value": 24, "min": 5, "max": 60, "step": 1, "unit": "s" },
+  "lampTime": { "group": "Roads", "label": "How long the carried flame lasts", "value": 16, "min": 4, "max": 60, "step": 1, "unit": "s" },
+  "ebbTime": { "group": "Roads", "label": "Dry ground between two tides", "value": 6, "min": 2, "max": 20, "step": 0.5, "unit": "s" },
+  "floodTime": { "group": "Roads", "label": "How long the water stays", "value": 3.5, "min": 1, "max": 12, "step": 0.5, "unit": "s" },
+  "closeSpeed": { "group": "Roads", "label": "The dark closes in", "value": 7, "min": 1, "max": 30, "step": 0.5, "unit": "px/s" },
+  "closeBack": { "group": "Roads", "label": "Light each fallen one gives back", "value": 16, "min": 0, "max": 60, "step": 1, "unit": "px" },
+  "turnTime": { "group": "Roads", "label": "The life stays in one of the two", "value": 7, "min": 2, "max": 20, "step": 0.5, "unit": "s" },
+  "jumpTime": { "group": "Roads", "label": "The fire stays in one circle", "value": 9, "min": 3, "max": 25, "step": 0.5, "unit": "s" },
+  "roadRest": { "group": "Roads", "label": "Health the open gate gives back", "value": 0.25, "min": 0, "max": 1, "step": 0.05, "unit": "x" },
+  "roadPay": { "group": "Roads", "label": "Experience for the deed", "value": 130, "min": 0, "max": 400, "step": 10, "unit": "xp" }
 }

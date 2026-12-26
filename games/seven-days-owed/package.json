@@ -7,7 +7,7 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "vite",
-    "test": "node dev/check.mjs && node tools/rules.mjs && node tools/play.mjs",
+    "test": "node dev/check.mjs && node tools/rules.mjs && node tools/roads.mjs && node tools/play.mjs",
     "rules": "node tools/rules.mjs",
     "build": "tsc --noEmit && vite build && node tools/portable.mjs",
     "check:tuning": "node dev/check.mjs",

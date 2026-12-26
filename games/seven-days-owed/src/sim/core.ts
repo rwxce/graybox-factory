@@ -69,11 +69,16 @@ export type Pickup = { id: number; kind: 'gold' | 'ore' | 'heart' | 'weapon' | '
 export type Prop = { kind: string; x: number; y: number; solid: number; light?: number } // x,y = its foot; solid = radius, 0 none
 export type Thing = { kind: 'chest' | 'exit' | 'smith' | 'captive' | 'shrine'; x: number; y: number; used: boolean; open: boolean } // press E
 
+// What opens the gate of a place (roads.ts). spots: where to stand; way: a line to walk, or where they come from.
+export type AimKind = 'graves' | 'restless' | 'feed' | 'lantern' | 'lamps' | 'tide' | 'chase' | 'closing' | 'calm' | 'pair' | 'turns' | 'cords' | 'hold' | 'ward' | 'twin' | 'key'
+export type Aim = { kind: AimKind; spots: { x: number; y: number; r: number; n: number; next: number; done: boolean }[]; way: Vec[]; n: number; need: number; t: number; out: number; tick: number; tick2: number; fallen: string; done: boolean }
+
 export type Level = {
   place: string; biome: string; w: number; h: number // in tiles
   solid: Uint8Array; ground: Uint8Array // ground: index in the biome's tiles
   props: Prop[]; things: Thing[]; start: Vec
   waves: { at: Vec; r: number; foes: string[]; woken: boolean }[] // a pack wakes when the hero is within r
+  aim?: Aim
 }
 
 export type Option = { id: string; label: string; sub?: string; icon?: string; cost?: string; off?: boolean; back?: boolean; args?: Record<string, string | number> }
@@ -174,6 +179,7 @@ export const meets = (z: Zone, f: Foe) => away(z, f) < z.r + z.width + f.r && so
 // ---------- damage ----------
 // The hero's side hits a foe. dmg is before mods; returns what it took. from: where the blow came from.
 export function hurtFoe(w: World, f: Foe, dmg: number, from: Vec, opts: HitOpts = {}, knock = 60) {
+  if (f.data.stoned || (f.data.held && f.data.tied)) { if (!(f.data.rang > w.time)) { f.data.rang = w.time + 0.12; emit(w, 'block', f, { kind: f.kind }) } return 0 } // roads.ts: nothing hurts it now. It rings, and no number lies about it
   if (f.hp <= 0 || f.team === 'hero') return 0
   const m = w.hero.mods
   const crit = w.rnd() < (opts.crit ?? 0) + m.crit

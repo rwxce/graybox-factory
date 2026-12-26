@@ -157,6 +157,7 @@ export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lig
   const covers = f.boss && w.hero.y < f.y - 8 && w.hero.y > f.y - f.r * 6 && Math.abs(w.hero.x - f.x) < f.r * 2.2 // a giant between you and the picture turns to glass
   m.veil += ((covers ? 0.68 : 1) - m.veil) * Math.min(1, at.dt * 8)
   const born = m.veil < 0.97 ? m.veil : ally && f.life < 0.5 ? 0.5 : 1
+  const rock = !!f.data.stoned || !!(f.data.held && f.data.tied) // roads.ts: nothing hurts it now, so no blow turns it white
   if (weight.on) {
     const b = fx.blow(f), T = b && TIERS[b.tier], calm = gentle(); let sx = 1, sy = 1, px = 0, py = 0, white = false
     if (b && T) {
@@ -172,12 +173,12 @@ export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lig
       const d = b.dead, k = Math.min(1, b.t / 0.07), go = d.way === 'cut' ? cleave.struck : deaths.struck
       go(s, f.kind, d, w.hero.x < f.x, x + px + Math.round(d.nx * k), y + py + Math.round(d.ny * k), b.t, outline ? 'outline' : d.many ? 'among' : 'alone'); if (outline) return
     }
-    else put(s, k, x + px, y + py, { flip, look: white && !f.boss ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : 'base', bright: white && !f.boss, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: (f.elite || b?.tier === 'kill') && !f.boss && !hidden, sx, sy })
+    else put(s, k, x + px, y + py, { flip, look: white && !f.boss && !rock ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : rock ? 'stone' : 'base', bright: white && !f.boss && !rock, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: (f.elite || b?.tier === 'kill') && !f.boss && !hidden, sx, sy })
     const faint = b && T && !hidden && (f.boss ? (white ? (b.tier === 'light' ? 0.3 : 0.5) : 0) : !b.white && b.tier !== 'kill' && b.t * 1000 < T.white - 1 ? 0.3 : 0) // giants never go all white; nor does anybody past three flashes a second or with less motion
     if (faint) { shine.globalAlpha = faint; blit(shine, look(s, 'white'), k, x + px, y + py, flip, sx, sy); shine.globalAlpha = 1 }
     const lit = wind && !f.boss ? own!.warn - own!.t : 9
     if (lit < 0.2 && lit > 0.08) { const ex = x + (flip ? -5 : 5), ey = y - Math.round(Math.min(44, f.r * 5.6) * 0.8); shine.fillStyle = RAMP.ember[0]; shine.fillRect(ex - 3, ey, 7, 1); shine.fillRect(ex, ey - 3, 1, 7) } // the glint that says now
-  } else put(s, k, x, y, { flip, look: hit && !f.boss ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : 'base', bright: hit && !f.boss, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: f.elite && !hidden, sx: hit && !f.boss ? 1.08 : 1, sy: hit && !f.boss ? 0.94 : 1 })
+  } else put(s, k, x, y, { flip, look: hit && !f.boss ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : rock ? 'stone' : 'base', bright: hit && !f.boss, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: f.elite && !hidden, sx: hit && !f.boss ? 1.08 : 1, sy: hit && !f.boss ? 0.94 : 1 })
   if (hidden) { if (at.dt > 0 && fx.rnd() < 0.06) fx.bit(f.x, f.y, 1, 'dust', { lit: false, life: 0.4, size: 2 }); return }
   if (f.chill > 0) { body.globalAlpha = 0.5; const ice = look(s, 'ice'); body.setTransform(flip ? -1 : 1, 0, 0, 1, x, y); body.drawImage(ice, k.x, k.y, k.w, k.h, -k.fx, -k.fy, k.w, k.h); body.setTransform(1, 0, 0, 1, 0, 0); body.globalAlpha = 1 }
   if (f.hurtT > 0.09 && f.boss && !weight.on) { shine.globalAlpha = 0.3; blit(shine, look(s, 'white'), k, x, y, flip); shine.globalAlpha = 1 } // a whole white giant at every arrow would blind

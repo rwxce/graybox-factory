@@ -185,3 +185,8 @@ body:not([data-screen='play']):not([data-screen='pause']) .hud, body:not(.run) .
 /* The game's own pointer over the choices, while the browser's is held (capture.ts). */
 #pointer { position: fixed; left: 0; top: 0; z-index: 50; width: 27px; height: 39px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 13' shape-rendering='crispEdges'%3E%3Cpath fill='%2314101f' d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v2H6v1H4v-2H3v-1H2v1H1v1H0z'/%3E%3Cpath fill='%23f2e6c9' d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1H5v2h1v2H5v-2H4V9H3v-1H2v1H1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 #pointer[hidden] { display: none; }
+
+/* the rule of a road (roads.ts), under the banner's place */
+.aim { position: absolute; left: 50%; top: calc(8 * var(--u)); translate: -50% 0; display: flex; gap: calc(6 * var(--u)); white-space: nowrap; opacity: 0; transition: opacity .2s steps(3); color: var(--teal); } .aim.on { opacity: 1; } .aim span { color: var(--white, #fff8e4); }
+.portrait .aim { top: calc(72 * var(--u)); }
+.spot .tag i.rule { color: var(--teal); }

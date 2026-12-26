@@ -5,10 +5,10 @@ import { EVENTS } from './events.ts'
 import { inp, releaseInput, setupInput } from './input.ts'
 import { clearSave, hasSave, load, save } from './save.ts'
 import { Bot } from './sim/autopilot.ts'
-import { STEP, type ClassId, type Input, type World } from './sim/core.ts'
+import { STEP, clamp, newInput, type ClassId, type Input, type World } from './sim/core.ts'
 import { createWorld, enter, recalc, snapshot, step } from './sim/sim.ts'
 import { makeLevel } from './sim/levels.ts'
-import { settings } from './settings.ts'
+import { varied } from './settings.ts'
 import { stage } from './stage.ts'
 import { tune } from './tuning.ts'
 import { createUi } from './ui/ui.ts'
@@ -25,14 +25,20 @@ const SAVE_EVERY = 5000, SAFE = 2 // fixed: ms of play between two saves; second
 const keep = () => { if (inRun && !frozen) { save(world); savedAt = performance.now() } }
 
 const ui = createUi(document.getElementById('ui')!, {
-  play: (cls) => begin(fightAsked ? fight(fightAsked) : createWorld(cls, (Date.now() & 0xffffff) | 1)),
+  play: (cls) => begin(fightAsked ? fight(fightAsked) : from(createWorld(cls, (Date.now() & 0xffffff) | 1, varied))),
   resume: () => lock(),
   hasSave, load: () => { const w = load(createWorld('warrior', 7)); if (w) { recalc(w); w.hero.safe = Math.max(w.hero.safe, SAFE); begin(w) } },
-  restart: () => begin(createWorld(world.hero.cls, world.seed + 1)),
+  restart: () => begin(createWorld(world.hero.cls, world.seed + 1, !!world.flags.varied)),
   quit: () => { keep(); inRun = false; releaseInput(); release() },
   choose: (i) => { inp.choose = i }, menu: () => pause(),
   sound: (k) => sound.ui(k), mute: () => { sound.toggle() },
 })
+// ?road=4 starts on that road, and ?road=4&place=2 in its second place, with a hero grown the way the scripted player is by then: to judge one without playing the ones before.
+function from(w: World) {
+  const asked = new URLSearchParams(location.search), n = (k: string, max: number) => clamp(Math.floor(Number(asked.get(k)) || 1), 1, max), day = n('road', 7), place = n('place', 3) - 1
+  const b = new Bot('decent', w.seed), i = newInput(); for (let k = 0; k < 9e5 && w.phase === 'play' && (w.day < day || (w.day === day && w.step < place)); k++) { b.drive(w, i); step(w, i); w.events.length = 0 }
+  return w
+}
 function begin(w: World) { world = w; inRun = true; ended = false; frozen = false; acc = 0; releaseInput(); ui.close(); lock() }
 const touch = () => document.body.classList.contains('touch')
 function lock() { if (!bot && !touch()) grab() }
@@ -47,7 +53,9 @@ function frame(now: number) {
   const real = Math.min(0.1, (now - last) / 1000); last = now
   const playing = ui.screen === 'play' && !frozen
   if (playing) {
-    if (weight.on) acc += view.clock.pass(real * turbo, !warned(world)) // the stop eats the world's own time, and gives it back later
+    if (inp.attack || inp.roll || inp.use || (bot && turbo > 1)) view.skip() // whoever is in a hurry does not wait for the look ahead
+    if (view.looking()) acc = 0 // the world waits while the goal is shown
+    else if (weight.on) acc += view.clock.pass(real * turbo, !warned(world)) // the stop eats the world's own time, and gives it back later
     else if (!view.holding()) acc += real * turbo // a hit-stop holds the world still for a few frames
     for (let n = 0; n < 600; n++) {
       if (weight.on && view.clock.left > 0) { if (turbo === 1) break; acc = view.clock.pass(acc) } // a stop begins at once, and what was left of the frame waits for its end. Fast-forwarded, a frame holds many
@@ -72,7 +80,8 @@ declare global { interface Window { __game: any } }
 window.__game = {
   get state() { return { ready: true, screen: ui.screen, ...snapshot(world) } },
   get world() { return world },
-  start(cls: ClassId = 'warrior', seed = 7) { begin(createWorld(cls, seed)) },
+  start(cls: ClassId = 'warrior', seed = 7, rules = varied) { begin(createWorld(cls, seed, rules)) },
+  jump(cls: ClassId = 'warrior', seed = 7) { begin(from(createWorld(cls, seed, varied))) }, // the place the address asks for
   setInput: (p: Partial<Input>) => { Object.assign(inp, p) },
   // Test help: put the hero in a place at once.   go('lair:stag', 7)
   go(place: string, day = world.day) { world.day = day; world.choice = null; world.queue = []; world.mode = place.startsWith('lair:') ? 'lair' : 'place'; world.level = makeLevel(place, day, world.rnd); enter(world) },

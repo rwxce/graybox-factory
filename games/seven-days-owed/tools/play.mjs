@@ -2,6 +2,7 @@
 //  1. the title by its accessible names, settings and back, the class choice, moving and hitting with real keys and mouse, pause;
 //  2. falls on purpose on the road and wakes in the same place, with no place jumped afterwards;
 //     then in the first lair, wakes at its door, and only the soul opens the next map;
+//     walks into the three places of one road, each with a rule of its own, and meets its great monster there;
 //  3. lets the scripted player win a week, fast-forwarded, through inputs only, up to the end screen;
 //  4. a phone on its side: touch buttons, sticks, and everything inside the screen.
 // With a word, only the parts whose name has it: node tools/play.mjs road
@@ -129,7 +130,7 @@ await part('falling on the road', { viewport: { width: 960, height: 540 } }, asy
   const map = () => window.__game.state.choice === 'place', walking = () => !window.__game.state.choice && !document.querySelector('.over:not(.leave)')
   // Sixth map: field, rescue, shrine, lair. Each gift is taken, so that a road which jumps what was given goes straight to the lair.
   await p.evaluate(() => { const g = window.__game; g.start('warrior', 5); const w = g.world; w.day = 5; w.queue = []; w.hero.gold = 9999; w.choice = { kind: 'skill', title: 'soul.title', options: [{ id: 'keep', label: 'soul.keep', icon: 'might' }] } }); check('the sixth map opens', await talkThrough(p, () => window.__game.state.day === 6)); await talkThrough(p, map)
-  const go = async () => { await p.waitForTimeout(400); await button(p, /Let’s go/).click(); await until(p, walking) }
+  const go = async () => { await p.waitForTimeout(1200); await button(p, /Let’s go/).click(); await until(p, walking) }
   const calm = () => p.evaluate(() => { const w = window.__game.world; w.foes = []; w.level.waves = []; w.shots = []; w.zones = []; w.pickups = []; w.hero.safe = 9 })
   const gift = async (kind) => { await calm(); await p.evaluate((kind) => { const w = window.__game.world, t = w.level.things.find((x) => x.kind === kind); t.open = true; w.hero.x = t.x; w.hero.y = t.y + 10 }, kind); await p.waitForTimeout(200); await p.keyboard.press('KeyE'); await until(p, () => !!window.__game.state.choice, null, 4000); if (kind === 'shrine') { await p.waitForTimeout(500); await p.keyboard.press('Digit2') } await talkThrough(p, () => !window.__game.state.choice) }
   const out = async () => { const n = (await state(p)).step; await calm(); await p.evaluate(() => { const w = window.__game.world, e = w.level.things.find((x) => x.kind === 'exit'); e.open = true; w.hero.x = e.x; w.hero.y = e.y + 8 }); await until(p, (n) => window.__game.state.step !== n, n, 5000); return (await state(p)).step }
@@ -141,10 +142,26 @@ await part('falling on the road', { viewport: { width: 960, height: 540 } }, asy
   const next = await out(); await p.waitForTimeout(700); await shot(p, 'road-4-next'); check('the next place is one step on: none is jumped', next === there.step + 1, `${there.step + 1}/4 then ${next + 1}/4`)
 })
 
+await part('the roads are not alike', { viewport: { width: 960, height: 540 } }, async (p) => {
+  const at = async (road, place, week = '') => { await p.goto(`${url}?road=${road}&place=${place}${week}`); await p.waitForFunction(() => window.__game?.state.ready); await p.evaluate(() => window.__game.jump('archer', 5)); for (let i = 0; i < 40 && (await state(p)).choice; i++) { await p.evaluate(() => { const g = window.__game, c = g.world.choice; if (c) g.setInput({ choose: c.options.findIndex((o) => !o.off) }) }); await p.waitForTimeout(100) } return p.evaluate(() => window.__game.world.level.aim?.kind ?? '') }
+  await p.addInitScript(() => { window.__held = 0; let last = -1, from = 0; const look = () => { const w = window.__game?.world; if (w && !w.choice && window.__game.state.screen === 'play' && w.time === last) window.__held = Math.max(window.__held, performance.now() - from); else { last = w?.time ?? -1; from = performance.now() } requestAnimationFrame(look) }; look() }) // the longest the world stood still with nothing open
+  const kinds = [], held = []; for (const place of [1, 2, 3]) { kinds.push(await at(3, place)); await p.waitForTimeout(2200); held.push(await p.evaluate(() => window.__held)); await p.waitForTimeout(400); await shot(p, 'road-3-' + place) }
+  check('the world waits while the goal is shown, and no longer; not where it is beside you', held[0] < 900 && held.slice(1).every((ms) => ms > 900 && ms < 3500), held.map(Math.round).join())
+  check('the three places of a road ask for three things', new Set(kinds).size === 3 && kinds.every(Boolean), kinds.join())
+  const says = async (road, place) => { await at(road, place); return p.evaluate(() => document.querySelector('.banner.on')?.textContent + '|' + document.querySelector('.aim.on')?.textContent) }
+  const said = [await says(1, 1), await says(1, 3), await says(4, 3)]; check('a plain fight and a rest say what they are too', said.join() === ['Fell them all|Fell them all', 'Fell them all|Fell them all', 'Rest by the fire|Rest by the fire'].join(), said.join()); await shot(p, 'road-4-rest')
+  await at(3, 2); await p.waitForTimeout(2200)
+  await p.evaluate(() => { const w = window.__game.world; w.foes = []; w.level.aim.done = true; w.level.things.find((t) => t.kind === 'exit').open = true; w.cleared = true; w.flags.visited = 0; w.flags.visitT = 0.2 })
+  check('the great monster comes to look at you, and the screen says so', await until(p, () => window.__game.world.foes.some((f) => f.data.visitor) && /come to look/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 6000)); await p.waitForTimeout(500); await shot(p, 'road-3-visit')
+  await p.evaluate(() => { const w = window.__game.world, f = w.foes.find((f) => f.data.visitor); w.hero.safe = 9; f.hp = f.maxHp * 0.8 }); check('its wound stays, and the screen says that too', await until(p, () => /wound stays/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 4000))
+  await p.waitForTimeout(3000); await p.evaluate(() => { const w = window.__game.world, e = w.level.things.find((x) => x.kind === 'exit'); w.foes = []; w.choice = null; w.queue = []; w.pickups = []; w.hero.x = e.x; w.hero.y = e.y + 8 }); await p.keyboard.press('KeyE'); check('and in the next place the screen says what that one asks for', await until(p, () => window.__game.world.step === 2 && /tide/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 5000))
+  check('?roads=today is the week as it was', (await at(3, 1, '&roads=today')) === '' && !(await p.evaluate(() => window.__game.world.flags.varied)))
+})
+
 await part('falling on purpose', { viewport: { width: 960, height: 540 } }, async (p) => {
   const map = () => window.__game.state.choice === 'place', lair = () => window.__game.state.mode === 'lair' && !window.__game.state.choice
   const toLair = () => p.evaluate(() => { const w = window.__game.world; w.step = w.places.length - 1 }) // the road there is walked in the next part
-  await p.evaluate(() => window.__game.start('mage', 5)); await talkThrough(p, map); await toLair(); await p.waitForTimeout(400); await button(p, /Let’s go/).click(); check('the road ends in the lair', await until(p, lair))
+  await p.evaluate(() => window.__game.start('mage', 5)); await talkThrough(p, map); await toLair(); await p.waitForTimeout(1200); await button(p, /Let’s go/).click(); check('the road ends in the lair', await until(p, lair), JSON.stringify(await state(p)))
   await p.evaluate(() => { window.__game.world.hero.maxHp = window.__game.world.hero.hp = 1; window.__game.turbo(4) }); await p.waitForTimeout(600); await shot(p, 'lair')
   check('standing still before a great monster kills you', await until(p, () => window.__game.state.deaths > 0, null, 90000)); await p.evaluate(() => window.__game.turbo(1))
   await talkThrough(p, map); const s = await state(p); await p.waitForTimeout(400); await shot(p, 'fallen'); check('and you wake at the door of the lair', s.day === 1 && s.step === 3 && s.souls === 0 && !s.over, JSON.stringify(s))

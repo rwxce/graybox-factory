@@ -145,7 +145,7 @@ const WAYS: Record<Exclude<Way, 'cut'>, (s: Scene) => void> = {
   },
   // The rune takes it back, square by square, from the head down.
   unwrite(s) {
-    const T = 5, r = s.wide * 0.55 + 6, lit = s.q > 0 ? 1 - s.q * 0.6 : (s.h + 1) / 4
+    const T = 5, r = s.wide * 0.55 + 6, lit = s.q > 0 ? 1 - s.q * 0.6 : (s.h + 1) / 4 // fixed: T, px of each square
     if (s.first) for (let i = 0; i < 90 * lit; i++) { const a = (i / 90) * 6.283 - 1.57; for (const k of [1, 0.72]) if (k === 1 || i % 6 < 4) s.pen(Math.round(Math.cos(a) * r * k), Math.round(Math.sin(a) * r * k * 0.42) + 1, ramps.teal[s.q > 0.7 ? 3 : 1], true) }
     for (const p of s.px('hurt', 0)) {
       const u = Math.floor(p.x / T), v = Math.floor(p.y / T), late = clamp(1 + (v * T) / (s.tall + 4)) * 0.5 + hash(u, v) * 0.18, k = clamp((s.q - late) / 0.32), ex = p.x - u * T, ey = p.y - v * T, edge = ex === 0 || ey === 0

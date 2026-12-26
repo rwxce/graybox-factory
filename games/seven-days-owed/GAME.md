@@ -34,9 +34,22 @@ Each class has its own four weapons, and no other class can use them. A weapon c
 "Ha de ser ben definit: primer mapa 1, després 2, després 3… i fins que no acabes un mapa no pots saltar al següent."
 
 - Seven maps in a fixed order. Each is a short road of 3-4 steps, the same every time: a fight, then a cave, a rescue or a shrine, the blacksmith, and the great monster.
+- **Each road has one idea, and each of its three places turns it another way**, so no two places of the first six roads ask for the same thing (below). The last road mixes three of them, others every week.
+- **Once on each road its great monster comes to look at you**, when a gate has just opened. You may leave at once. If you stay, what it loses there (up to 15 % of its health) it has lost for its lair too.
 - The next map opens only when this map's great monster is dead. No choosing where to go, no hours to spend.
 - **At the end of the map:** the great monster. Its body and an ember shape on the ground announce each blow, and it changes at half health.
-- The week lasts about 40-55 minutes.
+- The week lasts about 35-50 minutes.
+
+| Road | First place | Second | Third |
+|---|---|---|---|
+| 1 Village | a plain fight, to learn | catch the thief who has the key: it passes on four times | a plain fight |
+| 2 Graveyard | stand on each grave until it closes | closed ones open again: have all shut at once | they must fall on top of the pit, to fill it |
+| 3 Marsh | follow a light that walks | you carry the flame and it burns down: from lamp to lamp | from island to island before the water rises. It drowns them too |
+| 4 Wood | the dark comes behind you | it comes from every side: each one that falls gives light back | a rest by the fire |
+| 5 Crypt | two captains must fall together | only one of the two is flesh, the other is stone, and they change | cut the cords that hold him up, then him |
+| 6 Moor | hold the circle | they come for the captive, not for you | the fire jumps between two circles |
+
+A place shows its goal first: the view goes there for a second while the world waits (any key ends it). The rules are in `src/sim/roads.ts`, and `?roads=today` plays the week without any of this.
 
 ## Skills
 

@@ -1,6 +1,7 @@
 // What shows during play. Each piece touches the page only when its value changes. On touch the skill slots are the buttons:
 // anything with data-in is pressed through input.ts.
 import { clamp, dist, type ClassId, type Weapon, type World } from '../sim/core.ts'
+import { progress, visitor } from '../sim/roads.ts'
 import { SKILLS } from '../sim/content.ts'
 import { xpFor } from '../sim/sim.ts'
 import { t } from '../strings.ts'
@@ -18,15 +19,16 @@ export function createHud() {
   const fuel = board(FUEL, 10, 'fuel'), xpFill = el('i'), level = el('span'), xp = el('div', 'xp', level, el('div', 'bar', xpFill))
   const candles = el('div', 'candles'), sky = board(SKY[0], SKY[1], 'sky'), hour = el('span', 'hour'), gold = el('span'), ore = el('span'), relics = el('span')
   const bossName = el('b'), bossFill = el('i'), bossTrail = el('u'), boss = el('div', 'boss', bossName, el('div', 'bar', bossTrail, bossFill))
-  const weapons = el('div', 'weapons'), skills = el('div', 'skills'), prompt = el('div', 'prompt'), banner = el('div', 'banner'), note = el('div', 'note')
+  const weapons = el('div', 'weapons'), skills = el('div', 'skills'), prompt = el('div', 'prompt'), banner = el('div', 'banner'), note = el('div', 'note'), aim = el('div', 'aim')
   banner.setAttribute('role', 'status')
   const swapIcon = el('span', 'ic'), blade = el('span', 'ic'), strike = control('attack', t('touch.attack'), blade), use = control('use', t('touch.use'), pic('hand')), swap = control('swap', t('touch.swap'), swapIcon)
   const touch = el('div', 'touchpad', el('div', 'stick l', el('i')), el('div', 'stick r', el('i')), strike, control('roll', t('touch.roll'), pic('roll')), control('guard', t('touch.guard'), pic('shield')), swap, use)
-  const root = el('div', 'hud', el('div', 'tl', hp, fuel, xp), el('div', 'tr', el('div', 'clock', candles, el('div', 'sun', sky, hour)), el('div', 'purse', pic('gold'), gold, pic('ore'), ore, pic('relic'), relics)), boss, weapons, skills, prompt, banner, note, touch)
+  const root = el('div', 'hud', el('div', 'tl', hp, fuel, xp), el('div', 'tr', el('div', 'clock', candles, el('div', 'sun', sky, hour)), el('div', 'purse', pic('gold'), gold, pic('ore'), ore, pic('relic'), relics)), boss, weapons, skills, prompt, banner, note, aim, touch)
 
   let seen: Record<string, unknown> = {}, bannerT = 0, fresh = 0, last: World | null = null
   const on = (k: string, v: unknown, f: () => void) => { if (seen[k] !== v) { seen[k] = v; f() } }
   const width = (e: HTMLElement, share: number, of: number) => e.style.setProperty('--v', String(Math.round(clamp(share, 0, 1) * of)))
+  let came = -1 // the place where a great monster is looking at you: only there is it said that it leaves
   const say2 = (text: string, danger = false) => { banner.textContent = text; banner.className = 'banner on' + (danger ? ' danger' : ''); bannerT = 2.6 }
 
   function weaponLine(w: Weapon, active: boolean, key: Kid) {
@@ -49,10 +51,14 @@ export function createHud() {
       const late = w.mode === 'lair', steps = w.places.length
       on('sky', w.step + '/' + steps + w.mode, () => { drawSky(sky, 1 - w.step / steps, late, false); hour.textContent = `${Math.min(steps, w.step + 1)}/${steps}`; hour.title = t('hud.step') })
       on('late', late, () => { root.classList.toggle('late', late); if (late) say2(t('note.dusk'), true) })
-      on('clear', w.cleared, () => { if (w.cleared && w.mode === 'place') say2(t('note.clear')) })
+      // The rule of this road, and how much of it is left, while it lasts.
+      const a = w.mode === 'place' && !w.choice ? w.level.aim : undefined, plain = !a && w.flags.varied && w.mode === 'place' && !w.choice && !w.cleared, rule = plain ? 'fell' : a && (!a.done || a.kind === 'calm') ? a.kind : '', of = a ? progress(a) : '' // a place without a rule says what it asks too: a fight, or a rest
+      on('rule', rule && w.day + '.' + w.step + rule, () => { if (rule) say2(t('aim.' + rule)) })
+      on('aim', rule + of, () => { aim.classList.toggle('on', !!rule); if (rule) aim.replaceChildren(el('b', '', t('aim.' + rule)), of ? el('span', '', of) : '') })
+      on('clear', w.cleared && !w.choice, () => { if (w.cleared && !w.choice && w.mode === 'place' && w.level.aim?.kind !== 'calm') say2(t('note.clear')) })
 
       const b = w.foes.find((f) => f.boss && f.hp > 0)
-      on('boss', b?.kind ?? '', () => { boss.classList.toggle('on', !!b); if (b) bossName.textContent = t('foe.' + b.kind) })
+      on('boss', b?.kind ?? '', () => { boss.classList.toggle('on', !!b); if (b) bossName.textContent = t('foe.' + b.kind); if (b && visitor(w)) say2(t('note.visit'), true); if (!b && came === w.day * 9 + w.step && w.mode === 'place' && w.flags.wound > 0) say2(t('note.wound')); came = b && visitor(w) ? w.day * 9 + w.step : -1 })
       // The Twins are two bodies and one bar.
       if (b) { const all = w.foes.filter((f) => f.boss), left = all.reduce((s, f) => s + Math.max(0, f.hp), 0) / all.reduce((s, f) => s + f.maxHp, 0); on('bosshp', Math.round(left * 180), () => { width(bossFill, left, 180); width(bossTrail, left, 180) }); on('rage', b.phase, () => boss.classList.toggle('rage', b.phase > 1)) }
 
