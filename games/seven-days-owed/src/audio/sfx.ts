@@ -2,7 +2,8 @@
 import type { EventName } from '../events.ts'
 import { hz, type Voice } from './synth.ts'
 
-export type Ev = { kind?: string; n?: number }
+import type { Tier } from '../weight.ts'
+export type Ev = { kind?: string; n?: number; tier?: Tier; blade?: boolean }
 export type Scene = { weapon: string; cls: string; biome: string; foe: boolean } // foe: the blow comes from the other side
 type Family = 'blade' | 'heavy' | 'axe' | 'hammer' | 'fire' | 'ice' | 'storm' | 'rune' | 'bow' | 'crossbow' | 'dagger' | 'trap' | 'scythe' | 'lantern' | 'bell' | 'blood' | 'bone' | 'shield'
 type Patch = {
@@ -77,6 +78,15 @@ function land(v: Voice, e: Ev, s: Scene, k: number) {
   if (IRON.has(e.kind ?? '')) clank(v, 410, 0.17, 0.22 * k)
   if (e.kind === 'wisp') v.osc({ f: 980, f2: 620, d: 0.2, g: 0.16 })
 }
+// Laid over the blow, one for each tier: a click, a knock, a crack with a ring, and the one that ends it, lower and longer than all.
+export const WEIGH: Record<Tier, (v: Voice) => void> = {
+  light: (v) => { v.hiss({ d: 0.018, f: 5200, q: 0.7, g: 0.5, a: 0.001 }) },
+  heavy: (v) => { v.hiss({ d: 0.03, f: 2400, q: 0.6, g: 0.7, a: 0.001 }); v.osc({ f: 120, f2: 38, d: 0.3, g: 0.55, a: 0.001 }) },
+  crit: (v) => { v.hiss({ d: 0.04, f: 3600, q: 0.6, g: 0.9, a: 0.001 }); v.osc({ f: 130, f2: 36, d: 0.36, g: 0.6, a: 0.001 }); clank(v, 880, 0.1, 0.35) },
+  kill: (v) => { v.hiss({ d: 0.05, f: 1900, q: 0.5, g: 1, a: 0.001 }); v.osc({ f: 125, f2: 27, d: 0.6, g: 0.95, a: 0.001 }); v.hiss({ at: 0.01, d: 0.28, f: 900, f2: 120, kind: 'lowpass', g: 0.8 }) },
+}
+// The blade goes through: a thin edge that rises, then a cold ring as the halves part.
+export const cleaves = (v: Voice) => { v.hiss({ at: 0.012, a: 0.02, d: 0.15, f: 2600, f2: 7400, q: 3, g: 0.6 }); v.osc({ at: 0.03, f: 2349, f2: 2330, d: 0.34, g: 0.07, a: 0.004 }); v.osc({ at: 0.03, f: 3520, f2: 3490, d: 0.22, g: 0.04, a: 0.004 }) }
 const whoosh = (v: Voice, f: number, d: number, g: number, q = 1.4, at = 0) => { v.hiss({ at, a: d * 0.45, d: d * 0.7, f: f * 0.5, f2: f * 1.5, q, g }) }
 const boom = (v: Voice, k: number, g = 1) => { v.osc({ f: 105 / Math.sqrt(k), f2: 30, d: 0.4 * k, g, a: 0.001 }); v.hiss({ d: 0.4 * k, f: 1900, f2: 130, kind: 'lowpass', g: g * 0.75 }); v.hiss({ d: 0.05, f: 2600, q: 0.7, g: g * 0.5 }) }
 

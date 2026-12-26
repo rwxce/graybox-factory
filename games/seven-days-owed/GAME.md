@@ -57,7 +57,7 @@ Hades (one of three, and the weapon changes the verbs), Death's Door (short, bos
 
 ## Looks and sounds like
 
-Detailed pixel art seen from above. Teal is your soul and your magic; ember is danger. Four target shots in `design/look/refs/`: start, fight, boss, title. Dark music that gains a layer each day, a bell at dusk, and a sound on every hit.
+Detailed pixel art seen from above. Teal is your soul and your magic; ember is danger. Four target shots in `design/look/refs/`: start, fight, boss, title. Dark music that gains a layer each day, a bell at dusk, and a sound on every hit. A monster killed by a blade is cut along the line of that very swing, and the teal of its soul shows in the cut.
 
 ## Plays on
 
