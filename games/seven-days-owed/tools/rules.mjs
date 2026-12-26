@@ -4,7 +4,7 @@ import { BODY, bodyCentre } from '../src/sim/body.ts'
 import { CARDS, FOES, SKILLS, WEAPONS } from '../src/sim/content.ts'
 import { CLASSES, createWorld, enter, gainXp, newWeapon, recalc, spawn, step, xpFor } from '../src/sim/sim.ts'
 import { comers, makeLevel, reachable, wayTo } from '../src/sim/levels.ts'
-import { BOSSES, CAPTIVES, ENDINGS, ROADS } from '../src/sim/days.ts'
+import { BOSSES, CAPTIVES, ENDINGS, ROADS, dawn } from '../src/sim/days.ts'
 import { Bot } from '../src/sim/autopilot.ts'
 import { tune } from '../src/tuning.ts'
 import { LANGS, has, missing } from '../src/strings.ts'
@@ -67,15 +67,35 @@ const events = (w, type) => w.events.filter((e) => e.type === type)
   h.hp = 0; step(w, newInput())
   check('dying never costs levels, weapons or gold', h.level === 6 && h.weapons.length === 2 && h.gold === 50 && h.hp === h.maxHp)
   check('Death has something to say', w.choice?.speaker === 'death' && w.choice.text.length > 0)
-  toMap(w); check('and you wake where the same map begins', w.day === 1 && w.step === 0 && w.choice.options[0].id === 'go')
+  toMap(w); check('and you wake where the place begins', w.day === 1 && w.step === 0 && w.choice.options[0].id === 'go')
   answer(w, 'go'); check('on the same ground, with its monsters back', w.level.solid.join('') === ground && w.foes.length > 9)
   leave(w); const chest = w.level.things.find((t) => t.kind === 'chest'), i = newInput(); clear(w); h.x = chest.x; h.y = chest.y + 8; i.use = true; step(w, i); answer(w, 'gold'); h.hp = 0; step(w, newInput()); toMap(w)
-  check('a chest already opened is behind you, the fight is not', w.places.map((p) => +p.done).join() === '0,1,0,0', w.places.map((p) => +p.done).join())
-  answer(w, 'go'); leave(w); check('and the road goes round it', w.level.place === 'smith', w.level.place)
+  check('a fall in the second place wakes you in the second place', w.step === 1 && w.places.map((p) => +p.done).join() === '1,0,0,0', `step ${w.step} ${w.places.map((p) => +p.done).join()}`)
+  answer(w, 'go'); check('where the chest stays open and the fight is back', w.level.place === 'cave' && w.level.things.find((t) => t.kind === 'chest').used && w.foes.length > 9, w.level.place)
+  leave(w); check('and the next one is the next step', w.level.place === 'smith' && w.step === 2, w.level.place)
   leave(w); answer(w, 'go'); const foe = w.foes.find((f) => f.boss); foe.hp /= 2; h.hp = 0; step(w, newInput()); toMap(w); check('a fall in the lair leaves you at its door, not at the start of the map', w.day === 1 && w.places[w.step].kind === 'lair' && w.places.filter((p) => !p.done).length === 1, w.places.map((p) => +p.done).join())
   answer(w, 'go'); const next = w.foes.find((f) => f.boss); check('there the great monster waits, a little worn, and you are whole', w.mode === 'lair' && next.hp === next.maxHp && next.maxHp < foe.maxHp && next.maxHp > foe.maxHp * 0.9 && h.hp === h.maxHp, `${next.maxHp} of ${foe.maxHp}`)
   { const hit = (falls) => { const x = morning(); x.stats.deaths = falls; return spawn(x, 'ghoul', { x: 99, y: 99 }).dmg }; check('every fall on a map makes its monsters hit softer, down to half', hit(1) < hit(0) && near(hit(9), hit(0) / 2)) }
   const v = morning(); for (let k = 0; k < 40; k++) { toMap(v); if (k) answer(v, 'go'); else walkTo(v, 'lair'); v.hero.hp = 0; step(v, newInput()) } check('no number of deaths ends the week', v.phase === 'play' && v.day === 1 && v.stats.deaths === 40)
+}
+// ---------- a fall anywhere on the road ----------
+{
+  const use = (w) => { for (const t of w.level.things.filter((x) => x.kind !== 'exit')) { clear(w); const i = newInput(); w.hero.x = t.x; w.hero.y = t.y + 8; i.use = true; step(w, i); if (w.choice?.title === 'shrine.title') answer(w, 'gold'); drain(w) } }
+  const falls = ROADS.flatMap((r, d) => r.flatMap((_, n) => [[d + 1, n, 'before'], [d + 1, n, 'after']]))
+  all('a fall on the road wakes you in the same place, and none is jumped afterwards', falls, ([day, n, gift]) => {
+    const w = morning(); w.day = day; w.choice = null; w.queue = []; dawn(w); toMap(w); w.hero.gold = 9999; answer(w, 'go')
+    for (let k = 0; k < n; k++) { use(w); leave(w) }
+    if (gift === 'after') use(w)
+    const saved = CAPTIVES.filter((c) => w.flags['saved.' + c]).length, cards = JSON.stringify(w.hero.cards)
+    w.foes = []; delete w.flags['saved.nina']; w.hero.hp = 0; step(w, newInput()); toMap(w)
+    if (w.step !== n) return `woke at step ${w.step + 1}, not ${n + 1}`
+    answer(w, 'go'); if (w.level.place !== ROADS[day - 1][n]) return `woke in ${w.level.place}`
+    const again = w.level.things.find((t) => ['chest', 'captive'].includes(t.kind) || (t.kind === 'shrine' && w.level.place === 'shrine'))
+    if (again && again.used !== (gift === 'after')) return `${again.kind} ${again.used ? 'gone before it was given' : 'given twice'}`
+    if (JSON.stringify(w.hero.cards) !== cards || CAPTIVES.filter((c) => w.flags['saved.' + c]).length < saved - 1) return 'something given was lost'
+    for (let k = n; w.mode === 'place' && !w.choice; k++) { if (w.step !== k) return `step ${k + 1} was jumped`; leave(w) }
+    return w.step === w.places.length - 1 ? '' : `stopped at ${w.step + 1}`
+  })
 }
 // ---------- winning ----------
 {

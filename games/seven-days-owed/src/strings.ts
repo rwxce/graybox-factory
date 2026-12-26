@@ -313,7 +313,7 @@ const T: Record<string, [ca: string, es: string, en: string]> = {
   'map.here': ['Ets aquí', 'Estás aquí', 'You are here'],
   'map.done': ['Fet', 'Hecho', 'Done'],
   'map.locked': ['Tancat fins que acabis el mapa', 'Cerrado hasta que acabes el mapa', 'Locked until you finish this map'],
-  'place.lair.d': ['El monstre gran t’espera. Si caus, tornes a començar aquest mapa.', 'El gran monstruo te espera. Si caes, vuelves a empezar este mapa.', 'The great monster is waiting. If you fall, you start this map again.'],
+  'place.lair.d': ['El monstre gran t’espera. Si caus, et despertes en aquesta porta.', 'El gran monstruo te espera. Si caes, despiertas en esta puerta.', 'The great monster is waiting. If you fall, you wake at this door.'],
   'hud.step': ['Etapa del mapa', 'Etapa del mapa', 'Step of the map'],
   'note.nina': ['La Nina t’ha cosit!', '¡Nina te ha cosido!', 'Nina stitched you up!'],
   'map.title': ['Mapa {day} de 7', 'Mapa {day} de 7', 'Map {day} of 7'],

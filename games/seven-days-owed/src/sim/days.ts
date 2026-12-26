@@ -58,24 +58,20 @@ function travel(w: World) {
   w.mode = lair ? 'lair' : 'place'
   w.flags.more = ACTS[p.kind].length
   w.level = makeLevel(lair ? p.id : p.kind, w.day, rng(w.seed * 101 + w.day * 11 + w.step)); enter(w) // the same ground every time you walk it
-  for (const t of w.level.things) if (t.kind === 'chest' || t.kind === 'shrine') t.used = given(w, slot(w, t.kind)) // what the field gave once stays given
+  for (const t of w.level.things) if (t.kind === 'chest' || t.kind === 'shrine' || t.kind === 'captive') t.used = given(w, slot(w, t.kind)) // what the field gave once stays given
   if (saved(w, 'berta')) heal(w, h.maxHp * 0.12)
   if (!lair) return
   emit(w, 'dusk', h)
   h.hp = Math.max(h.hp, Math.round(h.maxHp * (saved(w, 'iona') ? 1 : 0.7))) // at least a fair fight; her bell makes it a whole one
   if (saved(w, 'iona')) { h.buffs.haste = Math.max(h.buffs.haste ?? 0, 12); h.buffs.speed = Math.max(h.buffs.speed ?? 0, 12) }
 }
-// On to the next step that is not behind you. The road only stops at the door of the lair.
+// On to the next step, one at a time: no place is ever jumped. The road only stops at the door of the lair.
 function onward(w: World) {
-  w.places[w.step].done = true; w.step = w.places.findIndex((p) => !p.done)
+  w.places[w.step].done = true; w.step++
   if (w.places[w.step].kind === 'lair') { w.mode = 'place'; map(w) } else travel(w)
 }
-// Awake again where the map begins, or at the door of the lair if you got that far. What was given once is behind you; the fights are not.
-function again(w: World) {
-  if (w.places[w.step].kind === 'lair') { w.mode = 'place'; return map(w) }
-  w.places.forEach((p, i) => { p.done = p.kind !== 'wilds' && p.kind !== 'lair' && (p.done || given(w, i)) })
-  w.step = 0; w.mode = 'place'; map(w)
-}
+// Awake again at the start of the place where you fell, or at the door of the lair. What was given once stays given (travel); the fights come back.
+function again(w: World) { w.mode = 'place'; map(w) }
 function finish(w: World, ending: string) { w.ending = ending; w.phase = 'won'; emit(w, 'won', w.hero, { kind: ending }) }
 
 // ---------- something happened out there ----------
