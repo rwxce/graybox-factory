@@ -83,15 +83,16 @@ Every week is finished. Novice deaths went up for the mage and the archer, but e
 
 ## Roads that are not alike
 
-10 weeks per class for the decent player and 5 for the novice (`node dev/measure.mjs <class> <weeks> <player> --varied`), against the same without `--varied`. Every week is finished.
+30 weeks per class for the decent player and 15 for the novice (`node dev/measure.mjs <class> <weeks> <player> --varied`), against the same without `--varied`, with the weight of the blows in both. Every week with the rules is finished. Of those without, one is not: necromancer, seed 27, for ever in the field of day five, on main too.
 
 | | Warrior | Mage | Archer | Necromancer |
 |---|---|---|---|---|
-| Decent, falls a week, before / now | 0.3 / 0.7 | 3.4 / 1.5 | 2.8 / 2.4 | 1.3 / 1.9 |
-| Decent, minutes, before / now | 41 / 35 | 45 / 37 | 41 / 37 | 43 / 35 |
-| Novice, falls a week, before / now | 5.0 / 5.0 | 16.2 / 13.4 | 26.2 / 16.2 | 10.6 / 6.2 |
+| Decent, falls a week, before / now | 0.9 / 0.9 | 3.1 / 1.9 | 4.2 / 3.5 | 1.5 / 1.6 |
+| Decent, minutes, before / now | 41 / 35 | 44 / 38 | 44 / 38 | 42 / 36 |
+| Novice, falls a week, before / now | 9.4 / 9.2 | 17.3 / 13.8 | 24.1 / 19.7 | 8.9 / 12.5 |
 
-How alike two places are, 0 to 100 (`node dev/alike.mjs 3 decent new`): two roads 66 to 52, two places of one road 53 to 47, and pairs that are the same thing twice 11 to 0 of 210.
+How alike two places are, 0 to 100 (`node dev/alike.mjs 3 decent new`): two roads 66 to 52, two places of one road 53 to 48, and pairs that are the same thing twice 16 to 0 of 210.
 
 What brought the falls down after the first try (3.6 a week): a quarter of your health and some ore when a deed is done, fewer of them on you at once, waves that wait until you are in, and pay for those left standing.
-Not met: the week is 6 minutes shorter and its first day lasts 5 to 6 minutes, not 6 to 9.
+The weight of the blows changes none of it: the same weeks without it give 1.9 falls for the decent player and 13.8 for the novice, with it 1.9 and 13.9.
+Not met: the week is 6 minutes shorter. Its first day lasts 6 minutes, at the edge of the 6 to 9.

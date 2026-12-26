@@ -1,9 +1,10 @@
 // The rules of the roads (src/sim/roads.ts), checked on the simulation.   node tools/roads.mjs
-import { STEP, blocked, dist, newInput, rng } from '../src/sim/core.ts'
+import { STEP, blocked, dist, hurtFoe, newInput, rng } from '../src/sim/core.ts'
 import { createWorld, recalc, step } from '../src/sim/sim.ts'
 import { makeLevel, reachable } from '../src/sim/levels.ts'
 import { ROADS, dawn } from '../src/sim/days.ts'
-import { depth, depths, dry, ruleOf, visitDay, visitor } from '../src/sim/roads.ts'
+import { Clock, tierOf, warned } from '../src/weight.ts'
+import { RISES, depth, depths, dry, ruleOf, visitDay, visitor } from '../src/sim/roads.ts'
 import { Bot } from '../src/sim/autopilot.ts'
 import { tune } from '../src/tuning.ts'
 import { LANGS, has, missing } from '../src/strings.ts'
@@ -80,6 +81,17 @@ const open = (w) => w.cleared && gate(w).open, foes = (w) => w.foes.filter((f) =
   const v = all('turns'), b = foes(v).filter((f) => f.data.bond); for (const f of b) f.awake = true; run(v, 0.5, () => still(v)); const rock = b.find((f) => f.data.stoned), flesh = b.find((f) => !f.data.stoned), had = rock.hp; rock.hp -= 40; flesh.hp -= 40; const left = flesh.hp; run(v, 0.1, () => still(v)); check('of the two, the stone one cannot be hurt and the other can', rock.hp === had && flesh.hp <= left)
   run(v, tune.turnTime + 0.5, () => still(v)); check('and they take turns', !rock.data.stoned && !!flesh.data.stoned); flesh.hp = 0; run(v, 0.1, () => still(v)); rock.hp = 0; run(v, 0.2, () => still(v)); check('both down open the gate', open(v))
   const c = all('cords'), he = c.foes.find((f) => f.data.held); run(c, 0.1, () => still(c)); const whole = he.hp; he.hp -= 50; run(c, 0.1, () => still(c)); check('nothing hurts the one held by the cords', he.hp === whole); for (const f of c.foes) if (f.data.cord) f.hp = 0; run(c, 0.1, () => still(c)); he.hp -= 50; run(c, 0.1, () => still(c)); check('until they are cut', he.hp <= whole - 50); he.hp = 0; run(c, 0.2, () => still(c)); check('and then his fall opens the gate', open(c))
+}
+{ // the weight of the blows (weight.ts) and the rules, together
+  const hands = (w, f, dmg = 9999) => { hurtFoe(w, f, dmg, w.hero, { crit: 1, by: 'stab' }, 0); f.data.struck = w.time + STEP } // a blow straight from the hands lands before the monsters move
+  const v = all('turns'), b = foes(v).filter((f) => f.data.bond); for (const f of b) f.awake = true; run(v, 0.5, () => still(v)); const rock = b.find((f) => f.data.stoned), flesh = b.find((f) => !f.data.stoned)
+  const was = rock.hp; hands(v, rock); step(v, newInput()); const kept = rock.hp === was && tierOf(v, { type: 'crit', kind: rock.kind, x: rock.x, y: rock.y }) !== 'kill'; run(v, 0.1, () => still(v)); check('the hardest blow from the hands does not kill the stone one, nor look as if it did', kept && v.foes.includes(rock))
+  hands(v, flesh); step(v, newInput()); const shown = v.foes.includes(flesh) && tierOf(v, { type: 'crit', kind: flesh.kind, x: flesh.x, y: flesh.y }) === 'kill'; run(v, 0.1, () => still(v)); check('the one of flesh does die of it, and is there to be seen', shown && !v.foes.includes(flesh))
+  const k = all('key'), f = foes(k).find((o) => o.data.thief); f.awake = true; hands(k, f); run(k, 0.1, () => still(k)); check('a thief killed by a blow passes the key on: the gate does not open', !k.cleared && k.level.aim.out === 1 && foes(k).filter((o) => o.data.thief).length === 1, String(k.level.aim.out))
+  const c = all('cords'), he = c.foes.find((o) => o.data.held); run(c, 0.1, () => still(c)); const whole = he.hp; hands(c, he); run(c, 0.1, () => still(c)); check('nor does it kill the one the cords hold', he.hp === whole && !c.cleared)
+  const t = all('tide'), a = t.level.aim, clock = new Clock(); a.tick2 = tune.ebbTime - RISES + STEP; t.zones = []; t.shots = []; clock.owed = 1; check('nobody is hurried while the water is seen rising', warned(t) && clock.pass(0.1, !warned(t)) <= 0.1); a.tick2 = 0; check('and the time is given back when it is dry', !warned(t) && clock.pass(0.1, !warned(t)) > 0.1)
+  const twice = ['hold', 'lamps', 'tide'].map((kind) => { const w = all(kind), m = w.level.aim, c = new Clock(); let acc = 0, wall = 0; go(w, m.spots[0]); const inp = newInput(), from = w.time, was = m.t; for (let i = 0; i < 240; i++) { wall += 1 / 60; if (i % 30 === 0) c.stop(117, true, true); acc += c.pass(1 / 60, true); while (acc >= STEP && !(c.left > 0)) { still(w); step(w, inp); acc -= STEP; c.ran(STEP) } } return Math.abs(m.t - was - (w.time - from)) < 0.03 && wall - (w.time - from) < 0.35 })
+  check('the stops hold the time of a rule with the world, and give it back', twice.every(Boolean), twice.join())
 }
 { // hold, ward, twin
   const w = on(6), a = w.level.aim, s = a.spots[0]; kill(w); run(w, 5); check('outside the circle nothing runs', s.n === 0 && !w.cleared)

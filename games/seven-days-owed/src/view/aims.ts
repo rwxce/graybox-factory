@@ -1,7 +1,7 @@
 // What a road's rule looks like on the ground (src/sim/roads.ts): the grave to stand on, the light and the water round it, the dark that comes,
 // the cord between two captains, the circle to hold. All drawn with what the game already had: teal is yours to stand in, ember bites.
 import { TAU, dist, type Aim, type Foe, type Vec, type World, type Zone } from '../sim/core.ts'
-import { depths, dry } from '../sim/roads.ts'
+import { RISES, depths, dry } from '../sim/roads.ts'
 import { tune } from '../tuning.ts'
 import { fire, soul, type Lights } from './light.ts'
 import { C, H, RAMP, W, ball, bayer, hash, hex, keep, paint, type Ctx } from './pal.ts'
@@ -33,7 +33,7 @@ export function floor(c: Ctx, w: World, ox: number, oy: number, time: number) {
     case 'lantern': return drawZone(c, zone(s, 9999, { team: 'foe', kind: 'tide', shape: 'ring', width: 9999 - s.r, warn: 1.001, t: Math.min(1, a.out) }), ox, oy, time)
     case 'lamps': for (const q of a.spots) if (!q.done) ring(q, q.r + 6, 0, 1); return drawZone(c, zone(w.hero, 9999, { team: 'foe', kind: 'tide', shape: 'ring', width: 9999 - wane(a), warn: 1.001, t: a.n > 0.3 ? 0 : 1 - a.n * 3 }), ox, oy, time)
     case 'tide': {
-      const left = tune.ebbTime - a.tick2, level = left <= 0 ? 5 : left > 2.4 ? 0 : 4 - Math.floor(left / 0.6)
+      const left = tune.ebbTime - a.tick2, level = left <= 0 ? 5 : left > RISES ? 0 : 4 - Math.floor(left / 0.6)
       cells(c, w, ox, oy, (x, y) => (dry(a, { x: x * S + 4, y: y * S + 4 }) ? null : tide(level, turn)))
       for (const q of a.spots) ring(q, q.r, 9, 0); return
     }

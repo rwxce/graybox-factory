@@ -4,7 +4,7 @@ import { createWorld, enter, newWeapon, recalc, spawn } from './sim/sim.ts'
 import { makeLevel } from './sim/levels.ts'
 
 // The middle of the widest clearing, so nobody poses inside a wall.
-function clearing(w: World): Vec {
+export function clearing(w: World): Vec {
   const l = w.level; let best = l.start, most = -1
   for (let y = 5; y < l.h - 5; y++) for (let x = 7; x < l.w - 7; x++) {
     let open = 0
@@ -13,7 +13,7 @@ function clearing(w: World): Vec {
   }
   return best
 }
-function set(cls: ClassId, place: string, day: number, land = day, weapon = 0): World {
+export function set(cls: ClassId, place: string, day: number, land = day, weapon = 0): World {
   const w = createWorld(cls, 7); w.day = land; w.level = makeLevel(place, land, w.rnd); w.day = day
   w.step = land === 1 ? 0 : 2; w.choice = null; w.queue = []; enter(w); w.foes = []; w.hero.weapons[0].forge = weapon as 0; recalc(w); w.hero.safe = 0; w.events = []
   return w

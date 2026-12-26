@@ -191,10 +191,11 @@ function stepFoes(w: World, dt: number) {
     for (const f of w.foes) if (f.team === 'foe' && dist(f, wave.at) < 90) { if (!f.awake) emit(w, 'notice', f, { kind: f.kind }); f.awake = true }
   }
   for (const f of [...w.foes]) {
+    if (f.hp <= 0 && f.data.struck === w.time) continue // a blow straight from the hands comes before this in the same step: it is buried in the next one, like any other, so the view can show it
     if (f.hp <= 0) { if (f.data.dead === undefined) { f.data.dead = 1; killed(w, f) } continue }
     f.life -= dt; if (f.life <= 0) { f.hp = 0; continue }
     f.hurtT = Math.max(0, f.hurtT - dt)
-    if (f.burn > 0) { f.burn -= dt; f.data.tick = (f.data.tick ?? 0) + dt; if (f.data.tick > 0.5) { f.data.tick = 0; const n = Math.max(1, Math.round((3 + w.day * 0.4) * h.mods.dmg)); f.hp -= n; w.stats.damage += n; emit(w, 'burn', f, { n }) } }
+    if (f.burn > 0) { f.burn -= dt; f.data.tick = (f.data.tick ?? 0) + dt; if (f.data.tick > 0.5) { f.data.tick = 0; const n = Math.max(1, Math.round((3 + w.day * 0.4) * h.mods.dmg)); f.hp -= n; w.stats.damage += n; emit(w, 'burn', f, { n, kind: f.kind, by: 'burn' }) } }
     f.curse = Math.max(0, f.curse - dt); f.chill = Math.max(0, f.chill - dt); f.root = Math.max(0, f.root - dt)
     if (!f.awake && f.team === 'foe') { if (dist(h, f) < 75) { f.awake = true; emit(w, 'notice', f, { kind: f.kind }) } else { f.t += dt; continue } }
     if (f.stun > 0) f.stun -= dt
@@ -284,7 +285,7 @@ function stepShots(w: World, dt: number) {
     const from = { x: s.x - s.vx * 0.1, y: s.y - s.vy * 0.1 }
     for (const f of w.foes) if (s.life > 0 && f.hp > 0 && f.team !== s.team && !s.hit.includes(f.id) && (s.team === 'hero' ? away(s, f) : dist(s, f)) < s.r + f.r) {
       s.hit.push(f.id)
-      if (s.team === 'hero') hurtFoe(w, f, s.dmg, from, s.opts, s.knock); else { f.hp -= s.dmg; f.hurtT = 0.12; emit(w, 'allyhit', f) }
+      if (s.team === 'hero') hurtFoe(w, f, s.dmg, from, { ...s.opts, by: s.kind }, s.knock); else { f.hp -= s.dmg; f.hurtT = 0.12; emit(w, 'allyhit', f) }
       if (s.pierce-- <= 0) s.life = 0
     }
     const h = w.hero
@@ -301,7 +302,7 @@ function stepZones(w: World, dt: number) {
     if (was < z.warn || (z.warn === 0 && was === 0)) emit(w, 'blow', z, { kind: z.kind, n: z.r })
     if (z.every > 0) { if (z.t < z.warn + z.next) continue; z.next += z.every; z.hit = [] }
     const from = z.shape === 'line' || z.shape === 'cone' ? { x: z.x - Math.cos(z.aim) * 4, y: z.y - Math.sin(z.aim) * 4 } : z
-    for (const f of w.foes) if (f.hp > 0 && f.team !== z.team && !z.hit.includes(f.id) && (z.team === 'hero' ? meets(z, f) : inZone(z, f))) { z.hit.push(f.id); if (z.team === 'hero') hurtFoe(w, f, z.dmg, from, z.opts, z.knock); else { f.hp -= z.dmg; f.hurtT = 0.12; emit(w, 'allyhit', f) } }
+    for (const f of w.foes) if (f.hp > 0 && f.team !== z.team && !z.hit.includes(f.id) && (z.team === 'hero' ? meets(z, f) : inZone(z, f))) { z.hit.push(f.id); if (z.team === 'hero') hurtFoe(w, f, z.dmg, from, { ...z.opts, by: z.kind }, z.knock); else { f.hp -= z.dmg; f.hurtT = 0.12; emit(w, 'allyhit', f) } }
     if (z.team === 'foe' && z.dmg > 0 && !z.hit.includes(0) && inZone(z, w.hero)) { if (hurtHero(w, z.dmg, from, w.foes.find((f) => f.id === z.by)) || w.hero.roll > 0) z.hit.push(0) }
   }
   w.zones = w.zones.filter((z) => z.t < z.warn + z.live)

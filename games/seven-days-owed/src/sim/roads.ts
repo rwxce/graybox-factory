@@ -159,13 +159,13 @@ const RULES: Record<AimKind, (w: World, a: Aim) => void> = {
     const f = spawn(w, a.fallen + '*', s, { awake: true, summoned: true }); f.hp = Math.round(f.maxHp * 0.5); bind([f, other]); emit(w, 'raise', f, { kind: f.kind })
   },
   turns(w, a) { // the life goes from one to the other: whoever is without it is stone
-    const two = living(w).filter((f) => f.data.bond); if (!two.length) return done(w, a)
+    const two = w.foes.filter((f) => f.data.bond && (f.hp > 0 || (f.data.stoned && f.data.dead === undefined))); if (!two.length) return done(w, a)
     const awake = two.some((f) => f.awake); if (awake) for (const f of two) f.awake = true
     if (awake && (a.tick2 -= STEP) <= 0) { a.tick2 = tune.turnTime; a.n = 1 - a.n; decided(w); const f = two[a.n % two.length]; emit(w, 'raise', f, { kind: f.kind }); escort(w, f, 2) }
     two.forEach((f, i) => stone(w, f, two.length > 1 && i !== a.n % 2))
   },
   cords(w) {
-    const he = living(w).find((f) => f.data.held); if (!he) return done(w, w.level.aim!)
+    const he = w.foes.find((f) => f.data.held && (f.hp > 0 || (f.data.tied && f.data.dead === undefined))); if (!he) return done(w, w.level.aim!)
     const tied = living(w).filter((f) => f.data.cord).length
     if (tied && he.data.hp0 && he.hp < he.data.hp0) { he.hp = he.data.hp0; if (he.hurtT > 0.1) emit(w, 'block', he, { kind: he.kind }) }
     he.data.hp0 = he.hp; he.data.tied = tied
@@ -192,7 +192,8 @@ const RULES: Record<AimKind, (w: World, a: Aim) => void> = {
     if (a.n >= a.need) done(w, a)
   },
   key(w, a) { // away from you, to his friends; every few seconds he has to catch his breath
-    const f = living(w).find((o) => o.data.thief); if (!f) return done(w, a)
+    const f = w.foes.find((o) => o.data.thief && o.data.dead === undefined); if (!f) return done(w, a)
+    if (f.hp <= 0) return // struck down, not buried yet: fell() passes the key on
     if (!f.awake && at(f, w.hero, 150)) { f.awake = true; emit(w, 'notice', f, { kind: f.kind }); decided(w) }
     if (!f.awake) return
     const l = w.level, run = tune.walk * 0.92; f.data.led = 1; a.tick2 -= STEP
@@ -213,6 +214,9 @@ function graves(w: World, a: Aim) {
   }
   if (a.spots.every((s) => s.done)) done(w, a)
 }
+export const RISES = 2.4 // fixed: seconds the water is seen rising before it bites
+/** The rule is announcing something: like a monster's warning, it must last what it was designed to last (weight.ts). */
+export const announced = (w: World) => { const a = w.level.aim; return !!a && !a.done && a.kind === 'tide' && a.tick2 > tune.ebbTime - RISES && a.tick2 < tune.ebbTime }
 /** Dry while the water is up? */
 export const dry = (a: Aim, p: Vec) => a.spots.some((s) => at(p, s, s.r))
 function stone(w: World, f: Foe, on: boolean) {
