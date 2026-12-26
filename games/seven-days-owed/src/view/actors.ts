@@ -8,7 +8,8 @@ import { at, body, cast, mirror, put, shade, shadow, shine } from './stage.ts'
 import { drawSmear } from './zones.ts'
 import { TIERS, weight } from '../weight.ts'
 import * as cleave from './cleave.ts'
-export { FALLS } from './cleave.ts'
+import * as deaths from './deaths.ts'
+export { LASTS } from './deaths.ts'
 
 const X = (v: number) => Math.round(v) - at.x, Y = (v: number) => Math.round(v) - at.y
 const order = ['sword', 'greatsword', 'axes', 'hammer', 'firestaff', 'frostwand', 'stormorb', 'tome', 'longbow', 'crossbow', 'daggers', 'traplauncher', 'scythe', 'lantern', 'bell', 'blooddagger']
@@ -129,7 +130,7 @@ export function brothers(f: Foe): Foe[] {
   return [{ ...f, id: -f.id * 2 - who, state: still(who) }, { ...f, id: -f.id * 2 - (1 - who), x: f.data.x2, y: f.data.y2, aim: f.data.aim2 ?? 0, state: still(1 - who), data: { ...f.data, second: 1 } }]
 }
 function ripples(f: Foe) { for (let i = 0; i < 3; i++) { const k = (at.time * 0.8 + i / 3) % 1, r = Math.round((8 + k * 26) / 2) * 2, n = Math.round(r * 1.6); body.fillStyle = RAMP.ice[k < 0.5 ? 1 : 3]; shine.fillStyle = RAMP.ice[2]; for (let j = 0; j < n; j++) { const a = (j / n) * TAU; if (bayer(j, i) > 1 - k) continue; (j % 5 ? body : shine).fillRect(Math.round(X(f.x) + Math.cos(a) * r), Math.round(Y(f.y) + Math.sin(a) * r * 0.45), 2, 1) } } }
-export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lights) {
+export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lights, outline = false) { // outline: only the white rim round a pile, which goes behind all of its bodies
   let m = mem.get(f.id); if (!m) mem.set(f.id, m = { x: f.x, y: f.y, phase: f.id * 0.7, wind: false, blow: 9, state: '', swung: false, face: w.hero.x < f.x ? -1 : 1, veil: 1 })
   const s = foeSheet(f.kind, f.r, f.boss), d = Math.hypot(f.x - m.x, f.y - m.y); m.x = f.x; m.y = f.y
   if (d < 30) m.phase += d / (f.boss ? 13 : 7)
@@ -167,7 +168,10 @@ export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lig
       if (wind) { const c = Math.min(1, (own!.t / own!.warn) * 1.3); sx += 0.07 * c; sy -= 0.1 * c; px = -Math.round(Math.cos(f.aim) * 2 * c) } // it gathers itself
       else if (m.blow < 0.1) { sx -= 0.06; sy += 0.08; px = Math.round(Math.cos(f.aim) * 3) } // and lets go
     }
-    if (b?.cleft && s.real) cleave.struck(s, f.kind, b.cleft, w.hero.x < f.x, x + px, y + py, b.t)
+    if (b?.dead && s.real) {
+      const d = b.dead, k = Math.min(1, b.t / 0.07), go = d.way === 'cut' ? cleave.struck : deaths.struck
+      go(s, f.kind, d, w.hero.x < f.x, x + px + Math.round(d.nx * k), y + py + Math.round(d.ny * k), b.t, outline ? 'outline' : d.many ? 'among' : 'alone'); if (outline) return
+    }
     else put(s, k, x + px, y + py, { flip, look: white && !f.boss ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : 'base', bright: white && !f.boss, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: (f.elite || b?.tier === 'kill') && !f.boss && !hidden, sx, sy })
     const faint = b && T && !hidden && (f.boss ? (white ? (b.tier === 'light' ? 0.3 : 0.5) : 0) : !b.white && b.tier !== 'kill' && b.t * 1000 < T.white - 1 ? 0.3 : 0) // giants never go all white; nor does anybody past three flashes a second or with less motion
     if (faint) { shine.globalAlpha = faint; blit(shine, look(s, 'white'), k, x + px, y + py, flip, sx, sy); shine.globalAlpha = 1 }
@@ -189,8 +193,13 @@ export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lig
   if ((f.data.ward ?? 0) > 0 || (f.data.shell ?? 0) > 0) { shine.fillStyle = RAMP.shadow[1]; for (let i = 0; i < 12; i++) { const q = (i * TAU) / 12 + at.time; shine.fillRect(Math.round(x + Math.cos(q) * (f.r + 9)), Math.round(y - tall * 0.45 + Math.sin(q) * tall * 0.55), 1, 1) } }
   if (!f.boss && !ally && f.hp > 0 && f.hp < f.maxHp) { const n = Math.max(12, Math.round(f.r * 2.4)), v = Math.ceil((f.hp / f.maxHp) * n), bx = x - (n >> 1), by = y - Math.round(tall) - 6; shine.fillStyle = C.night; shine.fillRect(bx - 1, by - 1, n + 2, 4); shine.fillStyle = RAMP.blood[3]; shine.fillRect(bx, by, n, 2); shine.fillStyle = RAMP.bone[1]; shine.fillRect(bx, by, v, 2) }
 }
+const NEXT = 0.05 // fixed: seconds between two that fall of one blow, so the eye can count them
 export function corpse(c: Corpse, fx: Fx) {
-  const cl = fx.cleft(c); if (cl && foeSheet(c.kind).real) return cleave.fallen(foeSheet(c.kind), c, cl, !!fx.facing.get(`${c.x},${c.y}`), X(c.x), Y(c.y))
+  const d = fx.dead(c), pic = foeSheet(c.kind)
+  if (d && pic.real) {
+    const flip = !!fx.facing.get(`${c.x},${c.y}`), x = X(c.x + d.nx), y = Y(c.y + d.ny), t = Math.max(0, c.t - Math.min(4, d.rank) * NEXT)
+    return d.way === 'cut' ? cleave.fallen(pic, { ...c, t }, d, flip, x, y, d.many) : deaths.fallen(pic, c, d, flip, x, y, t, d.many)
+  }
   const s = foeSheet(c.kind), k = cut(s, 'die', Math.min(2, Math.floor(c.t * 7))), hop = weight.on && c.t < 0.24 ? Math.round(Math.sin((c.t / 0.24) * Math.PI) * 6) : 0; put(s, k, X(c.x), Y(c.y) - hop, { flip: fx.facing.get(`${c.x},${c.y}`), sy: s.real ? 1 : 0.35, alpha: c.t < 0.3 ? 1 : 0.7, look: c.t < 0.06 && !weight.on ? 'white' : 'base' })
 }
 export function fall(f: Fx['falls'][number], r: number) { const s = foeSheet(f.kind, r, !f.ally), k = f.t / f.dur; if (k > 0.75 && Math.floor(f.t * 24) % 2) return; put(s, cut(s, 'die', Math.min(2, Math.floor(k * 3.6))), X(f.x) + (k < 0.5 && !f.ally ? Math.floor(f.t * 30) % 2 : 0), Y(f.y), { look: f.t < 0.12 && !weight.on ? 'white' : f.ally ? 'teal' : 'base', bright: f.t < 0.12 && !weight.on, sy: s.real ? 1 : 1 - k * 0.6 }) }

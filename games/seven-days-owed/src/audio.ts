@@ -6,7 +6,7 @@ import { Ambience } from './audio/ambience.ts'
 import { Score, type Mood } from './audio/music.ts'
 import { Player } from './audio/play.ts'
 import { SFX, type Scene } from './audio/sfx.ts'
-import { BLOWS, bladeLine, tierOf, weight } from './weight.ts'
+import { BLOWS, tierOf, wayOf, weight } from './weight.ts'
 import { createMixer, type Mixer } from './audio/synth.ts'
 
 export type Sound = { event(w: World, e: GameEvent): void; ui(kind: 'move' | 'press' | 'back'): void; update(w: World | null, screen: string, real: number): void; toggle(): boolean; muted: boolean; counts: Record<string, number> }
@@ -52,7 +52,7 @@ export function createSound(): Sound {
       const h = w.hero, zone = type === 'blow' ? w.zones.find((z) => z.kind === e.kind && Math.hypot(z.x - e.x, z.y - e.y) < 12) : undefined
       const scene: Scene = { weapon: h.weapons[h.slot].id, cls: h.cls, biome: w.level.biome, foe: zone?.team !== 'hero' }
       if (type === 'die') rig.score.halt(2.4)
-      rig.player.event(type, weight.on && BLOWS.has(type) ? { ...e, tier: tierOf(w, e), blade: bladeLine(w, e) !== undefined } : e, scene, e.x - h.x, e.y - h.y)
+      rig.player.event(type, weight.on && BLOWS.has(type) ? { ...e, tier: tierOf(w, e), way: wayOf(e) } : e, scene, e.x - h.x, e.y - h.y)
     },
     ui(kind) { if (rig?.ctx.state === 'running' && !settings.muted) rig.player.ui(kind) },
     update(w, screen, real) {

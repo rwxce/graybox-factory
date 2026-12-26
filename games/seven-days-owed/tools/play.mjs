@@ -199,6 +199,30 @@ await part('the blow that kills', { viewport: { width: 960, height: 540 } }, asy
   }
 })
 
+// The same for every weapon of every class: from the blow until the end of the stop its victim is there, and it is not a white shape.
+await part('the kill of each weapon', { viewport: { width: 960, height: 540 } }, async (p) => {
+  const seen = await p.evaluate(async () => {
+    let now = performance.now(), todo = []; const real = window.requestAnimationFrame
+    window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
+    const tick = () => { now += 1000 / 60; const l = todo; todo = []; for (const f of l) f(now) }, g = window.__game, out = {}
+    for (const id of 'sword greatsword axes hammer firestaff frostwand stormorb tome longbow crossbow daggers traplauncher scythe lantern bell blooddagger'.split(' ')) {
+      g.hit.scene('kill@' + id); const w = g.world, h = w.hero, c = document.getElementById('game').getContext('2d'), f = w.foes.find((o) => o.hp === 1), whites = []
+      for (const o of w.foes) o.stun = 99
+      for (let i = 0; i < 70; i++) tick() // the light of dawn has gone
+      g.setInput({ attack: true, aim: 0 }); for (let i = 0; i < 240 && w.foes.includes(f); i++) {
+        tick(); if (f.hp > 0 || !w.foes.includes(f)) continue
+        const [x, y] = g.screenAt(), d = c.getImageData(Math.round(x + f.x - h.x) - 14, Math.round(y + f.y - h.y) - 40, 28, 40).data; let white = 0
+        for (let k = 0; k < d.length; k += 4) if (d[k] > 225 && d[k + 1] > 225 && d[k + 2] > 200) white++
+        whites.push(Math.round((400 * white) / d.length))
+      }
+      g.setInput({ attack: false }); out[id] = whites
+    }
+    window.requestAnimationFrame = real; for (const f of todo) real(f); delete performance.now; return out
+  })
+  for (const [id, w] of Object.entries(seen)) check(`${id}: who dies is seen while the world stands still`, w.length > 3 && w.every((n) => n < 45), `white part of its box in each frame, %: ${JSON.stringify(w)}`)
+  console.log('     ' + JSON.stringify(Object.fromEntries(Object.entries(seen).map(([id, w]) => [id, [w.length, Math.max(...w)]]))))
+})
+
 await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'es-ES' }, async (p, ctx) => {
   await p.waitForTimeout(400); await shot(p, 'phone-title'); check('Spanish on a Spanish phone', await button(p, 'Jugar').isVisible())
   const inside = async (what, sel) => { const out = await p.$$eval(sel, (l) => l.filter((e) => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') ?? e.textContent).slice(0, 24), x: r.left, y: r.top, r: r.right, b: r.bottom } }).filter((r) => r.x < -1 || r.y < -1 || r.r > innerWidth + 1 || r.b > innerHeight + 1)); check(`${what} fits on the screen`, !out.length, JSON.stringify(out)) }

@@ -2,8 +2,8 @@
 import type { EventName } from '../events.ts'
 import { hz, type Voice } from './synth.ts'
 
-import type { Tier } from '../weight.ts'
-export type Ev = { kind?: string; n?: number; tier?: Tier; blade?: boolean }
+import type { Tier, Way } from '../weight.ts'
+export type Ev = { kind?: string; n?: number; tier?: Tier; way?: Way }
 export type Scene = { weapon: string; cls: string; biome: string; foe: boolean } // foe: the blow comes from the other side
 type Family = 'blade' | 'heavy' | 'axe' | 'hammer' | 'fire' | 'ice' | 'storm' | 'rune' | 'bow' | 'crossbow' | 'dagger' | 'trap' | 'scythe' | 'lantern' | 'bell' | 'blood' | 'bone' | 'shield'
 type Patch = {
@@ -85,8 +85,28 @@ export const WEIGH: Record<Tier, (v: Voice) => void> = {
   crit: (v) => { v.hiss({ d: 0.04, f: 3600, q: 0.6, g: 0.9, a: 0.001 }); v.osc({ f: 130, f2: 36, d: 0.36, g: 0.6, a: 0.001 }); clank(v, 880, 0.1, 0.35) },
   kill: (v) => { v.hiss({ d: 0.05, f: 1900, q: 0.5, g: 1, a: 0.001 }); v.osc({ f: 125, f2: 27, d: 0.6, g: 0.95, a: 0.001 }); v.hiss({ at: 0.01, d: 0.28, f: 900, f2: 120, kind: 'lowpass', g: 0.8 }) },
 }
-// The blade goes through: a thin edge that rises, then a cold ring as the halves part.
-export const cleaves = (v: Voice) => { v.hiss({ at: 0.012, a: 0.02, d: 0.15, f: 2600, f2: 7400, q: 3, g: 0.6 }); v.osc({ at: 0.03, f: 2349, f2: 2330, d: 0.34, g: 0.07, a: 0.004 }); v.osc({ at: 0.03, f: 3520, f2: 3490, d: 0.22, g: 0.04, a: 0.004 }) }
+// How it dies, over the kill: the blade goes through and rings as the halves part, the hammer goes on into the ground, the ice breaks, and so on.
+const edge = (v: Voice, at = 0) => { v.hiss({ at: at + 0.012, a: 0.02, d: 0.15, f: 2600, f2: 7400, q: 3, g: 0.6 }); v.osc({ at: at + 0.03, f: 2349, f2: 2330, d: 0.34, g: 0.07, a: 0.004 }); v.osc({ at: at + 0.03, f: 3520, f2: 3490, d: 0.22, g: 0.04, a: 0.004 }) }
+const stuck = (v: Voice, f: number) => { v.hiss({ d: 0.03, f: f * 14, q: 2, g: 0.9, a: 0.001 }); v.osc({ at: 0.02, f, f2: f * 0.92, type: 'triangle', wob: [27, 14], d: 0.32, g: 0.16 }) } // the shaft goes on trembling
+export const DEATH: Record<Way, (v: Voice) => void> = {
+  cut: (v) => edge(v), sunder: (v) => { edge(v); v.osc({ f: 90, f2: 30, d: 0.5, g: 0.6, a: 0.001 }); v.osc({ at: 0.45, f: 105, f2: 45, d: 0.16, g: 0.5, a: 0.001 }) },
+  reap: (v) => { edge(v); v.sing(294, 0.28, { at: 0.1, a: 0.1, hold: 0.15, d: 0.6, f2: 587, mouth: [520, 1100] }) }, hew: (v) => { edge(v); edge(v, 0.034); v.hiss({ at: 0.03, d: 0.08, f: 1500, q: 2, g: 0.7 }) },
+  stab: (v) => { for (const i of [0, 1, 2]) v.hiss({ at: i * 0.034, d: 0.035, f: 5200 + i * 900, q: 3, g: 0.7, a: 0.001 }); v.hiss({ at: 0.14, a: 0.05, d: 0.3, f: 1500, f2: 500, q: 1.2, g: 0.25 }) },
+  crush: (v) => { v.osc({ f: 78, f2: 24, d: 0.7, g: 0.8, a: 0.001 }); v.hiss({ at: 0.03, d: 0.4, f: 260, q: 1.1, g: 0.9 }); rattle(v, 7, 0.4, 0.45, 0.05) },
+  hurl: (v) => { v.hiss({ at: 0.1, a: 0.08, d: 0.25, f: 500, f2: 1500, q: 1.2, g: 0.6 }); v.osc({ at: 0.42, f: 120, f2: 45, d: 0.16, g: 0.5, a: 0.001 }) },
+  ash: (v) => { v.hiss({ a: 0.06, d: 0.5, f: 700, f2: 2400, q: 0.8, g: 0.7 }); rattle(v, 9, 0.6, 0.3, 0.08) },
+  shatter: (v) => { for (let i = 0; i < 9; i++) v.osc({ at: 0.11 + v.m.rng() * 0.22, f: 2100 + v.m.rng() * 3400, type: 'triangle', d: 0.14, g: 0.13 }); v.hiss({ at: 0.11, d: 0.16, f: 6200, f2: 3000, q: 0.9, g: 0.8, a: 0.001 }) },
+  strike: (v) => { v.hiss({ d: 0.04, f: 5200, q: 0.5, g: 1, a: 0.001 }); v.osc({ f: 1700, f2: 60, type: 'sawtooth', lp: 4200, d: 0.26, g: 0.35, am: 70 }); v.osc({ at: 0.45, f: 95, f2: 50, d: 0.12, g: 0.5, a: 0.001 }) },
+  unwrite: (v) => { for (const [i, f] of [523, 659, 784, 1047, 1319].entries()) v.osc({ at: 0.08 + i * 0.07, f, type: 'triangle', fm: [1.41, 90], d: 0.2, g: 0.13 }) },
+  arrow: (v) => stuck(v, 190), bolt: (v) => { stuck(v, 118); v.osc({ at: 0.42, f: 110, f2: 45, d: 0.16, g: 0.5, a: 0.001 }) },
+  pierce: (v) => { v.hiss({ a: 0.01, d: 0.3, f: 6500, f2: 1400, q: 2.5, g: 0.8 }); v.osc({ f: 1760, f2: 880, d: 0.3, g: 0.08 }) },
+  jaws: (v) => { clank(v, 520, 0.4, 0.22); clank(v, 340, 0.3, 0.3, 0.034); v.hiss({ at: 0.034, d: 0.04, f: 2300, q: 2, g: 1, a: 0.001 }) },
+  soul: (v) => { v.sing(330, 0.3, { a: 0.08, hold: 0.12, d: 0.6, f2: 660, mouth: [520, 1100] }); v.osc({ a: 0.05, f: 587, f2: 1175, wob: [8, 18], d: 0.55, g: 0.16 }) },
+  toll: (v) => { v.bell(165, 0.34, 1.3); rattle(v, 8, 0.4, 0.4, 0.05) },
+  bleed: (v) => { v.hiss({ a: 0.05, d: 0.35, f: 600, f2: 2600, q: 2.2, g: 0.7 }); for (let i = 0; i < 5; i++) v.osc({ at: 0.05 + v.m.rng() * 0.3, f: 180 + v.m.rng() * 160, f2: 480, d: 0.07, g: 0.2 }) },
+  bury: (v) => { rattle(v, 9, 0.4, 0.6); v.hiss({ at: 0.05, a: 0.1, d: 0.5, f: 300, q: 1, g: 0.9 }) },
+  rot: (v) => { for (let i = 0; i < 8; i++) v.osc({ at: v.m.rng() * 0.5, f: 120 + v.m.rng() * 110, f2: 340, d: 0.08, g: 0.26 }); v.hiss({ a: 0.05, d: 0.45, f: 1800, f2: 500, q: 1.5, g: 0.35 }) },
+}
 const whoosh = (v: Voice, f: number, d: number, g: number, q = 1.4, at = 0) => { v.hiss({ at, a: d * 0.45, d: d * 0.7, f: f * 0.5, f2: f * 1.5, q, g }) }
 const boom = (v: Voice, k: number, g = 1) => { v.osc({ f: 105 / Math.sqrt(k), f2: 30, d: 0.4 * k, g, a: 0.001 }); v.hiss({ d: 0.4 * k, f: 1900, f2: 130, kind: 'lowpass', g: g * 0.75 }); v.hiss({ d: 0.05, f: 2600, q: 0.7, g: g * 0.5 }) }
 

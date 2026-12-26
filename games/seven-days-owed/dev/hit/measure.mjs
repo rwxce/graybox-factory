@@ -1,8 +1,9 @@
 // What the hit-stop costs: whole fights with the scripted player, in Node, frame by frame at 60 Hz.
-// The simulation is the same in all four, so only the seconds on the wall differ.   node dev/hit/measure.mjs [seeds] [novice|decent]
+// The simulation is the same in all four, so only the seconds on the wall differ.   node dev/hit/measure.mjs [seeds] [novice|decent] [all]   all: every weapon of every class, today and now
 import { execFile } from 'node:child_process'
+import { availableParallelism } from 'node:os'
 import { STEP, newInput } from '../../src/sim/core.ts'
-import { createWorld, enter, newWeapon, recalc, step } from '../../src/sim/sim.ts'
+import { CLASSES, createWorld, enter, newWeapon, recalc, step } from '../../src/sim/sim.ts'
 import { makeLevel } from '../../src/sim/levels.ts'
 import { Bot } from '../../src/sim/autopilot.ts'
 import { BLOWS, Clock, TIERS, tierOf, victim, warned } from '../../src/weight.ts'
@@ -22,7 +23,7 @@ function rule(how) {
   } }
 }
 function fight(how, place, day, weapon, seed) {
-  const w = createWorld('warrior', seed), h = w.hero, bot = new Bot(skill, seed, weapon), inp = newInput(), r = rule(how)
+  const w = createWorld(Object.keys(CLASSES).find((c) => CLASSES[c].weapons.includes(weapon)), seed), h = w.hero, bot = new Bot(skill, seed, weapon), inp = newInput(), r = rule(how)
   w.day = day; w.choice = null; w.queue = []; h.level = day * 2; h.cards = { might: 1, vigour: Math.min(3, day), swift: 1, keen: 1 }; h.weapons = [{ ...newWeapon(weapon), forge: 1 }]; recalc(w); h.hp = h.maxHp
   w.level = makeLevel(place, day, w.rnd); w.mode = place.startsWith('lair') ? 'lair' : 'place'; enter(w); if (w.mode === 'place') w.level.waves.forEach((v) => { v.r = 9999 })
   let wall = 0, acc = 0, warn = 0, short = 0; const seen = new Map()
@@ -38,11 +39,14 @@ function fight(how, place, day, weapon, seed) {
   return { wall, still: r.still, world: w.time, warn, short }
 }
 const SETS = [['crypt, day 2, sword', 'crypt', 2, 'sword'], ['marsh, day 5, sword', 'marsh', 5, 'sword'], ['open field, day 1, sword', 'wilds', 1, 'sword'], ['cave, day 4, sword', 'cave', 4, 'sword'], ['cave, day 4, axes', 'cave', 4, 'axes'], ['cave, day 4, greatsword', 'cave', 4, 'greatsword'], ['great monster, miller, sword', 'lair:miller', 1, 'sword'], ['great monster, moth, sword', 'lair:moth', 4, 'sword']]
-const HOW = process.env.HOW?.split('|') ?? ['none', 'today', 'recipe', 'recipe, time given back'], sum = (l, k) => l.reduce((a, b) => a + b[k], 0)
+if (process.argv[4] === 'all') SETS.splice(0, 99, ...Object.values(CLASSES).flatMap((c) => c.weapons.flatMap((id) => [[`${id}, open field, day 1`, 'wilds', 1, id], [`${id}, cave, day 4`, 'cave', 4, id]]).concat([[`${c.start}, great monster, miller`, 'lair:miller', 1, c.start]])))
+const HOW = process.env.HOW?.split('|') ?? (process.argv[4] ? ['today', 'recipe, time given back'] : ['none', 'today', 'recipe', 'recipe, time given back']), sum = (l, k) => l.reduce((a, b) => a + b[k], 0)
 if (process.env.SET) { const [, place, day, weapon] = SETS[process.env.SET]; console.log(JSON.stringify(Object.fromEntries(HOW.map((how) => [how, Array.from({ length: seeds }, (_, i) => fight(how, place, day, weapon, i + 1))])))); process.exit(0) }
 console.log(`${seeds} fights each, ${skill} player. Seconds to win (share of them standing still)`)
 console.log(''.padEnd(32) + HOW.map((h) => h.padStart(26)).join(''))
-const total = {}, all = await Promise.all(SETS.map((_, i) => new Promise((ok, no) => execFile(process.execPath, [import.meta.filename, seeds, skill], { env: { ...process.env, SET: i }, maxBuffer: 1e8 }, (e, out) => (e ? no(e) : ok(JSON.parse(out)))))))
+const total = {}, all = [], queue = SETS.map((_, i) => i)
+const one = (i) => new Promise((ok, no) => execFile(process.execPath, [import.meta.filename, seeds, skill, ...(process.argv[4] ? ['all'] : [])], { env: { ...process.env, SET: i }, maxBuffer: 1e8 }, (e, out) => (e ? no(e) : ok(JSON.parse(out)))))
+await Promise.all(Array.from({ length: Math.max(2, availableParallelism() - 3) }, async () => { while (queue.length) { const i = queue.shift(); all[i] = await one(i) } }))
 for (const [i, [name]] of SETS.entries()) {
   const cells = HOW.map((how) => { const l = all[i][how]; (total[how] ??= []).push(...l); return `${(sum(l, 'wall') / seeds).toFixed(1)} s (${((100 * sum(l, 'still')) / sum(l, 'wall')).toFixed(1)} %)` })
   console.log(name.padEnd(32) + cells.map((c) => c.padStart(26)).join(''))

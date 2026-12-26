@@ -81,13 +81,14 @@ export function createView(canvas: HTMLCanvasElement): View {
     const inView = (x: number, y: number, m = 110) => x > ox - m && x < ox + W + m && y > oy - 40 && y < oy + H + m
     const own = act.owners(w)
     const front = h.y + 0.2 // who dies is drawn before the hero, from the blow until the body lies: he must not hide what he has done
-    for (const k of w.corpses) if (inView(k.x, k.y)) { if (weight.on && k.t < act.FALLS) list.push({ y: Math.max(k.y, front), go: () => act.corpse(k, fx) }); else act.corpse(k, fx) } // the fallen lie under everybody
+    for (const k of w.corpses) if (inView(k.x, k.y)) { if (weight.on && k.t < act.LASTS) list.push({ y: Math.max(k.y, front), go: () => act.corpse(k, fx) }); else act.corpse(k, fx) } // the fallen lie under everybody
     for (const p of l.props) if (inView(p.x, p.y, 130)) list.push({ y: p.y, go: () => act.prop(w, p as Prop, fx, lights) })
     for (const t of l.things) if (inView(t.x, t.y)) list.push({ y: t.y, go: () => act.thing(w, t as Thing, lights) })
     for (const p of w.pickups) if (inView(p.x, p.y)) list.push({ y: p.y, go: () => act.pickup(p as Pickup, lights) })
     for (const f of fx.falls) list.push({ y: f.y, go: () => act.fall(f, 7) })
     for (const one of w.foes) if (one.hp > 0 || one.data.dead === undefined) { // the blow that kills stops the world one step before the body falls: until then it stands
       for (const f of act.brothers(one) as Foe[]) if (inView(f.x, f.y, 130)) list.push({ y: weight.on && one.hp <= 0 && !one.boss ? Math.max(f.y, front) : f.y, go: () => act.foe(w, f, f.data.second && one.data.act === one.data.who ? undefined : own.get(one.id), fx, lights) })
+      if (weight.on && fx.blow(one)?.dead?.many) list.push({ y: front - 0.05, go: () => act.foe(w, one, own.get(one.id), fx, lights, true) })
       if (one.boss) list.push({ y: one.kind === 'miller' && one.data.stone ? one.data.sy : one.y - 1, go: () => act.extras(one) })
     }
     if (w.phase === 'play' || w.phase === 'won') list.push({ y: h.y + 0.1, go: () => act.hero(w, fx, lights) })
@@ -114,11 +115,11 @@ export function createView(canvas: HTMLCanvasElement): View {
     const late = lights.map
     lights.end()
     c.globalCompositeOperation = 'multiply'; c.drawImage(late, 0, 0); c.globalCompositeOperation = 'source-over'
-    if (fx.dusk()) { c.globalAlpha = 0.5; c.fillStyle = C.night; c.fillRect(0, 0, W, H); c.globalAlpha = 1 } // under the warnings: danger never gets darker
+    if (weight.on && fx.dusk() > 0) { c.globalAlpha = 0.5 * fx.dusk(); c.fillStyle = C.night; c.fillRect(0, 0, W, H); c.globalAlpha = 1 } // under the warnings: danger never gets darker
     for (const z of w.zones) if (z.team === 'hero') drawZone(c, z, ox, oy, time)
     for (const z of w.zones) if (z.team === 'foe') drawZone(c, z, ox, oy, time)
     for (const s of smears) if (s.z.team === 'foe') drawSmear(c, s, ox, oy)
-    const felling = weight.on && fx.felling(); if (felling) for (const s of smears) if (s.z.team === 'hero') drawSmear(c, s, ox, oy) // behind the one it kills, who must be seen
+    const felling = weight.on && fx.felling(); if (felling) { fx.circles(c, ox, oy); for (const s of smears) if (s.z.team === 'hero') drawSmear(c, s, ox, oy) } // behind the one it kills, who must be seen
     for (let i = act.ghosts.length - 1; i >= 0; i--) { const g = act.ghosts[i]; if ((g.t += real) > 0.32) { act.ghosts.splice(i, 1); continue } c.globalAlpha = 0.6 * (1 - g.t / 0.32); blit(c, look(g.s, 'teal'), g.k, Math.round(g.x) - ox, Math.round(g.y) - oy, g.flip, 1.12, 0.86); c.globalAlpha = 1 }
 
     mask.globalCompositeOperation = 'copy'; mask.drawImage(late, 0, 0); mask.globalCompositeOperation = 'destination-in'; mask.drawImage(body.canvas, 0, 0)
@@ -132,7 +133,7 @@ export function createView(canvas: HTMLCanvasElement): View {
     c.globalCompositeOperation = 'lighter'
     for (const g of fx.glows.slice(-4)) { const p = halo(Math.min(90, g.r * 0.6), g.c); c.globalAlpha = 0.22 * (1 - g.t / g.dur); c.drawImage(p, Math.round(g.x) - ox - (p.width >> 1), Math.round(g.y) - oy - 10 - (p.height >> 1)) }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'
-    fx.bits(c, ox, oy, true); fx.over(c, ox, oy); over(c, w); fx.labels(c, ox, oy); fx.screen(c)
+    fx.bits(c, ox, oy, true); if (!felling) fx.circles(c, ox, oy); fx.over(c, ox, oy); over(c, w); fx.labels(c, ox, oy); fx.screen(c)
     marks(w)
   }
 

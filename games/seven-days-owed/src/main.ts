@@ -14,7 +14,7 @@ import { tune } from './tuning.ts'
 import { createUi } from './ui/ui.ts'
 import { createView } from './view.ts'
 import { asked, fight, fightAsked, label } from './compare.ts'
-import { BLOWS, bladeLine, tierOf, warned, weight } from './weight.ts'
+import { BLOWS, tierOf, warned, wayOf, weight } from './weight.ts'
 import { at as stageAt } from './view/stage.ts'
 
 const canvas = document.getElementById('game') as HTMLCanvasElement
@@ -25,7 +25,7 @@ const SAVE_EVERY = 5000, SAFE = 2 // fixed: ms of play between two saves; second
 const keep = () => { if (inRun && !frozen) { save(world); savedAt = performance.now() } }
 
 const ui = createUi(document.getElementById('ui')!, {
-  play: (cls) => begin(fightAsked ? fight('ghouls') : createWorld(cls, (Date.now() & 0xffffff) | 1)),
+  play: (cls) => begin(fightAsked ? fight(fightAsked) : createWorld(cls, (Date.now() & 0xffffff) | 1)),
   resume: () => lock(),
   hasSave, load: () => { const w = load(createWorld('warrior', 7)); if (w) { recalc(w); w.hero.safe = Math.max(w.hero.safe, SAFE); begin(w) } },
   restart: () => begin(createWorld(world.hero.cls, world.seed + 1)),
@@ -53,7 +53,7 @@ function frame(now: number) {
       if (weight.on && view.clock.left > 0) { if (turbo === 1) break; acc = view.clock.pass(acc) } // a stop begins at once, and what was left of the frame waits for its end. Fast-forwarded, a frame holds many
       if (acc < STEP) break
       if (bot) bot.drive(world, inp)
-      step(world, inp); acc -= STEP; view.clock.ran(STEP); if (heard.length > 2000) heard.length = 0; if (asked) heard.push(...world.events.map((e) => ({ ...e, tier: weight.on && BLOWS.has(e.type) ? tierOf(world, e) : undefined, blade: weight.on && bladeLine(world, e) !== undefined, foe: world.zones.find((z) => z.kind === e.kind && Math.hypot(z.x - e.x, z.y - e.y) < 12)?.team !== 'hero', dx: e.x - world.hero.x })))
+      step(world, inp); acc -= STEP; view.clock.ran(STEP); if (heard.length > 2000) heard.length = 0; if (asked) heard.push(...world.events.map((e) => ({ ...e, tier: weight.on && BLOWS.has(e.type) ? tierOf(world, e) : undefined, way: weight.on ? wayOf(e) : undefined, foe: world.zones.find((z) => z.kind === e.kind && Math.hypot(z.x - e.x, z.y - e.y) < 12)?.team !== 'hero', dx: e.x - world.hero.x })))
       for (const e of world.events) { view.event(world, e); sound.event(world, e); if (e.type === 'dawn') savedAt = 0; if (e.type === 'parry' && e.kind === 'nina') ui.say('note.nina') }
       world.events.length = 0
       if (world.phase !== 'play') break
@@ -82,5 +82,5 @@ window.__game = {
   screenAt: () => [Math.round(world.hero.x - view.cam.x), Math.round(world.hero.y - view.cam.y)], // where the hero stands in the picture
   feel: { seen: view.counts, heard: sound.counts, missing: () => EVENTS.filter((e) => (view.counts[e] ?? 0) !== (sound.counts[e] ?? 0)) },
   tuning: tune,
-  hit: { scene(id: string) { begin(fight(id)); bot = new Bot('decent', 3); heard.length = 0 }, cam: view.cam, at: () => [stageAt.x, stageAt.y], events: heard, clock: view.clock, flashes: view.flashes, weight },
+  hit: { scene(id: string) { begin(fight(id)); bot = /^(kill|pile)/.test(id) ? null : new Bot('decent', 3); heard.length = 0 }, cam: view.cam, at: () => [stageAt.x, stageAt.y], events: heard, clock: view.clock, flashes: view.flashes, weight },
 }

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 const [url, ...dirs] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage(); await p.goto(url)
 await Promise.all(dirs.map(async (d) => {
   const L = JSON.parse(readFileSync(d + '/log.json')), seconds = Math.ceil(L.rows.length / L.hz)
-  const cues = L.rows.flatMap((r) => r.events.map((e) => ({ at: 0.004 + r.f / L.hz, type: e.type, e: { kind: e.kind, n: e.n, tier: e.tier, blade: e.blade }, dx: e.dx, scene: { biome: 'village', foe: e.foe } })))
+  const cues = L.rows.flatMap((r) => r.events.map((e) => ({ at: 0.004 + r.f / L.hz, type: e.type, e: { kind: e.kind, n: e.n, tier: e.tier, way: e.way }, dx: e.dx, scene: { biome: 'village', foe: e.foe } })))
   const r = await p.evaluate(async ({ cues, seconds }) => {
     const { render } = await import('/src/audio/offline.ts'), [l, r] = await render({ seconds, cues }), out = new Int16Array(l.length * 2); let peak = 0
     for (let i = 0; i < l.length; i++) { peak = Math.max(peak, Math.abs(l[i]), Math.abs(r[i])); out[i * 2] = l[i] * 32767; out[i * 2 + 1] = r[i] * 32767 }

@@ -24,11 +24,26 @@ export function tierOf(w: World, e: GameEvent): Tier {
 const LINES: Record<string, (number | undefined)[]> = {
   sword: [0.7, -0.6, 0.1, 1.5], greatsword: [0.4, -0.4, undefined, 0.1, 1.5], axes: [0.8, -0.8, 0.1, 0, 0], scythe: [0.15, -0.3, 0.1, 0, 0], daggers: [0.6, -0.6, 0.2, 0.2, 0.2], blooddagger: [0.6, -0.6, 0.2, 0.2, 0.2],
 }
-/** The line of the blade in the hero's hands, if the blow is one of its swings. A pommel, a shot, a spell and a friend leave none. */
+/** The line of the blade in the hero's hands, or of the one that flies, if the blow is a blade's. */
 export function bladeLine(w: World, e: GameEvent): number | undefined {
-  const h = w.hero, id = h.weapons[h.slot].id, m = h.attack?.move ?? '', line = m.startsWith(id) ? LINES[id]?.[+(m.match(/\d$/)?.[0] ?? 0)] : m === 'whirl' && LINES[id] ? 0.1 : undefined
-  return line === undefined ? undefined : e.x < h.x ? -line : line
+  if (!BLADES.has(wayOf(e))) return
+  const h = w.hero, id = h.weapons[h.slot].id, m = h.attack?.move ?? '', line = (m.startsWith(id) && !FLYING.test(e.by ?? '') ? LINES[id]?.[+(m.match(/\d$/)?.[0] ?? 0)] : undefined) ?? 0.1
+  return e.x < h.x ? -line : line
 }
+
+// Each kind of weapon kills in a way of its own (view/cleave.ts and view/deaths.ts draw them, audio/sfx.ts gives each a sound). By the kind of the shot, zone or blow.
+export type Way = 'cut' | 'sunder' | 'reap' | 'hew' | 'stab' | 'crush' | 'hurl' | 'ash' | 'shatter' | 'strike' | 'unwrite' | 'arrow' | 'bolt' | 'pierce' | 'jaws' | 'soul' | 'toll' | 'bleed' | 'bury' | 'rot'
+const KILLS: Record<Way, string> = {
+  cut: 'slash riposte whirl swordwave hawk', sunder: 'cleave greatcleave ghostcleave', reap: 'scythe reap crescent', hew: 'chop axespin axe axeback', stab: 'stab shadowstep',
+  crush: 'hammer hammerslam quake leap groundsplit', hurl: 'pommel charge warcry bulwark boltburst detonate thorns',
+  ash: 'firebolt fireburst fireball breath scorch meteor burn', shatter: 'shard icespike splinter shatter frostnova icewall blizzard blink wardbreak', strike: 'stormorb stormbolt orbburst lightning chain', unwrite: 'rune sigil selfrune rift riftend',
+  arrow: 'arrow knife volley mark', bolt: 'bolt', pierce: 'longarrow piercer echoline', jaws: 'trap smalltrap snap caltrops',
+  soul: 'soulwisp lanternlight skull', toll: 'bellwave bellecho', bleed: 'bloodstab bloodrip bloodnova drain', bury: 'thrallclaw gravehands boneprison', rot: 'plague',
+}
+export const BLADES = new Set<Way>(['cut', 'sunder', 'reap', 'hew', 'stab'])
+const FLYING = /swordwave|crescent|ghost|axe$|axeback|hawk|knife/
+export const WAY: Record<string, Way> = Object.fromEntries(Object.entries(KILLS).flatMap(([way, l]) => l.split(' ').map((by) => [by, way as Way])))
+export const wayOf = (e: GameEvent): Way => WAY[e.by ?? ''] ?? 'hurl'
 
 // Seconds the world must have run since the last stop, or a whirl in a crowd would lock the game.
 const BREATH = 0.25 // fixed: before a plain blow may stop it again
