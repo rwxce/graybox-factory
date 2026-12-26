@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {dismiss} from './voyage.mjs'
+import {picture} from './shots.mjs'
 const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await b.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
@@ -15,7 +16,7 @@ try{
  url.searchParams.set('chapter','1');url.searchParams.set('debrief','1')
  await page.goto(url.href)
  await dismiss(page)
- const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:'/tmp/home'+n+'.jpg'})}
+ const shot=async n=>{if(process.env.SHOTS)await page.screenshot({path:picture('home'+n)})}
  await page.waitForFunction(()=>document.querySelector('#transit').textContent.includes('Òrbita'))
  await page.waitForTimeout(300)
  await shot('orbit')

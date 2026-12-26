@@ -3,12 +3,13 @@
 //        pnpm media --icons               only the icons and the logo on the card and the banner; it needs no build
 //        pnpm media --race                also photographs the race again. The race changes with the game, so look at
 //                                         every picture before keeping it
-//        pnpm media --scan                saves one split frame per second of the race, to pick HERO_AT and PAIR_AT from
+//        pnpm media --scan                saves one split frame per second of the race, to pick HERO_AT and PAIR_AT from,
+//                                         in .context/testing/media-scan: delete it once they are picked
 import { mkdirSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { preview } from "vite";
+import { testing } from "../skills/make-game/template/dev/scratch.mjs";
 
 const root = join(import.meta.dirname, "..");
 const PORT = 4179;
@@ -107,7 +108,7 @@ const jpeg = { type: "jpeg", quality: 86 };
 try {
   if (scan) {
     const race = await openRace();
-    const dir = join(tmpdir(), "graybox-media");
+    const dir = join(testing(), "media-scan");
     mkdirSync(dir, { recursive: true });
     for (let s = 3; s <= 60; s++) await render(split(await shoot(race, s)), 800, 400, join(dir, `${String(s).padStart(2, "0")}.png`));
     console.log(dir);

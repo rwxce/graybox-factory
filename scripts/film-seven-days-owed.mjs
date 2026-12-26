@@ -3,11 +3,11 @@
 //        node scripts/record-preview-sound.mjs pact             then gives it the game's own sound, playing the same scene
 //        node scripts/film-seven-days-owed.mjs --still          redraws only the picture of the preview, seven-days-owed.jpg
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
+import { scratch } from "../skills/make-game/template/dev/scratch.mjs";
 
 // The cuts, in seconds. To change the film, change these and nothing else: the sound script plays the same list.
 const SHOTS = [
@@ -73,7 +73,7 @@ if (import.meta.main) {
   const server = await createServer({ root: join(root, "games/seven-days-owed"), logLevel: "error", server: { port: 0, host: "127.0.0.1", hmr: false, watch: null } });
   await server.listen();
   const browser = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"] });
-  const work = mkdtempSync(join(tmpdir(), "seven-days-owed-"));
+  const work = scratch("film-seven-days-owed");
   try {
     const page = await browser.newPage({ locale: "en-GB", viewport: { width: 1440, height: 810 } });
     page.on("pageerror", (e) => { throw e; });

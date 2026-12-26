@@ -1,11 +1,11 @@
 // Records the short clip for the home page: the forest at night, the torch, and someone standing at the edge of the beam.
 // node tools/clip.mjs  ->  art/open-channel.mp4 and art/open-channel.jpg (needs ffmpeg and the dev server on :5205, or GAME_URL)
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
-const dir = mkdtempSync(join(tmpdir(), 'open-channel-clip-')), out = new URL('../art/', import.meta.url).pathname
+import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
+const dir = scratch('open-channel-clip'), out = new URL('../art/', import.meta.url).pathname
 const seconds = Number(process.env.SECONDS || 10)
 const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
 const context = await b.newContext({ locale: 'en-GB', viewport: { width: 1080, height: 720 }, recordVideo: { dir, size: { width: 1080, height: 720 } } })

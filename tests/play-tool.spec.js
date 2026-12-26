@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 
@@ -17,7 +17,7 @@ const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { retu
 const size = (file) => { const b = readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 const pictures = (text) => text.match(/\/\S+\.png/g) ?? [];
 
-/** Its sessions live in a temporary folder of the test, so nobody else's are touched. */
+/** Its sessions live in a worktree of the test, so nobody else's are touched. */
 function tool(info) {
   const game = info.outputPath("game"), tmp = info.outputPath("tmp");
   mkdirSync(join(game, "dist"), { recursive: true });
@@ -25,12 +25,13 @@ function tool(info) {
   mkdirSync(tmp, { recursive: true });
   writeFileSync(join(game, "package.json"), "{}");
   writeFileSync(join(game, "dist/index.html"), PAGE);
-  const env = { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp };
+  mkdirSync(join(game, ".git"), { recursive: true }); // a worktree of its own
+  const env = { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp, KEEP_FRAMES: "" }, home = join(game, ".context/testing/graybox-play");
   return {
-    game,
+    game, home, env,
     run: (...args) => { const r = spawnSync("node", [kit, ...args], { cwd: game, env, encoding: "utf8" }); return { code: r.status, text: r.stdout + r.stderr }; },
     start: (...args) => new Promise((ok) => { let text = ""; const c = spawn("node", [kit, ...args], { cwd: game, env }); c.stdout.on("data", (d) => (text += d)); c.stderr.on("data", (d) => (text += d)); c.on("close", (code) => ok({ code, text, id: text.split("\n")[0] })); }),
-    info: (id) => JSON.parse(readFileSync(join(tmp, "graybox-play", id, "session.json"), "utf8")),
+    info: (id) => JSON.parse(readFileSync(join(home, id, "session.json"), "utf8")),
   };
 }
 const logged = ({ run }, id) => JSON.parse(run("do", id, "run", "window.log.splice(0)").text.match(/= (\[.*\])/)[1]);
@@ -98,9 +99,10 @@ test("a phone and a computer play the same build at once, each with its own hand
   expect(pids.filter(alive)).toEqual([]);
   expect(t.run("list").text.trim()).toBe("none open");
   expect(t.run("do", pc.id, "up").text).toContain("it was closed");
+  expect(readdirSync(t.home), "closed: not even its pictures").toEqual([]);
 });
 
-test("a session nobody uses ends by itself, and keeps its pictures", async ({}, info) => {
+test("a session nobody uses ends by itself, and keeps its pictures until it is closed or a day has gone", async ({}, info) => {
   const t = tool(info);
   const s = await t.start("open", "--minutes", "0.05", ".");
   const { pid, first } = t.info(s.id);
@@ -108,6 +110,41 @@ test("a session nobody uses ends by itself, and keeps its pictures", async ({}, 
   expect(existsSync(first)).toBe(true);
   expect(existsSync(join(dirname(first), "../site"))).toBe(false);
   expect(t.run("do", s.id, "up").text).toContain("ended by itself");
+  expect(t.run("close", s.id).code).toBe(0);
+  expect(readdirSync(t.home)).toEqual([]);
+
+  mkdirSync(join(t.home, "pc-0ld0/pictures"), { recursive: true });
+  mkdirSync(join(t.home, "pc-new0/pictures"), { recursive: true });
+  utimesSync(join(t.home, "pc-0ld0"), new Date(0), new Date(0));
+  const next = await t.start("open", ".");
+  expect(readdirSync(t.home).sort()).toEqual(["pc-new0", next.id].sort());
+  t.run("close", next.id);
+});
+
+test("pictures stay only where they were asked for, and one that fails or is stopped leaves none", async ({}, info) => {
+  const t = tool(info), out = info.outputPath("kept");
+  const asked = await t.start("open", "--out", out, ".");
+  expect(t.run("close", asked.id).text).toContain(`Its pictures stay in ${join(out, asked.id)}`);
+  expect(readdirSync(join(out, asked.id))).toEqual(["000-open.png"]);
+  expect(readdirSync(t.home)).toEqual([]);
+
+  t.env.KEEP_FRAMES = "1";
+  const debug = await t.start("open", ".");
+  t.run("close", debug.id);
+  expect(existsSync(join(t.home, debug.id, "pictures/000-open.png"))).toBe(true);
+  t.env.KEEP_FRAMES = "";
+
+  // Stopped from outside: the reason stays, the pictures and the copy of the game go.
+  const s = await t.start("open", "."), { pid } = t.info(s.id);
+  process.kill(pid, "SIGTERM");
+  await expect.poll(() => alive(pid), { timeout: 20_000 }).toBe(false);
+  expect(readdirSync(join(t.home, s.id)).sort()).toEqual(["ended.txt", "log.txt", "plan.json"]);
+  t.run("close", s.id);
+
+  // It cannot open.
+  writeFileSync(join(t.game, "dev/moves.mjs"), "export default 1");
+  expect((await t.start("open", ".")).code).toBe(1);
+  expect(readdirSync(t.home)).toEqual([debug.id]);
 });
 
 test("a game names its own moves in dev/moves.mjs, beside the ones every game has", async ({}, info) => {
