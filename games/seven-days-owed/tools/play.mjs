@@ -155,6 +155,27 @@ await part('a week won', { viewport: { width: 640, height: 360 } }, async (p) =>
   await p.evaluate(() => { window.__game.autopilot(false); window.__game.turbo(1) }); await button(p, 'Quit to title').click(); check('and leads back to the title', await until(p, () => window.__game.state.screen === 'title'))
 })
 
+// A real blow with the sword kills one monster. While the hit-stop holds the world, it must still be there, white, under the blade.
+// The frames come from a clock of our own, 60 a second: on a slow computer the blow and the fall share one frame, and nothing is tested.
+await part('the blow that kills', { viewport: { width: 960, height: 540 } }, async (p) => {
+  const seen = await p.evaluate(async () => {
+    let now = performance.now(), todo = []; const real = window.requestAnimationFrame
+    window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
+    const tick = () => { now += 1000 / 60; const l = todo; todo = []; for (const f of l) f(now) }
+    const g = window.__game; g.start('warrior', 7); g.go('wilds', 1); for (let i = 0; i < 120; i++) tick() // the light of dawn has gone
+    const w = g.world, h = w.hero, c = document.getElementById('game').getContext('2d'), f = w.foes.find((o) => o.kind === 'ghoul'), frames = []
+    w.foes = [f]; w.level.waves = []; Object.assign(f, { x: h.x + 26, y: h.y, hp: 1, awake: true, stun: 9 }); g.setInput({ attack: true, aim: 0 })
+    for (let i = 0; i < 120 && w.foes.includes(f); i++) {
+      tick(); if (f.hp > 0 || !w.foes.includes(f)) continue // from the blow until it is buried
+      const [x, y] = g.screenAt(), d = c.getImageData(Math.round(x + f.x - h.x) - 14, y - 20, 28, 18).data; let white = 0 // its legs, below the smear of the blade
+      for (let k = 0; k < d.length; k += 4) if (d[k] > 240 && d[k + 1] > 235 && d[k + 2] > 205) white++
+      frames.push(Math.round((400 * white) / d.length))
+    }
+    return frames
+  })
+  check('a monster is still drawn while the world stands still on the blow that kills it', seen.length > 0 && seen.every((n) => n > 25), `white part of its legs in each frame, %: ${JSON.stringify(seen)}`)
+})
+
 await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'es-ES' }, async (p, ctx) => {
   await p.waitForTimeout(400); await shot(p, 'phone-title'); check('Spanish on a Spanish phone', await button(p, 'Jugar').isVisible())
   const inside = async (what, sel) => { const out = await p.$$eval(sel, (l) => l.filter((e) => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') ?? e.textContent).slice(0, 24), x: r.left, y: r.top, r: r.right, b: r.bottom } }).filter((r) => r.x < -1 || r.y < -1 || r.r > innerWidth + 1 || r.b > innerHeight + 1)); check(`${what} fits on the screen`, !out.length, JSON.stringify(out)) }

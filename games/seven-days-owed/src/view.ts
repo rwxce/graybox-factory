@@ -84,7 +84,7 @@ export function createView(canvas: HTMLCanvasElement): View {
     for (const t of l.things) if (inView(t.x, t.y)) list.push({ y: t.y, go: () => act.thing(w, t as Thing, lights) })
     for (const p of w.pickups) if (inView(p.x, p.y)) list.push({ y: p.y, go: () => act.pickup(p as Pickup, lights) })
     for (const f of fx.falls) list.push({ y: f.y, go: () => act.fall(f, 7) })
-    for (const one of w.foes) if (one.hp > 0) {
+    for (const one of w.foes) if (one.hp > 0 || one.data.dead === undefined) { // the blow that kills stops the world one step before the body falls: until then it stands
       for (const f of act.brothers(one) as Foe[]) if (inView(f.x, f.y, 130)) list.push({ y: f.y, go: () => act.foe(w, f, f.data.second && one.data.act === one.data.who ? undefined : own.get(one.id), fx, lights) })
       if (one.boss) list.push({ y: one.kind === 'miller' && one.data.stone ? one.data.sy : one.y - 1, go: () => act.extras(one) })
     }
