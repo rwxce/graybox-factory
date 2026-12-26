@@ -3,6 +3,7 @@
 import { TAU, blocked, dist, decided, emit, heal, rng, type Choice, type Option, type PlaceOffer, type TraitId, type Weapon, type World } from './core.ts'
 import { CARDS, SKILLS } from './content.ts'
 import { comers, makeLevel, type Act } from './levels.ts'
+import { begin, ruleOf } from './roads.ts'
 import { ask, enter, recalc, rollWeapon, spawn, takeWeapon } from './sim.ts'
 
 export const BOSSES = ['miller', 'drowned', 'ossuary', 'moth', 'twins', 'hollowking', 'stag'] // one for each day, in order
@@ -57,7 +58,7 @@ function travel(w: World) {
   const h = w.hero, p = w.places[w.step], lair = p.kind === 'lair'
   w.mode = lair ? 'lair' : 'place'
   w.flags.more = ACTS[p.kind].length
-  w.level = makeLevel(lair ? p.id : p.kind, w.day, rng(w.seed * 101 + w.day * 11 + w.step)); enter(w) // the same ground every time you walk it
+  w.level = makeLevel(lair ? p.id : p.kind, w.day, rng(w.seed * 101 + w.day * 11 + w.step), ruleOf(w, w.step)); enter(w); begin(w) // the same ground every time you walk it
   for (const t of w.level.things) if (t.kind === 'chest' || t.kind === 'shrine' || t.kind === 'captive') t.used = given(w, slot(w, t.kind)) // what the field gave once stays given
   if (saved(w, 'berta')) heal(w, h.maxHp * 0.12)
   if (!lair) return
@@ -95,6 +96,7 @@ const CHAMPION = 600 // fixed: health before the day and the elite double it; ab
 export function further(w: World) { const acts = ACTS[w.places[w.step].kind]; ambush(w, acts[acts.length - w.flags.more--]) }
 // Somebody heard the lid, the ropes, the prayer or the noise of the fight. They come down the ways you came, never on top of you, and the gate shuts until they are dealt with.
 export function ambush(w: World, act: Act = 'hunters') {
+  if (w.level.aim) return // where a road has its rule, nothing else shuts the gate
   const h = w.hero, l = w.level, packs = comers(act, w.day, w.rnd), ways = l.waves.filter((v) => dist(v.at, h) > 170).sort((a, b) => dist(a.at, h) - dist(b.at, h)).slice(0, packs.length)
   if (!ways.length) return
   for (const [i, { at }] of ways.entries()) for (const kind of packs[i]) {

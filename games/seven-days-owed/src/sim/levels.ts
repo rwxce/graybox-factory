@@ -1,9 +1,9 @@
 // The places. Each is a short plan of clearings and the paths between them, carved out of solid ground,
 // then dressed: trees along the edges, one landmark to steer by, lights beside the path.
-import { TAU, TILE, blocked, clamp, sight, type Level, type Prop, type Thing, type Vec } from './core.ts'
+import { TAU, TILE, blocked, clamp, sight, type Aim, type AimKind, type Level, type Prop, type Thing, type Vec } from './core.ts'
 
 type Rnd = () => number
-type Room = { x: number; y: number; r: number; pack?: number; elite?: boolean; mark?: boolean; thing?: Thing['kind'] } // x, y, r in tiles; pack: how many monsters
+type Room = { x: number; y: number; r: number; pack?: number; elite?: boolean; mark?: boolean; thing?: Thing['kind']; spot?: number; from?: boolean } // x, y, r in tiles; pack: how many monsters
 type Plan = { w: number; h: number; rooms: Room[]; paths: [number, number][] } // the hero starts in the first room
 
 export const DAY_BIOME = ['village', 'graveyard', 'marsh', 'wood', 'crypt', 'moor', 'court'] // where the week has got to
@@ -15,7 +15,7 @@ const FIRST_MET: [string, number, number][] = [['ghoul', 1, 9], ['crawler', 1, 9
 const ELITES: [string, number][] = [['ghoul', 1], ['hound', 2], ['shieldbones', 4], ['stalker', 5], ['knight', 6]]
 const LIGHT = ['ghoul', 'crawler', 'hound']
 // A pack has one idea: a special kind leads it (today's newest more often than not), and simple ones fill it up.
-function pack(day: number, size: number, elite: boolean, rnd: Rnd): string[] {
+export function pack(day: number, size: number, elite: boolean, rnd: Rnd): string[] {
   const one = <T>(l: T[]) => l[Math.floor(rnd() * l.length)]
   const known = FIRST_MET.filter(([, d]) => d <= day), special = known.filter(([k]) => !LIGHT.includes(k)), fresh = special.filter(([, d]) => d >= day - 1)
   const out: string[] = []
@@ -68,6 +68,35 @@ function plan(kind: string, day: number, rnd: Rnd): Plan {
   if (kind === 'rescue') return { w: 80, h: 42, rooms: [{ x: 6, y: 10, r: 4.5 }, { x: 14, y: 29, r: 6, pack: n(5) }, { x: 31, y: 30, r: 6, pack: n(5) }, { x: 34, y: 11, r: 6, pack: n(5) }, { x: 51, y: 13, r: 6, pack: n(5) }, { x: 66, y: 19, r: 7.5, pack: n(5), elite: true, thing: 'captive', mark: true }, { x: 70, y: 34, r: 4, thing: 'exit' }], paths: [...road(7), [2, 4]] }
   if (kind === 'shrine') return { w: 74, h: 40, rooms: [{ x: 6, y: 30, r: 4.5 }, { x: 14, y: 11, r: 6, pack: n(5) }, { x: 28, y: 28, r: 6, pack: n(5) }, { x: 44, y: 17, r: 7.5, pack: n(5), thing: 'shrine', mark: true }, { x: 49, y: 32, r: 5.5, pack: n(4) }, { x: 64, y: 28, r: 6, pack: n(5), elite: e }, { x: 65, y: 10, r: 4, thing: 'exit' }], paths: [...road(7), [3, 5]] }
   return wilds(day, rnd)
+}
+
+// ---------- plans of the other week ----------
+// One shape for each rule, so the ground says what is going to happen. `big` is the open country; the rest are smaller. spot: a radius in pixels to stand in.
+function ruled(aim: AimKind, kind: string, day: number): Plan {
+  const big = kind === 'wilds', small = kind === 'smith' || kind === 'shrine', n = (k: number) => k + (day > 3 ? 1 : 0), thing = { cave: 'chest', smith: 'smith', rescue: 'captive', shrine: 'shrine' }[kind] as Thing['kind'] | undefined
+  if (aim === 'graves') { // a cross: every grave at the end of an arm
+    const w = big ? 88 : small ? 58 : 76, h = big ? 56 : small ? 40 : 50, r = small ? 5 : 6, at = (x: number, y: number, more: Partial<Room>): Room => ({ x: x * w, y: y * h, r, ...more })
+    const arms = [at(0.16, 0.25, {}), at(0.84, 0.76, {}), at(0.84, 0.25, {}), at(0.16, 0.76, {})].slice(0, big ? 4 : small ? 2 : 3).map((a, i) => ({ ...a, spot: 30, pack: n(i ? 4 : 3) }))
+    return { w, h, rooms: [at(0.5, 0.88, { r: 4 }), at(0.5, 0.48, { r: small ? 6.5 : 8, mark: true, thing, pack: big ? n(4) : undefined }), ...arms, at(0.5, 0.13, { r: 4, thing: 'exit' })], paths: [[0, 1], ...arms.map((_, i): [number, number] => [1, i + 2]), [1, arms.length + 2], ...(arms.length > 3 ? [[2, 5], [3, 4]] as [number, number][] : [])] }
+  }
+  if (aim === 'lantern') { // a causeway: one long narrow way
+    const k = big ? 6 : small ? 4 : 5, rooms: Room[] = [{ x: 6, y: 13, r: 4 }]
+    for (let i = 1; i <= k; i++) rooms.push({ x: 6 + i * 15.5, y: i % 2 ? 8.5 : 18, r: 4.5, pack: i < k || big ? n(i === 1 ? 3 : 4) : undefined, thing: i === k ? thing : undefined, mark: i === 2 })
+    rooms.push({ x: 14 + k * 15.5, y: 13, r: 4, thing: 'exit' }); return { w: 20 + Math.round(k * 15.5), h: 27, rooms, paths: rooms.slice(1).map((_, i) => [i, i + 1]) }
+  }
+  if (aim === 'chase') { // it forks and joins again: the short way through them, or the long way round
+    const w = big ? 104 : 82, h = big ? 50 : 44, at = (x: number, y: number, r: number, more: Partial<Room> = {}): Room => ({ x: x * w, y: y * h, r, ...more })
+    return { w, h, rooms: [at(0.06, 0.8, 4), at(0.17, 0.5, 5, { pack: n(3) }), at(0.35, 0.2, 5.5, { pack: n(4), thing: thing === 'smith' ? undefined : thing }), at(0.36, 0.8, 5, { pack: n(4) }), at(0.52, 0.5, 5.5, { pack: n(4), mark: true }), at(0.68, 0.82, 5, { pack: n(4) }), at(0.69, 0.18, 5, {}), at(0.93, 0.13, 4, { thing: 'exit' }), at(0.87, 0.52, 7, { pack: n(4), elite: true, thing: thing === 'smith' ? thing : undefined })], paths: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [4, 6], [5, 8], [6, 8], [8, 7]] }
+  }
+  if (aim === 'pair') { // two halls as far from each other as the place allows
+    const w = big ? 98 : small ? 66 : 84, h = 38, at = (x: number, y: number, r: number, more: Partial<Room> = {}): Room => ({ x: x * w, y, r, ...more })
+    return { w, h, rooms: [at(0.5, 32, 4), at(0.5, 19, 6, { mark: true, thing }), at(0.13, 24, 6, { pack: n(5), elite: true, from: true }), at(0.87, 24, 6, { pack: n(5), elite: true, from: true }), at(0.31, 10, 5, { pack: big ? n(4) : undefined }), at(0.69, 10, 5, { pack: small ? undefined : n(4) }), at(0.5, 6.5, 3.5, { thing: 'exit' })], paths: [[0, 1], [1, 2], [1, 3], [2, 4], [4, 1], [3, 5], [5, 1], [1, 6]] }
+  }
+  if (aim === 'hold') { // one great clearing, and a way in from every side
+    const w = big ? 66 : 58, h = big ? 50 : 44, at = (x: number, y: number, r: number, more: Partial<Room> = {}): Room => ({ x: x * w, y: y * h, r, ...more })
+    return { w, h, rooms: [at(0.5, 0.9, 4), at(0.5, 0.52, big ? 12 : 10.5, { spot: 88, thing }), at(0.11, 0.2, 4.5, { from: true, pack: n(3) }), at(0.89, 0.2, 4.5, { from: true }), at(0.11, 0.84, 4.5, { from: true }), at(0.89, 0.84, 4.5, { from: true, pack: big ? n(4) : undefined }), at(0.5, 0.12, 4, { thing: 'exit' })], paths: [[0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6]] }
+  }
+  return { w: 44, h: 28, rooms: [{ x: 6, y: 20, r: 4 }, { x: 22, y: 14, r: 7.5, thing, mark: true }, { x: 38, y: 13, r: 4, thing: 'exit' }], paths: [[0, 1], [1, 2]] } // calm: a yard with a fire in it
 }
 
 // ---------- dressing ----------
@@ -151,7 +180,7 @@ function paint(g: Yard, spine: Vec[], rnd: Rnd) {
 
 // ---------- can you get there? ----------
 // Every spot a body of that radius can stand on, walking from the start, on a grid of half tiles.
-function flood(l: Level, r: number) { // steps from the start to every cell, -1 where nobody gets
+export function flood(l: Level, r: number) { // steps from the start to every cell, -1 where nobody gets
   const S = TILE / 2, w = l.w * 2, h = l.h * 2, seen = new Int32Array(w * h).fill(-1), solids = l.props.filter((p) => p.solid)
   const free = (i: number) => { const x = (i % w) * S, y = Math.floor(i / w) * S; return !blocked(l, x, y, r) && !solids.some((p) => Math.hypot(p.x - x, p.y - y) < p.solid + r) }
   const from = Math.round(l.start.y / S) * w + Math.round(l.start.x / S), todo = [from]; seen[from] = 0
@@ -180,10 +209,10 @@ export function wayTo(l: Level, to: Vec, r = 7) {
 const crossable = (l: Level) => { const to = reachable(l); return l.things.every((t) => to(t) < Infinity) && l.waves.every((v) => to(v.at) < Infinity) }
 
 // ---------- putting it together ----------
-export function makeLevel(kind: string, day: number, rnd: Rnd): Level {
+export function makeLevel(kind: string, day: number, rnd: Rnd, aim: AimKind | '' = ''): Level {
   if (kind.startsWith('lair:')) return lair(kind, kind.slice(5), rnd)
-  for (let i = 0; i < 6; i++) { const l = place(kind, day, rnd); if (crossable(l)) return l }
-  const l = place(kind, day, rnd); l.props = l.props.filter((p) => !p.solid) // the ground alone is always joined up
+  for (let i = 0; i < 6; i++) { const l = place(kind, day, rnd, aim); if (crossable(l)) return l }
+  const l = place(kind, day, rnd, aim); l.props = l.props.filter((p) => !p.solid) // the ground alone is always joined up
   return l
 }
 
@@ -192,9 +221,10 @@ const prop = (kind: string, x: number, y: number): Prop => ({ kind, x: Math.roun
 // A place at the foot of the wall above this room, in the middle of it: where a gate belongs.
 function underWall(g: Yard, r: Room): Vec { let x = Math.floor(r.x), y = Math.floor(r.y); while (!g.solid[(y - 1) * g.w + x]) y--; return { x: x * TILE + 8, y: y * TILE + 12 } }
 
-function place(kind: string, day: number, rnd: Rnd): Level {
-  const biome = kind === 'cave' ? 'crypt' : DAY_BIOME[clamp(day, 1, 7) - 1], built = BUILT.has(biome), p = plan(kind, day, rnd)
-  if (kind !== 'smith' && rnd() < 0.5) for (const r of p.rooms) r.y = p.h + 1 - r.y // the same plan upside down is another place
+function place(kind: string, day: number, rnd: Rnd, aim: AimKind | ''): Level {
+  const biome = kind === 'cave' ? 'crypt' : DAY_BIOME[clamp(day, 1, 7) - 1], built = BUILT.has(biome), p = aim ? ruled(aim, kind, day) : plan(kind, day, rnd)
+  if ((aim ? aim !== 'graves' && aim !== 'hold' && aim !== 'pair' : kind !== 'smith') && rnd() < 0.5) for (const r of p.rooms) r.y = p.h + 1 - r.y // the same plan upside down is another place
+  if (aim && aim !== 'calm' && rnd() < 0.5) for (const r of p.rooms) r.x = p.w - r.x // and so is one that you enter from the right
   const g = yard(p.w, p.h), spine: Vec[] = []
   for (const r of p.rooms) digRoom(g, r, built, rnd)
   for (const r of p.rooms) if (r.pack) dig(g, (x, y) => Math.hypot(x - r.x, y - r.y) < 4.3) // room for every monster to stand where enter() drops it
@@ -208,11 +238,12 @@ function place(kind: string, day: number, rnd: Rnd): Level {
   }
   const waves = p.rooms.filter((r) => r.pack).map((r) => ({ at: px(r), r: 150, foes: pack(day, Math.min(7, r.pack! + (r.elite ? 1 : 0)), !!r.elite, rnd), woken: false }))
 
-  const props: Prop[] = [], line = spine.map((s) => ({ x: s.x * TILE, y: s.y * TILE })), dress = DRESS[biome]
+  const props: Prop[] = [], spots = p.rooms.filter((r) => r.spot).map((r) => ({ ...px(r), r: r.spot!, n: 0, next: 1.5, done: false })), line = spine.map((s) => ({ x: s.x * TILE, y: s.y * TILE })), dress = DRESS[biome]
   const put = (k: string, x: number, y: number, gap = 6) => { // refuses anything that would stand in the way
     const s = SHAPE[k].solid
     if (blocked(g as Level, x, y, Math.max(s, 5))) return false
     if (things.some((t) => Math.hypot(t.x - x, t.y - y) < 24 + s) || props.some((q) => Math.hypot(q.x - x, q.y - y) < gap + s + q.solid)) return false
+    if (s && spots.some((q) => Math.hypot(q.x - x, q.y - y) < Math.min(q.r, 60) + s)) return false
     if (s && (Math.hypot(start.x - x, start.y - y) < 34 + s || line.some((q) => Math.hypot(q.x - x, q.y - y) < 14 + s) || waves.some((v) => Math.hypot(v.at.x - x, v.at.y - y) < 54 + s))) return false
     props.push(prop(k, x, y)); return true
   }
@@ -221,6 +252,8 @@ function place(kind: string, day: number, rnd: Rnd): Level {
   if (kind === 'smith') { const y = things.find((t) => t.kind === 'smith')!; stand([['brazier', -30, -4], ['barrel', 30, -8], ['barrel', 42, 0], ['cart', 60, -20], ['lamp', -50, 26]], y) }
   if (kind === 'rescue') { const c = things.find((t) => t.kind === 'captive')!; stand([['brazier', -30, 0], ['brazier', 30, 0], ['bones', -16, 18], ['bones', 20, 14]], c) }
   if (kind === 'shrine') { const c = things.find((t) => t.kind === 'shrine')!; stand([...circle('candle', 8, 28), ['pillar', -44, -4], ['pillar', 44, -4]], c) }
+  if (aim === 'graves') for (const s of spots) { props.push(prop('grave', s.x, s.y - 8)); stand([['candle', -20, -6], ['candle', 20, -6], ['bones', -14, 18], ['cross', -34, -16], ['cross', 34, -16]], s) }
+  if (aim === 'hold') { const s = spots[0]; if (!things.some((t) => t.x === s.x && t.y === s.y)) props.push(prop('brazier', s.x, s.y)); stand(circle('rock', 10, s.r + 22, 0.3), s) }
   if (day === 1) stand([['grave', -18, -40], ['candle', -4, -32], ['bones', -28, -28]], start) // where the hero climbed out
   for (let i = 12; i < line.length - 1; i += 24) { // a light every eight tiles or so, always beside the way
     const a = Math.atan2(line[i + 1].y - line[i].y, line[i + 1].x - line[i].x) + (rnd() < 0.5 ? 1 : -1) * Math.PI / 2, d = 19 + SHAPE[dress.post].solid
@@ -232,7 +265,19 @@ function place(kind: string, day: number, rnd: Rnd): Level {
     const list = wall ? dress.edge : dress.open, lush = Math.sin(x * 0.7) * Math.cos(y * 0.6) > -0.2 // grows in clumps
     if (rnd() < (wall ? (lush ? dress.thick : 0.08) : lush ? 0.05 : 0.01)) put(list[Math.floor(rnd() * list.length)], x * TILE + 4 + rnd() * 8, y * TILE + 6 + rnd() * 6)
   }
-  return { place: kind, biome, w: g.w, h: g.h, solid: g.solid, ground: paint(g, spine, rnd), props, things, start, waves }
+  const l: Level = { place: kind, biome, w: g.w, h: g.h, solid: g.solid, ground: paint(g, spine, rnd), props, things, start, waves }
+  if (aim) l.aim = aimOf(aim, kind, l, spots, line, p.rooms.filter((r) => r.from).map(px))
+  return l
+}
+
+function aimOf(kind: AimKind, where: string, l: Level, spots: Aim['spots'], line: Vec[], from: Vec[]): Aim {
+  const a: Aim = { kind, spots, way: from, n: 0, need: 0, t: 0, out: 0, tick: 0, tick2: 5, fallen: '', done: false }, small = where === 'smith' || where === 'shrine'
+  if (kind === 'graves') a.need = 5
+  if (kind === 'pair') a.need = where === 'wilds' ? 3 : small ? 1 : 2
+  if (kind === 'hold') a.need = where === 'wilds' ? 60 : small ? 36 : 45
+  if (kind === 'lantern') { a.way = line.filter((_, i) => i % 4 === 0); a.spots = [{ x: l.start.x, y: l.start.y, r: 92, n: 0, next: 4, done: false }] }
+  if (kind === 'chase') { a.n = -160; a.need = reachable(l)(l.waves[l.waves.length - 1].at) }
+  return a
 }
 
 // ---------- the seven lairs ----------

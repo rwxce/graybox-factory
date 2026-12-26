@@ -8,6 +8,7 @@ import { away, bodyCentre, facing, feet } from './body.ts'
 import { CARDS, FOES, SKILLS, WEAPONS, shotEnds } from './content.ts'
 import { answer, arrive, dawn, further } from './days.ts'
 import { makeLevel } from './levels.ts'
+import { fell, stepAim } from './roads.ts'
 import './classes/warrior.ts'
 import './classes/mage.ts'
 import './classes/archer.ts'
@@ -26,7 +27,8 @@ export const CLASSES: Record<ClassId, { hp: number; maxFuel: number; start: stri
 export const newWeapon = (id: string): Weapon => ({ id, forge: 0, traits: [], great: false })
 export const xpFor = (level: number) => tune.xpNeed + tune.xpStep * (level - 1)
 
-export function createWorld(cls: ClassId, seed = 1): World {
+// varied: the week in which every road has a rule of its own (roads.ts). It stays with the week, in its save too.
+export function createWorld(cls: ClassId, seed = 1, varied = false): World {
   const c = CLASSES[cls]
   const hero: Hero = {
     cls, x: 0, y: 0, vx: 0, vy: 0, r: 6, aim: 0, hp: c.hp, maxHp: c.hp, fuel: cls === 'mage' ? c.maxFuel : 0, maxFuel: c.maxFuel,
@@ -36,7 +38,7 @@ export function createWorld(cls: ClassId, seed = 1): World {
   const rnd = rng(seed)
   const w: World = {
     rnd, seed, time: 0, nextId: 1, day: 1, step: 0, phase: 'play', ending: '', mode: 'place', hero, foes: [], shots: [], zones: [], corpses: [], pickups: [],
-    level: makeLevel('wilds', 1, rnd), choice: null, queue: [], souls: [], places: [], flags: {}, events: [], slow: 0, cleared: false,
+    level: makeLevel('wilds', 1, rnd), choice: null, queue: [], souls: [], places: [], flags: varied ? { varied: 1 } : {}, events: [], slow: 0, cleared: false,
     stats: { kills: 0, deaths: 0, damage: 0, taken: 0, lastDecision: 0, maxIdle: 0, minutes: 0 },
   }
   enter(w); recalc(w); dawn(w)
@@ -113,7 +115,7 @@ export function step(w: World, inp: Input) {
   }
   const dt = w.slow > 0 ? STEP * 0.35 : STEP
   w.slow = Math.max(0, w.slow - STEP); w.time += STEP; w.stats.minutes = w.time / 60
-  stepHero(w, inp, dt); stepFoes(w, dt); stepShots(w, dt); stepZones(w, dt); stepLoot(w, inp, dt)
+  stepHero(w, inp, dt); stepFoes(w, dt); stepShots(w, dt); stepZones(w, dt); stepLoot(w, inp, dt); if (!w.choice) stepAim(w)
   clearPresses(inp)
   if (w.hero.hp <= 0) died(w)
 }
@@ -248,6 +250,7 @@ function killed(w: World, f: Foe) {
     for (const o of w.foes) if (o.team === 'foe' && o !== f) o.hp = 0
     drop(w, 'relic', f, 1); gainXp(w, d.xp); w.souls.push(f.kind); w.flags.soul = 1 // days.ts goes on once the relic is picked up
   }
+  if (w.level.aim) return fell(w, f)
   if (w.cleared || w.foes.some((o) => o.team === 'foe' && o.hp > 0)) return
   if (w.flags.more > 0) further(w)
   if (!w.foes.some((o) => o.team === 'foe' && o.hp > 0)) { w.cleared = true; for (const t of w.level.things) t.open = true; emit(w, 'clear', h) }

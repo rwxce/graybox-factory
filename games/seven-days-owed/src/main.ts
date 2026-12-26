@@ -5,7 +5,7 @@ import { EVENTS } from './events.ts'
 import { inp, releaseInput, setupInput } from './input.ts'
 import { clearSave, hasSave, load, save } from './save.ts'
 import { Bot } from './sim/autopilot.ts'
-import { STEP, type ClassId, type Input, type World } from './sim/core.ts'
+import { STEP, newInput, type ClassId, type Input, type World } from './sim/core.ts'
 import { createWorld, enter, recalc, snapshot, step } from './sim/sim.ts'
 import { makeLevel } from './sim/levels.ts'
 import { settings } from './settings.ts'
@@ -21,14 +21,20 @@ const SAVE_EVERY = 5000, SAFE = 2 // fixed: ms of play between two saves; second
 const keep = () => { if (inRun && !frozen) { save(world); savedAt = performance.now() } }
 
 const ui = createUi(document.getElementById('ui')!, {
-  play: (cls) => begin(createWorld(cls, (Date.now() & 0xffffff) | 1)),
+  play: (cls) => begin(from(createWorld(cls, (Date.now() & 0xffffff) | 1, settings.varied))),
   resume: () => lock(),
   hasSave, load: () => { const w = load(createWorld('warrior', 7)); if (w) { recalc(w); w.hero.safe = Math.max(w.hero.safe, SAFE); begin(w) } },
-  restart: () => begin(createWorld(world.hero.cls, world.seed + 1)),
+  restart: () => begin(createWorld(world.hero.cls, world.seed + 1, !!world.flags.varied)),
   quit: () => { keep(); inRun = false; releaseInput(); release() },
   choose: (i) => { inp.choose = i }, menu: () => pause(),
   sound: (k) => sound.ui(k), mute: () => { sound.toggle() },
 })
+// ?road=4 starts on that road, with a hero grown the way the scripted player is by then: to judge one road without playing the ones before.
+function from(w: World) {
+  const day = Math.max(1, Math.min(7, Number(new URLSearchParams(location.search).get('road')) || 1)); if (day < 2) return w
+  const b = new Bot('decent', w.seed), i = newInput(); for (let n = 0; n < 9e5 && w.day < day && w.phase === 'play'; n++) { b.drive(w, i); step(w, i); w.events.length = 0 }
+  return w
+}
 function begin(w: World) { world = w; inRun = true; ended = false; frozen = false; acc = 0; releaseInput(); ui.close(); lock() }
 const touch = () => document.body.classList.contains('touch')
 function lock() { if (!bot && !touch()) grab() }
@@ -65,7 +71,7 @@ declare global { interface Window { __game: any } }
 window.__game = {
   get state() { return { ready: true, screen: ui.screen, ...snapshot(world) } },
   get world() { return world },
-  start(cls: ClassId = 'warrior', seed = 7) { begin(createWorld(cls, seed)) },
+  start(cls: ClassId = 'warrior', seed = 7, varied = settings.varied) { begin(createWorld(cls, seed, varied)) },
   setInput: (p: Partial<Input>) => { Object.assign(inp, p) },
   // Test help: put the hero in a place at once.   go('lair:stag', 7)
   go(place: string, day = world.day) { world.day = day; world.choice = null; world.queue = []; world.mode = place.startsWith('lair:') ? 'lair' : 'place'; world.level = makeLevel(place, day, world.rnd); enter(world) },

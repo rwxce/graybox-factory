@@ -1,6 +1,7 @@
 // Plays whole weeks with the scripted player in Node and prints one line of JSON, for dev/tune.mjs.
 //   node dev/measure.mjs [class|all] [seeds] [novice|decent] [--table]
 //        --try foeHealth=2,dayGrowth=0.4      with other numbers from tuning.json, without changing the file
+//        --varied    the week where every road has a rule of its own
 //   node dev/measure.mjs weapons [seeds] [novice|decent]      each weapon alone against one great monster and one cave
 // Minutes include the seconds a person spends reading the panels; the world's own clock stands still meanwhile.
 import { STEP, newInput } from '../src/sim/core.ts'
@@ -21,7 +22,7 @@ const mid = (l) => { const s = l.filter((x) => x !== undefined && !Number.isNaN(
 const mean = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : NaN)
 
 function week(cls, seed) {
-  const w = createWorld(cls, seed), bot = new Bot(skill, seed), inp = newInput(), days = [], bosses = {}, wounds = new Map(), levels = [], stay = {}, falls = {}
+  const w = createWorld(cls, seed, given.includes('--varied')), bot = new Bot(skill, seed), inp = newInput(), days = [], bosses = {}, wounds = new Map(), levels = [], stay = {}, falls = {}
   let played = 0, lairAt = null, error = '', fight = 0
   const day = () => (days[w.day - 1] ??= { played: 0, clock: 0, deaths: 0, dealt: 0, fight: 0, level: 0, common: [], elite: [], boss: 0 })
   try {

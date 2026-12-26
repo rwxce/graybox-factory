@@ -18,11 +18,11 @@ export function createHud() {
   const fuel = board(FUEL, 10, 'fuel'), xpFill = el('i'), level = el('span'), xp = el('div', 'xp', level, el('div', 'bar', xpFill))
   const candles = el('div', 'candles'), sky = board(SKY[0], SKY[1], 'sky'), hour = el('span', 'hour'), gold = el('span'), ore = el('span'), relics = el('span')
   const bossName = el('b'), bossFill = el('i'), bossTrail = el('u'), boss = el('div', 'boss', bossName, el('div', 'bar', bossTrail, bossFill))
-  const weapons = el('div', 'weapons'), skills = el('div', 'skills'), prompt = el('div', 'prompt'), banner = el('div', 'banner'), note = el('div', 'note')
+  const weapons = el('div', 'weapons'), skills = el('div', 'skills'), prompt = el('div', 'prompt'), banner = el('div', 'banner'), note = el('div', 'note'), aim = el('div', 'aim')
   banner.setAttribute('role', 'status')
   const swapIcon = el('span', 'ic'), blade = el('span', 'ic'), strike = control('attack', t('touch.attack'), blade), use = control('use', t('touch.use'), pic('hand')), swap = control('swap', t('touch.swap'), swapIcon)
   const touch = el('div', 'touchpad', el('div', 'stick l', el('i')), el('div', 'stick r', el('i')), strike, control('roll', t('touch.roll'), pic('roll')), control('guard', t('touch.guard'), pic('shield')), swap, use)
-  const root = el('div', 'hud', el('div', 'tl', hp, fuel, xp), el('div', 'tr', el('div', 'clock', candles, el('div', 'sun', sky, hour)), el('div', 'purse', pic('gold'), gold, pic('ore'), ore, pic('relic'), relics)), boss, weapons, skills, prompt, banner, note, touch)
+  const root = el('div', 'hud', el('div', 'tl', hp, fuel, xp), el('div', 'tr', el('div', 'clock', candles, el('div', 'sun', sky, hour)), el('div', 'purse', pic('gold'), gold, pic('ore'), ore, pic('relic'), relics)), boss, weapons, skills, prompt, banner, note, aim, touch)
 
   let seen: Record<string, unknown> = {}, bannerT = 0, fresh = 0, last: World | null = null
   const on = (k: string, v: unknown, f: () => void) => { if (seen[k] !== v) { seen[k] = v; f() } }
@@ -49,7 +49,10 @@ export function createHud() {
       const late = w.mode === 'lair', steps = w.places.length
       on('sky', w.step + '/' + steps + w.mode, () => { drawSky(sky, 1 - w.step / steps, late, false); hour.textContent = `${Math.min(steps, w.step + 1)}/${steps}`; hour.title = t('hud.step') })
       on('late', late, () => { root.classList.toggle('late', late); if (late) say2(t('note.dusk'), true) })
-      on('clear', w.cleared, () => { if (w.cleared && w.mode === 'place') say2(t('note.clear')) })
+      // The rule of this road, and how much of it is left, while it lasts.
+      const a = w.mode === 'place' && !w.choice ? w.level.aim : undefined, rule = a && !a.done ? a.kind : '', of = !a ? '' : a.kind === 'graves' ? `${a.spots.filter((s) => s.done).length}/${a.spots.length}` : a.kind === 'pair' ? `${a.n}/${a.need}` : a.kind === 'hold' ? `${Math.ceil(a.need - a.spots[0].n)} s` : a.kind === 'lantern' ? `${Math.floor((a.n / Math.max(1, a.way.length - 1)) * 100)} %` : ''
+      on('aim', rule + of, () => { aim.classList.toggle('on', !!rule); if (rule) aim.replaceChildren(el('b', '', t('aim.' + rule)), of ? el('span', '', of) : '') })
+      on('clear', w.cleared, () => { if (w.cleared && w.mode === 'place' && w.level.aim?.kind !== 'calm') say2(t('note.clear')) })
 
       const b = w.foes.find((f) => f.boss && f.hp > 0)
       on('boss', b?.kind ?? '', () => { boss.classList.toggle('on', !!b); if (b) bossName.textContent = t('foe.' + b.kind) })

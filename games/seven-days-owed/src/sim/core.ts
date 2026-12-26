@@ -69,11 +69,16 @@ export type Pickup = { id: number; kind: 'gold' | 'ore' | 'heart' | 'weapon' | '
 export type Prop = { kind: string; x: number; y: number; solid: number; light?: number } // x,y = its foot; solid = radius, 0 none
 export type Thing = { kind: 'chest' | 'exit' | 'smith' | 'captive' | 'shrine'; x: number; y: number; used: boolean; open: boolean } // press E
 
+// What opens the gate of a place in the other week (roads.ts). spots: where to stand; way: a line to walk, or where they come from.
+export type AimKind = 'graves' | 'lantern' | 'chase' | 'pair' | 'hold' | 'calm'
+export type Aim = { kind: AimKind; spots: { x: number; y: number; r: number; n: number; next: number; done: boolean }[]; way: Vec[]; n: number; need: number; t: number; out: number; tick: number; tick2: number; fallen: string; done: boolean }
+
 export type Level = {
   place: string; biome: string; w: number; h: number // in tiles
   solid: Uint8Array; ground: Uint8Array // ground: index in the biome's tiles
   props: Prop[]; things: Thing[]; start: Vec
   waves: { at: Vec; r: number; foes: string[]; woken: boolean }[] // a pack wakes when the hero is within r
+  aim?: Aim
 }
 
 export type Option = { id: string; label: string; sub?: string; icon?: string; cost?: string; off?: boolean; back?: boolean; args?: Record<string, string | number> }

@@ -7,6 +7,7 @@ import {
 import { away, bodyCentre } from './body.ts'
 import { SKILLS, WEAPONS } from './content.ts'
 import { PRICE } from './days.ts'
+import { depth, depths } from './roads.ts'
 import { tune } from '../tuning.ts'
 
 export type Skill = 'novice' | 'decent'
@@ -86,7 +87,7 @@ export class Bot {
   ground: Ground | null = null; threats = new Map<number, Threat>(); shots = new Map<number, { seen: number; missed: boolean }>()
   plan: Plan = { x: 0, y: 0, roll: false, hits: 0, calm: 9 }; next = 0; off = 0; offT = 0; targetId = 0; held = 0; hold = 0; durs: Record<string, number> = {}
   choice: Choice | null = null; thinkT = 0; over = new Set<string>()
-  lost = { x: 0, y: 0, t: 0, until: 0 }; stuck = { x: 0, y: 0, t: 0, until: 0, aim: 0 }; side = 1; sideT = 0; flurry = 0; lull = 0; swapT = 0; 
+  lost = { x: 0, y: 0, t: 0, until: 0 }; stuck = { x: 0, y: 0, t: 0, until: 0, aim: 0 }; side = 1; sideT = 0; flurry = 0; lull = 0; swapT = 0; left = 0
   // fond: a weapon it always prefers, to measure that one
   constructor(skill: Skill = 'decent', seed = 1, fond = '') { this.fond = fond; this.skill = skill; this.rnd = rng(seed * 7919 + 17) }
 
@@ -100,7 +101,7 @@ export class Bot {
     if (w.time >= this.offT) { this.offT = w.time + 0.25 + this.rnd() * 0.3; this.off = (this.rnd() + this.rnd() - 1) * me.aim }
     if (h.attack) this.durs[h.weapons[h.slot].id] = h.attack.dur
 
-    const target = this.target(w), errand = this.errand(w, target)
+    const target = this.target(w), errand = this.duty(w, target) ?? this.errand(w, target)
     const def = WEAPONS[h.weapons[h.slot].id], d = target ? Math.max(0, away(h, target) - target.r) : 999
     const s: Scene = {
       target, d, tough: !!target && (target.boss || target.elite || target.kind === 'knight'), calm: this.plan.calm, open: !!target && (target.stun > 0 || ['tired', 'pant', 'spent', 'rage'].includes(target.state)),
@@ -112,7 +113,7 @@ export class Bot {
 
     if (this.shield(w, inp)) return
     if (w.time > this.flurry + 1.6 + this.lull) { this.flurry = w.time; this.lull = me.rest * (0.5 + this.rnd()) }
-    if (target && !errand && h.roll <= 0 && (w.time - this.flurry > this.lull || s.open || guarded)) this.fight(w, inp, s, guarded)
+    if (target && (!errand || errand.fight) && h.roll <= 0 && (w.time - this.flurry > this.lull || s.open || guarded)) this.fight(w, inp, s, guarded)
     if (h.cls === 'necromancer' && !inp.roll && inp.skill < 0) this.raise(w, inp)
     if (errand?.use && dist(h, errand.at) < errand.reach && !h.attack) { // a found weapon takes the place of the one in hand: hold the worse one
       if (errand.weapon && h.weapons.length > 1 && this.value(h.weapons[h.slot]) > this.value(h.weapons[1 - h.slot])) inp.swap = true
@@ -140,11 +141,40 @@ export class Bot {
   }
   crowd(w: World, at: Vec, r: number) { let n = 0; for (const f of w.foes) if (f.team === 'foe' && f.hp > 0 && away(at, f) < r + f.r) n++; return n }
 
+  // What the rule of this road asks of the feet right now, as the mark on the ground shows it. The hands go on fighting meanwhile.
+  duty(w: World, target: Foe | null): { at: Vec; reach: number; use: boolean; weapon?: boolean; fight?: boolean } | null {
+    const a = w.level.aim, h = w.hero; if (!a || a.done) return null
+    const stand = (at: Vec, reach = 4) => ({ at, reach, use: false, fight: true }), close = target?.awake ? dist(h, target) : 999
+    if (a.kind === 'graves') {
+      const g = a.spots.filter((s) => !s.done).sort((p, q) => dist(h, p) - dist(h, q))[0]; if (!g) return null
+      const on = dist(h, g) < g.r, many = this.crowd(w, h, 90); return on ? (many > 3 ? null : stand(this.beside(g, 18))) : close < 90 && many > 1 ? null : stand(this.beside(g, 18)) // thins them out first, then stands
+    }
+    if (a.kind === 'lantern') { const s = a.spots[0]; return dist(h, s) > s.r * 0.6 ? stand(this.beside(s, 6)) : null }
+    if (a.kind === 'hold') { const s = a.spots[0]; return dist(h, s) > s.r * 0.75 ? stand(this.beside(s, 26)) : null }
+    if (a.kind === 'chase') {
+      const guard = w.foes.find((f) => f.data.guard && f.hp > 0); if (!guard) return null
+      const lead = depth(w.level, depths(w.level), h) - a.n, gift = w.level.things.find((t) => t.kind !== 'exit' && t.open && !t.used)
+      if (gift && lead > 150 && dist(h, gift) < 260 && !this.over.has(gift.kind)) return { at: this.beside(gift, 14), reach: 12, use: true, fight: true }
+      return dist(h, guard) > 130 && (lead < 330 || close > 70) ? stand(guard) : null
+    }
+    if (a.kind === 'pair') { // brings the one that is nearly down to the other
+      if (target?.awake && target.data.bond && dist(h, target) > 230) this.left = target.id // it does not follow: no more leading, it falls where it is
+      if (target?.elite && target.data.bond && target.id !== this.left && target.hp < target.maxHp * 0.35) { const o = w.foes.find((f) => f.id === target.data.bond && f.hp > 0); if (o && dist(o, h) > 150) return stand(o) }
+      const last = a.spots[0] && w.foes.find((f) => f.id === a.spots[0].n); return last && dist(last, h) > 60 ? stand(last) : null
+    }
+    return null
+  }
+  beside(p: Vec, r: number) { const l = [Math.PI / 2, 0, Math.PI, -Math.PI / 2, 0.8, 2.3].map((a) => ({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r })); return l.find((q) => this.ground!.free(q.x, q.y)) ?? p }
+
   target(w: World): Foe | null {
+    const aim = w.level.aim, near = aim && !aim.done && aim.kind !== 'pair' && aim.kind !== 'chase' // whom the rule does not need, and sleeps far away, is left asleep
     const h = w.hero, reach = WEAPONS[h.weapons[h.slot].id].reach; let best: Foe | null = null, low = Infinity
     for (const f of w.foes) {
       if (f.team !== 'foe' || f.hp <= 0) continue
-      const d = dist(h, f); let s = d + (f.awake ? 0 : 300) + (f.data.hidden && d > 70 && !f.boss ? 500 : 0) // unseen: looked for only when nothing else is left
+      const d = dist(h, f); if (near && !f.awake && d > 110) continue
+      if (aim?.kind === 'chase' && !aim.done && !f.data.guard && (d > 100 || !f.awake)) continue
+      if (near && aim.kind === 'lantern' && dist(f, aim.spots[0]) > aim.spots[0].r + 60) continue
+      let s = d + (aim?.kind === 'pair' && !f.data.bond && d > 90 ? 260 : 0) + (f.data.bond && aim?.spots.length ? -200 : 0) + (f.awake ? 0 : 300) + (f.data.hidden && d > 70 && !f.boss ? 500 : 0) // unseen: looked for only when nothing else is left
       if (!sight(w.level, h, f)) s += 150
       if (f.boss) s += reach > 60 ? -20 : 40 // his helpers first, unless he is right here
       if (f.kind === 'cultist' || f.kind === 'wisp' || f.kind === 'bowbones') s -= 45
@@ -162,7 +192,7 @@ export class Bot {
   }
 
   // Something worth walking to that is not a fight.
-  errand(w: World, target: Foe | null): { at: Vec; reach: number; use: boolean; weapon?: boolean } | null {
+  errand(w: World, target: Foe | null): { at: Vec; reach: number; use: boolean; weapon?: boolean; fight?: boolean } | null {
     const h = w.hero, busy = !!target && target.awake && dist(h, target) < 230, boss = !!target?.boss
     let best: Pickup | null = null, bd = Infinity
     for (const p of w.pickups) {

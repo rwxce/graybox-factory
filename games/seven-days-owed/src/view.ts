@@ -3,6 +3,7 @@
 import { pointer, thumb } from './input.ts'
 import { TILE, clamp, dist, type Foe, type GameEvent, type Pickup, type Prop, type Thing, type World } from './sim/core.ts'
 import * as act from './view/actors.ts'
+import * as aims from './view/aims.ts'
 import { drift, over, water } from './view/air.ts'
 import { blit, loaded, look } from './view/assets.ts'
 import { createFx } from './view/fx.ts'
@@ -107,11 +108,13 @@ export function createView(canvas: HTMLCanvasElement): View {
     // shots and zones shine too, so they are drawn on the light map before it is used
     for (const z of w.zones) if (z.t >= z.warn && z.dmg > 0) { const ramp = z.team === 'foe' ? fire : hex(RAMP[element(z.kind)][1]), mid = z.shape === 'line' || z.shape === 'cone' ? 0.5 : 0; lights.add(z.x + Math.cos(z.aim) * z.r * mid, z.y + Math.sin(z.aim) * z.r * mid, Math.min(160, z.r * 1.4), ramp, 0.7) } else if (z.team === 'foe') lights.add(z.x, z.y, Math.min(120, z.r * 1.2), fire, 0.35 * (z.t / Math.max(0.01, z.warn)))
     for (const s of w.shots) act.shotLight(s, lights)
+    aims.shining(w, lights)
     for (const g of fx.glows) lights.add(g.x, g.y, g.r * (1 - (g.t / g.dur) * 0.4), g.c, 1 - g.t / g.dur)
     // the light falls on the floor now and on the bodies later: warnings go in between, at full strength
     const late = lights.map
     lights.end()
     c.globalCompositeOperation = 'multiply'; c.drawImage(late, 0, 0); c.globalCompositeOperation = 'source-over'
+    aims.floor(c, w, ox, oy, time)
     for (const z of w.zones) if (z.team === 'hero') drawZone(c, z, ox, oy, time)
     for (const z of w.zones) if (z.team === 'foe') drawZone(c, z, ox, oy, time)
     for (const s of smears) if (s.z.team === 'foe') drawSmear(c, s, ox, oy)
@@ -122,6 +125,7 @@ export function createView(canvas: HTMLCanvasElement): View {
     c.drawImage(body.canvas, 0, 0); c.drawImage(shine.canvas, 0, 0)
 
     // what is brighter than the night
+    aims.above(c, w, ox, oy, time)
     c.globalAlpha = 0.55; for (const z of w.zones) drawEdge(c, z, ox, oy); c.globalAlpha = 1
     for (const s of smears) if (s.z.team === 'hero') drawSmear(c, s, ox, oy)
     for (const s of w.shots) act.shot(c, s, w, fx)
@@ -140,7 +144,8 @@ export function createView(canvas: HTMLCanvasElement): View {
       c.drawImage(arrow(ramp, ((Math.round((a / Math.PI) * 8) % 16) + 16) % 16), Math.round(hx + Math.cos(a) * k) - 8, Math.round(hy + Math.sin(a) * k) - 8)
     }
     const exit = w.level.things.find((t) => t.kind === 'exit' && t.open && !t.used); if (exit) point(exit.x, exit.y - 20, 'teal')
-    let left = 0; for (const f of w.foes) if (f.team === 'foe' && f.hp > 0) left++
+    const to = aims.goal(w); if (to) point(to.at.x, to.at.y - 14, to.mine ? 'teal' : 'ember')
+    let left = w.level.aim && !w.level.aim.done ? 9 : 0; for (const f of w.foes) if (f.team === 'foe' && f.hp > 0) left++
     if (left > 0 && left <= 3) { const f = act.closest(w); if (f) point(f.x, f.y - 10, 'ember') }
     if (w.choice || w.phase !== 'play' || document.body.classList.contains('touch')) return // under a thumb there is no mark: the hero shows where it aims
     const x = clamp(Math.round(hx + pointer.x), 6, W - 7), y = clamp(Math.round(hy + 14 + pointer.y), 6, H - 7), gap = h.attack ? 4 : 3

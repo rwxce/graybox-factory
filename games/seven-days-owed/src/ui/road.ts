@@ -5,6 +5,7 @@ import { optionButton, type Panel } from './choice.ts'
 import { first } from './words.ts'
 import { board, el, INK, PICS, pic, size, stamp } from './dom.ts'
 import { BOSSES } from '../sim/days.ts'
+import { ruleOf } from '../sim/roads.ts'
 
 const W = 330, H = 112 // fixed: the drawn map, in art pixels
 type Spot = { x: number; y: number }
@@ -35,10 +36,10 @@ export function roadMap(w: World, c: Choice, pick: (i: number) => void): Panel {
   }))
   const map = el('div', 'map', land(w.day, spots, places)); map.style.setProperty('--n', String(places.length))
   places.forEach((p, i) => {
-    const here = i === w.step, e = el('div', 'spot' + (p.kind === 'lair' ? ' lair' : '') + (here ? ' here' : p.done ? ' past' : ''), pic(p.kind), el('span', 'tag', el('b', '', t('place.' + (p.kind === 'lair' ? p.id : p.kind))), here && el('i', '', t('map.here')), p.done && !here && el('i', '', t('map.done'))))
+    const here = i === w.step, e = el('div', 'spot' + (p.kind === 'lair' ? ' lair' : '') + (here ? ' here' : p.done ? ' past' : ''), pic(p.kind), el('span', 'tag', el('b', '', t('place.' + (p.kind === 'lair' ? p.id : p.kind))), ruleOf(w, i) && el('i', 'rule', t('aim.' + ruleOf(w, i))), here && !ruleOf(w, i) && el('i', '', t('map.here')), p.done && !here && el('i', '', t('map.done'))))
     e.style.setProperty('--x', String(spots[i].x)); e.style.setProperty('--y', String(spots[i].y)); map.append(e)
   })
   const buttons = c.options.map((o, i) => optionButton(o, i, 'btn', pick, t(o.label, o.args)))
-  const now = places[w.step], what = now ? first(['place.' + (now.kind === 'lair' ? 'lair' : now.kind) + '.d'], { biome: 'biome.' + w.level.biome }) : ''
+  const now = places[w.step], rule = ruleOf(w, w.step), what = rule ? t('rule.' + rule) : now ? first(['place.' + (now.kind === 'lair' ? 'lair' : now.kind) + '.d'], { biome: 'biome.' + w.level.biome }) : ''
   return { el: el('section', 'choice wide place', el('header', 'head', el('h2', '', title)), week, map, el('p', 'say', what), el('div', 'answers', ...buttons)) }
 }

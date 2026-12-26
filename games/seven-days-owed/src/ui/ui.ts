@@ -85,8 +85,9 @@ export function createUi(root: HTMLElement, hooks: UiHooks): Ui {
     title() {
       const name = el('h1', logo ? 'logo' : 'logo drawn')
       if (logo) { const i = el('img'); i.src = logo; i.alt = t('ui.title'); i.onload = () => i.style.setProperty('--w', String(i.naturalWidth)); name.append(i) } else name.append(t('ui.title'))
+      const which = () => `${t('ui.roads')}: ${t(settings.varied ? 'ui.roads.new' : 'ui.roads.today')}`, roads = button('btn small roads', null, () => { settings.varied = !settings.varied; saveSettings(); hooks.sound('press'); roads.textContent = which() }, which()) // the switch of the spike
       const save = hooks.hasSave(), play = act(t(save ? 'ui.newgame' : 'ui.play'), () => go('class'), 'class'), more = save && act(t('ui.continue'), () => hooks.load())
-      return screen('title', name, el('p', 'tagline', t('ui.tagline')), el('nav', 'menu', more, play, act(t('ui.settings'), () => go('settings'), 'settings'), act(t('ui.credits'), () => go('credits'), 'credits')))
+      return screen('title', name, el('p', 'tagline', t('ui.tagline')), el('nav', 'menu', more, play, act(t('ui.settings'), () => go('settings'), 'settings'), act(t('ui.credits'), () => go('credits'), 'credits')), roads)
     },
     class() {
       const list = el('div', 'classes'), arms = el('p', 'arsenal') // the four weapons of the class in focus, by name
