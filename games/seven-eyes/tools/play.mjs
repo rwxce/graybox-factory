@@ -1,9 +1,10 @@
 // A real browser plays the game with a mouse and with fingers.   node tools/play.mjs [night1|night2|night3|night4|menus|phone|save|zoom|strangers|reading|sizes|guide|blink|bucket]
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { createServer } from 'vite'
 const only = process.argv[2], bad = [], ok = [], server = await createServer({ server: { port: 0, strictPort: false }, logLevel: 'silent', cacheDir: `node_modules/.vite-play${only ? '-' + only : ''}` }); await server.listen()
 const URL_ = process.env.GAME_URL ?? `http://localhost:${server.httpServer.address().port}/`
-const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader'])] })
+const b = await quiet(chromium).launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader'])] })
 const check = (yes, what) => { (yes ? ok : bad).push(what); if (!yes) console.log('  FAILS:', what) }
 async function page(o = {}, qs = '?lang=ca') {
   const c = await b.newContext({ viewport: { width: 1280, height: 720 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(+(process.env.WAIT ?? 45000))
@@ -116,7 +117,7 @@ RUN.guide = async () => {
     let last = 0, talk = 0
     for (let i = 0; i < 160 && (await st(p)).mode !== 'verdict'; i++) {
       const s = await st(p)
-      if (s.mode === 'talk') { if (await p.evaluate(() => !document.querySelector('#bubble').hidden)) { await p.waitForTimeout(280); if (last && !talk++) await shot(50); const over = await p.evaluate(() => { const t = __game.table, k = document.querySelector('#kid').getBoundingClientRect(), box = document.querySelector('#kidbox').getBoundingClientRect(), size = Math.min(k.height * 0.93, box.width), b = document.querySelector('#bubble').getBoundingClientRect(), chin = k.bottom - size * 0.25; return document.querySelector('#bubble').hidden || b.left > box.right ? 0 : chin - b.top }); if (over > 4) bad.push(`the bubble covers ${Math.round(over)} px of the face`); await press(width / 2, height * 0.6) } else await p.waitForTimeout(100); continue }
+      if (s.mode === 'talk') { if (await p.evaluate(() => !document.querySelector('#bubble').hidden)) { await p.waitForTimeout(280); await p.evaluate(() => Promise.allSettled(document.querySelector('#bubble').getAnimations().map((a) => a.finished))); /* it covers the face while it grows, and a busy computer is late */ if (last && !talk++) await shot(50); const over = await p.evaluate(() => { const t = __game.table, k = document.querySelector('#kid').getBoundingClientRect(), box = document.querySelector('#kidbox').getBoundingClientRect(), size = Math.min(k.height * 0.93, box.width), b = document.querySelector('#bubble').getBoundingClientRect(), chin = k.bottom - size * 0.25; return document.querySelector('#bubble').hidden || b.left > box.right ? 0 : chin - b.top }); if (over > 4) bad.push(`the bubble covers ${Math.round(over)} px of the face`); await press(width / 2, height * 0.6) } else await p.waitForTimeout(100); continue }
       if (s.mode === 'tell') { await p.waitForTimeout(450); await press(...await middle('#card .btn')); await p.waitForTimeout(150); continue }
       if (s.mode !== 'look' || !s.guide) { await p.waitForTimeout(100); continue }
       if (s.guide !== last) { await p.waitForTimeout(450); await shot(s.guide)

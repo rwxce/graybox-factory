@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import {sail,encounter,dismiss} from './voyage.mjs'
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import {picture} from './shots.mjs'
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',hasTouch:true,isMobile:true,viewport:{width:390,height:780},reducedMotion:process.env.REDUCED?'reduce':'no-preference'})
  page.setDefaultTimeout(60000)

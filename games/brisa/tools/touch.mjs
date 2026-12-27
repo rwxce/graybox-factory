@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
-const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const b=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try{
 const p=await b.newPage({locale:'ca-ES',viewport:{width:390,height:844},isMobile:true,hasTouch:true})
 p.on('pageerror',console.error)

@@ -5,6 +5,7 @@
 //  4. checks a phone in portrait: the touch buttons show and nothing covers the minigame.
 // Screenshots go to shots/. Fails on any page error.
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { preview } from 'vite'
@@ -16,7 +17,7 @@ if (!url) {
   server = await preview({ preview: { port: 0 }, logLevel: 'error' })
   url = server.resolvedUrls.local[0]
 }
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 let failed = 0
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : '  ' + extra}`); if (!ok) failed++ }
 async function open(viewport, locale = 'ca-ES', touch = false) {

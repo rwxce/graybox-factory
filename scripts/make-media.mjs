@@ -8,6 +8,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { quiet } from "../skills/make-game/template/dev/quiet.mjs";
 import { preview } from "vite";
 import { testing } from "../skills/make-game/template/dev/scratch.mjs";
 
@@ -24,7 +25,7 @@ const data = (buffer, type) => `data:${type};base64,${buffer.toString("base64")}
 const logo = data(readFileSync(join(root, "docs/media/logo.png")), "image/png"); // square corners, 1024 px
 
 const server = onlyIcons ? null : await preview({ configFile: join(root, "vite.config.js"), preview: { port: PORT, strictPort: true } });
-const browser = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await quiet(chromium).launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
 const HIDE = `.topbar, footer, #demo .hud, #demo .gates, #demo .minimap, #demo .speedo, #demo .mode, #demo .attract,
   #demo .countdown, #demo .split, #demo .drift-meter { display: none !important }

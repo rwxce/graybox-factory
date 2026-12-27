@@ -1,8 +1,9 @@
 // Pictures of the running game, for whoever is building it.   node tools/peek.mjs <out folder> <script.mjs>|<case> [WxH]
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { mkdirSync } from 'node:fs'
 const [out, size = '1280x720', js = ''] = process.argv.slice(2), [w, h] = size.split('x').map(Number); mkdirSync(out, { recursive: true })
-const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] }), p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: w < 700 ? 2 : 1, hasTouch: w < 700 || h < 480, locale: process.env.LOCALE ?? 'ca-ES' })
+const b = await quiet(chromium).launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] }), p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: w < 700 ? 2 : 1, hasTouch: w < 700 || h < 480, locale: process.env.LOCALE ?? 'ca-ES' })
 // Without its socket the dev server cannot reload the page in the middle of somebody else's edit.
 await p.addInitScript(() => { window.WebSocket = class { addEventListener() {} removeEventListener() {} send() {} close() {} } })
 p.on('pageerror', (e) => console.log('ERROR', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('console', m.text()) })

@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { quiet } from "../../../skills/make-game/template/dev/quiet.mjs";
 import { createServer } from "vite";
 
 const root = join(import.meta.dirname, ".."), out = join(root, "shots/sound"), SR = 44100;
@@ -55,7 +56,7 @@ for (const [side, x] of [["left", -4], ["right", 4]]) jobs.push({ name: `side-${
 // ---- render, a few pages at a time, each its own process
 const server = await createServer({ root, configFile: false, logLevel: "error", server: { port: 0, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true }, cacheDir: `node_modules/.vite-listen-${process.pid}`, appType: "custom", plugins: [{ name: "listen", configureServer: (s) => () => s.middlewares.use((req, res) => { res.setHeader("content-type", "text/html"); res.end("<!doctype html><title>listen</title>"); }) }] });
 await server.listen();
-const url = `http://localhost:${server.httpServer.address().port}/listen`, browser = await chromium.launch();
+const url = `http://localhost:${server.httpServer.address().port}/listen`, browser = await quiet(chromium).launch();
 mkdirSync(out, { recursive: true });
 const wanted = only.length ? jobs.filter((j) => only.some((n) => j.name.startsWith(n))) : jobs, queue = [...wanted].sort((a, b) => b.seconds - a.seconds);
 let heard = [];

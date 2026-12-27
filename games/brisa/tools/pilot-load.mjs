@@ -1,10 +1,11 @@
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
 import {picture} from './shots.mjs'
 const server=await createServer({server:{host:'127.0.0.1',port:5193}})
 await server.listen()
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
  page.on('pageerror',err=>console.error(err.message.slice(0,120)))

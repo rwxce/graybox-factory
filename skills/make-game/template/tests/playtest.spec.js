@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 import { squashed } from "./squashed.js";
 
 test("an AI player collects every coin", async ({ page }, info) => {

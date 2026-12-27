@@ -52,7 +52,7 @@ test("eight buttons and the stick never touch, on small phones both ways up", as
 });
 
 test("the mouse is asked for once per start, kept through a choice, and a choice needs a whole click", async ({ page }) => {
-  // No headless browser grants the mouse. This stands in for Safari: only a request made inside a click is granted.
+  // The small headless browser refuses the mouse. This stands in for Safari: only a request made inside a click is granted.
   await open(page, `<canvas id="game" style="position:fixed;inset:0;width:100%;height:100%"></canvas>
     <div id="choice" hidden style="position:fixed;left:540px;top:300px"><button style="width:200px;height:120px">Card</button></div>
     <script type="module">
@@ -98,7 +98,7 @@ test("the mouse is asked for once per start, kept through a choice, and a choice
 });
 
 test("the way the mouse went while it was free never reaches the game, and a small first movement does", async ({ page }) => {
-  // No headless browser grants the mouse, so holding it is made up here. The movements are real ones.
+  // The small headless browser refuses the mouse, so holding it is made up here. The movements are real ones.
   await open(page, `<canvas id="game" style="position:fixed;inset:0;width:100%;height:100%"></canvas><script type="module">
     import { createMouse } from "/mouse.js";
     const canvas = document.getElementById("game");

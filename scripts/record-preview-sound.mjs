@@ -6,6 +6,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { quiet } from "../skills/make-game/template/dev/quiet.mjs";
 import { createServer } from "vite";
 import { scratch } from "../skills/make-game/template/dev/scratch.mjs";
 import { cards } from "./games.mjs";
@@ -167,7 +168,7 @@ for (const { slug, film } of cards()) {
 
 const wanted = process.argv.slice(2);
 const seconds = (file) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString());
-const browser = await chromium.launch({ args: [...(process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"]), "--autoplay-policy=no-user-gesture-required"] });
+const browser = await quiet(chromium).launch({ args: [...(process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"]), "--autoplay-policy=no-user-gesture-required"] });
 try {
   for (const [movie, { game, query = "", play }] of Object.entries(PREVIEWS)) {
     if (wanted.length && !wanted.includes(movie)) continue;

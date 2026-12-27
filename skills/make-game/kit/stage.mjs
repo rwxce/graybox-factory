@@ -4,6 +4,7 @@ import { existsSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { quiet } from "./quiet.mjs";
 
 export const SCREENS = { pc: [1280, 720], side: [844, 390], phone: [390, 844] };
 
@@ -21,7 +22,7 @@ export async function stage(needs) {
   const server = await createServer({ logLevel: "error", server: { port: 0, hmr: false, watch: null }, cacheDir });
   await server.listen();
   const base = `http://localhost:${server.httpServer.address().port}`;
-  const browser = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", `--use-angle=${{ darwin: "metal", win32: "d3d11", linux: "vulkan" }[process.platform] ?? "default"}`] });
+  const browser = await quiet(chromium).launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", `--use-angle=${{ darwin: "metal", win32: "d3d11", linux: "vulkan" }[process.platform] ?? "default"}`] });
   return {
     async open(screen = "pc") {
       const [width, height] = SCREENS[screen], touch = screen !== "pc";

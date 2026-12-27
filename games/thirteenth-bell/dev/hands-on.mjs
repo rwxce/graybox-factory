@@ -1,10 +1,11 @@
 // The fight with real input on the real graphics card: a held mouse and keys, then fingers on an emulated phone. Nothing is scripted
 // but the eyes: it reads the pose from the game's state, waits like a person, and presses real buttons.   node dev/hands-on.mjs [grey]
 import { chromium } from "@playwright/test";
+import { quiet } from "../../../skills/make-game/template/dev/quiet.mjs";
 import { createServer } from "vite";
 import { resolve } from "node:path";
 const grey = process.argv.includes("grey") ? "&grey" : "", server = await createServer({ root: resolve(import.meta.dirname, ".."), logLevel: "error", server: { port: 0, hmr: false, watch: null }, cacheDir: `node_modules/.vite-hands-${process.pid}` }); await server.listen();
-const base = `http://localhost:${server.httpServer.address().port}/?panel=0&seed=7${grey}`, browser = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal"] });
+const base = `http://localhost:${server.httpServer.address().port}/?panel=0&seed=7${grey}`, browser = await quiet(chromium).launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal"] });
 const look = (page) => page.evaluate(() => { const g = window.__game, w = g.world; if (!w) return null; const p = w.player, f = w.foes.filter((q) => !["gone", "spared", "ending"].includes(q.state)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return { mode: g.state.mode, wounds: w.wounds, spared: w.spared, outcome: w.outcome, embers: w.embers, counts: g.feel.counts, ms: g.frameMs, f: f && { state: f.state, kind: f.kind, left: f.length - f.t, t: f.t, missed: f.missed, d: Math.hypot(f.x - p.x, f.z - p.z), off: Math.atan2(Math.sin(Math.atan2(-(f.x - p.x), -(f.z - p.z)) - p.yaw), Math.cos(Math.atan2(-(f.x - p.x), -(f.z - p.z)) - p.yaw)) } }; });
 async function play(name, page, hands) {
   const errors = []; page.on("pageerror", (e) => errors.push(e.message)); await page.goto(base); await page.waitForFunction(() => window.__game?.state.ready); await hands.start(); await page.evaluate(() => window.__game.fight()); await page.waitForTimeout(120); await hands.ready?.();

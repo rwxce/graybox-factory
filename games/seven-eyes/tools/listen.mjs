@@ -1,9 +1,10 @@
 // The ears of whoever cannot hear: renders every sound of the game offline, measures it and fails what is silent, clipped, harsh or mistaken for another.
 //   npx vite --port 5207 --strictPort &   then   node tools/listen.mjs [folder for the wav files]
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const out = process.argv[2], url = process.env.GAME_URL ?? 'http://localhost:5207/', SR = 44100, bad = []
-const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', (e) => console.log('ERROR', e.message)); await p.routeWebSocket(/./, () => {}); /* somebody else saving a file must not reload the page */ await p.goto(url); await p.waitForFunction(() => window.__game)
+const b = await quiet(chromium).launch(), p = await b.newPage(); p.on('pageerror', (e) => console.log('ERROR', e.message)); await p.routeWebSocket(/./, () => {}); /* somebody else saving a file must not reload the page */ await p.goto(url); await p.waitForFunction(() => window.__game)
 const events = await p.evaluate(async () => { window.A = await import('/src/audio.ts'); return { names: (await import('/src/events.ts')).EVENTS, effects: A.demo.effects, carol: A.demo.carol } })
 if (out) mkdirSync(out, { recursive: true })
 async function render(name, seconds = 0, seed = 7) {

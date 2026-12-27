@@ -30,6 +30,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { testing } from "./scratch.mjs";
+import { quiet } from "./quiet.mjs";
 
 const HOME = join(testing(), "graybox-play"), DAY = 24 * 3600_000;
 const SCREENS = { phone: [390, 844], side: [844, 390], pc: [1280, 720] };
@@ -245,7 +246,7 @@ async function session(dir) {
   for (const m of Object.keys(own)) if (VERBS.includes(m.split(":")[0])) wrong(`${plan.moves}: "${m}" is already an action of every game, give it another name`);
   const url = plan.url ?? (await serveFolder(plan.root)) + encodeURI(plan.page);
   // The real graphics card, as look.mjs does.
-  browser = await playwright().chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", `--use-angle=${{ darwin: "metal", win32: "d3d11", linux: "vulkan" }[process.platform] ?? "default"}`] });
+  browser = await quiet(playwright().chromium).launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", `--use-angle=${{ darwin: "metal", win32: "d3d11", linux: "vulkan" }[process.platform] ?? "default"}`] });
   browser.on("disconnected", () => end("its browser was closed"));
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: plan.touch, isMobile: plan.touch, deviceScaleFactor: plan.touch ? 2 : 1, locale: plan.lang });
   page = await context.newPage();
@@ -588,7 +589,7 @@ async function close(id) {
 
 /** Pictures are put together by the browser, so nothing else has to be installed. */
 async function draw(html, out, run) {
-  const browser = await playwright().chromium.launch();
+  const browser = await quiet(playwright().chromium).launch();
   try { await compose(browser, html, out, run); } finally { await browser.close(); }
   console.log(out);
 }
