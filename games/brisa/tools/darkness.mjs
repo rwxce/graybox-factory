@@ -1,7 +1,8 @@
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
 
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try {
  for(const [stage,reduced] of [[0,false],[1,false],[1,true]]){
   const page=await browser.newPage({locale:'ca',hasTouch:true,viewport:{width:390,height:780},reducedMotion:reduced?'reduce':'no-preference'})

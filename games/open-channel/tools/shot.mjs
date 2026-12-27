@@ -2,8 +2,9 @@
 // node tools/shot.mjs name [chapter] [seconds] [js-to-eval]      (dev server on :5205, or GAME_URL)
 // SERIES=1,3,5 also saves name-1.png, name-3.png ... at those seconds. TURBO=n fast-forwards the game.
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 const [name = 'shot', chapter = '', seconds = '2', js = ''] = process.argv.slice(2)
-const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
 const p = await b.newPage({ locale: process.env.LOCALE || 'en-GB', viewport: { width: Number(process.env.W || 1280), height: Number(process.env.H || 720) }, hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH })
 const errors = []
 p.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message))

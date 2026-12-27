@@ -2,6 +2,7 @@
 // node tools/play.mjs [drive|hold|door|all]     Builds and serves dist/ itself unless GAME_URL is set.
 // Prints one JSON line per run: game minutes, ending, the five fears, errors. Fails on any error or missed fear.
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { execSync } from 'node:child_process'
 import { preview } from 'vite'
 const which = process.argv[2] || 'all'
@@ -19,7 +20,7 @@ if (!url) {
   server = await preview({ preview: { port: 0 }, logLevel: 'error' })
   url = server.resolvedUrls.local[0]
 }
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const results = []
 for (const name of which === 'all' ? Object.keys(PLANS) : [which]) {
   const p = await b.newPage({ viewport: { width: 640, height: 360 }, locale: process.env.LOCALE || 'ca-ES' })

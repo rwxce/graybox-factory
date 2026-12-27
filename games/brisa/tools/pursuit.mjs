@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca-ES',viewport:{width:1040,height:650}})
  page.setDefaultTimeout(30000)

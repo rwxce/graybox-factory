@@ -12,6 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
+import { quiet } from "../../../skills/make-game/template/dev/quiet.mjs";
 
 const [command, ...args] = process.argv.slice(2);
 const CRITERIA = ["reads", "palette", "light", "depth", "finish"];
@@ -41,7 +42,7 @@ async function shots(url, file) {
   const { out } = places(file);
   mkdirSync(out, { recursive: true });
 
-  const browser = await chromium.launch({
+  const browser = await quiet(chromium).launch({
     channel: "chromium",
     args: ["--enable-gpu", "--ignore-gpu-blocklist", `--use-angle=${ANGLE[process.platform] ?? "default"}`],
   });

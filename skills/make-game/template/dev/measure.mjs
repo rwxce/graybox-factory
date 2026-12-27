@@ -9,6 +9,7 @@
 //   expert    takes everything there is to take. `expertChooses` is in how many of their decisions, of 100, something had to be given up
 // When chance decides, one game says little: play a few hundred, without a browser if the rules run in Node.
 import { chromium } from "@playwright/test";
+import { quiet } from "./quiet.mjs";
 import { createServer } from "vite";
 
 const PLAYERS = {
@@ -20,7 +21,7 @@ const PLAYERS = {
 
 const server = await createServer({ logLevel: "error", server: { port: 0 } });
 await server.listen();
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await quiet(chromium).launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 try {
   let errors = 0;
   async function play(player) {

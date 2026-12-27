@@ -1,6 +1,7 @@
 // Plays FOSCA from the first dive to the surface with a simple pilot, to prove the game can be finished.
 // The pilot only presses keys, like a player: it steers at pearls until a beacon can be lit, then at the beacon.
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 // Without GAME_URL it builds the game and serves it itself.
 let url = process.env.GAME_URL
 if (!url) {
@@ -8,7 +9,7 @@ if (!url) {
   if (!process.env.NO_BUILD) execSync('npm run build', { cwd: root, stdio: 'inherit' })
   const server = await preview({ root, preview: { port: 0 }, logLevel: 'error' }); server.httpServer.unref(); url = server.resolvedUrls.local[0]
 }
-const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
 const p = await b.newPage({ locale: 'ca-ES', viewport: { width: 1100, height: 650 } })
 const errors = []
 p.on('pageerror', (e) => errors.push(e.message))

@@ -1,8 +1,9 @@
 // Dev helper: open the game, optionally warp somewhere, and save screenshots.
 // node tools/shot.mjs name [z] [lift] [seconds] [js-to-eval]
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 const [name = 'shot', z = '', lift = '12', seconds = '2', js = ''] = process.argv.slice(2)
-const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
 const p = await b.newPage({ locale: 'ca-ES', viewport: { width: Number(process.env.W || 1280), height: Number(process.env.H || 720) }, hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH })
 const errors = []
 p.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message))

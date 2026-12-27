@@ -1,8 +1,9 @@
 // Dev helper: start a chapter with the scripted player and print where it is every few game seconds.
 // node tools/trace.mjs chapter seconds [plan-json]
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 const [chapter = '0', seconds = '60', plan = '{"choices":{}}'] = process.argv.slice(2)
-const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 640, height: 360 } })
 p.on('pageerror', (e) => console.log('PAGEERROR', e.message))
 p.on('console', (m) => { if (m.type() === 'error') console.log('ERR', m.text().slice(0, 300)) })

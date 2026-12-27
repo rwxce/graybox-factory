@@ -2,13 +2,14 @@
 // "the hand 3000 px away" is what only a simulated mouse can do: lie far outside the screen when the page takes it again.
 // Trusted mouse events and a real pointer lock in Chromium.   node tools/mousejump.mjs
 import { chromium } from "@playwright/test";
+import { quiet } from "../../../skills/make-game/template/dev/quiet.mjs";
 import { createServer } from "vite";
 import { resolve } from "node:path";
 import { rmSync } from "node:fs";
 const root = resolve(import.meta.dirname, ".."), server = await createServer({ root, logLevel: "error", server: { port: 0, hmr: false, watch: null }, cacheDir: `node_modules/.vite-mouse-${process.pid}` }); await server.listen(); // its own, or somebody saving a file reloads the page
 const url = `http://localhost:${server.httpServer.address().port}/`, args = ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])];
 let bad = 0;
-await Promise.all([["map, Tab", ["Tab"], ["Tab"]], ["map, Escape", ["Tab"], ["Escape"]], ["map, click", ["Tab"], "click"], ["pause, click", ["Escape"], "click"]].map(async ([how, open, close]) => { const b = await chromium.launch({ channel: "chromium", args }); for (const far of [0, 3000]) for (const wait of [30, 2500]) {
+await Promise.all([["map, Tab", ["Tab"], ["Tab"]], ["map, Escape", ["Tab"], ["Escape"]], ["map, click", ["Tab"], "click"], ["pause, click", ["Escape"], "click"]].map(async ([how, open, close]) => { const b = await quiet(chromium).launch({ channel: "chromium", args }); for (const far of [0, 3000]) for (const wait of [30, 2500]) {
   const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await p.goto(`${url}?panel=0&seed=7&lang=en`); await p.waitForFunction(() => window.__game?.state.ready);
   await p.evaluate(() => { window.__game.start(2); window.__game.world.foes.length = 0; }); await p.mouse.move(640, 360); await p.waitForTimeout(500); await p.mouse.click(640, 360); await p.waitForTimeout(500);
   const yaw = () => p.evaluate(() => [window.__game.input.yaw, window.__game.input.pitch]), nudge = async (x, y) => { const a = await yaw(); await p.mouse.move(x, y); await p.waitForTimeout(60); const z = await yaw(); return Math.hypot(z[0] - a[0], z[1] - a[1]) * 57.3; };

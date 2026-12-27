@@ -2,6 +2,7 @@
 //   node dev/hit/kills.mjs <dev server url> <out folder> <today|new|both> [scene:kill|pile] [tools, with commas] [monster]
 // Writes <tool>-<today|new>.png: the frames of FRAMES in a row, cut round the one who dies.
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../../skills/make-game/template/dev/quiet.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 const [url, out, hit = 'new', scene = 'kill', tools = '', who = ''] = process.argv.slice(2)
@@ -10,7 +11,7 @@ const WEAPONS = 'sword greatsword axes hammer firestaff frostwand stormorb tome 
 const SKILLS = 'whirl leap warcry charge groundsplit bulwark meteor blizzard lightning blink rift ward volley trapfield shadowstep mark piercer hawk raise detonate command boneprison drain plague'.split(' ')
 const list = tools === 'skills' ? SKILLS : tools ? tools.split(',') : WEAPONS, jobs = list.flatMap((t) => (hit === 'both' ? ['today', 'new'] : [hit]).map((h) => [t, h]))
 mkdirSync(out, { recursive: true })
-const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] })
+const b = await quiet(chromium).launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] })
 async function one([tool, hit]) {
   const p = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }); p.on('pageerror', (e) => console.error(tool, 'page error', e.message))
   await p.addInitScript(() => { let now = 0, todo = []; performance.now = () => now; window.requestAnimationFrame = (f) => todo.push(f); window.__tick = (ms) => { now += ms; const l = todo; todo = []; for (const f of l) f(now) }; let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647 })

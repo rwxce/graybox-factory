@@ -8,6 +8,7 @@
 // With a word, only the parts whose name has it: node tools/play.mjs road
 // Screenshots go to shots/. Fails on any page error, and if a sound or a picture is missing for something that happened.
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -21,7 +22,7 @@ if (!url) {
   server = await preview({ root, preview: { port: 0 }, logLevel: 'error' })
   url = server.resolvedUrls.local[0]
 }
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 let failed = 0
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : '  ' + extra}`); if (!ok) failed++ }
 const state = (p) => p.evaluate(() => window.__game.state)
@@ -77,7 +78,7 @@ part('leaving and coming back', { viewport: { width: 1280, height: 720 } }, asyn
 
 part('Escape goes back and the menu has a button', { viewport: { width: 1280, height: 720 } }, async (p) => {
   await p.evaluate(() => localStorage.setItem('seven-days-owed.settings', JSON.stringify({ sensitivity: 2 }))); await p.reload(); await p.waitForFunction(() => window.__game?.state.ready)
-  // No headless browser grants the mouse: this stands in for it. While it is held every event is the canvas's, and Escape arrives as the loss of it, without a key.
+  // The small headless browser refuses the mouse: this stands in for it. While it is held every event is the canvas's, and Escape arrives as the loss of it, without a key.
   await p.evaluate(() => { let held = null; const say = () => document.dispatchEvent(new Event('pointerlockchange')); Object.defineProperty(document, 'pointerLockElement', { get: () => held }); document.exitPointerLock = () => { if (held) { held = null; say() } }; HTMLCanvasElement.prototype.requestPointerLock = async function () { held = this; say() }; window.__escape = () => document.exitPointerLock() })
   const title = () => p.evaluate(() => window.__game.world.choice?.title ?? null), is = (t) => until(p, (t) => (window.__game.world.choice?.title ?? null) === t && !document.querySelector('.over.leave'), t, 3000), screen = async () => (await state(p)).screen
   const smith = async () => { await p.evaluate(() => { const g = window.__game; g.go('smith', 1); const w = g.world, s = w.level.things.find((t) => t.kind === 'smith'); w.foes = []; w.level.waves = []; w.hero.x = s.x; w.hero.y = s.y + 14; s.open = true }); await p.waitForTimeout(200); await p.keyboard.press('KeyE'); return is('smith.title') }
@@ -166,8 +167,8 @@ part('falling on the road', { viewport: { width: 960, height: 540 } }, async (p)
 
 part('the roads are not alike', { viewport: { width: 960, height: 540 } }, async (p) => {
   const at = async (road, place, week = '') => { await p.goto(`${url}?road=${road}&place=${place}${week}`); await p.waitForFunction(() => window.__game?.state.ready); await p.evaluate(() => window.__game.jump('archer', 5)); for (let i = 0; i < 40 && (await state(p)).choice; i++) { await p.evaluate(() => { const g = window.__game, c = g.world.choice; if (c) g.setInput({ choose: c.options.findIndex((o) => !o.off) }) }); await p.waitForTimeout(100) } return p.evaluate(() => window.__game.world.level.aim?.kind ?? '') }
-  await p.addInitScript(() => { window.__held = 0; let last = -1, from = 0; const look = () => { const w = window.__game?.world; if (w && !w.choice && window.__game.state.screen === 'play' && w.time === last) window.__held = Math.max(window.__held, performance.now() - from); else { last = w?.time ?? -1; from = performance.now() } requestAnimationFrame(look) }; look() }) // the longest the world stood still with nothing open
-  const kinds = [], held = []; for (const place of [1, 2, 3]) { kinds.push(await at(3, place)); await p.waitForTimeout(2200); held.push(await p.evaluate(() => window.__held)); await p.waitForTimeout(400); await shot(p, 'road-3-' + place) }
+  await p.addInitScript(() => { window.__held = 0; let last = -1, stood = 0, before = 0; const look = (now) => { const w = window.__game?.world, frame = Math.min(100, now - before); before = now; if (w && !w.choice && window.__game.state.screen === 'play' && w.time === last) window.__held = Math.max(window.__held, stood += frame); else { last = w?.time ?? -1; stood = 0 } requestAnimationFrame(look) }; requestAnimationFrame(look) }) // the longest the world stood still with nothing open, on the game's clock: it counts 100 ms a frame at most, so a busy computer makes it no longer
+  const kinds = [], held = []; for (const place of [1, 2, 3]) { kinds.push(await at(3, place)); await until(p, (t) => window.__game.world.time > t, await p.evaluate(() => window.__game.world.time)); await p.waitForTimeout(2200); held.push(await p.evaluate(() => window.__held)); await p.waitForTimeout(400); await shot(p, 'road-3-' + place) }
   check('the world waits while the goal is shown, and no longer; not where it is beside you', held[0] < 900 && held.slice(1).every((ms) => ms > 900 && ms < 3500), held.map(Math.round).join())
   check('the three places of a road ask for three things', new Set(kinds).size === 3 && kinds.every(Boolean), kinds.join())
   const says = async (road, place) => { await at(road, place); return p.evaluate(() => document.querySelector('.banner.on')?.textContent + '|' + document.querySelector('.aim.on')?.textContent) }
@@ -323,9 +324,10 @@ part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobil
     await finger('pointerdown', 78); await finger('pointermove', 120); check(`finger number ${id} walks`, await until(p, (x) => window.__game.world.hero.x > x + 12, from, 4000)); await finger('pointerup', 120)
   }
   for (const [width, height] of [[360, 640], [667, 375], [844, 390]]) { // the menu button never lies on a panel
-    await p.setViewportSize({ width, height }); await p.evaluate(() => { const w = window.__game.world; w.choice = { kind: 'smith', title: 'smith.title', speaker: 'smith', text: ['smith.hello'], options: ['forge', 'trait', 'great', 'stash', 'leave'].map((id) => ({ id, label: 'talk.leave', back: id === 'leave' })) } }); await p.waitForTimeout(700)
+    await p.setViewportSize({ width, height }); await p.evaluate(() => { const w = window.__game.world; w.choice = { kind: 'smith', title: 'smith.title', speaker: 'smith', text: ['smith.hello'], options: ['forge', 'trait', 'great', 'stash', 'leave'].map((id) => ({ id, label: 'talk.leave', back: id === 'leave' })) } })
+    await until(p, () => { const e = document.querySelector('.over:not(.leave) .choice'); return !!e && [e, e.parentElement].every((x) => x.getAnimations().every((a) => a.playState === 'finished')) }) // open and still: the panel comes with the next frame, and a busy computer can take a second to draw it
     const over = await p.evaluate(() => { const a = document.querySelector('.menu-key').getBoundingClientRect(), b = document.querySelector('.over:not(.leave) .choice').getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top }); check(`the menu button is clear of the smith at ${width} px`, !over)
-    await p.evaluate(() => { window.__game.world.choice = null }); await p.waitForTimeout(300)
+    await p.evaluate(() => { window.__game.world.choice = null }); await until(p, () => !document.querySelector('.over'))
   }
   check('there are two sticks', await p.locator('.stick').count() === 2)
   // The right thumb looks while the left one walks, whatever numbers the phone gives them, and the view goes with it, at the edge of the map too.

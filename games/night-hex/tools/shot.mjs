@@ -1,13 +1,14 @@
 // Screenshots of the same moments every time, for the art critic.   node tools/shot.mjs [name]
 // Builds and serves dist/ unless GAME_URL is set. Writes shots/art-*.png.
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { preview } from 'vite'
 mkdirSync('shots', { recursive: true })
 let url = process.env.GAME_URL, server
 if (!url) { if (!process.env.NO_BUILD) execSync('npm run build', { stdio: 'inherit' }); server = await preview({ preview: { port: 0 }, logLevel: 'error' }); url = server.resolvedUrls.local[0] }
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 1280, height: 720 }, locale: 'ca-ES' })
 const errors = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
 await p.goto(url); await p.waitForFunction(() => window.__game?.state.ready)

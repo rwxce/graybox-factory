@@ -1,6 +1,7 @@
 // The short film of the home page, 11 seconds that start on play: Martina is caught, a crib goes wrong, coffee gets salt. It never shows the last case.
 // node tools/clip.mjs [ca|es|en] [WxH] [out.mp4]      needs ffmpeg and a build or GAME_URL
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,7 +15,7 @@ export const SHOTS = [
   { for: 2.6, at: ['junts', { room: 'dining', t: 10.4, rung: 0, play: true }], hand: [] },
 ]
 const url = (process.env.GAME_URL ?? 'file://' + fileURLToPath(new URL('../dist/SevenEyes.html', import.meta.url))) + `?lang=${lang}&auto`, dir = mkdtempSync(join(tmpdir(), 'seven-eyes-'))
-const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] }), c = await b.newContext({ viewport: { width, height }, recordVideo: { dir, size: { width, height } } }), p = await c.newPage(), began = Date.now()
+const b = await quiet(chromium).launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] }), c = await b.newContext({ viewport: { width, height }, recordVideo: { dir, size: { width, height } } }), p = await c.newPage(), began = Date.now()
 await p.goto(url); await p.waitForFunction(() => window.__game?.state.ready); const wait = (ms) => p.waitForTimeout(Math.max(0, ms))
 // Every picture is loaded once before the film, so no cut waits.
 for (const s of SHOTS) { await p.evaluate((a) => window.__game.at(...a), s.at); await wait(500) }

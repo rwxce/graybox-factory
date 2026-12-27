@@ -1,7 +1,8 @@
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
 import {picture} from './shots.mjs'
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try{
  for(const [width,height,locale] of [[390,780,'ca'],[844,390,'es'],[1024,768,'en'],[1280,720,'ca'],[320,568,'ca']]){
   const p=await browser.newPage({locale,hasTouch:true,viewport:{width,height}})

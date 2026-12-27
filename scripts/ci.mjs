@@ -15,7 +15,7 @@ const ls = (dir) => readdirSync(join(root, dir), { withFileTypes: true });
 const GAMES = folders(), PUBLIC = published(), PRIVATE = unpublished(), CARDS = cards();
 const SPECS = ls("tests").filter((x) => x.name.endsWith(".spec.js")).map((x) => x.name.slice(0, -8));
 // The tests that use the skills' files and not the site.
-const KITS = ["checks-kit", "cinematics", "control-panel", "controls-kit", "orchestrate-work", "plan-codex-art", "play-tool", "read-sheet", "scratch", "skill-kits", "tune", "vendor", "vowels"];
+const KITS = ["checks-kit", "cinematics", "control-panel", "controls-kit", "orchestrate-work", "plan-codex-art", "play-tool", "quiet", "read-sheet", "scratch", "skill-kits", "tune", "vendor", "vowels"];
 
 /** What to run for these changed files. A path no rule knows runs everything: a new folder is never left out in silence. */
 export function plan(files) {
@@ -25,6 +25,7 @@ export function plan(files) {
   const all = { specs: [...SPECS], template: true, sim: true, brisa: true, games: PRIVATE, own };
   const specs = new Set(), games = new Set(), out = { template: false, sim: false, brisa: false };
   const add = (...names) => { for (const n of names) if (SPECS.includes(n)) specs.add(n); };
+  if (files.some((f) => /\.([cm]?js|ts)$/.test(f))) add("quiet"); // a new tool may open a browser
   for (const f of files) {
     const game = f.match(/^games\/([^/]+)\//)?.[1] ?? f.match(/^scripts\/film-(.+)\.mjs$/)?.[1];
     // Its card, pictures and film: they change the home page, also when the card has gone.

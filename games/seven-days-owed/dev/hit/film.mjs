@@ -2,11 +2,12 @@
 //   node dev/hit/film.mjs <url> <out folder> <today|new> [scene] [seconds] [--png]
 // Writes frames.raw (480x270 RGB), log.json (one line per frame and per event) and, with --png, nothing else.
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../../skills/make-game/template/dev/quiet.mjs'
 import { mkdirSync, openSync, writeSync, closeSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 const [url, out, hit, scene = 'ghouls', seconds = '12', extra = ''] = process.argv.slice(2), HZ = Number(process.env.HZ ?? 60)
 mkdirSync(out, { recursive: true })
-const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] })
+const b = await quiet(chromium).launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] })
 const p = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 })
 p.on('pageerror', (e) => console.error('page error', e.message))
 if (process.env.CALM) await p.emulateMedia({ reducedMotion: "reduce" })
