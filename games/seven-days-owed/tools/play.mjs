@@ -324,9 +324,10 @@ part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobil
     await finger('pointerdown', 78); await finger('pointermove', 120); check(`finger number ${id} walks`, await until(p, (x) => window.__game.world.hero.x > x + 12, from, 4000)); await finger('pointerup', 120)
   }
   for (const [width, height] of [[360, 640], [667, 375], [844, 390]]) { // the menu button never lies on a panel
-    await p.setViewportSize({ width, height }); await p.evaluate(() => { const w = window.__game.world; w.choice = { kind: 'smith', title: 'smith.title', speaker: 'smith', text: ['smith.hello'], options: ['forge', 'trait', 'great', 'stash', 'leave'].map((id) => ({ id, label: 'talk.leave', back: id === 'leave' })) } }); await p.waitForTimeout(700)
+    await p.setViewportSize({ width, height }); await p.evaluate(() => { const w = window.__game.world; w.choice = { kind: 'smith', title: 'smith.title', speaker: 'smith', text: ['smith.hello'], options: ['forge', 'trait', 'great', 'stash', 'leave'].map((id) => ({ id, label: 'talk.leave', back: id === 'leave' })) } })
+    await until(p, () => { const e = document.querySelector('.over:not(.leave) .choice'); return !!e && [e, e.parentElement].every((x) => x.getAnimations().every((a) => a.playState === 'finished')) }) // open and still: the panel comes with the next frame, and a busy computer can take a second to draw it
     const over = await p.evaluate(() => { const a = document.querySelector('.menu-key').getBoundingClientRect(), b = document.querySelector('.over:not(.leave) .choice').getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top }); check(`the menu button is clear of the smith at ${width} px`, !over)
-    await p.evaluate(() => { window.__game.world.choice = null }); await p.waitForTimeout(300)
+    await p.evaluate(() => { window.__game.world.choice = null }); await until(p, () => !document.querySelector('.over'))
   }
   check('there are two sticks', await p.locator('.stick').count() === 2)
   // The right thumb looks while the left one walks, whatever numbers the phone gives them, and the view goes with it, at the edge of the map too.
