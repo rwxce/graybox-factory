@@ -1,5 +1,6 @@
 # The Drowned, from nothing: mesh, skeleton and clips.
 #   Blender --background --python-exit-code 1 --python models/drowned.build.py -- src/assets/models/drowned.glb
+#   `npm run models drowned` does it, packs it and makes drowned-lite.glb from it, for phones.
 # Blender axes: x = his left, -y = in front of him, z up. He faces +z in the game.
 # Coral is grown (a branching walk), melted together in a distance field and thinned; cloth is thin sheets with pleats and torn ends;
 # every clip is a few held poses solved with two-bone IK, and the skirt and cape follow on springs.

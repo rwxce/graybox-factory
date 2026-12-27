@@ -11,6 +11,7 @@
 // Models and faces: models/people.build.py. Every bone is upright at rest, so a pose here is a list of plain angles.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { dress } from "./ink.js";
 import file from "../assets/models/people.glb?url";
@@ -28,7 +29,7 @@ function crisp(map) {
   map.mipmaps = list; map.generateMipmaps = false;
 }
 /** The file, read once whoever asks. The picture of the faces is in display colours like everything else. */
-const load = () => (loading ??= new GLTFLoader().loadAsync(file).then((g) => { g.scene.traverse((n) => { if (n.material?.map) { n.material.map.colorSpace = THREE.NoColorSpace; n.material.map.anisotropy = 4; crisp(n.material.map); n.material.map.needsUpdate = true; } }); return g.scene; }));
+const load = () => (loading ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file).then((g) => { g.scene.traverse((n) => { if (n.material?.map) { n.material.map.colorSpace = THREE.NoColorSpace; n.material.map.anisotropy = 4; crisp(n.material.map); n.material.map.needsUpdate = true; } }); return g.scene; }));
 /** Head and sash of Nil, for drowned.js to hang on its bones. */
 export async function nilParts() {
   const all = await load(), root = new THREE.Group();

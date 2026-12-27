@@ -4,6 +4,7 @@
 // The last one ends in the eyes of the player: it is given the night that waits (night(dt) draws it as the game does) and lets the camera go there.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { calm } from "../settings.js";
 import { ground } from "../sim/map.js";
 import file from "../assets/models/grip.glb?url";
@@ -66,7 +67,7 @@ function reach(p, side, to, k = 1) {
 
 export async function createCinema({ scene, camera, city, sky, places, people, fx, hands, quality = 2 }) {
   const { stand, tone, person, stage: empty, lantern: hang, plane, falling } = places.tools, group = new THREE.Group(), made = new Map(), fine = quality > 1, aim = new THREE.Vector3(), spot = new THREE.Vector3(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(); group.name = "film"; group.visible = false; scene.add(group);
-  const grip = (await new GLTFLoader().loadAsync(file)).scene; dress(grip, { looks: LOOKS, contour: 0.0020 }); grip.traverse((n) => { n.frustumCulled = false; if (n.isMesh && n.material.name === "sleeve") n.material.uniforms.uColor.value.set(0.60, 0.78, 1.05); });
+  const grip = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file)).scene; dress(grip, { looks: LOOKS, contour: 0.0020 }); grip.traverse((n) => { n.frustumCulled = false; if (n.isMesh && n.material.name === "sleeve") n.material.uniforms.uColor.value.set(0.60, 0.78, 1.05); });
   const sea = plane(900, 900, 0, 0, -40, tide()); group.add(sea); sea.visible = false;
   let on = null; const lamps = air.uLamps.value;
   const lamp = (i, x, y, z, reach) => lamps[i].set(x, y, z, reach), dark = (from = 0) => { for (let i = from; i < LAMPS; i++) lamps[i].set(0, -100, 0, 0); };

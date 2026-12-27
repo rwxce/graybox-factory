@@ -15,6 +15,7 @@ const coatUrl = Object.values(import.meta.glob("../assets/art/plaster.webp", { e
 const handPainted = Object.values(import.meta.glob("../assets/art/wall.webp", { eager: true, query: "?url", import: "default" }))[0];
 const WALL_TILE = 3.2; // fixed: metres one copy of the painted wall covers
 const NEAR = 24; // fixed: from here the lighter version of a front is enough
+const LEAST = 45; // fixed: metres; on a phone, from here a house of any kind has nothing under 0.6 m, which would be a few pixels
 const FAR = { bowl: 40, growth: 46, sign: 60, home: 90, house: 105, block: 80, step: 90, back: 260, far: 260, lamp: 260, rope: 260, door: 90, quay: 70, bed: 32 }; // fixed: beyond this the mist has them
 const SHELF = { y: 1.635, z: -4.53, gap: 0.42 }; // fixed: where the bowls of embers stand in every home, over the highest sea; models/city.build.py
 const FADE = 0.5; // fixed: seconds a home takes to go dark, from the contract
@@ -142,20 +143,20 @@ export function createCity({ quality = 2 } = {}) {
       const lighter = pieces.get(`${it.piece}_far`);
       for (const material in parts) {
         const g = geometry(key, material, () => { let list = parts[material]; if (it.kind === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.04 + (["cradle", "oar"].includes(TALES[it.tale]) ? 0.58 : 0), 0.9, -1.12] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; });
-        const less = lighter?.[material] ? geometry(`${it.piece}_far`, material, () => toGeometry(lighter[material])) : null; jobs[material].push({ it, g, less });
+        const less = lighter?.[material] ? geometry(`${it.piece}_far`, material, () => toGeometry(lighter[material])) : null; const plain = quality < 2 && pieces.get(`${it.piece}_least`)?.[material], least = plain ? geometry(`${it.piece}_least:${it.flip}`, material, () => { const one = toGeometry(plain); return it.flip === -1 ? mirrored(one) : one; }) : null; jobs[material].push({ it, g, less, least });
       }
     }
     const tone = random(31), shades = new Map();
     for (const material in jobs) {
-      const used = new Set(jobs[material].flatMap((j) => (j.less ? [j.g, j.less] : [j.g]))); let v = 0, i = 0; for (const g of used) { v += g.attributes.position.count; i += g.index.count; }
+      const used = new Set(jobs[material].flatMap((j) => [j.g, j.less, j.least].filter(Boolean))); let v = 0, i = 0; for (const g of used) { v += g.attributes.position.count; i += g.index.count; }
       const bowl = material === "inside" ? toGeometry(pieces.get("bowl").inside) : null, most = bowl ? homes.reduce((a, h) => a + h.embers, 0) : 0; if (bowl) { v += bowl.attributes.position.count; i += bowl.index.count; }
       const batch = new THREE.BatchedMesh(jobs[material].length + most, v, i, materials[material]), ids = new Map(); batch.name = material; batch.sortObjects = false; batch.frustumCulled = false; batches[material] = batch; group.add(batch);
       for (const g of used) ids.set(g, batch.addGeometry(g));
-      for (const { it, g, less } of jobs[material]) {
+      for (const { it, g, less, least } of jobs[material]) {
         const id = batch.addInstance(ids.get(g)); dummy.position.set(it.x, it.y, it.z); dummy.rotation.set(0, it.turn, 0); dummy.scale.set(it.sx, it.sy, it.sz); dummy.updateMatrix(); batch.setMatrixAt(id, dummy.matrix);
         if (!shades.has(it)) { const k = it.kind === "house" || it.kind === "back" || it.kind === "home" ? 0.84 + tone() * 0.3 : 0.95 + tone() * 0.1, w = (tone() - 0.5) * 0.12; shades.set(it, it.kind === "door" && !it.own ? PAINTS[Math.floor(Math.abs(it.x * 3 + it.z)) % PAINTS.length] : [k * (1 + w), k, k * (1 - w)]); }
         if (material === "inside") batch.setColorAt(id, color.setRGB(ALIGHT.has(it.kind) ? 1 : 0, it.flip === -1 ? 0 : 1, 0.5)); else batch.setColorAt(id, color.setRGB(...shades.get(it)));
-        placed.push({ batch, id, it, material, x: it.x, z: it.z, night: it.night, far: FAR[it.kind], growth: it.kind === "growth", marks: marksOf(it), full: ids.get(g), less: less ? ids.get(less) : -1, now: -1, shown: null });
+        placed.push({ batch, id, it, material, x: it.x, z: it.z, night: it.night, far: FAR[it.kind], growth: it.kind === "growth", marks: marksOf(it), full: ids.get(g), less: less ? ids.get(less) : -1, least: least ? ids.get(least) : -1, now: -1, shown: null });
         if (it.home && material === "inside") {
           const r = rooms.get(it.home), full = ids.get(bowl) ?? ids.set(bowl, batch.addGeometry(bowl)).get(bowl); r.id = id;
           for (let k = 0; k < r.most; k++) { // one bowl for each ember of the house
@@ -191,7 +192,7 @@ export function createCity({ quality = 2 } = {}) {
       const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * (sight.far ? 1.7 : 0.65) : k) && !(p.growth && alive) && (alive || p.it.kind !== "door") && !(sight.open && p.it.own) && (p.it.rope ? !!hung && p.it.rope.includes(hung.n) : !(hung && p.growth && Math.hypot(p.x - hung.x, p.z - hung.z) < 1.1));
       if (show && d > 9 && p.marks && !sight.all && (view.y ?? 0) < 4) show = inSight(p, view.x, view.z) || inSight(p, ahead.x, ahead.z);
       if (show !== p.shown) p.batch.setVisibleAt(p.id, (p.shown = show));
-      if (show && p.less >= 0) { const g = d > near ? p.less : p.full; if (g !== p.now) p.batch.setGeometryIdAt(p.id, (p.now = g)); }
+      if (show && (p.less >= 0 || p.least >= 0)) { const g = d > LEAST && p.least >= 0 ? p.least : d > near && p.less >= 0 ? p.less : p.full; if (g !== p.now) p.batch.setGeometryIdAt(p.id, (p.now = g)); }
     }
   };
 

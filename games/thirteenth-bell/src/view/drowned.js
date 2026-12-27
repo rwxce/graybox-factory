@@ -10,10 +10,12 @@
 // All of them share geometry and materials; what differs (fade, flash, eyes) is written just before each one is drawn.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import { air, dress, hex3, ink, LAMPS } from "./ink.js";
+import { air, dress, hex3, ink, LAMPS, smoothNormals } from "./ink.js";
 import { nilParts, PERSON, SKIN } from "./people.js";
 import file from "../assets/models/drowned.glb?url";
+import lite from "../assets/models/drowned-lite.glb?url";
 
 export const LOOKS = {
   cloth: { rim: 0.35, quiet: 0.25, edge: 0.1, contour: 0.0018, lantern: 1 },
@@ -40,11 +42,19 @@ function without(mesh, bones, dark) {
   const out = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) out.setAttribute(k, a); out.setIndex(keep); return out;
 }
 
+/** For phones: each part of the body with four triangles in ten, on the same bones. The clips stay in the big file. */
+async function lighter(master) {
+  const light = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(lite)).scene, out = new Map(), meshes = (root, name) => { const n = root.getObjectByName(name); return n.isMesh ? [n] : n.children.filter((m) => !m.name.endsWith("-ink")); };
+  for (const name of ["Body", "Sword", ...SETS]) { const from = meshes(light, name); meshes(master, name).forEach((m, i) => { smoothNormals(from[i].geometry); out.set(m.geometry, from[i].geometry); }); }
+  return out;
+}
+
 let reading = null; // the file is read once: the fight and people.js each make their own from it, with materials of their own
 
-/** quality 1 (phones) leaves out the hull lines of the cloth; the lines of the frame stay. */
+/** quality 1 (phones) has the light body, but for Nil, and leaves out the hull lines of the cloth; the lines of the frame stay. */
 export async function createDrowned({ quality = 2 } = {}) {
-  const gltf = await (reading ??= new GLTFLoader().loadAsync(file)), master = clone(gltf.scene), nil = await nilParts(), materials = dress(master, { looks: quality > 1 ? LOOKS : { ...LOOKS, cloth: { ...LOOKS.cloth, contour: 0 } } });
+  const gltf = await (reading ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file)), master = clone(gltf.scene), nil = await nilParts(), materials = dress(master, { looks: quality > 1 ? LOOKS : { ...LOOKS, cloth: { ...LOOKS.cloth, contour: 0 } } });
+  const light = quality < 2 ? await lighter(master) : null;
   const tracks = Object.fromEntries(gltf.animations.map((c) => [c.name, { length: c.duration, tracks: c.tracks.filter((t) => !t.name.endsWith(".scale")).map((t) => { const dot = t.name.lastIndexOf("."); return { bone: t.name.slice(0, dot), path: t.name.slice(dot + 1), track: t }; }) }]));
   const noGlow = new THREE.Vector3();
   // What a spared one carries: a coal like those of her lantern, and its light on his own hands, breast and helmet.
@@ -59,10 +69,11 @@ export async function createDrowned({ quality = 2 } = {}) {
     group.name = "Drowned"; group.add(body);
     const drop = []; body.traverse((n) => { if (n.isBone) bones[n.name] = n; if (n.isMesh) { const set = SETS.find((s) => n.name.startsWith(s) || n.parent.name === s); if (set && set !== SETS[armour]) drop.push(n); else meshes.push(n); } });
     for (const n of drop) n.removeFromParent();
+    if (light && !(captain && !helmet)) for (const m of meshes) m.geometry = light.get(m.geometry); // Nil with his face bare is alone and near: he keeps all of his
     if (captain && !helmet) {
       const no = new Set(["helm", "eyes"].flatMap((name) => meshes.filter((m) => m.material.name === name).flatMap((m) => [m.name, `${m.name}-ink`])));
       for (let i = meshes.length - 1; i >= 0; i--) if (no.has(meshes[i].name)) meshes.splice(i, 1)[0].removeFromParent();
-      bare ??= new Map(meshes.map((m) => [m.geometry.uuid, m.name.startsWith("Sword") ? m.geometry : without(m, ["Head", "Break2b"], m.name.startsWith("Body"))]));
+      bare ??= new Map(meshes.map((m) => [m.geometry.uuid, m.name.startsWith("Sword") ? m.geometry : without(m, ["Head", "Break2b"], m.parent.name === "Body")]));
       for (const m of meshes) m.geometry = bare.get(m.geometry.uuid);
     }
     // Nil's own pieces are made round the same rest pose: they hang from a bone, stiff, so every clip fits them.
@@ -129,5 +140,5 @@ export async function createDrowned({ quality = 2 } = {}) {
     };
     foe.eyes(1); foe.pose("Idle", 0, 0); return foe;
   }
-  return { spawn, clips: Object.fromEntries(Object.entries(tracks).map(([k, c]) => [k, c.length])), materials, dispose() { for (const [g, m] of gift) { g.dispose(); m.dispose(); } master.traverse((n) => { n.geometry?.dispose(); n.material?.dispose(); }); } };
+  return { spawn, clips: Object.fromEntries(Object.entries(tracks).map(([k, c]) => [k, c.length])), materials, dispose() { for (const [g, m] of gift) { g.dispose(); m.dispose(); } for (const g of light?.values() ?? []) g.dispose(); master.traverse((n) => { n.geometry?.dispose(); n.material?.dispose(); }); } };
 }
