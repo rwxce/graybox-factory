@@ -240,7 +240,7 @@ export function ink(o = {}) {
 }
 
 /** Normals that ignore hard edges, so the contour does not split at a corner. */
-function smoothNormals(geometry) {
+export function smoothNormals(geometry) {
   if (geometry.attributes.smoothNormal) return;
   const p = geometry.attributes.position, n = geometry.attributes.normal, sums = new Map(), out = new Float32Array(p.count * 3), key = (i) => `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)}`;
   for (let i = 0; i < p.count; i++) { const k = key(i), s = sums.get(k) ?? [0, 0, 0]; s[0] += n.getX(i); s[1] += n.getY(i); s[2] += n.getZ(i); sums.set(k, s); }

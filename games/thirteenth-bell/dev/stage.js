@@ -2,6 +2,7 @@
 //   stage.html?model=drowned&clip=Idle&t=0.4&from=0,1.5,3&look=0,1.1,0&fov=40&ember=0.6,1.2,1.4,5&near=1&contour=0.004
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createFrame } from "../src/view/frame.js";
 import { air, dress, ink } from "../src/view/ink.js";
 const q = new URLSearchParams(location.search), nums = (k, d) => (q.get(k) ?? d).split(",").map(Number);
@@ -12,7 +13,7 @@ air.uEmber.value.set(...nums("ember", "0.8,1.2,1.6,5"));
 let mixer; const name = q.get("model");
 if (name) {
   const module = await import(`../src/view/${name}.js`).catch(() => null);
-  const gltf = await new GLTFLoader().loadAsync(`./src/assets/models/${name}.glb`);
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`./src/assets/models/${name}.glb`);
   window.materials = dress(gltf.scene, { looks: module?.LOOKS ?? {}, contour: Number(q.get("contour") ?? 0.004), all: q.get("near") ? { near: true } : {} });
   scene.add(gltf.scene); window.model = gltf;
   const clip = q.get("clip") && THREE.AnimationClip.findByName(gltf.animations, q.get("clip"));

@@ -10,6 +10,7 @@ import { createSign } from "./sign.js";
 import { greyCity, greyDrowned, greyHands } from "./grey.js";
 
 const EYE = 1.6; // fixed: the height of her eyes
+const FIGURE = 3.5; // fixed: metres from the middle of a Drowned that hold his raised sword, the plates that fly off him and the sword he leaves behind
 const TOWER_Y = 300; // fixed: the top of the tower stands far above everything else
 const real = import.meta.glob(["./city.js", "./sky.js", "./hands.js", "./drowned.js", "./places.js", "./people.js", "./cinema.js"]);
 /** How much the lantern lights, 0 to 1: it catches small and fills the street by the end of the gesture. */
@@ -24,7 +25,7 @@ export async function createView({ frame, quality, grey }) {
   await city.ready; const face = { value: new THREE.Vector3(0, 1, 0) }; // the Drowned are drawn lit from her side, whichever way she turns: a black figure cannot be read
   const people = peopleMod ? await peopleMod.createPeople({ quality }) : null, places = placesMod ? await placesMod.createPlaces({ quality, people, sky }) : null;
   scene.add(city.group); if (sky) scene.add(sky.group); if (places) scene.add(places.group); camera.add(hands.group);
-  const foes = new Map(), folk = new Map(), lantern = new THREE.Vector3(), aside = new THREE.Vector3(), falling = []; let world = null, time = 0, bob = 0, amount = 0, parry = null, wounded = 0, lastYaw = 0, place = null, homes = {}, held = 0, ready = 0, burning = 1;
+  const seen = new THREE.Frustum(), ball = new THREE.Sphere(new THREE.Vector3(), FIGURE), m4 = new THREE.Matrix4(), foes = new Map(), folk = new Map(), lantern = new THREE.Vector3(), aside = new THREE.Vector3(), falling = []; let world = null, time = 0, bob = 0, amount = 0, parry = null, wounded = 0, lastYaw = 0, place = null, homes = {}, held = 0, ready = 0, burning = 1;
 
   let film = null, filming = null; const size = [16, 9];
   function aspect(w, h) { size[0] = w; size[1] = h; camera.aspect = w / h; const wide = (tune.fov * Math.PI) / 180, v = 2 * Math.atan(Math.tan(wide / 2) / camera.aspect); camera.fov = Math.min(74, Math.max(38, (v * 180) / Math.PI)); camera.updateProjectionMatrix(); }
@@ -60,13 +61,14 @@ export async function createView({ frame, quality, grey }) {
     world = w; time += dt; air.uTime.value += dt; const p = w.player, up = base(w), moving = Math.min(1, Math.hypot(p.vx, p.vz) / 3), still = calm();
     amount += (moving - amount) * Math.min(1, dt * 8); bob += dt * amount * (w.running ? 1.35 : 0.95); /* two steps to a turn, as people walk */ wounded = Math.max(0, wounded - dt * 1.4); if (parry !== null && (parry += dt) > 0.6) parry = null;
     const sway = still ? 0 : amount; camera.position.set(p.x + Math.cos(p.yaw) * Math.sin(bob * 6.28) * 0.010 * sway, up + (w.night === "tower" ? 0 : p.y) + EYE + Math.sin(bob * 12.57) * 0.009 * sway - (w.outcome === "fallen" ? 1.1 * Math.min(1, held += dt) : (held = 0)), p.z - Math.sin(p.yaw) * Math.sin(bob * 6.28) * 0.010 * sway);
-    camera.rotation.set(p.pitch, p.yaw, 0, "YXZ"); feel?.camera(camera); camera.updateMatrixWorld();
+    camera.rotation.set(p.pitch, p.yaw, 0, "YXZ"); feel?.camera(camera); camera.updateMatrixWorld(); seen.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     face.value.set(-0.45 * Math.cos(p.yaw) + 0.5 * Math.sin(p.yaw), 0.72, 0.45 * Math.sin(p.yaw) + 0.5 * Math.cos(p.yaw)).normalize(); let shadow = 0; for (const b of city.bodies ?? []) b.set(0, 0, 0, 0);
     let warned = null, close = 0, coming = null;
     for (const f of w.foes) {
       let q = foes.get(f.id); if (!q) { q = { fig: makeFoe.spawn({ armour: f.armour, captain: f.captain, helmet: !!f.captain && w.night !== "tower", id: f.id }), offset: f.id.length * 0.77, breaks: 0, gone: 0, met: f.state === "spared" }; foes.set(f.id, q); scene.add(q.fig.group); q.fig.group.traverse((n) => { for (const m of [n.material].flat()) if (m?.uniforms?.uMoonDir) m.uniforms.uMoonDir = face; }); }
-      q.fig.group.position.set(f.x, up + (w.night === "tower" ? 0 : ground(f.x, f.z, w.night)) - 2 * (f.sunk ?? 0), f.z); q.fig.group.rotation.y = f.yaw + Math.PI; const off = Math.hypot(f.x - p.x, f.z - p.z), near = off < 55 && (off < 3 || (f.x - p.x) * -Math.sin(p.yaw) + (f.z - p.z) * -Math.cos(p.yaw) > -1.5); q.fig.group.visible = near; if (near || ["wind", "blow"].includes(f.state)) { pose(f, q, dt); if (!near) q.fig.group.visible = false; const lines = off < 15; if (q.lines !== lines) { q.lines = lines; q.hulls ??= hullsOf(q.fig.group); for (const h of q.hulls) h.visible = lines; } // behind her nobody is drawn, and far off the pen of the frame is enough
+      q.fig.group.position.set(f.x, up + (w.night === "tower" ? 0 : ground(f.x, f.z, w.night)) - 2 * (f.sunk ?? 0), f.z); q.fig.group.rotation.y = f.yaw + Math.PI; ball.center.copy(q.fig.group.position).y += 1.3; const off = Math.hypot(f.x - p.x, f.z - p.z), near = off < 55 && (off < 3 || (f.x - p.x) * -Math.sin(p.yaw) + (f.z - p.z) * -Math.cos(p.yaw) > -1.5); q.fig.group.visible = near; if (near || ["wind", "blow"].includes(f.state)) { pose(f, q, dt); if (!near) q.fig.group.visible = false; const lines = off < 15; if (q.lines !== lines) { q.lines = lines; q.hulls ??= hullsOf(q.fig.group); for (const h of q.hulls) h.visible = lines; } // behind her nobody is drawn, and far off the pen of the frame is enough
       if (["wind", "blow"].includes(f.state) && f.cued && !(f.state === "blow" && f.hit)) warned = { f, q }; if (f.state === "wind" && !f.cued && w.turnOf === f.id) coming = { f, q }; if (hunting(f) && Math.hypot(f.x - p.x, f.z - p.z) < 5.5) close = 1; if (q.fig.group.visible && Math.hypot(f.x - p.x, f.z - p.z) < 26 && city.bodies?.[shadow]) city.bodies[shadow++].set(f.x, f.z, 0.36, 1.95 - 2 * (f.sunk ?? 0)); }
+      if (q.fig.group.visible && !seen.intersectsSphere(ball)) q.fig.group.visible = false; // out of the picture: nothing to draw, though the water still knows where he stands
     }
     ready += (close - ready) * Math.min(1, dt * 7); const told = warned ?? coming; sign.update(dt, told && { kind: told.f.kind, early: !warned, id: `${told.f.id}${told.f.blow}${warned ? "" : "-"}`, fig: told.q.fig, x: told.f.x, z: told.f.z, ground: up + Math.max(0.03, w.night === "tower" ? 0.03 : w.water) }, camera);
     if (w.folk && people) for (const f of w.folk) { let q = folk.get(f.id); if (!q) { q = people.spawn(`folk${f.kind % 4}`); folk.set(f.id, q); scene.add(q.group); } q.group.position.set(f.x, ground(f.x, f.z, 4), f.z); q.group.rotation.y = f.yaw + Math.PI; q.pose?.(f.afraid > 0.4 ? "Afraid" : "Stand", time + f.phase, dt); }

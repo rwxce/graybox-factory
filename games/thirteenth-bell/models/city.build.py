@@ -12,7 +12,7 @@ from mathutils import Vector, Matrix, noise
 R = random.Random(13)
 OUT = sys.argv[sys.argv.index("--") + 1]
 MATS = {}
-FAR = False  # building the version for the distance: plain boxes, nothing small
+FAR = 0  # building the version for the distance: 1 plain boxes, nothing small; 2, "_least", for a phone and over 45 m away: nothing under 0.6 m
 
 def lin(h):
     if not isinstance(h, str): return h
@@ -30,7 +30,7 @@ class Piece:
     def poly(s, mat, pts, col, uv=None, smooth=False): s.f.append((mat, [Vector(p) for p in pts], lin(col), uv or [(0, 0.25 if mat == "inside" and col in (PLASTER, PLASTER2) else 1)] * len(pts), smooth))
     def box(s, mat, c, size, col, bevel=0.02, rot=(0, 0, 0), taper=1.0, wob=0.0, kind=0, back=True, uv=False):
         """A box with its edges cut and its corners a little off: 44 triangles, or 12 when it is thin or far."""
-        if FAR and max(size) < 0.35: return
+        if FAR and max(size) < (0.35, 0.6)[FAR - 1]: return
         if FAR or bevel <= 0.013 or min(size) < 0.045: bevel = 0
         h = [v / 2 for v in size]; b = min(bevel, *(v * 0.45 for v in h)); M = Matrix.Translation(c) @ (Matrix.Rotation(rot[2], 4, "Z") @ Matrix.Rotation(rot[1], 4, "Y") @ Matrix.Rotation(rot[0], 4, "X"))
         off = {(i, j, k): Vector((R.uniform(-wob, wob), R.uniform(-wob, wob), R.uniform(-wob, wob))) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)}
@@ -247,8 +247,8 @@ def done(p): TOTAL[p.name] = p.build()
 # ---------- house fronts: 5 m deep ----------
 def bay(name, *a, **k):
     global R, FAR
-    for FAR in (False, True): R = random.Random(name); front(name + ("_far" if FAR else ""), *a, **k)
-    FAR = False
+    for FAR in (0, 2, 1): R = random.Random(name); front(name + ("", "_far", "_least")[FAR], *a, **k)  # 1 goes last: the pieces after go on with its dice
+    FAR = 0
 def front(name, w, floors, kind, rise, ground, lean, seed, cols=1, jut=0.0, chim=None, shut=0.45):
     p = Piece(name); x0, x1 = -w / 2, w / 2; top = floors[-1]; D = 5.0; holes = []
     if ground[0] == "arch": holes.append((ground[1], 0.0, 1.35, 2.55, 0.6))
@@ -315,53 +315,56 @@ def outside(name, low):
     if not low: cornice(p, -2.6, 1.6, 3.35); cornice(p, 1.8, 5.8, 4.25)
     roofed(p, -2.6, 1.7, t0, 5.35, "eaves", 0.8 if low else 1.7); roofed(p, 1.7, 5.8, t1, 5.35, "eaves" if low else "gable", 0.8 if low else 2.3); chimney(p, 0.9, 3.4, 4.1 if low else 6.0, 1.0 if low else 1.7)
     p.crook(0.0, 8.8, 0.02); return p
-p = outside("home", False)
-q = Piece(""); I = "inside"
-def face(pts, c, n=3):  # a wall of the room, in patches so its light has where to fall
-    a, b, c2, d = [Vector(v) for v in pts]
-    for i in range(n):
-        for j in range(2): q.poly(I, [a.lerp(b, u).lerp(d.lerp(c2, u), v) for u, v in ((i / n, j / 2), ((i + 1) / n, j / 2), ((i + 1) / n, (j + 1) / 2), (i / n, (j + 1) / 2))], c)
-face([(-2.3, 0.4, 0), (-2.3, 5.2, 0), (-2.3, 5.2, 2.95), (-2.3, 0.4, 2.95)], PLASTER); face([(-2.3, 5.2, 0), (2.3, 5.2, 0), (2.3, 5.2, 2.95), (-2.3, 5.2, 2.95)], PLASTER)
-face([(2.3, 5.2, 0), (2.3, 3.6, 0), (2.3, 3.6, 2.95), (2.3, 5.2, 2.95)], PLASTER, 1); face([(2.3, 3.6, 0), (5.5, 3.6, 0), (5.5, 3.6, 4.0), (2.3, 3.6, 4.0)], PLASTER); face([(5.5, 3.6, 0), (5.5, 0.4, 0), (5.5, 0.4, 4.0), (5.5, 3.6, 4.0)], PLASTER)
-q.poly(I, [(-2.3, 0.4, 2.95), (-2.3, 5.2, 2.95), (2.3, 5.2, 2.95), (2.3, 0.4, 2.95)], PLASTER2); q.poly(I, [(2.3, 0.4, 4.0), (2.3, 3.6, 4.0), (5.5, 3.6, 4.0), (5.5, 0.4, 4.0)], PLASTER2); q.poly(I, [(2.3, 3.6, 2.95), (2.3, 0.4, 2.95), (2.3, 0.4, 4.0), (2.3, 3.6, 4.0)], PLASTER2)
-for a, b in ((-2.3, -0.75), (0.75, 2.3)): q.poly(I, [(b, 0.41, 0), (a, 0.41, 0), (a, 0.41, 2.95), (b, 0.41, 2.95)], PLASTER2)
-q.poly(I, [(0.75, 0.41, 2.6), (-0.75, 0.41, 2.6), (-0.75, 0.41, 2.95), (0.75, 0.41, 2.95)], PLASTER2)
-for x0, x1, z0, z1 in ((2.3, 2.35, 0, 4.0), (5.15, 5.5, 0, 4.0), (2.35, 5.15, 0, 1.27), (2.35, 5.15, 3.87, 4.0)): q.poly(I, [(x1, 0.41, z0), (x0, 0.41, z0), (x0, 0.41, z1), (x1, 0.41, z1)], PLASTER2)
-for y in (1.2, 2.4, 3.6, 4.7): q.box(I, (0, y, 2.87), (4.6, 0.18, 0.2), OAK, 0.02)
-for y in (1.2, 2.4): q.box(I, (3.9, y, 3.92), (3.2, 0.16, 0.18), OAK, 0.02)
-for i in range(8): q.box(I, (3.9, 0.6 + i * 0.4, 0.73), (3.2, 0.385, 0.1), OAK, 0.012)
-q.box(I, (2.32, 2.0, 0.39), (0.1, 3.2, 0.78), OAK, 0.02); q.box(I, (2.32, 2.0, 0.82), (0.2, 3.2, 0.09), CHAIR, 0.02)
-for y in (3.55,): q.box(I, (2.32, y, 1.48), (0.16, 0.16, 2.95), OAK, 0.03)
-for i in range(3): q.box(I, (2.1 - i * 0.26, 3.1, 0.27 - i * 0.09), (0.28, 0.8, 0.54 - i * 0.18), OAK, 0.02)
-q.box(I, (0, 5.16, 0.5), (4.6, 0.08, 1.0), OAK, 0.02); q.box(I, (3.9, 3.56, 1.45), (3.2, 0.08, 1.0), OAK, 0.02); q.box(I, (3.9, 3.53, 1.97), (3.2, 0.1, 0.06), CHAIR, 0.015)
-q.box(I, (3.45, 1.15, 0.84), (2.2, 2.0, 0.12), OAK, 0.01)
-# hearth
-for s in (-1, 1): q.box(I, (s * 0.72, 4.8, 0.55), (0.34, 0.8, 1.1), "#8c7a68", 0.03, wob=0.015)
-breast = Piece(""); q.box(I, (0, 4.78, 1.23), (1.95, 0.9, 0.14), "#6b4a34", 0.03, wob=0.01); breast.box(I, (0, 4.95, 2.1), (1.35, 0.55, 1.7), "#9a846a", 0.04, taper=0.82); breast.f = [(m, pts, c, [(0, 0.25)] * len(u), sm) for m, pts, c, u, sm in breast.f]; q.add(breast); q.box(I, (0, 5.05, 0.5), (1.1, 0.3, 1.0), "#2a1d1a", 0.02); q.box(I, (0, 4.7, 0.06), (1.7, 0.95, 0.12), "#6b5c50", 0.03)
-for i in range(3): q.tube(I, [(-0.32, 4.62 + i * 0.1, 0.2 + (i % 2) * 0.08), (0.32, 4.7 + i * 0.08, 0.22 + ((i + 1) % 2) * 0.08)], 0.055, "#3a2018", 6)
-for i in range(7): q.box(I, (R.uniform(-0.28, 0.28), 4.6 + R.uniform(0, 0.25), 0.22 + R.uniform(0, 0.14)), (0.13, 0.11, 0.1), "#ffb347", 0.03, rot=(R.random(), R.random(), 0), kind=2)
-for x, h in ((-0.16, 0.17), (0.02, 0.24), (0.17, 0.15)): q.lathe(I, (x, 4.7, 0.26), [(0.0, 0), (0.07, h * 0.3), (0.045, h * 0.6), (0.0, h)], "#ff9a35", 5, kind=2, smooth=False)
-for x, h, c in ((-0.84, 0.2, "#5f7a72"), (-0.7, 0.13, "#d9cdb4"), (0.8, 0.24, "#8fa39a")): q.lathe(I, (x, 4.5, 1.3), [(0.05, 0), (0.08, h * 0.22), (0.085, h * 0.45), (0.04, h * 0.78), (0.035, h * 0.88), (0.05, h), (0, h * 0.96)], c, 12)
-# The shelf of the embers, over the highest sea: 1.15 m, and some floors lie 0.4 m lower. It uses its own dice, so the rest of the room stays as it was.
-dice = R.getstate(); q.box(I, (0, 4.53, 1.6), (1.34, 0.34, 0.07), "#6b4a34", 0.02); [q.box(I, (s * 0.52, 4.6, 1.47), (0.07, 0.2, 0.2), CHAIR, 0.01) for s in (-1, 1)]; R.setstate(dice)
-# a picture, a coat on its nail, a shelf, curtains, a door left open
-q.box(I, (3.15, 3.54, 2.65), (0.95, 0.06, 0.72), CHAIR, 0.02); q.box(I, (3.15, 3.5, 2.65), (0.8, 0.02, 0.57), "#5f7a72", 0.005); q.box(I, (3.05, 3.485, 2.55), (0.3, 0.01, 0.2), "#d9cdb4", 0.004); q.box(I, (3.3, 3.485, 2.47), (0.4, 0.01, 0.1), "#31505f", 0.004)
-q.box(I, (4.75, 3.35, 1.95), (1.1, 0.4, 1.9), CHAIR, 0.03); q.box(I, (4.75, 3.14, 2.45), (0.95, 0.02, 0.7), "#3d2118", 0.01)
-for z in (2.2, 2.55):
-    for i in range(4): q.lathe(I, (4.4 + i * 0.23, 3.12, z), [(0.02, 0), (0.08, 0.03), (0.09, 0.1), (0, 0.1)], CLOTH, 6)
-q.box(I, (-2.2, 2.4, 1.75), (0.16, 1.4, 0.05), OAK, 0.01)
-for i in range(4): q.lathe(I, (-2.18, 1.9 + i * 0.32, 1.78), [(0.07, 0), (0.09, 0.12), (0.05, 0.2), (0, 0.2)], (BRASS, "#8fa39a", CLOTH, "#6b4f42")[i], 7)
-q.box(I, (-2.24, 1.2, 1.3), (0.06, 0.5, 1.0), "#31505f", 0.05, taper=0.6)
-q.box(I, (-2.26, 3.9, 2.5), (0.06, 1.15, 0.85), CHAIR, 0.02); q.box(I, (-2.225, 3.9, 2.5), (0.02, 0.98, 0.68), "#5f7a72", 0.005); q.box(I, (-2.21, 3.75, 2.35), (0.01, 0.4, 0.22), "#d9cdb4", 0.004)
-for x, s in ((2.42, 1), (5.12, -1)):
-    for i in range(3): q.box(I, (x + s * i * 0.085, 0.52 + (i % 2) * 0.05, 2.55), (0.1, 0.07, 2.65), "#c98f4e", 0.03)
-# The leaf lies flat on the wall beside the opening: standing out into the room it hid whoever was behind it, and the rules know nothing of it.
-for i in range(4): q.box(I, (-0.98 - i * 0.32, 0.45, 1.15), (0.305, 0.06, 2.25), "#9a7a58", 0.012)
-for z in (0.5, 1.7): q.box(I, (-1.42, 0.49, z), (1.1, 0.03, 0.08), CHAIR, 0.01)
-# The frame of the door, across the finger's width between the stone and the plaster: the street showed through it.
-for s in (-1, 1): q.box(I, (s * 0.812, 0.355, 1.33), (0.11, 0.17, 2.66), OAK, 0.008)
-q.box(I, (0, 0.355, 2.665), (1.72, 0.17, 0.11), OAK, 0.008)
-p.add(q); done(p); p = outside("homeLow", True); p.add(q); done(p)
+I = "inside"
+def homes(end=""):
+    p = outside("home" + end, False)
+    q = Piece("")
+    def face(pts, c, n=3):  # a wall of the room, in patches so its light has where to fall
+        a, b, c2, d = [Vector(v) for v in pts]
+        for i in range(n):
+            for j in range(2): q.poly(I, [a.lerp(b, u).lerp(d.lerp(c2, u), v) for u, v in ((i / n, j / 2), ((i + 1) / n, j / 2), ((i + 1) / n, (j + 1) / 2), (i / n, (j + 1) / 2))], c)
+    face([(-2.3, 0.4, 0), (-2.3, 5.2, 0), (-2.3, 5.2, 2.95), (-2.3, 0.4, 2.95)], PLASTER); face([(-2.3, 5.2, 0), (2.3, 5.2, 0), (2.3, 5.2, 2.95), (-2.3, 5.2, 2.95)], PLASTER)
+    face([(2.3, 5.2, 0), (2.3, 3.6, 0), (2.3, 3.6, 2.95), (2.3, 5.2, 2.95)], PLASTER, 1); face([(2.3, 3.6, 0), (5.5, 3.6, 0), (5.5, 3.6, 4.0), (2.3, 3.6, 4.0)], PLASTER); face([(5.5, 3.6, 0), (5.5, 0.4, 0), (5.5, 0.4, 4.0), (5.5, 3.6, 4.0)], PLASTER)
+    q.poly(I, [(-2.3, 0.4, 2.95), (-2.3, 5.2, 2.95), (2.3, 5.2, 2.95), (2.3, 0.4, 2.95)], PLASTER2); q.poly(I, [(2.3, 0.4, 4.0), (2.3, 3.6, 4.0), (5.5, 3.6, 4.0), (5.5, 0.4, 4.0)], PLASTER2); q.poly(I, [(2.3, 3.6, 2.95), (2.3, 0.4, 2.95), (2.3, 0.4, 4.0), (2.3, 3.6, 4.0)], PLASTER2)
+    for a, b in ((-2.3, -0.75), (0.75, 2.3)): q.poly(I, [(b, 0.41, 0), (a, 0.41, 0), (a, 0.41, 2.95), (b, 0.41, 2.95)], PLASTER2)
+    q.poly(I, [(0.75, 0.41, 2.6), (-0.75, 0.41, 2.6), (-0.75, 0.41, 2.95), (0.75, 0.41, 2.95)], PLASTER2)
+    for x0, x1, z0, z1 in ((2.3, 2.35, 0, 4.0), (5.15, 5.5, 0, 4.0), (2.35, 5.15, 0, 1.27), (2.35, 5.15, 3.87, 4.0)): q.poly(I, [(x1, 0.41, z0), (x0, 0.41, z0), (x0, 0.41, z1), (x1, 0.41, z1)], PLASTER2)
+    for y in (1.2, 2.4, 3.6, 4.7): q.box(I, (0, y, 2.87), (4.6, 0.18, 0.2), OAK, 0.02)
+    for y in (1.2, 2.4): q.box(I, (3.9, y, 3.92), (3.2, 0.16, 0.18), OAK, 0.02)
+    for i in range(8): q.box(I, (3.9, 0.6 + i * 0.4, 0.73), (3.2, 0.385, 0.1), OAK, 0.012)
+    q.box(I, (2.32, 2.0, 0.39), (0.1, 3.2, 0.78), OAK, 0.02); q.box(I, (2.32, 2.0, 0.82), (0.2, 3.2, 0.09), CHAIR, 0.02)
+    for y in (3.55,): q.box(I, (2.32, y, 1.48), (0.16, 0.16, 2.95), OAK, 0.03)
+    for i in range(3): q.box(I, (2.1 - i * 0.26, 3.1, 0.27 - i * 0.09), (0.28, 0.8, 0.54 - i * 0.18), OAK, 0.02)
+    q.box(I, (0, 5.16, 0.5), (4.6, 0.08, 1.0), OAK, 0.02); q.box(I, (3.9, 3.56, 1.45), (3.2, 0.08, 1.0), OAK, 0.02); q.box(I, (3.9, 3.53, 1.97), (3.2, 0.1, 0.06), CHAIR, 0.015)
+    q.box(I, (3.45, 1.15, 0.84), (2.2, 2.0, 0.12), OAK, 0.01)
+    # hearth
+    for s in (-1, 1): q.box(I, (s * 0.72, 4.8, 0.55), (0.34, 0.8, 1.1), "#8c7a68", 0.03, wob=0.015)
+    breast = Piece(""); q.box(I, (0, 4.78, 1.23), (1.95, 0.9, 0.14), "#6b4a34", 0.03, wob=0.01); breast.box(I, (0, 4.95, 2.1), (1.35, 0.55, 1.7), "#9a846a", 0.04, taper=0.82); breast.f = [(m, pts, c, [(0, 0.25)] * len(u), sm) for m, pts, c, u, sm in breast.f]; q.add(breast); q.box(I, (0, 5.05, 0.5), (1.1, 0.3, 1.0), "#2a1d1a", 0.02); q.box(I, (0, 4.7, 0.06), (1.7, 0.95, 0.12), "#6b5c50", 0.03)
+    for i in range(3): q.tube(I, [(-0.32, 4.62 + i * 0.1, 0.2 + (i % 2) * 0.08), (0.32, 4.7 + i * 0.08, 0.22 + ((i + 1) % 2) * 0.08)], 0.055, "#3a2018", 6)
+    for i in range(7): q.box(I, (R.uniform(-0.28, 0.28), 4.6 + R.uniform(0, 0.25), 0.22 + R.uniform(0, 0.14)), (0.13, 0.11, 0.1), "#ffb347", 0.03, rot=(R.random(), R.random(), 0), kind=2)
+    for x, h in ((-0.16, 0.17), (0.02, 0.24), (0.17, 0.15)): q.lathe(I, (x, 4.7, 0.26), [(0.0, 0), (0.07, h * 0.3), (0.045, h * 0.6), (0.0, h)], "#ff9a35", 5, kind=2, smooth=False)
+    for x, h, c in ((-0.84, 0.2, "#5f7a72"), (-0.7, 0.13, "#d9cdb4"), (0.8, 0.24, "#8fa39a")): q.lathe(I, (x, 4.5, 1.3), [(0.05, 0), (0.08, h * 0.22), (0.085, h * 0.45), (0.04, h * 0.78), (0.035, h * 0.88), (0.05, h), (0, h * 0.96)], c, 12)
+    # The shelf of the embers, over the highest sea: 1.15 m, and some floors lie 0.4 m lower. It uses its own dice, so the rest of the room stays as it was.
+    dice = R.getstate(); q.box(I, (0, 4.53, 1.6), (1.34, 0.34, 0.07), "#6b4a34", 0.02); [q.box(I, (s * 0.52, 4.6, 1.47), (0.07, 0.2, 0.2), CHAIR, 0.01) for s in (-1, 1)]; R.setstate(dice)
+    # a picture, a coat on its nail, a shelf, curtains, a door left open
+    q.box(I, (3.15, 3.54, 2.65), (0.95, 0.06, 0.72), CHAIR, 0.02); q.box(I, (3.15, 3.5, 2.65), (0.8, 0.02, 0.57), "#5f7a72", 0.005); q.box(I, (3.05, 3.485, 2.55), (0.3, 0.01, 0.2), "#d9cdb4", 0.004); q.box(I, (3.3, 3.485, 2.47), (0.4, 0.01, 0.1), "#31505f", 0.004)
+    q.box(I, (4.75, 3.35, 1.95), (1.1, 0.4, 1.9), CHAIR, 0.03); q.box(I, (4.75, 3.14, 2.45), (0.95, 0.02, 0.7), "#3d2118", 0.01)
+    for z in (2.2, 2.55):
+        for i in range(4): q.lathe(I, (4.4 + i * 0.23, 3.12, z), [(0.02, 0), (0.08, 0.03), (0.09, 0.1), (0, 0.1)], CLOTH, 6)
+    q.box(I, (-2.2, 2.4, 1.75), (0.16, 1.4, 0.05), OAK, 0.01)
+    for i in range(4): q.lathe(I, (-2.18, 1.9 + i * 0.32, 1.78), [(0.07, 0), (0.09, 0.12), (0.05, 0.2), (0, 0.2)], (BRASS, "#8fa39a", CLOTH, "#6b4f42")[i], 7)
+    q.box(I, (-2.24, 1.2, 1.3), (0.06, 0.5, 1.0), "#31505f", 0.05, taper=0.6)
+    q.box(I, (-2.26, 3.9, 2.5), (0.06, 1.15, 0.85), CHAIR, 0.02); q.box(I, (-2.225, 3.9, 2.5), (0.02, 0.98, 0.68), "#5f7a72", 0.005); q.box(I, (-2.21, 3.75, 2.35), (0.01, 0.4, 0.22), "#d9cdb4", 0.004)
+    for x, s in ((2.42, 1), (5.12, -1)):
+        for i in range(3): q.box(I, (x + s * i * 0.085, 0.52 + (i % 2) * 0.05, 2.55), (0.1, 0.07, 2.65), "#c98f4e", 0.03)
+    # The leaf lies flat on the wall beside the opening: standing out into the room it hid whoever was behind it, and the rules know nothing of it.
+    for i in range(4): q.box(I, (-0.98 - i * 0.32, 0.45, 1.15), (0.305, 0.06, 2.25), "#9a7a58", 0.012)
+    for z in (0.5, 1.7): q.box(I, (-1.42, 0.49, z), (1.1, 0.03, 0.08), CHAIR, 0.01)
+    # The frame of the door, across the finger's width between the stone and the plaster: the street showed through it.
+    for s in (-1, 1): q.box(I, (s * 0.812, 0.355, 1.33), (0.11, 0.17, 2.66), OAK, 0.008)
+    q.box(I, (0, 0.355, 2.665), (1.72, 0.17, 0.11), OAK, 0.008)
+    p.add(q); done(p); p = outside("homeLow" + end, True); p.add(q); done(p)
+homes(); keep = R.getstate(); FAR = 2; homes("_least"); FAR = 0; R.setstate(keep)  # the pieces after them keep their dice
 
 # ---------- what tells whose home it was: stands in the parlour, origin on its floor behind the window ----------
 def chair(p, at, turn):

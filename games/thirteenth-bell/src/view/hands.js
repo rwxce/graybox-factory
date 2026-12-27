@@ -9,6 +9,7 @@
 // Moves are held poses with very fast changes between them. The numbers of the poses are drawings, not settings.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import url from "../assets/models/hands.glb?url";
 import lite from "../assets/models/hands-lite.glb?url";
 import { air, dress, hex3, ink, mulberry } from "./ink.js";
@@ -95,7 +96,7 @@ function crescent() {
 
 /** quality 1: the light model, for phones. */
 export async function createHands({ quality = 2 } = {}) {
-  const gltf = await new GLTFLoader().loadAsync(quality > 1 ? url : lite), root = gltf.scene, find = (name) => root.getObjectByName(name), group = new THREE.Group();
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(quality > 1 ? url : lite), root = gltf.scene, find = (name) => root.getObjectByName(name), group = new THREE.Group();
   group.name = "hands";
   dress(root, { looks: quality > 1 ? LOOKS : { ...LOOKS, leather: { ...LOOKS.leather, contour: 0 }, coral: { ...LOOKS.coral, contour: 0 } }, contour: CONTOUR, all: { near: true } });
 
