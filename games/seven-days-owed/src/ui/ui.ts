@@ -19,12 +19,14 @@ export type Ui = { readonly screen: Screen; say(key: string): void; update(w: Wo
 const LOCK = 0.4, LEAVE = 0.16 // fixed: seconds before a panel takes an answer, and that it takes to leave
 const DIRS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }
 
+const TALLEST = 300 // fixed: units of height a menu needs; the pause, the tallest, is 250 of them and the air round it
 // One interface unit is one art pixel, held to whole screen pixels so the letters stay sharp, and never too small to read.
 function measure() {
   const s = document.documentElement.style, vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1, px = zoom(vw, vh), least = 1.5
   let u = Math.floor(px * dpr + 0.02) / dpr
   if (u < least) { const up = Math.ceil(least * dpr) / dpr; u = up <= 1.7 ? up : least }
   s.setProperty('--u', u + 'px')
+  s.setProperty('--menu', Math.min(u, Math.max(2, Math.floor((vh / TALLEST) * dpr) / dpr)) + 'px') // a menu is as big as it can be with air round it, however close the picture is
   document.body.classList.toggle('narrow', vw / u < 400); document.body.classList.toggle('portrait', vh > vw); document.body.classList.toggle('short', vh / u < 236)
 }
 

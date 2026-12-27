@@ -3,6 +3,7 @@
 // games/ without one is built and tested, and never reaches the site.
 //   node scripts/games.mjs install [slug…]   npm ci, for the public games or for these
 //   node scripts/games.mjs build [slug…]     builds them and puts the public ones in site/public
+//   node scripts/games.mjs test [slug…]      the playtest each game has in its own folder, already installed
 //   node scripts/games.mjs check [slug…]     installs, builds and tests, in their own folder, those without a card
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -136,22 +137,29 @@ function build(slugs) {
   }
 }
 
+/** The npm script with a game's own playtest, if it has one. */
+export const ownTest = (slug) => { const { scripts } = JSON.parse(readFileSync(at("games", slug, "package.json"), "utf8")); return ["test", "playtest"].find((s) => scripts?.[s]); };
+
+function test(slugs) {
+  const failed = (slugs.length ? slugs : published().filter(ownTest)).filter((slug) => { try { npm(slug, "run", ownTest(slug)); } catch { return true; } });
+  if (failed.length) throw new Error(`The own playtest fails: ${failed.join(", ")}`);
+}
+
 function check(slugs) {
   for (const slug of slugs.length ? slugs : unpublished()) {
     install(slug);
     npm(slug, "run", "build");
-    const { scripts } = JSON.parse(readFileSync(at("games", slug, "package.json"), "utf8"));
-    const test = ["test", "playtest"].find((s) => scripts[s]);
-    if (!test) throw new Error(`${slug}: package.json has neither "test" nor "playtest"`);
-    npm(slug, "run", test);
+    const name = ownTest(slug);
+    if (!name) throw new Error(`${slug}: package.json has neither "test" nor "playtest"`);
+    npm(slug, "run", name);
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [what, ...slugs] = process.argv.slice(2);
-  const run = { install: () => (slugs.length ? slugs : published()).forEach(install), build, check }[what];
+  const run = { install: () => (slugs.length ? slugs : published()).forEach(install), build, test, check }[what];
   try {
-    if (!run) throw new Error("node scripts/games.mjs install|build|check [slug…]");
+    if (!run) throw new Error("node scripts/games.mjs install|build|test|check [slug…]");
     for (const slug of slugs) if (!folders().includes(slug)) throw new Error(`games/${slug} does not exist`);
     run(slugs);
   } catch (e) { console.error(e.message); process.exit(1); }

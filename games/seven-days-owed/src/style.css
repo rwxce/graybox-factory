@@ -1,4 +1,4 @@
-/* --px: one art pixel of the picture. --u: one interface pixel, whole on the screen so letters stay sharp (both set in ui/ui.ts). */
+/* --px: one art pixel of the picture. --u: one interface pixel, whole on the screen so letters stay sharp (both set in ui/ui.ts). --menu: the same for the menus, which must fit. */
 :root { --night: #14101f; --panel: #1d182c; --dusk: #2f2a4a; --dusk2: #4a4470; --mist: #a49cc4; --bone: #c9b48a; --light: #f1e4c3; --teal: #6ff2d6; --teal2: #2f8f82; --ember: #ff8a3d;
   --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); }
 * { box-sizing: border-box; margin: 0; }
@@ -36,6 +36,7 @@ kbd { font: inherit; display: inline-block; flex: none; min-width: calc(11 * var
 .coin { display: inline-flex; align-items: center; gap: calc(2 * var(--u)); color: var(--light); }
 
 /* ---------- screens ---------- */
+.screen:not(.title), .over, .hud:has(~ .over) ~ .menu-key { --u: var(--menu); font-size: calc(12 * var(--u)); line-height: calc(12 * var(--u)); }
 .screen, .over { position: absolute; inset: 0; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: calc(9 * var(--u)); overflow-y: auto; touch-action: pan-y; scrollbar-width: none;
   padding: calc(calc(8 * var(--u)) + var(--t)) calc(calc(8 * var(--u)) + var(--r)) calc(calc(8 * var(--u)) + var(--b)) calc(calc(8 * var(--u)) + var(--l)); animation: appear .18s steps(5) both; }
 .screen.pause, .screen.settings, .screen.credits, .screen.class, .screen.end { background: conic-gradient(#14101fe8 25%, #14101fa8 0 50%, #14101fe8 0 75%, #14101fa8 0) 0 0 / calc(2 * var(--u)) calc(2 * var(--u)); }
