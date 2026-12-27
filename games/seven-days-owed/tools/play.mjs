@@ -266,6 +266,7 @@ part('the kill of each weapon', { viewport: { width: 960, height: 540 } }, async
 // In four parts: each reads the picture back in every frame, which is slow without a graphics card.
 const STILL = ['sword', 'hammer lives', 'firestaff', 'firestaff lives', 'firestaff misses', 'frostwand', 'stormorb', 'longbow', 'crossbow lives', 'scythe', 'bell', 'meteor lives', 'lightning lives', 'whirl lives', 'warcry lives', 'groundsplit lives']
 for (const lane of [0, 1, 2, 3]) part(`the map stays still ${lane + 1}`, { viewport: { width: 960, height: 540 } }, async (p) => {
+  await p.waitForLoadState('networkidle'); await p.waitForTimeout(800) // a picture that arrives late changes the map by itself
   const seen = await p.evaluate(async (jobs) => {
     let now = performance.now(), todo = []; const real = window.requestAnimationFrame
     window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
@@ -280,7 +281,7 @@ for (const lane of [0, 1, 2, 3]) part(`the map stays still ${lane + 1}`, { viewp
       const step = () => { Object.assign(h, { x, y, vx: 0, vy: 0, fuel: h.maxFuel, hp: h.maxHp }); tick() }
       const light = (d) => { let n = 0; for (let k = 0; k < d.length; k += 4) n += d[k] + d[k + 1] + d[k + 2]; return n }
       const count = () => ['hit', 'heavy', 'crit', 'explode', 'kill'].reduce((n, e) => n + (g.feel.seen[e] ?? 0), 0)
-      for (let i = 0; i < 80; i++) step() // the light of dawn has gone, and the camera has arrived
+      for (let i = 0; i < 110; i++) step() // the light of dawn has gone, and the camera has arrived
       let last = look(), moved = 0, lit = 0, left = 25; const first = light(last), from = count()
       if (skill) g.setInput({ skill: 0, aim: 0 })
       for (let i = 0; i < 110 && left > 0; i++) { // until 25 frames after the first blow
@@ -335,6 +336,7 @@ part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobil
     const seen = []
     for (const dx of [-40, 40]) {
       await calm(); await thumb(look, 'pointerdown', kx, ky); await thumb(look, 'pointermove', kx + dx, ky); const aims = await looksAt(dx < 0 ? Math.PI : 0); await p.waitForTimeout(900)
+      let still = -999; for (let i = 0; i < 40; i++) { const now = await p.evaluate(() => window.__game.screenAt()[0]); if (Math.abs(now - still) < 1) break; still = now; await p.waitForTimeout(250) } // until the view has finished turning
       seen.push(await p.evaluate(() => window.__game.screenAt()[0])); check(`finger ${look} looks ${dx < 0 ? 'left' : 'right'}`, aims)
       if (dx > 0) { // and now the other thumb walks down, while this one goes on looking to the right
         const y = await p.evaluate(() => window.__game.world.hero.y); await thumb(walk, 'pointerdown', 78, 308); await thumb(walk, 'pointermove', 78, 350); const moves = await until(p, (y) => Math.abs(window.__game.world.hero.y - y) > 8, y, 4000)
