@@ -50,7 +50,7 @@ const coins = Array.from({ length: 8 }, (_, i) => {
 
 // Every event the player causes answers with a sound and something to see (feel.md in the make-game skill).
 const feel = createFeel({ scene, camera });
-feel.define("coin", { sound: { notes: [880, 1320], gap: 60, ms: 140 }, burst: { color: 0xffe066, count: 28 }, shake: 0.25, stop: 0.05 });
+feel.define("coin", { sound: { notes: [880, 1320], gap: 60, ms: 140 }, burst: { color: 0xffe066, count: 28 }, stop: 0.05 });
 feel.define("win", { sound: { notes: [523, 659, 784, 1047], gap: 110, ms: 260, volume: 0.25 }, burst: { color: 0xffffff, count: 90, speed: 7, life: 1.2 }, shake: 0.6 });
 
 const state = { ready: true, screen: "title", score: 0, total: coins.length, won: false, elapsed: 0 };
