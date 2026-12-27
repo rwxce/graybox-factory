@@ -37,7 +37,7 @@ Go down when the sea opens. Every home with a lit window holds an ember: take it
 
 The rules are in `src/sim/`, without browser code; `src/view/` only draws them. Words are in `src/script.js` and `src/strings.js`, numbers to tune in `src/tuning.json`.
 
-- `npm run playtest` checks the tuning values and the fingers, proves the rules in Node (`tools/rules.mjs`) and plays in Chromium. `npm run test:webkit` plays the same in Safari's engine.
+- `npm run playtest` checks the tuning values and the fingers, weighs the models against the budget in `design/contract.md` (`tools/budget.mjs`; `npm run build` does it too and stops when they are over), proves the rules in Node (`tools/rules.mjs`) and plays in Chromium. `npm run test:webkit` plays the same in Safari's engine.
 - `node dev/hands-on.mjs` wins a fight with a real held mouse, and with fingers.
 - `node tools/fight.mjs` compares players who read the blows with players who guess. `npm run measure` plays whole stories against `dev/goal.json`. `node tools/length.mjs` says how long the story is.
 - `node tools/fear.mjs` says whether a full lantern still frightens; `node tools/dodge.mjs` tries every dodge at the light; `node tools/mousejump.mjs` checks that the view stays still when the mouse is caught again; `node dev/blows.mjs` films the blows in real time.

@@ -42,6 +42,8 @@ Right after the yes, write `design/roadmap.md`: every task from the yes to the h
 
 **Contracts first.** Before any fan-out, the lead writes what workers build against: the `window.__game` fields, each module's exports, the event names in `design/feel.md`, the scale of the player, the palette. A worker who has to guess an interface builds the wrong one.
 
+If the contract sets a budget (frame time, draw calls, triangles, megabytes of models), read the `performance-optimization` guide in `game-library` (`gamedev/skills/disciplines/performance-optimization/SKILL.md`) before you write the numbers, and its `references/profiling-and-budgets.md` for how to choose them.
+
 **Ownership.** Every file has one owner at a time. Workers write modules (`src/level.js`, `src/fx/`, `src/audio/`, `src/ui/`); the lead wires them into `main.js`. Two workers who need the same file are one task, or two in a row.
 
 ## The loop

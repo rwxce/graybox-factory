@@ -47,6 +47,10 @@ Prefer a small loop over fixed scripts: read positions from `window.__game`, ste
 
 A simulated player reads the state, not the picture, so a fight it wins may be one that nobody can follow. For a game with blows, traps or anything else to answer in time, `node <this skill>/kit/blows.mjs` plays each danger at real speed and measures from the first drawn frame of its sign to the last moment to answer: under 0.4 s is red. Look at the sheet it makes, too. Say that a fight can be read only when a stranger tells, in its own words, how it knew *when*.
 
+## Count over whole stretches of play
+
+Triangles and draw calls are counted in every picture of a played stretch (a whole night, level or fight), not in a few chosen views, and the number to report is the worst picture, with the moment it happened. In The Thirteenth Bell the hand-picked views missed a picture of 712,000 triangles, over a budget of 600,000.
+
 ## Play it by hand
 
 `dev/play.mjs` plays a build from the shell, one step after another, on the real graphics card. An older game that lacks it uses `kit/play.mjs` of this skill, run from the game's folder.
