@@ -82,7 +82,7 @@ export function createView(canvas: HTMLCanvasElement): View {
     const jump = Math.hypot(h.x - eye.x, h.y - eye.y) > 420
     if (fresh) look0(w); asking = !!w.choice; if (!asking) ahead.t += real
     follow(w, real, fresh || jump); fx.update(w, real); notice(w, real); drift(w, fx)
-    const [sx, sy] = fx.shakeAt(), ox = cam.x + sx, oy = cam.y + sy, b = baked!
+    const ox = cam.x, oy = cam.y, b = baked!
     at.x = ox; at.y = oy; at.time = time; at.dt = weight.on && fx.holding() ? 0 : real; at.wet = l.biome === 'marsh'; at.sun = l.biome === 'crypt' || w.mode === 'lair' ? 0 : Math.max(0, 1 - (w.day - 1) / 3)
     for (const k of [body, shine, shade]) k.clearRect(0, 0, W, H)
     lights.begin(w, ox, oy)
@@ -127,7 +127,6 @@ export function createView(canvas: HTMLCanvasElement): View {
     const late = lights.map
     lights.end()
     c.globalCompositeOperation = 'multiply'; c.drawImage(late, 0, 0); c.globalCompositeOperation = 'source-over'
-    if (weight.on && fx.dusk() > 0) { c.globalAlpha = 0.5 * fx.dusk(); c.fillStyle = C.night; c.fillRect(0, 0, W, H); c.globalAlpha = 1 } // under the warnings: danger never gets darker
     aims.floor(c, w, ox, oy, time)
     for (const z of w.zones) if (z.team === 'hero') drawZone(c, z, ox, oy, time)
     for (const z of w.zones) if (z.team === 'foe') drawZone(c, z, ox, oy, time)

@@ -5,14 +5,14 @@ import { announced } from './sim/roads.ts'
 
 export const weight = { on: true }
 export type Tier = 'light' | 'heavy' | 'crit' | 'kill'
-// stop: ms the world stands still. white: ms the body is white. squash: how much the drawing gives. trauma: 0-1, squared by the camera.
+// stop: ms the world stands still. white: ms the body is white. squash: how much the drawing gives. shudder: px the body shakes along the blow; the map never does.
 // The world moves in steps of 16.7 ms, so a stop is a whole number of them: 3, 4, 6 and 7.
-// kick: px the camera is pushed along the blow. mark: px of the slash. sparks: how many fly on, along the blow.
-export const TIERS: Record<Tier, { stop: number; white: number; squash: number; trauma: number; kick: number; mark: number; sparks: number }> = {
-  light: { stop: 50, white: 50, squash: 0.14, trauma: 0.4, kick: 1, mark: 30, sparks: 7 },
-  heavy: { stop: 67, white: 67, squash: 0.2, trauma: 0.55, kick: 2, mark: 42, sparks: 13 },
-  crit: { stop: 100, white: 83, squash: 0.26, trauma: 0.68, kick: 3, mark: 52, sparks: 18 },
-  kill: { stop: 117, white: 83, squash: 0.3, trauma: 0.75, kick: 4, mark: 58, sparks: 24 },
+// mark: px of the slash. sparks: how many fly on, along the blow. fly: how fast, 1 is plain.
+export const TIERS: Record<Tier, { stop: number; white: number; squash: number; shudder: number; mark: number; sparks: number; fly: number }> = {
+  light: { stop: 50, white: 50, squash: 0.14, shudder: 2, mark: 30, sparks: 7, fly: 0.94 },
+  heavy: { stop: 67, white: 67, squash: 0.2, shudder: 3, mark: 42, sparks: 13, fly: 1.03 },
+  crit: { stop: 100, white: 83, squash: 0.26, shudder: 4, mark: 52, sparks: 18, fly: 1.11 },
+  kill: { stop: 117, white: 83, squash: 0.3, shudder: 4, mark: 58, sparks: 24, fly: 1.15 },
 }
 export const BLOWS = new Set(['hit', 'heavy', 'crit'])
 /** The monster a blow has just landed on. It is asked in the same step, before the simulation buries it. */

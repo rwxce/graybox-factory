@@ -7,6 +7,7 @@ import { C, RAMP, ball, bayer, element, hash, hex, keep, line, paint, type Ctx }
 import { at, body, cast, mirror, put, shade, shadow, shine } from './stage.ts'
 import { drawSmear } from './zones.ts'
 import { TIERS, weight } from '../weight.ts'
+import { settings } from '../settings.ts'
 import * as cleave from './cleave.ts'
 import * as deaths from './deaths.ts'
 export { LASTS } from './deaths.ts'
@@ -14,6 +15,9 @@ export { LASTS } from './deaths.ts'
 const X = (v: number) => Math.round(v) - at.x, Y = (v: number) => Math.round(v) - at.y
 const order = ['sword', 'greatsword', 'axes', 'hammer', 'firestaff', 'frostwand', 'stormorb', 'tome', 'longbow', 'crossbow', 'daggers', 'traplauncher', 'scythe', 'lantern', 'bell', 'blooddagger']
 const ease = (k: number) => 1 - (1 - k) ** 3, mix = (a: number, b: number, k: number) => a + (b - a) * Math.max(0, Math.min(1, k))
+
+// How far a struck body is from its place, in px: to one side and the other, thirty times a second, and less and less.
+const shudder = (px: number, t: number) => px * settings.shake * Math.exp(-t * 7) * (Math.floor(t * 30) % 2 ? -1 : 1)
 
 // ---------- the weapon ----------
 type Pose = { ang: number; out: number; lift: number }
@@ -67,7 +71,7 @@ export function hero(w: World, fx: Fx, lights: Lights) {
   if (d < 40) mind.phase += (d / 9) * (view === 'side' ? (dx * side < -0.1 ? -1 : 1) : dy * ay < -0.1 ? -1 : 1) // feet move as far as the body does
   let k = mind.moving > 0 || h.roll > 0 ? cut(s, run, Math.floor(mind.phase + 600)) : view === 'side' ? cut(s, 'idle', Math.floor(at.time * (s.anims.idle?.fps ?? 5))) : cut(s, view, 1) // the step with both feet nearest the ground stands
   if (h.hurtT > 0 && view === 'side') k = cut(s, 'hurt', h.hurtT > 0.1 ? 0 : 1)
-  const flip = view === 'side' && side < 0, x = X(h.x), jump = a?.move === 'leap' ? Math.sin(Math.min(1, a.t / a.dur) * Math.PI) * 26 : 0, y = Y(h.y) - Math.round(jump)
+  const flip = view === 'side' && side < 0, x = X(h.x) + (h.hurtT > 0 && !gentle() ? Math.round(shudder(2, 0) * (Math.floor(performance.now() / 33) % 2 ? 1 : -1)) : 0), jump = a?.move === 'leap' ? Math.sin(Math.min(1, a.t / a.dur) * Math.PI) * 26 : 0, y = Y(h.y) - Math.round(jump)
   shadow(X(h.x), Y(h.y), 11 - jump * 0.15); cast(s, k, X(h.x), Y(h.y), flip)
   const rolling = h.roll > 0, sx = rolling ? 1.18 : 1, sy = rolling ? 0.78 : 1
   if (rolling && (mind.ghost -= at.dt) <= 0 && at.dt > 0) { mind.ghost = 0.035; ghosts.push({ s, k, x: h.x, y: h.y, flip, t: 0 }) }
@@ -164,11 +168,12 @@ export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lig
       white = b.white && b.t * 1000 < T.white - 1 && (f.boss || !fx.felling()) // beside one who dies nobody else turns white: it would cover it
       const give = T.squash * (f.boss ? 0.25 : 1) * (calm ? 0.3 : 1), q = b.u > 0 ? give * Math.cos(b.u * 24) * Math.exp(-b.u * 11) : give // flat while the world holds, then it springs past itself and back
       sx += q; sy -= q
-      if (b.u === 0 && !calm) { const jolt = (f.boss ? 1 : 2) + (Math.floor(b.t * 30) % 2 ? -1 : 1); px = Math.round(Math.cos(b.a) * jolt); py = Math.round(Math.sin(b.a) * jolt) } // it shudders on the blade
+      if (!calm) { const far = shudder(T.shudder * (f.boss ? 0.7 : 1), b.t); px = Math.round(Math.cos(b.a) * far); py = Math.round(Math.sin(b.a) * far) } // it shakes, and the map does not
     } else if (!f.boss && !calm) {
       if (wind) { const c = Math.min(1, (own!.t / own!.warn) * 1.3); sx += 0.07 * c; sy -= 0.1 * c; px = -Math.round(Math.cos(f.aim) * 2 * c) } // it gathers itself
       else if (m.blow < 0.1) { sx -= 0.06; sy += 0.08; px = Math.round(Math.cos(f.aim) * 3) } // and lets go
     }
+    if (f.boss && !calm && /^(rage|roar)/.test(f.state)) px += Math.round(shudder(1, 0) * (Math.floor(at.time * 24) % 2 ? 1 : -1)) // it roars with its whole body
     if (b?.dead && s.real) {
       const d = b.dead, k = Math.min(1, b.t / 0.07), go = d.way === 'cut' ? cleave.struck : deaths.struck
       go(s, f.kind, d, w.hero.x < f.x, x + px + Math.round(d.nx * k), y + py + Math.round(d.ny * k), b.t, outline ? 'outline' : d.many ? 'among' : 'alone'); if (outline) return
