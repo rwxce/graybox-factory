@@ -2,7 +2,7 @@ import './style.css'
 import { createSound } from './audio.ts'
 import { drawPointer, grab, release, setupCapture } from './capture.ts'
 import { EVENTS } from './events.ts'
-import { inp, releaseInput, setupInput } from './input.ts'
+import { inp, pointer, releaseInput, setupInput } from './input.ts'
 import { clearSave, hasSave, load, save } from './save.ts'
 import { Bot } from './sim/autopilot.ts'
 import { STEP, clamp, newInput, type ClassId, type Input, type World } from './sim/core.ts'
@@ -15,7 +15,7 @@ import { createUi } from './ui/ui.ts'
 import { createView } from './view.ts'
 import { asked, fight, fightAsked, label } from './compare.ts'
 import { BLOWS, tierOf, warned, wayOf, weight } from './weight.ts'
-import { at as stageAt } from './view/stage.ts'
+import { at as stageAt, screen as shown } from './view/stage.ts'
 
 const canvas = document.getElementById('game') as HTMLCanvasElement
 const view = createView(canvas), sound = createSound()
@@ -89,6 +89,7 @@ window.__game = {
   // The look's target shots (design/look/shots.json): the world stands still in that moment.
   view: (id: string) => { if (id === 'title') return; begin(stage(id)); frozen = true },
   screenAt: () => [Math.round(world.hero.x - view.cam.x), Math.round(world.hero.y - view.cam.y)], // where the hero stands in the picture
+  markAt: () => [(world.hero.x - view.cam.x + pointer.x) * shown.k, (world.hero.y - view.cam.y + pointer.y) * shown.k], // the aiming mark, in css pixels
   feel: { seen: view.counts, heard: sound.counts, missing: () => EVENTS.filter((e) => (view.counts[e] ?? 0) !== (sound.counts[e] ?? 0)) },
   tuning: tune,
   hit: { scene(id: string) { begin(fight(id)); bot = /^(kill|pile)/.test(id) ? null : new Bot('decent', 3); heard.length = 0 }, cam: view.cam, at: () => [stageAt.x, stageAt.y], events: heard, clock: view.clock, flashes: view.flashes, weight },

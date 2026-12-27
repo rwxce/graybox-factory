@@ -28,8 +28,11 @@ const state = (p) => p.evaluate(() => window.__game.state)
 const until = (p, f, arg, timeout = 15000) => p.waitForFunction(f, arg, { timeout }).then(() => true, () => false)
 const button = (p, name) => p.getByRole('button', { name })
 const shot = (p, name) => p.screenshot({ path: join(shots, name + '.png') })
-async function part(name, options, run) {
-  if (!name.includes(process.argv[2] ?? '')) return
+// Three parts at a time: more make each other's waits too short. Each has its own browser context and nothing is shared.
+const queue = []; let running = 0
+const next = () => { while (running < 3 && queue.length) { running++; queue.shift()().finally(() => { running--; next() }) } }
+const part = (name, options, run) => { if (name.includes(process.argv[2] ?? '')) all.push(new Promise((ok) => { queue.push(() => one(name, options, run).then(ok)); next() })) }, all = []
+async function one(name, options, run) {
   const ctx = await b.newContext({ locale: 'en-GB', ...options }), p = await ctx.newPage(), errors = []
   p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   p.setDefaultTimeout(10000)
@@ -46,7 +49,7 @@ async function talkThrough(p, done, tries = 60) {
   return false
 }
 
-await part('a choice is a whole click', { viewport: { width: 1280, height: 720 } }, async (p) => {
+part('a choice is a whole click', { viewport: { width: 1280, height: 720 } }, async (p) => {
   const offer = async () => { await p.evaluate(() => { const g = window.__game; g.world.choice = null; g.world.queue = []; g.go('wilds', 1) }); await p.waitForTimeout(400) }
   const cards = () => p.evaluate(() => { window.__game.world.choice = { kind: 'card', title: 'x', options: ['might', 'keen', 'swift'].map((i) => ({ id: i, label: 'card.' + i, icon: i })) } })
   const picked = () => p.evaluate(() => !!document.querySelector('.picked') || !window.__game.world.choice), lit = () => p.evaluate(() => !!document.activeElement?.matches('button'))
@@ -59,7 +62,7 @@ await part('a choice is a whole click', { viewport: { width: 1280, height: 720 }
   await until(p, () => !!document.querySelector('.over')); await p.keyboard.down('KeyD'); await p.evaluate(() => window.__game.go('wilds', 1)); const x = await p.evaluate(() => window.__game.world.hero.x); check('a key held while a choice closes goes on walking', await until(p, (x) => window.__game.world.hero.x > x + 12, x, 5000)); await p.keyboard.up('KeyD')
 })
 
-await part('leaving and coming back', { viewport: { width: 1280, height: 720 } }, async (p) => {
+part('leaving and coming back', { viewport: { width: 1280, height: 720 } }, async (p) => {
   const spot = () => p.evaluate(() => { const w = window.__game.world; return JSON.stringify([w.day, w.step, w.choice, w.queue, Math.round(w.hero.x), Math.round(w.hero.y), w.hero.gold, w.foes.length, w.level.w, w.level.solid.join('').length, w.level.solid.reduce((a, n, i) => (a + n * i) % 99991, 0), w.level.ground.reduce((a, n, i) => (a + n * i) % 99991, 0)]) })
   const kept = () => p.evaluate(() => JSON.parse(localStorage.getItem('seven-days-owed.save.2') ?? '{}').hero?.gold)
   await p.evaluate(() => { const g = window.__game; g.start('mage', 7); g.go('wilds', 3); const w = g.world, h = w.hero; h.gold = 321; w.foes.forEach((f) => { f.root = 99 }) })
@@ -72,7 +75,7 @@ await part('leaving and coming back', { viewport: { width: 1280, height: 720 } }
   await p.evaluate(() => { window.__game.world.hero.gold = 987 }); await p.reload(); check('closing the page in the middle saves too', (await kept()) === 987)
 })
 
-await part('Escape goes back and the menu has a button', { viewport: { width: 1280, height: 720 } }, async (p) => {
+part('Escape goes back and the menu has a button', { viewport: { width: 1280, height: 720 } }, async (p) => {
   await p.evaluate(() => localStorage.setItem('seven-days-owed.settings', JSON.stringify({ sensitivity: 2 }))); await p.reload(); await p.waitForFunction(() => window.__game?.state.ready)
   // No headless browser grants the mouse: this stands in for it. While it is held every event is the canvas's, and Escape arrives as the loss of it, without a key.
   await p.evaluate(() => { let held = null; const say = () => document.dispatchEvent(new Event('pointerlockchange')); Object.defineProperty(document, 'pointerLockElement', { get: () => held }); document.exitPointerLock = () => { if (held) { held = null; say() } }; HTMLCanvasElement.prototype.requestPointerLock = async function () { held = this; say() }; window.__escape = () => document.exitPointerLock() })
@@ -95,13 +98,32 @@ await part('Escape goes back and the menu has a button', { viewport: { width: 12
   await menu.click(); check('the menu button works over a choice', (await screen()) === 'pause' && (await title()) === 'levelup'); await p.keyboard.press('Escape'); await p.waitForTimeout(500); await p.keyboard.press('Digit1'); await is(null)
   await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape'); await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape')
   await menu.click(); check('and in the middle of play', (await screen()) === 'pause' && !(await p.evaluate(() => window.__game.world.hero.attack))); await p.keyboard.press('Escape')
-  // Held: the aiming mark presses it. With a sensitivity of 2 the real mouse stays halfway, so only the mark is on the button.
-  await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape'); await p.evaluate(() => document.exitPointerLock()); if ((await screen()) === 'pause') await p.keyboard.press('Escape')
-  const r = await menu.boundingBox(), x = r.x + r.width / 2, y = r.y + r.height / 2; await p.mouse.move(640, 360); await p.evaluate(() => document.querySelector('canvas#game').requestPointerLock()); await p.mouse.move(640 + (x - 640) / 2, 360 + (y - 360) / 2)
-  check('the aiming mark lights the button', await p.evaluate(() => document.querySelector('.menu-key').classList.contains('lit'))); await p.mouse.down(); await p.mouse.up(); check('and a click there opens the menu', (await screen()) === 'pause')
 })
 
-await part('title and controls', { viewport: { width: 1280, height: 720 } }, async (p) => {
+// With the mouse held, the aiming mark presses the menu button, on a page where nothing was pressed before. The view follows the mark, so the hand goes on until it is there.
+// With a sensitivity of 2 the real mouse stays halfway, so only the mark is on the button.
+part('the mark on the menu button', { viewport: { width: 1280, height: 720 } }, async (p) => {
+  await p.evaluate(() => localStorage.setItem('seven-days-owed.settings', JSON.stringify({ sensitivity: 2 }))); await p.reload(); await p.waitForFunction(() => window.__game?.state.ready)
+  await p.evaluate(() => { let held = null; const say = () => document.dispatchEvent(new Event('pointerlockchange')); Object.defineProperty(document, 'pointerLockElement', { get: () => held }); document.exitPointerLock = () => { if (held) { held = null; say() } }; HTMLCanvasElement.prototype.requestPointerLock = async function () { held = this; say() }; window.__escape = () => document.exitPointerLock() })
+  await p.evaluate(() => { const g = window.__game; g.start('warrior', 7); g.world.choice = null; g.world.queue = []; g.go('wilds', 1); g.world.foes = []; g.world.level.waves = [] }); await p.waitForTimeout(2500)
+  const r = await p.locator('.menu-key').boundingBox(), lit = () => p.evaluate(() => document.querySelector('.menu-key').classList.contains('lit')), to = [r.x + r.width / 2, r.y + r.height / 2]; let x = 640, y = 360
+  await p.mouse.move(x, y); await p.evaluate(() => { if (!document.pointerLockElement) document.querySelector('canvas#game').requestPointerLock() })
+  for (let i = 0; i < 150 && !(await lit()); i++) { const at = await p.evaluate(() => window.__game.markAt()), step = (n) => { const d = (to[n] - at[n]) / 2; return Math.sign(d) * Math.min(12, Math.abs(d)) }; x += step(0); y += step(1); await p.mouse.move(x, y); await p.waitForTimeout(20) }
+  check('the aiming mark lights the button', await lit()); await p.mouse.down(); await p.mouse.up(); check('and a click there opens the menu', (await state(p)).screen === 'pause')
+})
+
+// Every menu fits with air round it, on the windows people have: the pause and the map were taller than a 1920 x 958 one.
+part('the menus fit', { viewport: { width: 1920, height: 958 } }, async (p) => {
+  await p.evaluate(() => window.__game.start('mage', 7)); await until(p, () => !!window.__game.world.choice); await talkThrough(p, () => window.__game.state.choice === 'place')
+  const all = async (what) => { for (const [width, height] of [[1920, 958], [1920, 1080], [2560, 1300], [1440, 800], [1366, 650], [1280, 720]]) {
+    await p.setViewportSize({ width, height }); await until(p, ([w, h]) => innerWidth === w && innerHeight === h && document.getElementById('game').getBoundingClientRect().height >= h - 1 && document.getElementById('game').getBoundingClientRect().height < h + 12, [width, height]) // the frame after the new size
+    const [w, h, scrolls] = await p.evaluate(() => { const e = document.querySelector('.over:not(.leave), .screen:not(.leave)'), r = e.querySelector('.choice, .panel').getBoundingClientRect(); return [Math.round((100 * r.width) / innerWidth), Math.round((100 * r.height) / innerHeight), e.scrollHeight > e.clientHeight + 1] })
+    check(`${what} fits in ${width} x ${height}`, !scrolls && h <= 88 && w <= 70, `${w}% x ${h}%${scrolls ? ', and it has to be scrolled' : ''}`)
+  } }
+  await all('the map'); await p.evaluate(() => { const w = window.__game.world; w.choice = null; w.queue = [] }); await p.waitForTimeout(400); await p.keyboard.press('Escape'); await p.waitForTimeout(400); await all('the pause')
+})
+
+part('title and controls', { viewport: { width: 1280, height: 720 } }, async (p) => {
   await p.waitForTimeout(400); await shot(p, 'title')
   check('the title has Play, Settings and Credits', await button(p, 'Play').isVisible() && await button(p, 'Settings').isVisible() && await button(p, 'Credits').isVisible())
   await button(p, 'Settings').click(); const music = p.getByRole('slider', { name: 'Music' }); check('settings open', await music.isVisible()); await shot(p, 'settings')
@@ -126,7 +148,7 @@ await part('title and controls', { viewport: { width: 1280, height: 720 } }, asy
   check('and the world stands still', (await state(p)).elapsed === t); await button(p, 'Resume').click(); check('Resume goes on', await until(p, (e) => window.__game.state.screen === 'play' && window.__game.state.elapsed > e, t))
 })
 
-await part('falling on the road', { viewport: { width: 960, height: 540 } }, async (p) => {
+part('falling on the road', { viewport: { width: 960, height: 540 } }, async (p) => {
   const map = () => window.__game.state.choice === 'place', walking = () => !window.__game.state.choice && !document.querySelector('.over:not(.leave)')
   // Sixth map: field, rescue, shrine, lair. Each gift is taken, so that a road which jumps what was given goes straight to the lair.
   await p.evaluate(() => { const g = window.__game; g.start('warrior', 5); const w = g.world; w.day = 5; w.queue = []; w.hero.gold = 9999; w.choice = { kind: 'skill', title: 'soul.title', options: [{ id: 'keep', label: 'soul.keep', icon: 'might' }] } }); check('the sixth map opens', await talkThrough(p, () => window.__game.state.day === 6)); await talkThrough(p, map)
@@ -142,7 +164,7 @@ await part('falling on the road', { viewport: { width: 960, height: 540 } }, asy
   const next = await out(); await p.waitForTimeout(700); await shot(p, 'road-4-next'); check('the next place is one step on: none is jumped', next === there.step + 1, `${there.step + 1}/4 then ${next + 1}/4`)
 })
 
-await part('the roads are not alike', { viewport: { width: 960, height: 540 } }, async (p) => {
+part('the roads are not alike', { viewport: { width: 960, height: 540 } }, async (p) => {
   const at = async (road, place, week = '') => { await p.goto(`${url}?road=${road}&place=${place}${week}`); await p.waitForFunction(() => window.__game?.state.ready); await p.evaluate(() => window.__game.jump('archer', 5)); for (let i = 0; i < 40 && (await state(p)).choice; i++) { await p.evaluate(() => { const g = window.__game, c = g.world.choice; if (c) g.setInput({ choose: c.options.findIndex((o) => !o.off) }) }); await p.waitForTimeout(100) } return p.evaluate(() => window.__game.world.level.aim?.kind ?? '') }
   await p.addInitScript(() => { window.__held = 0; let last = -1, from = 0; const look = () => { const w = window.__game?.world; if (w && !w.choice && window.__game.state.screen === 'play' && w.time === last) window.__held = Math.max(window.__held, performance.now() - from); else { last = w?.time ?? -1; from = performance.now() } requestAnimationFrame(look) }; look() }) // the longest the world stood still with nothing open
   const kinds = [], held = []; for (const place of [1, 2, 3]) { kinds.push(await at(3, place)); await p.waitForTimeout(2200); held.push(await p.evaluate(() => window.__held)); await p.waitForTimeout(400); await shot(p, 'road-3-' + place) }
@@ -158,7 +180,7 @@ await part('the roads are not alike', { viewport: { width: 960, height: 540 } },
   check('?roads=today is the week as it was', (await at(3, 1, '&roads=today')) === '' && !(await p.evaluate(() => window.__game.world.flags.varied)))
 })
 
-await part('falling on purpose', { viewport: { width: 960, height: 540 } }, async (p) => {
+part('falling on purpose', { viewport: { width: 960, height: 540 } }, async (p) => {
   const map = () => window.__game.state.choice === 'place', lair = () => window.__game.state.mode === 'lair' && !window.__game.state.choice
   const toLair = () => p.evaluate(() => { const w = window.__game.world; w.step = w.places.length - 1 }) // the road there is walked in the next part
   await p.evaluate(() => window.__game.start('mage', 5)); await talkThrough(p, map); await toLair(); await p.waitForTimeout(1200); await button(p, /Let’s go/).click(); check('the road ends in the lair', await until(p, lair), JSON.stringify(await state(p)))
@@ -173,7 +195,7 @@ await part('falling on purpose', { viewport: { width: 960, height: 540 } }, asyn
   check('and then the second map opens', (await state(p)).day === 2 && (await state(p)).step === 0, JSON.stringify(await state(p))); await shot(p, 'map2')
 })
 
-await part('a week won', { viewport: { width: 640, height: 360 } }, async (p) => {
+part('a week won', { viewport: { width: 640, height: 360 } }, async (p) => {
   const began = Date.now(), days = new Set(); let boss = false
   await p.evaluate(() => { window.__game.start('necromancer', 3); window.__game.autopilot(true); window.__game.turbo(30) })
   for (;;) {
@@ -193,7 +215,7 @@ await part('a week won', { viewport: { width: 640, height: 360 } }, async (p) =>
 
 // A real blow with the sword kills one monster. While the hit-stop holds the world, it must still be there and in its own colours: who dies is never a white shape.
 // The frames come from a clock of our own, 60 a second: on a slow computer the blow and the fall share one frame, and nothing is tested.
-await part('the blow that kills', { viewport: { width: 960, height: 540 } }, async (p) => {
+part('the blow that kills', { viewport: { width: 960, height: 540 } }, async (p) => {
   for (const now of [true, false]) { // and as it was before, ?hit=today: there it is white
   const seen = await p.evaluate(async (now_) => {
     let now = performance.now(), todo = []; const real = window.requestAnimationFrame
@@ -217,7 +239,7 @@ await part('the blow that kills', { viewport: { width: 960, height: 540 } }, asy
 })
 
 // The same for every weapon of every class: from the blow until the end of the stop its victim is there, and it is not a white shape.
-await part('the kill of each weapon', { viewport: { width: 960, height: 540 } }, async (p) => {
+part('the kill of each weapon', { viewport: { width: 960, height: 540 } }, async (p) => {
   const seen = await p.evaluate(async () => {
     let now = performance.now(), todo = []; const real = window.requestAnimationFrame
     window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
@@ -241,9 +263,10 @@ await part('the kill of each weapon', { viewport: { width: 960, height: 540 } },
 })
 
 // The map stays still and keeps its light when a blow lands: only the monster shakes. Looked at in the four corners of the picture, far from the blow, frame by frame.
-// Four pages at once: each reads the picture back in every frame, which is slow without a graphics card.
+// In four parts: each reads the picture back in every frame, which is slow without a graphics card.
 const STILL = ['sword', 'hammer lives', 'firestaff', 'firestaff lives', 'firestaff misses', 'frostwand', 'stormorb', 'longbow', 'crossbow lives', 'scythe', 'bell', 'meteor lives', 'lightning lives', 'whirl lives', 'warcry lives', 'groundsplit lives']
-await Promise.all([0, 1, 2, 3].map((lane) => part(`the map stays still ${lane + 1}`, { viewport: { width: 960, height: 540 } }, async (p) => {
+for (const lane of [0, 1, 2, 3]) part(`the map stays still ${lane + 1}`, { viewport: { width: 960, height: 540 } }, async (p) => {
+  await p.waitForLoadState('networkidle'); await p.waitForTimeout(800) // a picture that arrives late changes the map by itself
   const seen = await p.evaluate(async (jobs) => {
     let now = performance.now(), todo = []; const real = window.requestAnimationFrame
     window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
@@ -258,7 +281,7 @@ await Promise.all([0, 1, 2, 3].map((lane) => part(`the map stays still ${lane + 
       const step = () => { Object.assign(h, { x, y, vx: 0, vy: 0, fuel: h.maxFuel, hp: h.maxHp }); tick() }
       const light = (d) => { let n = 0; for (let k = 0; k < d.length; k += 4) n += d[k] + d[k + 1] + d[k + 2]; return n }
       const count = () => ['hit', 'heavy', 'crit', 'explode', 'kill'].reduce((n, e) => n + (g.feel.seen[e] ?? 0), 0)
-      for (let i = 0; i < 80; i++) step() // the light of dawn has gone, and the camera has arrived
+      for (let i = 0; i < 110; i++) step() // the light of dawn has gone, and the camera has arrived
       let last = look(), moved = 0, lit = 0, left = 25; const first = light(last), from = count()
       if (skill) g.setInput({ skill: 0, aim: 0 })
       for (let i = 0; i < 110 && left > 0; i++) { // until 25 frames after the first blow
@@ -272,9 +295,9 @@ await Promise.all([0, 1, 2, 3].map((lane) => part(`the map stays still ${lane + 
   }, STILL.filter((_, i) => i % 4 === lane))
   for (const [id, [moved, lit, blows]] of Object.entries(seen)) check(`${id}: the map stays still and keeps its light`, blows > 0 && moved < 8 && lit < 5, `${moved}% of the corners changed in one frame, their light by ${lit}%, ${blows} blows`)
   console.log('     ' + JSON.stringify(seen))
-})))
+})
 
-await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'es-ES' }, async (p, ctx) => {
+part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'es-ES' }, async (p, ctx) => {
   await p.waitForTimeout(400); await shot(p, 'phone-title'); check('Spanish on a Spanish phone', await button(p, 'Jugar').isVisible())
   const inside = async (what, sel) => { const out = await p.$$eval(sel, (l) => l.filter((e) => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') ?? e.textContent).slice(0, 24), x: r.left, y: r.top, r: r.right, b: r.bottom } }).filter((r) => r.x < -1 || r.y < -1 || r.r > innerWidth + 1 || r.b > innerHeight + 1)); check(`${what} fits on the screen`, !out.length, JSON.stringify(out)) }
   await inside('the title', '.screen button'); await button(p, 'Jugar').tap(); await p.waitForTimeout(400); await shot(p, 'phone-class'); await button(p, /^Arquero/).tap(); await until(p, () => window.__game.state.screen === 'play')
@@ -313,6 +336,7 @@ await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, i
     const seen = []
     for (const dx of [-40, 40]) {
       await calm(); await thumb(look, 'pointerdown', kx, ky); await thumb(look, 'pointermove', kx + dx, ky); const aims = await looksAt(dx < 0 ? Math.PI : 0); await p.waitForTimeout(900)
+      let still = -999; for (let i = 0; i < 40; i++) { const now = await p.evaluate(() => window.__game.screenAt()[0]); if (Math.abs(now - still) < 1) break; still = now; await p.waitForTimeout(250) } // until the view has finished turning
       seen.push(await p.evaluate(() => window.__game.screenAt()[0])); check(`finger ${look} looks ${dx < 0 ? 'left' : 'right'}`, aims)
       if (dx > 0) { // and now the other thumb walks down, while this one goes on looking to the right
         const y = await p.evaluate(() => window.__game.world.hero.y); await thumb(walk, 'pointerdown', 78, 308); await thumb(walk, 'pointermove', 78, 350); const moves = await until(p, (y) => Math.abs(window.__game.world.hero.y - y) > 8, y, 4000)
@@ -330,6 +354,6 @@ await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, i
   }
 })
 
-await b.close(); await server?.close()
+await Promise.all(all); await b.close(); await server?.close()
 console.log(failed ? `\n${failed} check(s) failed, see shots/` : '\nplaytest passed')
 process.exit(failed ? 1 : 0)
