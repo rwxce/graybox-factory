@@ -86,6 +86,8 @@ For everything else, choose, and write the choice in one line under "Decisions" 
 
 Before you write it, go once more through the Gotchas of the guides this game used. After it, load the sibling skill `learn-from-games` and write what this game taught in `design/lessons.md`, whether or not it is published. The orchestrator takes it from there into its report (`orchestrate-work`), and the person chooses what changes for the next game.
 
+Before you hand over, measure the finished build against the budget the game wrote for itself, with the `performance-optimization` guide in `game-library` (`gamedev/skills/disciplines/performance-optimization/SKILL.md`) open: art and effects arrive after the budget, and a game can go over it without anyone noticing.
+
 Show a screenshot, a clip if there is one, and these five things in a few lines:
 
 1. how to play it;

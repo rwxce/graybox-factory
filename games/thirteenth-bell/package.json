@@ -7,14 +7,15 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node tools/portable.mjs",
+    "build": "npm run check:models && vite build && node tools/portable.mjs",
     "preview": "vite preview --port 4174 --strictPort",
     "check:tuning": "node dev/check.mjs && node dev/check-fingers.mjs",
+    "check:models": "node tools/budget.mjs",
     "rules": "node tools/rules.mjs",
     "models": "node tools/models.mjs",
     "measure": "node dev/measure.mjs",
     "tune": "node dev/tune.mjs",
-    "playtest": "npm run check:tuning && npm run rules && playwright test --project=chromium",
+    "playtest": "npm run check:tuning && npm run check:models && npm run rules && playwright test --project=chromium",
     "test:webkit": "playwright test --project=webkit --workers=2",
     "finish": "node dev/finish.mjs"
   },
