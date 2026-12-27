@@ -8,7 +8,7 @@ import { createServer } from "node:net";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { cards, folders, published, unpublished } from "./games.mjs";
+import { cards, folders, ownTest, published, unpublished } from "./games.mjs";
 
 const root = join(import.meta.dirname, "..");
 const ls = (dir) => readdirSync(join(root, dir), { withFileTypes: true });
@@ -19,7 +19,10 @@ const KITS = ["checks-kit", "cinematics", "control-panel", "controls-kit", "orch
 
 /** What to run for these changed files. A path no rule knows runs everything: a new folder is never left out in silence. */
 export function plan(files) {
-  const all = { specs: [...SPECS], template: true, sim: true, brisa: true, games: PRIVATE };
+  // The playtest a public game keeps in its own folder: it knows its rules, its menus and its feel, and the tests of the site do not.
+  const tested = (f) => { const g = f.match(/^games\/([^/]+)\//)?.[1]; return PUBLIC.includes(g) && !/^games\/[^/]+\/design\/|\.md$/.test(f) && ownTest(g) ? [g] : []; };
+  const own = files.includes("everything") ? PUBLIC.filter(ownTest) : [...new Set(files.flatMap(tested))];
+  const all = { specs: [...SPECS], template: true, sim: true, brisa: true, games: PRIVATE, own };
   const specs = new Set(), games = new Set(), out = { template: false, sim: false, brisa: false };
   const add = (...names) => { for (const n of names) if (SPECS.includes(n)) specs.add(n); };
   for (const f of files) {
@@ -43,7 +46,7 @@ export function plan(files) {
       if (f.startsWith("scripts/ci")) add("ci");
     } else return all;
   }
-  return { specs: SPECS.filter((s) => specs.has(s)), ...out, games: [...games] };
+  return { specs: SPECS.filter((s) => specs.has(s)), ...out, games: [...games], own };
 }
 
 const freePort = () => new Promise((ok) => { const s = createServer().listen(0, () => { const { port } = s.address(); s.close(() => ok(port)); }); });
@@ -66,12 +69,12 @@ async function main() {
   const changed = process.argv.includes("--changed");
   const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).trim();
   const todo = plan(changed ? git("diff", "--name-only", "--no-renames", "origin/main...HEAD").split("\n").filter(Boolean) : ["everything"]);
-  console.log(`tests: ${todo.specs.join(", ") || "none"}${todo.template ? "; template" : ""}${todo.sim ? "; simulation" : ""}${todo.games.length ? `; not on the site: ${todo.games.join(", ")}` : ""}`);
+  console.log(`tests: ${todo.specs.join(", ") || "none"}${todo.template ? "; template" : ""}${todo.sim ? "; simulation" : ""}${todo.games.length ? `; not on the site: ${todo.games.join(", ")}` : ""}${todo.own.length ? `; own playtest: ${todo.own.join(", ")}` : ""}`);
   if (process.argv.includes("--list")) return true;
 
   const quick = [run("vendored skills", "pnpm", ["check:vendor"]), run("tuning", "pnpm", ["check:tuning"])];
   if (todo.sim) quick.push(run("simulation", "pnpm", ["sim"]));
-  if (todo.specs.length || todo.brisa) quick.push(...PUBLIC.map((g) => run(`install ${g}`, "npm", ["ci", "--prefix", `games/${g}`, "--prefer-offline", "--no-audit", "--no-fund"])));
+  if (todo.specs.length || todo.brisa || todo.own.length) quick.push(...PUBLIC.map((g) => run(`install ${g}`, "npm", ["ci", "--prefix", `games/${g}`, "--prefer-offline", "--no-audit", "--no-fund"])));
   if (!(await every(quick))) return false;
   if (todo.brisa && !(await run("geometry of brisa", "node", ["--experimental-strip-types", "games/brisa/tools/geometry.mjs"]))) return false;
   if (!todo.specs.length && !todo.template && !todo.games.length) return true;
@@ -82,7 +85,9 @@ async function main() {
   const tests = !todo.specs.length || (await run("browser tests", "pnpm", ["exec", "playwright", "test", `--workers=${workers}`, ...files], { live: true, env: { CI: "1", PORT: String(await freePort()) } }));
   const template = !todo.template || (await run("template", "pnpm", ["check:template"], { live: true }));
   const games = !todo.games.length || (await run(`games not on the site: ${todo.games.join(", ")}`, "node", ["scripts/games.mjs", "check", ...todo.games], { live: true, env: { CI: "1" } }));
-  return tests && template && games;
+  // One after another, and with nothing else running: their waits are measured in seconds.
+  const own = !todo.own.length || (await run(`own playtest: ${todo.own.join(", ")}`, "node", ["scripts/games.mjs", "test", ...todo.own], { live: true, env: { CI: "1" } }));
+  return tests && template && games && own;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exit((await main()) ? 0 : 1);
