@@ -1,8 +1,9 @@
 // The finished logo from Codex's take: a white speck painted over with the letter's own colour, cut to its edges, scaled.   node tools/logo.mjs
 import { chromium } from "@playwright/test";
+import { quiet } from "../../../skills/make-game/template/dev/quiet.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-const src = "data:image/png;base64," + readFileSync("design/art/takes/logo-1.png").toString("base64"), b = await chromium.launch(), p = await b.newPage();
+const src = "data:image/png;base64," + readFileSync("design/art/takes/logo-1.png").toString("base64"), b = await quiet(chromium).launch(), p = await b.newPage();
 const out = await p.evaluate(async (src) => {
   const i = new Image(); i.src = src; await i.decode();
   const c = Object.assign(document.createElement("canvas"), { width: i.width, height: i.height }), g = c.getContext("2d"); g.drawImage(i, 0, 0);

@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
 
 const TEXTURES = { wood: ['rough_wood', 1024, 74], stone: ['stone_brick_wall_001', 768, 62], leather: ['fabric_leather_02', 0, 0] } // name: [asset, side in the game, quality]
@@ -23,7 +24,7 @@ for (const [name, [id, side, q]] of Object.entries(TEXTURES)) {
 
 // ---------- the mat ----------
 const url = (f) => 'data:image/jpeg;base64,' + readFileSync(f).toString('base64')
-const browser = await chromium.launch(), page = await browser.newPage()
+const browser = await quiet(chromium).launch(), page = await browser.newPage()
 const mat = await page.evaluate(async ([col, nor]) => {
   const N = 1024, img = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i }
   const sheet = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c.getContext('2d', { willReadFrequently: true }) }

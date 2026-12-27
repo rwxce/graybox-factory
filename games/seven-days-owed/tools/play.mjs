@@ -8,6 +8,7 @@
 // With a word, only the parts whose name has it: node tools/play.mjs road
 // Screenshots go to shots/. Fails on any page error, and if a sound or a picture is missing for something that happened.
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { execSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -21,7 +22,7 @@ if (!url) {
   server = await preview({ root, preview: { port: 0 }, logLevel: 'error' })
   url = server.resolvedUrls.local[0]
 }
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 let failed = 0
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : '  ' + extra}`); if (!ok) failed++ }
 const state = (p) => p.evaluate(() => window.__game.state)
@@ -74,7 +75,7 @@ await part('leaving and coming back', { viewport: { width: 1280, height: 720 } }
 
 await part('Escape goes back and the menu has a button', { viewport: { width: 1280, height: 720 } }, async (p) => {
   await p.evaluate(() => localStorage.setItem('seven-days-owed.settings', JSON.stringify({ sensitivity: 2 }))); await p.reload(); await p.waitForFunction(() => window.__game?.state.ready)
-  // No headless browser grants the mouse: this stands in for it. While it is held every event is the canvas's, and Escape arrives as the loss of it, without a key.
+  // The small headless browser refuses the mouse: this stands in for it. While it is held every event is the canvas's, and Escape arrives as the loss of it, without a key.
   await p.evaluate(() => { let held = null; const say = () => document.dispatchEvent(new Event('pointerlockchange')); Object.defineProperty(document, 'pointerLockElement', { get: () => held }); document.exitPointerLock = () => { if (held) { held = null; say() } }; HTMLCanvasElement.prototype.requestPointerLock = async function () { held = this; say() }; window.__escape = () => document.exitPointerLock() })
   const title = () => p.evaluate(() => window.__game.world.choice?.title ?? null), is = (t) => until(p, (t) => (window.__game.world.choice?.title ?? null) === t && !document.querySelector('.over.leave'), t, 3000), screen = async () => (await state(p)).screen
   const smith = async () => { await p.evaluate(() => { const g = window.__game; g.go('smith', 1); const w = g.world, s = w.level.things.find((t) => t.kind === 'smith'); w.foes = []; w.level.waves = []; w.hero.x = s.x; w.hero.y = s.y + 14; s.open = true }); await p.waitForTimeout(200); await p.keyboard.press('KeyE'); return is('smith.title') }

@@ -2,12 +2,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium, webkit } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { createServer } from 'vite'
 
 const root = join(import.meta.dirname, '..'), out = join(root, 'shots/dice'), what = process.argv.slice(2), want = (x) => !what.length || what.includes(x)
 mkdirSync(out, { recursive: true })
 const server = await createServer({ root, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } }); await server.listen()
-const browser = what.includes('webkit') ? await webkit.launch() : await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] })
+const browser = what.includes('webkit') ? await quiet(webkit).launch() : await quiet(chromium).launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] })
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 } }); page.on('pageerror', (e) => console.log('error', e.message)); page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log(m.type(), m.text()))
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/dev/dice.html`); await page.waitForFunction(() => window.labReady, null, { timeout: 60000 })

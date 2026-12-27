@@ -1,10 +1,11 @@
 // Exercise the actual input path, without the story autopilot, at the first weather reading.
 import { strict as assert } from 'node:assert'
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { createServer } from 'vite'
 const server=await createServer({server:{port:0},logLevel:'error'})
 await server.listen()
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try {
   const page=await browser.newPage({locale:'ca-ES',viewport:{width:960,height:540}})
   await page.goto(server.resolvedUrls.local[0]+'?panel=0')

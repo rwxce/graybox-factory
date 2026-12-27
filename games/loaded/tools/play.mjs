@@ -2,11 +2,12 @@
 // The parts do not depend on each other and run at the same time, as tabs of one browser. Pictures in shots/play/.
 import { mkdirSync } from 'node:fs'
 import { chromium, webkit } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { build, preview } from 'vite'
 import { EVENTS } from '../src/events.ts'
 const args = process.argv.slice(2), at = args.indexOf('--url'), given = at >= 0 ? args.splice(at, 2)[1] : null, safari = args.includes('--webkit'), only = args.filter((a) => !a.startsWith('--')), OUT = 'shots/play/'; mkdirSync(OUT, { recursive: true })
 let server = null, url = given; if (!url) { await build({ logLevel: 'error' }); server = await preview({ logLevel: 'error', preview: { port: 0 } }); url = server.resolvedUrls.local[0] }
-const browser = safari ? await webkit.launch() : await chromium.launch({ args: ['--use-angle=metal', '--ignore-gpu-blocklist'] })
+const browser = safari ? await quiet(webkit).launch() : await quiet(chromium).launch({ args: ['--use-angle=metal', '--ignore-gpu-blocklist'] })
 let bad = 0; const lines = []
 const say = (part, name, yes, extra = '') => { if (!yes) bad++; lines.push(`${yes ? 'ok  ' : 'FAIL'} ${part.padEnd(8)} ${name}${extra !== '' ? '  ' + extra : ''}`); if (!yes) console.log(lines.at(-1)) }
 

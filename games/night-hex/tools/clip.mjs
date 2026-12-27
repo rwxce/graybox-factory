@@ -4,13 +4,14 @@ import { execFileSync, execSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { preview } from 'vite'
 import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
 const dir = scratch('night-hex-clip'), out = new URL('../art/', import.meta.url).pathname
 const seconds = Number(process.env.SECONDS || 10)
 let url = process.env.GAME_URL, server
 if (!url) { if (!process.env.NO_BUILD) execSync('npm run build', { stdio: 'inherit' }); server = await preview({ preview: { port: 0 }, logLevel: 'error' }); url = server.resolvedUrls.local[0] }
-const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
+const b = await quiet(chromium).launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
 const context = await b.newContext({ locale: 'en-GB', viewport: { width: 1080, height: 720 }, recordVideo: { dir, size: { width: 1080, height: 720 } } })
 const p = await context.newPage()
 const began = Date.now()

@@ -1,7 +1,8 @@
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
 import {dismiss} from './voyage.mjs'
-const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const b=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try{
  for(const [x,z,id,label] of [[-2,10,0,'Nota recollida'],[8,20,4,'Cos inspeccionat']]){
   const page=await b.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})

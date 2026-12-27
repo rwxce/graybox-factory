@@ -1,8 +1,9 @@
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 const server=await createServer({server:{port:0},logLevel:'error'})
 await server.listen()
-const b=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const b=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try{
 const p=await b.newPage({viewport:{width:800,height:450},locale:'ca-ES'})
 p.on('pageerror',console.log)

@@ -14,6 +14,7 @@ test("a change runs what it can break, and a path nobody knows runs everything",
 
   expect(plan(["games/loaded/src/main.ts"])).toMatchObject({ specs: expect.arrayContaining(["home", "loaded"]), template: false, sim: false });
   expect(plan(["games/loaded/src/main.ts"]).specs).not.toContain("playtest");
+  for (const f of ["games/loaded/dev/look.mjs", "scripts/film.mjs"]) expect(plan([f]).specs, f).toContain("quiet"); // it may open a browser without quiet.mjs
   expect(plan(["scripts/film-seven-eyes.mjs", "games/open-channel/art/icon-source.png"]).specs).toEqual(expect.arrayContaining(["home", "open-channel", "seven-eyes"]));
   expect(plan(["games/brisa/src/x.ts"]).brisa).toBe(true);
   expect(plan(["games/loaded/GAME.md", "games/loaded/design/look/score.json", "CLAUDE.md"])).toEqual({ specs: [], template: false, sim: false, brisa: false, games: [] });

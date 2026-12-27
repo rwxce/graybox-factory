@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { quiet } from "../skills/make-game/template/dev/quiet.mjs";
 import { createServer } from "vite";
 import { scratch } from "../skills/make-game/template/dev/scratch.mjs";
 
@@ -72,7 +73,7 @@ if (import.meta.main) {
   const ffmpeg = (...args) => execFileSync("ffmpeg", ["-y", "-v", "error", ...args]);
   const server = await createServer({ root: join(root, "games/seven-days-owed"), logLevel: "error", server: { port: 0, host: "127.0.0.1", hmr: false, watch: null } });
   await server.listen();
-  const browser = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"] });
+  const browser = await quiet(chromium).launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"] });
   const work = scratch("film-seven-days-owed");
   try {
     const page = await browser.newPage({ locale: "en-GB", viewport: { width: 1440, height: 810 } });

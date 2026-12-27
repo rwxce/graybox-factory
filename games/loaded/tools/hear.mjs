@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { createServer } from 'vite'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), out = resolve(root, 'shots/audio'), only = process.argv[2]
@@ -32,7 +33,7 @@ function wav(name, [l, r]) {
 
 // Its own server with nothing but the source: no pre-bundling, no reload while somebody else edits.
 const server = await createServer({ root, configFile: false, logLevel: 'error', cacheDir: 'shots/.hear', optimizeDeps: { noDiscovery: true, include: [] }, server: { port: 0, hmr: false, watch: null } }); await server.listen()
-const base = server.resolvedUrls.local[0], browser = await chromium.launch(), page = await browser.newPage(), errors = [], bad = []
+const base = server.resolvedUrls.local[0], browser = await quiet(chromium).launch(), page = await browser.newPage(), errors = [], bad = []
 page.on('pageerror', (e) => errors.push(e.message)); await page.route('**/hear', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>hear</title>' }))
 const say = (ok, text) => { console.log(`${ok ? '  ok ' : ' BAD '} ${text}`); if (!ok) bad.push(text) }
 try {

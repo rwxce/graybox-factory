@@ -1,8 +1,9 @@
 import {dismiss,sail} from './voyage.mjs'
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
 import {picture} from './shots.mjs'
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser=await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 try{
  const page=await browser.newPage({locale:'ca',isMobile:true,hasTouch:true,viewport:{width:390,height:780}})
  const errors=[]

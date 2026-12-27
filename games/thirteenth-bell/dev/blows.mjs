@@ -1,13 +1,14 @@
 // Is there time to answer a blow? Films one of each kind at real speed, with nothing pressed, and measures on the clock of the page: when the
 // sign is first DRAWN, when the last frame comes at which a guard or a dodge still saves you, and when the blow lands.   node dev/blows.mjs [pc side tall]
 import { chromium } from "@playwright/test";
+import { quiet } from "../../../skills/make-game/template/dev/quiet.mjs";
 import { createServer } from "vite";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 const root = resolve(import.meta.dirname, ".."), out = resolve(root, "shots/blows"), asked = process.argv.slice(2), SIZES = { pc: [1280, 720], side: [844, 390], tall: [390, 844] }; mkdirSync(out, { recursive: true });
 const server = await createServer({ root, logLevel: "error", server: { port: 0, hmr: false, watch: null }, cacheDir: `node_modules/.vite-blows-${process.pid}` }); await server.listen();
-const base = `http://localhost:${server.httpServer.address().port}/?panel=0&seed=7&lang=en`, browser = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])] });
+const base = `http://localhost:${server.httpServer.address().port}/?panel=0&seed=7&lang=en`, browser = await quiet(chromium).launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", ...(process.platform === "darwin" ? ["--use-angle=metal"] : [])] });
 async function film(size, kind, embers) {
   const touch = size !== "pc", [width, height] = SIZES[size], context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch }), page = await context.newPage(), name = `${size}-${kind}-${embers}`;
   await page.goto(base); await page.waitForFunction(() => window.__game?.state.ready); if (touch) await page.touchscreen.tap(width / 2, 40);

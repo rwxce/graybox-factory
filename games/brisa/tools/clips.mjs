@@ -6,6 +6,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import {scratch} from '../../../skills/make-game/template/dev/scratch.mjs'
 
 const here=path=>fileURLToPath(new URL(path,import.meta.url))
@@ -21,7 +22,7 @@ const clips={
  cover:{save:[3,2,-19,[],[0,1,2]],keys:[[0,'down','KeyW'],[.2,'up','KeyW']],seconds:1.75,fps:4,size:[1040,650],hud:true,out:here('../../../site/public/games/brisa')}
 }
 const wanted=process.argv.slice(2),work=scratch('brisa-clips')
-const browser=await chromium.launch({args:process.platform==='darwin'?['--use-angle=metal']:['--enable-unsafe-swiftshader']})
+const browser=await quiet(chromium).launch({args:process.platform==='darwin'?['--use-angle=metal']:['--enable-unsafe-swiftshader']})
 try{
  for(const [name,clip] of Object.entries(clips)){
   if(wanted.length&&!wanted.includes(name))continue

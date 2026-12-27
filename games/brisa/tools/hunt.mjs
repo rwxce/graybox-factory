@@ -1,9 +1,10 @@
 import {createServer} from 'vite'
 import {chromium} from 'playwright'
+import {quiet} from '../../../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
 const server=await createServer({server:{host:'127.0.0.1',port:5188}})
 await server.listen()
-const browser=await chromium.launch()
+const browser=await quiet(chromium).launch()
 try{
  let ducts=0
  for(const chapter of [1,2]){

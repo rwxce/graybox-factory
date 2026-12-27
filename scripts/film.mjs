@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { quiet } from "../skills/make-game/template/dev/quiet.mjs";
 import { createServer } from "vite";
 import { scratch } from "../skills/make-game/template/dev/scratch.mjs";
 
@@ -14,7 +15,7 @@ export async function film({ game, movie, query = "", ready, roll, length, poste
   const out = join(root, "site/public/games"), work = scratch(`film-${game}`);
   const server = await createServer({ root: join(root, "games", game), logLevel: "error", server: { port: 0, host: "127.0.0.1", hmr: false, watch: null } });
   await server.listen();
-  const browser = await chromium.launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"] });
+  const browser = await quiet(chromium).launch({ args: process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"] });
   try {
     const page = await browser.newPage({ locale: "en-GB", viewport: size });
     page.on("pageerror", (e) => { throw e; });

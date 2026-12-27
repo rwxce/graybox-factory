@@ -26,6 +26,7 @@ import { basename, dirname, extname, join, relative, resolve, sep } from "node:p
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { quiet } from "../../../skills/make-game/template/dev/quiet.mjs";
 
 const HOME = join(tmpdir(), "graybox-play");
 const SCREENS = { phone: [390, 844], side: [844, 390], pc: [1280, 720] };
@@ -163,7 +164,7 @@ async function session(dir) {
   for (const m of Object.keys(own)) if (VERBS.includes(m.split(":")[0])) wrong(`${plan.moves}: "${m}" is already an action of every game, give it another name`);
   const url = plan.url ?? (await serveFolder(plan.root)) + encodeURI(plan.page);
   // The real graphics card, as look.mjs does.
-  browser = await playwright().chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", `--use-angle=${{ darwin: "metal", win32: "d3d11", linux: "vulkan" }[process.platform] ?? "default"}`] });
+  browser = await quiet(playwright().chromium).launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", `--use-angle=${{ darwin: "metal", win32: "d3d11", linux: "vulkan" }[process.platform] ?? "default"}`] });
   browser.on("disconnected", () => end("its browser was closed"));
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: plan.touch, isMobile: plan.touch, deviceScaleFactor: plan.touch ? 2 : 1, locale: plan.lang });
   page = await context.newPage();
@@ -413,7 +414,7 @@ async function close(id) {
 
 /** Pictures are put together by the browser, so nothing else has to be installed. */
 async function draw(html, out, run = () => {}) {
-  const browser = await playwright().chromium.launch();
+  const browser = await quiet(playwright().chromium).launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1600, height: 200 } });
     await page.setContent(`<style>body{margin:0;background:#1b1b1b;color:#ddd;font:14px system-ui}</style><main style="width:max-content;max-width:1600px">${html}</main>`);

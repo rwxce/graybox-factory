@@ -1,9 +1,10 @@
 import { chromium } from '@playwright/test'
+import { quiet } from '../skills/make-game/template/dev/quiet.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const origin = process.env.SITE_URL ?? 'http://localhost:4173/'
-const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']})
+const browser = await quiet(chromium).launch({args:['--enable-unsafe-swiftshader']})
 const page = await browser.newPage({locale:'en-US',hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
 const copy = JSON.parse(readFileSync(new URL('../games/brisa/src/strings.json',import.meta.url)))
 page.setDefaultTimeout(20000)

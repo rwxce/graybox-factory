@@ -1,9 +1,10 @@
 // A real browser plays the game with a mouse and with fingers.   node tools/play.mjs [night1|night2|night3|night4|menus|phone|save|zoom|strangers|reading|sizes|guide|blink|bucket]
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { createServer } from 'vite'
 const only = process.argv[2], bad = [], ok = [], server = await createServer({ server: { port: 0, strictPort: false }, logLevel: 'silent', cacheDir: `node_modules/.vite-play${only ? '-' + only : ''}` }); await server.listen()
 const URL_ = process.env.GAME_URL ?? `http://localhost:${server.httpServer.address().port}/`
-const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader'])] })
+const b = await quiet(chromium).launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader'])] })
 const check = (yes, what) => { (yes ? ok : bad).push(what); if (!yes) console.log('  FAILS:', what) }
 async function page(o = {}, qs = '?lang=ca') {
   const c = await b.newContext({ viewport: { width: 1280, height: 720 }, ...o }), p = await c.newPage(); p.setDefaultTimeout(+(process.env.WAIT ?? 45000))

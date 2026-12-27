@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test.js";
 test.beforeEach(() => { mouse = { x: 640, y: 360 }; });
 
 const open = async (page, query = "?lang=en&seed=7") => {

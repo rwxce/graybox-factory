@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "@playwright/test";
+import { quiet } from "../../../skills/make-game/template/dev/quiet.mjs";
 
 const [url = "http://localhost:4174", out = "clips/clip.webm", seconds = "8", script = "forward"] = process.argv.slice(2);
 const size = { width: 1080, height: 1920 };
@@ -17,7 +18,7 @@ const plans = {
   ],
 };
 
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await quiet(chromium).launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const context = await browser.newContext({ viewport: size, recordVideo: { dir, size } });
 const page = await context.newPage();
 await page.goto(url);

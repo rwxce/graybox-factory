@@ -4,11 +4,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
+import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
 import { preview } from 'vite'
 import { scratch } from '../../../skills/make-game/template/dev/scratch.mjs'
 const lang = process.argv[2] ?? 'en', out = process.argv[3] ?? 'shots/clip', dir = scratch('loaded-clip'), W = 1080, H = 720, LONG = 11; mkdirSync(out, { recursive: true })
 let url = process.env.GAME_URL, server; if (!url) { server = await preview({ preview: { port: 0 }, logLevel: 'error' }); url = server.resolvedUrls.local[0] }
-const b = await chromium.launch({ args: ['--use-angle=metal', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir, size: { width: W, height: H } } }); await c.addInitScript((lang) => localStorage.setItem('loaded.settings', JSON.stringify({ lang })), lang)
+const b = await quiet(chromium).launch({ args: ['--use-angle=metal', '--ignore-gpu-blocklist'] }), c = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir, size: { width: W, height: H } } }); await c.addInitScript((lang) => localStorage.setItem('loaded.settings', JSON.stringify({ lang })), lang)
 const p = await c.newPage(), t0 = Date.now(); await p.goto(url); const G = (f, a) => p.evaluate(f, a), until = (f) => p.waitForFunction(f, null, { timeout: 15000 }); await until(() => window.__game?.state.ready)
 await G(() => window.__game.start(1, true)); await until(() => window.__game.duel?.phase !== 'deal'); await G(() => { const d = window.__game.duel; d.phase = 'mine'; d.wait = 0 }); await G(() => window.__game.act({ do: 'throw' })); await until(() => window.__game.duel.phase === 'mine' && window.__game.duel.me.thrown)
 await G(() => { const d = window.__game.duel, lie = (top, front) => ({ top, front }); d.me.dice[1] = { ...d.me.dice[1], pips: [0, 6, 2, 3, 4, 6, 6], paint: [1, 5] }; d.me.lies = [lie(6, 3), lie(6, 3), lie(6, 3), lie(6, 3), lie(4, 6)]; d.me.left = 1; d.suspicion = 62; d.him.thrown = d.him.done = true; d.him.lies = [6, 6, 6, 5, 5].map((x) => lie(x, x === 5 ? 1 : 2)); d.told = 84; Object.assign(d.eyes, { on: false, warned: false, left: 9 }) })
