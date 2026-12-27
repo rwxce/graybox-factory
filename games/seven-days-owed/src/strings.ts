@@ -35,7 +35,7 @@ const T: Record<string, [ca: string, es: string, en: string]> = {
 
   'set.music': ['Música', 'Música', 'Music'],
   'set.sfx': ['Efectes de so', 'Efectos de sonido', 'Sound effects'],
-  'set.shake': ['Sacseig de pantalla', 'Temblor de pantalla', 'Screen shake'],
+  'set.shake': ['Tremolor en rebre un cop', 'Temblor al recibir un golpe', 'Shudder when hit'],
   'set.sensitivity': ['Sensibilitat del ratolí', 'Sensibilidad del ratón', 'Mouse sensitivity'],
   'set.reduced': ['Menys moviment', 'Menos movimiento', 'Reduced motion'],
   'set.muted': ['Silenci', 'Silencio', 'Mute'],

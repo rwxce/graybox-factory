@@ -240,6 +240,40 @@ await part('the kill of each weapon', { viewport: { width: 960, height: 540 } },
   console.log('     ' + JSON.stringify(Object.fromEntries(Object.entries(seen).map(([id, w]) => [id, [w.length, Math.max(...w)]]))))
 })
 
+// The map stays still and keeps its light when a blow lands: only the monster shakes. Looked at in the four corners of the picture, far from the blow, frame by frame.
+// Four pages at once: each reads the picture back in every frame, which is slow without a graphics card.
+const STILL = ['sword', 'hammer lives', 'firestaff', 'firestaff lives', 'firestaff misses', 'frostwand', 'stormorb', 'longbow', 'crossbow lives', 'scythe', 'bell', 'meteor lives', 'lightning lives', 'whirl lives', 'warcry lives', 'groundsplit lives']
+await Promise.all([0, 1, 2, 3].map((lane) => part(`the map stays still ${lane + 1}`, { viewport: { width: 960, height: 540 } }, async (p) => {
+  const seen = await p.evaluate(async (jobs) => {
+    let now = performance.now(), todo = []; const real = window.requestAnimationFrame
+    window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
+    const tick = () => { now += 1000 / 60; const l = todo; todo = []; for (const f of l) f(now) }, g = window.__game, out = {}, S = 40, canvas = document.getElementById('game')
+    const small = document.createElement('canvas'); small.width = S * 4; small.height = S; const c = small.getContext('2d', { willReadFrequently: true })
+    for (const job of jobs) {
+      const [tool, how] = job.split(' '); g.hit.scene('kill@' + tool); const w = g.world, h = w.hero, f = w.foes.find((o) => o.hp === 1), { x, y } = h, W = canvas.width - S, H = canvas.height - S, skill = h.skills.includes(tool)
+      if (how === 'lives') f.hp = f.maxHp = 1e6
+      if (how === 'misses') w.foes = w.foes.filter((o) => o !== f)
+      for (const o of w.foes) o.stun = 99
+      const look = () => { [[0, 0], [W, 0], [0, H], [W, H]].forEach(([a, b], i) => c.drawImage(canvas, a, b, S, S, i * S, 0, S, S)); return c.getImageData(0, 0, S * 4, S).data }
+      const step = () => { Object.assign(h, { x, y, vx: 0, vy: 0, fuel: h.maxFuel, hp: h.maxHp }); tick() }
+      const light = (d) => { let n = 0; for (let k = 0; k < d.length; k += 4) n += d[k] + d[k + 1] + d[k + 2]; return n }
+      const count = () => ['hit', 'heavy', 'crit', 'explode', 'kill'].reduce((n, e) => n + (g.feel.seen[e] ?? 0), 0)
+      for (let i = 0; i < 80; i++) step() // the light of dawn has gone, and the camera has arrived
+      let last = look(), moved = 0, lit = 0, left = 25; const first = light(last), from = count()
+      if (skill) g.setInput({ skill: 0, aim: 0 })
+      for (let i = 0; i < 110 && left > 0; i++) { // until 25 frames after the first blow
+        if (!skill) g.setInput({ attack: true, aim: 0 }); step(); if (count() > from) left--
+        const next = look(); let far = 0; for (let k = 0; k < next.length; k += 4) if (Math.abs(next[k] - last[k]) + Math.abs(next[k + 1] - last[k + 1]) + Math.abs(next[k + 2] - last[k + 2]) > 30) far++
+        moved = Math.max(moved, Math.round((400 * far) / next.length)); lit = Math.max(lit, Math.round(100 * Math.abs(light(next) / first - 1))); last = next
+      }
+      g.setInput({ attack: false }); out[job] = [moved, lit, count() - from]
+    }
+    window.requestAnimationFrame = real; for (const f of todo) real(f); delete performance.now; return out
+  }, STILL.filter((_, i) => i % 4 === lane))
+  for (const [id, [moved, lit, blows]] of Object.entries(seen)) check(`${id}: the map stays still and keeps its light`, blows > 0 && moved < 8 && lit < 5, `${moved}% of the corners changed in one frame, their light by ${lit}%, ${blows} blows`)
+  console.log('     ' + JSON.stringify(seen))
+})))
+
 await part('a phone', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, locale: 'es-ES' }, async (p, ctx) => {
   await p.waitForTimeout(400); await shot(p, 'phone-title'); check('Spanish on a Spanish phone', await button(p, 'Jugar').isVisible())
   const inside = async (what, sel) => { const out = await p.$$eval(sel, (l) => l.filter((e) => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map((e) => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') ?? e.textContent).slice(0, 24), x: r.left, y: r.top, r: r.right, b: r.bottom } }).filter((r) => r.x < -1 || r.y < -1 || r.r > innerWidth + 1 || r.b > innerHeight + 1)); check(`${what} fits on the screen`, !out.length, JSON.stringify(out)) }
