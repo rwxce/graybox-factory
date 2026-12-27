@@ -1,13 +1,20 @@
 // Plays FOSCA from the first dive to the surface with a simple pilot, to prove the game can be finished.
 // The pilot only presses keys, like a player: it steers at pearls until a beacon can be lit, then at the beacon.
 import { chromium } from 'playwright'
+// Without GAME_URL it builds the game and serves it itself.
+let url = process.env.GAME_URL
+if (!url) {
+  const { execSync } = await import('node:child_process'), { preview } = await import('vite'), root = new URL('..', import.meta.url).pathname
+  if (!process.env.NO_BUILD) execSync('npm run build', { cwd: root, stdio: 'inherit' })
+  const server = await preview({ root, preview: { port: 0 }, logLevel: 'error' }); server.httpServer.unref(); url = server.resolvedUrls.local[0]
+}
 const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
 const p = await b.newPage({ locale: 'ca-ES', viewport: { width: 1100, height: 650 } })
 const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
 p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
 p.setDefaultTimeout(60000)
-await p.goto(process.env.GAME_URL || 'http://localhost:5199/')
+await p.goto(url)
 await p.waitForFunction(() => window.fosca)
 await p.evaluate(() => localStorage.clear())
 await p.reload()

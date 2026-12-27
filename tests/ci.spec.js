@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { spawnSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
-import { unpublished } from "../scripts/games.mjs";
+import { ownTest, published, unpublished } from "../scripts/games.mjs";
 import { plan } from "../scripts/ci.mjs";
 import { tryLock, unlock } from "../scripts/ci-local.mjs";
 
@@ -16,7 +16,11 @@ test("a change runs what it can break, and a path nobody knows runs everything",
   expect(plan(["games/loaded/src/main.ts"]).specs).not.toContain("playtest");
   expect(plan(["scripts/film-seven-eyes.mjs", "games/open-channel/art/icon-source.png"]).specs).toEqual(expect.arrayContaining(["home", "open-channel", "seven-eyes"]));
   expect(plan(["games/brisa/src/x.ts"]).brisa).toBe(true);
-  expect(plan(["games/loaded/GAME.md", "games/loaded/design/look/score.json", "CLAUDE.md"])).toEqual({ specs: [], template: false, sim: false, brisa: false, games: [] });
+  expect(plan(["games/loaded/GAME.md", "games/loaded/design/look/score.json", "CLAUDE.md"])).toEqual({ specs: [], template: false, sim: false, brisa: false, games: [], own: [] });
+  // A game that changes plays its own playtest too, also when another change asks for everything.
+  expect(plan(["games/seven-days-owed/src/view.ts"]).own).toEqual(["seven-days-owed"]);
+  expect(plan(["games/loaded/tools/play.mjs", "something/new.js"])).toEqual({ ...all, own: ["loaded"] });
+  expect(plan(["everything"]).own).toEqual(published().filter(ownTest));
   // Its card and its film, which has another name.
   for (const f of ["site/cards/loaded.json", "site/public/games/dice.mp4"]) expect(plan([f]).specs, f).toEqual(["games", "home", "loaded"]);
   expect(plan(["site/cards/a-new-game.json"])).toEqual(all);

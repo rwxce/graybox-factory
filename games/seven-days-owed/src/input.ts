@@ -56,7 +56,7 @@ export function setupInput(canvas: HTMLCanvasElement, h: Hooks) {
 
   addEventListener('mousemove', (e) => {
     if (!playing() || isTouch()) return
-    keyAim = false; aim(e); menuKey?.classList.toggle('lit', onMenu())
+    keyAim = false; aim(e); const on = onMenu(); menuKey?.classList.toggle('lit', on)
   })
   function aim(e: MouseEvent) {
     if (document.pointerLockElement === canvas) return point(pointer.x + (e.movementX / screen.k) * settings.sensitivity, pointer.y + (e.movementY / screen.k) * settings.sensitivity)
