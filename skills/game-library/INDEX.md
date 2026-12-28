@@ -18,7 +18,7 @@ Written by `scripts/vendor.mjs`. Open only the `SKILL.md` you need.
 - [performance-optimization](gamedev/skills/disciplines/performance-optimization/SKILL.md): Finds and fixes game frame-rate problems by measurement in Godot, Unity, Unreal or Roblox: CPU- vs GPU-bound, then the biggest fix (draw calls, pooling, GC spikes).
 - [physics-tuning](gamedev/skills/disciplines/physics-tuning/SKILL.md): Engine-neutral physics tuning with Godot checks: fixed timestep and interpolation, CCD against tunnelling, damping, solver iterations and collision layer matrices.
 - [procedural-gen](gamedev/skills/disciplines/procedural-gen/SKILL.md): Engine-neutral procedural generation in Python with Godot and Unity mappings: seeded RNG, dungeon layouts, wave function collapse, noise terrain and loot tables.
-- [save-systems](gamedev/skills/disciplines/save-systems/SKILL.md): Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave, atomic writes and versioned migration. **Read also [our gotchas](ours/save-systems.md).**
+- [save-systems](gamedev/skills/disciplines/save-systems/SKILL.md): Engine-neutral save and load (Godot and Python code): what to serialize, slots, autosave, atomic writes, versioned migration. **Read also [our gotchas](ours/save-systems.md).**
 - [shader-programming](gamedev/skills/disciplines/shader-programming/SKILL.md): Engine-neutral shader technique in GLSL with HLSL equivalents: how dissolve, outline, fresnel rim and post effects work, and porting GLSL to HLSL.
 
 ## ebitengine
@@ -97,9 +97,9 @@ Written by `scripts/vendor.mjs`. Open only the `SKILL.md` you need.
 - [phaser-arcade-physics](gamedev/skills/web-engines/phaser-arcade-physics/SKILL.md): Phaser 4 Arcade Physics movement and collision: bodies, velocity, gravity, colliders vs overlaps, groups and bullet pools.
 - [phaser-core](gamedev/skills/web-engines/phaser-core/SKILL.md): Sets up and debugs Phaser 4 games (and pinned Phaser 3.90): Game config, Scene lifecycle, the loader, scene transitions and Phaser 3 to 4 migration.
 - [pixijs-rendering](gamedev/skills/web-engines/pixijs-rendering/SKILL.md): Builds and debugs 2D browser game rendering with PixiJS v8: async init, Assets loading, the Container and Sprite scene graph, pointer dragging and v7-to-v8 migration.
-- [threejs-gltf-loading](gamedev/skills/web-engines/threejs-gltf-loading/SKILL.md): Loads glTF/GLB models into three.js r187 and plays their animations: GLTFLoader, DRACO, Meshopt and KTX2 decoders, AnimationMixer cross-fades and SkeletonUtils clones.
-- [threejs-materials-lighting](gamedev/skills/web-engines/threejs-materials-lighting/SKILL.md): Lights and shades three.js r187 scenes: standard, physical and unlit materials, lights, shadows, HDR environment lighting and tone mapping.
-- [threejs-scene-setup](gamedev/skills/web-engines/threejs-scene-setup/SKILL.md): Sets up and debugs a plain three.js r187 game or 3D scene: import maps, Scene, PerspectiveCamera and WebGLRenderer, setAnimationLoop with Timer, resize, OrbitControls and WebGPURenderer.
+- [threejs-gltf-loading](gamedev/skills/web-engines/threejs-gltf-loading/SKILL.md): Loads glTF/GLB models into three.js r188 and plays their animations: GLTFLoader, DRACO, Meshopt and KTX2 decoders, AnimationMixer cross-fades and SkeletonUtils clones.
+- [threejs-materials-lighting](gamedev/skills/web-engines/threejs-materials-lighting/SKILL.md): Lights and shades three.js r188 scenes: standard, physical and unlit materials, lights, shadows, HDR environment lighting and tone mapping.
+- [threejs-scene-setup](gamedev/skills/web-engines/threejs-scene-setup/SKILL.md): Sets up and debugs a plain three.js r188 game or 3D scene: import maps, Scene, PerspectiveCamera and WebGLRenderer, setAnimationLoop with Timer, resize, OrbitControls and WebGPURenderer.
 - [web-game-playtest](gamedev/skills/web-engines/web-game-playtest/SKILL.md): Playtests a browser game through real inputs and verifies the result with screenshots, game state and browser errors.
 
 ## workflows

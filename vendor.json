@@ -4,10 +4,10 @@
       "name": "gamedev",
       "repo": "gamedev-skills/awesome-gamedev-agent-skills",
       "license": "Apache-2.0",
-      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "commit": "07bce98d05ba2a91b191a1e5fc543d9ea53dc6d1",
       "paths": ["skills", "router", "LICENSE", "NOTICE"],
       "to": "skills/game-library/gamedev",
-      "digest": "a33bef108564cb44409f3387abcfdbee1f2537e4cfb7bd5839acfa2a17b5e17b"
+      "digest": "9b27d7b00cf50bdef4888d174cc346614745e9df6565a4a334b50cbcc4b4fd5a"
     },
     {
       "name": "blender",
@@ -23,7 +23,7 @@
     {
       "repo": "img2threejs/img2threejs",
       "for": "listing every small detail of a picture before modelling",
-      "seen": "v2.5.0"
+      "seen": "v2.5.1"
     },
     {
       "repo": "OpenDCAI/GameFactory-3A",
@@ -58,7 +58,7 @@
     {
       "repo": "yorusd1/yoruskills",
       "for": "Blender guides for retopology, UVs, texturing, rigging and animation from video",
-      "seen": "58bdfec"
+      "seen": "c8f59ce"
     }
   ]
 }
