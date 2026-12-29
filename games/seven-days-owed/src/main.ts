@@ -8,27 +8,25 @@ import { Bot } from './sim/autopilot.ts'
 import { STEP, clamp, newInput, type ClassId, type Input, type World } from './sim/core.ts'
 import { createWorld, enter, recalc, snapshot, step } from './sim/sim.ts'
 import { makeLevel } from './sim/levels.ts'
-import { varied } from './settings.ts'
-import { stage } from './stage.ts'
+import { fight, stage } from './stage.ts'
 import { tune } from './tuning.ts'
 import { createUi } from './ui/ui.ts'
 import { createView } from './view.ts'
-import { asked, fight, fightAsked, label } from './compare.ts'
-import { BLOWS, tierOf, warned, wayOf, weight } from './weight.ts'
+import { BLOWS, tierOf, warned, wayOf } from './weight.ts'
 import { at as stageAt, screen as shown } from './view/stage.ts'
 
 const canvas = document.getElementById('game') as HTMLCanvasElement
 const view = createView(canvas), sound = createSound()
 let world: World = createWorld('warrior', 7), bot: Bot | null = null, turbo = 1, acc = 0, last = performance.now(), ended = false, frozen = false, inRun = false, savedAt = 0
-const heard: object[] = [] // what happened, for dev/hit/film.mjs
+const heard: object[] = []; let listening = false // what happened, for dev/hit/: from the first scene it asks for
 const SAVE_EVERY = 5000, SAFE = 2 // fixed: ms of play between two saves; seconds unharmed after coming back, to find where you are
 const keep = () => { if (inRun && !frozen) { save(world); savedAt = performance.now() } }
 
 const ui = createUi(document.getElementById('ui')!, {
-  play: (cls) => begin(fightAsked ? fight(fightAsked) : from(createWorld(cls, (Date.now() & 0xffffff) | 1, varied))),
+  play: (cls) => begin(from(createWorld(cls, (Date.now() & 0xffffff) | 1))),
   resume: () => lock(),
   hasSave, load: () => { const w = load(createWorld('warrior', 7)); if (w) { recalc(w); w.hero.safe = Math.max(w.hero.safe, SAFE); begin(w) } },
-  restart: () => begin(createWorld(world.hero.cls, world.seed + 1, !!world.flags.varied)),
+  restart: () => begin(createWorld(world.hero.cls, world.seed + 1)),
   quit: () => { keep(); inRun = false; releaseInput(); release() },
   choose: (i) => { inp.choose = i }, menu: () => pause(),
   sound: (k) => sound.ui(k), mute: () => { sound.toggle() },
@@ -55,13 +53,12 @@ function frame(now: number) {
   if (playing) {
     if (inp.attack || inp.roll || inp.use || (bot && turbo > 1)) view.skip() // whoever is in a hurry does not wait for the look ahead
     if (view.looking()) acc = 0 // the world waits while the goal is shown
-    else if (weight.on) acc += view.clock.pass(real * turbo, !warned(world)) // the stop eats the world's own time, and gives it back later
-    else if (!view.holding()) acc += real * turbo // a hit-stop holds the world still for a few frames
+    else acc += view.clock.pass(real * turbo, !warned(world)) // the stop eats the world's own time, and gives it back later
     for (let n = 0; n < 600; n++) {
-      if (weight.on && view.clock.left > 0) { if (turbo === 1) break; acc = view.clock.pass(acc) } // a stop begins at once, and what was left of the frame waits for its end. Fast-forwarded, a frame holds many
+      if (view.clock.left > 0) { if (turbo === 1) break; acc = view.clock.pass(acc) } // a stop begins at once, and what was left of the frame waits for its end. Fast-forwarded, a frame holds many
       if (acc < STEP) break
       if (bot) bot.drive(world, inp)
-      step(world, inp); acc -= STEP; view.clock.ran(STEP); if (heard.length > 2000) heard.length = 0; if (asked) heard.push(...world.events.map((e) => ({ ...e, tier: weight.on && BLOWS.has(e.type) ? tierOf(world, e) : undefined, way: weight.on ? wayOf(e) : undefined, foe: world.zones.find((z) => z.kind === e.kind && Math.hypot(z.x - e.x, z.y - e.y) < 12)?.team !== 'hero', dx: e.x - world.hero.x })))
+      step(world, inp); acc -= STEP; view.clock.ran(STEP); if (heard.length > 2000) heard.length = 0; if (listening) heard.push(...world.events.map((e) => ({ ...e, tier: BLOWS.has(e.type) ? tierOf(world, e) : undefined, way: wayOf(e), foe: world.zones.find((z) => z.kind === e.kind && Math.hypot(z.x - e.x, z.y - e.y) < 12)?.team !== 'hero', dx: e.x - world.hero.x })))
       for (const e of world.events) { view.event(world, e); sound.event(world, e); if (e.type === 'dawn') savedAt = 0; if (e.type === 'parry' && e.kind === 'nina') ui.say('note.nina') }
       world.events.length = 0
       if (world.phase !== 'play') break
@@ -73,15 +70,15 @@ function frame(now: number) {
   ui.update(world, real); drawPointer(); sound.update(inRun ? world : null, ui.screen, real)
   requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame); label()
+requestAnimationFrame(frame)
 
 // ---------- for tests and the control panel ----------
 declare global { interface Window { __game: any } }
 window.__game = {
   get state() { return { ready: true, screen: ui.screen, ...snapshot(world) } },
   get world() { return world },
-  start(cls: ClassId = 'warrior', seed = 7, rules = varied) { begin(createWorld(cls, seed, rules)) },
-  jump(cls: ClassId = 'warrior', seed = 7) { begin(from(createWorld(cls, seed, varied))) }, // the place the address asks for
+  start(cls: ClassId = 'warrior', seed = 7) { begin(createWorld(cls, seed)) },
+  jump(cls: ClassId = 'warrior', seed = 7) { begin(from(createWorld(cls, seed))) }, // the place the address asks for
   setInput: (p: Partial<Input>) => { Object.assign(inp, p) },
   // Test help: put the hero in a place at once.   go('lair:stag', 7)
   go(place: string, day = world.day) { world.day = day; world.choice = null; world.queue = []; world.mode = place.startsWith('lair:') ? 'lair' : 'place'; world.level = makeLevel(place, day, world.rnd); enter(world) },
@@ -92,5 +89,5 @@ window.__game = {
   markAt: () => [(world.hero.x - view.cam.x + pointer.x) * shown.k, (world.hero.y - view.cam.y + pointer.y) * shown.k], // the aiming mark, in css pixels
   feel: { seen: view.counts, heard: sound.counts, missing: () => EVENTS.filter((e) => (view.counts[e] ?? 0) !== (sound.counts[e] ?? 0)) },
   tuning: tune,
-  hit: { scene(id: string) { begin(fight(id)); bot = /^(kill|pile)/.test(id) ? null : new Bot('decent', 3); heard.length = 0 }, cam: view.cam, at: () => [stageAt.x, stageAt.y], events: heard, clock: view.clock, flashes: view.flashes, weight },
+  hit: { scene(id: string) { begin(fight(id)); bot = /^(kill|pile)/.test(id) ? null : new Bot('decent', 3); listening = true; heard.length = 0 }, cam: view.cam, at: () => [stageAt.x, stageAt.y], events: heard, clock: view.clock, flashes: view.flashes },
 }

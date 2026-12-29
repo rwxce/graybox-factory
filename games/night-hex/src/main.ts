@@ -17,6 +17,14 @@ type Save = { night: number; known: World['known']; graces: number; seed: number
 const load = (): Save | null => { try { return JSON.parse(localStorage.getItem(SAVE) || 'null') } catch { return null } }
 const store = (s: Save | null) => { try { s ? localStorage.setItem(SAVE, JSON.stringify(s)) : localStorage.removeItem(SAVE) } catch {} }
 
+// how much of the camera's shake the player wants; with none, the words, the sounds and the red picture still tell
+const SHAKES = { full: 1, less: 0.4, none: 0 }
+type Shake = keyof typeof SHAKES
+const SHAKE = 'nighthex.shake'
+let shake: Shake = 'full'
+try { const s = localStorage.getItem(SHAKE); if (s && Object.hasOwn(SHAKES, s)) shake = s as Shake } catch {}
+view.shakeSize = SHAKES[shake]
+
 let world: World = createWorld(0, 1)
 let screen: 'title' | 'play' | 'pause' | 'card' = 'title'
 let bot: Bot | null = null, turbo = 1, acc = 0, cardAction: (() => void) | null = null
@@ -29,9 +37,10 @@ function texts() {
   $('ttitle').innerHTML = 'NIGHT<br>HEX'; $('tagline').textContent = S.tagline; $('intro').textContent = S.intro; $('keys').textContent = S.keys
   $('start').textContent = S.start; $('ptitle').textContent = S.pause; $('unpause').textContent = S.unpause; $('restart').textContent = S.restart; $('pkeys').textContent = S.keys
   const s = load(); const r = $('resume'); r.hidden = !s; if (s) r.textContent = t('resume', { n: s.night + 1 })
-  soundLabel()
+  soundLabel(); shakeLabel()
 }
 function soundLabel() { $('sound').textContent = t('sound', { on: sound.on ? S.on : S.off }) }
+function shakeLabel() { $('shake').textContent = t('shake', { size: S[shake] }) }
 function show(id: string | null) { for (const x of ['title', 'card', 'pause-menu']) ($(x) as HTMLElement).hidden = x !== id; $('hud').classList.toggle('off', id === 'title') }
 
 export function start(night = 0, seed = Math.floor(Math.random() * 1e6), carry?: { known: World['known']; graces: number }) {
@@ -74,6 +83,12 @@ $('cgo').addEventListener('click', () => { const a = cardAction; cardAction = nu
 $('unpause').addEventListener('click', unpause)
 $('restart').addEventListener('click', () => start(world.night, world.seed + 1, { known: world.known, graces: world.graces }))
 $('sound').addEventListener('click', () => { sound.toggle(); soundLabel() })
+$('shake').addEventListener('click', () => {
+  const all = Object.keys(SHAKES) as Shake[]
+  shake = all[(all.indexOf(shake) + 1) % all.length]; view.shakeSize = SHAKES[shake]
+  try { localStorage.setItem(SHAKE, shake) } catch {}
+  shakeLabel()
+})
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && screen === 'play' && !bot && !look_touch()) pause() })
 
 setupInput(canvas, {
@@ -125,6 +140,7 @@ declare global { interface Window { __game: any } }
 window.__game = {
   get state() { return { ...snapshot(world), screen, ready: true } },
   get world() { return world },
+  get view() { return view },
   setInput, tuning: tune, start, pause,
   next: () => { const a = cardAction; cardAction = null; a?.() },
   autopilot: (on = true) => { bot = on ? new Bot() : null },

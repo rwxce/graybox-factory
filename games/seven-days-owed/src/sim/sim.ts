@@ -27,8 +27,7 @@ export const CLASSES: Record<ClassId, { hp: number; maxFuel: number; start: stri
 export const newWeapon = (id: string): Weapon => ({ id, forge: 0, traits: [], great: false })
 export const xpFor = (level: number) => tune.xpNeed + tune.xpStep * (level - 1)
 
-// varied: every road has a rule of its own (roads.ts), as the game is played now. Without it, the week as it was. It stays with the week, in its save too.
-export function createWorld(cls: ClassId, seed = 1, varied = false): World {
+export function createWorld(cls: ClassId, seed = 1): World {
   const c = CLASSES[cls]
   const hero: Hero = {
     cls, x: 0, y: 0, vx: 0, vy: 0, r: 6, aim: 0, hp: c.hp, maxHp: c.hp, fuel: cls === 'mage' ? c.maxFuel : 0, maxFuel: c.maxFuel,
@@ -38,7 +37,7 @@ export function createWorld(cls: ClassId, seed = 1, varied = false): World {
   const rnd = rng(seed)
   const w: World = {
     rnd, seed, time: 0, nextId: 1, day: 1, step: 0, phase: 'play', ending: '', mode: 'place', hero, foes: [], shots: [], zones: [], corpses: [], pickups: [],
-    level: makeLevel('wilds', 1, rnd), choice: null, queue: [], souls: [], places: [], flags: varied ? { varied: 1 } : {}, events: [], slow: 0, cleared: false,
+    level: makeLevel('wilds', 1, rnd), choice: null, queue: [], souls: [], places: [], flags: {}, events: [], slow: 0, cleared: false,
     stats: { kills: 0, deaths: 0, damage: 0, taken: 0, lastDecision: 0, maxIdle: 0, minutes: 0 },
   }
   enter(w); recalc(w); dawn(w)

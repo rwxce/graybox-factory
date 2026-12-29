@@ -2,7 +2,8 @@
 //  1. opens the title, starts a night with the keyboard and checks the controls answer;
 //  2. loses on purpose: walks into a guard's torch and waits to be caught;
 //  3. lets the scripted player win night 1, fast-forwarded, using only inputs;
-//  4. checks a phone in portrait: the touch buttons show and nothing covers the minigame.
+//  4. checks a phone in portrait: the touch buttons show and nothing covers the minigame;
+//  5. turns the screen shake down from the pause menu: how far the camera turns, and that the choice is remembered.
 // Screenshots go to shots/. Fails on any page error.
 import { chromium } from 'playwright'
 import { quiet } from '../../../skills/make-game/template/dev/quiet.mjs'
@@ -20,12 +21,12 @@ if (!url) {
 const b = await quiet(chromium).launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 let failed = 0
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : '  ' + extra}`); if (!ok) failed++ }
-async function open(viewport, locale = 'ca-ES', touch = false) {
+async function open(viewport, locale = 'ca-ES', touch = false, query = '') {
   const ctx = await b.newContext({ viewport, locale, hasTouch: touch, isMobile: touch })
   const p = await ctx.newPage(), errors = []
   p.on('pageerror', (e) => errors.push(e.message))
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
-  await p.goto(url)
+  await p.goto(url + query)
   await p.waitForFunction(() => window.__game?.state.ready)
   await p.evaluate(() => localStorage.clear())
   return { p, errors, ctx }
@@ -135,6 +136,72 @@ const state = (p) => p.evaluate(() => window.__game.state)
   await p.waitForTimeout(150)
   check('tapping the incantation hexes the painting', (await state(p)).pieces.find((x) => x.id === 'p16').hexed === 'knock')
   await p.screenshot({ path: 'shots/phone-play.png' })
+  check('no errors on the way', errors.length === 0, errors.join(' | '))
+  await ctx.close()
+}
+
+// 5. the screen shake: full, less, none. In grey boxes: the camera is the same and the frames are quick
+{
+  const { p, errors, ctx } = await open({ width: 667, height: 375 }, 'ca-ES', true, '?grey')
+  // the night's first flight down is skipped: it is not what is measured
+  const begin = async () => {
+    await p.evaluate(() => { window.__game.view.intro = 0; window.__game.start(0, 3) })
+    await p.waitForFunction(() => window.__game.view.intro > 0, null, { timeout: 30000 })
+    await p.evaluate(() => { window.__game.view.intro = 0 })
+    await p.waitForFunction(() => window.__game.view.camera.position.y < 1.8, null, { timeout: 30000 })
+  }
+  // the furthest the camera turns away from where she looks after each event, in degrees: nobody touches the controls meanwhile
+  const turns = () => p.evaluate(async () => {
+    const g = window.__game, out = {}
+    for (const type of ['scare', 'botch', 'spotted']) {
+      let most = 0
+      g.world.player.cloakT = 99 // no guard interrupts
+      g.world.events.push({ type, guard: 0 })
+      for (const until = performance.now() + 900; performance.now() < until;) {
+        await new Promise(requestAnimationFrame)
+        const c = g.view.camera.rotation, w = g.world.player
+        most = Math.max(most, Math.hypot(c.y - w.yaw, c.x + w.pitch) * 180 / Math.PI)
+      }
+      out[type] = +most.toFixed(3)
+    }
+    return out
+  })
+  const all = (o, ok) => Object.values(o).every(ok)
+  const choose = async (want) => {
+    await p.tap('#b-pause')
+    for (let i = 0; i < 3 && !(await p.textContent('#shake').catch(() => '')).endsWith(want); i++) await p.tap('#shake')
+    const label = await p.textContent('#shake')
+    await p.tap('#unpause')
+    return label
+  }
+  p.setDefaultTimeout(5000)
+  await begin()
+  const full = await turns()
+  check('at full, as it comes, the camera shakes on a scare, a botch and being seen', all(full, (d) => d > 0.2), JSON.stringify(full))
+  await p.tap('#b-pause')
+  check('the pause menu opens with nothing chosen', await p.evaluate(() => !document.activeElement?.closest('button')))
+  const menu = () => p.locator('#pause-menu .card, #pause-menu button').evaluateAll((l) => l.map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round) }))
+  const boxes = await menu()
+  check('the pause menu fits a phone on its side', boxes.length === 5 && boxes.every(([l, t, r, bottom]) => l >= 0 && t >= 0 && r <= 667 && bottom <= 375 && bottom - t >= 44), JSON.stringify(boxes))
+  const still = []
+  for (let i = 0; i < 3; i++) { await p.tap('#shake').catch(() => {}); still.push(JSON.stringify(await menu())) }
+  check('no button moves when the shake changes its word', still.every((x) => x === JSON.stringify(boxes)), still.join(' '))
+  await p.screenshot({ path: 'shots/phone-pause.png' })
+  await p.tap('#unpause')
+  // the choice is asked of the browser's memory first, so that a game without the button fails for the shake and not for the button
+  await p.evaluate(() => localStorage.setItem('nighthex.shake', 'none'))
+  await p.reload(); await p.waitForFunction(() => window.__game?.state.ready)
+  await begin()
+  const none = await turns()
+  check('at none, remembered from the last visit, the camera does not move at all', all(none, (d) => d === 0), JSON.stringify(none))
+  await p.evaluate(() => window.__game.world.events.push({ type: 'spotted', guard: 0 }))
+  await p.waitForFunction(() => document.querySelector('#toast.on.bad'), null, { timeout: 3000 }).catch(() => {})
+  check('at none being seen still says so', (await p.textContent('#toast')) === 'T’han vist!')
+  check('the button goes round to full', (await choose('complet').catch((e) => e.message)) === 'Sacseig: complet')
+  check('and to less', (await choose('suau').catch((e) => e.message)) === 'Sacseig: suau')
+  const less = await turns()
+  check('at less it shakes, and less', all(less, (d) => d > 0 && d < 0.6), JSON.stringify(less))
+  console.log(JSON.stringify({ shakeDegrees: { full, less, none } }))
   check('no errors on the way', errors.length === 0, errors.join(' | '))
   await ctx.close()
 }

@@ -13,6 +13,7 @@ function lighter(file) {
   const b = readFileSync(file), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), rest = b.subarray(20 + n), head = Buffer.alloc(20), to = file.replace(".glb", "-lite.glb"); delete j.animations;
   let t = Buffer.from(JSON.stringify(j)); t = Buffer.concat([t, Buffer.alloc((4 - (t.length % 4)) % 4, 32)]); head.write("glTF"); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + t.length + rest.length, 8); head.writeUInt32LE(t.length, 12); head.write("JSON", 16);
   writeFileSync(to, Buffer.concat([head, t, rest])); pack(to, to, ["-vp", "14", "-vn", "8", "-vc", "8", "-si", "0.4", "-se", "0.02"]);
+  pack(to, file.replace(".glb", "-least.glb"), ["-vp", "14", "-vn", "8", "-vc", "8", "-si", "0.25", "-se", "0.2"]); // for the last of a crowd and whoever is far
 }
 const MODELS = { city: ["city"], hands: ["hands"], "hands-lite": ["hands", "--lite"], drowned: ["drowned"], people: ["people"], places: ["places"], grip: ["grip"] }, asked = process.argv.slice(2);
 for (const name of asked.length ? asked : Object.keys(MODELS)) {

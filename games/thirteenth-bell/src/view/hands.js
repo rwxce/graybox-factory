@@ -146,6 +146,7 @@ export async function createHands({ quality = 2 } = {}) {
     set = { ...POSES, rest: fist(table.rest), guard: fist(table.guard), parry: fist(table.parry), lowered: fist(table.lowered), wind: both(table.wind), end: both(table.end), open: place(open, PALM, table.open) };
   }
 
+  let lungs = 0; // how far into a breath she is, in radians
   let tall = 0; // 1 on a phone held upright: the right hand works higher and does not cross the lantern
   function frame(s) { // keeps each arm in its corner, whatever the shape of the screen
     const cam = group.parent?.isCamera ? group.parent.projectionMatrix.elements : null, ty = cam ? 1 / cam[5] : PICTURE.y, tx = cam ? 1 / cam[0] : ty * (s.aspect ?? 16 / 9), size = clamp(tx / 0.62, 0.62, 1), z = PICTURE.z; tall = 1 - step(0.36, 0.66, tx);
@@ -163,8 +164,8 @@ export async function createHands({ quality = 2 } = {}) {
     let dy = yaw - was.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const dp = pitch - was.pitch; was.yaw = yaw; was.pitch = pitch;
     const rate = dt > 0 ? 1 / dt : 0, soft = 1 - Math.exp(-dt * 14); turn.yaw += (clamp(dy * rate, -6, 6) - turn.yaw) * soft; turn.pitch += (clamp(dp * rate, -4, 4) - turn.pitch) * soft;
 
-    // Sways everybody shares.
-    const walk = s.walk?.amount ?? 0, ph = s.walk?.phase ?? 0, tired = 1 - (s.breath ?? 1), breathe = Math.sin(time * (1.3 + tired * 3.2)) * (0.0018 + 0.006 * tired), hurt = s.wounded ?? 0, dodge = s.dodge ?? 0;
+    // Sways everybody shares. The breath is added up picture by picture: its pace follows how tired she is, and time * pace would jump more with every second of the night.
+    const walk = s.walk?.amount ?? 0, ph = s.walk?.phase ?? 0, tired = 1 - (s.breath ?? 1), breathe = Math.sin(lungs += dt * (1.3 + tired * 3.2)) * (0.0018 + 0.0045 * tired), hurt = s.wounded ?? 0, dodge = s.dodge ?? 0;
     const bx = Math.sin(ph) * 0.007 * walk, by = -(0.5 + 0.5 * Math.cos(ph * 2)) * 0.010 * walk + breathe, float = drown * Math.sin(time * 0.9) * 0.02;
     const lagX = clamp(turn.yaw * 0.006, -0.03, 0.03), lagY = clamp(-turn.pitch * 0.006, -0.02, 0.02);
 

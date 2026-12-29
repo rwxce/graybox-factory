@@ -49,7 +49,7 @@ export class View {
   cat = new THREE.Group(); catPose: ((m: boolean, dt: number, a: boolean) => void) | null = null; catEyes: THREE.MeshBasicMaterial
   grey = new THREE.Group(); art: Art | null = null; ceil: THREE.Object3D | null = null
   curtains: THREE.Object3D[] = []; markers: THREE.Mesh[] = []; dock!: { sign: THREE.MeshBasicMaterial; light: THREE.PointLight; pool: THREE.PointLight; beacon: THREE.Mesh; door: THREE.MeshBasicMaterial }; fov = 72; zoom = 1
-  bob = 0; shake = 0; hurt = 0; built = ''; intro = 0; hemi!: THREE.HemisphereLight
+  bob = 0; shake = 0; shakeSize = 1; hurt = 0; built = ''; intro = 0; hemi!: THREE.HemisphereLight
   rt: THREE.WebGLRenderTarget; post: THREE.ShaderMaterial; postScene = new THREE.Scene(); postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
@@ -205,7 +205,8 @@ export class View {
     const hx = p.x - Math.sin(out) * back, hz = p.z - Math.cos(out) * back
     this.curtains.forEach((c, i) => { c.visible = i !== p.hidden })
     this.camera.rotation.order = 'YXZ'
-    const yaw = p.yaw + (Math.random() - 0.5) * this.shake * 0.04, pitch = -p.pitch + (Math.random() - 0.5) * this.shake * 0.03
+    const jolt = this.shake * this.shakeSize // shakeSize: what the player chose in the pause menu
+    const yaw = p.yaw + (Math.random() - 0.5) * jolt * 0.04, pitch = -p.pitch + (Math.random() - 0.5) * jolt * 0.03
     if (this.intro > 0 && playing) this.intro -= dt
     const k = Math.max(0, this.intro / INTRO), e = k * k * (3 - 2 * k)
     const fw = MAP[0].length * TILE, fh = MAP.length * TILE

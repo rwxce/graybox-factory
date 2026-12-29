@@ -253,9 +253,11 @@ for (const [name, viewport, how] of [["on a computer", { width: 1280, height: 72
   await page.setViewportSize(viewport); await open(page); const r = await fromBehind(page, how); expect(r.warned, JSON.stringify(r)).toBeGreaterThan(2.5); expect(r.said).toEqual([]);
 });
 
+/** Runs in the page before the game: with __hold on, a picture is drawn only when __tick says so. */
+const heldClock = () => { const real = window.requestAnimationFrame.bind(window); let held = null; window.__hold = false; window.requestAnimationFrame = (f) => { if (!window.__hold) return real((t) => { if (window.__hold) held = f; else f(t); }); held = f; return 1; }; window.__tick = (now) => { const f = held; held = null; f?.(now); }; };
 test("walking is smooth on a screen of 120 pictures a second: the street does not jump and the hands do not seem to tremble", async ({ page }) => {
   // A clock we hold, so the pace of this computer does not matter.
-  await page.addInitScript(() => { const real = window.requestAnimationFrame.bind(window); let held = null; window.__hold = false; window.requestAnimationFrame = (f) => { if (!window.__hold) return real((t) => { if (window.__hold) held = f; else f(t); }); held = f; return 1; }; window.__tick = (now) => { const f = held; held = null; f?.(now); }; });
+  await page.addInitScript(heldClock);
   await page.goto("/?panel=0&seed=7"); await page.waitForFunction(() => window.__game?.state.ready); await page.evaluate(() => window.__game.start(1)); await page.waitForTimeout(600);
   const seen = await page.evaluate(async () => {
     window.__hold = true; await new Promise((r) => setTimeout(r, 200)); const g = window.__game, eyes = []; let now = performance.now(); g.setInput({ mz: 1 });
@@ -266,6 +268,24 @@ test("walking is smooth on a screen of 120 pictures a second: the street does no
   });
   expect(seen.least).toBeGreaterThan(0.005); expect(seen.most / seen.least).toBeLessThan(1.3); // it was 0 in one picture and 5 cm in the next
   expect(seen.turns).toBeLessThan(5); // up and down as people walk; it was seven times a second
+});
+
+// Their pace once followed her breath as time * pace: 24 px from one picture to the next and 29 turns a second, 160 s into a night. Late in the night is where it shows.
+for (const [name, options] of [["a computer", { viewport: { width: 1280, height: 720 } }], ["phone quality", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) test(`out of breath late in the night the hands rise and fall, and do not tremble, on ${name}`, async ({ browser }) => {
+  const context = await browser.newContext({ ...options, baseURL: test.info().project.use.baseURL }), page = await context.newPage(); await page.addInitScript(heldClock); await open(page); if (options.hasTouch) await page.evaluate(() => window.__game.thumbs());
+  const seen = await page.evaluate(async () => {
+    const g = window.__game, out = {}; g.start(1); await new Promise((r) => setTimeout(r, 500)); window.__hold = true; await new Promise((r) => setTimeout(r, 200)); let now = performance.now();
+    for (const [state, run, breath, seconds] of [["spent and still running", true, 30, 8], ["walking while breath comes back", false, 4, 3.5]]) {
+      g.start(2, { bare: true }); const w = g.world, cam = g.viewer.camera, hands = cam.children.find((q) => q.name === "hands"), arms = ["ArmL", "ArmR"].map((n) => hands.getObjectByName(n)), track = [[], []]; w.foes = []; Object.assign(w.player, { x: 0, z: -4 }); Object.assign(w.lamp, { on: true, lit: true, struck: true, t: 9 });
+      g.viewer.update(w, 200, g.input, null); g.setInput({ mz: 1, run }); // 200 s of the picture's clock at once
+      for (let i = 0; i < (seconds + 0.5) * 60; i++) { if (i === 30) w.breath = breath; now += 1000 / 60; window.__tick(now); if (i <= 30) continue; cam.updateMatrixWorld(true); arms.forEach((arm, k) => { const v = cam.position.clone().setFromMatrixPosition(arm.matrixWorld).project(cam); track[k].push([(v.x * innerWidth) / 2, (v.y * innerHeight) / 2]); }); }
+      out[state] = track.map((a) => { let jump = 0, turns = 0, way = 0; for (let i = 1; i < a.length; i++) { const d = a[i][1] - a[i - 1][1]; jump = Math.max(jump, Math.hypot(a[i][0] - a[i - 1][0], d)); if (Math.abs(d) > 0.05) { if (way && Math.sign(d) !== way) turns++; way = Math.sign(d); } } const ys = a.map((q) => q[1]); return { jump, turns: turns / seconds, travel: Math.max(...ys) - Math.min(...ys) }; });
+    }
+    return out;
+  });
+  const px = options.viewport.height / 720; console.log(name, JSON.stringify(seen, (k, v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v)));
+  for (const [state, arms] of Object.entries(seen)) for (const arm of arms) { expect.soft(arm.jump, `${state}: pixels between two pictures`).toBeLessThan(2.5 * px); expect.soft(arm.turns, `${state}: changes of direction a second`).toBeLessThan(4); expect.soft(arm.travel, `${state}: still seen to breathe`).toBeGreaterThan(8 * px); }
+  await context.close();
 });
 
 /** One on his knees for the first time: she has just opened his coral. need: strikes left. */

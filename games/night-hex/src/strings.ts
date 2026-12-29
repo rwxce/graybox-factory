@@ -25,7 +25,7 @@ const en = {
   caught: 'Caught', caughtGuard: 'A hand on your shoulder. The night is lost.', caughtLock: 'The doors locked with you inside.',
   retry: 'Try the night again', won: 'Night {n}: done', wonText: 'Out through the dock with {k} pieces. {s} frights, {seen} times seen.', next: 'Next night',
   over: 'The run is over', overText: 'Caught three times. The museum keeps its art.', again: 'New run', finished: 'The museum is empty', finishedText: 'Three nights, every piece. The city will talk about the haunted museum for years.',
-  pause: 'Paused', unpause: 'Continue', restart: 'Restart night', sound: 'Sound: {on}', on: 'on', off: 'off',
+  pause: 'Paused', unpause: 'Continue', restart: 'Restart night', sound: 'Sound: {on}', on: 'on', off: 'off', shake: 'Shake: {size}', full: 'full', less: 'less', none: 'none',
   cancelCast: 'R  cancel', castTime: '{s} s',
   roomA: 'Portrait gallery', roomB: 'Royal room', roomC: 'Sculpture hall', roomD: 'Chapel', roomE: 'Old masters', roomF: 'Antiquities', roomhall: 'Long corridor',
 }
@@ -55,7 +55,7 @@ const ca: S = {
   caught: 'Atrapada', caughtGuard: 'Una mà a l’espatlla. La nit s’ha perdut.', caughtLock: 'Les portes s’han tancat amb tu a dins.',
   retry: 'Torna a provar la nit', won: 'Nit {n}: feta', wonText: 'Fora pel moll amb {k} peces. {s} ensurts, {seen} cops vista.', next: 'Nit següent',
   over: 'S’ha acabat', overText: 'Atrapada tres cops. El museu es queda les obres.', again: 'Partida nova', finished: 'El museu és buit', finishedText: 'Tres nits, totes les peces. La ciutat parlarà anys del museu embruixat.',
-  pause: 'Pausa', unpause: 'Continua', restart: 'Reinicia la nit', sound: 'So: {on}', on: 'sí', off: 'no',
+  pause: 'Pausa', unpause: 'Continua', restart: 'Reinicia la nit', sound: 'So: {on}', on: 'sí', off: 'no', shake: 'Sacseig: {size}', full: 'complet', less: 'suau', none: 'cap',
   cancelCast: 'R  cancel·la', castTime: '{s} s',
   roomA: 'Sala dels retrats', roomB: 'Sala reial', roomC: 'Sala d’escultura', roomD: 'Capella', roomE: 'Grans mestres', roomF: 'Antiguitats', roomhall: 'Passadís llarg',
 }
@@ -84,7 +84,7 @@ const es: S = {
   caught: 'Atrapada', caughtGuard: 'Una mano en el hombro. La noche se ha perdido.', caughtLock: 'Las puertas se han cerrado contigo dentro.',
   retry: 'Prueba la noche otra vez', won: 'Noche {n}: hecha', wonText: 'Fuera por el muelle con {k} piezas. {s} sustos, {seen} veces vista.', next: 'Noche siguiente',
   over: 'Se acabó', overText: 'Atrapada tres veces. El museo se queda las obras.', again: 'Partida nueva', finished: 'El museo está vacío', finishedText: 'Tres noches, todas las piezas. La ciudad hablará años del museo embrujado.',
-  pause: 'Pausa', unpause: 'Continúa', restart: 'Reinicia la noche', sound: 'Sonido: {on}', on: 'sí', off: 'no',
+  pause: 'Pausa', unpause: 'Continúa', restart: 'Reinicia la noche', sound: 'Sonido: {on}', on: 'sí', off: 'no', shake: 'Temblor: {size}', full: 'completo', less: 'suave', none: 'ninguno',
   cancelCast: 'R  cancela', castTime: '{s} s',
   roomA: 'Sala de retratos', roomB: 'Sala real', roomC: 'Sala de escultura', roomD: 'Capilla', roomE: 'Grandes maestros', roomF: 'Antigüedades', roomhall: 'Pasillo largo',
 }

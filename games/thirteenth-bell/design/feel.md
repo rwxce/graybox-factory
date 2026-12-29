@@ -18,7 +18,7 @@ Emitted by the sim (`w.events`) or by the menus. Size: s small, m medium, l larg
 | `blow` {kind} | a smear | air cut; heavy also breaks the water | — | m |
 | `swing` | a pale smear | a short cut of air | tiny | s |
 | `guard` | the blade across | leather and steel | — | s |
-| `parry` | sparks, two white frames, the Drowned thrown open | steel and coral, bright, long | 90 ms stop | l |
+| `parry` | sparks and a star on the blade, the Drowned thrown open | steel and coral, bright, long | 90 ms stop | l |
 | `block` | a few sparks, the arm gives | dull | shake | m |
 | `guardBroken` | the blade is knocked aside | dull, then a gasp | shake | m |
 | `clang` | a spark, the blade bounces | dead coral | small shake | m |
@@ -29,7 +29,7 @@ Emitted by the sim (`w.events`) or by the menus. Size: s small, m medium, l larg
 | `rises` | it stands again | creaking | — | m |
 | `whiff` · `slip` {kind} | the blow passes; the edges of the picture stretch | air, close to the ear | small roll | s |
 | `dodge` | the picture leans, water flies | cloth and water | roll | s |
-| `wound` {kind, unguardable} | red ink from the edges | a hit in the body, water in the ears for a moment | shake, 60 ms stop | l |
+| `wound` {kind, unguardable} | splash, both hands thrown down; no colour over the picture | a hit in the body, water in the ears for a moment | shake, 60 ms stop | l |
 | `winded` | breath in front of the mouth | a dry gasp | — | s |
 | `reach` | the hand opens | cloth | — | s |
 | `take` | the ember jumps to the lantern and the light grows | a small bright breath of fire, then a home's silence | — | l |
@@ -53,7 +53,7 @@ Emitted by the sim (`w.events`) or by the menus. Size: s small, m medium, l larg
 | `hover` · `press` · `back` | the option moves | a drop; a small bell damped by a hand; the drop backwards | — | s |
 | `surfaces` | somebody rises from the water: drops thrown up, a wide ring, the picture shakes a little, ink on that side | bubbles, a low swell, water falling from armour |
 | `spill` | a wound knocks an ember out: sparks fall in the water | a hiss, two falling notes |
-| `shove` | whoever does not want to hurt pushes you: splash, shake, no red | a dull push, water |
+| `shove` | whoever does not want to hurt pushes you: splash, shake | a dull push, water |
 | `bump` | two bodies touch: ripple, small shake | cloth on armour |
 | `yields` | the one of night 1 lowers the sword | steel let down, a breath |
 | `passes` | one spared on an earlier night steps aside | a boot, a breath |

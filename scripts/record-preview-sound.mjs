@@ -163,6 +163,7 @@ for (const { slug, film } of cards()) {
   const file = join(root, "scripts", `film-${slug}.mjs`);
   if (!film || !existsSync(file)) continue;
   const { QUERY = "?panel=0", ready, roll } = await import(file);
+  if (!roll) continue; // its script makes the sound with the film
   PREVIEWS[film.file] = { game: slug, query: QUERY, async play(p, url) { await ready(p, url); await p.evaluate(() => window.__sound.start()); return roll(p); } };
 }
 

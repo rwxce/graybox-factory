@@ -1,7 +1,7 @@
 // How alike are the roads? The scripted player plays whole weeks, and every place it walks is written down as a player lives it:
 // who came, the shape of the ground, what was offered, what the hands and feet did, how the fight rose and fell, how long it took.
 // Two places are then compared in those six things, 0 (nothing in common) to 100 (the same).
-//   node dev/alike.mjs [seeds] [novice|decent] [today|new] [--json file]
+//   node dev/alike.mjs [seeds] [novice|decent] [--json file]
 // Nothing here reads the name of a place or of its rule: only what happened. The scenery is reported apart.
 // "Cannot be told apart": as alike as the same place is to itself in another week (the lowest quarter of those).
 import { writeFileSync } from 'node:fs'
@@ -11,12 +11,12 @@ import { CLASSES, createWorld, step } from '../src/sim/sim.ts'
 import { Bot } from '../src/sim/autopilot.ts'
 
 const given = process.argv.slice(2), out = given.includes('--json') ? given.splice(given.indexOf('--json'), 2)[1] : ''
-const seeds = Number(given[0] ?? 4), skill = given[1] ?? 'decent', week = given[2] ?? 'today'
+const seeds = Number(given[0] ?? 4), skill = given[1] ?? 'decent'
 const BINS = 12, W = 52, H = 27 // fixed: slices of a visit, and the grid two maps are laid over each other on (two tiles a cell)
 const mean = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : NaN), clamp = (v) => Math.max(0, Math.min(1, v))
 
 function play(cls, seed) {
-  const w = createWorld(cls, seed, ...(week === 'new' ? [true] : [])), bot = new Bot(skill, seed), inp = newInput(), visits = []
+  const w = createWorld(cls, seed), bot = new Bot(skill, seed), inp = newInput(), visits = []
   let v = null, n = 0, choice = null
   while (w.phase === 'play' && n++ < 1e6) {
     const h = w.hero, was = { x: h.x, y: h.y }, time = w.time, falls = w.stats.deaths
@@ -84,10 +84,10 @@ let right = 0, asked = 0; runs.forEach((run, i) => { for (const v of run) for (c
 
 const pc = (n) => (100 * n).toFixed(0), inside = Object.entries(pair).filter(([k]) => { const [a, b] = k.split(' '); return roadOf(a) === roadOf(b) }), across = Object.entries(pair).filter(([k]) => { const [a, b] = k.split(' '); return roadOf(a) !== roadOf(b) })
 const result = {
-  week, skill, weeks: runs.length, roadsAlike: +pc(mean(Object.values(roads))), roomsAlike: +pc(mean(Object.values(pair).map((p) => p.all))), insideARoad: +pc(mean(inside.map(([, p]) => p.all))), sameRoomAnotherWeek: +pc(mean(again)), line: +pc(line),
+  skill, weeks: runs.length, roadsAlike: +pc(mean(Object.values(roads))), roomsAlike: +pc(mean(Object.values(pair).map((p) => p.all))), insideARoad: +pc(mean(inside.map(([, p]) => p.all))), sameRoomAnotherWeek: +pc(mean(again)), line: +pc(line),
   twins: twins.length, pairs: Object.keys(pair).length, twinsAcrossRoads: twins.filter(([k]) => { const [a, b] = k.split(' '); return roadOf(a) !== roadOf(b) }).length, guessTheRoad: +pc(right / asked), byPart: Object.fromEntries(parts.map((k, i) => [k, +pc(mean(across.map(([, p]) => p.parts[i])))])),
 }
-console.log(`${runs.length} weeks, ${skill} player, ${week}\n`)
+console.log(`${runs.length} weeks, ${skill} player\n`)
 console.log('road beside road, 0 to 100     ' + [2, 3, 4, 5, 6, 7].map((n) => String(n).padStart(4)).join(''))
 for (let a = 1; a < 7; a++) console.log(`  road ${a}`.padEnd(31) + [2, 3, 4, 5, 6, 7].map((b) => (b > a ? pc(roads[a + ' ' + b]) : '').padStart(4)).join(''))
 console.log('\nplaces a player could not tell apart (as alike as the same place in another week)')

@@ -37,7 +37,7 @@ function slay(w) { // the great monster of the lair the hero stands in falls, an
   for (let i = 0; i < 900 && !['skill', 'end'].includes(w.choice?.kind) && w.phase === 'play'; i++) { inp.choose = w.choice ? 0 : -1; w.hero.hp = w.hero.maxHp; const r = w.pickups.find((p) => p.kind === 'relic'); if (r) { w.hero.x = r.x; w.hero.y = r.y } step(w, inp) }
 }
 const walkTo = (w, kind) => { w.step = w.places.findIndex((p) => p.kind === kind); answer(w, 'go'); return w } // from the map, straight to that step
-const clear = (w) => { for (let i = 0; i < 9 && !w.cleared; i++) { for (const f of w.foes) if (f.team === 'foe') f.hp = 0; run(w, newInput(), 0.1); drain(w) } w.pickups = [] } // a weapon on the ground would take the key first
+const clear = (w) => { delete w.level.aim; for (let i = 0; i < 9 && !w.cleared; i++) { for (const f of w.foes) if (f.team === 'foe') f.hp = 0; run(w, newInput(), 0.1); drain(w) } w.pickups = [] } // everybody falls: what a road asks for besides is tried in tools/roads.mjs. A weapon on the ground would take the key first
 const drain = (w) => { for (let i = 0; i < 9 && w.choice; i++) { const inp = newInput(); inp.choose = w.choice.options.length - 1; step(w, inp) } } // the last option is always the way out
 const leave = (w) => { clear(w); const e = w.level.things.find((t) => t.kind === 'exit'), inp = newInput(); w.pickups = []; w.hero.x = e.x; w.hero.y = e.y + 8; inp.use = true; step(w, inp) }
 const events = (w, type) => w.events.filter((e) => e.type === type)
@@ -107,7 +107,7 @@ const events = (w, type) => w.events.filter((e) => e.type === type)
     for (let k = 0; k < n; k++) { use(w); leave(w) }
     if (gift === 'after') use(w)
     const saved = CAPTIVES.filter((c) => w.flags['saved.' + c]).length, cards = JSON.stringify(w.hero.cards)
-    w.foes = []; delete w.flags['saved.nina']; w.hero.hp = 0; step(w, newInput()); toMap(w)
+    w.foes = []; delete w.level.aim; delete w.flags['saved.nina']; w.hero.hp = 0; step(w, newInput()); toMap(w)
     if (w.step !== n) return `woke at step ${w.step + 1}, not ${n + 1}`
     answer(w, 'go'); if (w.level.place !== ROADS[day - 1][n]) return `woke in ${w.level.place}`
     const again = w.level.things.find((t) => ['chest', 'captive'].includes(t.kind) || (t.kind === 'shrine' && w.level.place === 'shrine'))

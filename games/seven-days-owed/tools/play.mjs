@@ -166,7 +166,7 @@ part('falling on the road', { viewport: { width: 960, height: 540 } }, async (p)
 })
 
 part('the roads are not alike', { viewport: { width: 960, height: 540 } }, async (p) => {
-  const at = async (road, place, week = '') => { await p.goto(`${url}?road=${road}&place=${place}${week}`); await p.waitForFunction(() => window.__game?.state.ready); await p.evaluate(() => window.__game.jump('archer', 5)); for (let i = 0; i < 40 && (await state(p)).choice; i++) { await p.evaluate(() => { const g = window.__game, c = g.world.choice; if (c) g.setInput({ choose: c.options.findIndex((o) => !o.off) }) }); await p.waitForTimeout(100) } return p.evaluate(() => window.__game.world.level.aim?.kind ?? '') }
+  const at = async (road, place) => { await p.goto(`${url}?road=${road}&place=${place}`); await p.waitForFunction(() => window.__game?.state.ready); await p.evaluate(() => window.__game.jump('archer', 5)); for (let i = 0; i < 40 && (await state(p)).choice; i++) { await p.evaluate(() => { const g = window.__game, c = g.world.choice; if (c) g.setInput({ choose: c.options.findIndex((o) => !o.off) }) }); await p.waitForTimeout(100) } return p.evaluate(() => window.__game.world.level.aim?.kind ?? '') }
   await p.addInitScript(() => { window.__held = 0; let last = -1, stood = 0, before = 0; const look = (now) => { const w = window.__game?.world, frame = Math.min(100, now - before); before = now; if (w && !w.choice && window.__game.state.screen === 'play' && w.time === last) window.__held = Math.max(window.__held, stood += frame); else { last = w?.time ?? -1; stood = 0 } requestAnimationFrame(look) }; requestAnimationFrame(look) }) // the longest the world stood still with nothing open, on the game's clock: it counts 100 ms a frame at most, so a busy computer makes it no longer
   const kinds = [], held = []; for (const place of [1, 2, 3]) { kinds.push(await at(3, place)); await until(p, (t) => window.__game.world.time > t, await p.evaluate(() => window.__game.world.time)); await p.waitForTimeout(2200); held.push(await p.evaluate(() => window.__held)); await p.waitForTimeout(400); await shot(p, 'road-3-' + place) }
   check('the world waits while the goal is shown, and no longer; not where it is beside you', held[0] < 900 && held.slice(1).every((ms) => ms > 900 && ms < 3500), held.map(Math.round).join())
@@ -178,7 +178,6 @@ part('the roads are not alike', { viewport: { width: 960, height: 540 } }, async
   check('the great monster comes to look at you, and the screen says so', await until(p, () => window.__game.world.foes.some((f) => f.data.visitor) && /come to look/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 6000)); await p.waitForTimeout(500); await shot(p, 'road-3-visit')
   await p.evaluate(() => { const w = window.__game.world, f = w.foes.find((f) => f.data.visitor); w.hero.safe = 9; f.hp = f.maxHp * 0.8 }); check('its wound stays, and the screen says that too', await until(p, () => /wound stays/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 4000))
   await p.waitForTimeout(3000); await p.evaluate(() => { const w = window.__game.world, e = w.level.things.find((x) => x.kind === 'exit'); w.foes = []; w.choice = null; w.queue = []; w.pickups = []; w.hero.x = e.x; w.hero.y = e.y + 8 }); await p.keyboard.press('KeyE'); check('and in the next place the screen says what that one asks for', await until(p, () => window.__game.world.step === 2 && /tide/.test(document.querySelector('.banner.on')?.textContent ?? ''), null, 5000))
-  check('?roads=today is the week as it was', (await at(3, 1, '&roads=today')) === '' && !(await p.evaluate(() => window.__game.world.flags.varied)))
 })
 
 part('falling on purpose', { viewport: { width: 960, height: 540 } }, async (p) => {
@@ -217,12 +216,11 @@ part('a week won', { viewport: { width: 640, height: 360 } }, async (p) => {
 // A real blow with the sword kills one monster. While the hit-stop holds the world, it must still be there and in its own colours: who dies is never a white shape.
 // The frames come from a clock of our own, 60 a second: on a slow computer the blow and the fall share one frame, and nothing is tested.
 part('the blow that kills', { viewport: { width: 960, height: 540 } }, async (p) => {
-  for (const now of [true, false]) { // and as it was before, ?hit=today: there it is white
-  const seen = await p.evaluate(async (now_) => {
+  const seen = await p.evaluate(async () => {
     let now = performance.now(), todo = []; const real = window.requestAnimationFrame
     window.requestAnimationFrame = (f) => todo.push(f); await new Promise((ok) => real(() => real(ok))); performance.now = () => now
     const tick = () => { now += 1000 / 60; const l = todo; todo = []; for (const f of l) f(now) }
-    const g = window.__game; g.hit.weight.on = now_; g.start('warrior', 7); g.go('wilds', 1); for (let i = 0; i < 120; i++) tick() // the light of dawn has gone
+    const g = window.__game; g.start('warrior', 7); g.go('wilds', 1); for (let i = 0; i < 120; i++) tick() // the light of dawn has gone
     const w = g.world, h = w.hero, c = document.getElementById('game').getContext('2d'), f = w.foes.find((o) => o.kind === 'ghoul'), frames = []
     w.foes = [f]; w.level.waves = []; Object.assign(f, { x: h.x + 26, y: h.y, hp: 1, awake: true, stun: 9 }); g.setInput({ attack: true, aim: 0 })
     for (let i = 0; i < 120 && w.foes.includes(f); i++) {
@@ -232,11 +230,9 @@ part('the blow that kills', { viewport: { width: 960, height: 540 } }, async (p)
       frames.push([Math.round((400 * white) / d.length), Math.round((400 * dark) / d.length)])
     }
     window.requestAnimationFrame = real; for (const f of todo) real(f); delete performance.now; return frames
-  }, now)
-  if (now) check('who dies of a blow is there in its own colours in every frame of the stop', seen.length > 3 && seen.every(([white, dark]) => white < 25 && dark > 12), `[white, its own dark] part of its legs in each frame, %: ${JSON.stringify(seen)}`)
-  else check('as it was before, it is still there while the world stands still', seen.length > 0 && seen.every(([white]) => white > 25), JSON.stringify(seen))
+  })
+  check('who dies of a blow is there in its own colours in every frame of the stop', seen.length > 3 && seen.every(([white, dark]) => white < 25 && dark > 12), `[white, its own dark] part of its legs in each frame, %: ${JSON.stringify(seen)}`)
   console.log('     ' + JSON.stringify(seen))
-  }
 })
 
 // The same for every weapon of every class: from the blow until the end of the stop its victim is there, and it is not a white shape.

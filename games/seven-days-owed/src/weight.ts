@@ -1,9 +1,8 @@
-// How heavy a blow lands. ?hit=today plays the hit as it was before (compare.ts).
+// How heavy a blow lands.
 // Pure: no DOM and no clock, so dev/hit/measure.mjs reads the same numbers as the view and the sound.
 import type { GameEvent, World } from './sim/core.ts'
 import { announced } from './sim/roads.ts'
 
-export const weight = { on: true }
 export type Tier = 'light' | 'heavy' | 'crit' | 'kill'
 // stop: ms the world stands still. white: ms the body is white. squash: how much the drawing gives. shudder: px the body shakes along the blow; the map never does.
 // The world moves in steps of 16.7 ms, so a stop is a whole number of them: 3, 4, 6 and 7.
@@ -49,7 +48,7 @@ export const wayOf = (e: GameEvent): Way => WAY[e.by ?? ''] ?? 'hurl'
 // Seconds the world must have run since the last stop, or a whirl in a crowd would lock the game.
 const BREATH = 0.25 // fixed: before a plain blow may stop it again
 const REST = 0.35, SHORT = 50 // fixed: after a kill or a critical before another gets its whole stop; until then it gets a plain one, in ms
-const DEBT = 0.1, LEAST = 17, LESS = 0.7 // fixed: once the world owes this many seconds a plain blow stops it for one frame only, in ms, as it did before, and a big one for this part of its stop: a crowd is never slower to beat
+const DEBT = 0.1, LEAST = 17, LESS = 0.7 // fixed: once the world owes this many seconds a plain blow stops it for one frame only, in ms, and a big one for this part of its stop: a crowd is never slower to beat
 const HURRY = 0.25 // fixed: how much faster the world may run while it gives back what the stops took
 /** Nobody is hurried while a blow is announced: a warning lasts what it was designed to last. */
 export const warned = (w: World) => w.zones.some((z) => z.team === 'foe' && z.t < z.warn) || w.shots.some((s) => s.team === 'foe') || announced(w)

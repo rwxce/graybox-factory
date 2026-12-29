@@ -44,6 +44,6 @@ The rules are in `src/sim/`, without browser code; `src/view/` only draws them. 
 - `node dev/look.mjs shots <url>` takes the pictures of the look gate.
 - `node ../../skills/make-game/kit/play.mjs open --pc --freeze` plays from the shell, with time standing still between commands.
 - `node dev/film.mjs <out.png>` puts the shots of the opening in one sheet; `src/film.js` is its list of shots. `node ../../skills/make-game/kit/solid.mjs` walks into everything that is drawn.
-- `npm run models` builds the models again from their scripts in `models/`, with Blender, and packs them with `gltfpack`. A script run by hand leaves its model unpacked: three to four times bigger. `drowned-lite.glb`, the light body for phones, comes out with `drowned`.
+- `npm run models` builds the models again from their scripts in `models/`, with Blender, and packs them with `gltfpack`. A script run by hand leaves its model unpacked: three to four times bigger. `drowned-lite.glb`, the light body for phones, and `drowned-least.glb`, for the last of a crowd and whoever is far, come out with `drowned`.
 
 The design is in `GAME.md`; credits are in `CREDITS.md`.

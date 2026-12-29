@@ -38,9 +38,9 @@ On the site the game opens in the language of the page you came from (Catalan, S
 The rules are in `src/sim/`, a fixed-step simulation without browser code, so the scripted player (`src/sim/autopilot.ts`) also runs in Node. `src/view/` draws, `src/ui/` holds menus and HUD, `src/audio/` makes the sound. Numbers to tune are in `src/tuning.json`.
 
 - `npm test` checks the tuning values and the rules, then plays in a browser: menus, dying and trying again, a won week and a phone.
-- `?road=4&place=2` starts in the second place of the fourth road, and `?roads=today` plays the week without the rules of the roads. `node tools/roads.mjs` checks those rules, and `node dev/alike.mjs 3 decent new` measures how alike the places are.
+- `?road=4&place=2` starts in the second place of the fourth road. `node tools/roads.mjs` checks the rules of the roads, and `node dev/alike.mjs 3 decent` measures how alike the places are.
 - `npm run measure` plays in Node and measures against `dev/goal.json`.
-- How heavy a blow lands is in `src/weight.ts`; `node dev/hit/measure.mjs` counts the seconds a fight lasts with it and without. `?hit=today` in the address plays the hit as it was before (with the map still, as now), `?hit=new` as it is now, and `&fight` goes straight to a fight (`&fight=hammer` with that weapon). Which weapon or spell kills in which way is the table `KILLS` in the same file, the deaths are drawn in `src/view/deaths.ts` and `src/view/cleave.ts`, and `node dev/hit/kills.mjs` films each one frame by frame.
-- From the root of the repo, `node scripts/film-seven-days-owed.mjs` records the home page film and `node scripts/record-preview-sound.mjs pact` adds its sound.
+- How heavy a blow lands is in `src/weight.ts`; `node dev/hit/measure.mjs` counts the seconds a fight lasts with it and without. Which weapon or spell kills in which way is the table `KILLS` in the same file, the deaths are drawn in `src/view/deaths.ts` and `src/view/cleave.ts`, and `node dev/hit/kills.mjs` films each one frame by frame.
+- From the root of the repo, `node scripts/film-seven-days-owed.mjs` records the home page film with its sound, frame by frame.
 
 The design is in `GAME.md`; credits are in `CREDITS.md`.
