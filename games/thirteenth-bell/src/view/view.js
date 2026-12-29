@@ -1,7 +1,7 @@
 // Joins what is seen: city, sky, hands, the Drowned and what flies. It reads the sim and never writes to it.
 import * as THREE from "three";
 import { calm } from "../settings.js";
-import { ground } from "../sim/map.js";
+import { ground, homeAt } from "../sim/map.js";
 import { SWING_SECONDS, hunting, lampTimes } from "../sim/world.js";
 import { tune } from "../tuning.js";
 import { createFx } from "./fx.js";
@@ -10,12 +10,14 @@ import { createSign } from "./sign.js";
 import { greyCity, greyDrowned, greyHands } from "./grey.js";
 
 const EYE = 1.6; // fixed: the height of her eyes
+const CROWD = [98_000, 188_000]; // fixed: triangles for all the Drowned of a picture together, at phone quality and on a computer. Their part of the limit is 2,000 more, for the sign of a blow; the city has the rest (tests/triangles.spec.js)
+const RANKS = [[1, 12], [3, 15], [99, 30]]; // fixed: how many of the nearest, and up to how many metres, have the whole body, the light one with its outline, and the light one without; the others have the least
+const NEARER = 0.7; // fixed: metres another must be nearer to take the place of one who has more than he: no changing to and fro
 const FIGURE = 3.5; // fixed: metres from the middle of a Drowned that hold his raised sword, the plates that fly off him and the sword he leaves behind
 const TOWER_Y = 300; // fixed: the top of the tower stands far above everything else
 const real = import.meta.glob(["./city.js", "./sky.js", "./hands.js", "./drowned.js", "./places.js", "./people.js", "./cinema.js"]);
 /** How much the lantern lights, 0 to 1: it catches small and fills the street by the end of the gesture. */
 export const lampGlow = (l) => { const at = lampTimes(l); if (!l.lit) return 0; const k = Math.min(1, (l.t - at.catch) / (at.end - at.catch)); return k >= 1 ? 1 : 0.22 + 0.78 * k * k * (3 - 2 * k); };
-const hullsOf = (g) => { const out = []; g.traverse((n) => { if (n.isMesh && n.name.endsWith("-ink")) out.push(n); }); return out; };
 const load = (name) => real[`./${name}.js`]?.();
 
 export async function createView({ frame, quality, grey }) {
@@ -57,22 +59,36 @@ export async function createView({ frame, quality, grey }) {
     const gone = f.state === "gone" ? 1 : f.state === "ending" ? Math.max(0, (f.t - 2) / 2.4) : f.captain && f.state === "spared" ? Math.max(0, (f.t - 2.5) / 2.5) : 0; if (gone !== q.gone) { q.gone = gone; q.fig.fade?.(1 - gone); } q.fig.group.visible = gone < 1;
   }
 
+  /** Is he whole behind a wall? Asked at the height of a raised sword, from one side of him to the other. */
+  const hidden = (f, p, off) => { const ux = (f.x - p.x) / off, uz = (f.z - p.z) / off, y = ground(f.x, f.z, world.night) + 3; for (let k = -2.1; k < 2.2; k += 0.7) if (!city.walled(p.x, p.y + EYE, p.z, f.x - uz * k, y, f.z + ux * k)) return false; return true; }; // fixed: metres that hold his arms, his sword and the plates torn off him
+  /** However many Drowned there are, together they cost no more than CROWD: the nearest have the most, and there is always enough kept for the least of all the others. */
+  function crowd(w, p) {
+    const all = w.foes.map((f) => { const q = foes.get(f.id); return { q, off: Math.hypot(f.x - p.x, f.z - p.z) }; }).filter(({ q }) => q?.fig.group.visible && q.fig.rank).sort((a, b) => a.off + NEARER * (a.q.rank ?? 3) - b.off - NEARER * (b.q.rank ?? 3));
+    let left = CROWD[quality > 1 ? 1 : 0], kept = all.reduce((sum, { q }) => sum + q.fig.cost(3), 0);
+    all.forEach(({ q, off }, i) => {
+      kept -= q.fig.cost(3); let k = RANKS.findIndex(([many, far], r) => i < many && off < far + ((q.rank ?? 3) <= r ? NEARER : 0)); if (k < 0) k = 3;
+      while (k < 3 && q.fig.cost(k) > left - kept) k++;
+      if (q.fig.cost(k) > left) { q.fig.group.visible = false; return; } // more than thirty in one picture: the furthest are lost in the mist
+      q.fig.rank((q.rank = k)); left -= q.fig.cost(k);
+    });
+  }
   function update(w, dt, input, feel) {
     world = w; time += dt; air.uTime.value += dt; const p = w.player, up = base(w), moving = Math.min(1, Math.hypot(p.vx, p.vz) / 3), still = calm();
     amount += (moving - amount) * Math.min(1, dt * 8); bob += dt * amount * (w.running ? 1.35 : 0.95); /* two steps to a turn, as people walk */ wounded = Math.max(0, wounded - dt * 1.4); if (parry !== null && (parry += dt) > 0.6) parry = null;
     const sway = still ? 0 : amount; camera.position.set(p.x + Math.cos(p.yaw) * Math.sin(bob * 6.28) * 0.010 * sway, up + (w.night === "tower" ? 0 : p.y) + EYE + Math.sin(bob * 12.57) * 0.009 * sway - (w.outcome === "fallen" ? 1.1 * Math.min(1, held += dt) : (held = 0)), p.z - Math.sin(p.yaw) * Math.sin(bob * 6.28) * 0.010 * sway);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ"); feel?.camera(camera); camera.updateMatrixWorld(); seen.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     face.value.set(-0.45 * Math.cos(p.yaw) + 0.5 * Math.sin(p.yaw), 0.72, 0.45 * Math.sin(p.yaw) + 0.5 * Math.cos(p.yaw)).normalize(); let shadow = 0; for (const b of city.bodies ?? []) b.set(0, 0, 0, 0);
-    let warned = null, close = 0, coming = null;
+    const streets = city.walled && w.night !== "tower" && !film?.on && !homeAt(p.x, p.z); /* a home has windows, and the city is seen through them */ let warned = null, close = 0, coming = null;
     for (const f of w.foes) {
       let q = foes.get(f.id); if (!q) { q = { fig: makeFoe.spawn({ armour: f.armour, captain: f.captain, helmet: !!f.captain && w.night !== "tower", id: f.id }), offset: f.id.length * 0.77, breaks: 0, gone: 0, met: f.state === "spared" }; foes.set(f.id, q); scene.add(q.fig.group); q.fig.group.traverse((n) => { for (const m of [n.material].flat()) if (m?.uniforms?.uMoonDir) m.uniforms.uMoonDir = face; }); }
-      q.fig.group.position.set(f.x, up + (w.night === "tower" ? 0 : ground(f.x, f.z, w.night)) - 2 * (f.sunk ?? 0), f.z); q.fig.group.rotation.y = f.yaw + Math.PI; ball.center.copy(q.fig.group.position).y += 1.3; const off = Math.hypot(f.x - p.x, f.z - p.z), near = off < 55 && (off < 3 || (f.x - p.x) * -Math.sin(p.yaw) + (f.z - p.z) * -Math.cos(p.yaw) > -1.5); q.fig.group.visible = near; if (near || ["wind", "blow"].includes(f.state)) { pose(f, q, dt); if (!near) q.fig.group.visible = false; const lines = off < 15; if (q.lines !== lines) { q.lines = lines; q.hulls ??= hullsOf(q.fig.group); for (const h of q.hulls) h.visible = lines; } // behind her nobody is drawn, and far off the pen of the frame is enough
+      q.fig.group.position.set(f.x, up + (w.night === "tower" ? 0 : ground(f.x, f.z, w.night)) - 2 * (f.sunk ?? 0), f.z); q.fig.group.rotation.y = f.yaw + Math.PI; ball.center.copy(q.fig.group.position).y += 1.3; const off = Math.hypot(f.x - p.x, f.z - p.z), near = off < 55 && (off < 3 || (f.x - p.x) * -Math.sin(p.yaw) + (f.z - p.z) * -Math.cos(p.yaw) > -1.5); q.fig.group.visible = near; if (near || ["wind", "blow"].includes(f.state)) { pose(f, q, dt); if (!near) q.fig.group.visible = false; // behind her nobody is drawn
       if (["wind", "blow"].includes(f.state) && f.cued && !(f.state === "blow" && f.hit)) warned = { f, q }; if (f.state === "wind" && !f.cued && w.turnOf === f.id) coming = { f, q }; if (hunting(f) && Math.hypot(f.x - p.x, f.z - p.z) < 5.5) close = 1; if (q.fig.group.visible && Math.hypot(f.x - p.x, f.z - p.z) < 26 && city.bodies?.[shadow]) city.bodies[shadow++].set(f.x, f.z, 0.36, 1.95 - 2 * (f.sunk ?? 0)); }
-      if (q.fig.group.visible && !seen.intersectsSphere(ball)) q.fig.group.visible = false; // out of the picture: nothing to draw, though the water still knows where he stands
+      if (q.fig.group.visible && (!seen.intersectsSphere(ball) || (streets && off > 4 && hidden(f, p, off)))) q.fig.group.visible = false; // out of the picture or behind a wall: nothing to draw, though the water still knows where he stands
     }
+    crowd(w, p);
     ready += (close - ready) * Math.min(1, dt * 7); const told = warned ?? coming; sign.update(dt, told && { kind: told.f.kind, early: !warned, id: `${told.f.id}${told.f.blow}${warned ? "" : "-"}`, fig: told.q.fig, x: told.f.x, z: told.f.z, ground: up + Math.max(0.03, w.night === "tower" ? 0.03 : w.water) }, camera);
     if (w.folk && people) for (const f of w.folk) { let q = folk.get(f.id); if (!q) { q = people.spawn(`folk${f.kind % 4}`); folk.set(f.id, q); scene.add(q.group); } q.group.position.set(f.x, ground(f.x, f.z, 4), f.z); q.group.rotation.y = f.yaw + Math.PI; q.pose?.(f.afraid > 0.4 ? "Afraid" : "Stand", time + f.phase, dt); }
-    windows(w); city.update(dt, { x: p.x, z: p.z, water: w.water, night: w.night === "tower" ? 5 : w.night, stroke: w.stroke, alive: !!w.alive }); sky?.update?.(dt, { x: p.x, y: up, z: p.z, stroke: w.stroke });
+    windows(w); city.update(dt, { x: p.x, z: p.z, eye: streets ? p.y + EYE : undefined, water: w.water, night: w.night === "tower" ? 5 : w.night, stroke: w.stroke, alive: !!w.alive }); sky?.update?.(dt, { x: p.x, y: up, z: p.z, stroke: w.stroke });
     // The lantern is a real light: it hangs ahead and to the left.
     const l = w.lamp, wanted = l.lit ? lampGlow(l) : 0; burning = l.lit ? wanted : Math.max(0, burning - dt * 5); const power = Math.max((w.night === "tower" ? 5 : 7 + 1.45 * w.embers ** 0.8) * burning, 2.6 * (hands.flare ?? 0)); lantern.set(-0.32, -0.28, -0.75).applyMatrix4(camera.matrixWorld); air.uEmber.value.set(lantern.x, lantern.y, lantern.z, power * (0.97 + 0.03 * Math.sign(Math.sin(time * 11))));
     lamps(p.x, p.z);
@@ -82,7 +98,7 @@ export async function createView({ frame, quality, grey }) {
     for (let i = falling.length - 1; i >= 0; i--) { const q = falling[i]; q.t += dt; q.vy -= 7 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y > q.floor) { fx.throwOut("mote", q, 1, { speed: 0.01, size: 0.034, life: 0.03, fall: 0, color: "#ff7a26", glow: 1, spread: 0.001 }); if (q.t % 0.05 < dt) fx.throwOut("mote", q, 1, { speed: 0.2, size: 0.01, life: 0.35, fall: 1, color: "#e8501c", glow: 0.7, spread: 0.01 }); } else { falling.splice(i, 1); city.ripple?.(q.x, q.z, 1); fx.throwOut("drop", q, 16, { speed: 1.8, up: 1.8, size: 0.022, life: 0.6, color: "#a9c4bd", spread: 0.06 }); fx.throwOut("mote", q, 10, { speed: 0.5, up: 1.6, size: 0.035, life: 1.1, fall: -0.6, color: "#c9d6d0", spread: 0.08 }); } }
     fx.update(dt);
     const deep = w.water > (w.night === "tower" ? 99 : p.y) + EYE - 0.1 || w.outcome === "sea" || w.outcome === "drowned" ? 1 : 0, look = frame.look; look.uDrown.value += (deep - look.uDrown.value) * Math.min(1, dt * 4); { const near = Math.min(1, Math.max(0.42, (-4 - p.z) / 14)), blind = w.alive ? 0 : (1 - Math.max(burning, 0.6 * (hands.flare ?? 0))) * (w.night === "tower" ? 1 : near); look.uBlind.value += (blind - look.uBlind.value) * Math.min(1, dt * 12); } // on the steps the moon helps; further down there is only what she carries
-    if (feel) { look.uBlood.value = Math.max(feel.red, (w.maxWounds - w.wounds <= 1 && !w.alive ? 0.16 + 0.08 * Math.sin(time * 3.4) : 0)); look.uSide.value.set(feel.side.x, feel.side.y); }
+    if (feel) { look.uBlood.value = w.maxWounds - w.wounds <= 1 && !w.alive ? 0.16 + 0.08 * Math.sin(time * 3.4) : 0; /* one wound left: a state, not a flash */ look.uSide.value.set(feel.side.x, feel.side.y); }
   }
 
   /** What an event throws into the picture. */

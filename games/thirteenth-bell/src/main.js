@@ -236,7 +236,7 @@ function drawFrame(now) {
   if (shots) shots(real);
   hudRoot.hidden = !w || menu.screen !== "play" || !!shots?.bare; hud.update();
   input.touch.update(w ? [w.can && w.can.kind !== "full" && !(w.seen && ["take", "give"].includes(w.can.kind)) ? "hand" : "", w.foes.some((f) => exposed(f) && Math.hypot(f.x - w.player.x, f.z - w.player.z) < 3) ? "strike" : "", ...w.foes.filter((f) => f.state === "wind" && f.cued && w.turnOf === f.id).map((f) => (f.kind === "heavy" ? "dodge" : "guard")), wantsLight(w) ? "lamp" : ""] : [], w?.lamp.on ? ["lamp"] : [], !!w?.lamp.on && w.lamp.t < lampTimes(w.lamp).end && !w.seen && !w.alive);
-  const dip = mode === "film" && reel?.shot && !shots ? reel.shot : null; frame.look.uFade.value.set(...veil.color, Math.max(feel.white && !veil.a ? 0.0 : veil.a, dip ? fadeAt(dip) : 0)); if (feel.white) frame.look.uFade.value.set(0.92, 0.96, 0.93, 0.55);
+  const dip = mode === "film" && reel?.shot && !shots ? reel.shot : null; frame.look.uFade.value.set(...veil.color, Math.max(veil.a, dip ? fadeAt(dip) : 0));
   if (mode === "film") { const h = reel?.shot; audio.scene(h?.place ?? "none", h?.water ? { water: h.water, stroke: h.stroke } : {}); } else audio.scene(w ? (w.night === "tower" ? "duel" : w.alive ? "alive" : view.inHome?.(w) ? "home" : "below") : mode === "title" ? "title" : mode === "end" || (mode === "picture" && !stage.about.breaking) ? "end" : stage.place === "home" || stage.place === "alive" ? "alive" : stage.place === "tower" ? "duel" : "vesper", w ? { water: w.water, stroke: w.stroke, danger: w.seen ? 1 : 0, embers: w.embers } : {});
   frame.render(view.scene, view.camera); if (!shots && hurry === 1 && frame.pace(real)) resize(); tell(w); last = now;
 }

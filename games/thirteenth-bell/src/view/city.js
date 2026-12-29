@@ -15,7 +15,9 @@ const coatUrl = Object.values(import.meta.glob("../assets/art/plaster.webp", { e
 const handPainted = Object.values(import.meta.glob("../assets/art/wall.webp", { eager: true, query: "?url", import: "default" }))[0];
 const WALL_TILE = 3.2; // fixed: metres one copy of the painted wall covers
 const NEAR = 24; // fixed: from here the lighter version of a front is enough
-const LEAST = 45; // fixed: metres; on a phone, from here a house of any kind has nothing under 0.6 m, which would be a few pixels
+const LEAST = 45; // fixed: metres; from here the houses that have one get the version for the distance, "_least", without the small things, which would be a few pixels
+const PLUG = 30; // fixed: metres; nearer than this the houses behind are always drawn: they are what is seen through the cracks and the back windows of the front ones
+const SOON = 25; // fixed: metres; the same on a phone, whose picture has half the points, and for the homes, which are the heaviest and keep their bars and their candles
 const FAR = { bowl: 40, growth: 46, sign: 60, home: 90, house: 105, block: 80, step: 90, back: 260, far: 260, lamp: 260, rope: 260, door: 90, quay: 70, bed: 32 }; // fixed: beyond this the mist has them
 const SHELF = { y: 1.635, z: -4.53, gap: 0.42 }; // fixed: where the bowls of embers stand in every home, over the highest sea; models/city.build.py
 const FADE = 0.5; // fixed: seconds a home takes to go dark, from the contract
@@ -101,6 +103,13 @@ function marksOf(it) {
   return [at(0, Math.max(0.5, it.y) + (it.kind === "block" || it.kind === "quay" ? 1.8 : 0))];
 }
 
+/** The highest points over the ground a house of the second row stands on. When none of them is seen, nothing of it is. */
+function topsOf(it, { min, max }) {
+  const out = [], c = Math.cos(it.turn), s = Math.sin(it.turn);
+  for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) { const x = (min.x + ((max.x - min.x) * i) / 4) * it.sx, z = (min.z + ((max.z - min.z) * j) / 2) * it.sz; out.push([it.x + x * c + z * s, it.y + max.y * it.sy, it.z - x * s + z * c]); }
+  return out;
+}
+
 /** What the places borrow: the pieces, the materials, the water and the group of the streets. Filled when the city is ready. */
 export const kit = {};
 export { toGeometry, read };
@@ -142,8 +151,10 @@ export function createCity({ quality = 2 } = {}) {
       const key = it.kind === "home" ? `${it.piece}:${TALES[it.tale] ?? "table"}:${it.flip}` : it.piece, parts = pieces.get(it.piece); if (!parts) throw new Error(`no piece called ${it.piece}`);
       const lighter = pieces.get(`${it.piece}_far`);
       for (const material in parts) {
-        const g = geometry(key, material, () => { let list = parts[material]; if (it.kind === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.04 + (["cradle", "oar"].includes(TALES[it.tale]) ? 0.58 : 0), 0.9, -1.12] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; });
-        const less = lighter?.[material] ? geometry(`${it.piece}_far`, material, () => toGeometry(lighter[material])) : null; const plain = quality < 2 && pieces.get(`${it.piece}_least`)?.[material], least = plain ? geometry(`${it.piece}_least:${it.flip}`, material, () => { const one = toGeometry(plain); return it.flip === -1 ? mirrored(one) : one; }) : null; jobs[material].push({ it, g, less, least });
+        const dressed = (list) => { if (it.kind === "home" && material === "inside") list = [...list, ...pieces.get(`prop_${TALES[it.tale] ?? "table"}`).inside.map((p) => ({ ...p, at: [3.04 + (["cradle", "oar"].includes(TALES[it.tale]) ? 0.58 : 0), 0.9, -1.12] }))]; const one = toGeometry(list); return it.flip === -1 ? mirrored(one) : one; };
+        const g = geometry(key, material, () => dressed(parts[material]));
+        const less = lighter?.[material] ? geometry(`${it.piece}_far`, material, () => toGeometry(lighter[material])) : null; const plain = pieces.get(`${it.piece.replace(/_far$/, "")}_least`)?.[material], least = plain ? geometry(`${key}_least:${it.flip}`, material, () => dressed(plain)) : null; // from far too, its table and its candles are what is seen in its window
+        jobs[material].push({ it, g, less, least });
       }
     }
     const tone = random(31), shades = new Map();
@@ -156,7 +167,7 @@ export function createCity({ quality = 2 } = {}) {
         const id = batch.addInstance(ids.get(g)); dummy.position.set(it.x, it.y, it.z); dummy.rotation.set(0, it.turn, 0); dummy.scale.set(it.sx, it.sy, it.sz); dummy.updateMatrix(); batch.setMatrixAt(id, dummy.matrix);
         if (!shades.has(it)) { const k = it.kind === "house" || it.kind === "back" || it.kind === "home" ? 0.84 + tone() * 0.3 : 0.95 + tone() * 0.1, w = (tone() - 0.5) * 0.12; shades.set(it, it.kind === "door" && !it.own ? PAINTS[Math.floor(Math.abs(it.x * 3 + it.z)) % PAINTS.length] : [k * (1 + w), k, k * (1 - w)]); }
         if (material === "inside") batch.setColorAt(id, color.setRGB(ALIGHT.has(it.kind) ? 1 : 0, it.flip === -1 ? 0 : 1, 0.5)); else batch.setColorAt(id, color.setRGB(...shades.get(it)));
-        placed.push({ batch, id, it, material, x: it.x, z: it.z, night: it.night, far: FAR[it.kind], growth: it.kind === "growth", marks: marksOf(it), full: ids.get(g), less: less ? ids.get(less) : -1, least: least ? ids.get(least) : -1, now: -1, shown: null });
+        if (it.kind === "back") g.computeBoundingBox(); placed.push({ batch, id, it, material, tops: it.kind === "back" ? topsOf(it, g.boundingBox) : null, x: it.x, z: it.z, night: it.night, far: FAR[it.kind], growth: it.kind === "growth", marks: marksOf(it), full: ids.get(g), less: less ? ids.get(less) : -1, least: least ? ids.get(least) : -1, now: -1, shown: null });
         if (it.home && material === "inside") {
           const r = rooms.get(it.home), full = ids.get(bowl) ?? ids.set(bowl, batch.addGeometry(bowl)).get(bowl); r.id = id;
           for (let k = 0; k < r.most; k++) { // one bowl for each ember of the house
@@ -184,6 +195,10 @@ export function createCity({ quality = 2 } = {}) {
   const roofAt = (x, z) => { const i = Math.floor(((x - small.x) / small.wide) * small.w), j = Math.floor(((z - small.z) / small.deep) * small.h); return i < 0 || j < 0 || i >= small.w || j >= small.h ? 0 : (small.data[(j * small.w + i) * 4] / 255) * 16; };
   const clear = (ex, ez, x, y, z) => { const d = Math.hypot(x - ex, z - ez), n = Math.ceil(d / 0.6); for (let i = 1; i < n; i++) { const t = i / n; if (roofAt(ex + (x - ex) * t, ez + (z - ez) * t) * 0.75 > EYE + (y - EYE) * t + 0.2) return false; } return true; };
   const inSight = (p, ex, ez) => { for (const [x, y, z] of p.marks) if (clear(ex, ez, x, y, z)) return true; return false; };
+  // Only walls hide here, from her own height: a stall or a cart is seen through.
+  const wallAt = (x, z) => { const i = Math.floor(((x - small.x) / small.wide) * small.w), j = Math.floor(((z - small.z) / small.deep) * small.h), k = (j * small.w + i) * 4; return i < 0 || j < 0 || i >= small.w || j >= small.h || !small.data[k + 3] ? 0 : (small.data[k] / 255) * 16; };
+  const walled = (ex, eye, ez, x, y, z) => { const n = Math.ceil(Math.hypot(x - ex, z - ez) / 0.6); for (let i = 1; i < n; i++) { const t = i / n; if (wallAt(ex + (x - ex) * t, ez + (z - ez) * t) * 0.75 > eye + (y - eye) * t + 0.2) return true; } return false; };
+  const topSeen = (p, ex, ez) => p.tops.some(([x, y, z]) => !walled(ex, view.eye, ez, x, y, z));
   const sight = { all: false, calm: false, open: false }; // open: her own door stands open, and places.js draws it
   let turn = 0, lastX = 0, lastZ = 0; const ahead = { x: 0, z: 0 };
   const see = (slices) => {
@@ -191,13 +206,14 @@ export function createCity({ quality = 2 } = {}) {
     for (let i = from; i < Math.min(placed.length, from + size); i++) {
       const p = placed[i], d = Math.hypot(p.x - view.x, p.z - view.z); let show = p.night <= night && d < p.far * (p.far > 200 ? 1 : p.growth ? k * k * calm : sight.calm && quality < 2 ? k * (sight.far ? 1.7 : 0.65) : k) && !(p.growth && alive) && (alive || p.it.kind !== "door") && !(sight.open && p.it.own) && (p.it.rope ? !!hung && p.it.rope.includes(hung.n) : !(hung && p.growth && Math.hypot(p.x - hung.x, p.z - hung.z) < 1.1));
       if (show && d > 9 && p.marks && !sight.all && (view.y ?? 0) < 4) show = inSight(p, view.x, view.z) || inSight(p, ahead.x, ahead.z);
+      if (show && d > PLUG && p.tops && view.eye !== undefined) show = topSeen(p, view.x, view.z) || topSeen(p, ahead.x, ahead.z); // eye: only while she walks; a scene looks from somewhere else
       if (show !== p.shown) p.batch.setVisibleAt(p.id, (p.shown = show));
-      if (show && (p.less >= 0 || p.least >= 0)) { const g = d > LEAST && p.least >= 0 ? p.least : d > near && p.less >= 0 ? p.less : p.full; if (g !== p.now) p.batch.setGeometryIdAt(p.id, (p.now = g)); }
+      if (show && (p.less >= 0 || p.least >= 0)) { const g = d > (quality < 2 || p.it.kind === "home" ? SOON : LEAST) && p.least >= 0 ? p.least : d > near && p.less >= 0 ? p.less : p.full; if (g !== p.now) p.batch.setGeometryIdAt(p.id, (p.now = g)); }
     }
   };
 
   return {
-    group, ready, lamps, water, sight, bodies: water.bodies, ripple: water.ripple, materials,
+    group, ready, lamps, water, sight, walled, bodies: water.bodies, ripple: water.ripple, materials,
     /** "lit" and "given" burn; "taken" goes dark over half a second; "cold" was dark already. */
     home(id, state, now, left, bright = 1) { const r = rooms.get(id); if (!r) return; r.left = state === "given" ? 1 : state === "lit" ? left ?? r.most : 0; if (now) r.bowls.forEach((b, i) => { b.lit = i < r.left ? 1 : 0; paintBowl(b); }); r.want = state === "lit" || state === "given" ? bright : 0; if (state === "cold" || state === "lit") r.lit = r.want; paintRoom(r); relamp(); },
     /** The streets that are open on that night; the sea stands in the mouths of the others. */
@@ -213,7 +229,7 @@ export function createCity({ quality = 2 } = {}) {
       for (const r of rooms.values()) r.bowls.forEach((b, i) => { const want = i < r.left ? 1 : 0; if (b.lit !== want) { b.lit = want > b.lit ? Math.min(1, b.lit + dt / FADE) : Math.max(0, b.lit - dt / FADE); paintBowl(b); } });
       if (pulling > 0) { pulling -= dt; const k = 1 - Math.max(0, pulling) / PULL; for (const m of mouths) if (m.userData.gone) { m.drop.value = k * k; if (pulling <= 0) { m.visible = false; m.userData.gone = 0; } } }
       water.update(dt, alive ? -0.45 : Math.max(0, v.water ?? 0), alive); // fixed: on the living night only the canal holds water
-      ahead.x += (view.x + (view.x - lastX) * 24 - ahead.x) * 0.3; ahead.z += (view.z + (view.z - lastZ) * 24 - ahead.z) * 0.3; const jump = Math.hypot(view.x - lastX, view.z - lastZ) > 2; lastX = view.x; lastZ = view.z; // fixed: where you will be in a moment
+      const jump = Math.hypot(view.x - lastX, view.z - lastZ) > 2; if (jump) Object.assign(ahead, { x: view.x, z: view.z }); /* put there, not walking */ else { ahead.x += (view.x + (view.x - lastX) * 24 - ahead.x) * 0.3; ahead.z += (view.z + (view.z - lastZ) * 24 - ahead.z) * 0.3; } lastX = view.x; lastZ = view.z; // fixed: where you will be in a moment
       see(clock > 5 || jump ? 1 : SLICES); clock = 0;
     },
   };

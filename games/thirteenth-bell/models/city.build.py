@@ -13,6 +13,7 @@ R = random.Random(13)
 OUT = sys.argv[sys.argv.index("--") + 1]
 MATS = {}
 FAR = 0  # building the version for the distance: 1 plain boxes, nothing small; 2, "_least", for a phone and over 45 m away: nothing under 0.6 m
+LIT = False  # building the light version of a home: its window glows, so the bars across it and what stands behind them are seen from far and stay
 
 def lin(h):
     if not isinstance(h, str): return h
@@ -30,7 +31,7 @@ class Piece:
     def poly(s, mat, pts, col, uv=None, smooth=False): s.f.append((mat, [Vector(p) for p in pts], lin(col), uv or [(0, 0.25 if mat == "inside" and col in (PLASTER, PLASTER2) else 1)] * len(pts), smooth))
     def box(s, mat, c, size, col, bevel=0.02, rot=(0, 0, 0), taper=1.0, wob=0.0, kind=0, back=True, uv=False):
         """A box with its edges cut and its corners a little off: 44 triangles, or 12 when it is thin or far."""
-        if FAR and max(size) < (0.35, 0.6)[FAR - 1]: return
+        if FAR and max(size) < (0.35, 0.6)[FAR - 1] and not (LIT and mat == "inside" and (kind == 2 or max(size) >= 0.3)): return
         if FAR or bevel <= 0.013 or min(size) < 0.045: bevel = 0
         h = [v / 2 for v in size]; b = min(bevel, *(v * 0.45 for v in h)); M = Matrix.Translation(c) @ (Matrix.Rotation(rot[2], 4, "Z") @ Matrix.Rotation(rot[1], 4, "Y") @ Matrix.Rotation(rot[0], 4, "X"))
         off = {(i, j, k): Vector((R.uniform(-wob, wob), R.uniform(-wob, wob), R.uniform(-wob, wob))) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)}
@@ -153,7 +154,7 @@ def surround(p, c, b, w, h, a, y=0.0, sill=True):
     if sill: p.box("paint", (c, y - 0.06, b - 0.06), (w + 0.42, 0.28, 0.13), DRESS, 0.03, rot=(0, R.uniform(-0.02, 0.02), 0), wob=0.01)
 
 def window(p, c, b, w, h, a=0.0, cols=2, rows=3, y=0.0, shutters=0.4, pane=True, set_in=0.17):
-    if FAR: cols, rows = min(cols, 2), 1  # thin bars far away are only noise
+    if FAR and not LIT: cols, rows = min(cols, 2), 1  # thin bars far away are only noise
     fy = y + set_in
     if pane:
         n = 6 if a else 1; t = b + h - a; arc = [(c - w / 2 * math.cos(math.pi * i / n), t + a * math.sin(math.pi * i / n)) for i in range(n + 1)] if a else [(c - w / 2, t), (c + w / 2, t)]
@@ -364,7 +365,7 @@ def homes(end=""):
     for s in (-1, 1): q.box(I, (s * 0.812, 0.355, 1.33), (0.11, 0.17, 2.66), OAK, 0.008)
     q.box(I, (0, 0.355, 2.665), (1.72, 0.17, 0.11), OAK, 0.008)
     p.add(q); done(p); p = outside("homeLow" + end, True); p.add(q); done(p)
-homes(); keep = R.getstate(); FAR = 2; homes("_least"); FAR = 0; R.setstate(keep)  # the pieces after them keep their dice
+homes(); keep = R.getstate(); FAR, LIT = 2, True; homes("_least"); FAR, LIT = 0, False; R.setstate(keep)  # the pieces after them keep their dice
 
 # ---------- what tells whose home it was: stands in the parlour, origin on its floor behind the window ----------
 def chair(p, at, turn):
@@ -471,29 +472,34 @@ def fish(S): on(S, [[(-0.42, 0), (-0.25, 0.13), (0, 0.17), (0.24, 0.05), (0.4, 0
 for n, f in (("ship", ship), ("shell", shell), ("trident", trident), ("candle", candle), ("fish", fish)): sign("sign_" + n, f)
 
 # ---------- growths ----------
+THIN = False  # building the version for the distance: the same shells and leaves in the same places, with fewer sides
 def weed(name, w, h, n, seed):
-    p = Piece(name); r = random.Random(seed)
+    p = Piece(name + THIN * "_far"); r = random.Random(seed)
     for i in range(n):
         x = (int(r.random() * 5) / 4 - 0.5) * w * 0.9 + r.gauss(0, 0.055); l = h * r.uniform(0.18, 1) ** 1.2; y = -r.uniform(0.02, 0.16); b = r.uniform(0.028, 0.065); z0 = r.uniform(-0.12, 0.05); c = shade(r.choice((WEED, WEED, WEED2, "#6d7348")), r.uniform(0.7, 1.3)); ph = r.random() * 6; k = 7
         pts = [(x + math.sin(ph + j * 1.1) * 0.05, y - 0.06 * math.sin(j / k * 3.1), z0 - l * j / k, b * (1 + 0.5 * math.sin(ph + j * 2.2) + r.uniform(-0.25, 0.35)) * (1 - 0.8 * (j / k) ** 2.5)) for j in range(k + 1)]
         for j in range(k):
-            A, B = pts[j], pts[j + 1]; u = lambda q: 1 - q / k * 0.9
-            for s, sh in ((-1, 0.72), (1, 1.1)): f = [(A[0], A[1] - 0.01, A[2]), (B[0], B[1] - 0.01, B[2]), (B[0] + s * B[3], B[1], B[2]), (A[0] + s * A[3], A[1], A[2])]; v = [(0, u(j)), (0, u(j + 1)), (0, u(j + 1)), (0, u(j))]; p.poly("paint", f if s > 0 else f[::-1], shade(c, sh * r.uniform(0.92, 1.05)), v if s > 0 else v[::-1], True)
+            m = {0: 3, 3: 5, 5: 7}.get(j) if THIN else j + 1; A, B = pts[j], pts[m or j]; u = lambda q: 1 - q / k * 0.9
+            for s, sh in ((-1, 0.72), (1, 1.1)): f = [(A[0], A[1] - 0.01, A[2]), (B[0], B[1] - 0.01, B[2]), (B[0] + s * B[3], B[1], B[2]), (A[0] + s * A[3], A[1], A[2])]; v = [(0, u(j)), (0, u(m or j)), (0, u(m or j)), (0, u(j))]; c2 = shade(c, sh * r.uniform(0.92, 1.05)); m and p.poly("paint", f if s > 0 else f[::-1], c2, v if s > 0 else v[::-1], True)
     done(p)
-weed("weedA", 1.5, 2.4, 19, 1); weed("weedB", 0.8, 1.4, 11, 2); weed("weedC", 2.2, 3.4, 19, 3)
+def weeds(): weed("weedA", 1.5, 2.4, 19, 1); weed("weedB", 0.8, 1.4, 11, 2); weed("weedC", 2.2, 3.4, 19, 3)
+weeds()
 def barnacles(p, n, w, h, r, size=1.0):
     for i in range(n):
         a = r.random() * 6.28; d = math.sqrt(r.random()); x, z = math.cos(a) * d * w, math.sin(a) * d * h; k = r.uniform(0.026, 0.062) * size * (1.25 - d * 0.6); M = Matrix.Rotation(math.pi / 2 + r.uniform(-0.45, 0.45), 4, "X") @ Matrix.Rotation(r.uniform(-0.45, 0.45), 4, "Y")
+        if THIN: p.lathe("paint", (x, 0.01, z), [(k * 1.05, 0), (k * 0.6, k * 1.2), (0, k * 0.55)], SHELL, 6, kind=1, M=M, smooth=True, cols=[SHELL, "#4a4b48"]); continue
         p.lathe("paint", (x, 0.01, z), [(k * 1.05, 0), (k * 0.95, k * 0.7), (k * 0.62, k * 1.2), (k * 0.45, k * 0.9), (0, k * 0.55)], SHELL, 8, kind=1, M=M, smooth=True, cols=[SHELL2, SHELL, "#f3ead6", "#232b2f"])
 def coral(p, at, h, r, M=None, col=SHELL):
     def grow(a, d, l, w, k):
-        b = a + d * l; p.tube("paint", [a, (a + b) / 2 + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * l * 0.12, b], w, col, 4, kind=1, r2=w * 0.72, cap=not k)
+        b = a + d * l; mid = (a + b) / 2 + Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * l * 0.12; p.tube("paint", [a, b] if THIN else [a, mid, b], w, col, 3 if THIN else 4, kind=1, r2=w * 0.72, cap=not k)
         if k:
             for _ in range(r.choice((2, 2, 3))): grow(b, (d + Vector((r.uniform(-1, 1), r.uniform(-0.8, 0.5), r.uniform(-0.2, 1))) * 0.75).normalized(), l * r.uniform(0.6, 0.8), w * 0.7, k - 1)
     grow(Vector(at), Vector((0, -0.45, 0.9)).normalized(), h * 0.3, h * 0.07, 3)
-p = Piece("shellsA"); barnacles(p, 22, 0.4, 0.26, random.Random(4)); done(p)
-p = Piece("shellsB"); r = random.Random(5); barnacles(p, 15, 0.2, 0.42, r); coral(p, (0.05, 0, 0.0), 0.4, r); coral(p, (-0.08, 0, -0.2), 0.3, r); done(p)
-p = Piece("coral"); r = random.Random(8); coral(p, (0, 0, 0), 0.7, r); coral(p, (0.25, -0.05, 0), 0.45, r, col=SHELL2); coral(p, (-0.22, -0.1, 0), 0.4, r); done(p)
+def shells(far=""):
+    p = Piece("shellsA" + far); barnacles(p, 22, 0.4, 0.26, random.Random(4)); done(p)
+    p = Piece("shellsB" + far); r = random.Random(5); barnacles(p, 15, 0.2, 0.42, r); coral(p, (0.05, 0, 0.0), 0.4, r); coral(p, (-0.08, 0, -0.2), 0.3, r); done(p)
+    p = Piece("coral" + far); r = random.Random(8); coral(p, (0, 0, 0), 0.7, r); coral(p, (0.25, -0.05, 0), 0.45, r, col=SHELL2); coral(p, (-0.22, -0.1, 0), 0.4, r); done(p)
+shells()
 def rubble(name, n, w, seed):
     global R
     keep, R = R, random.Random(seed); p = Piece(name)
@@ -678,6 +684,9 @@ keep, R = R, random.Random("bowl"); p = Piece("bowl"); p.lathe(I, (0, 0, 0), [(0
 for i in range(9): a = i * 2.4; d = 0.035 + 0.075 * (i / 9); p.box(I, (math.cos(a) * d, math.sin(a) * d, 0.125 + R.uniform(0, 0.025)), (0.06, 0.05, 0.045), "#ff8a2e" if i % 3 else "#ffc864", 0.02, rot=(R.random(), R.random(), a), kind=2)
 for x, y, h, r, c in ((0.0, 0.0, 0.42, 0.085, "#ff9426"), (-0.07, 0.02, 0.22, 0.05, "#ff7a1c"), (0.075, 0.01, 0.26, 0.05, "#ff8420"), (0.0, -0.04, 0.23, 0.045, "#ffd27a")): p.lathe(I, (x, y, 0.13), [(0, 0), (r, h * 0.25), (r * 0.62, h * 0.6), (0, h)], c, 6, kind=2, smooth=False)
 done(p); R = keep  # places.build.py goes on with the same dice
+
+# ---------- the growths again for the distance, last: those before them keep their dice ----------
+keep = R.getstate(); THIN = True; weeds(); shells("_far"); THIN = False; R.setstate(keep)
 
 for k, v in TOTAL.items(): print(f"  {k:14} {v}")
 print("PIECES", len(TOTAL), "TRIANGLES", sum(TOTAL.values()))
