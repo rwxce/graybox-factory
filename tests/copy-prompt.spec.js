@@ -36,7 +36,8 @@ test("without a clipboard the copy button opens INSTALL.md", async ({ browser })
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.locator("#install .copy-prompt")).toHaveAttribute("href", INSTALL_MD);
-  const [request] = await Promise.all([page.waitForRequest("https://github.com/**"), page.locator("#install .copy-prompt").click()]);
+  const [request] = await Promise.all([context.waitForEvent("request", (r) => r.url().startsWith("https://github.com/")), page.locator("#install .copy-prompt").click()]);
   expect(request.url()).toBe(INSTALL_MD);
+  expect(new URL(page.url()).hostname, "INSTALL.md opens in a new tab").not.toBe("github.com");
   await context.close();
 });
