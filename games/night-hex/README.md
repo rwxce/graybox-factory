@@ -23,6 +23,8 @@ The game follows the language chosen on the Graybox Factory home page (Catalan, 
 | Cloak | Q | Q button |
 | Pause | Escape | Pause button |
 
+The pause menu also has the sound and the **shake** of the camera when a guard screams, a hex cracks or you are seen: full, less or none. With none, the words, the sounds and the red picture still tell you.
+
 While casting: **Gaze** is a rune you trace over the piece with the mouse or a finger; **Knock** is a combination of arrows (WASD or arrow keys, or the pads); **Wail** is a rhythm: tap Space, J, K or click as each ring closes. R or Escape lets the spell go.
 
 ## How it works
@@ -41,7 +43,7 @@ While casting: **Gaze** is a rune you trace over the piece with the mouse or a f
 
 All rules are in `src/sim.ts`, a fixed-step simulation with plain data, so the scripted player in `src/autopilot.ts` can copy the world and play its plans forward to see whether a guard would notice. `src/view.ts` and `src/art.ts` draw the museum with three.js. The guard is a rigged, animated model made by GPT 6.3 Astra (`node tools/pack-guard.mjs <guard.glb>` packs a new one); the cat and the gloved hand are built in code. Every number to tune is in `src/tuning.json` (`?panel=1` on the dev server shows them).
 
-- `npm test` checks the tuning values, checks about 50 rules of the simulation, then plays in a browser: tracing a rune, losing and retrying, the scripted player winning night 1, and a phone in Spanish.
+- `npm test` checks the tuning values, checks about 50 rules of the simulation, then plays in a browser: tracing a rune, losing and retrying, the scripted player winning night 1, a phone in Spanish, and the camera's shake at full, less and none.
 - `npm run measure` plays night 1 over three seeds in Node and prints the median length; `dev/goal.json` is the goal (4 to 7 minutes, won, no stretch over 45 s without a decision).
 - `node tools/shot.mjs` takes the art screenshots; `node tools/clip.mjs` records the home page film in `art/`.
 - `node tools/fetch-art.mjs` downloads and packs the Poly Haven models and textures.

@@ -76,6 +76,9 @@ h1 { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: clam
 .buttons button:hover, .buttons button:focus-visible { background: #2a1c40; outline: none; }
 .card { max-width: 460px; padding: 24px; text-align: center; }
 .card .buttons { justify-content: center; }
+/* pause: equal cells, so nothing moves under the finger when a switch changes its word, and two rows fit a phone on its side */
+#pause-menu .buttons { display: grid; grid-template-columns: 1fr 1fr; } #pause-menu .buttons button { padding: 11px 6px; }
+@media (max-width: 480px) { #pause-menu .buttons { grid-template-columns: 1fr; } }
 .card h2 { font-family: 'Cormorant Garamond', serif; font-size: 40px; margin: 6px 0; } .card small { color: var(--dim); letter-spacing: .2em; text-transform: uppercase; }
 .card p { color: #cfc5df; line-height: 1.6; }
 #fade { position: fixed; inset: 0; background: #000; pointer-events: none; opacity: 0; transition: opacity .6s; }
