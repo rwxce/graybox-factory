@@ -6,7 +6,7 @@ import { fire, soul, type Lights } from './light.ts'
 import { C, RAMP, ball, bayer, element, hash, hex, keep, line, paint, type Ctx } from './pal.ts'
 import { at, body, cast, mirror, put, shade, shadow, shine } from './stage.ts'
 import { drawSmear } from './zones.ts'
-import { TIERS, weight } from '../weight.ts'
+import { TIERS } from '../weight.ts'
 import { settings } from '../settings.ts'
 import * as cleave from './cleave.ts'
 import * as deaths from './deaths.ts'
@@ -76,7 +76,7 @@ export function hero(w: World, fx: Fx, lights: Lights) {
   const rolling = h.roll > 0, sx = rolling ? 1.18 : 1, sy = rolling ? 0.78 : 1
   if (rolling && (mind.ghost -= at.dt) <= 0 && at.dt > 0) { mind.ghost = 0.035; ghosts.push({ s, k, x: h.x, y: h.y, flip, t: 0 }) }
   const id = h.weapons[h.slot].id, p = pose(h, id, aim, side), hx = x + Math.cos(raised.has(id) || staff.has(id) && !a && !h.guarding ? (side > 0 ? 0 : Math.PI) : p.ang) * p.out * 0.4 + ax * p.out * 0.9, hy = y - 18 + ay * p.out * 0.6
-  const white = h.hurtT > 0.12 && (!weight.on || fx.heroWhite()), behind = (view === 'up') || (heavy.has(id) && !a && !h.guarding), away = h.buffs.axeout > 0 && id === 'axes'
+  const white = h.hurtT > 0.12 && fx.heroWhite(), behind = (view === 'up') || (heavy.has(id) && !a && !h.guarding), away = h.buffs.axeout > 0 && id === 'axes'
   const arms = (front: boolean) => {
     if (rolling) return
     if (front !== behind && !away) weapon(h, hx, hy, p, white)
@@ -156,37 +156,34 @@ export function foe(w: World, f: Foe, own: Zone | undefined, fx: Fx, lights: Lig
   else k = frame('attack', f.t < 0.3 ? 0 : f.t < 0.5 ? 1 : 2) // a state nobody told the view about
   const flip = m.face < 0, ally = f.team === 'hero', hidden = !!f.data.hidden, drawnUp = !s.real ? 0 : f.kind === 'moth' ? 14 : 0, float = /wisp|moth/.test(f.kind) ? Math.round(Math.sin(at.time * 3 + f.id) * 2) - drawnUp : 0
   const tremble = wind && own!.t > own!.warn - 0.18 ? (Math.floor(at.time * 40) % 2 ? 1 : 0) : 0, air = (f.data.z ?? 0) || (f.state === 'pounce' && own && own.t > own.warn - 0.18 ? 12 : 0)
-  const x = X(f.x) + tremble, y = Y(f.y) - float - Math.round(air), hit = f.hurtT > 0.05
+  const x = X(f.x) + tremble, y = Y(f.y) - float - Math.round(air)
   if (!hidden) { shadow(X(f.x), Y(f.y), f.boss ? f.r * 2.1 : f.r * 1.5); cast(s, k, X(f.x), Y(f.y), flip); if (at.wet) mirror(shade, s, k, X(f.x), Y(f.y), flip) }
   const covers = f.boss && w.hero.y < f.y - 8 && w.hero.y > f.y - f.r * 6 && Math.abs(w.hero.x - f.x) < f.r * 2.2 // a giant between you and the picture turns to glass
   m.veil += ((covers ? 0.68 : 1) - m.veil) * Math.min(1, at.dt * 8)
   const born = m.veil < 0.97 ? m.veil : ally && f.life < 0.5 ? 0.5 : 1
   const rock = !!f.data.stoned || !!(f.data.held && f.data.tied) // roads.ts: nothing hurts it now, so no blow turns it white
-  if (weight.on) {
-    const b = fx.blow(f), T = b && TIERS[b.tier], calm = gentle(); let sx = 1, sy = 1, px = 0, py = 0, white = false
-    if (b && T) {
-      white = b.white && b.t * 1000 < T.white - 1 && (f.boss || !fx.felling()) // beside one who dies nobody else turns white: it would cover it
-      const give = T.squash * (f.boss ? 0.25 : 1) * (calm ? 0.3 : 1), q = b.u > 0 ? give * Math.cos(b.u * 24) * Math.exp(-b.u * 11) : give // flat while the world holds, then it springs past itself and back
-      sx += q; sy -= q
-      if (!calm) { const far = shudder(T.shudder * (f.boss ? 0.7 : 1), b.t); px = Math.round(Math.cos(b.a) * far); py = Math.round(Math.sin(b.a) * far) } // it shakes, and the map does not
-    } else if (!f.boss && !calm) {
-      if (wind) { const c = Math.min(1, (own!.t / own!.warn) * 1.3); sx += 0.07 * c; sy -= 0.1 * c; px = -Math.round(Math.cos(f.aim) * 2 * c) } // it gathers itself
-      else if (m.blow < 0.1) { sx -= 0.06; sy += 0.08; px = Math.round(Math.cos(f.aim) * 3) } // and lets go
-    }
-    if (f.boss && !calm && /^(rage|roar)/.test(f.state)) px += Math.round(shudder(1, 0) * (Math.floor(at.time * 24) % 2 ? 1 : -1)) // it roars with its whole body
-    if (b?.dead && s.real) {
-      const d = b.dead, k = Math.min(1, b.t / 0.07), go = d.way === 'cut' ? cleave.struck : deaths.struck
-      go(s, f.kind, d, w.hero.x < f.x, x + px + Math.round(d.nx * k), y + py + Math.round(d.ny * k), b.t, outline ? 'outline' : d.many ? 'among' : 'alone'); if (outline) return
-    }
-    else put(s, k, x + px, y + py, { flip, look: white && !f.boss && !rock ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : rock ? 'stone' : 'base', bright: white && !f.boss && !rock, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: (f.elite || b?.tier === 'kill') && !f.boss && !hidden, sx, sy })
-    const faint = b && T && !hidden && (f.boss ? (white ? (b.tier === 'light' ? 0.3 : 0.5) : 0) : !b.white && b.tier !== 'kill' && b.t * 1000 < T.white - 1 ? 0.3 : 0) // giants never go all white; nor does anybody past three flashes a second or with less motion
-    if (faint) { shine.globalAlpha = faint; blit(shine, look(s, 'white'), k, x + px, y + py, flip, sx, sy); shine.globalAlpha = 1 }
-    const lit = wind && !f.boss ? own!.warn - own!.t : 9
-    if (lit < 0.2 && lit > 0.08) { const ex = x + (flip ? -5 : 5), ey = y - Math.round(Math.min(44, f.r * 5.6) * 0.8); shine.fillStyle = RAMP.ember[0]; shine.fillRect(ex - 3, ey, 7, 1); shine.fillRect(ex, ey - 3, 1, 7) } // the glint that says now
-  } else put(s, k, x, y, { flip, look: hit && !f.boss ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : rock ? 'stone' : 'base', bright: hit && !f.boss, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: f.elite && !hidden, sx: hit && !f.boss ? 1.08 : 1, sy: hit && !f.boss ? 0.94 : 1 })
+  const b = fx.blow(f), T = b && TIERS[b.tier], calm = gentle(); let sx = 1, sy = 1, px = 0, py = 0, white = false
+  if (b && T) {
+    white = b.white && b.t * 1000 < T.white - 1 && (f.boss || !fx.felling()) // beside one who dies nobody else turns white: it would cover it
+    const give = T.squash * (f.boss ? 0.25 : 1) * (calm ? 0.3 : 1), q = b.u > 0 ? give * Math.cos(b.u * 24) * Math.exp(-b.u * 11) : give // flat while the world holds, then it springs past itself and back
+    sx += q; sy -= q
+    if (!calm) { const far = shudder(T.shudder * (f.boss ? 0.7 : 1), b.t); px = Math.round(Math.cos(b.a) * far); py = Math.round(Math.sin(b.a) * far) } // it shakes, and the map does not
+  } else if (!f.boss && !calm) {
+    if (wind) { const c = Math.min(1, (own!.t / own!.warn) * 1.3); sx += 0.07 * c; sy -= 0.1 * c; px = -Math.round(Math.cos(f.aim) * 2 * c) } // it gathers itself
+    else if (m.blow < 0.1) { sx -= 0.06; sy += 0.08; px = Math.round(Math.cos(f.aim) * 3) } // and lets go
+  }
+  if (f.boss && !calm && /^(rage|roar)/.test(f.state)) px += Math.round(shudder(1, 0) * (Math.floor(at.time * 24) % 2 ? 1 : -1)) // it roars with its whole body
+  if (b?.dead && s.real) {
+    const d = b.dead, k = Math.min(1, b.t / 0.07), go = d.way === 'cut' ? cleave.struck : deaths.struck
+    go(s, f.kind, d, w.hero.x < f.x, x + px + Math.round(d.nx * k), y + py + Math.round(d.ny * k), b.t, outline ? 'outline' : d.many ? 'among' : 'alone'); if (outline) return
+  }
+  else put(s, k, x + px, y + py, { flip, look: white && !f.boss && !rock ? 'white' : ally ? (f.kind === 'thrall' && s.real ? 'base' : 'teal') : rock ? 'stone' : 'base', bright: white && !f.boss && !rock, alpha: hidden ? 0.1 + 0.06 * Math.sin(at.time * 5 + f.id) : born, outline: (f.elite || b?.tier === 'kill') && !f.boss && !hidden, sx, sy })
+  const faint = b && T && !hidden && (f.boss ? (white ? (b.tier === 'light' ? 0.3 : 0.5) : 0) : !b.white && b.tier !== 'kill' && b.t * 1000 < T.white - 1 ? 0.3 : 0) // giants never go all white; nor does anybody past three flashes a second or with less motion
+  if (faint) { shine.globalAlpha = faint; blit(shine, look(s, 'white'), k, x + px, y + py, flip, sx, sy); shine.globalAlpha = 1 }
+  const lit = wind && !f.boss ? own!.warn - own!.t : 9
+  if (lit < 0.2 && lit > 0.08) { const ex = x + (flip ? -5 : 5), ey = y - Math.round(Math.min(44, f.r * 5.6) * 0.8); shine.fillStyle = RAMP.ember[0]; shine.fillRect(ex - 3, ey, 7, 1); shine.fillRect(ex, ey - 3, 1, 7) } // the glint that says now
   if (hidden) { if (at.dt > 0 && fx.rnd() < 0.06) fx.bit(f.x, f.y, 1, 'dust', { lit: false, life: 0.4, size: 2 }); return }
   if (f.chill > 0) { body.globalAlpha = 0.5; const ice = look(s, 'ice'); body.setTransform(flip ? -1 : 1, 0, 0, 1, x, y); body.drawImage(ice, k.x, k.y, k.w, k.h, -k.fx, -k.fy, k.w, k.h); body.setTransform(1, 0, 0, 1, 0, 0); body.globalAlpha = 1 }
-  if (f.hurtT > 0.09 && f.boss && !weight.on) { shine.globalAlpha = 0.3; blit(shine, look(s, 'white'), k, x, y, flip); shine.globalAlpha = 1 } // a whole white giant at every arrow would blind
   const tall = f.boss ? f.r * 4.5 : Math.min(44, f.r * 5.6)
   if (ally) lights.add(f.x, f.y - 12, 48, soul, 0.7)
   if (f.boss) lights.add(f.x, f.y - 40, 128, f.phase > 1 ? [220, 130, 100] : [150, 130, 160], 0.7)
@@ -206,9 +203,9 @@ export function corpse(c: Corpse, fx: Fx) {
     const flip = !!fx.facing.get(`${c.x},${c.y}`), x = X(c.x + d.nx), y = Y(c.y + d.ny), t = Math.max(0, c.t - Math.min(4, d.rank) * NEXT)
     return d.way === 'cut' ? cleave.fallen(pic, { ...c, t }, d, flip, x, y, d.many) : deaths.fallen(pic, c, d, flip, x, y, t, d.many)
   }
-  const s = foeSheet(c.kind), k = cut(s, 'die', Math.min(2, Math.floor(c.t * 7))), hop = weight.on && c.t < 0.24 ? Math.round(Math.sin((c.t / 0.24) * Math.PI) * 6) : 0; put(s, k, X(c.x), Y(c.y) - hop, { flip: fx.facing.get(`${c.x},${c.y}`), sy: s.real ? 1 : 0.35, alpha: c.t < 0.3 ? 1 : 0.7, look: c.t < 0.06 && !weight.on ? 'white' : 'base' })
+  const s = foeSheet(c.kind), k = cut(s, 'die', Math.min(2, Math.floor(c.t * 7))), hop = c.t < 0.24 ? Math.round(Math.sin((c.t / 0.24) * Math.PI) * 6) : 0; put(s, k, X(c.x), Y(c.y) - hop, { flip: fx.facing.get(`${c.x},${c.y}`), sy: s.real ? 1 : 0.35, alpha: c.t < 0.3 ? 1 : 0.7 })
 }
-export function fall(f: Fx['falls'][number], r: number) { const s = foeSheet(f.kind, r, !f.ally), k = f.t / f.dur; if (k > 0.75 && Math.floor(f.t * 24) % 2) return; put(s, cut(s, 'die', Math.min(2, Math.floor(k * 3.6))), X(f.x) + (k < 0.5 && !f.ally ? Math.floor(f.t * 30) % 2 : 0), Y(f.y), { look: f.t < 0.12 && !weight.on ? 'white' : f.ally ? 'teal' : 'base', bright: f.t < 0.12 && !weight.on, sy: s.real ? 1 : 1 - k * 0.6 }) }
+export function fall(f: Fx['falls'][number], r: number) { const s = foeSheet(f.kind, r, !f.ally), k = f.t / f.dur; if (k > 0.75 && Math.floor(f.t * 24) % 2) return; put(s, cut(s, 'die', Math.min(2, Math.floor(k * 3.6))), X(f.x) + (k < 0.5 && !f.ally ? Math.floor(f.t * 30) % 2 : 0), Y(f.y), { look: f.ally ? 'teal' : 'base', sy: s.real ? 1 : 1 - k * 0.6 }) }
 
 // ---------- what stands in the level ----------
 const seen = new Map<Prop, number>()

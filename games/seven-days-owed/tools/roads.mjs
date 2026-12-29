@@ -13,7 +13,7 @@ let failed = 0, passed = 0
 const check = (name, ok, extra = '') => { if (ok) passed++; else failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : '  ' + extra}`) }
 const drain = (w, until = 'place') => { for (let i = 0; i < 20 && w.choice && w.choice.kind !== until; i++) { const inp = newInput(); inp.choose = w.choice.options.findIndex((o) => !o.off); step(w, inp) } }
 function on(day, n = 0, seed = 5, cls = 'warrior') { // standing at the start of that place
-  const w = createWorld(cls, seed, true); w.day = day; w.choice = null; w.queue = []; dawn(w); drain(w); w.step = n; const inp = newInput(); inp.choose = 0; step(w, inp); w.hero.safe = 0; return w
+  const w = createWorld(cls, seed); w.day = day; w.choice = null; w.queue = []; dawn(w); drain(w); w.step = n; const inp = newInput(); inp.choose = 0; step(w, inp); w.hero.safe = 0; return w
 }
 const run = (w, seconds, each) => { const inp = newInput(); for (let t = 0; t < seconds; t += STEP) { if (w.choice) { w.choice = null; w.queue = [] } each?.(w, inp, t); step(w, inp) } }
 const still = (w) => { w.hero.hp = w.hero.maxHp; for (const f of w.foes) if (f.team === 'foe') f.stun = 9 } // nobody interferes with the rule being tried
@@ -26,10 +26,9 @@ const go = (w, s, dx = 0, dy = 0) => { w.hero.x = s.x + dx; w.hero.y = s.y + dy 
 const open = (w) => w.cleared && gate(w).open, foes = (w) => w.foes.filter((f) => f.team === 'foe' && f.hp > 0)
 
 { // which rule where
-  const rules = (seed) => [1, 2, 3, 4, 5, 6, 7].map((d) => { const w = createWorld('mage', seed, true); w.day = d; w.choice = null; w.queue = []; dawn(w); return ROADS[d - 1].map((_, i) => ruleOf(w, i)) }), a = rules(5), six = a.slice(0, 6).flat().filter(Boolean)
+  const rules = (seed) => [1, 2, 3, 4, 5, 6, 7].map((d) => { const w = createWorld('mage', seed); w.day = d; w.choice = null; w.queue = []; dawn(w); return ROADS[d - 1].map((_, i) => ruleOf(w, i)) }), a = rules(5), six = a.slice(0, 6).flat().filter(Boolean)
   check('no rule is asked for twice on the first six roads', new Set(six).size === six.length && six.length === KINDS.length, JSON.stringify(a))
   check('the last road asks for three of them, no two the same, and not the same three every week', new Set(a[6]).size === 3 && new Set(Array.from({ length: 12 }, (_, i) => rules(i + 1)[6].join())).size > 5)
-  const w = createWorld('mage', 5); check('the week as it was has no rule, and nobody comes to look at you', !w.flags.varied && visitDay(w) < 0 && ROADS.every((r, d) => { w.day = d + 1; return r.every((_, i) => !ruleOf(w, i)) }) && !w.level.aim)
 }
 { // the ground
   const bad = []; let n = 0
@@ -115,7 +114,7 @@ const open = (w) => w.cleared && gate(w).open, foes = (w) => w.foes.filter((f) =
 }
 { // saving in the middle of a rule
   const box = new Map(); globalThis.localStorage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, String(v)), removeItem: (k) => box.delete(k) }; const { load, save } = await import('../src/save.ts'), bad = []
-  for (let day = 1; day <= 6; day++) for (let n = 0; n < 3; n++) { const w = on(day, n), kind = w.level.aim?.kind; if (!kind || kind === 'calm') continue; const bot = new Bot('decent', 5), inp = newInput(); for (let i = 0; i < 900; i++) { bot.drive(w, inp); step(w, inp) } save(w); const b = load(createWorld('warrior', 1)); recalc(b); if (JSON.stringify(b.level.aim) !== JSON.stringify(w.level.aim) || !b.flags.varied) bad.push(kind); const bot2 = new Bot('decent', 6), over = () => b.level.aim?.kind !== kind || b.level.aim.done || b.stats.deaths > w.stats.deaths; for (let i = 0; i < 4e4 && !over(); i++) { bot2.drive(b, inp); step(b, inp); b.events.length = 0 } if (!over()) bad.push(kind + ' stuck') }
+  for (let day = 1; day <= 6; day++) for (let n = 0; n < 3; n++) { const w = on(day, n), kind = w.level.aim?.kind; if (!kind || kind === 'calm') continue; const bot = new Bot('decent', 5), inp = newInput(); for (let i = 0; i < 900; i++) { bot.drive(w, inp); step(w, inp) } save(w); const b = load(createWorld('warrior', 1)); recalc(b); if (JSON.stringify(b.level.aim) !== JSON.stringify(w.level.aim)) bad.push(kind); const bot2 = new Bot('decent', 6), over = () => b.level.aim?.kind !== kind || b.level.aim.done || b.stats.deaths > w.stats.deaths; for (let i = 0; i < 4e4 && !over(); i++) { bot2.drive(b, inp); step(b, inp); b.events.length = 0 } if (!over()) bad.push(kind + ' stuck') }
   check('a save in the middle of any rule goes on where it was', !bad.length, bad.join())
 }
 for (const k of KINDS) if (!has('aim.' + k) || !has('rule.' + k)) check('words for ' + k, false)

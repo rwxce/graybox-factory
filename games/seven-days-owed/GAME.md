@@ -49,7 +49,7 @@ Each class has its own four weapons, and no other class can use them. A weapon c
 | 5 Crypt | two captains must fall together | only one of the two is flesh, the other is stone, and they change | cut the cords that hold him up, then him |
 | 6 Moor | hold the circle | they come for the captive, not for you | the fire jumps between two circles |
 
-A place shows its goal first: the view goes there for a second while the world waits (any key ends it). The rules are in `src/sim/roads.ts`, and `?roads=today` plays the week without any of this.
+A place shows its goal first: the view goes there for a second while the world waits (any key ends it). The rules are in `src/sim/roads.ts`.
 
 ## Skills
 

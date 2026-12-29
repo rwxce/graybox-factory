@@ -1,11 +1,11 @@
 // Plays the same fight on a clock of our own, frame by frame, so nothing depends on how fast this computer is.
-//   node dev/hit/film.mjs <url> <out folder> <today|new> [scene] [seconds] [--png]
+//   node dev/hit/film.mjs <url> <out folder> [scene] [seconds] [--png]
 // Writes frames.raw (480x270 RGB), log.json (one line per frame and per event) and, with --png, nothing else.
 import { chromium } from '@playwright/test'
 import { quiet } from '../../../../skills/make-game/template/dev/quiet.mjs'
 import { mkdirSync, openSync, writeSync, closeSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-const [url, out, hit, scene = 'ghouls', seconds = '12', extra = ''] = process.argv.slice(2), HZ = Number(process.env.HZ ?? 60)
+const [url, out, scene = 'ghouls', seconds = '12', extra = ''] = process.argv.slice(2), HZ = Number(process.env.HZ ?? 60)
 mkdirSync(out, { recursive: true })
 const b = await quiet(chromium).launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] })
 const p = await b.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 })
@@ -15,9 +15,9 @@ await p.addInitScript(() => { // our own clock
   let now = 0, todo = []; performance.now = () => now
   window.requestAnimationFrame = (f) => todo.push(f)
   window.__tick = (ms) => { now += ms; const l = todo; todo = []; for (const f of l) f(now) }
-  let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647 // looks only, but the same looks both times
+  let s = 12345; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647 // looks only, but the same looks every time
 })
-await p.goto(`${url}?hit=${hit}${extra}`); await p.waitForFunction(() => window.__game)
+await p.goto(url + extra); await p.waitForFunction(() => window.__game)
 await p.waitForTimeout(1500); await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__tick(16.667) })
 await p.evaluate(([scene]) => window.__game.hit.scene(scene), [scene])
 const fd = openSync(join(out, 'frames.raw'), 'w'), log = []
@@ -38,5 +38,5 @@ for (let i = 0; i < n; i += 30) {
   }, [i, Math.min(30, n - i), 1000 / HZ])
   size = part.size; log.push(...part.rows); writeSync(fd, Buffer.from(part.data, 'base64'))
 }
-closeSync(fd); writeFileSync(join(out, 'log.json'), JSON.stringify({ hz: HZ, size, hit, scene, rows: log })); await b.close()
+closeSync(fd); writeFileSync(join(out, 'log.json'), JSON.stringify({ hz: HZ, size, scene, rows: log })); await b.close()
 console.log(out, size, log.length, 'frames, world time', (log.at(-1).w - log[0].w).toFixed(2))

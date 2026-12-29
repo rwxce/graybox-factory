@@ -1,5 +1,5 @@
 // The rules of the roads: what opens the gate of each place. A road has one idea and turns it in each of its three places, so no two ask for
-// the same thing. Each idea rehearses what the road's great monster will ask for. (?roads=today plays the week as it was: everybody must fall.)
+// the same thing. Each idea rehearses what the road's great monster will ask for.
 //   1 village    nothing · key: a thief runs off with the key of the gate · nothing
 //   2 graveyard  graves: stand on each until it closes · restless: closed ones open again, have all shut at once · feed: they must fall on top of it
 //   3 marsh      lantern: stay in a light that walks · lamps: the light is yours and burns down, from lamp to lamp · tide: cross from island to island
@@ -17,7 +17,7 @@ import { tune } from '../tuning.ts'
 const WEEK: (AimKind | '')[][] = [['', 'key', ''], ['graves', 'restless', 'feed'], ['lantern', 'lamps', 'tide'], ['chase', 'closing', 'calm'], ['pair', 'turns', 'cords'], ['hold', 'ward', 'twin']]
 const LAST: AimKind[][] = [['graves', 'restless', 'feed'], ['lantern', 'lamps', 'tide'], ['chase', 'closing'], ['pair', 'turns', 'cords'], ['hold', 'twin']] // nobody is tied up in the court
 export function ruleOf(w: World, step: number, day = w.day): AimKind | '' {
-  if (!w.flags.varied || !w.places[step] || w.places[step].kind === 'lair') return ''
+  if (!w.places[step] || w.places[step].kind === 'lair') return ''
   if (day < 7) return WEEK[day - 1][step]
   const r = rng(w.seed * 7 + 3), left = [...LAST], three: AimKind[] = []
   while (three.length < 3) { const turns = left.splice(Math.floor(r() * left.length), 1)[0]; three.push(turns[Math.floor(r() * turns.length)]) }
@@ -254,7 +254,7 @@ export function prey(w: World, f: Foe): (Vec & { r: number }) | null {
 // lost for good (days.ts opens its lair with that wound), so staying is worth something, and falling costs the place's walk, not its deed.
 const STAY = 20, TOLL = 0.15 // fixed: seconds before it goes, and the share of its life after which it has had enough
 /** Which place of this road it comes to: the first or the second, by the week. The first road is for learning: only the second. */
-export function visitDay(w: World) { return !w.flags.varied ? -1 : w.day === 1 ? 1 : Math.floor(rng(w.seed * 23 + w.day * 5)() * 2) }
+export function visitDay(w: World) { return w.day === 1 ? 1 : Math.floor(rng(w.seed * 23 + w.day * 5)() * 2) }
 export const visitor = (w: World) => w.foes.find((f) => f.data.visitor && f.hp > 0)
 function visit(w: World) {
   const he = visitor(w), boss = (w.places as PlaceOffer[]).find((p) => p.kind === 'lair')?.boss

@@ -6,7 +6,7 @@ import { TAU, dist, type GameEvent, type World } from '../sim/core.ts'
 import { settings } from '../settings.ts'
 import type { Death } from './deaths.ts'
 import { fire, soul } from './light.ts'
-import { BLADES, BLOWS, Clock, Flashes, TIERS, bladeLine, tierOf, victim, wayOf, weight, type Tier, type Way } from '../weight.ts'
+import { BLADES, BLOWS, Clock, Flashes, TIERS, bladeLine, tierOf, victim, wayOf, type Tier, type Way } from '../weight.ts'
 import { C, H, RAMP, W, bayer, element, hex, keep, line, paint, type Ctx, type RampName, type RGB } from './pal.ts'
 
 type Bit = { on: boolean; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; drag: number; t: number; life: number; size: number; ramp: RampName; lit: boolean; home: number }
@@ -48,7 +48,7 @@ export type Fx = ReturnType<typeof createFx>
 export function createFx() {
   const bits: Bit[] = Array.from({ length: 800 }, () => ({ on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, t: 0, life: 1, size: 1, ramp: 'dust', lit: false, home: 0 }))
   const labels: Label[] = [], bolts: Bolt[] = [], rings: Ring[] = [], glows: Glow[] = [], falls: Fall[] = [], facing = new Map<string, boolean>()
-  let next = 0, time = 0, holdTo = 0, holdFree = 0, flash = { t: 0, dur: 1, c: C.white, a: 0 }, edge = 0
+  let next = 0, time = 0, flash = { t: 0, dur: 1, c: C.white, a: 0 }, edge = 0
   const clock = new Clock(), flashes = new Flashes(), blows = new Map<number, Blow>(), marks: Mark[] = [], felled = new Set<string>(), deaths = new Map<string, Dead>()
   let heroWhite = false, pile: Dead[] = [], sum = 0, sumLabel: Label | undefined
   const rnd = Math.random // looks only: nothing here goes back to the simulation
@@ -62,13 +62,12 @@ export function createFx() {
   const label = (x: number, y: number, n: number, ramp: RampName, big = false) => { if (labels.length > 40) labels.shift(); labels.push({ x: x + rnd() * 10 - 5, y, t: 0, life: big ? 0.9 : 0.6, text: String(Math.max(0, Math.round(n))), ramp, big, vx: rnd() * 16 - 8 }) }
   const ring = (x: number, y: number, r: number, ramp: RampName, dur = 0.35) => { rings.push({ x, y, r, t: 0, dur, ramp }) }
   const glow = (x: number, y: number, r: number, c: RGB, dur = 0.25) => { if (glows.length < 24) glows.push({ x, y, r, c, t: 0, dur }) }
-  // One owner for hit-stop: the later end wins, and after one there is a breath before the next small one.
-  const stop = (ms: number) => { if (weight.on) { clock.stop(ms); return } const now = performance.now(); if (ms < 60 && now < holdFree) return; holdTo = Math.max(holdTo, now + Math.min(150, ms)); holdFree = holdTo + 90 }
-  const light = (c: string, a: number, dur: number) => { if (weight.on) flashes.ask(time, true); if (gentle()) a *= 0.3; if (a >= flash.a * (1 - flash.t / flash.dur)) flash = { t: 0, dur, c, a } }
+  const stop = (ms: number) => clock.stop(ms)
+  const light = (c: string, a: number, dur: number) => { flashes.ask(time, true); if (gentle()) a *= 0.3; if (a >= flash.a * (1 - flash.t / flash.dur)) flash = { t: 0, dur, c, a } }
 
   const el = (e: GameEvent) => element(e.kind)
   const lamp = (r: RampName): RGB => hex(RAMP[r][1])
-  const answers: Record<EventName, (w: World, e: GameEvent) => void> = {
+  const answers: Record<Exclude<EventName, 'hit' | 'crit'>, (w: World, e: GameEvent) => void> = {
     step: (w, e) => dust(e.x, e.y, w.level.biome === 'marsh' ? 4 : 2, 12, w.level.biome === 'marsh'),
     roll: (w, e) => { dust(e.x, e.y, 10, 44, w.level.biome === 'marsh'); burst(e.x, e.y, 12, 'teal', 6, 40, { g: 0 }) },
     dodge: (_, e) => { ring(e.x, e.y - 10, 26, 'teal', 0.3); burst(e.x, e.y, 16, 'teal', 14, 90, { g: 0 }); glow(e.x, e.y, 64, soul); stop(40) },
@@ -77,9 +76,7 @@ export function createFx() {
     swap: (_, e) => { rise(e.x, e.y, 10, 'bone', 8, 60); ring(e.x, e.y - 14, 16, 'bone', 0.2) },
     skill: (_, e) => { const r = el(e); ring(e.x, e.y, 34, r, 0.35); rise(e.x, e.y, 18, r, 18, 70); glow(e.x, e.y - 10, 96, lamp(r), 0.35) },
     nofuel: (_, e) => burst(e.x, e.y, 22, 'dust', 6, 22, { g: 60, life: 0.4 }),
-    hit: (w, e) => { e = chest(w, e); burst(e.x, e.y, 14, 'bone', 7, 95); label(e.x, e.y - 30, e.n ?? 0, 'bone'); stop(28) },
     heavy: (w, e) => { e = chest(w, e); burst(e.x, e.y, 14, 'bone', 16, 140); dust(e.x, e.y, 6, 40); ring(e.x, e.y - 12, 20, 'bone', 0.18); label(e.x, e.y - 32, e.n ?? 0, 'gold', true); stop(65) },
-    crit: (w, e) => { e = chest(w, e); burst(e.x, e.y, 14, 'gold', 20, 170); star(e.x, e.y - 14); label(e.x, e.y - 34, e.n ?? 0, 'gold', true); glow(e.x, e.y - 10, 56, lamp('gold'), 0.15); stop(80) },
     chain: (w, e) => { const o = w.foes.find((f) => f.id === e.n); if (o) { bolts.push({ x: e.x, y: e.y - 14, to: { x: o.x, y: o.y - 14 }, t: 0 }); burst(o.x, o.y, 14, 'storm', 8, 80, { g: 0 }); glow(o.x, o.y, 56, lamp('storm'), 0.15) } },
     burn: (_, e) => { rise(e.x, e.y, 6, 'gold', 5, 50); label(e.x, e.y - 26, e.n ?? 0, 'gold') },
     block: (w, e) => { const a = w.hero.aim; burst(e.x + Math.cos(a) * 12, e.y + Math.sin(a) * 9, 16, 'bone', 12, 110); stop(45) },
@@ -183,29 +180,25 @@ export function createFx() {
     felling() { for (const b of blows.values()) if (b.tier === 'kill') return true; return false },
     heroWhite: () => heroWhite,
     event(w: World, e: GameEvent) {
-      if (weight.on) {
-        if (BLOWS.has(e.type) && e.n !== undefined) return impact(w, e) // without a number it is a great monster running into a wall
-        if (e.type === 'hurt') heroWhite = !gentle() && flashes.ask(time)
-        if ((e.type === 'kill' || e.type === 'bossdie') && felled.delete(`${e.kind}${e.x},${e.y}`)) { // the blow has already stopped the world: this is only the body coming down
-          const was = clock.left
-          if (deaths.has(`${e.x},${e.y}`)) down(w, e); else answers[e.type as EventName]?.(w, e)
-          clock.left = was
-          return
-        }
-        if (e.type === 'burn') { const f = victim(w, e); if (f && f.hp <= 0 && !f.boss) die(w, e, f.x, f.y, true) } // burnt to death with nobody near: ash too
-        else if (e.type === 'kill' && deaths.has(`${e.x},${e.y}`)) {; stop(50); return down(w, e) }
+      if (BLOWS.has(e.type) && e.n !== undefined) return impact(w, e) // without a number it is a great monster running into a wall: `heavy`, below
+      if (e.type === 'hurt') heroWhite = !gentle() && flashes.ask(time)
+      if ((e.type === 'kill' || e.type === 'bossdie') && felled.delete(`${e.kind}${e.x},${e.y}`)) { // the blow has already stopped the world: this is only the body coming down
+        const was = clock.left
+        if (deaths.has(`${e.x},${e.y}`)) down(w, e); else answers[e.type]?.(w, e)
+        clock.left = was
+        return
       }
-      answers[e.type as EventName]?.(w, e)
+      if (e.type === 'burn') { const f = victim(w, e); if (f && f.hp <= 0 && !f.boss) die(w, e, f.x, f.y, true) } // burnt to death with nobody near: ash too
+      else if (e.type === 'kill' && deaths.has(`${e.x},${e.y}`)) { stop(50); return down(w, e) }
+      answers[e.type as keyof typeof answers]?.(w, e)
     },
-    holding: () => (weight.on ? clock.left > 0 : performance.now() < holdTo),
+    holding: () => clock.left > 0,
     reset() { for (const b of bits) b.on = false; labels.length = bolts.length = rings.length = falls.length = glows.length = 0; facing.clear(); edge = 0; blows.clear(); marks.length = 0; felled.clear(); deaths.clear(); pile = []; clock.left = clock.owed = 0 },
     update(w: World, dt: number) {
       time += dt; flash.t += dt; edge = Math.max(0, edge - dt)
-      if (weight.on) {
-        const run = clock.left > 0 ? 0 : dt
-        for (const [id, b] of blows) { b.t = b.t < 0 ? 0 : b.t + dt; b.u += run; if (b.u > 0.4) blows.delete(id) }
-        for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; m.t = m.t < 0 ? 0 : m.t + dt; if (m.t > 0.15) marks.splice(i, 1) }
-      }
+      const run = clock.left > 0 ? 0 : dt
+      for (const [id, b] of blows) { b.t = b.t < 0 ? 0 : b.t + dt; b.u += run; if (b.u > 0.4) blows.delete(id) }
+      for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; m.t = m.t < 0 ? 0 : m.t + dt; if (m.t > 0.15) marks.splice(i, 1) }
       const h = w.hero
       for (const b of bits) {
         if (!b.on) continue
