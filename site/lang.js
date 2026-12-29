@@ -3,13 +3,7 @@
 // The key keeps the project's old name so saved choices survive the rename.
 const KEY = "make-games-ai:lang";
 
-// Explicit locale URLs, including shared links to /ca/#games, establish the
-// same preference as the picker. Never write it from a game.
-function rememberPage() {
-  try { localStorage.setItem(KEY, document.documentElement.lang); } catch {}
-}
-rememberPage();
-window.addEventListener("pageshow", event => { if (event.persisted) rememberPage(); });
+// Only the picker writes it: a shared link to /ca/ does not undo the language somebody chose.
 
 function currentSection() {
   if (location.hash.length > 1) return location.hash;
@@ -21,7 +15,8 @@ function currentSection() {
 }
 
 for (const a of document.querySelectorAll("a[data-lang]")) {
-  a.addEventListener("click", () => {
+  // auxclick: the middle button, which opens another tab.
+  for (const type of ["click", "auxclick"]) a.addEventListener(type, () => {
     try {
       localStorage.setItem(KEY, a.dataset.lang);
     } catch {}

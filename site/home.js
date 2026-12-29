@@ -53,7 +53,7 @@ function say() {
     reply.textContent = button.dataset.reply;
     files.replaceChildren(...button.dataset.skills.split(",").map((name, i) => {
       const skill = catalog.find((s) => s.name === name);
-      const link = el("a", { href: REPO + skill.path }, `${name}/SKILL.md`);
+      const link = el("a", { href: REPO + skill.path, target: "_blank", rel: "noopener" }, `${name}/SKILL.md`);
       link.style.setProperty("--i", i);
       return el("li", {}, link);
     }));
@@ -255,7 +255,7 @@ function skills() {
     const words = query.split(/\s+/).filter(Boolean).map((w) => [w, ...Object.entries(ALSO).filter(([k]) => w.length > 2 && plain(k).startsWith(w)).flatMap(([, v]) => v.split(" "))]);
     const found = index.filter(({ skill, text }) => (!group || skill.group === group) && words.every((any) => any.some((w) => text.includes(w)))).map((i) => i.skill);
     const cut = !all && !query && !group ? found.slice(0, FEW) : found;
-    list.replaceChildren(...cut.map((s) => el("li", {}, el("a", { href: REPO + s.path }, el("strong", {}, s.name), el("span", { className: "where" }, names[s.group]), el("p", { lang: "en" }, s.about)))));
+    list.replaceChildren(...cut.map((s) => el("li", {}, el("a", { href: REPO + s.path, target: "_blank", rel: "noopener" }, el("strong", {}, s.name), el("span", { className: "where" }, names[s.group]), el("p", { lang: "en" }, s.about)))));
     none.hidden = found.length > 0;
     more.hidden = cut.length === found.length;
     count.textContent = count.dataset.text.replace("{n}", found.length);

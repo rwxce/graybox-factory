@@ -57,13 +57,13 @@
   },
   "install": {
     "title": "One prompt, any agent.",
-    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies twelve skill folders, nothing else. No plugin, and no script from this repo runs.",
+    "sub": "Copy the prompt and paste it into your coding agent. It reads <a href=\"https://github.com/rwxce/graybox-factory/blob/main/INSTALL.md\" target=\"_blank\" rel=\"noopener\"><code>INSTALL.md</code></a>, asks whether you want the skill in every project or only this one, and copies twelve skill folders, nothing else. No plugin, and no script from this repo runs.",
     "anyAgent": "and any agent that reads <code>SKILL.md</code> folders",
     "agentsLabel": "Works with"
   },
   "footer": {
     "text": "MIT. Part of <a href=\"https://rwxce.github.io/rwxce/\">rwxce</a>.",
-    "thanks": "Thanks to <a href=\"https://github.com/gamedev-skills/awesome-gamedev-agent-skills\">awesome-gamedev-agent-skills</a> (Apache-2.0) and <a href=\"https://github.com/majidmanzarpour/blender-game-skills\">blender-game-skills</a> (MIT), whose guides are included unchanged, and to:"
+    "thanks": "Thanks to <a href=\"https://github.com/gamedev-skills/awesome-gamedev-agent-skills\" target=\"_blank\" rel=\"noopener\">awesome-gamedev-agent-skills</a> (Apache-2.0) and <a href=\"https://github.com/majidmanzarpour/blender-game-skills\" target=\"_blank\" rel=\"noopener\">blender-game-skills</a> (MIT), whose guides are included unchanged, and to:"
   },
   "play": {
     "description": "Race a brick car three laps round an island. A demo built with the Graybox Factory starter.",

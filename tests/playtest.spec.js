@@ -494,6 +494,9 @@ test.describe("language redirect on the root page", () => {
     await page.waitForURL("**/es/");
     await page.goto("/");
     await page.waitForURL("**/es/");
+    await page.goto("/ca/");
+    await page.goto("/");
+    expect(new URL(page.url()).pathname, "a shared link to /ca/ does not undo the choice").toBe("/es/");
   });
 });
 
